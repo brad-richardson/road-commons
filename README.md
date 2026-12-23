@@ -2,7 +2,7 @@
 
 Speed limits and traffic volumes that road agencies publish under open terms, collected in one place, each with its agency's credit line and license.
 
-**See the page: <https://brad-richardson.github.io/road-commons/>.** 72 of the data sets can be downloaded, converted to Parquet tables: [how to use them](https://roads.bradr.dev/2026-12/README.md), [list of all files](https://roads.bradr.dev/2026-12/index.csv).
+**See the page: <https://brad-richardson.github.io/road-commons/>.** 81 of the data sets can be downloaded, converted to Parquet tables: [how to use them](https://roads.bradr.dev/2026-12-22/README.md), [list of all files](https://roads.bradr.dev/2026-12-22/index.csv).
 
 For any question, correction or suggestion, please [file an issue](https://github.com/brad-richardson/road-commons/issues).
 
@@ -34,4 +34,5 @@ Road agencies that got an email from us: see [what we ask](https://brad-richards
 
 - **The page and its code:** [MIT](LICENSE).
 - **The data of each source:** its own license, given in the list. The MIT license does not cover it. A listing does not mean that an agency endorses this project.
-- **Map outlines:** [Natural Earth](https://www.naturalearthdata.com/), public domain.
+- **Map:** road lengths from [Overture Maps](https://docs.overturemaps.org/attribution/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Outlines from [Natural Earth](https://www.naturalearthdata.com/), public domain.
+- **Software and font of others,** each with its license beside it: MapLibre GL JS, pmtiles.js, Sofia Sans.
