@@ -2,11 +2,11 @@
 
 Speed limits and traffic volumes that road agencies publish under open terms, collected in one place, each with its agency's credit line and license.
 
-**See the page: <https://brad-richardson.github.io/road-commons/>.** 81 of the data sets can be downloaded, converted to Parquet tables: [how to use them](https://roads.bradr.dev/2026-12-22/README.md), [list of all files](https://roads.bradr.dev/2026-12-22/index.csv).
+**See the page: <https://roadcommons.org/>.** 81 of the data sets can be downloaded, converted to Parquet tables: [how to use them](https://data.roadcommons.org/2026-12-22/README.md), [list of all files](https://data.roadcommons.org/2026-12-22/index.csv).
 
 For any question, correction or suggestion, please [file an issue](https://github.com/brad-richardson/road-commons/issues).
 
-Road agencies that got an email from us: see [what we ask](https://brad-richardson.github.io/road-commons/license-request.html).
+Road agencies that got an email from us: see [what we ask](https://roadcommons.org/license-request.html).
 
 `docs/` holds the page and `docs/sources.csv` its list of sources. A program writes both, so please file an issue instead of sending changes.
 
