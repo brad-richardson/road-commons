@@ -2,7 +2,7 @@
 
 Speed limits and traffic volumes that road agencies publish under open terms, collected in one place, each with its agency's credit line and license.
 
-**See the page: <https://brad-richardson.github.io/road-commons/>.** There is no data to download yet.
+**See the page: <https://brad-richardson.github.io/road-commons/>.** 72 of the data sets can be downloaded, converted to Parquet tables: [how to use them](https://roads.bradr.dev/2026-12/README.md), [list of all files](https://roads.bradr.dev/2026-12/index.csv).
 
 For any question, correction or suggestion, please [file an issue](https://github.com/brad-richardson/road-commons/issues).
 
@@ -20,7 +20,7 @@ Road agencies that got an email from us: see [what we ask](https://brad-richards
 | `speed_limits_points`, `traffic_volumes_points`, `observed_speeds_points` | number of points or records, where the source has no lengths |
 | `kind_of_values` | share of the length (or of the points) that is posted, a general rule, counted, estimated, looks filled in, or not stated |
 | `data_year` | year the values are for, or the year of the publisher's date if only that is known |
-| `last_pulled` | day we last fetched the data |
+| `last_pulled` | day we last fetched the data, in US Central time |
 | `source_updated` | date the publisher gives for the data or its record; empty if unknown |
 | `update_frequency` | how often the publisher renews it: `continuous`, `daily`, `weekly`, `monthly`, `several times a year`, `yearly`, `every four years`, `every five years`, `one-off`, `ended` or `unknown` |
 | `format` | formats the publisher offers |
@@ -28,6 +28,7 @@ Road agencies that got an email from us: see [what we ask](https://brad-richards
 | `credit`, `credit_required` | the credit line to show, and whether the license requires one |
 | `info_page` | the publisher's page about the data |
 | `download_page` | the publisher's own file or service, which may show only a part of the data at a time; empty if it is the info page, or no single address worked when we tested it |
+| `our_file` | our converted tables of this source, Parquet; several addresses have a space between them |
 
 ## Licenses
 
