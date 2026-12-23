@@ -65,7 +65,7 @@ export async function mount(box, { tiles, names, show, roads, pick, square }) {
   box.querySelectorAll(".zoom button").forEach((b, i) => b.addEventListener("click", () => { if (i < 2) map.zoom(i ? 2 : 0.5); else if (key) pick(null); else map.home(); }));
 
   return {
-    detailed: true,
+    detailed: true, facts: map.data,
     show(a) { if (a !== show) { show = a; map.paint(a); } },
     roads(r) { if (r !== roads) { roads = r; map.roads(r); } },
     select(k) {

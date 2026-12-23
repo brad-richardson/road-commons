@@ -1,6 +1,6 @@
 "use strict";
 /* All content is in index.html. This file shows one view at a time, switches between the attributes, filters the list of sources and puts together the page of a place.
-   The address names what is shown: #places #gaps #states #map #sources, a place (#NO, #US-FL) or a source by its id, and then &show=traffic&data=l&license=pd&in=NO&file=1&q=toronto&at=NO */
+   The address names what is shown: #places #gaps #states #map #sources, a place (#NO, #US-FL) or a source by its id, and then &show=traffic&data=l&license=pd&values=c&from=old&in=NO&file=1&q=toronto&at=NO */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement, DATA = JSON.parse($("#figures").textContent), PLACES = DATA.places, NONE = DATA.none, SHOW = DATA.attributes;
@@ -19,26 +19,28 @@
     const x = inUS(k) ? km / MILE : km, unit = inUS(k) ? "miles" : "km", step = x < 1000 ? 1 : x < 1e4 ? 100 : 1000;
     return x >= 1e6 ? `${(x / 1e6).toFixed(1)} million ${unit}` : `${(Math.round(x / step) * step).toLocaleString("en-US")} ${unit}`;
   };
+  const percent = (part) => (part < 0.01 ? "under 1%" : `${Math.round(100 * part)}%`);
   /** What a place has of one attribute, in words. */
   const say = (k, a) => {
     const [km, , other, some] = PLACES[k][a], road = PLACES[k].r;
     const more = other ? `${len(other, k)} ${a === "l" ? "look filled in or modeled" : "are modeled or one value for a group of roads"}` : "", [kind, why] = DATA.more[`${k} ${a}`] || ["road"];
-    if (km) return (km > road ? `${len(km, k)}, more than the official total of ${len(road, k)}.` : `${len(km, k)} of ${len(road, k)} of ${kind}.`) + (why ? ` ${why.replace("{}", len(other, k))}` : more ? ` Another ${more}, and are not counted.` : "");
-    return more ? `None that count: ${more}.` : some ? "Only points along the road, without a length." : "Nothing open yet.";
+    const from = DATA.from[`${k} ${a}`] ? ` ${DATA.from[`${k} ${a}`]}` : "";
+    if (km) return (km > road ? `${len(km, k)}, more than the official total of ${len(road, k)}.` : `${len(km, k)} of ${len(road, k)} of ${kind}.`) + (why ? ` ${why.replace("{}", len(other, k))}` : more ? ` Another ${more}, and are not counted.` : "") + from;
+    return more ? `None that count: ${more}.${from}` : some ? "Only points along the road, without a length." : "Nothing open yet.";
   };
 
   // ---- signs: build.py draws them, here they only change
-  const setSign = (svg, k, a, text) => {
-    const p = PLACES[k][a], use = $("use", svg), shape = use.getAttribute("href").split("-")[0];
+  const setSign = (svg, k, a, text, p = PLACES[k][a], part = share(k, a)) => {
+    const use = $("use", svg), shape = use.getAttribute("href").split("-")[0];
     use.setAttribute("href", shape + (p[0] ? "" : p[3] ? "-d" : "-n"));
-    if (p[0]) svg.style.setProperty("--p", Math.max(100 * share(k, a), 3));
+    if (p[0]) svg.style.setProperty("--p", Math.max(100 * part, 3));
     if (text !== undefined) { $("text", svg).textContent = text; svg.setAttribute("class", `sign${text.length > 2 ? ` c${text.length}` : ""}`); }
     return svg;
   };
   const signs = new Map($$("#places .signs a").map((x) => [x.hash.slice(1), x])), WORLD = "world"; // the world is shown like a place
   PLACES[WORLD] = { n: "The world", r: DATA.road, ...Object.fromEntries(Object.keys(SHOW).map((a) => [a, SHOW[a].world])) };
-  const newSign = (k, a, text) => setSign($("svg", signs.get(k) || $(".big")).cloneNode(true), k, a, text);
-  const short = (k, a) => PLACES[k][a][1].replace("under ", "<");
+  const newSign = (k, a, text, ...own) => setSign($("svg", signs.get(k) || $(".big")).cloneNode(true), k, a, text, ...own);
+  const brief = (text) => text.replace("under ", "<"), short = (k, a) => brief(PLACES[k][a][1]);
   /** A sign for each attribute with the figures in words. */
   const pair = (k) => {
     const box = document.createElement("div");
@@ -52,9 +54,9 @@
   };
 
   // ---- the address
-  const blank = { view: "places", place: "", source: "", show: "l", kind: "", lic: "", in: "", file: "", q: "", at: "", roads: "a" };
+  const blank = { view: "places", place: "", source: "", show: "l", kind: "", lic: "", says: "", age: "", in: "", file: "", q: "", at: "", roads: "a" };
   let state = { ...blank };
-  const address = (s) => "#" + [s.source || s.place || s.view, s.show !== "l" && `show=${WORD[s.show] || s.show}`, s.at && `at=${s.at}`, s.roads !== "a" && "roads=main", s.kind && `data=${WORD[s.kind] || s.kind}`, s.lic && `license=${s.lic}`, s.in && `in=${s.in}`, s.file && "file=1", s.q && `q=${encodeURIComponent(s.q)}`].filter(Boolean).join("&");
+  const address = (s) => "#" + [s.source || s.place || s.view, s.show !== "l" && `show=${WORD[s.show] || s.show}`, s.at && `at=${s.at}`, s.roads !== "a" && "roads=main", s.kind && `data=${WORD[s.kind] || s.kind}`, s.lic && `license=${s.lic}`, s.says && `values=${s.says}`, s.age && `from=${s.age}`, s.in && `in=${s.in}`, s.file && "file=1", s.q && `q=${encodeURIComponent(s.q)}`].filter(Boolean).join("&");
   const code = (x) => { const k = x.toUpperCase().replace(/^GB$/, "UK").replace(/^PR$/, "US-PR"); return signs.has(k) ? k : ""; };
   const read = (hash) => {
     const s = { ...blank }, letter = (v) => Object.keys(WORD).find((a) => WORD[a] === v) || v;
@@ -71,7 +73,7 @@
       else if (k === "show" && LAYERS[letter(v)]) s.show = letter(v);
       else if (k === "roads") s.roads = v === "main" ? "m" : "a";
       else if (k === "data") s.kind = letter(v);
-      else if (k === "license") s.lic = v;
+      else if (k === "license" || k === "values" || k === "from") s[{ license: "lic", values: "says", from: "age" }[k]] = v;
       else if (k === "in" || k === "at") s[k] = code(v) || (k === "at" && NONE[v.toUpperCase()] ? v.toUpperCase() : "");
       else if (k === "file") s.file = "1";
       else if (k === "q") try { s.q = decodeURIComponent(v); } catch { /* not ours */ }
@@ -121,12 +123,12 @@
     what.append(pair(k));
   };
 
-  const items = $$("#list > li").map((el) => { const places = el.dataset.p.split(" "); return { el, places, kinds: el.dataset.h.split(" "), lic: el.dataset.l.split(" "), file: !!$(".get .button", el), text: plain([$(".who", el).textContent, $(".lic", el).textContent, ...(places.length < 9 ? places.map((k) => PLACES[k]?.n) : [])].join(" ")) }; });
+  const items = $$("#list > li").map((el) => { const places = el.dataset.p.split(" "); return { el, places, kinds: el.dataset.h.split(" "), lic: el.dataset.l.split(" "), says: el.dataset.s.split(" "), age: el.dataset.y, file: !!$(".get :is(.button, .files)", el), text: plain([$(".who", el).textContent, $(".lic", el).textContent, ...(places.length < 9 ? places.map((k) => PLACES[k]?.n) : [])].join(" ")) }; });
   const count = {};
   for (const i of items) for (const k of i.places) count[k] = (count[k] || 0) + 1;
-  const find = ({ q = "", at = "", kind = "", lic = "", file = "" }) => { const words = plain(q).split(/\s+/).filter(Boolean); return items.filter((i) => (!at || i.places.includes(at)) && (!kind || i.kinds.includes(kind)) && (!lic || i.lic.includes(lic)) && (!file || i.file) && words.every((w) => i.text.includes(w))); };
+  const find = ({ q = "", at = "", kind = "", lic = "", says = "", age = "", file = "" }) => { const words = plain(q).split(/\s+/).filter(Boolean); return items.filter((i) => (!at || i.places.includes(at)) && (!kind || i.kinds.includes(kind)) && (!lic || i.lic.includes(lic)) && (!says || i.says.includes(says)) && (!age || i.age === age) && (!file || i.file) && words.every((w) => i.text.includes(w))); };
   const list = () => {
-    const { place: k, q, kind, lic, file } = state, at = k || state.in, fit = find({ q, at, kind, lic, file }), top = find({ at }).length, most = k ? 1e3 : 12;
+    const { place: k, q, kind, lic, says, age, file } = state, at = k || state.in, fit = find({ q, at, kind, lic, says, age, file }), finer = lic || says || age, some = kind || finer || file, top = find({ at }).length, most = k ? 1e3 : 12;
     const seen = new Set(all.list ? fit : fit.slice(0, most));
     if (state.source) seen.add(items.find((i) => i.el.id === state.source));
     for (const i of items) {
@@ -137,14 +139,15 @@
       i.el.classList.toggle("wide-source", !!k && (isState(k) ? i.places.filter(isState).length > 1 : i.places.filter((x) => !isState(x)).length > 1));
     }
     $(k ? "#here" : "#sources").append($("#listing"));
-    $("#listing").classList.toggle("few", !!k && top < 4 && !(kind || lic || file));
-    $("#found").innerHTML = `<b>${fit.length}</b> ${fit.length === 1 ? "source" : "sources"}${fit.length && (kind || lic || file || !k && (q || at)) ? ` of ${k ? top : items.length}` : ""}`;
+    $("#listing").classList.toggle("few", !!k && top < 4 && !some);
+    $("#found").innerHTML = `<b>${fit.length}</b> ${fit.length === 1 ? "source" : "sources"}${fit.length && (some || !k && (q || at)) ? ` of ${k ? top : items.length}` : ""}`;
     $("#found").parentNode.hidden = !fit.length;
     $("#none").hidden = !!fit.length;
-    $("#none").firstChild.textContent = top && (kind || lic || file || q) ? "No source fits these filters. Know one? " : "Nothing here yet. Know a source? ";
+    $("#none").firstChild.textContent = top && (some || q) ? "No source fits these filters. Know one? " : "Nothing here yet. Know a source? ";
     $("#more").hidden = seen.size >= fit.length; $("#more").textContent = `Show all ${fit.length}`;
-    for (const [id, v] of [["words", q], ["in", state.in], ["kind", kind], ["lic", lic]]) if ($(`#${id}`) !== document.activeElement || id !== "words") $(`#${id}`).value = v;
+    for (const [id, v] of [["words", q], ["in", state.in], ["kind", kind], ["lic", lic], ["says", says], ["age", age]]) if ($(`#${id}`) !== document.activeElement || id !== "words") $(`#${id}`).value = v;
     if ($("#file")) $("#file").checked = !!file;
+    if (finer) $(".finer").open = true;
   };
   const reach = (id) => { const el = document.getElementById(id); $(".more", el).open = true; el.tabIndex = -1; el.scrollIntoView(); el.focus({ preventScroll: true }); };
 
@@ -153,14 +156,32 @@
   const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
   const outlines = () => (coming ||= load("outlines.js").then(() => load("map.js")));
   const figures = { places: PLACES, none: NONE, attributes: SHOW, any };
+  const onMap = (k) => k.replace(/^US-PR$/, "PR"); // Puerto Rico stands with the US states here, and with the countries on the map
+  let facts = {}; // the map's own km by place and its sources, once it is there: `km` and `by` in coverage/coverage.json
+  /** The chosen attribute of a place out of the chosen roads: from the agencies' lengths where there are any, or else as the map measures it. */
   const sheet = (k) => {
-    const box = $("#sheet");
-    if (NONE[k]) { box.innerHTML = `<h2 class="where">${esc(NONE[k])}</h2><p>No share here: our reference for road totals, the CIA World Factbook, has no figure for this place.${k === "AX" ? " Its data is listed under Finland." : ""}</p>`; return; }
-    box.innerHTML = `<h2 class="where">${esc(PLACES[k].n)}</h2>`;
-    box.append(pair(k));
-    box.insertAdjacentHTML("beforeend", '<p class="note detailed">These figures use the agencies\' own lengths. The map measures each square itself, so the two can differ.</p>');
-    if (!SHOW[state.show]) box.insertAdjacentHTML("beforeend", `<p>${LAYERS[state.show]}: only on the map so far, without figures by place.</p>`);
-    box.insertAdjacentHTML("beforeend", k === WORLD ? "<p>Pick a country or US state for its own figures.</p>" : `<p><a class="button" href="#${k}">${count[k] ? `See ${count[k] === 1 ? "its source" : `all ${count[k]} sources`}` : "Open its page"}</a></p>`);
+    const { show: a, roads } = state, main = roads === "m", box = $("#sheet"), one = document.createElement("div"), agencies = SHOW[a] && !main && PLACES[k];
+    box.innerHTML = `<h2 class="where">${esc(PLACES[k]?.n || NONE[k])}</h2>`;
+    let note = "";
+    if (SHOW[a] && !main && NONE[k]) note = `No share here: our reference for road totals, the CIA World Factbook, has no figure for this place.${k === "AX" ? " Its data is listed under Finland." : ""}`;
+    else if (!agencies && !facts.km) note = "Loading the figures.";
+    else {
+      let p = agencies && PLACES[k][a], words = agencies && say(k, a), part = agencies && share(k, a);
+      if (!agencies) {
+        const n = facts.km[onMap(k)] || {}, all = n[roads] || 0, km = n[a + roads] || 0, fill = n[a + (main ? "y" : "x")] || 0, more = fill ? `${len(fill, k)} look filled in or modeled` : "";
+        part = all && Math.min(km / all, 1); p = [km, km ? percent(part) : "", fill, km || fill];
+        words = !all ? "No roads on the map here." : km ? `${len(km, k)} of ${len(all, k)} of ${main ? "main roads" : "road"}.${more ? ` Another ${more}, and are not counted.` : ""}` : more ? `None that count: ${more}.` : "Nothing open yet.";
+      }
+      one.innerHTML = `<span><h3>${LAYERS[a]}${main ? ", main roads" : ""}</h3><p>${words}</p></span>`;
+      one.prepend(newSign(k, a, brief(p[1]), p, part));
+      const pair = document.createElement("div"); pair.className = "pair"; pair.append(one); box.append(pair);
+      note = agencies ? "This figure uses the agencies' own lengths. The map measures each square itself, so the two can differ." : "Measured on the map, out of the roads in Overture. It is not comparable with the figures of the other pages.";
+    }
+    box.insertAdjacentHTML("beforeend", `<p class="note${agencies ? " detailed" : ""}">${note}</p>`);
+    if (k === WORLD) { box.insertAdjacentHTML("beforeend", "<p>Pick a country or US state for its own figures.</p>"); return; }
+    const here = items.filter((i) => (SHOW[a] ? i.kinds.includes(a) && i.places.includes(k) : facts.by?.[a]?.[i.el.id]?.includes(k))), shown = here.slice(0, here.length > 5 ? 4 : 5);
+    if (here.length) box.insertAdjacentHTML("beforeend", `<h3>Sources for ${LAYERS[a].toLowerCase()}</h3><ul class="sets">${shown.map(({ el }) => `<li><a href="#${el.id}">${esc($(".who p", el).textContent)}</a> <span>${esc($("h3", el).textContent)}</span></li>`).join("")}</ul>`);
+    if (PLACES[k]) box.insertAdjacentHTML("beforeend", `<p><a class="button" href="#${k}">${count[k] ? `See ${count[k] === 1 ? "its source" : `all ${count[k]} sources`}` : "Open its page"}</a></p>`);
   };
   /** The figures of one square, which come from the map. */
   let spot = null;
@@ -186,8 +207,9 @@
       sheet(at || WORLD); square();
       const m = await (map ||= bigMap());
       if (state.view !== "map") return;
-      if (!m.detailed && !SHOW[state.show]) return go({ show: "l" });
-      m.show(state.show); m.roads?.(state.roads); m.select(state.at);
+      if (!m.detailed && (!SHOW[state.show] || state.roads === "m")) return go({ show: SHOW[state.show] ? state.show : "l", roads: "a" });
+      if (m.facts && facts !== m.facts) { facts = m.facts; sheet(state.at || WORLD); }
+      m.show(state.show); m.roads?.(state.roads); m.select(m.facts ? onMap(state.at) : state.at);
     } else if (view === "place") {
       await outlines();
       if (view !== state.view || k !== state.place) return;
@@ -274,12 +296,12 @@
     if (a?.className === "skip") { e.preventDefault(); $("#main").focus(); }
     else if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { const s = read(a.hash); if (s) { e.preventDefault(); go({ ...s, show: state.show }); if (s.source) reach(s.source); } }
     if (!b) return;
-    if (b.dataset.copy) copy(b, b.dataset.copy === "address" ? location.href : b.previousElementSibling.textContent);
+    if (b.dataset.copy) copy(b, b.dataset.copy === "address" ? location.href : b.dataset.copy === "example" ? $("#example").textContent : b.previousElementSibling.textContent);
     else if (b.id === "more") { const next = items.filter((i) => !i.el.hidden).length; all.list = true; list(); const el = items.filter((i) => !i.el.hidden)[next].el; $("a, summary", el).focus({ preventScroll: true }); }
     else if (b.parentNode.className === "ledger") { const box = b.parentNode; all[box.id] = true; gaps(state.show); $$("tbody a", box)[LONG].focus({ preventScroll: true }); }
   });
   document.addEventListener("change", (e) => { if (e.target.closest(".switch")) go({ [e.target.name === "roads" ? "roads" : "show"]: e.target.value }); if (e.target.id === "order") gaps(state.show); });
-  const FILTER = { words: "q", in: "in", kind: "kind", lic: "lic", file: "file" };
+  const FILTER = { words: "q", in: "in", kind: "kind", lic: "lic", says: "says", age: "age", file: "file" };
   $(".find").addEventListener("submit", (e) => e.preventDefault());
   $(".find").addEventListener("input", (e) => { const t = e.target; all.list = false; const y = scrollY; state = { ...state, source: "" }; go({ [FILTER[t.id]]: t.id === "file" ? (t.checked ? "1" : "") : t.value.trim() }); scrollTo(0, y); });
 
