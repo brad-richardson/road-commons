@@ -19,7 +19,7 @@ Road agencies that got an email from us: see [what we ask](https://brad-richards
 | `speed_limits_km`, `traffic_volumes_km`, `observed_speeds_km` | length of road with a value. Files overlap, so do not add these up |
 | `speed_limits_points`, `traffic_volumes_points`, `observed_speeds_points` | number of points or records, where the source has no lengths |
 | `kind_of_values` | share of the length (or of the points) that is posted, a general rule, counted, estimated, looks filled in, or not stated |
-| `data_year` | year the values are for |
+| `data_year` | year the values are for, or the year of the publisher's date if only that is known |
 | `last_pulled` | day we last fetched the data |
 | `source_updated` | date the publisher gives for the data or its record; empty if unknown |
 | `update_frequency` | how often the publisher renews it: `continuous`, `daily`, `weekly`, `monthly`, `several times a year`, `yearly`, `every four years`, `every five years`, `one-off`, `ended` or `unknown` |
