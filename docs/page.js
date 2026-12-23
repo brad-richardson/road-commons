@@ -7,7 +7,7 @@ const picked = {};
 
 function words(key, theme, unit, per) {
   const [km, share, other, any] = figures[key][theme];
-  const extra = other ? `${num(other / per)} ${unit} ${theme === "l" ? "that look filled in or modelled" : "modelled or given to groups of roads"}` : "";
+  const extra = other ? `${num(other / per)} ${unit} ${theme === "l" ? "that look filled in or modeled" : "modeled or given to groups of roads"}` : "";
   if (km) return `${share} of road length, ${num(km / per)} ${unit}` + (extra ? `, plus ${extra}` : "");
   return extra ? `only ${extra}` : any ? "count points or signs, without a length" : "nothing open yet";
 }
@@ -16,7 +16,7 @@ function read(map, el) {
   const out = $(map + "-read"), key = el.dataset.k, f = figures[key], us = map === "us";
   document.querySelectorAll(`#${map} .on`).forEach((x) => x.classList.remove("on"));
   el.classList.add("on");
-  if (el.tagName === "path") el.parentNode.append(el, ...el.parentNode.querySelectorAll("circle")); // on top of its neighbours
+  if (el.tagName === "path") el.parentNode.append(el, ...el.parentNode.querySelectorAll("circle")); // on top of its neighbors
   picked[map] = el;
   out.replaceChildren();
   const name = document.createElement("strong");
