@@ -8,7 +8,26 @@ For any question, correction or suggestion, please [file an issue](https://githu
 
 Road agencies that got an email from us: see [what we ask](https://brad-richardson.github.io/road-commons/license-request.html).
 
-`docs/` holds the page and `docs/sources.csv` its list of sources. A program writes both, so please file an issue instead of sending changes. Lengths in the list are in km; files overlap, so do not add them up.
+`docs/` holds the page and `docs/sources.csv` its list of sources. A program writes both, so please file an issue instead of sending changes.
+
+## The list, `docs/sources.csv`
+
+| Column | Meaning |
+|---|---|
+| `id` | our stable name for the source |
+| `publisher`, `title`, `place`, `country_codes` | the agency, its data set and where it applies |
+| `speed_limits_km`, `traffic_volumes_km`, `observed_speeds_km` | length of road with a value. Files overlap, so do not add these up |
+| `speed_limits_points`, `traffic_volumes_points`, `observed_speeds_points` | number of points or records, where the source has no lengths |
+| `kind_of_values` | share of the length (or of the points) that is posted, a general rule, counted, estimated, looks filled in, or not stated |
+| `data_year` | year the values are for |
+| `last_pulled` | day we last fetched the data |
+| `source_updated` | date the publisher gives for the data or its record; empty if unknown |
+| `update_frequency` | how often the publisher renews it: `continuous`, `daily`, `weekly`, `monthly`, `several times a year`, `yearly`, `every four years`, `every five years`, `one-off`, `ended` or `unknown` |
+| `format` | formats the publisher offers |
+| `license`, `license_link`, `terms_checked` | the terms, and the day we last read them |
+| `credit`, `credit_required` | the credit line to show, and whether the license requires one |
+| `info_page` | the publisher's page about the data |
+| `download_page` | the publisher's own file or service, which may show only a part of the data at a time; empty if it is the info page, or no single address worked when we tested it |
 
 ## Licenses
 

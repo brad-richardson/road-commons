@@ -58,6 +58,6 @@ function filter() {
   $("more").textContent = `Show all ${fit.length}`;
 }
 for (const id of ["place", "words"]) $(id).addEventListener("input", () => { all = false; filter(); });
-$("more").onclick = () => { const next = items.find((i) => i.el.hidden); all = true; filter(); next?.el.querySelector("a")?.focus({ preventScroll: true }); };
+$("more").onclick = () => { const next = items.find((i) => i.el.hidden); all = true; filter(); next?.el.querySelector("summary")?.focus({ preventScroll: true }); };
 show();
 filter();
