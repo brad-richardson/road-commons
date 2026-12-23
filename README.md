@@ -2,7 +2,7 @@
 
 Speed limits and traffic volumes that road agencies publish under open terms, collected in one place, each with its agency's credit line and license.
 
-**See the page: <https://roadcommons.org/>.** 81 of the data sets can be downloaded, converted to Parquet tables: [how to use them](https://data.roadcommons.org/2026-12-22/README.md), [list of all files](https://data.roadcommons.org/2026-12-22/index.csv).
+**See the page: <https://roadcommons.org/>.** 142 of the data sets can be downloaded, converted to Parquet tables: [how to use them](https://data.roadcommons.org/2026-12-23/README.md), [list of all files](https://data.roadcommons.org/2026-12-23/index.csv).
 
 For any question, correction or suggestion, please [file an issue](https://github.com/brad-richardson/road-commons/issues).
 
@@ -16,15 +16,15 @@ Road agencies that got an email from us: see [what we ask](https://roadcommons.o
 |---|---|
 | `id` | our stable name for the source |
 | `publisher`, `title`, `place`, `country_codes` | the agency, its data set and where it applies |
-| `speed_limits_km`, `traffic_volumes_km`, `observed_speeds_km` | length of road with a value. Files overlap, so do not add these up |
-| `speed_limits_points`, `traffic_volumes_points`, `observed_speeds_points` | number of points or records, where the source has no lengths |
+| `speed_limits_km`, `traffic_volumes_km`, `observed_speeds_km`, `road_attributes_km` | length of road with a value. Files overlap, so do not add these up |
+| `speed_limits_points`, `traffic_volumes_points`, `observed_speeds_points`, `road_attributes_points` | number of points or records, where the source has no lengths |
 | `kind_of_values` | what the agency says: share of the length (or of the points) that is posted, a general rule, counted, estimated, or not stated |
 | `origin` | who made the values and how, where it is worth knowing; empty for most sources |
 | `our_check` | what our own check found, and whether the values count as covered on the page |
 | `data_year` | year the values are for, or the year of the publisher's date if only that is known |
 | `last_pulled` | day we last fetched the data, in US Central time |
 | `source_updated` | date the publisher gives for the data or its record; empty if unknown |
-| `update_frequency` | how often the publisher renews it: `continuous`, `daily`, `weekly`, `monthly`, `several times a year`, `yearly`, `every four years`, `every five years`, `one-off`, `ended` or `unknown` |
+| `update_frequency` | how often the publisher renews it: `continuous`, `daily`, `weekly`, `monthly`, `quarterly`, `several times a year`, `yearly`, `every four years`, `every five years`, `on request`, `one-off`, `ended` or `unknown` |
 | `format` | formats the publisher offers |
 | `license`, `license_link`, `terms_checked` | the terms, and the day we last read them |
 | `credit`, `credit_required` | the credit line to show, and whether the license requires one |
@@ -36,5 +36,5 @@ Road agencies that got an email from us: see [what we ask](https://roadcommons.o
 
 - **The page and its code:** [MIT](LICENSE).
 - **The data of each source:** its own license, given in the list. The MIT license does not cover it. A listing does not mean that an agency endorses this project.
-- **Map:** road lengths from [Overture Maps](https://docs.overturemaps.org/attribution/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Outlines from [Natural Earth](https://www.naturalearthdata.com/), public domain.
+- **Map:** road lengths from [Overture Maps](https://docs.overturemaps.org/attribution/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The figures on what the agencies' limits add to OpenStreetMap come from the same two. Outlines from Overture too, with parts from Esri Community Maps contributors and geoBoundaries (CC BY 4.0). Cities in the search and on the map from [Natural Earth](https://www.naturalearthdata.com/), public domain.
 - **Software and font of others,** each with its license beside it: MapLibre GL JS, pmtiles.js, Sofia Sans.

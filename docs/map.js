@@ -74,10 +74,10 @@
       },
       select(k) {
         if (k === key && !first) return;
-        key = k; const p = M.countries[k] || M.states[k], pad = small ? 0.6 : 0.12;
+        key = k; const p = M.countries[k] || M.states[k], pad = small ? 0.2 : 0.12;
         picked.setAttribute("d", p ? p.d : "");
         if (!p) return fly(HOME);
-        const [x, y, w, h] = p.bb, s = Math.max(w * pad, h * pad, ((isState(k) ? 420 : 520) - w) / 2, 0);
+        const [x, y, w, h] = p.bb, s = Math.max(w * pad, h * pad, ((isState(k) ? 300 : small ? 360 : 520) - w) / 2, 0);
         fly([x - s, y - s, w + 2 * s, h + 2 * s]);
       } };
   };

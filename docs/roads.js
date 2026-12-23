@@ -3,7 +3,7 @@
 import { coverageMap } from "./coverage/coverage-map.js";
 import * as maplibregl from "./coverage/lib/maplibre-gl.mjs";
 
-const COLORS = ["sea", "land", "edge", "ink", "bg", "k0", "k1", "k2", "k3", "k4", "k5", "mark"];
+const COLORS = ["sea", "land", "edge", "coast", "ink", "bg", "k0", "k1", "k2", "k3", "k4", "k5", "mark"];
 const near = (f) => new URL(f, import.meta.url).href;
 
 /** The map draws only once it has read the start of the tiles file, but it calls itself loaded without it too. A bad answer gets a second try with nothing remembered; after that the outlines take over. */

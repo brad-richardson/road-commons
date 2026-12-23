@@ -4,8 +4,8 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement, DATA = JSON.parse($("#figures").textContent), PLACES = DATA.places, NONE = DATA.none, SHOW = DATA.attributes;
-  const WORD = { l: "limits", v: "traffic", t: "trucks", n: "lanes", s: "surface" }; // of an attribute, in the address; without one its letter is used
-  const LAYERS = Object.fromEntries([...document.querySelectorAll("[name=layer]")].map((x) => [x.value, x.nextSibling.textContent])); // SHOW and what only the map has
+  const WORD = { l: "limits", v: "traffic", t: "trucks", n: "lanes", s: "surface", r: "attributes" }; // of an attribute, in the address; without one its letter is used
+  const LAYERS = Object.fromEntries([...$("#layer").options].map((x) => [x.value, x.text])); // SHOW and what only the map has
   const VIEWS = ["places", "gaps", "states", "map", "sources"], LONG = 20, MILE = 1.609344;
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), phone = matchMedia("(max-width: 44rem)");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -24,9 +24,16 @@
   const say = (k, a) => {
     const [km, , other, some] = PLACES[k][a], road = PLACES[k].r;
     const more = other ? `${len(other, k)} ${a === "l" ? "look filled in or modeled" : "are modeled or one value for a group of roads"}` : "", [kind, why] = DATA.more[`${k} ${a}`] || ["road"];
-    const from = DATA.from[`${k} ${a}`] ? ` ${DATA.from[`${k} ${a}`]}` : "";
+    const from = (DATA.from[`${k} ${a}`] ? ` ${DATA.from[`${k} ${a}`]}` : "") + (DATA.bare.includes(`${k} ${a}`) ? ' <span class="detailed">The data has no road lines, so the coverage map cannot show it.</span>' : "");
     if (km) return (km > road ? `${len(km, k)}, more than the official total of ${len(road, k)}.` : `${len(km, k)} of ${len(road, k)} of ${kind}.`) + (why ? ` ${why.replace("{}", len(other, k))}` : more ? ` Another ${more}, and are not counted.` : "") + from;
     return more ? `None that count: ${more}.${from}` : some ? "Only points along the road, without a length." : "Nothing open yet.";
+  };
+
+  /** What the agencies' limits add to those of OpenStreetMap, both measured on the map: two digits are as good as that is. */
+  const about = (km, k) => { const x = inUS(k) ? km / MILE : km, unit = inUS(k) ? "miles" : "km"; return x < 100 ? `under 100 ${unit}` : `about ${x >= 1e6 ? `${(x / 1e6).toFixed(1)} million` : (+x.toPrecision(2)).toLocaleString("en-US")} ${unit}`; };
+  const besideOsm = (k) => {
+    const [there, added] = DATA.osm[k] || [];
+    return there ? `<div class="beside"><p>OpenStreetMap, by way of Overture, has speed limits on ${about(there, k)} of road here; the agencies' data adds ${about(added, k)}.</p><p class="note">${$("#osm-credit").innerHTML}</p></div>` : "";
   };
 
   // ---- signs: build.py draws them, here they only change
@@ -121,6 +128,7 @@
     const what = $("#what");
     what.innerHTML = `<p class="crumbs"><a href="#places">All places</a>${isState(k) ? '<a href="#US">United States</a>' : k === "US" ? '<a href="#states">By state</a>' : ""}<button type="button" class="text" data-copy="address">Copy link</button></p><h1 tabindex="-1">${esc(PLACES[k].n)}</h1>`;
     what.append(pair(k));
+    what.insertAdjacentHTML("beforeend", besideOsm(k));
   };
 
   const items = $$("#list > li").map((el) => { const places = el.dataset.p.split(" "); return { el, places, kinds: el.dataset.h.split(" "), lic: el.dataset.l.split(" "), says: el.dataset.s.split(" "), age: el.dataset.y, file: !!$(".get :is(.button, .files)", el), text: plain([$(".who", el).textContent, $(".lic", el).textContent, ...(places.length < 9 ? places.map((k) => PLACES[k]?.n) : [])].join(" ")) }; });
@@ -128,7 +136,7 @@
   for (const i of items) for (const k of i.places) count[k] = (count[k] || 0) + 1;
   const find = ({ q = "", at = "", kind = "", lic = "", says = "", age = "", file = "" }) => { const words = plain(q).split(/\s+/).filter(Boolean); return items.filter((i) => (!at || i.places.includes(at)) && (!kind || i.kinds.includes(kind)) && (!lic || i.lic.includes(lic)) && (!says || i.says.includes(says)) && (!age || i.age === age) && (!file || i.file) && words.every((w) => i.text.includes(w))); };
   const list = () => {
-    const { place: k, q, kind, lic, says, age, file } = state, at = k || state.in, fit = find({ q, at, kind, lic, says, age, file }), finer = lic || says || age, some = kind || finer || file, top = find({ at }).length, most = k ? 1e3 : 12;
+    const { place: k, q, kind, lic, says, age, file } = state, at = k || state.in, fit = find({ q, at, kind, lic, says, age, file }), finer = lic || says || age, some = kind || finer || file, top = find({ at }).length, most = k ? 10 : 12;
     const seen = new Set(all.list ? fit : fit.slice(0, most));
     if (state.source) seen.add(items.find((i) => i.el.id === state.source));
     for (const i of items) {
@@ -138,7 +146,7 @@
       if (files) { const own = document.createElement("span"); own.className = "own files"; own.innerHTML = `<b>Download${$("b", files) ? ` ${esc(PLACES[k].n)}` : ""}:</b>`; own.append(...[...files.children].filter((x) => x.tagName !== "B").map((x) => x.cloneNode(true))); $(".get", i.el).prepend(own); }
       i.el.classList.toggle("wide-source", !!k && (isState(k) ? i.places.filter(isState).length > 1 : i.places.filter((x) => !isState(x)).length > 1));
     }
-    $(k ? "#here" : "#sources").append($("#listing"));
+    if (k) $("#here").append($("#listing")); else $("#lengths").before($("#listing"));
     $("#listing").classList.toggle("few", !!k && top < 4 && !some);
     $("#found").innerHTML = `<b>${fit.length}</b> ${fit.length === 1 ? "source" : "sources"}${fit.length && (some || !k && (q || at)) ? ` of ${k ? top : items.length}` : ""}`;
     $("#found").parentNode.hidden = !fit.length;
@@ -148,6 +156,8 @@
     for (const [id, v] of [["words", q], ["in", state.in], ["kind", kind], ["lic", lic], ["says", says], ["age", age]]) if ($(`#${id}`) !== document.activeElement || id !== "words") $(`#${id}`).value = v;
     if ($("#file")) $("#file").checked = !!file;
     if (finer) $(".finer").open = true;
+    const on = [!k && q, !k && state.in, kind, lic, says, age, file].filter(Boolean).length;
+    $("#filters-on").textContent = on ? ` (${on} on)` : "";
   };
   const reach = (id) => { const el = document.getElementById(id); $(".more", el).open = true; el.tabIndex = -1; el.scrollIntoView(); el.focus({ preventScroll: true }); };
 
@@ -198,6 +208,7 @@
     let made;
     if (location.protocol !== "file:") try { made = await (await import("./roads.js")).mount(box, options); } catch (e) { console.info("The outlines stand in for the detailed map.", e); }
     if (!made) { await outlines(); made = RoadOutlines.mount(box, { ...options, show: SHOW[state.show] ? state.show : "l" }); }
+    if (!made.detailed) $("#layer").replaceChildren(...[...$("#layer").options].filter((x) => SHOW[x.value])); // the outlines have only what has figures by place
     $(".wait", box).remove(); root.classList.add(made.detailed ? "detailed-map" : "simple-map");
     return made;
   };
@@ -213,8 +224,10 @@
     } else if (view === "place") {
       await outlines();
       if (view !== state.view || k !== state.place) return;
-      near ||= RoadOutlines.mount($("#near"), { ...figures, show, small: true, pick: (x) => x && go({ ...blank, show: state.show, view: "place", place: x.code }) });
-      near.show(show); near.select(k);
+      const a = PLACES[k][show][3] ? show : Object.keys(SHOW).find((x) => PLACES[k][x][3]) || show; // what the place has
+      near ||= RoadOutlines.mount($("#near"), { ...figures, show: a, small: true, pick: (x) => x && go({ ...blank, show: state.show, view: "place", place: x.code }) });
+      near.show(a); near.select(k);
+      $("#near-key").innerHTML = `Share of roads with open ${SHOW[a].name.toLowerCase()}: <span>none ${[0, 1, 2, 3, 4, 5].map((n) => `<i class="k${n}"></i>`).join("")} 60% or more</span>${PLACES[k][a][3] && !PLACES[k][a][0] ? ', <span><i class="ko"></i>only points, filled-in or modeled</span>' : ""}`;
     }
   };
 
@@ -223,7 +236,8 @@
     for (const x of $$(".view")) { x.classList.toggle("on", x.id === at); if (x.id === "place") x.hidden = at !== "place"; }
     root.classList.remove("deep");
     root.dataset.show = SHOW[show] ? show : "l";
-    for (const x of $$(`.switch [value="${show}"], #roads [value="${state.roads}"]`)) x.checked = true;
+    for (const x of $$(`.switch [value="${show}"]`)) x.checked = true;
+    $("#layer").value = show; $("#main-roads").checked = state.roads === "m";
     for (const a of $$("nav a, .tabs a")) { const to = a.hash.slice(1); if (to === view || a.closest("nav") && to === at) a.setAttribute("aria-current", a.closest("nav") ? "page" : "true"); else a.removeAttribute("aria-current"); }
     if (shown !== show && SHOW[show]) wall(show);
     if (at === "gaps") { gaps(show); $("#countries").hidden = view === "states"; $("#states").hidden = view !== "states"; }
@@ -240,6 +254,7 @@
 
   // ---- search: one field for places and for the words of the sources
   const ALSO = { US: "usa america", UK: "gb great britain england scotland wales", NL: "holland", CZ: "czech republic", KR: "korea seoul", MM: "burma", CI: "ivory coast", AE: "uae dubai", CD: "congo kinshasa", TR: "turkiye", SZ: "swaziland" };
+  const CITIES = Object.entries(DATA.cities).flatMap(([k, list]) => list.split("|").map((x) => ({ k, city: x.split("~")[0], names: x.split("~").map(plain) })));
   const keys = [...signs.keys()].sort((a, b) => PLACES[a].n.localeCompare(PLACES[b].n));
   const suggest = (text) => {
     const q = plain(text.trim());
@@ -250,7 +265,9 @@
     };
     const bare = Object.keys(NONE).filter((k) => plain(NONE[k]).split(/[\s(]+/).some((w) => w.startsWith(q)) || plain(NONE[k]).startsWith(q)).slice(0, 2).map((k) => ({ none: k }));
     const found = keys.map((k) => [rank(k), k]).filter(([r]) => r < 9).sort((a, b) => a[0] - b[0] || !!count[b[1]] - !!count[a[1]]).slice(0, 6).map(([, k]) => ({ k })), n = find({ q: text }).length;
-    return [...found, ...bare, ...(n ? [{ q: text.trim(), n }] : [])];
+    const cities = q.length < 2 ? [] : CITIES.map((c) => [c.names.includes(q) ? 0 : c.names.some((x) => x.startsWith(q)) ? 1 : 9, c]).filter(([r]) => r < 9).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, c]) => c);
+    const first = cities[0]?.names.includes(q) && !found.some((x) => plain(PLACES[x.k].n) === q) ? [...cities, ...found] : [...found, ...cities]; // a city of just that name comes before places that only begin so
+    return [...first, ...bare, ...(n ? [{ q: text.trim(), n }] : [])];
   };
   {
     const input = $("#q"), box = document.createElement("ul");
@@ -264,13 +281,15 @@
       found = suggest(input.value);
       box.replaceChildren(...found.map((x, i) => {
         const li = document.createElement("li"); li.setAttribute("role", "option"); li.id = `q-${i}`;
-        li.innerHTML = x.none ? `${esc(NONE[x.none])} <span>no road total</span>` : x.k ? `${esc(PLACES[x.k].n)}${isState(x.k) ? ", US" : ""} <span>${count[x.k] ? `${count[x.k]} source${count[x.k] > 1 ? "s" : ""}` : "nothing yet"}</span>` : `Sources that mention “${esc(x.q)}” <span>${x.n}</span>`;
+        li.innerHTML = x.none ? `${esc(NONE[x.none])} <span>no road total</span>` : x.city ? `${esc(x.city)} <span>${esc(PLACES[x.k].n)}</span>` : x.k ? `${esc(PLACES[x.k].n)}${isState(x.k) ? ", US" : ""} <span>${count[x.k] ? `${count[x.k]} source${count[x.k] > 1 ? "s" : ""}` : "nothing yet"}</span>` : `Sources that mention “${esc(x.q)}” <span>${x.n}</span>`;
         if (x.k) li.prepend(newSign(x.k, PLACES[x.k][state.show][3] ? state.show : Object.keys(SHOW).find((a) => PLACES[x.k][a][3]) || "l"));
         return li;
       }));
       if (!found.length) box.innerHTML = '<li class="none" role="option" aria-disabled="true">No place or source by that name. Try the state or country.</li>';
       box.hidden = !input.value.trim(); input.setAttribute("aria-expanded", String(!box.hidden)); mark(-1);
     };
+    const asked = (new URLSearchParams(location.search).get("q") || "").trim(); // from the search field of license-request.html
+    if (asked) { const x = suggest(asked)[0] || { q: asked }; history.replaceState(null, "", location.pathname + address({ ...blank, ...(x.none ? { view: "map", at: x.none } : x.k ? { view: "place", place: x.k } : { view: "sources", q: x.q }) })); }
     const take = (x) => { if (!x) return; close(); input.value = ""; input.blur(); go({ ...blank, show: state.show, ...(x.none ? { view: "map", at: x.none } : x.k ? { view: "place", place: x.k } : { view: "sources", q: x.q }) }); };
     input.addEventListener("input", open);
     input.addEventListener("focus", () => input.value && open());
@@ -290,22 +309,24 @@
     try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; } catch { prompt("Copy this:", text); }
     setTimeout(() => { button.textContent = was; }, 1600);
   };
-  for (const dt of $$("#list dl div:first-child dd")) dt.insertAdjacentHTML("beforeend", ' <button type="button" class="text" data-copy="credit">Copy</button>');
+  for (const line of $$("#list dl .credit-line")) line.insertAdjacentHTML("afterend", ' <button type="button" class="text" data-copy="credit">Copy</button>');
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]'), b = e.target.closest("button");
     if (a?.className === "skip") { e.preventDefault(); $("#main").focus(); }
     else if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { const s = read(a.hash); if (s) { e.preventDefault(); go({ ...s, show: state.show }); if (s.source) reach(s.source); } }
     if (!b) return;
-    if (b.dataset.copy) copy(b, b.dataset.copy === "address" ? location.href : b.dataset.copy === "example" ? $("#example").textContent : b.previousElementSibling.textContent);
+    if (b.getAttribute("aria-controls") === "query") b.setAttribute("aria-expanded", $("#query").classList.toggle("open"));
+    else if (b.dataset.copy) copy(b, b.dataset.copy === "address" ? location.href : b.dataset.copy === "example" ? $("#example").textContent : b.previousElementSibling.textContent);
     else if (b.id === "more") { const next = items.filter((i) => !i.el.hidden).length; all.list = true; list(); const el = items.filter((i) => !i.el.hidden)[next].el; $("a, summary", el).focus({ preventScroll: true }); }
     else if (b.parentNode.className === "ledger") { const box = b.parentNode; all[box.id] = true; gaps(state.show); $$("tbody a", box)[LONG].focus({ preventScroll: true }); }
   });
-  document.addEventListener("change", (e) => { if (e.target.closest(".switch")) go({ [e.target.name === "roads" ? "roads" : "show"]: e.target.value }); if (e.target.id === "order") gaps(state.show); });
+  document.addEventListener("change", (e) => { const x = e.target; if (x.id === "layer" || x.closest(".switch")) go({ show: x.value }); else if (x.id === "main-roads") go({ roads: x.checked ? "m" : "a" }); else if (x.id === "order") gaps(state.show); });
   const FILTER = { words: "q", in: "in", kind: "kind", lic: "lic", says: "says", age: "age", file: "file" };
   $(".find").addEventListener("submit", (e) => e.preventDefault());
   $(".find").addEventListener("input", (e) => { const t = e.target; all.list = false; const y = scrollY; state = { ...state, source: "" }; go({ [FILTER[t.id]]: t.id === "file" ? (t.checked ? "1" : "") : t.value.trim() }); scrollTo(0, y); });
 
-  if (phone.matches) for (const x of $$(".rest")) x.open = false;
+  if (phone.matches) for (const x of $$(".rest, .filters")) x.open = false;
+  phone.addEventListener("change", () => { if (!phone.matches) $(".filters").open = true; }); // its line is hidden there
   state = read(location.hash) || { ...blank };
   if (!calm.matches) root.classList.add("moves");
   draw(blank, false);
