@@ -26,7 +26,7 @@
   /** What a place has of one attribute, in words. DATA.remarks: sentences on it, {} or {km} standing for a length. */
   const say = (k, a) => {
     const [km, , other, some] = PLACES[k][a], road = PLACES[k].road, own = DATA.remarks[`${k} ${a}`] || [];
-    const more = other && !own.some(([x]) => x.includes("{}")) ? `${len(other, k)} ${a === "l" ? "look filled in or modeled" : a === "v" ? "are modeled or one value for a group of roads" : "look filled in by a rule"}` : "";
+    const more = other && !own.some(([x]) => x.includes("{}")) ? `${len(other, k)} ${a === "l" ? "are general limits or look filled in or modeled" : a === "v" ? "are modeled or one value for a group of roads" : "look filled in by a rule"}` : "";
     const rest = [...own.map(([x, n]) => x.replace(/\{(km)?\}/, len(n, k))), DATA.from[`${k} ${a}`], DATA.bare.includes(`${k} ${a}`) && '<span class="detailed">The data has no road lines, so the coverage map cannot show it.</span>'].filter(Boolean).map((x) => ` ${x}`).join("");
     if (km) return (km > road ? `${len(km, k)}, more than the total of ${len(road, k)}.` : `${len(km, k)} of ${len(road, k)} of road.`) + (more ? ` Another ${more}, and are not counted.` : "") + rest;
     return more ? `None that count: ${more}.${rest}` : rest ? `None that count.${rest}` : some ? "Only points along the road, without a length." : "No open data that we know of.";
@@ -239,7 +239,7 @@
     else {
       let p = agencies && PLACES[k][a], words = agencies && say(k, a), part = agencies && share(k, a);
       if (!agencies) {
-        const n = facts.km[onMap(k)] || {}, all = n[roads] || 0, km = n[a + roads] || 0, fill = n[a + (main ? "y" : "x")] || 0, more = fill ? `${len(fill, k)} look filled in or modeled` : "";
+        const n = facts.km[onMap(k)] || {}, all = n[roads] || 0, km = n[a + roads] || 0, fill = n[a + (main ? "y" : "x")] || 0, more = fill ? `${len(fill, k)} are general limits or look filled in or modeled` : "";
         part = all && Math.min(km / all, 1); p = [km, km ? percent(part) : "", fill, km || fill];
         words = !all ? "No roads on the map here." : km ? `${len(km, k)} of ${len(all, k)} of ${main ? "main roads" : "road"}.${more ? ` Another ${more}, and are not counted.` : ""}` : more ? `None that count: ${more}.` : "Nothing open yet.";
       }
@@ -261,7 +261,7 @@
     const { wide, numbers, place: k } = spot, { show, roads } = state, size = (km) => { const x = inUS(k || "") ? km / MILE : km; return (x < 10 ? Math.round(x * 10) / 10 : Math.round(x)).toLocaleString("en-US"); };
     const unit = inUS(k || "") ? "miles" : "km", all = numbers[roads] || 0, km = numbers[show + roads] || 0, fill = numbers[show + (roads === "a" ? "x" : "y")] || 0, p = (100 * km) / all;
     const what = roads === "m" ? "main roads" : "road", name = OPEN[show];
-    $("#square").innerHTML = `<b>${PLACES[k] || NONE[k] ? `${esc(PLACES[k]?.name || NONE[k])}, square` : "Square"} about ${size(wide)} ${unit} wide:</b> ` + (!all ? `no ${what}.` : `${size(all)} ${unit} of ${what}, ` + (km ? `${size(km)} with ${name} (${p < 1 ? "under 1" : p > 99 && p < 99.9 ? "over 99" : Math.round(p)}%).` : `none with ${name}.`) + (fill > all / 200 ? ` On ${size(fill)} ${unit}${km ? " more" : ""} the values look filled in or modeled.` : ""));
+    $("#square").innerHTML = `<b>${PLACES[k] || NONE[k] ? `${esc(PLACES[k]?.name || NONE[k])}, square` : "Square"} about ${size(wide)} ${unit} wide:</b> ` + (!all ? `no ${what}.` : `${size(all)} ${unit} of ${what}, ` + (km ? `${size(km)} with ${name} (${p < 1 ? "under 1" : p > 99 && p < 99.9 ? "over 99" : Math.round(p)}%).` : `none with ${name}.`) + (fill > all / 200 ? ` On ${size(fill)} ${unit}${km ? " more" : ""} the values are general limits or look filled in or modeled.` : ""));
   };
   /** The map by road, or the outlines where that cannot run: without WebGL, without the tiles, or opened as a file. */
   const bigMap = async () => {
