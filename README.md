@@ -2,11 +2,13 @@
 
 Road data anyone can reuse: speed limits, traffic volumes, surface, lanes and road width, published by public agencies, collected in one place, each with its agency's credit line and license.
 
-**See the page: <https://roadcommons.org/>.** 146 tables can be downloaded, in Parquet: [how to use them](https://data.roadcommons.org/2026-12-23/README.md), [list of all files](https://data.roadcommons.org/2026-12-23/index.csv).
+**See the page: <https://roadcommons.org/>.** 327 tables can be downloaded, in Parquet: [how to use them](https://data.roadcommons.org/2026-12-24/README.md), [list of all files](https://data.roadcommons.org/2026-12-24/index.csv).
 
 For any question, correction or suggestion, please [file an issue](https://github.com/brad-richardson/road-commons/issues).
 
-Road agencies that got an email from us: see [what we ask](https://roadcommons.org/license-request.html).
+What you may do with the data, and how to give credit: [Using the data](https://roadcommons.org/use.html).
+
+For road agencies: [what a data set needs so that we can list it](https://roadcommons.org/license-request.html).
 
 `docs/` holds the page, and `docs/sources.csv` has its list. A program writes both, so please file an issue instead of sending changes.
 
@@ -26,9 +28,11 @@ One row for each data set that we converted. On the page, data sets of one sourc
 | `data_year` | year the values are for, or the year of the publisher's date if only that is known |
 | `last_pulled` | day we last fetched the data, in US Central time |
 | `source_updated` | date the publisher gives for the data or its record; empty if unknown |
-| `update_frequency` | how often the publisher renews it: `continuous`, `daily`, `weekly`, `monthly`, `quarterly`, `several times a year`, `yearly`, `every four years`, `every five years`, `on request`, `one-off`, `ended` or `unknown` |
+| `update_frequency` | how often the publisher renews it: `continuous`, `daily`, `weekly`, `monthly`, `quarterly`, `several times a year`, `yearly`, `every two years`, `every four years`, `every five years`, `on request`, `one-off`, `ended` or `unknown` |
 | `format` | formats the publisher offers |
 | `license`, `license_link`, `terms_checked` | the terms, and the day we last read them |
+| `share_alike` | `yes` if what you make from the data and pass on has to carry the same license |
+| `osm_import` | whether the license lets the data into OpenStreetMap: `yes`; `yes, permission on file`, where the agency gave OpenStreetMap a permission; `needs permission`; `not settled`, where we found no clear answer; or `no`. For the French Licence Ouverte it is `not settled`: the French OpenStreetMap community accepts it ([wiki page, in French](https://wiki.openstreetmap.org/wiki/FR:OpenData)), but the Foundation's page does not name it. Not legal advice |
 | `credit`, `credit_required` | the credit line to show, and whether the license requires one |
 | `info_page` | the publisher's page about the data |
 | `download_page` | the publisher's own file or service, which may show only a part of the data at a time; empty if it is the info page, or no single address worked when we tested it |
@@ -39,5 +43,4 @@ One row for each data set that we converted. On the page, data sets of one sourc
 
 - **The page and its code:** [MIT](LICENSE).
 - **The data of each source:** its own license, given in the list. The MIT license does not cover it. A listing does not mean that an agency endorses this project.
-- **Map:** road lengths from [Overture Maps](https://docs.overturemaps.org/attribution/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The figures on what the agencies' limits add to OpenStreetMap come from the same two. Outlines from Overture too, with parts from Esri Community Maps contributors and geoBoundaries (CC BY 4.0). Cities in the search from Overture as well, those of New Zealand from Land Information New Zealand (CC BY 4.0). The names of towns on the map are from Natural Earth, public domain.
-- **Software and font of others,** each with its license beside it: MapLibre GL JS, pmtiles.js, Sofia Sans.
+- **Maps, road lengths and the comparison with OpenStreetMap:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Overture Maps Foundation](https://docs.overturemaps.org/attribution/). [All credits](https://roadcommons.org/credits.html), also for borders, names, software and font.

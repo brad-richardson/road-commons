@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="For road agencies that got an email from Road Commons: what we ask, why, and what happens with your answer.">
-<title>Did we ask you about a license? Road Commons</title>
+<meta name="description" content="For road agencies: what the page of a data set needs so that others may reuse the data, a text to copy, and where to put it.">
+<title>For road agencies | Road Commons</title>
 <link rel="canonical" href="https://roadcommons.org/license-request.html">
 <link rel="icon" href="favicon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Road Commons">
-<meta property="og:title" content="Did we ask you about a license?">
-<meta property="og:description" content="For road agencies that got an email from Road Commons: what we ask, why, and what happens with your answer.">
+<meta property="og:title" content="For road agencies">
+<meta property="og:description" content="For road agencies: what the page of a data set needs so that others may reuse the data, a text to copy, and where to put it.">
 <meta property="og:url" content="https://roadcommons.org/license-request.html">
 <meta property="og:image" content="https://roadcommons.org/preview.png">
 <meta property="og:image:width" content="1200">
@@ -23,65 +23,164 @@
 <a class="skip" href="#main">Skip to the text</a>
 <header>
   <a class="name" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="st" cx="12" cy="12" r="9"/><circle class="ss" cx="12" cy="12" r="9" pathLength="100"/></svg>Road Commons</a>
-  <nav aria-label="Site"><a href="index.html#regions">Regions</a><a href="index.html#gaps">Gaps</a><a href="index.html#map">Map</a><a href="index.html#sources">Sources</a></nav>
+  <nav aria-label="Site"><a href="index.html#regions">Regions</a><a href="index.html#map">Map</a><a href="index.html#sources">Sources</a><a href="use.html">Reuse</a><a href="license-request.html" aria-current="page">For agencies</a></nav>
   <form class="search" action="index.html" role="search"><label for="q">Find a region or source</label><input id="q" name="q" type="search" placeholder="Country, state, city or agency"></form>
 </header>
 
 <main id="main" tabindex="-1">
 <section>
-  <h1>Did we ask you about a license?</h1>
+  <h1>For road agencies</h1>
   <p class="wide"><a href="index.html">Road Commons</a> collects open road data from public agencies in one place: speed limits, traffic volumes, surface, lanes and road width.
-    Others may reuse your data only if its terms say so. That is why we ask.</p>
+    We list a data set only if its terms are published and say that others may reuse it.</p>
   <div class="cols">
     <div>
-      <h2>What we ask</h2>
-      <ol>
-        <li>May others copy your data and pass it on, also for commercial use?</li>
-        <li>May it be changed, for example converted to another format?</li>
-        <li>Which credit line should appear with it?</li>
-      </ol>
-      <p>If you can speak for the agency, a short reply to our email is enough:</p>
-      <blockquote>Yes. [Data set] may be used under [license, for example CC BY 4.0 or public domain]. Credit: [your agency].</blockquote>
+      <h2>Two lines are enough</h2>
+      <p>Put them on the public page of the data, with your own license and credit line:</p>
+      <div class="paste"><button type="button" class="button" aria-live="polite" hidden>Copy</button><pre tabindex="0" id="license-text">License: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Credit: [your agency]</pre></div>
+      <p>An email to us cannot replace that. Everyone who uses the data later must be able to check its license.</p>
     </div>
-    <div>
-      <h2>What happens then</h2>
-      <p><b>If you say yes,</b> we list the data with your credit line, your license and a link to your page. It is no work for you: we use the file you already publish.</p>
-      <p><b>If you say no,</b> the data stays out.</p>
-      <p>A listing does not mean that an agency endorses this project.</p>
-      <p><a href="index.html#regions">See what is covered</a><br><a href="index.html#sources">See the sources already listed</a></p>
+    <div id="need">
+      <h2>What the page needs</h2>
+      <ul>
+        <li><b>It is public.</b> The license stands on the page of the data, or on a page that names the data set and is linked from there. Nobody has to sign in to read it.</li>
+        <li><b>A clear license.</b> The page names a license and its version. Or it says in plain words that anyone may copy, change and pass on the data, also commercially.</li>
+        <li><b>A credit line.</b> The page says whom to credit.</li>
+      </ul>
     </div>
   </div>
 </section>
 
-<section>
-  <h2>Which license?</h2>
-  <div class="cols three">
-    <div>
-      <h3><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></h3>
-      <p>Anyone may use the data, with credit to you. Pick it if you want to be named. The most common one in our list: 66 of 205 sources.</p>
-      <p class="ex">Used by, for example, the <a href="https://www.arcgis.com/home/item.html?id=6fcba8618ae744949630da3ea12d90eb">District of Columbia</a> and <a href="https://www.arcgis.com/home/item.html?id=44142139e1784d64a034f3ebc1ab2daa">Stonecrest, Georgia</a>.</p>
-    </div>
-    <div>
-      <h3><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></h3>
-      <p>No conditions, like public domain. Pick it if you want the least paperwork.</p>
-      <p class="ex">Used by, for example, the <a href="https://www.arcgis.com/home/item.html?id=6e5a095d5be94db2890af19df0d039c1">Kentucky Transportation Cabinet</a> and <a href="https://www.arcgis.com/home/item.html?id=bfb0c69b7e6d4a3e9efb6ad1a9441212">Columbus, Ohio</a>.</p>
-    </div>
-    <div>
-      <h3>Your government's open license</h3>
-      <p>Some governments have their own, such as <a href="https://www.ontario.ca/page/open-government-licence-ontario">Ontario's</a> and <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">the UK's</a>. Pick it if yours already uses one.</p>
-      <p class="ex">Used by, for example, <a href="https://www.arcgis.com/home/item.html?id=96ba82997d0c4de199c6c18995bf7cb5">Ontario's road network</a> and <a href="https://www.arcgis.com/home/item.html?id=a849653f5f034cb6931887ff671d9fb0">National Highways</a> in England.</p>
-    </div>
-  </div>
-  <p class="wide">With a license that rules out commercial use or changes, we could not include the data.</p>
-  <p class="wide">More help: the <a href="https://creativecommons.org/chooser/">Creative Commons chooser</a> asks a few questions and names a license.
-    The US government has a <a href="https://resources.data.gov/open-licenses/">list of open licenses for data</a>, written for federal agencies.
-    GitHub's <a href="https://choosealicense.com/non-software/">Choose a License</a> has one short paragraph on data.</p>
+<section id="steps">
+  <h2>Four steps</h2>
+  <p class="wide">Not your decision, or not your site? There are <a href="#texts">three texts to pass on</a>.</p>
+  <ol class="rows steps">
+    <li id="which">
+      <svg class="sign c1" viewBox="0 0 48 48" aria-hidden="true"><circle class="sf" cx="24" cy="24" r="20"/><circle class="st" cx="24" cy="24" r="20"/><circle class="ss" style="--p:25" pathLength="100" transform="rotate(-90 24 24)" cx="24" cy="24" r="20"/><text x="24" y="31.5">1</text></svg>
+      <h3>Choose a license</h3>
+      <div class="do">
+      <p>First check whether a law, policy or contract already decides the terms.</p>
+      <div class="cols three">
+        <div>
+          <h4><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></h4>
+          <p>Anyone may use the data, with credit to you. The most common one in our list: 126 of 363 sources.</p>
+          <p class="ex">Used by, for example, the <a href="https://www.arcgis.com/home/item.html?id=6fcba8618ae744949630da3ea12d90eb">District of Columbia</a> and <a href="https://www.arcgis.com/home/item.html?id=44142139e1784d64a034f3ebc1ab2daa">Stonecrest, Georgia</a>.</p>
+        </div>
+        <div>
+          <h4><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></h4>
+          <p>No conditions, like public domain.</p>
+          <p class="ex">Used by, for example, the <a href="https://www.arcgis.com/home/item.html?id=6e5a095d5be94db2890af19df0d039c1">Kentucky Transportation Cabinet</a> and <a href="https://www.arcgis.com/home/item.html?id=bfb0c69b7e6d4a3e9efb6ad1a9441212">Columbus, Ohio</a>.</p>
+        </div>
+        <div>
+          <h4>Your government's open license</h4>
+          <p>Some governments have their own, such as <a href="https://www.ontario.ca/page/open-government-licence-ontario">Ontario's</a> and <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">the UK's</a>.</p>
+          <p class="ex">Used by, for example, <a href="https://www.arcgis.com/home/item.html?id=96ba82997d0c4de199c6c18995bf7cb5">Ontario's road network</a> and <a href="https://www.arcgis.com/home/item.html?id=a849653f5f034cb6931887ff671d9fb0">National Highways</a> in England.</p>
+        </div>
+      </div>
+        <h4 id="liability">Worried about liability?</h4>
+        <p>A standard license already has a disclaimer, so you need no extra clause of your own. With <a href="https://creativecommons.org/licenses/by/4.0/legalcode.en#s5">CC BY 4.0</a>, you offer the data as is, without warranties, and your liability is limited as far as the law allows. With <a href="https://creativecommons.org/publicdomain/zero/1.0/legalcode.en#limitations">CC0</a>, you offer it as is, without warranties.</p>
+        <h4>Can you take the license back?</h4>
+        <p>No. <a href="https://creativecommons.org/licenses/by/4.0/legalcode.en#s2a1">CC BY 4.0</a> and <a href="https://creativecommons.org/publicdomain/zero/1.0/legalcode.en#waiver">CC0</a> stay valid for data you have already published. But you may <a href="https://creativecommons.org/licenses/by/4.0/legalcode.en#s6c">stop offering the data</a>, or publish later editions under other terms.</p>
+        <h4>What we cannot include</h4>
+        <p>Data whose terms rule out commercial use or changes, or make users pay the agency's legal costs without a limit.</p>
+        <p class="soft">More help: the <a href="https://creativecommons.org/chooser/">Creative Commons chooser</a>, and the US government's <a href="https://resources.data.gov/open-licenses/">list of open licenses for data</a>, written for federal agencies. This page is not legal advice.</p>
+      </div>
+    </li>
+    <li id="where">
+      <svg class="sign c1" viewBox="0 0 48 48" aria-hidden="true"><circle class="sf" cx="24" cy="24" r="20"/><circle class="st" cx="24" cy="24" r="20"/><circle class="ss" style="--p:50" pathLength="100" transform="rotate(-90 24 24)" cx="24" cy="24" r="20"/><text x="24" y="31.5">2</text></svg>
+      <h3>Put it on the page of the data</h3>
+      <div class="do">
+        <dl class="where">
+          <div><dt>ArcGIS Online</dt><dd>Open the item page. On the "Overview" tab, select "Edit" next to "Terms of use" and enter the license. Do the same next to "Acknowledgments" for the credit line. <a href="https://doc.esri.com/en/arcgis-online/latest/manage-data/configure-item-details.html">Esri's guide</a></dd></div>
+          <div><dt>ArcGIS Hub</dt><dd>Select "Manage" next to the item, then "Details". Pick the license at "Choose terms of use". <a href="https://doc.esri.com/en/arcgis-hub/latest/build/manage-content-items.html">Esri's guide</a></dd></div>
+          <div><dt>Socrata (Tyler Data &amp; Insights)</dt><dd>Select "Edit" on the page of the data set, then "Edit Dataset Metadata". Fill in "Licensing &amp; Attribution". Select "Save", then "Update" to publish it. <a href="https://support.socrata.com/hc/en-us/articles/202949888-Edit-dataset-metadata">Tyler's guide</a>, <a href="https://support.socrata.com/hc/en-us/articles/115016067067-Using-the-Data-Insights-Data-Management-Experience">all fields</a></dd></div>
+          <div><dt>CKAN</dt><dd>Select "Edit" on the page of the data set. Pick the license in the list "License" and put the credit line into "Description". Select "Update dataset". <a href="https://docs.ckan.org/en/2.12/user-guide.html">CKAN's guide</a></dd></div>
+          <div><dt>Your own website</dt><dd>Put the text next to the download link.</dd></div>
+        </dl>
+        <p class="soft">Some names can differ on your site.</p>
+        <p>Two pages that show it well:</p>
+        <ul class="good">
+          <li><a href="https://www.arcgis.com/home/item.html?id=b169d6ec2d8947f9a18f8a7977cf8d28">Traffic counts of Sioux Falls, South Dakota</a> (ArcGIS): the license is under "Terms of use", the credit line under "Acknowledgments".</li>
+          <li><a href="https://www.data.qld.gov.au/dataset/5d74e022-a302-4f40-a594-f1840c92f671">Traffic census of Queensland, Australia</a> (CKAN): the license is under "License", the agency's name above it.</li>
+        </ul>
+      </div>
+    </li>
+    <li id="check">
+      <svg class="sign c1" viewBox="0 0 48 48" aria-hidden="true"><circle class="sf" cx="24" cy="24" r="20"/><circle class="st" cx="24" cy="24" r="20"/><circle class="ss" style="--p:75" pathLength="100" transform="rotate(-90 24 24)" cx="24" cy="24" r="20"/><text x="24" y="31.5">3</text></svg>
+      <h3>Check it as a visitor</h3>
+      <div class="do">
+        <p>Open the page in a private browser window, without signing in. The license and the credit line should be there.</p>
+      </div>
+    </li>
+    <li id="then">
+      <svg class="sign c1" viewBox="0 0 48 48" aria-hidden="true"><circle class="sf" cx="24" cy="24" r="20"/><circle class="st" cx="24" cy="24" r="20"/><circle class="ss" style="--p:100" pathLength="100" transform="rotate(-90 24 24)" cx="24" cy="24" r="20"/><text x="24" y="31.5">4</text></svg>
+      <h3>Tell us</h3>
+      <div class="do">
+        <p><a href="https://github.com/brad-richardson/road-commons/issues">File an issue on GitHub</a>, or answer our email if you got one.</p>
+        <p><b>What happens then:</b> we read the page, list the data with your license and credit line, and link to it. We use the file that you already publish.</p>
+        <p>If you do not want that, the data stays out. A listing does not mean that an agency endorses this project.</p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<section id="texts">
+  <h2>Three texts to pass on</h2>
+  <p class="wide">Fill in the parts in [brackets].</p>
+  <details>
+    <summary>If someone else decides: a request to the person who approves licenses</summary>
+    <p>First check whether a law, policy or contract already sets the terms.</p>
+    <div class="paste"><button type="button" class="button" aria-live="polite" hidden>Copy</button><pre tabindex="0" id="approval-text">May we publish this data set for anyone to copy, change and share, also commercially? [name of the data set, link]
+
+Once the data is published, a license such as CC BY 4.0 or CC0 cannot be taken back for it.
+
+Which license and version should we put on its page? Please send the link to the license and the exact credit line to use.</pre></div>
+  </details>
+  <details>
+    <summary>If someone else runs the site: a message to the person who manages your GIS portal</summary>
+    <div class="paste"><button type="button" class="button" aria-live="polite" hidden>Copy</button><pre tabindex="0" id="message-text">Hello,
+Please add a license to the public page of this data set: [name of the data set, link]
+License: [license with version, link to its text]
+Credit line: [your agency]
+Where: in ArcGIS Online, on the "Overview" tab of the item page, select "Edit" next to "Terms of use" for the license and next to "Acknowledgments" for the credit line. In another system, use its license field.
+Why: without a license on the page, others cannot tell whether they may reuse the data.
+Approved by: [name or office, date]
+Afterwards, please open the page in a private browser window, without signing in, and check that both are there. Thank you!</pre></div>
+  </details>
+  <details>
+    <summary>If you are not sure where to start: a text for an AI assistant that guides you</summary>
+    <div class="paste"><button type="button" class="button" aria-live="polite" hidden>Copy</button><pre tabindex="0" id="assistant-text">I work for a public agency. We want to put a license on the public page of a data set, so that everyone can see how they may reuse the data. Please guide me, one step at a time, and wait for my answer after each step.
+
+Page of the data: [link]
+Agency and place: [agency, state or country]
+
+- Find out which system the page runs on. If you cannot open the page or cannot tell, ask me what I see.
+- Help me choose a license. First ask whether a law, a policy or a contract already says which licenses we may use. Then explain the ones that are allowed in plain words. Prefer a standard license, such as CC BY 4.0, CC0 1.0 or our government's open license, to clauses of our own. Standard licenses already say that the data comes without warranties.
+- Tell me who in an agency like ours usually has to approve this, and help me ask them. Go on only when I say that it is approved.
+- Give me the steps, click by click, to put the license with its version and link, and the credit line, on the page. Use the current guide of the system's maker and give me the link to it. If you are not sure what a button is called, say so.
+- At the end, show me how to check the result as a visitor who is not signed in: open the page in a private browser window and look for the license, its link and the credit line.
+
+Do not invent a license, a rule or a source. Do not say that something is approved unless I told you so. Do not ask for passwords or other sign-in details. Send legal questions to our legal office.</pre></div>
+  </details>
+  <p class="wide"><a href="index.html#regions">See what is covered</a>, <a href="index.html#sources">the sources already listed</a>, or <a href="use.html">what users may do with the data</a>.</p>
 </section>
 </main>
 
 <footer>
   <p>For any question, correction or suggestion, please <a href="https://github.com/brad-richardson/road-commons/issues">file an issue on GitHub</a> (public, needs a free account).</p>
   <p>An independent project, not a government site.</p>
+  <p><a href="credits.html#no-warranty">Provided as is, without warranty.</a></p>
 </footer>
+<script>
+for (const button of document.querySelectorAll(".paste button")) {
+  const text = button.nextElementSibling;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text.textContent); button.textContent = "Copied"; }
+    catch { getSelection().selectAllChildren(text); button.textContent = "Selected, now copy it"; }
+    setTimeout(() => { button.textContent = "Copy"; }, 2500);
+  });
+}
+</script>
 </body>
 </html>

@@ -70,7 +70,7 @@
       show(a) {
         show = a;
         for (const el of all) { const c = shade(el.dataset.k); el.setAttribute("class", `k${c}`); el.style.fill = c === "o" ? `url(#${id})` : ""; }
-        svg.setAttribute("aria-label", `Map: share of road length with ${attributes[a].open}, by country and US state. The list of gaps has the same figures.`);
+        svg.setAttribute("aria-label", `Map: share of road length with ${attributes[a].open}, by country and US state. The regions have the same figures.`);
       },
       select(k) {
         if (k === key && !first) return;
