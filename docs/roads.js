@@ -18,7 +18,7 @@ const opened = async (map) => {
   });
 };
 
-export async function mount(box, { tiles, names, show, roads, pick, square }) {
+export async function mount(box, { tiles, open, show, roads, pick, square }) {
   // the tiles must be there and must come in parts; otherwise page.js takes the outlines
   const stop = new AbortController(), first = await fetch(tiles, { headers: { Range: "bytes=0-6" }, signal: stop.signal, cache: "no-store" });
   if (first.status !== 206) { stop.abort(); throw new Error(`no tiles: ${first.status}`); }
@@ -56,7 +56,7 @@ export async function mount(box, { tiles, names, show, roads, pick, square }) {
   } catch (e) { map?.map.remove(); canvas.remove(); throw e; }
   const inner = map.map, frame = inner.getCanvas();
   /** The module describes a place with its own km, which this site does not show. */
-  const label = () => { const text = `Map: share of road length with open ${names[show].toLowerCase()}, by square. The list of gaps has the figures by country and US state.`; if (frame.getAttribute("aria-label") !== text) frame.setAttribute("aria-label", text); };
+  const label = () => { const text = `Map: share of road length with ${open[show]}, by square. The list of gaps has the figures by country and US state.`; if (frame.getAttribute("aria-label") !== text) frame.setAttribute("aria-label", text); };
   new MutationObserver(label).observe(frame, { attributeFilter: ["aria-label"] }); label();
   if (matchMedia("(pointer: coarse)").matches) inner.cooperativeGestures.enable(); // one finger scrolls the page, two move the map
 

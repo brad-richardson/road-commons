@@ -1,20 +1,22 @@
 # Road Commons
 
-Speed limits and traffic volumes that road agencies publish under open terms, collected in one place, each with its agency's credit line and license.
+Road data anyone can reuse: speed limits, traffic volumes, surface, lanes and road width, published by public agencies, collected in one place, each with its agency's credit line and license.
 
-**See the page: <https://roadcommons.org/>.** 142 of the data sets can be downloaded, converted to Parquet tables: [how to use them](https://data.roadcommons.org/2026-12-23/README.md), [list of all files](https://data.roadcommons.org/2026-12-23/index.csv).
+**See the page: <https://roadcommons.org/>.** 146 tables can be downloaded, in Parquet: [how to use them](https://data.roadcommons.org/2026-12-23/README.md), [list of all files](https://data.roadcommons.org/2026-12-23/index.csv).
 
 For any question, correction or suggestion, please [file an issue](https://github.com/brad-richardson/road-commons/issues).
 
 Road agencies that got an email from us: see [what we ask](https://roadcommons.org/license-request.html).
 
-`docs/` holds the page and `docs/sources.csv` its list of sources. A program writes both, so please file an issue instead of sending changes.
+`docs/` holds the page, and `docs/sources.csv` has its list. A program writes both, so please file an issue instead of sending changes.
 
 ## The list, `docs/sources.csv`
 
+One row for each data set that we converted. On the page, data sets of one source are one entry: the same agency, license and credit line, and the same file, or the same info page with values up to the same year. The column `entry` says which rows belong together, so the page has fewer sources than this list has rows. Each `id` leads to its entry: `https://roadcommons.org/#<id>`.
+
 | Column | Meaning |
 |---|---|
-| `id` | our stable name for the source |
+| `id` | our stable name for the data set |
 | `publisher`, `title`, `place`, `country_codes` | the agency, its data set and where it applies |
 | `speed_limits_km`, `traffic_volumes_km`, `observed_speeds_km`, `road_attributes_km` | length of road with a value. Files overlap, so do not add these up |
 | `speed_limits_points`, `traffic_volumes_points`, `observed_speeds_points`, `road_attributes_points` | number of points or records, where the source has no lengths |
@@ -30,11 +32,12 @@ Road agencies that got an email from us: see [what we ask](https://roadcommons.o
 | `credit`, `credit_required` | the credit line to show, and whether the license requires one |
 | `info_page` | the publisher's page about the data |
 | `download_page` | the publisher's own file or service, which may show only a part of the data at a time; empty if it is the info page, or no single address worked when we tested it |
-| `our_file` | our converted tables of this source, Parquet; several addresses have a space between them |
+| `our_file` | our converted tables, Parquet; several addresses have a space between them |
+| `entry` | the `id` under which the page lists this data set, alone or together with others of the same source |
 
 ## Licenses
 
 - **The page and its code:** [MIT](LICENSE).
 - **The data of each source:** its own license, given in the list. The MIT license does not cover it. A listing does not mean that an agency endorses this project.
-- **Map:** road lengths from [Overture Maps](https://docs.overturemaps.org/attribution/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The figures on what the agencies' limits add to OpenStreetMap come from the same two. Outlines from Overture too, with parts from Esri Community Maps contributors and geoBoundaries (CC BY 4.0). Cities in the search and on the map from [Natural Earth](https://www.naturalearthdata.com/), public domain.
+- **Map:** road lengths from [Overture Maps](https://docs.overturemaps.org/attribution/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The figures on what the agencies' limits add to OpenStreetMap come from the same two. Outlines from Overture too, with parts from Esri Community Maps contributors and geoBoundaries (CC BY 4.0). Cities in the search from Overture as well, those of New Zealand from Land Information New Zealand (CC BY 4.0). The names of towns on the map are from Natural Earth, public domain.
 - **Software and font of others,** each with its license beside it: MapLibre GL JS, pmtiles.js, Sofia Sans.

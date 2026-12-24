@@ -8,7 +8,7 @@
 
   const mount = (box, { places, none, attributes, any, show, pick, small = false }) => {
     /** 1 to 5 by share, o: only points, filled-in or modeled values, 0: nothing */
-    const shade = (k) => { const p = places[k]?.[show]; return !p ? 0 : p[0] ? 1 + [0.01, 0.1, 0.3, 0.6].filter((s) => p[0] / places[k].r >= s).length : p[3] ? "o" : 0; };
+    const shade = (k) => { const p = places[k]?.[show]; return !p ? 0 : p[0] ? 1 + [0.01, 0.1, 0.3, 0.6].filter((s) => p[0] / places[k].road >= s).length : p[3] ? "o" : 0; };
     const svg = document.createElementNS(NS, "svg"), id = `${box.id}-hatch`, path = ([k, p]) => `<path data-k="${esc(k)}" d="${p.d}"/>`;
     const $ = (s) => svg.querySelector(s), { US, ...others } = M.countries;
     svg.setAttribute("class", "map"); svg.setAttribute("role", "img");
@@ -30,7 +30,7 @@
       const taken = [], out = [], [x, y, w, h] = view, th = 12 * u, near = u < 1.8;
       const list = [...Object.entries(M.countries).filter(([k]) => k !== "US" || !near), ...(near ? Object.entries(M.states) : [])].filter(([k]) => places[k]).sort((a, b) => (b[0] === key) - (a[0] === key) || b[1].s - a[1].s);
       for (const [k, p] of list) {
-        const n = places[k].n, tw = n.length * 6 * u, [cx, cy] = p.at, r = [cx - tw / 2, cy - th / 2, cx + tw / 2, cy + th / 2];
+        const n = places[k].name, tw = n.length * 6 * u, [cx, cy] = p.at, r = [cx - tw / 2, cy - th / 2, cx + tw / 2, cy + th / 2];
         if (k !== key && (p.bb[2] < tw * 1.05 || p.bb[3] < th * 1.6) || r[0] < x || r[2] > x + w || cy < y || cy > y + h || taken.some((o) => r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1])) continue;
         taken.push(r); out.push(`<text x="${cx}" y="${cy}" dy=".35em" font-size="${th.toFixed(1)}">${esc(n)}</text>`);
       }
@@ -58,7 +58,7 @@
     svg.addEventListener("pointermove", (e) => {
       if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4 || drag.on) { drag.on = true; cancelAnimationFrame(run); put([drag.v[0] - dx * u, drag.v[1] - dy * u, drag.v[2], drag.v[3]]); goal = view; } return; }
       const k = e.pointerType === "mouse" && at(e), p = places[k];
-      tip.hidden = !p && !none[k]; if (!p) tip.textContent = none[k] || ""; else tip.textContent = `${p.n}: ${p[show][1] || (p[show][3] ? "no share known" : "nothing yet")}`;
+      tip.hidden = !p && !none[k]; if (!p) tip.textContent = none[k] || ""; else tip.textContent = `${p.name}: ${p[show][1] || (p[show][3] ? "no share known" : "nothing yet")}`;
     });
     svg.addEventListener("pointerleave", () => { tip.hidden = true; });
     if (!small) svg.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && e.button === 0) drag = { x: e.clientX, y: e.clientY, v: view }; });
@@ -70,7 +70,7 @@
       show(a) {
         show = a;
         for (const el of all) { const c = shade(el.dataset.k); el.setAttribute("class", `k${c}`); el.style.fill = c === "o" ? `url(#${id})` : ""; }
-        svg.setAttribute("aria-label", `Map: share of road length with open ${attributes[a].name.toLowerCase()}, by country and US state. The list of gaps has the same figures.`);
+        svg.setAttribute("aria-label", `Map: share of road length with ${attributes[a].open}, by country and US state. The list of gaps has the same figures.`);
       },
       select(k) {
         if (k === key && !first) return;
