@@ -26,13 +26,14 @@
   <nav aria-label="Site"><a href="index.html#regions">Regions</a><a href="index.html#map">Map</a><a href="index.html#sources">Sources</a><a href="use.html" aria-current="page">Reuse</a><a href="license-request.html">For agencies</a></nav>
   <form class="search" action="index.html" role="search"><label for="q">Find a region or source</label><input id="q" name="q" type="search" placeholder="Country, state, city or agency"></form>
 </header>
+<script src="header.js"></script>
 
 <main id="main" tabindex="-1">
 <section class="top">
   <div>
     <h1>Using the data</h1>
-    <p class="lead">Each source keeps the license of the agency that published it. We add no conditions of our own.</p>
-    <p class="wide">Most sources ask only for credit. 56 ask for nothing. Find your goal below to see what applies to you.</p>
+    <p class="lead">Each source keeps the license of its publisher. Road Commons adds no conditions of its own.</p>
+    <p class="wide">Most sources ask only for credit. 56 ask for nothing.</p>
   </div>
   <figure class="count">
     <svg class="sign c3" viewBox="0 0 48 48" aria-hidden="true"><circle class="sf" cx="24" cy="24" r="20"/><circle class="st" cx="24" cy="24" r="20"/><circle class="ss" style="--p:98.11" pathLength="100" transform="rotate(-90 24 24)" cx="24" cy="24" r="20"/><text x="24" y="30.5">363</text></svg>
@@ -152,12 +153,12 @@
       <ul>
         <li><b>Name the publisher.</b> Each source has a credit line for this. Use it word for word.</li>
         <li><b>Link to the license,</b> and to the data where you can.</li>
-        <li><b>Say that the data was changed.</b> Our conversion to a table already counts as a change.</li>
+        <li><b>Say that the data was changed.</b> The conversion to a table by Road Commons already counts as a change.</li>
         <li><b>Not suggest</b> that the agency endorses you or your product.</li>
       </ul>
       <p>Do the same for the other licenses that ask for credit. Some also want the date of the data or a set sentence.</p>
       <p>Credit line and license stand with each entry under <a href="index.html#sources">Sources</a> and in <a href="sources.csv">sources.csv</a>.</p>
-      <p>Our own work, collecting and converting, is under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>: no conditions. You do not have to credit Road Commons.</p>
+      <p>Road Commons puts its own work, collecting and converting, under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>: no conditions. You do not have to credit Road Commons.</p>
     </div>
     <div>
       <h3>One source</h3>
@@ -187,7 +188,7 @@ Road Commons converted the data to tables. We grouped the speed limits into rang
   <dl class="where">
     <div><dt>Yes</dt><dd>The license fits, as with public domain, CC0 and the UK's Open Government Licence: 89 sources. 18 more say "Yes, permission on file": the license alone is not enough, but the publisher already gave OpenStreetMap a permission. The filter shows both.</dd></div>
     <div><dt>Needs permission</dt><dd>The publisher has to agree first, as with CC BY and Germany's attribution license: 143 sources.</dd></div>
-    <div><dt>Not settled</dt><dd>We found no clear answer, as with France's Licence Ouverte, so do not count on it: 113 sources.</dd></div>
+    <div><dt>Not settled</dt><dd>No clear answer was found, as with France's Licence Ouverte, so do not count on it: 113 sources.</dd></div>
     <div><dt>No</dt><dd>The license does not allow it, as with share-alike licenses: 7 sources.</dd></div>
   </dl>
 </section>
@@ -195,14 +196,12 @@ Road Commons converted the data to tables. We grouped the speed limits into rang
 <section id="notice">
   <h2>No warranty</h2>
   <p class="wide">The data can be wrong, incomplete or out of date. Do not rely on it for driving, navigation or safety decisions. <a href="credits.html#no-warranty">The full notice</a></p>
-  <p class="wide soft">This page explains the licenses as we understand them. It is not legal advice.</p>
+  <p class="wide soft">This page explains the licenses as Road Commons understands them. It is not legal advice.</p>
 </section>
 </main>
 
 <footer>
-  <p>For any question, correction or suggestion, please <a href="https://github.com/brad-richardson/road-commons/issues">file an issue on GitHub</a> (public, needs a free account).</p>
-  <p>An independent project. No agency runs or endorses it.</p>
-  <p><a href="credits.html#no-warranty">Provided as is, without warranty.</a></p>
+  <p>An independent project, provided as is. <a href="credits.html">About and privacy</a> · <a href="https://github.com/brad-richardson/road-commons/issues">Report a problem</a></p>
 </footer>
 <script>
 for (const button of document.querySelectorAll(".paste button")) {
@@ -215,5 +214,6 @@ for (const button of document.querySelectorAll(".paste button")) {
   });
 }
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "432770d3fdbf41ff8a05c4526e5829b1"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
