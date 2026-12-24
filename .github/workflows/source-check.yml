@@ -1,0 +1,33 @@
+name: Weekly source check
+
+# Asks every publisher once a week whether its data is newer than our copy, and whether the license page still says the same. See checks/README.md.
+on:
+  schedule:
+    - cron: "23 9 * * 1" # Mondays, 09:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # to save the results in checks/
+
+concurrency:
+  group: source-check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Test the check itself
+        run: cd checks && uv run --no-project --with pytest==9.2.0 --with certifi==2026.11.20 --with protego==0.7.0 python -m pytest -q .
+      - name: Ask the publishers
+        run: uv run checks/check.py
+      - name: Save the results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add checks/status.csv checks/state.json
+          git diff --cached --quiet || git commit -m "Source check of $(date -u +%F)"
+          git pull --rebase
+          git push
