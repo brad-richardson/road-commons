@@ -1,6 +1,6 @@
 "use strict";
 /* All content is in index.html. This file shows one view at a time, switches between the attributes, filters the list of sources and puts together the page of a region.
-   The address names what is shown: #regions #map #sources, a region (#NO, #US-FL) or a source by its id, and then &show=traffic&order=missing&data=l&license=pd&values=c&from=old&in=NO&file=1&sharealike=hide&osm=yes&q=toronto&at=NO
+   The address names what is shown: #regions #map #sources #openstreetmap (its link is on the first view), a region (#NO, #US-FL) or a source by its id, and then &show=traffic&order=missing&data=l&license=pd&values=c&from=old&in=NO&file=1&sharealike=hide&osm=yes&q=toronto&at=NO
    #gaps and #states, a view of its own until December 2026, lead to the regions in the order "Most missing first" */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -8,7 +8,7 @@
   const WORD = { l: "limits", v: "traffic", t: "trucks", n: "lanes", s: "surface", w: "width", r: "attributes" }; // of an attribute, in the address; without one its letter is used
   const LAYERS = Object.fromEntries([...$("#layer").options].map((x) => [x.value, x.text])); // SHOW and what only the map has
   const OPEN = { t: "open truck volumes", ...Object.fromEntries(Object.entries(SHOW).map(([a, x]) => [a, x.open])) };
-  const VIEWS = ["regions", "map", "sources"], OLD = ["places", "coverage"], MILE = 1.609344;
+  const VIEWS = ["regions", "map", "sources", "openstreetmap"], OLD = ["places", "coverage"], MILE = 1.609344, OPEN_FROM = 0.01;
   const HOME = document.title;
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), phone = matchMedia("(max-width: 44rem)");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -33,7 +33,7 @@
   };
 
   // ---- speed limits of agencies beside those of OpenStreetMap: the figures of build.py, for all roads and for main roads, in the rows that it wrote
-  const OSM = DATA.osm, osmTables = $$(".osm").map((box) => ({ box, all: false, rows: new Map($$("[data-k]", box).map((r) => [r.dataset.k, r])) }));
+  const OSM = DATA.osm, osmTables = $$("#openstreetmap .osm").map((box) => ({ box, all: false, rows: new Map($$("[data-k]", box).map((r) => [r.dataset.k, r])) }));
   const thin = (p) => p[5] == null || p[4] < 0.01 * p[0]; // too little compared to speak for the region: THIN in build.py
   const osmCells = [
     ([road, both, agency, osm], k) => [both + agency + osm, both + agency, both + osm].map((km) => `${!km ? "" : k === "world" ? `${((100 * km) / road).toFixed(1)}%` : percent(km / road)}<i style="--x:${(100 * km) / road}"></i>`),
@@ -65,7 +65,7 @@
       one.removeAttribute("id"); $("button", one).remove(); row.hidden = false; $("b", row).textContent = PLACES[k].name; $("tbody", one).replaceChildren(row);
       return one.outerHTML;
     });
-    return `<div class="beside"><h2>Speed limits: agencies and OpenStreetMap</h2><div class="two">${both.join("")}</div></div>`;
+    return `<div class="beside"><h2>Speed limits: agencies and OpenStreetMap</h2><div class="two">${both.join("")}</div><p><a href="#openstreetmap">Compare all regions</a></p></div>`;
   };
 
   // ---- signs: build.py draws them, here they only change
@@ -129,10 +129,11 @@
       else if (k === "osm" && v === "yes") s.osm = "1";
       else if (k === "q") try { s.q = decodeURIComponent(v); } catch { /* not ours */ }
     }
+    if (s.view === "regions" && s.roads === "m") s.view = "openstreetmap"; // the comparison stood there until December 2026
     return tidy(s);
   };
-  /** The map has other layers than the rest of the site. A choice of roads has the map, and the first view for the comparison with OpenStreetMap. */
-  const tidy = (s) => ({ ...s, show: (s.view === "map" ? LAYERS : SHOW)[s.show] ? s.show : "l", roads: ["map", "regions"].includes(s.view) ? s.roads : "a", by: s.view === "regions" ? s.by : "" });
+  /** The map has other layers than the rest of the site. A choice of roads has the map and the comparison with OpenStreetMap. */
+  const tidy = (s) => ({ ...s, show: (s.view === "map" ? LAYERS : SHOW)[s.show] ? s.show : "l", roads: ["map", "openstreetmap"].includes(s.view) ? s.roads : "a", by: s.view === "regions" ? s.by : "" });
   /** Change something. Another view, place or source is a step for the Back button, a filter is not. */
   const go = (change) => {
     const was = state;
@@ -149,11 +150,19 @@
   let shown = "l", all = {}, map, near;
   const wall = (a) => {
     for (const [k, x] of signs) {
-      if (!any(k)) continue;
       setSign(x.firstElementChild, k, a);
       x.title = `${PLACES[k].name}: ${PLACES[k][a][1] || (PLACES[k][a][3] ? "no share known" : "nothing yet")}${DATA.yellow[k] && PLACES[k][a][3] ? `. ${DATA.yellow[k]}` : ""}`; // a thin sign has no ground
     }
-    for (const box of $$(".lands .signs:not(.blanks)")) box.append(...[...box.children].sort((x, y) => { const [i, j] = [x, y].map((z) => z.hash.slice(1)); return share(j, a) - share(i, a) || any(j) - any(i) || PLACES[j].road - PLACES[i].road; }));
+    const its = (x) => x.hash.slice(1), some = (x) => PLACES[its(x)][a][3], order = (x, y) => share(its(y), a) - share(its(x), a) || some(y) - some(x) || PLACES[its(x)].name.localeCompare(PLACES[its(y)].name);
+    for (const land of $$(".lands section")) { // OPEN_FROM of the road length or more stands open, the rest is behind one fold: as wall() in build.py
+      const fold = $(".rest", land), states = $(".by-state .signs", land), both = [...$$(".open > a, .rest .signs > a", land)].sort(order), rest = both.filter((x) => share(its(x), a) < OPEN_FROM);
+      $(".open", land).replaceChildren(...both.slice(0, both.length - rest.length)); $(".signs", fold).replaceChildren(...rest);
+      if (states) states.append(...[...states.children].sort(order));
+      fold.hidden = !rest.length;
+      $("summary", fold).textContent = rest.length === both.length ? `All ${rest.length} regions have minimal or no coverage` : `${rest.length} region${rest.length === 1 ? "" : "s"} with minimal or no coverage`;
+      const kinds = [0, 0, 0]; for (const x of rest) kinds[PLACES[its(x)][a][0] ? 0 : some(x) ? 1 : 2]++;
+      $$(".kinds li", fold).forEach((li, i) => { li.hidden = !kinds[i]; $("b", li).textContent = kinds[i]; });
+    }
     const big = $(".big svg"), w = SHOW[a].world;
     big.style.setProperty("--p", w[0] / DATA.road * 100); $("text", big).textContent = w[1]; // the world, never more than three characters
   };
@@ -292,15 +301,15 @@
     $("#layer").value = show; $("#main-roads").checked = state.roads === "m";
     for (const a of $$("nav a")) if (a.hash === `#${view}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     if (shown !== show && SHOW[show]) wall(show);
-    if (view === "regions" && (state.roads !== osmRoads || $("#osm-order").value !== osmBy)) osmList();
+    if (view === "openstreetmap" && (state.roads !== osmRoads || $("#osm-order").value !== osmBy)) osmList();
     if (k && (k !== was.place || moved)) place(k);
     if (k !== was.place || source !== was.source || view !== was.view) all = {};
     if (k || view === "sources") list();
-    if (view === "regions") { $("#order").value = by; $(".lands").hidden = !!by; $("#missing").hidden = !by; if (by) missing(show); }
+    if (view === "regions") { $("#order").value = by; $("#key").classList.toggle("all", !!by); $(".lands").hidden = !!by; $("#missing").hidden = !by; if (by) missing(show); }
     if (SHOW[show]) shown = show;
     drawMaps();
     const entry = source && $("h3", document.getElementById(source)).textContent;
-    document.title = (k ? `${PLACES[k].name}: open road data` : { regions: "", map: "Coverage map", sources: entry || "Sources" }[view]) + (k ? "" : view === "regions" ? HOME : " | Road Commons");
+    document.title = (k ? `${PLACES[k].name}: open road data` : { regions: "", map: "Coverage map", sources: entry || "Sources", openstreetmap: "Agencies and OpenStreetMap" }[view]) + (k ? "" : view === "regions" ? HOME : " | Road Commons");
     if (source && source !== was.source) reach(source);
     else if (moved) { scrollTo(0, 0); $(`#${view} h1`).focus({ preventScroll: true }); }
     if (state.to) { if (view === "regions") document.getElementById(state.to).scrollIntoView(); state.to = ""; }
@@ -381,7 +390,7 @@
   $(".find").addEventListener("submit", (e) => e.preventDefault());
   $(".find").addEventListener("input", (e) => { const t = e.target; all.list = false; const y = scrollY; state = { ...state, source: "" }; go({ [FILTER[t.id]]: t.type === "checkbox" ? (t.checked ? "1" : "") : t.value.trim() }); scrollTo(0, y); });
 
-  if (phone.matches) for (const x of $$(".rest, .filters")) x.open = false;
+  if (phone.matches) for (const x of $$(".filters")) x.open = false;
   phone.addEventListener("change", () => { if (!phone.matches) $(".filters").open = true; }); // its line is hidden there
   state = read(location.hash) || { ...blank };
   if (!calm.matches) root.classList.add("moves");
