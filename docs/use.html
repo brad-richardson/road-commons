@@ -15,15 +15,16 @@
 <meta property="og:image" content="https://roadcommons.org/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A round road sign with only a small part of its ring filled. Below it, the signs of some countries, several of them blank.">
+<meta property="og:image:alt" content="A round road sign that says 20%, with that part of its ring filled. Below it, the signs of eight countries, from a full ring to blank ones.">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="ask">
 <a class="skip" href="#main">Skip to the text</a>
 <header>
   <a class="name" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="st" cx="12" cy="12" r="9"/><circle class="ss" cx="12" cy="12" r="9" pathLength="100"/></svg>Road Commons</a>
-  <nav aria-label="Site"><a href="index.html#regions">Regions</a><a href="index.html#map">Map</a><a href="index.html#sources">Sources</a><a href="use.html" aria-current="page">Reuse</a><a href="license-request.html">For agencies</a></nav>
+  <nav aria-label="Site"><a href="index.html#map">Map</a><a href="index.html#regions">Regions</a><a href="index.html#sources">Sources</a><a href="use.html" aria-current="page">Reuse</a><a href="license-request.html">For agencies</a></nav>
   <form class="search" action="index.html" role="search"><label for="q">Find a region or source</label><input id="q" name="q" type="search" placeholder="Country, state, city or agency"></form>
 </header>
 <script src="header.js"></script>
@@ -33,12 +34,29 @@
   <div>
     <h1>Using the data</h1>
     <p class="lead">Each source keeps the license of its publisher. Road Commons adds no conditions of its own.</p>
-    <p class="wide">Most sources ask only for credit. 56 ask for nothing.</p>
+    <p class="wide">Most sources ask only for credit. 52 ask for nothing.</p>
   </div>
   <figure class="count">
-    <svg class="sign c3" viewBox="0 0 48 48" aria-hidden="true"><circle class="sf" cx="24" cy="24" r="20"/><circle class="st" cx="24" cy="24" r="20"/><circle class="ss" style="--p:98.11" pathLength="100" transform="rotate(-90 24 24)" cx="24" cy="24" r="20"/><text x="24" y="30.5">363</text></svg>
-    <figcaption><b>363 of 370 sources</b> may be reused, also in a product that is sold, with a credit at most. The rest is <a href="#share-alike">share-alike</a>.</figcaption>
+    <svg class="sign c3" viewBox="0 0 48 48" aria-hidden="true"><circle class="sf" cx="24" cy="24" r="20"/><circle class="st" cx="24" cy="24" r="20"/><circle class="ss" style="--p:97.88" pathLength="100" transform="rotate(-90 24 24)" cx="24" cy="24" r="20"/><text x="24" y="30.5">370</text></svg>
+    <figcaption><b>370 of 378 sources</b> may be reused, also in a product that is sold, with a credit at most. The rest is <a href="#share-alike">share-alike</a>.</figcaption>
   </figure>
+</section>
+
+<section id="get">
+  <h2>Get the data</h2>
+  
+  <p class="wide">The downloads stand with each <a href="index.html#regions">region</a> and each <a href="index.html#sources">source</a>: 362 tables, 20.1 GB in all, in Parquet. DuckDB, QGIS and pandas can open it. <a href="https://data.roadcommons.org/2026-12-25.0/README.md">How to use the files</a>, <a href="https://data.roadcommons.org/2026-12-25.0/index.csv">list of all files</a></p>
+  <p class="wide">Or ask for a part without a download, for example in DuckDB:</p>
+  <div class="paste"><button type="button" class="button" aria-live="polite" hidden>Copy</button><pre class="sql" tabindex="0" id="example">-- Roads in Oslo by speed limit in km/h, without share-alike tables
+SET VARIABLE files = (
+  SELECT list(url) FROM &#x27;https://data.roadcommons.org/2026-12-25.0/index.parquet&#x27;
+  WHERE country = &#x27;no&#x27; AND state = &#x27;03&#x27; AND theme = &#x27;speed_limits&#x27; AND &quot;group&quot; = &#x27;open&#x27;);
+SELECT speed_limit, round(sum(length_m) / 1000) AS km
+FROM read_parquet(getvariable(&#x27;files&#x27;))
+WHERE speed_limits IS NOT NULL  -- without values that look filled in. Leave this line out to see all that the agency gives
+GROUP BY speed_limit ORDER BY speed_limit;</pre></div>
+  
+  
 </section>
 
 <section id="goals">
@@ -47,98 +65,43 @@
     <li id="most">
       <h3>Use as much as possible, also in a product I sell</h3>
       <p class="verdict">Yes. Give credit, nothing more.</p>
-      <div class="do">
-        <p>Take any source that is not share-alike. <a href="#credit">Credit each one you use.</a></p>
-        <details>
-          <summary>The rule behind this</summary>
-          <p>All 363 of them allow commercial use. None asks you to share what you build.</p>
-          <p>Where an entry says "Credit (not required)", you may leave the credit out.</p>
-        </details>
-      </div>
+      <div class="do"><p>Take any source that is not share-alike. <a href="#credit">Credit each one you use</a>, unless its entry says that credit is not required.</p></div>
     </li>
     <li id="inside">
       <h3>Use it inside my company or for research</h3>
       <p class="verdict">Yes. For nearly all sources, the duties start when you publish.</p>
-      <div class="do">
-        <p>Keep a list of the sources you used. Then the credit is ready on the day you publish.</p>
-        <details>
-          <summary>The rule behind this</summary>
-          <p>Credit and share-alike are mostly duties toward the people you give something to. The OpenStreetMap Foundation <a href="https://osmfoundation.org/wiki/Licence/Licence_and_Legal_FAQ">says this</a> of its own data: what you only use internally, you do not have to share.</p>
-          <p>An app, a map or a data set for customers is not inside. Publishing a paper is not either. If it has a map from a changed OpenStreetMap database, the goal <a href="#fill-gaps">"Fill only the gaps"</a> applies.</p>
-        </details>
-      </div>
+      <div class="do"><p>Keep a list of the sources you used. An app, a map or data for customers counts as publishing, and so does a paper.</p></div>
     </li>
     <li id="picture">
       <h3>Make a map or a picture</h3>
       <p class="verdict">Yes. Put the credit on or beside it.</p>
-      <div class="do">
-        <p><a href="#credit">Credit the sources</a> that the picture shows, and OpenStreetMap if it is in the picture.</p>
-        <details>
-          <summary>The rule behind this</summary>
-          <p>A map from unchanged OpenStreetMap data asks only for credit. If you filled gaps in the data, the goal <a href="#fill-gaps">"Fill only the gaps"</a> applies.</p>
-          
-          <p>With a share-alike source in the picture, read that source's license first. The picture may have to carry the same license.</p>
-          
-        </details>
-      </div>
+      <div class="do"><p><a href="#credit">Credit the sources</a> that the picture shows, and OpenStreetMap if it is in the picture. A picture with a share-alike source may have to carry the same license, so read that license first.</p></div>
     </li>
     <li id="beside">
       <h3>Use it beside roads from OpenStreetMap or Overture</h3>
       <p class="verdict">Yes, if each kind of information has one origin per region.</p>
-      <div class="do">
-        <p>For example, use OpenStreetMap's roads and take <b>all speed limits</b> of a region from agencies. The agency data then keeps its own terms. Credit both.</p>
-        <details>
-          <summary>The rule behind this</summary>
-          <p>OpenStreetMap and Overture's roads are under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>, a share-alike license for databases: whoever publishes a changed version shares it under the same license.</p>
-          <p>Other data may stand beside it without that rule reaching it. In each region, take each kind of information entirely from OpenStreetMap or entirely from elsewhere.</p>
-          <p>Both this example and the next one follow the OpenStreetMap Foundation's <a href="https://osmfoundation.org/wiki/Licence/Community_Guidelines/Collective_Database_Guideline_Guideline">guideline on combining data</a>. It does not mention speed limits by name.</p>
-        </details>
-      </div>
+      <div class="do"><p>For example, use OpenStreetMap's roads and take <b>all speed limits</b> of a region from agencies. The agency data then keeps its own terms. Credit both. This follows the OpenStreetMap Foundation's <a href="https://osmfoundation.org/wiki/Licence/Community_Guidelines/Collective_Database_Guideline_Guideline">guideline on combining data</a>, which does not mention speed limits by name.</p></div>
     </li>
     <li id="fill-gaps">
       <h3>Fill only the gaps of OpenStreetMap</h3>
       <p class="verdict">Inside your company: nothing to share. If others see it, even as a map: be ready to share your changes.</p>
       <div class="do">
-        <p>For example, you keep OpenStreetMap's speed limits and add <b>only missing limits</b> from agencies. Keep a file of what you added. Or avoid the mix, as in the <a href="#beside">goal above</a>.</p>
-        <details>
-          <summary>The rule behind this</summary>
-          <p>What only your company uses is <a href="https://opendatacommons.org/licenses/odbl/1-0/">not public</a>. A map for others makes the changed database behind it public too, even if nobody can download it. Then you must offer them that database, or a file with all your changes, under OpenStreetMap's license.</p>
-          <p>Answers from an app or API: assume the same. The license is not clear on it.</p>
-          <p>Not every source may go out under OpenStreetMap's license. The label "Can go into OpenStreetMap" is the nearest guide. Where it is not "yes", ask the publisher first.</p>
-          <p>CC BY-SA sources cannot be merged with OpenStreetMap into one published database without permission.</p>
-        </details>
+        <p>For example, you keep OpenStreetMap's speed limits and add <b>only missing limits</b> from agencies. The mix falls under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>, a share-alike license for databases. If others see anything made from it, even only a map, you must offer them the mixed database, or a file with all your changes, under that license. So keep a file of what you added, to have it ready to offer. For answers from an app or API, assume the same. The license is not clear on it.</p>
+        <p>Not every source may go out under OpenStreetMap's license. Where <a href="#labels">"Can go into OpenStreetMap"</a> is not "yes", ask the publisher first. Sources under the ODbL need no such question: their "no" is only about imports, and in a work of your own you may merge them with OpenStreetMap. CC BY-SA sources cannot be merged with OpenStreetMap into one published database without permission.</p>
       </div>
     </li>
     <li id="osm">
       <h3>Put it into OpenStreetMap</h3>
       <p class="verdict">It depends on the source. Ask the community first.</p>
-      <div class="do">
-        <p>Look at the label <a href="#labels">"Can go into OpenStreetMap"</a> of each source. OpenStreetMap also has <a href="https://wiki.openstreetmap.org/wiki/Import/Guidelines">rules for imports</a>. They apply even where the license fits.</p>
-        <details>
-          <summary>The rule behind this</summary>
-          <p>This is the strictest case. People who use OpenStreetMap credit only OpenStreetMap. So a license that asks for credit to the agency itself needs an extra permission, unless the Foundation has said that the license fits, as it did for the UK's Open Government Licence.</p>
-          
-          <p>France's Licence Ouverte is "not settled" here, because the Foundation's list does not name it. The French OpenStreetMap community <a href="https://wiki.openstreetmap.org/wiki/FR:OpenData">accepts it</a>.</p>
-          
-          
-          <p>Sources under the ODbL, OpenStreetMap's own license, cannot be imported either: contributors agree that this license may change one day. Merging them with OpenStreetMap data in a work of your own is fine.</p>
-          
-          <p>The labels rest on the <a href="https://osmfoundation.org/wiki/Licence/Licence_Compatibility">list of the OpenStreetMap Foundation</a> and on the OpenStreetMap wiki.</p>
-        </details>
-      </div>
+      <div class="do"><p>Look at the label <a href="#labels">"Can go into OpenStreetMap"</a> of each source. OpenStreetMap also has <a href="https://wiki.openstreetmap.org/wiki/Import/Guidelines">rules for imports</a>. They apply even where the license fits.</p></div>
     </li>
 
     <li id="share-alike">
       <h3>Also use the share-alike sources</h3>
       <p class="verdict">Yes, with one rule: share what you build from them.</p>
       <div class="do">
-        <p>If you publish something built from such a source, you publish that data under the same license.</p>
-        <details>
-          <summary>The rule behind this</summary>
-          <p>There are 7. The files lie in a folder of their own, so you do not get them by accident. They are in the <a href="https://data.roadcommons.org/2026-12-24/index.csv">list of all files</a>.</p>
-          <ul><li><b>City of Cleveland, Department of Public Works, Division of Traffic Engineering</b>, Cleveland Traffic Count Reports (<a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL)</a>, the license of OpenStreetMap)</li><li><b>Colorado DOT</b>, Local Roads: surface, lanes and width (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</li><li><b>Dirección de Vialidad de Salta</b>, Red Vial Provincial de Salta, December 2025 (<a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>)</li><li><b>Département du Doubs</b>, Comptages (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>, the license of OpenStreetMap)</li><li><b>Gobernación de Casanare</b>, Plan de Vias secundarias del Departamento de Casanare (km by surface for each road) (<a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>)</li><li><b>Instituto de Desarrollo Urbano (IDU), Bogotá; reference map by IDECA / Unidad Administrativa Especial de Catastro Distrital</b>, Calzada. Bogotá D.C (every carriageway of the city with width and surface), October 2026 (<a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>)</li><li><b>Municipalidad de Pergamino</b>, Material de calzada (streets with surface and width) (<a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>)</li></ul>
-          <p>Keep what you build from them apart from the rest. Then you know what you have to share.</p>
-        </details>
+        <p>If you publish something built from such a source, you publish that data under the same license. There are 8. Their files lie in a folder of their own, so you do not get them by accident.</p>
+        <details><summary>The share-alike sources</summary><ul><li><b>City of Cleveland, Department of Public Works, Division of Traffic Engineering</b>, Cleveland Traffic Count Reports (<a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL)</a>, the license of OpenStreetMap)</li><li><b>Colorado DOT</b>, Local Roads: surface, lanes and width (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</li><li><b>Dirección de Vialidad de Salta</b>, Red Vial Provincial de Salta, December 2025 (<a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>)</li><li><b>Département du Doubs</b>, Comptages (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>, the license of OpenStreetMap)</li><li><b>Gobernación de Casanare</b>, Plan de Vias secundarias del Departamento de Casanare (km by surface for each road) (<a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>)</li><li><b>IDECA / Secretaria Distrital de Movilidad</b>, Bogota street network with regulated speed (Malla Vial, MVIVELREG): lanes per carriageway (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</li><li><b>Instituto de Desarrollo Urbano (IDU), Bogotá; reference map by IDECA / Unidad Administrativa Especial de Catastro Distrital</b>, Calzada. Bogotá D.C (every carriageway of the city with width and surface), October 2026 (<a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>)</li><li><b>Municipalidad de Pergamino</b>, Material de calzada (streets with surface and width) (<a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>)</li></ul></details>
       </div>
     </li>
 
@@ -164,11 +127,6 @@
       <h3>One source</h3>
       <div class="paste"><button type="button" class="button" aria-live="polite" hidden>Copy</button><pre tabindex="0" id="one-credit">Traffic counts: City of Sioux Falls, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Road Commons converted the data to a table. We calculated yearly averages.</pre></div>
-      <h3>Several sources with one license</h3>
-      <div class="paste"><button type="button" class="button" aria-live="polite" hidden>Copy</button><pre tabindex="0" id="some-credits">Speed limits: City of Brookhaven, Georgia; City of Dunwoody; Sandy Springs GIS Department
-All three: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-Road Commons converted the data to tables. We grouped the speed limits into ranges.</pre></div>
-      <p>For different licenses, put the right link beside each credit.</p>
     </div>
     <div>
       <h3>Many sources</h3>
@@ -185,11 +143,12 @@ Road Commons converted the data to tables. We grouped the speed limits into rang
   <h3>Share-alike</h3>
   <p class="wide">"Yes" means: what you build from it and publish, you publish under the same license.</p>
   <h3>Can go into OpenStreetMap</h3>
+  <p class="wide">The answers follow the <a href="https://osmfoundation.org/wiki/Licence/Licence_Compatibility">list of the OpenStreetMap Foundation</a> and the OpenStreetMap wiki.</p>
   <dl class="where">
-    <div><dt>Yes</dt><dd>The license fits, as with public domain, CC0 and the UK's Open Government Licence: 89 sources. 18 more say "Yes, permission on file": the license alone is not enough, but the publisher already gave OpenStreetMap a permission. The filter shows both.</dd></div>
-    <div><dt>Needs permission</dt><dd>The publisher has to agree first, as with CC BY and Germany's attribution license: 143 sources.</dd></div>
-    <div><dt>Not settled</dt><dd>No clear answer was found, as with France's Licence Ouverte, so do not count on it: 113 sources.</dd></div>
-    <div><dt>No</dt><dd>The license does not allow it, as with share-alike licenses: 7 sources.</dd></div>
+    <div><dt>Yes</dt><dd>The license fits, as with public domain, CC0 and the UK's Open Government Licence: 87 sources. 18 more say "Yes, permission on file": the license alone is not enough, but the publisher already gave OpenStreetMap a permission. The filter shows both.</dd></div>
+    <div><dt>Needs permission</dt><dd>The publisher has to agree first, as with CC BY and Germany's attribution license: 146 sources.</dd></div>
+    <div><dt>Not settled</dt><dd>No clear answer was found, as with France's Licence Ouverte, so do not count on it: 119 sources. The French OpenStreetMap community <a href="https://wiki.openstreetmap.org/wiki/FR:OpenData">accepts it</a>.</dd></div>
+    <div><dt>No</dt><dd>The license does not allow it, as with share-alike licenses: 8 sources.</dd></div>
   </dl>
 </section>
 
@@ -201,7 +160,7 @@ Road Commons converted the data to tables. We grouped the speed limits into rang
 </main>
 
 <footer>
-  <p>An independent project, provided as is. <a href="credits.html">About and privacy</a> · <a href="https://github.com/brad-richardson/road-commons/issues">Report a problem</a></p>
+  <p>An independent project, provided as is. <a href="how-we-count.html">How we count</a> · <a href="credits.html">About and privacy</a> · <a href="https://github.com/brad-richardson/road-commons/issues">Report a problem</a></p>
 </footer>
 <script>
 for (const button of document.querySelectorAll(".paste button")) {

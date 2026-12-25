@@ -4,7 +4,7 @@
   const map = await coverageMap(box, { pick, over, square, tiles: "coverage.pmtiles", data: "coverage.json" });
 
 It offers what the stand-in RC.drawMap offers, so that one can take the place of the other:
-  map.paint(show)      "l" limits, "v" volumes, "t" trucks, "n" lanes, "s" surface. map.shown lists the ones worth a switch
+  map.paint(show)      "l" limits, "v" volumes, "t" trucks, "n" lanes, "s" surface, "u" any of them. map.shown lists the ones worth a switch
   map.select(key, now) flies to a country ("DE") or a US state ("US-FL"), outlines it and fades the squares without a road in it; "" goes back to the world. now: without the flight
   map.zoom(f)          f under 1 zooms in, over 1 zooms out, as in the stand-in. map.home(), map.restyle(), map.remove()
   pick(key)            a country or state was clicked, "" for the chosen one or the sea. From afar the United States is one country
@@ -24,14 +24,14 @@ It throws when the browser has no WebGL, before it touches the box: catch that a
 The squares are 1 to 2 pixels wide up to zoom 6. A picked square is larger, 4 to 8 pixels, so that a finger finds it and its outline can be seen; from zoom 7 it is the square that is drawn.
 Colors come from the CSS variables of the box, read again when the color scheme changes: --sea, --land, --edge, --ink, --bg, --k0 (or --track), --k1 to --k5, --mark, --pick.
 Beside this file: lib/ (MapLibre, pmtiles.js), and its style sheet lib/maplibre-gl.css in the page. Nothing is asked from other servers. The tiles may lie on another address that answers range requests and allows this site (CORS).
-What the tiles hold is in coverage_map/pyramid.py. Fields: a and m are all and main roads. An attribute's letter with a or m is the real value, with x or y the filled-in one.
+What the tiles hold is in coverage_map/pyramid.py. Fields: a and m are all and main roads. An attribute's letter with a or m is the real value, with x or y the filled-in one. u is a value of any attribute, also of truck volumes and road width: a road with several counts once. An older file does not have it, and then map.shown does not either.
 In the comparison b, o and e with a or m are both, only ours and only theirs (e for elsewhere), f only a filled-in value of ours; k and q, for places, are the km where two values were compared and where they were equal. */
 import * as maplibregl from "./lib/maplibre-gl.mjs";
 
-const NAMES = { l: "speed limits", v: "traffic volumes", t: "truck volumes", n: "number of lanes", s: "road surface", w: "road width" };
-const FILLED = { l: "looks like a default or comes from a model", v: "comes from a model or stands for a whole group of roads", t: "looks like a fixed share of all traffic", n: "is the same on nearly every road of its kind", s: "is the same on nearly every road of its kind", w: "is the same on nearly every road of its kind" };
+const NAMES = { l: "speed limits", v: "traffic volumes", t: "truck volumes", n: "number of lanes", s: "road surface", w: "road width", u: "data of any kind" };
+const FILLED = { l: "looks like a default or comes from a model", v: "comes from a model or stands for a whole group of roads", t: "looks like a fixed share of all traffic", n: "is the same on nearly every road of its kind", s: "is the same on nearly every road of its kind", w: "is the same on nearly every road of its kind", u: "looks filled in or comes from a model" };
 const FINEST = 14, FINE = 9, SMALL = 5, COLORS_AT = 8, NUMBERS_AT = 12; // as in pyramid.py: the smallest square, squares in a tile of colors and in one of numbers (powers of 2), and the zooms where these tiles lie
-const FIELDS = ["a", "m", ...["l", "v", "t", "n", "s", "w"].flatMap((l) => ["a", "m", "x", "y"].map((k) => l + k))], CODED = ["l", "v", "t", "n", "s"];
+const FIELDS = ["a", "m", ...["l", "v", "t", "n", "s", "w", "u"].flatMap((l) => ["a", "m", "x", "y"].map((k) => l + k))], CODED = ["l", "v", "t", "n", "s"], ANY = 32; // where the bits of "u" begin: they stand in bytes of their own, after the words of 32 bits
 const CUT = 9; // from this zoom squares end at the coast. Before it small islands would lose their color, Okinawa's and Lofoten's from afar and the Florida Keys still at zoom 8; from it the steps of the squares hide the coast
 const FADED = 0.3; // how strong the squares outside a picked place are drawn
 const DEEP = 7, DEEPEST = 6, OUTLINED = 7, STATES_FROM = 3.2, FILL = { a: "x", m: "y" };
@@ -50,21 +50,22 @@ export function say(numbers, show = "l", roads = "a") {
   const road = numbers[roads] ?? 0, km = numbers[show + roads] ?? 0, fill = numbers[show + FILL[roads]] ?? 0, name = NAMES[show];
   if (!road) return `No ${roads === "m" ? "main " : ""}roads in Overture here.`;
   if (show === "c") return compared(numbers, roads);
-  return `${num(road)} km of ${roads === "m" ? "main roads" : "road"}. ` + (km ? `${name[0].toUpperCase()}${name.slice(1)} on ${num(km)} km, ${share(km, road)}.` : `No open ${name} yet.`) + (fill >= 0.05 ? ` On ${num(fill)} km ${km ? "more " : ""}the value ${FILLED[show]}.` : "");
+  if (show === "u") return `${num(road)} km of ${roads === "m" ? "main roads" : "road"}. ` + (km ? `Agency data on ${num(km)} km, ${share(km, road)}.` : "No agency data here yet.") + (fill >= 0.05 ? ` On ${num(fill)} km ${km ? "more " : ""}there is only a value that ${FILLED[show]}.` : "");
+  return `${num(road)} km of ${roads === "m" ? "main roads" : "road"}. ` + (km ? `${name[0].toUpperCase()}${name.slice(1)} on ${num(km)} km, ${share(km, road)}.` : `No ${name} from agencies here yet.`) + (fill >= 0.05 ? ` On ${num(fill)} km ${km ? "more " : ""}the value ${FILLED[show]}.` : "");
 }
 
 /** The squares, drawn from the tiles of colors: one texture for each tile, with the codes of all attributes, so another attribute or color scheme needs no download. */
 class Squares {
   id = "squares"; type = "custom"; renderingMode = "2d"; tiles = new Map(); look = {};
   onAdd(map, gl) {
-    this.map = map; this.gl = gl; for (const t of this.tiles.values()) t.texture = t.mask = null;
+    this.map = map; this.gl = gl; for (const t of this.tiles.values()) t.texture = t.mask = t.second = null;
     const shader = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, `#version 300 es\nprecision highp float;precision highp int;precision highp usampler2D;\n${text}`); gl.compileShader(s); return s; };
     const p = (this.program = gl.createProgram());
     gl.attachShader(p, shader(gl.VERTEX_SHADER, `uniform mat4 matrix; uniform vec3 tile; uniform vec3 part; out vec2 at;
       void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1); at = (part.xy + q * part.z) * ${2 ** FINE}.; gl_Position = matrix * vec4((tile.xy + part.xy + q * part.z) * tile.z, 0, 1); }`));
-    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, `uniform usampler2D codes, inside; uniform bool some; uniform int bit, afloat; uniform vec3 colors[7]; uniform float wide, px; uniform vec2 start; in vec2 at; out vec4 color;
+    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, `uniform usampler2D codes, inside, more; uniform bool some; uniform int bit, afloat; uniform vec3 colors[7]; uniform float wide, px; uniform vec2 start; in vec2 at; out vec4 color;
       vec4 one(vec2 p) {
-        ivec2 i = clamp(ivec2(floor(p)), 0, ${2 ** FINE - 1}); uint word = texelFetch(codes, i, 0).r, c = word >> bit & 7u;
+        ivec2 i = clamp(ivec2(floor(p)), 0, ${2 ** FINE - 1}); uint word = texelFetch(codes, i, 0).r, c = (bit < ${ANY} ? word >> bit : texelFetch(more, i, 0).r >> (bit - ${ANY})) & 7u;
         if (c == 0u || afloat > 0 && (c == 1u || (word >> afloat & 1u) == 0u)) return vec4(0); // above the sea: only squares with a value of ours, and with the bit that is asked for
         float full = some && texelFetch(inside, i, 0).r == 0u ? ${FADED} : 1.; // outside the picked place
         if (c < 7u) return vec4(colors[c - 1u], 1) * full;
@@ -72,9 +73,9 @@ class Squares {
         return vec4(mix(colors[0], colors[6], clamp(px * .5 + .5 - s, 0., 1.)), 1) * full;
       }
       void main() { vec2 d = vec2(.25 / wide, 0); color = (one(at + d.xx) + one(at - d.xx) + one(at + vec2(d.x, -d.x)) + one(at + vec2(-d.x, d.x))) * .25; }`)); // four places in each pixel, so that squares of 1.5 pixels do not come out as 1 and 2
-    gl.linkProgram(p); this.at = Object.fromEntries(["matrix", "tile", "part", "codes", "inside", "some", "bit", "afloat", "colors", "wide", "px", "start"].map((n) => [n, gl.getUniformLocation(p, n)])); this.shape = gl.createVertexArray();
+    gl.linkProgram(p); this.at = Object.fromEntries(["matrix", "tile", "part", "codes", "inside", "more", "some", "bit", "afloat", "colors", "wide", "px", "start"].map((n) => [n, gl.getUniformLocation(p, n)])); this.shape = gl.createVertexArray();
   }
-  onRemove(map, gl) { for (const t of this.tiles.values()) { gl.deleteTexture(t.texture); gl.deleteTexture(t.mask); t.texture = t.mask = null; } gl.deleteProgram(this.program); gl.deleteVertexArray(this.shape); }
+  onRemove(map, gl) { for (const t of this.tiles.values()) { gl.deleteTexture(t.texture); gl.deleteTexture(t.mask); gl.deleteTexture(t.second); t.texture = t.mask = t.second = null; } gl.deleteProgram(this.program); gl.deleteVertexArray(this.shape); }
   /** The tiles in view, now or at the end of a flight: [z, x, y]. */
   view({ zoom, center } = { zoom: this.map.getZoom(), center: this.map.getCenter() }) {
     const z = Math.min(Math.max(Math.floor(zoom), 0), FINEST - FINE), n = 2 ** z, { clientWidth, clientHeight } = this.map.getCanvas(), out = [], [x, y] = tileAt(maplibregl.LngLat.convert(center), n);
@@ -88,9 +89,9 @@ class Squares {
     const key = `${z}/${x}/${y}`; let t = this.tiles.get(key);
     if (t) { this.tiles.delete(key); this.tiles.set(key, t); return t; } // the order says which was used last
     this.tiles.set(key, (t = { z, x, y }));
-    t.ready = this.file.getZxy(z + COLORS_AT, x, y).then((r) => { if (!r && !z) throw new Error("The file has no tiles of colors"); t.words = r ? new Uint32Array(r.data) : null; t.done = true; this.map?.triggerRepaint(); }, (e) => { this.tiles.delete(key); throw e; });
+    t.ready = this.file.getZxy(z + COLORS_AT, x, y).then((r) => { if (!r && !z) throw new Error("The file has no tiles of colors"); t.words = r ? new Uint32Array(r.data, 0, 4 ** FINE) : null; t.more = r && r.data.byteLength > 4 * 4 ** FINE ? new Uint8Array(r.data, 4 * 4 ** FINE) : null; t.done = true; this.map?.triggerRepaint(); }, (e) => { this.tiles.delete(key); throw e; });
     t.ready.catch(() => {});
-    if (this.tiles.size > 60) for (const [k, o] of this.tiles) if (o.z && o.done) { this.gl?.deleteTexture(o.texture); this.gl?.deleteTexture(o.mask); this.tiles.delete(k); break; }
+    if (this.tiles.size > 60) for (const [k, o] of this.tiles) if (o.z && o.done) { this.gl?.deleteTexture(o.texture); this.gl?.deleteTexture(o.mask); this.gl?.deleteTexture(o.second); this.tiles.delete(k); break; }
     return t;
   }
   /** Asks for the places of the squares of a tile, once. Until they are there, and if they do not come, nothing is faded. */
@@ -112,7 +113,7 @@ class Squares {
     const { colors, bit, until, key } = this.look, zoom = this.map.getZoom();
     if (!colors || zoom >= until) return;
     const draw = (t, z, x, y, part) => { // part: the corner and the width of what is drawn, in parts of the tile
-      if (!t.words) return;
+      if (!t.words || bit >= ANY && !t.more) return;
       const texture = (inner, format, type, data) => {
         const made = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, made);
         for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -120,15 +121,16 @@ class Squares {
         gl.texImage2D(gl.TEXTURE_2D, 0, inner, 2 ** FINE, 2 ** FINE, 0, format, type, data); return made;
       };
       t.texture ??= texture(gl.R32UI, gl.RED_INTEGER, gl.UNSIGNED_INT, t.words);
+      if (bit >= ANY) t.second ??= texture(gl.R8UI, gl.RED_INTEGER, gl.UNSIGNED_BYTE, t.more);
       if (key) this.places(t);
       if (key && t.of && (!t.mask || t.for !== key)) { const its = t.lines.map((l) => +l.includes(key)); gl.deleteTexture(t.mask); t.mask = texture(gl.R8UI, gl.RED_INTEGER, gl.UNSIGNED_BYTE, Uint8Array.from(t.of, (i) => its[i])); t.for = key; }
       const some = !!(key && t.mask && t.for === key); gl.uniform1i(this.at.some, some);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, some ? t.mask : t.texture); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.texture);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, some ? t.mask : t.texture); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t.second ?? t.texture); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.texture);
       const dot = this.map.getPixelRatio(), size = 512 * 2 ** (zoom - z) * dot;
       gl.uniform3f(this.at.tile, x, y, 2 ** -z); gl.uniform3f(this.at.part, ...part); gl.uniform1f(this.at.px, dot); gl.uniform1f(this.at.wide, size / 2 ** FINE); gl.uniform2f(this.at.start, (x * size) % (8 * dot), (y * size) % (8 * dot));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
-    gl.useProgram(this.program); gl.bindVertexArray(this.shape); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(this.at.codes, 0); gl.uniform1i(this.at.inside, 1);
+    gl.useProgram(this.program); gl.bindVertexArray(this.shape); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(this.at.codes, 0); gl.uniform1i(this.at.inside, 1); gl.uniform1i(this.at.more, 2);
     gl.uniformMatrix4fv(this.at.matrix, false, defaultProjectionData.mainMatrix); gl.uniform1i(this.at.bit, bit); gl.uniform1i(this.at.afloat, afloat); gl.uniform3fv(this.at.colors, colors);
     for (const [z, x, y] of this.view()) {
       if (!this.flying) this.load(z, x, y);
@@ -179,7 +181,7 @@ export async function coverageMap(box, { pick = () => {}, over = () => {}, squar
   const pen = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
   const plain = (c) => { pen.fillStyle = "#888"; pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255); };
   /** What the squares show now, and in which colors. */
-  const look = () => { squares.look = { key, bit: 6 * Math.max(CODED.indexOf(show), 0) + (roads === "m" ? 3 : 0), until: versus() ? -9 : lines ? 9 : 99, colors: [color("k0", "track"), ...[1, 2, 3, 4, 5].map((k) => color(`k${k}`)), color("mark")].flatMap(plain) }; map.triggerRepaint(); };
+  const look = () => { squares.look = { key, bit: (show === "u" ? ANY : 6 * Math.max(CODED.indexOf(show), 0)) + (roads === "m" ? 3 : 0), until: versus() ? -9 : lines ? 9 : 99, colors: [color("k0", "track"), ...[1, 2, 3, 4, 5].map((k) => color(`k${k}`)), color("mark")].flatMap(plain) }; map.triggerRepaint(); };
   const longest = () => { // of both, only ours, only theirs and neither, the one with the most km
     const [b, o, e] = ["b", "o", "e"].map((k) => get(k + roads)), none = ["-", get(roads), ["+", b, o, e]];
     return ["case", [">=", none, ["max", b, o, e]], color("k0", "track"), [">=", b, ["max", o, e]], color("c-both"), [">=", o, e], color("c-ours"), color("c-theirs")];

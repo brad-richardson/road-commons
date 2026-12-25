@@ -15,15 +15,16 @@
 <meta property="og:image" content="https://roadcommons.org/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A round road sign with only a small part of its ring filled. Below it, the signs of some countries, several of them blank.">
+<meta property="og:image:alt" content="A round road sign that says 20%, with that part of its ring filled. Below it, the signs of eight countries, from a full ring to blank ones.">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="ask">
 <a class="skip" href="#main">Skip to the text</a>
 <header>
   <a class="name" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="st" cx="12" cy="12" r="9"/><circle class="ss" cx="12" cy="12" r="9" pathLength="100"/></svg>Road Commons</a>
-  <nav aria-label="Site"><a href="index.html#regions">Regions</a><a href="index.html#map">Map</a><a href="index.html#sources">Sources</a><a href="use.html">Reuse</a><a href="license-request.html" aria-current="page">For agencies</a></nav>
+  <nav aria-label="Site"><a href="index.html#map">Map</a><a href="index.html#regions">Regions</a><a href="index.html#sources">Sources</a><a href="use.html">Reuse</a><a href="license-request.html" aria-current="page">For agencies</a></nav>
   <form class="search" action="index.html" role="search"><label for="q">Find a region or source</label><input id="q" name="q" type="search" placeholder="Country, state, city or agency"></form>
 </header>
 <script src="header.js"></script>
@@ -54,7 +55,7 @@ Credit: [your agency]</pre></div>
 
 <section id="steps">
   <h2>Four steps</h2>
-  <p class="wide">Not your decision, or not your site? There are <a href="#texts">three texts to pass on</a>.</p>
+  <p class="wide">Not your decision, or not your site? There are <a href="#texts">two texts to pass on</a>.</p>
   <ol class="rows steps">
     <li id="which">
       <svg class="sign c1" viewBox="0 0 48 48" aria-hidden="true"><circle class="sf" cx="24" cy="24" r="20"/><circle class="st" cx="24" cy="24" r="20"/><circle class="ss" style="--p:25" pathLength="100" transform="rotate(-90 24 24)" cx="24" cy="24" r="20"/><text x="24" y="31.5">1</text></svg>
@@ -64,7 +65,7 @@ Credit: [your agency]</pre></div>
       <div class="cols three">
         <div>
           <h4><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></h4>
-          <p>Anyone may use the data, with credit to you. The most common one in our list: 126 of 363 sources.</p>
+          <p>Anyone may use the data, with credit to you. The most common one in our list: 126 of 370 sources.</p>
           <p class="ex">Used by, for example, the <a href="https://www.arcgis.com/home/item.html?id=6fcba8618ae744949630da3ea12d90eb">District of Columbia</a> and <a href="https://www.arcgis.com/home/item.html?id=44142139e1784d64a034f3ebc1ab2daa">Stonecrest, Georgia</a>.</p>
         </div>
         <div>
@@ -126,7 +127,7 @@ Credit: [your agency]</pre></div>
 </section>
 
 <section id="texts">
-  <h2>Three texts to pass on</h2>
+  <h2>Two texts to pass on</h2>
   <p class="wide">Fill in the parts in [brackets].</p>
   <details>
     <summary>If someone else decides: a request to the person who approves licenses</summary>
@@ -150,27 +151,12 @@ Why: without a license on the page, others cannot tell whether they may reuse th
 Approved by: [name or office, date]
 Afterwards, please open the page in a private browser window, without signing in, and check that both are there. Thank you!</pre></div>
   </details>
-  <details>
-    <summary>If you are not sure where to start: a text for an AI assistant that guides you</summary>
-    <div class="paste"><button type="button" class="button" aria-live="polite" hidden>Copy</button><pre tabindex="0" id="assistant-text">I work for a public agency. We want to put a license on the public page of a data set, so that everyone can see how they may reuse the data. Please guide me, one step at a time, and wait for my answer after each step.
-
-Page of the data: [link]
-Agency and place: [agency, state or country]
-
-- Find out which system the page runs on. If you cannot open the page or cannot tell, ask me what I see.
-- Help me choose a license. First ask whether a law, a policy or a contract already says which licenses we may use. Then explain the ones that are allowed in plain words. Prefer a standard license, such as CC BY 4.0, CC0 1.0 or our government's open license, to clauses of our own. Standard licenses already say that the data comes without warranties.
-- Tell me who in an agency like ours usually has to approve this, and help me ask them. Go on only when I say that it is approved.
-- Give me the steps, click by click, to put the license with its version and link, and the credit line, on the page. Use the current guide of the system's maker and give me the link to it. If you are not sure what a button is called, say so.
-- At the end, show me how to check the result as a visitor who is not signed in: open the page in a private browser window and look for the license, its link and the credit line.
-
-Do not invent a license, a rule or a source. Do not say that something is approved unless I told you so. Do not ask for passwords or other sign-in details. Send legal questions to our legal office.</pre></div>
-  </details>
   <p class="wide"><a href="index.html#regions">See what is covered</a>, <a href="index.html#sources">the sources already listed</a>, or <a href="use.html">what users may do with the data</a>.</p>
 </section>
 </main>
 
 <footer>
-  <p>An independent project, provided as is. <a href="credits.html">About and privacy</a> · <a href="https://github.com/brad-richardson/road-commons/issues">Report a problem</a></p>
+  <p>An independent project, provided as is. <a href="how-we-count.html">How we count</a> · <a href="credits.html">About and privacy</a> · <a href="https://github.com/brad-richardson/road-commons/issues">Report a problem</a></p>
 </footer>
 <script>
 for (const button of document.querySelectorAll(".paste button")) {

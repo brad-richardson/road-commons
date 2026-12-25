@@ -484,6 +484,41 @@
   ]
  },
  {
+  "source": "au_nsw_transport_theme_roads",
+  "publisher": "Spatial Services, Department of Customer Service, New South Wales",
+  "place": "Australia, New South Wales",
+  "our_copy": "2026-12-24",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Transport_Theme_multiCRS/FeatureServer/5?f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://portal.spatial.nsw.gov.au/portal/sharing/rest/content/items/cea14cc9368047d3888665389ed0d34a/data?f=json",
+    "words": [
+     "Creative Commons Attribution By 4.0 (CC BY 4.0) Licence",
+     "to the extent that they arise from any breach by you of this Agreement"
+    ]
+   },
+   {
+    "url": "https://portal.spatial.nsw.gov.au/portal/sharing/rest/content/items/54d5e60231fd420d9fa66df7e187efcd?f=json",
+    "words": [
+     "pages/terms-of-service",
+     "Creative Commons"
+    ]
+   },
+   {
+    "url": "https://www.nsw.gov.au/nsw-government/about-website/copyright",
+    "words": [
+     "Creative Commons Attribution 4.0",
+     "https://creativecommons.org/licenses/by/4.0/"
+    ]
+   }
+  ]
+ },
+ {
   "source": "au_nt_palmerston_road_segments",
   "publisher": "City of Palmerston",
   "place": "Australia, Palmerston (Northern Territory)",
@@ -634,6 +669,27 @@
   ]
  },
  {
+  "source": "au_qld_roads_and_tracks",
+  "publisher": "Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development",
+  "place": "Australia, Queensland",
+  "our_copy": "2026-12-24",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/RoadsAndTracks/MapServer/10?f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.data.qld.gov.au/dataset/queensland-roads-and-tracks",
+    "words": [
+     "Creative Commons Attribution 4.0",
+     "https://creativecommons.org/licenses/by/4.0/"
+    ]
+   }
+  ]
+ },
+ {
   "source": "au_qld_rockhampton_road_segments",
   "publisher": "Rockhampton Regional Council",
   "place": "Australia, Rockhampton Region (Queensland)",
@@ -737,6 +793,27 @@
   ]
  },
  {
+  "source": "au_tas_transport_segments",
+  "publisher": "Land Tasmania, State of Tasmania",
+  "place": "Australia, Tasmania",
+  "our_copy": "2026-12-24",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/OpenDataWFS/MapServer/42?f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/OpenDataWFS/MapServer/42?f=json",
+    "words": [
+     "creativecommons.org/licenses/by/3.0/au/",
+     "Creative common Attribution 3.0 Australia"
+    ]
+   }
+  ]
+ },
+ {
   "source": "au_vic_ausrap_attributes",
   "publisher": "Department of Transport and Planning, Victoria",
   "place": "Victoria, surveyed arterial network",
@@ -767,6 +844,28 @@
   "our_copy": "2026-12-21",
   "data": [],
   "license": []
+ },
+ {
+  "source": "au_vic_vicmap_road_line",
+  "publisher": "Department of Transport and Planning, Victoria",
+  "place": "Australia, Victoria",
+  "our_copy": "2026-12-24",
+  "data": [],
+  "license": [
+   {
+    "url": "https://discover.data.vic.gov.au/dataset/vicmap-transport-road-line",
+    "words": [
+     "Creative Commons Attribution 4.0 International",
+     "https://creativecommons.org/licenses/by/4.0/"
+    ]
+   },
+   {
+    "url": "https://metashare.maps.vic.gov.au/geonetwork/srv/api/records/61f633ae-c18c-5967-a546-84ceb44273f6/formatters/sdm-html?root=div-sdm",
+    "words": [
+     "Creative Commons Attribution 4.0 (CC-BY)"
+    ]
+   }
+  ]
  },
  {
   "source": "au_vic_wodonga_road_segments",
@@ -922,17 +1021,39 @@
   "license": []
  },
  {
-  "source": "be_vlg_wegenregister",
-  "publisher": "agentschap Digitaal Vlaanderen",
-  "place": "Flanders, all roads",
-  "our_copy": "2026-12-24",
+  "source": "be_ngi_top10vector_roads",
+  "publisher": "Nationaal Geografisch Instituut (NGI-IGN)",
+  "place": "Belgium",
+  "our_copy": "2026-12-23",
   "data": [],
   "license": []
  },
  {
-  "source": "bg_toll_traffic_intensity",
-  "publisher": "Национално тол управление (BG TOLL), Агенция Пътна инфраструктура",
-  "place": "Bulgaria, the national roads at the toll system's fixed control points",
+  "source": "be_vlg_hoofdwegen_geluid_2021",
+  "publisher": "Departement Omgeving and Agentschap Wegen en Verkeer, Flanders",
+  "place": "Flanders, regional roads and motorways above 3 million vehicles a year",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "head",
+    "url": "https://dataplatform.omgeving.vlaanderen.be/public/mercatornet/hh_belangrijke_wegen_2021"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://metadata.vlaanderen.be/srv/api/records/aee99a80-8c38-5e4a-86e7-99d1fd4d4454/formatters/xml",
+    "words": [
+     "Modellicentie voor gratis hergebruik",
+     "Als enige gebruiksvoorwaarde geldt een bronvermeldingsplicht",
+     "mercatornet/hh_belangrijke_wegen_2021"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "be_vlg_wegenregister",
+  "publisher": "agentschap Digitaal Vlaanderen",
+  "place": "Flanders, all roads",
   "our_copy": "2026-12-24",
   "data": [],
   "license": []
@@ -999,6 +1120,34 @@
     "url": "https://dadosabertos.sp.gov.br/dataset/volume-diario-medio-das-rodovias-vdm",
     "words": [
      "Creative Commons Attribution 4.0"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "br_pr_decreto_9774_road_surface",
+  "publisher": "Governo do Estado do Paraná (decree); Departamento de Estradas de Rodagem do Paraná, DER/PR (annex)",
+  "place": "Brazil, Paraná, state roads",
+  "our_copy": "2026-12-24",
+  "data": [
+   {
+    "kind": "head",
+    "url": "https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=abrirAnexo&codArquivoAnexado=75972"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-normaatualizada-pl.html",
+    "words": [
+     "Não são objeto de proteção como direitos autorais",
+     "os textos de tratados ou convenções, leis, decretos, regulamentos, decisões judiciais e demais atos oficiais"
+    ]
+   },
+   {
+    "url": "https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=exibir&codAto=358724&indice=1&totalRegistros=1&dt=5.4.2025.9.5.11.518",
+    "words": [
+     "segundo discriminações e conteúdo dos Anexos deste Decreto",
+     "SISTEMA RODOVIÁRIO ESTADUAL 2024"
     ]
    }
   ]
@@ -1912,17 +2061,25 @@
   ]
  },
  {
-  "source": "ch_bs_dtv_geschwindigkeitsmonitoring",
-  "publisher": "Kanton Basel-Stadt, Amt für Mobilität",
-  "place": "Basel-Stadt, 979 street places",
+  "source": "ca_yt_road_network",
+  "publisher": "Government of Yukon, Geomatics Yukon",
+  "place": "Yukon, all roads",
   "our_copy": "2026-12-24",
   "data": [],
   "license": []
  },
  {
-  "source": "ch_sg_stgallen_miv",
-  "publisher": "Stadt St.Gallen, Tiefbauamt",
-  "place": "St.Gallen, 50 permanent stations",
+  "source": "ca_yt_whitehorse_ng911_roads",
+  "publisher": "Government of Yukon on behalf of the City of Whitehorse",
+  "place": "Whitehorse, Yukon, all streets",
+  "our_copy": "2026-12-24",
+  "data": [],
+  "license": []
+ },
+ {
+  "source": "ch_bs_dtv_geschwindigkeitsmonitoring",
+  "publisher": "Kanton Basel-Stadt, Amt für Mobilität",
+  "place": "Basel-Stadt, 979 street places",
   "our_copy": "2026-12-24",
   "data": [],
   "license": []
@@ -2010,27 +2167,6 @@
   ]
  },
  {
-  "source": "ch_zh_stadt_verkehrszaehlung_miv",
-  "publisher": "Stadt Zürich, Dienstabteilung Verkehr",
-  "place": "City of Zurich",
-  "our_copy": "2026-12-22",
-  "data": [
-   {
-    "kind": "head",
-    "url": "https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031/download/sid_dav_verkehrszaehlung_miv_od2031_alle_jahre.parquet"
-   }
-  ],
-  "license": [
-   {
-    "url": "https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031",
-    "words": [
-     "CCZero",
-     "sid_dav_verkehrszaehlung_miv_od2031_alle_jahre.parquet"
-    ]
-   }
-  ]
- },
- {
   "source": "ch_zh_verkehrsmessstellen",
   "publisher": "Kanton Zürich, Tiefbauamt",
   "place": "Canton of Zürich",
@@ -2048,6 +2184,47 @@
      "vervielfältigen, verbreiten",
      "anreichern und bearbeiten",
      "kommerziell nutzen"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "cn_speed_limit_orders",
+  "publisher": "Traffic police and transport departments: 内蒙古自治区公安厅交通管理局; 山东省公安厅 and 山东省交通运输厅; 湖北省交通运输厅 and 湖北省公安厅; 武汉市公安局交通管理局; 北京市公安局公安交通管理局",
+  "place": "China: parts of Inner Mongolia, Shandong, Hubei and Beijing",
+  "our_copy": "2026-12-24",
+  "data": [
+   {
+    "kind": "head",
+    "url": "http://www.xinchengqu.gov.cn/bmrl/bmxx/202404/t20240415_1685948.html"
+   },
+   {
+    "kind": "head",
+    "url": "https://gaj.tongliao.gov.cn/xwzx/tzgg/202404/t20240422_710023.html"
+   },
+   {
+    "kind": "head",
+    "url": "http://gaj.liaocheng.gov.cn/channel_lc_sgajjtglzck7137/doc_6448ed27391004f8b9edf934.html"
+   },
+   {
+    "kind": "head",
+    "url": "http://gat.hubei.gov.cn/bmdt/tzgg/202304/t20230411_4620019.shtml"
+   },
+   {
+    "kind": "head",
+    "url": "https://gaj.wuhan.gov.cn/jmzx/jqfb/202102/t20210207_1631820.html"
+   },
+   {
+    "kind": "head",
+    "url": "https://jtgl.beijing.gov.cn/jgj/jgxx/gsgg/jttg/bjsgajgajtgljtg/10953307/index.html"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://fgw.sh.gov.cn/ys-zscq-1.3.10-h5/20241223/265389bfb11044e7997b1d2ef10d3b3c.html",
+    "words": [
+     "本法不适用于",
+     "国家机关的决议、决定、命令和其他具有立法、行政、司法性质的文件"
     ]
    }
   ]
@@ -2081,6 +2258,38 @@
      "CC BY-SA 4.0",
      "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
      "25. Calzada",
+     "1. Malla vial integral"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "co_bogota_street_regulated_speed_attributes",
+  "publisher": "IDECA / Secretaria Distrital de Movilidad",
+  "place": "Bogotá",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://services1.arcgis.com/J5ltM0ovtzXUbp7B/arcgis/rest/services/Mapa_Referencia/FeatureServer/13?f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://services1.arcgis.com/J5ltM0ovtzXUbp7B/arcgis/rest/services/Mapa_Referencia/FeatureServer/13/query?where=%281%3D1%29&returnCountOnly=true&f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia",
+    "words": [
+     "creativecommons.org/licenses/by/4.0"
+    ]
+   },
+   {
+    "url": "https://ideca.gov.co/recursos/mapas/mapa-de-referencia-para-bogota-dc",
+    "words": [
+     "CC BY-SA 4.0",
+     "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
      "1. Malla vial integral"
     ]
    }
@@ -2166,6 +2375,22 @@
     ]
    }
   ]
+ },
+ {
+  "source": "de_bast_dauerzaehlstellen",
+  "publisher": "Bundesanstalt für Straßen- und Verkehrswesen (BASt)",
+  "place": "Germany, motorways and federal roads",
+  "our_copy": "2026-12-24",
+  "data": [],
+  "license": []
+ },
+ {
+  "source": "de_bast_svz_2021",
+  "publisher": "Bundesanstalt für Straßen- und Verkehrswesen (BASt)",
+  "place": "Germany, motorways and federal roads",
+  "our_copy": "2026-12-21",
+  "data": [],
+  "license": []
  },
  {
   "source": "de_bb_verkehrsstaerke",
@@ -2763,6 +2988,27 @@
   ]
  },
  {
+  "source": "de_uba_hauptverkehrsstrassen_2022",
+  "publisher": "Umweltbundesamt",
+  "place": "Germany",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "count",
+    "url": "https://haleconnect.com/ows/services/org.1123.e059b78e-459c-49aa-91d0-2bc4808520bc_wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=gpkg:MajorRoadSource&resultType=hits"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://haleconnect.com/ows/services/org.1123.e059b78e-459c-49aa-91d0-2bc4808520bc_wfs?SERVICE=WFS&REQUEST=GetCapabilities&VERSION=2.0.0",
+    "words": [
+     "dl-de-zero-2.0",
+     "https://www.govdata.de/dl-de/zero-2-0"
+    ]
+   }
+  ]
+ },
+ {
   "source": "dk_kobenhavn_trafiktal",
   "publisher": "Københavns Kommune",
   "place": "Copenhagen",
@@ -2848,22 +3094,23 @@
   ]
  },
  {
-  "source": "ec_mtop_speed_limit_signs_2016",
-  "publisher": "Universidad Tecnologica Indoamerica and Ministry of Infrastructure and Transport of Ecuador, on Zenodo",
-  "place": "Ecuador, state roads of three provinces",
-  "our_copy": "2026-12-23",
+  "source": "ee_etak_roads",
+  "publisher": "Land and Spatial Development Board (Maa- ja Ruumiamet)",
+  "place": "Estonia",
+  "our_copy": "2026-12-24",
   "data": [
    {
     "kind": "head",
-    "url": "https://zenodo.org/records/24056167/files/signs_Cotopaxi_Pastaza_Tungurahua_2016.csv?download=1"
+    "url": "https://geoportaal.maaruum.ee/index.php?lang_id=2&plugin_act=otsing&andmetyyp=ETAK&dl=1&f=ETAK_Eesti_SHP_transport.zip&page_id=618"
    }
   ],
   "license": [
    {
-    "url": "https://zenodo.org/records/24056167",
+    "url": "https://geoportaal.maaruum.ee/opendata-licence",
     "words": [
-     "Creative Commons Attribution 4.0 International",
-     "written authorization"
+     "use the data for commercial or non-commercial purposes and redistribute data",
+     "attach the agreement or the reference",
+     "remove the reference to the data source"
     ]
    }
   ]
@@ -3133,6 +3380,90 @@
     "words": [
      "open data is licensed under the Creative Commons 4.0 By",
      "even commercially, as long as you credit the source"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "fi_vayla_attributes",
+  "publisher": "Väylävirasto",
+  "place": "Finland, state roads",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "head",
+    "url": "https://aineistot.vayla.fi/api/download/ava/Tie/Paikkatieto/kaistat.gpkg"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://aineistot.vayla.fi/spa/?path=/ava/Tie/Paikkatieto",
+    "words": [
+     "https://creativecommons.org/licenses/by/4.0/deed.fi",
+     "Creative Commons Lisenssi"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "fi_vayla_liikennemaarat",
+  "publisher": "Väylävirasto / Fintraffic",
+  "place": "Finland, state roads",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "count",
+    "url": "https://avoinapi.vaylapilvi.fi/vaylatiedot/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=tiestotiedot:liikennemaarat_2025&resultType=hits"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://aineistot.vayla.fi/spa/?path=/ava/Tie/Paikkatieto",
+    "words": [
+     "https://creativecommons.org/licenses/by/4.0/deed.fi",
+     "Creative Commons Lisenssi"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "fo_us_vegir",
+  "publisher": "Umhvørvisstovan",
+  "place": "Faroe Islands, mostly Tórshavn",
+  "our_copy": "2026-12-23",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://gis.us.fo/arcgis/rest/services/vegir/us_vegir/MapServer/13?f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.foroyakort.fo/um-foeroyakort/bruksraettur-og-treytir",
+    "words": [
+     "nýtast bæði vinnuligt og ikki-vinnuligt",
+     "broytast og samansetast"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "fo_us_vegir_attributes",
+  "publisher": "Umhvørvisstovan",
+  "place": "Faroe Islands",
+  "our_copy": "2026-12-23",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://gis.us.fo/arcgis/rest/services/vegir/us_vegir/MapServer/13?f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.foroyakort.fo/um-foeroyakort/bruksraettur-og-treytir",
+    "words": [
+     "nýtast bæði vinnuligt og ikki-vinnuligt",
+     "broytast og samansetast"
     ]
    }
   ]
@@ -4268,14 +4599,6 @@
   "license": []
  },
  {
-  "source": "fr_nievre_trafic",
-  "publisher": "Conseil départemental de la Nièvre",
-  "place": "Nièvre, department roads",
-  "our_copy": "2026-12-24",
-  "data": [],
-  "license": []
- },
- {
   "source": "fr_orne_classement_sonore",
   "publisher": "DDT de l'Orne",
   "place": "Orne, roads above 5,000 vehicles a day",
@@ -4352,6 +4675,14 @@
   "publisher": "Métropole Rouen Normandie",
   "place": "Rouen city region",
   "our_copy": "2026-12-23",
+  "data": [],
+  "license": []
+ },
+ {
+  "source": "fr_rrn_nombre_voies",
+  "publisher": "Cerema, for the ministry of transport",
+  "place": "France, state roads and motorways (conceded ones too)",
+  "our_copy": "2026-12-24",
   "data": [],
   "license": []
  },
@@ -4483,10 +4814,10 @@
   ]
  },
  {
-  "source": "fr_toulouse_comptages",
-  "publisher": "Toulouse métropole",
-  "place": "Toulouse, center",
-  "our_copy": "2026-12-23",
+  "source": "fr_tmja_rrn",
+  "publisher": "Ministère chargé des Transports",
+  "place": "France, national roads and motorways",
+  "our_copy": "2026-12-22",
   "data": [],
   "license": []
  },
@@ -4588,14 +4919,6 @@
     ]
    }
   ]
- },
- {
-  "source": "gb_tfwm_survey_counts_2025",
-  "publisher": "Transport for West Midlands",
-  "place": "West Midlands, mostly Birmingham",
-  "our_copy": "2026-12-24",
-  "data": [],
-  "license": []
  },
  {
   "source": "gt_ign_roads_surface",
@@ -4740,14 +5063,6 @@
   "publisher": "Comune di Bologna",
   "place": "Bologna",
   "our_copy": "2026-12-23",
-  "data": [],
-  "license": []
- },
- {
-  "source": "it_bologna_traffico_spire",
-  "publisher": "Comune di Bologna",
-  "place": "Bologna, 840 loops",
-  "our_copy": "2026-12-24",
   "data": [],
   "license": []
  },
@@ -5040,6 +5355,27 @@
   ]
  },
  {
+  "source": "lk_gazette_1763_26_speed_limits",
+  "publisher": "Minister of Transport; Department of Government Printing, Sri Lanka",
+  "place": "Sri Lanka, main and secondary roads and Colombo streets",
+  "our_copy": "2026-12-24",
+  "data": [
+   {
+    "kind": "head",
+    "url": "https://documents.gov.lk/api/content-file-proxy?file=/extra-gazette-content/1763-26_E_1784556771.pdf"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.wipo.int/wipolex/es/text/597541",
+    "words": [
+     "no protection shall be extended under this Part",
+     "to any official text of a legislative, administrative or legal nature"
+    ]
+   }
+  ]
+ },
+ {
   "source": "lt_grpk_roads",
   "publisher": "Ministry of Environment of the Republic of Lithuania; distributed by VšĮ Statybos sektoriaus vystymo agentūra (geoportal.lt)",
   "place": "Lithuania",
@@ -5107,34 +5443,6 @@
     "words": [
      "cc-zero",
      "transportnetwork-20261001.zip"
-    ]
-   }
-  ]
- },
- {
-  "source": "lu_pch_comptage",
-  "publisher": "Administration des ponts et chaussées",
-  "place": "Luxembourg, state roads",
-  "our_copy": "2026-12-22",
-  "data": [
-   {
-    "kind": "head",
-    "url": "https://download.data.public.lu/resources/pch-comptage-trafic/20260427-044456/donneestrafic-2025.xlsx"
-   }
-  ],
-  "license": [
-   {
-    "url": "https://data.public.lu/api/1/datasets/pch-comptage-trafic/",
-    "words": [
-     "\"license\": \"cc-zero\"",
-     "donneestrafic-2025.xlsx"
-    ]
-   },
-   {
-    "url": "https://data.public.lu/fr/datasets/pch-comptage-trafic/",
-    "words": [
-     "Creative Commons Zero (CC0)",
-     "Administration des Ponts et Chauss"
     ]
    }
   ]
@@ -5495,6 +5803,28 @@
   ]
  },
  {
+  "source": "nc_dittt_traffic_counts",
+  "publisher": "Government of New Caledonia, DITTT, Service des routes",
+  "place": "New Caledonia, territorial roads",
+  "our_copy": "2026-12-24",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Comptage_trafic_routier_public/FeatureServer/0?f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/ce95d6b409934a638856baf48735470f?f=json",
+    "words": [
+     "Licence Ouverte",
+     "alliance.numerique.gouv.fr/licence-ouverte-open-licence",
+     "Gouvernement de la Nouvelle-Calédonie / D.I.T.T.T."
+    ]
+   }
+  ]
+ },
+ {
   "source": "ni_mti_road_inventory_surface",
   "publisher": "World Bank; values by the Ministerio de Transporte e Infraestructura (MTI)",
   "place": "Nicaragua",
@@ -5559,6 +5889,35 @@
      "publicdomain/zero/1.0",
      "Geen gebruiksbeperkingen",
      "verkeersintensiteit_etmaal_weekdag.csv"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "nl_ienw_hoofdwegen_geluid_2022",
+  "publisher": "Ministerie van Infrastructuur en Waterstaat, by way of PDOK",
+  "place": "Netherlands",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "head",
+    "url": "https://service.pdok.nl/ienw/hoofdwegen-omgevingslawaai-geharmoniseerd/atom/downloads/DF1_5_major_road_source.gpkg"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://service.pdok.nl/ienw/hoofdwegen-omgevingslawaai-geharmoniseerd/atom/hoofdwegen_richtlijn_omgevingslawaai_inspire_geharmoniseerd.xml",
+    "words": [
+     "https://creativecommons.org/publicdomain/mark/1.0/deed.nl",
+     "DF1_5_major_road_source.gpkg"
+    ]
+   },
+   {
+    "url": "https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&version=2.0.2&request=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=4f1247e9-e5c0-43fb-8449-271fd02a5219",
+    "words": [
+     "publicdomain/mark/1.0",
+     "Geen beperkingen",
+     "verkeersintensiteiten die zijn gebruikt voor het berekenen van geluidcontouren"
     ]
    }
   ]
@@ -5713,23 +6072,23 @@
   ]
  },
  {
-  "source": "nl_ze_verkeerstellingen",
-  "publisher": "Provincie Zeeland",
-  "place": "Zeeland, Netherlands",
+  "source": "nl_zh_verkeersintensiteit",
+  "publisher": "Provincie Zuid-Holland",
+  "place": "Zuid-Holland, Netherlands",
   "our_copy": "2026-12-22",
   "data": [
    {
     "kind": "count",
-    "url": "https://opengeodata.zeeland.nl/geoserver/Infra/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Infra:geocst_vrktellinjarvln&resultType=hits"
+    "url": "https://geodata.zuid-holland.nl/geoserver/verkeer/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=verkeer:VERKEERSINTENSITEIT_MEETVAKKEN_PZH_WEEKDAG&resultType=hits"
    }
   ],
   "license": [
    {
-    "url": "https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&version=2.0.2&request=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=9dc4f2b0-b143-4e5e-b8b1-e137113c5f19",
+    "url": "https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&version=2.0.2&request=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=6DCF70ED-5440-4DEB-A6FC-D4D6A20EB9A8",
     "words": [
-     "publicdomain/zero/1.0",
-     "Er zijn geen condities voor toegang en gebruik",
-     "geocst_vrktellinjarvln"
+     "publicdomain/mark/1.0",
+     "Geen gebruiksbeperkingen",
+     "VERKEERSINTENSITEIT_MEETVAKKEN_PZH_WEEKDAG"
     ]
    }
   ]
@@ -5978,6 +6337,28 @@
   ]
  },
  {
+  "source": "pl_mkis_noise_major_roads_2020",
+  "publisher": "Ministerstwo Klimatu i Środowiska",
+  "place": "Poland, roads above 3 million vehicles a year",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "count",
+    "url": "https://iip.ekoportal.gov.pl/geoserver/DF1_5_MRoad2020/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=DF1_5_MRoad2020:PL_a_DF1_5_Mroad_2020&resultType=hits"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://csw.ekoportal.gov.pl/geonetwork/srv/pol/csw?service=CSW&request=GetRecordById&version=2.0.2&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=5afc14d7-b084-44d7-bf68-61c05861b943",
+    "words": [
+     "noConditionsApply",
+     "Brak warunków dostępu i użytkowania",
+     "DF1_5_MRoad2020"
+    ]
+   }
+  ]
+ },
+ {
   "source": "pt_ip_rede_rodoviaria",
   "publisher": "Infraestruturas de Portugal",
   "place": "Portugal (mainland), national road network",
@@ -6018,10 +6399,18 @@
   "license": []
  },
  {
+  "source": "se_nvdb_vagbredd",
+  "publisher": "Trafikverket",
+  "place": "Sweden: roads, cycle paths and footpaths in NVDB",
+  "our_copy": "2026-12-24",
+  "data": [],
+  "license": []
+ },
+ {
   "source": "se_trafikverket_adt",
   "publisher": "Trafikverket",
   "place": "Sweden, state roads",
-  "our_copy": "2026-12-22",
+  "our_copy": "2026-12-24",
   "data": [],
   "license": []
  },
@@ -6753,6 +7142,90 @@
   ]
  },
  {
+  "source": "us_college_station_tx_streets_attributes",
+  "publisher": "City of College Station",
+  "place": "College Station, Texas",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://gis.cstx.gov/csgis/rest/services/_OpenData/OpenData_PWS/FeatureServer/1?f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://gis.cstx.gov/csgis/rest/services/_OpenData/OpenData_PWS/FeatureServer/1/query?where=%281%3D1%29&returnCountOnly=true&f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/84e449c1748e47d69b04579e66359666?f=json",
+    "words": [
+     "Creative Commons Attribution 4.0 International Public License"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "us_columbia_county_wi_roads",
+  "publisher": "Columbia County Land Information Department",
+  "place": "Columbia County, Wisconsin",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer/92?f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer/92/query?where=%281%3D1%29&returnCountOnly=true&f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/47824ab24997492f8e14c88147cef2a4?f=json",
+    "words": [
+     "available freely for public download with no use restrictions"
+    ]
+   },
+   {
+    "url": "https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer?f=json",
+    "words": [
+     "can be freely used, modified, and shared by anyone for any purpose"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "us_columbia_county_wi_roads_attributes",
+  "publisher": "Columbia County Land Information Department",
+  "place": "Columbia County, Wisconsin",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer/92?f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer/92/query?where=%281%3D1%29&returnCountOnly=true&f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/47824ab24997492f8e14c88147cef2a4?f=json",
+    "words": [
+     "available freely for public download with no use restrictions"
+    ]
+   },
+   {
+    "url": "https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer?f=json",
+    "words": [
+     "can be freely used, modified, and shared by anyone for any purpose"
+    ]
+   }
+  ]
+ },
+ {
   "source": "us_columbus_regional_centerlines",
   "publisher": "City of Columbus and MORPC",
   "place": "Franklin County, Ohio, and seven miles around it",
@@ -6869,7 +7342,56 @@
   ]
  },
  {
+  "source": "us_draper_ut_streets_attributes",
+  "publisher": "City of Draper, Utah",
+  "place": "Draper, Utah",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://services2.arcgis.com/nAPVXppTJAHM40Se/arcgis/rest/services/Centerlines_Public/FeatureServer/15?f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://services2.arcgis.com/nAPVXppTJAHM40Se/arcgis/rest/services/Centerlines_Public/FeatureServer/15/query?where=%281%3D1%29&returnCountOnly=true&f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/6045d8af0ac94f418df1071c6e471ff1?f=json",
+    "words": [
+     "creativecommons.org/licenses/by/4.0/"
+    ]
+   }
+  ]
+ },
+ {
   "source": "us_dunwoody_ga_streets",
+  "publisher": "City of Dunwoody",
+  "place": "Dunwoody, Georgia",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://dungisapp.dunwoodyga.gov/arcgis/rest/services/OpenData/MapServer/4?f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://dungisapp.dunwoodyga.gov/arcgis/rest/services/OpenData/MapServer/4/query?where=%281%3D1%29&returnCountOnly=true&f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/e27ed3698d324229b7f6821d2debc6d9?f=json",
+    "words": [
+     "https://creativecommons.org/licenses/by/4.0/",
+     "CC BY"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "us_dunwoody_ga_streets_attributes",
   "publisher": "City of Dunwoody",
   "place": "Dunwoody, Georgia",
   "our_copy": "2026-12-22",
@@ -7207,6 +7729,54 @@
   ]
  },
  {
+  "source": "us_fhwa_nbi_2025",
+  "publisher": "US Federal Highway Administration (FHWA); distributed by the Bureau of Transportation Statistics (BTS)",
+  "place": "United States, with the US Virgin Islands; the publisher also has Puerto Rico, which is not converted",
+  "our_copy": "2026-12-24",
+  "data": [],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/bd1b6ee967134ea68fac351cef461b5e?f=json",
+    "words": [
+     "is a work of the United States government as defined in 17 U.S.C.",
+     "are not protected by any U.S. copyrights",
+     "This work is available for unrestricted public use"
+    ]
+   },
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/80d6b59850a44a6dae26c97225a753d6?f=json",
+    "words": [
+     "The TIGER/Line shapefile products are not copyrighted",
+     "free to use in a product or publication"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "us_fhwa_nbi_2025_attributes",
+  "publisher": "US Federal Highway Administration (FHWA); distributed by the Bureau of Transportation Statistics (BTS)",
+  "place": "United States, with the US Virgin Islands; the publisher also has Puerto Rico, which is not converted",
+  "our_copy": "2026-12-24",
+  "data": [],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/bd1b6ee967134ea68fac351cef461b5e?f=json",
+    "words": [
+     "is a work of the United States government as defined in 17 U.S.C.",
+     "are not protected by any U.S. copyrights",
+     "This work is available for unrestricted public use"
+    ]
+   },
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/80d6b59850a44a6dae26c97225a753d6?f=json",
+    "words": [
+     "The TIGER/Line shapefile products are not copyrighted",
+     "free to use in a product or publication"
+    ]
+   }
+  ]
+ },
+ {
   "source": "us_in_bloomington_street_width",
   "publisher": "City of Bloomington, Indiana",
   "place": "Bloomington, Indiana",
@@ -7320,6 +7890,22 @@
   ]
  },
  {
+  "source": "us_ma_massdot_road_inventory_2025",
+  "publisher": "MassDOT",
+  "place": "Massachusetts",
+  "our_copy": "2026-12-22",
+  "data": [],
+  "license": []
+ },
+ {
+  "source": "us_ma_massdot_road_inventory_2025_attributes",
+  "publisher": "MassDOT",
+  "place": "Massachusetts",
+  "our_copy": "2026-12-22",
+  "data": [],
+  "license": []
+ },
+ {
   "source": "us_minneapolis_mn_street_pavement",
   "publisher": "City of Minneapolis",
   "place": "Minneapolis, Minnesota",
@@ -7335,7 +7921,73 @@
   ]
  },
  {
+  "source": "us_mn_open_centerlines",
+  "publisher": "MnGeo, State of Minnesota",
+  "place": "53 of Minnesota's 87 counties; 59 opted in, and Anoka, Carver, Dakota, Olmsted, Scott and Sherburne are left out here",
+  "our_copy": "2026-12-24",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/trans_road_centerlines_open/FeatureServer/0?f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/515028a0cb3a42e0b6470b2af035121c?f=json",
+    "words": [
+     "59 counties that have opted in to share their data openly",
+     "us_mn_state_mngeo/trans_road_centerlines_open/FeatureServer"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "us_mn_open_centerlines_attributes",
+  "publisher": "MnGeo, State of Minnesota",
+  "place": "53 of Minnesota's 87 counties; 59 opted in, and Anoka, Carver, Dakota, Olmsted, Scott and Sherburne are left out here",
+  "our_copy": "2026-12-24",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/trans_road_centerlines_open/FeatureServer/0?f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/515028a0cb3a42e0b6470b2af035121c?f=json",
+    "words": [
+     "59 counties that have opted in to share their data openly",
+     "us_mn_state_mngeo/trans_road_centerlines_open/FeatureServer"
+    ]
+   }
+  ]
+ },
+ {
   "source": "us_napa_county_ca_roads",
+  "publisher": "Napa County, California",
+  "place": "Napa County, California",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://services1.arcgis.com/Ko5rxt00spOfjMqj/arcgis/rest/services/Road_Centerlines1/FeatureServer/0?f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://services1.arcgis.com/Ko5rxt00spOfjMqj/arcgis/rest/services/Road_Centerlines1/FeatureServer/0/query?where=%281%3D1%29&returnCountOnly=true&f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/672af75a8edb4f3288efd41f092e3aae?f=json",
+    "words": [
+     "Public Domain Dedication and License version v1.0"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "us_napa_county_ca_roads_attributes",
   "publisher": "Napa County, California",
   "place": "Napa County, California",
   "our_copy": "2026-12-22",
@@ -7507,6 +8159,30 @@
   ]
  },
  {
+  "source": "us_sandy_springs_streets_attributes",
+  "publisher": "City of Sandy Springs",
+  "place": "Sandy Springs, Georgia",
+  "our_copy": "2026-12-22",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://gis2.sandyspringsga.gov/arcgis/rest/services/OpenData/General_Reference/MapServer/101?f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://gis2.sandyspringsga.gov/arcgis/rest/services/OpenData/General_Reference/MapServer/101/query?where=%281%3D1%29&returnCountOnly=true&f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/6f8923f73dbe48818bd5c4bead7ca170?f=json",
+    "words": [
+     "Creative Commons Attribution 4.0 International License"
+    ]
+   }
+  ]
+ },
+ {
   "source": "us_santa_ana_ca_streets",
   "publisher": "City of Santa Ana, California",
   "place": "Santa Ana, California",
@@ -7541,6 +8217,30 @@
     "url": "https://www.arcgis.com/sharing/rest/content/items/94c4f93448b44752b76a6eb0fe86ae25?f=json",
     "words": [
      "has waived all copyright and related or neighboring rights"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "us_sd_local_roads_attributes",
+  "publisher": "South Dakota DOT",
+  "place": "South Dakota",
+  "our_copy": "2026-12-23",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://sdgis.sd.gov/dot/rest/services/TIM/DOT_Local_Roads_viewer/FeatureServer/0?f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://sdgis.sd.gov/dot/rest/services/TIM/DOT_Local_Roads_viewer/FeatureServer/0/query?where=%281%3D1%29&returnCountOnly=true&f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/ed3b489797754aa0a60ce3896bea4681?f=json",
+    "words": [
+     "The user may utilize and redistribute the data or maps for commercial use"
     ]
    }
   ]
@@ -7627,6 +8327,60 @@
     "words": [
      "PDDL: https://opendatacommons.org/licenses/pddl/",
      "Seattle Streets"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "us_shelby_county_911_roads",
+  "publisher": "Shelby County 911 District",
+  "place": "Shelby County, Tennessee (Memphis)",
+  "our_copy": "2026-12-22",
+  "data": [],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/075860be1be94e8785afd6da1b75944e?f=json",
+    "words": [
+     "The layer is published as open data"
+    ]
+   },
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/6ca0a88180d14265ba87613fb48729cf?f=json",
+    "words": [
+     "redistributed, and used for any purpose, commercial or otherwise"
+    ]
+   },
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/6ca0a88180d14265ba87613fb48729cf/data?f=json",
+    "words": [
+     "075860be1be94e8785afd6da1b75944e"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "us_shelby_county_911_roads_attributes",
+  "publisher": "Shelby County 911 District",
+  "place": "Shelby County, Tennessee (Memphis)",
+  "our_copy": "2026-12-22",
+  "data": [],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/075860be1be94e8785afd6da1b75944e?f=json",
+    "words": [
+     "The layer is published as open data"
+    ]
+   },
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/6ca0a88180d14265ba87613fb48729cf?f=json",
+    "words": [
+     "redistributed, and used for any purpose, commercial or otherwise"
+    ]
+   },
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/6ca0a88180d14265ba87613fb48729cf/data?f=json",
+    "words": [
+     "075860be1be94e8785afd6da1b75944e"
     ]
    }
   ]
@@ -7750,6 +8504,202 @@
     "url": "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Geometrics/FeatureServer/0?f=json",
     "words": [
      "visual surveys by field crew"
+    ]
+   }
+  ]
+ },
+ {
+  "source": "us_usfs_national_forest_roads_attributes",
+  "publisher": "USDA Forest Service",
+  "place": "United States, National Forests and Grasslands in 42 states",
+  "our_copy": "2026-12-23",
+  "data": [
+   {
+    "kind": "arcgis",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0?f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27AK+-%25%27+or+county+like+%27AK-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27AL+-%25%27+or+county+like+%27AL-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27AR+-%25%27+or+county+like+%27AR-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27AZ+-%25%27+or+county+like+%27AZ-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27CA+-%25%27+or+county+like+%27CA-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27CO+-%25%27+or+county+like+%27CO-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27FL+-%25%27+or+county+like+%27FL-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27GA+-%25%27+or+county+like+%27GA-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27ID+-%25%27+or+county+like+%27ID-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27IL+-%25%27+or+county+like+%27IL-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27IN+-%25%27+or+county+like+%27IN-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27KS+-%25%27+or+county+like+%27KS-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27KY+-%25%27+or+county+like+%27KY-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27LA+-%25%27+or+county+like+%27LA-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27ME+-%25%27+or+county+like+%27ME-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27MI+-%25%27+or+county+like+%27MI-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27MN+-%25%27+or+county+like+%27MN-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27MO+-%25%27+or+county+like+%27MO-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27MS+-%25%27+or+county+like+%27MS-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27MT+-%25%27+or+county+like+%27MT-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27NC+-%25%27+or+county+like+%27NC-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27ND+-%25%27+or+county+like+%27ND-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27NE+-%25%27+or+county+like+%27NE-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27NH+-%25%27+or+county+like+%27NH-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27NM+-%25%27+or+county+like+%27NM-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27NV+-%25%27+or+county+like+%27NV-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27NY+-%25%27+or+county+like+%27NY-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27OH+-%25%27+or+county+like+%27OH-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27OK+-%25%27+or+county+like+%27OK-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27OR+-%25%27+or+county+like+%27OR-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27PA+-%25%27+or+county+like+%27PA-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27SC+-%25%27+or+county+like+%27SC-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27SD+-%25%27+or+county+like+%27SD-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27TN+-%25%27+or+county+like+%27TN-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27TX+-%25%27+or+county+like+%27TX-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27UT+-%25%27+or+county+like+%27UT-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27VA+-%25%27+or+county+like+%27VA-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27VT+-%25%27+or+county+like+%27VT-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27WA+-%25%27+or+county+like+%27WA-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27WI+-%25%27+or+county+like+%27WI-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27WV+-%25%27+or+county+like+%27WV-%25%27%29&returnCountOnly=true&f=json"
+   },
+   {
+    "kind": "count",
+    "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query?where=%28county+like+%27WY+-%25%27+or+county+like+%27WY-%25%27%29&returnCountOnly=true&f=json"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.arcgis.com/sharing/rest/content/items/10342a0126564b0fb468b8dcb1b94b3a?f=json",
+    "words": [
+     "The USDA Forest Service makes no warranty",
+     "use the data accordingly"
+    ]
+   },
+   {
+    "url": "https://data.fs.usda.gov/geodata/edw/edw_resources/meta/Trans_RoadCore_FS.xml",
+    "words": [
+     "accconst",
+     "The USDA Forest Service makes no warranty"
     ]
    }
   ]

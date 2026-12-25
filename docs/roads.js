@@ -61,8 +61,14 @@ export async function mount(box, { tiles, open, show, roads, pick, square }) {
   if (matchMedia("(pointer: coarse)").matches) inner.cooperativeGestures.enable(); // one finger scrolls the page, two move the map
 
   box.append(tip);
-  box.insertAdjacentHTML("beforeend", '<div class="zoom"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button><button type="button">World</button></div><p class="credit">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a></p>');
+  box.insertAdjacentHTML("beforeend", '<div class="zoom"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button><button type="button">World</button></div><p class="credit">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a></p><button type="button" class="credit-more" aria-label="Map credits" aria-expanded="true"><i>i</i></button>');
   box.querySelectorAll(".zoom button").forEach((b, i) => b.addEventListener("click", () => { if (i < 2) map.zoom(i ? 2 : 0.5); else if (key) pick(null); else map.home(); }));
+
+  // OpenStreetMap wants its credit seen without a tap. It may fold on the first use of the map or after five seconds in view, behind a button: see the Attribution Guidelines of the OpenStreetMap Foundation
+  const credit = box.querySelector(".credit"), more = box.querySelector(".credit-more"), fold = (away) => { if (away && credit.matches(":hover, :focus-within")) return; credit.hidden = away; more.setAttribute("aria-expanded", !away); };
+  more.addEventListener("click", () => fold(!credit.hidden));
+  inner.on("movestart", (e) => { if (e.originalEvent) fold(true); }); inner.on("click", () => fold(true)); box.querySelector(".zoom").addEventListener("click", () => fold(true));
+  let clock = 0; new IntersectionObserver(([e], seen) => { clearTimeout(clock); if (e.isIntersecting) clock = setTimeout(() => { seen.disconnect(); fold(true); }, 5000); }, { threshold: 1 }).observe(credit);
 
   return {
     detailed: true, facts: map.data,
@@ -72,7 +78,9 @@ export async function mount(box, { tiles, open, show, roads, pick, square }) {
       const late = !sized && box.clientWidth > 0; // built while another view was open: the place has not been fitted to the box yet
       if (k === key && !late) return;
       const was = { center: inner.getCenter(), zoom: inner.getZoom() }, b = map.data.places[k]?.box, stay = clicked && b && was.zoom >= inner.cameraForBounds([[b[0], b[1]], [b[2], b[3]]]).zoom;
-      if (late) inner.resize();
+      if (late || box.clientWidth !== frame.clientWidth) inner.resize(); // the figures of a chosen place stand beside the map, which gets narrower
+      const shades = box.parentNode.querySelector(".shades"), foot = b && !stay && shades && getComputedStyle(shades).position === "absolute" ? shades.offsetHeight : 0;
+      inner.setPadding({ top: 0, left: 0, right: 0, bottom: foot }); // the place stands above the key
       key = k; clicked = false; sized ||= late;
       map.select(k, late);
       if (stay) { inner.stop(); inner.jumpTo(was); } // whoever looks at a street does not want to be taken back to the whole state

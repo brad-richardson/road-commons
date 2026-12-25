@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="What a share on Road Commons means: which roads and values count, how the map finds them, and how the comparison with OpenStreetMap is made.">
+<title>How we count | Road Commons</title>
+<link rel="canonical" href="https://roadcommons.org/how-we-count.html">
+<link rel="icon" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Road Commons">
+<meta property="og:title" content="How we count">
+<meta property="og:description" content="What a share on Road Commons means: which roads and values count, how the map finds them, and how the comparison with OpenStreetMap is made.">
+<meta property="og:url" content="https://roadcommons.org/how-we-count.html">
+<meta property="og:image" content="https://roadcommons.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A round road sign that says 20%, with that part of its ring filled. Below it, the signs of eight countries, from a full ring to blank ones.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ask">
+<a class="skip" href="#main">Skip to the text</a>
+<header>
+  <a class="name" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="st" cx="12" cy="12" r="9"/><circle class="ss" cx="12" cy="12" r="9" pathLength="100"/></svg>Road Commons</a>
+  <nav aria-label="Site"><a href="index.html#map">Map</a><a href="index.html#regions">Regions</a><a href="index.html#sources">Sources</a><a href="use.html">Reuse</a><a href="license-request.html">For agencies</a></nav>
+  <form class="search" action="index.html" role="search"><label for="q">Find a region or source</label><input id="q" name="q" type="search" placeholder="Country, state, city or agency"></form>
+</header>
+<script src="header.js"></script>
+
+<main id="main" tabindex="-1">
+<section>
+  <h1>How we count</h1>
+  <h2>The roads</h2>
+  <p class="wide">Every share is out of the same roads: 54 million km worldwide, the roads in Overture Maps, from motorways down to residential streets, without driveways and tracks. Both sides of a divided road count.</p>
+  <h2>What counts</h2>
+  <p class="wide">A value counts if the agency set, posted, measured or counted it, estimated it from counts, or does not say. For most speed limits, it does not say. Of the US limits, about 389,000 km may be only the state&#x27;s general rule for that kind of road; the data does not say which ones are posted.</p>
+  <h2>What does not</h2>
+  <p class="wide">We leave out values that look filled in by type of road, come from a model, or stand for a group of roads. In Finland’s file, for example, 42,000 km of state roads have only the general limit for such roads, so they do not count.</p>
+  <h2 id="map">How we measure it</h2>
+  <p class="wide">The figures are what the map finds. It checks a point every 50 meters along the roads and looks for a source’s line within 25 meters, or 40 on motorways and trunk roads. So it can pick up a street beside a covered road. A road with several kinds of data counts once as any data. Where most of the length comes from data that the map cannot match, such as a table without lines, we use the length in the agency’s file and say so. Main roads end at tertiary roads. Dashed borders are disputed.</p>
+  <h2 id="openstreetmap">Compared with OpenStreetMap</h2>
+  <p class="wide">We compare only speed limits so far, at the same points on the map. Roads count as compared where both have a number. We checked 1,499 random places: about 1 in 100 was matched to another road, mostly a ramp or a street beside a motorway. Without those, 86% instead of 85% would be the same. OpenStreetMap may have taken some values from the same agencies, so the same number does not prove a limit right.</p>
+  <h2>What is not here</h2>
+  <p class="wide">We know of about 1,300 data sets worldwide. Most are not listed: their terms are unclear or unchecked, or we have not converted them yet. So a gray place can still have data.</p>
+  <p class="wide soft">Figures of December 24, 2026.</p>
+</section>
+</main>
+
+<footer>
+  <p>An independent project, provided as is. <a href="how-we-count.html">How we count</a> · <a href="credits.html">About and privacy</a> · <a href="https://github.com/brad-richardson/road-commons/issues">Report a problem</a></p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "432770d3fdbf41ff8a05c4526e5829b1"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
