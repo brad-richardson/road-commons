@@ -19,6 +19,7 @@ What you may do with it, and how to give credit: [Using the data](https://roadco
 | [`docs/`](docs) | the website |
 | [`docs/sources.csv`](docs/sources.csv) | every source, with license, credit line and links: [what the columns mean](COLUMNS.md) |
 | [`docs/datasets.json`](docs/datasets.json) | the same data sets for programs, and those we leave out because their license is share-alike: [the fields](COLUMNS.md#for-programs-docsdatasetsjson) |
+| [`guides/`](guides) | [using the data](guides/REUSE.md), [for road agencies](guides/FOR-AGENCIES.md) and [how we count](guides/HOW-WE-COUNT.md), in detail |
 | [`checks/`](checks) | the weekly check: does a source have newer data, and is its license still the same? |
 
 ## Questions and corrections

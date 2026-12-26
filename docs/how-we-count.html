@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="What a share on Road Commons means: which roads and values count, how the map finds them, and how the comparison with OpenStreetMap is made.">
+<meta name="description" content="What a share on Road Commons means: which roads and values count, and what the comparison with OpenStreetMap covers.">
 <title>How we count | Road Commons</title>
 <link rel="canonical" href="https://roadcommons.org/how-we-count.html">
 <link rel="icon" href="favicon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Road Commons">
 <meta property="og:title" content="How we count">
-<meta property="og:description" content="What a share on Road Commons means: which roads and values count, how the map finds them, and how the comparison with OpenStreetMap is made.">
+<meta property="og:description" content="What a share on Road Commons means: which roads and values count, and what the comparison with OpenStreetMap covers.">
 <meta property="og:url" content="https://roadcommons.org/how-we-count.html">
 <meta property="og:image" content="https://roadcommons.org/preview.png">
 <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
 <a class="skip" href="#main">Skip to the text</a>
 <header>
   <a class="name" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="st" cx="12" cy="12" r="9"/><circle class="ss" cx="12" cy="12" r="9" pathLength="100"/></svg>Road Commons</a>
-  <nav aria-label="Site"><a href="index.html#map">Map</a><a href="index.html#regions">Regions</a><a href="index.html#sources">Sources</a><a href="use.html">Reuse</a><a href="license-request.html">For agencies</a><a href="https://github.com/brad-richardson/road-commons">GitHub</a></nav>
+  <nav aria-label="Site"><a href="index.html#map">Map</a><a href="index.html#regions">Regions</a><a href="index.html#sources">Sources</a><a href="use.html">Reuse</a><a href="license-request.html">For agencies</a><a href="https://github.com/brad-richardson/road-commons"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>GitHub</a></nav>
   <form class="search" action="index.html" role="search"><label for="q">Find a place or source</label><input id="q" name="q" type="search" placeholder="Country, state, town or agency"></form>
 </header>
 <script src="header.js"></script>
@@ -32,24 +32,18 @@
 <main id="main" tabindex="-1">
 <section>
   <h1>How we count</h1>
-  <h2>The roads</h2>
-  <p class="wide">Every share is out of the same roads: 54 million km worldwide, the roads in Overture Maps, from motorways down to residential streets, without driveways and tracks. Both sides of a divided road count.</p>
-  <h2>What counts</h2>
-  <p class="wide">A value counts if the agency set, posted, measured or counted it, estimated it from counts, or does not say. For most speed limits, it does not say. Of the US limits, about 389,000 km may be only the state&#x27;s general rule for that kind of road; the data does not say which ones are posted.</p>
-  <h2>What does not</h2>
-  <p class="wide">We leave out values that look filled in by type of road, come from a model, or stand for a group of roads. In Finland’s file, for example, 42,000 km of state roads have only the general limit for such roads, so they do not count.</p>
-  <h2 id="map">How we measure it</h2>
-  <p class="wide">The figures are what the map finds. It checks a point every 50 meters along the roads and looks for a source’s line within 25 meters, or 40 on motorways and trunk roads. So it can pick up a street beside a covered road. A road with several kinds of data counts once as any data. Where most of the length comes from data that the map cannot match, such as a table without lines, we use the length in the agency’s file and say so. Main roads end at tertiary roads. Dashed borders are disputed.</p>
-  <h2 id="openstreetmap">Compared with OpenStreetMap</h2>
-  <p class="wide">We compare only speed limits so far, at the same points on the map. Roads count as compared where both have a number. We checked 1,499 random places: about 1 in 100 was matched to another road, mostly a ramp or a street beside a motorway. Without those, 86% instead of 85% would be the same. OpenStreetMap may have taken some values from the same agencies, so the same number does not prove a limit right.</p>
-  <h2>What is not here</h2>
-  <p class="wide">We know of about 1,300 data sets worldwide. Most are not listed: their terms are unclear or unchecked, or we have not converted them yet. So a gray place can still have data.</p>
-  <p class="wide soft">Figures of December 25, 2026.</p>
+  <ul class="pieces" role="list"><li><svg aria-hidden="true" width="100%" height="88"><line class="post-line" x1="24" x2="24" y1="44" y2="62"/><circle class="sf" cx="24" cy="24" r="17"/><circle class="ss" style="--p:101" cx="24" cy="24" r="17" pathLength="100"/><text x="24" y="30">50</text><rect class="way-s" y="62" width="100%" height="24"/><line class="mid-s" x1="0" x2="100%" y1="74" y2="74"/></svg><span>agency data: counts</span></li><li><svg aria-hidden="true" width="100%" height="88"><line class="post-line" x1="24" x2="24" y1="44" y2="62"/><circle class="sf" cx="24" cy="24" r="17"/><circle class="sd" cx="24" cy="24" r="17"/><text x="24" y="30">50</text><pattern id="filled-in" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatched" width="5" height="5"/><line class="hatch" x1="1" x2="1" y2="5"/></pattern><rect class="way-d" fill="url(#filled-in)" y="62" width="100%" height="24"/></svg><span>looks filled in or modeled: does not count</span></li><li><svg aria-hidden="true" width="100%" height="88"><line class="post-line" x1="24" x2="24" y1="44" y2="62"/><circle class="sf" cx="24" cy="24" r="17"/><circle class="sn" cx="24" cy="24" r="19"/><text x="24" y="30"></text><rect class="way-n" y="62" width="100%" height="24"/><line class="mid-n" x1="0" x2="100%" y1="74" y2="74"/></svg><span>nothing yet</span></li></ul>
+  <p class="wide">A road counts when a public agency gives a value for it. Values that look filled in by type of road, or come from a model, do not count. For most speed limits, the agency does not say whether they are on a sign. Of the US limits, about 389,000 km may be only the state&#x27;s general rule for that kind of road; the data does not say which ones are posted.</p>
+  <p class="wide">Every share is out of the same 54 million km: the roads in Overture Maps, from motorways to residential streets.</p>
+  <p class="wide" id="openstreetmap">With OpenStreetMap we compare only speed limits so far, where both have a number. It may have some of them from the same agencies.</p>
+  <p class="wide">Gray does not mean that there is no data. We list only what has clear terms and is converted.</p>
+  <p class="wide"><a href="https://github.com/brad-richardson/road-commons/blob/main/guides/HOW-WE-COUNT.md">How we measure it, in detail</a></p>
+  <p class="note">Figures of December 25, 2026.</p>
 </section>
 </main>
 
 <footer>
-  <p>An independent project, provided as is. <a href="how-we-count.html">How we count</a> · <a href="credits.html">About and privacy</a> · <a href="https://github.com/brad-richardson/road-commons/issues">Report a problem</a></p>
+  <p>An independent project, provided as is. <a href="how-we-count.html">How we count</a> · <a href="about.html">About and privacy</a> · <a href="https://github.com/brad-richardson/road-commons/issues">Report a problem</a></p>
 </footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "432770d3fdbf41ff8a05c4526e5829b1"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

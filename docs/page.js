@@ -79,9 +79,15 @@
     if (text !== undefined) { $("text", svg).textContent = text; svg.setAttribute("class", `sign${text.length > 2 ? ` c${text.length}` : ""}`); }
     return svg;
   };
-  const signs = new Map($$(".lands .signs a").map((x) => [x.hash.slice(1), x])), few = $$(".row a:not(.all)"), WORLD = "world"; // the world is shown like a place
+  const KEYS = Object.keys(PLACES).filter((k) => k !== "PR"), few = $$(".row a:not(.all)"), WORLD = "world"; // the world is shown like a place
   PLACES[WORLD] = { name: "The world", road: DATA.road, ...Object.fromEntries(Object.keys(SHOW).map((a) => [a, SHOW[a].world])) };
-  const newSign = (k, a, text, ...own) => setSign($("svg", signs.get(k) || $(".big")).cloneNode(true), k, a, text, ...own);
+  /** A new sign, from the large one of the world: its shape, ground and letters are those of build.py. */
+  const newSign = (k, a, text = k.replace("US-", "").replace("UK", "GB"), ...own) => {
+    const svg = $(".big svg").cloneNode(true);
+    $("use", svg).setAttribute("href", k.startsWith("US-") || DATA.plates.includes(k) ? "#plate" : "#ring"); svg.style.removeProperty("--p");
+    if (DATA.yellow[k]) svg.style.setProperty("--ground", "var(--yellow)");
+    return setSign(svg, k, a, text, ...own);
+  };
   const brief = (text) => text.replace("under ", "<"), short = (k, a) => brief(PLACES[k][a][1]);
   /** Why the ground of the signs is yellow, once beside the first one: the signs themselves are hidden from screen readers. */
   const ground = (k) => DATA.yellow[k] ? `<p class="yellow">${esc(DATA.yellow[k])}</p>` : "";
@@ -108,7 +114,7 @@
   let state = { ...blank };
   const spotOf = (town) => { const [lat, lng, ...name] = town.split(","); return { at: [+lat, +lng], name: name.join(",") }; };
   const address = (s) => { const parts = [s.source || s.place || (s.view === "home" ? (s.map ? `map=${s.map}` : "map") : s.view), s.map && s.road && `road=${s.road}`, s.show !== START && `show=${WORD[s.show] || s.show}`, s.by && `order=${s.by}`, s.at && `at=${s.at}`, s.town && `place=${s.town.split(",", 2)},${encodeURIComponent(spotOf(s.town).name)}`, s.roads !== "a" && "roads=main", s.kind && `data=${WORD[s.kind] || s.kind}`, s.lic && `license=${s.lic}`, s.says && `values=${s.says}`, s.age && `from=${s.age}`, s.in && `in=${s.in}`, s.file && "file=1", s.osm && "osm=yes", s.q && `q=${encodeURIComponent(s.q)}`].filter(Boolean); return parts.length === 1 && parts[0] === "map" ? location.pathname : `#${parts.join("&")}`; }; // the front page as it starts has the plain address
-  const code = (x) => { const k = x.toUpperCase().replace(/^GB$/, "UK").replace(/^PR$/, "US-PR"); return signs.has(k) ? k : ""; };
+  const code = (x) => { const k = x.toUpperCase().replace(/^GB$/, "UK").replace(/^PR$/, "US-PR"); return KEYS.includes(k) ? k : ""; };
   const read = (hash) => {
     const s = { ...blank }, letter = (v) => Object.keys(WORD).find((a) => WORD[a] === v) || v;
     for (const part of hash.replace(/^#/, "").split("&").filter(Boolean)) {
@@ -161,35 +167,42 @@
 
   // ---- the views
   let shown = START, all = {}, map, near;
+  const byName = (p, q) => PLACES[p].name.localeCompare(PLACES[q].name), byShare = (a) => (p, q) => share(q, a) - share(p, a) || byName(p, q);
+  const ul = (cls, its) => (its.length ? `<ul class="${cls}" role="list">${its.map((x) => `<li>${x}</li>`).join("")}</ul>` : "");
+  /** A region as a row: name, bar, and at the end its share or a length. */
+  const bar = (k, a, end = brief(PLACES[k][a][1])) => `<a href="#${k}"><span>${esc(PLACES[k].name)}</span><i class="bar${PLACES[k][a][0] ? "" : PLACES[k][a][3] ? " dashed" : " empty"}" style="--x:${(100 * share(k, a)).toFixed(1)}"></i><b>${end}</b></a>`;
+  const bars = (its, a) => ul("rows", [...its].sort(byShare(a)).map((k) => bar(k, a)));
+  /** Regions under OPEN_FROM: only their names, by why they have no bar. */
+  const names = (its, a) => [["Under 1% of road length", (p) => p[0]], ["Only points, filled-in or modeled values", (p) => !p[0] && p[3]], ["No agency data here yet", (p) => !p[3]]].map(([text, is]) => [text, its.filter((k) => is(PLACES[k][a])).sort(byName)]).filter(([, x]) => x.length).map(([text, x]) => `<h3>${text}</h3>${ul("only-names", x.map((k) => `<a href="#${k}">${esc(PLACES[k].name)}</a>`))}`).join("");
+  const LANDS = $$(".lands section").map((box) => ({ box, keys: $$("a", box).map((x) => x.hash.slice(1)).filter((k) => !isState(k)) }));
   const wall = (a) => {
-    for (const [k, x] of [...signs, ...few.map((x) => [x.hash.slice(1), x])]) {
+    for (const x of few) {
+      const k = x.hash.slice(1);
       setSign(x.firstElementChild, k, a);
       x.title = `${PLACES[k].name}: ${PLACES[k][a][1] || (PLACES[k][a][3] ? "no share known" : "nothing yet")}${DATA.yellow[k] && PLACES[k][a][3] ? `. ${DATA.yellow[k]}` : ""}`; // a thin sign has no ground
-      if (few.includes(x)) x.setAttribute("aria-label", x.title);
+      x.setAttribute("aria-label", x.title);
     }
-    const its = (x) => x.hash.slice(1), some = (x) => PLACES[its(x)][a][3], order = (x, y) => share(its(y), a) - share(its(x), a) || some(y) - some(x) || PLACES[its(x)].name.localeCompare(PLACES[its(y)].name);
-    for (const land of $$(".lands section")) { // OPEN_FROM of the road length or more stands open, the rest is behind one fold: as wall() in build.py
-      const fold = $(".rest", land), states = $(".by-state .signs", land), both = [...$$(".open > a, .rest .signs > a", land)].sort(order), rest = both.filter((x) => share(its(x), a) < OPEN_FROM);
-      $(".open", land).replaceChildren(...both.slice(0, both.length - rest.length)); $(".signs", fold).replaceChildren(...rest);
-      if (states) states.append(...[...states.children].sort(order));
-      fold.hidden = !rest.length;
-      $("summary", fold).textContent = rest.length === both.length ? `All ${rest.length} regions have minimal or no coverage` : `${rest.length} region${rest.length === 1 ? "" : "s"} with minimal or no coverage`;
-      const kinds = [0, 0, 0]; for (const x of rest) kinds[PLACES[its(x)][a][0] ? 0 : some(x) ? 1 : 2]++;
-      $$(".kinds li", fold).forEach((li, i) => { li.hidden = !kinds[i]; $("b", li).textContent = kinds[i]; });
+    const split = (keys) => [keys.filter((k) => share(k, a) >= OPEN_FROM), keys.filter((k) => share(k, a) < OPEN_FROM)];
+    for (const { box, keys } of LANDS) { // as wall() in build.py: a few regions stand open, those with the most km, and the rest is behind one fold
+      const states = !!$(".by-state", box), [some, small] = split(keys), many = states ? 5 : 6, was = $$("details[open]", box).map((x) => x.className);
+      some.sort((p, q) => PLACES[q][a][0] - PLACES[p][a][0] || byName(p, q));
+      const more = some.slice(many), line = small.length === keys.length ? `All ${keys.length} regions have minimal or no coverage` : [more.length && `${more.length} with fewer km`, small.length && `${small.length}${more.length ? "" : ` region${small.length === 1 ? "" : "s"}`} with minimal or no coverage`].filter(Boolean).join(", ");
+      let html = $("h2", box).outerHTML + bars(some.slice(0, many), a);
+      if (states) { const [its, none] = split(KEYS.filter(isState)); html += `<details class="by-state"><summary>United States, by state</summary>${bars(its, a)}${names(none, a)}</details>`; }
+      if (line) html += `<details class="rest"><summary>${line}</summary>${bars(more, a)}${names(small, a)}</details>`;
+      box.innerHTML = html;
+      for (const x of $$("details", box)) x.open = was.includes(x.className);
     }
     const big = $(".big svg"), w = SHOW[a].world;
     big.style.setProperty("--p", w[0] / DATA.road * 100); $("text", big).textContent = brief(w[1]); // the world, never more than three characters
   };
-  /** The other order of the signs: over all continents, by the length of road without agency data, in km so that countries can be compared. The states stand apart, in miles, as they are a part of their country. */
+  /** The other order of the regions: over all continents, by the length of road without agency data, in km so that countries can be compared. The states stand apart, in miles, as they are a part of their country. */
   const missing = (a) => {
     const gap = (k) => PLACES[k].road * (1 - share(k, a));
     for (const x of $$("#missing .what")) x.textContent = `${SHOW[a].open} here`;
     for (const box of $$("#missing section")) {
-      const states = !!box.id, few = states ? 12 : 24, keys = [...signs.keys()].filter((k) => isState(k) === states && gap(k) >= 1).sort((x, y) => gap(y) - gap(x) || PLACES[x].name.localeCompare(PLACES[y].name));
-      $(".signs", box).replaceChildren(...keys.slice(0, all[`missing${states}`] ? keys.length : few).map((k) => {
-        const x = document.createElement("a");
-        x.href = `#${k}`; x.innerHTML = `${esc(PLACES[k].name)}<b>${len(gap(k), states ? k : "")}</b>`; x.prepend(newSign(k, a)); return x;
-      }));
+      const states = !!box.id, few = states ? 12 : 24, keys = KEYS.filter((k) => isState(k) === states && gap(k) >= 1).sort((x, y) => gap(y) - gap(x) || PLACES[x].name.localeCompare(PLACES[y].name));
+      $(".rows", box).innerHTML = keys.slice(0, all[`missing${states}`] ? keys.length : few).map((k) => `<li>${bar(k, a, len(gap(k), states ? k : ""))}</li>`).join("");
       const more = $("button", box); more.hidden = !!all[`missing${states}`]; more.textContent = `Show all ${keys.length}`;
     }
   };
@@ -407,7 +420,7 @@
   const ALSO = { US: "usa america", UK: "gb great britain england scotland wales", NL: "holland", CZ: "czech republic", KR: "korea seoul", MM: "burma", CI: "ivory coast", AE: "uae dubai", CD: "congo kinshasa", TR: "turkiye", SZ: "swaziland" };
   const cityName = (x) => plain(x).replace(/\bsaint\b/g, "st").replace(/[.']/g, "").replace(/(?<=.{4}) city$/, ""); // St. Louis and Saint Louis, New York and New York City
   const CITIES = Object.entries(DATA.cities).flatMap(([k, list]) => list.split("|").map((x) => ({ k, city: x.split("~")[0], names: x.split("~").map(cityName) })));
-  const keys = [...signs.keys()].sort((a, b) => PLACES[a].name.localeCompare(PLACES[b].name));
+  const keys = [...KEYS].sort((a, b) => PLACES[a].name.localeCompare(PLACES[b].name));
   /** The first group. withCities: also our own list of cities, each leading to its region, for when the geocoder can't be asked. */
   const suggest = (text, withCities = true) => {
     const q = plain(text.trim());
@@ -527,7 +540,7 @@
     else if (b.dataset.copy) copy(b, b.dataset.copy === "address" ? location.href : b.previousElementSibling.textContent);
     else if (b.closest(".osm")) { const t = osmTables.find((x) => x.box.contains(b)), top = t.box.offsetTop; for (const x of osmTables) if (x.box.offsetTop === top) x.all = true; osmList(); const row = $$("tbody tr", t.box)[11]; row.tabIndex = -1; row.focus({ preventScroll: true }); }
     else if (b.id === "more") { const next = items.filter((i) => !i.el.hidden).length; all.list = true; list(); const el = items.filter((i) => !i.el.hidden)[next].el; $("a, summary", el).focus({ preventScroll: true }); }
-    else if (b.closest("#missing")) { const box = b.parentNode, next = $$(".signs a", box).length; all[`missing${!!box.id}`] = true; missing(state.show); $$(".signs a", box)[next].focus({ preventScroll: true }); }
+    else if (b.closest("#missing")) { const box = b.parentNode, next = $$(".rows a", box).length; all[`missing${!!box.id}`] = true; missing(state.show); $$(".rows a", box)[next].focus({ preventScroll: true }); }
   });
   document.addEventListener("change", (e) => { const x = e.target; if (x.closest(".switch")) go({ show: x.value }); else if (x.id === "main-roads" || x.id === "osm-main") go({ roads: x.checked ? "m" : "a" }); else if (x.id === "order") go({ by: x.value }); else if (x.id === "osm-order") osmList(); });
   const FILTER = { words: "q", in: "in", kind: "kind", lic: "lic", says: "says", age: "age", file: "file", "to-osm": "osm" };
