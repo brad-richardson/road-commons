@@ -19,10 +19,15 @@ One row for each data set that we converted. On the page, data sets of one sourc
 | `update_frequency` | how often the publisher renews it: `continuous`, `daily`, `weekly`, `monthly`, `quarterly`, `several times a year`, `yearly`, `every two years`, `every four years`, `every five years`, `on request`, `one-off`, `ended` or `unknown` |
 | `format` | formats the publisher offers |
 | `license`, `license_link`, `terms_checked` | the terms, and the day we last read them |
-| `share_alike` | `yes` if what you make from the data and pass on has to carry the same license |
+| `share_alike` | always `no`: the list has no data under a share-alike license. The column stays for programs that read it |
 | `osm_import` | whether the license lets the data into OpenStreetMap: `yes`; `yes, permission on file`, where the publisher gave OpenStreetMap a permission; `needs permission`; `not settled`, where we found no clear answer; or `no`. For the French Licence Ouverte it is `not settled`: the French OpenStreetMap community accepts it ([wiki page, in French](https://wiki.openstreetmap.org/wiki/FR:OpenData)), but the Foundation's page does not name it. Not legal advice |
 | `credit`, `credit_required` | the credit line to show, and whether the license requires one |
 | `info_page` | the publisher's page about the data |
 | `download_page` | the publisher's own file or service, which may show only a part of the data at a time; empty if it is the info page, or no single address worked when we tested it |
 | `our_file` | our converted tables, Parquet; several addresses have a space between them |
 | `entry` | the `id` under which the page lists this data set, alone or together with others of the same source |
+
+## For programs, `docs/datasets.json`
+
+One entry for each data set: `id`, `place`, `publisher`, `title`, `kinds` (of data, named as the columns above begin), `license` (`name`, `link`), `share_alike` and `page`, the publisher's page about the data.
+`status` is `included` if the data set is in `sources.csv` or in the files of the newest edition, and else `not_included`, with a `reason`. The one reason so far is `share_alike`: the license asks others to publish what they build from the data under the same license, so we name the data set and do not republish it. What we leave out for other reasons is not in the file.

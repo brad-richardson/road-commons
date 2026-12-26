@@ -268,27 +268,6 @@
   ]
  },
  {
-  "source": "ar_pergamino_streets",
-  "publisher": "Municipalidad de Pergamino",
-  "place": "Argentina, Buenos Aires province, Pergamino",
-  "our_copy": "2026-12-23",
-  "data": [
-   {
-    "kind": "count",
-    "url": "https://geonode.pergamino.gob.ar/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=geonode:vista_callejero_1&srsName=EPSG:4326&resultType=hits"
-   }
-  ],
-  "license": [
-   {
-    "url": "https://geonode.pergamino.gob.ar/catalogue/csw?request=GetRecordById&service=CSW&version=2.0.2&id=080b3ea4-0837-4450-ba1d-d238c3f69f4b&outputschema=http%3A%2F%2Fwww.isotc211.org%2F2005%2Fgmd&elementsetname=full",
-    "words": [
-     "Material de calzada",
-     "CC BY-SA 4.0"
-    ]
-   }
-  ]
- },
- {
   "source": "ar_provincial_roads_surface",
   "publisher": "World Bank; from data of the Ministry of Transport and the National Road Directorate",
   "place": "Argentina, provincial roads",
@@ -311,28 +290,6 @@
     "words": [
      "This dataset is licensed under Creative Commons Attribution 4.0",
      "Data derived from datasets provided by Argentina"
-    ]
-   }
-  ]
- },
- {
-  "source": "ar_salta_provincial_roads",
-  "publisher": "Dirección de Vialidad de Salta",
-  "place": "Argentina, Salta province",
-  "our_copy": "2026-12-23",
-  "data": [
-   {
-    "kind": "count",
-    "url": "https://geoportal.salta.gob.ar/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=geonode:red_vial_cc2a06125d06188e13129a57caa71dff&srsName=EPSG:4326&resultType=hits"
-   }
-  ],
-  "license": [
-   {
-    "url": "https://geoportal.salta.gob.ar/catalogue/csw?request=GetRecordById&service=CSW&version=2.0.2&id=7e8e4b27-d4ac-44a2-825b-1ecfc4ee5d33&outputschema=http%3A%2F%2Fwww.isotc211.org%2F2005%2Fgmd&elementsetname=full",
-    "words": [
-     "Red Vial Provincial",
-     "CREATIVE COMMONS BY-SA (cc-by-sa)",
-     "https://creativecommons.org/licenses/by-sa/4.0/"
     ]
    }
   ]
@@ -2230,97 +2187,6 @@
   ]
  },
  {
-  "source": "co_bogota_calzada",
-  "publisher": "Instituto de Desarrollo Urbano (IDU), Bogotá; reference map by IDECA / Unidad Administrativa Especial de Catastro Distrital",
-  "place": "Colombia, Bogotá",
-  "our_copy": "2026-12-24",
-  "data": [
-   {
-    "kind": "arcgis",
-    "url": "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/Mapa_Referencia/Mapa_Referencia/MapServer/13?f=json"
-   },
-   {
-    "kind": "arcgis",
-    "url": "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/Mapa_Referencia/Mapa_Referencia/MapServer/15?f=json"
-   }
-  ],
-  "license": [
-   {
-    "url": "https://datosabiertos.bogota.gov.co/dataset/calzada-bogota-d-c",
-    "words": [
-     "https://creativecommons.org/licenses/by/4.0/",
-     "Creative Commons Attribution 4.0"
-    ]
-   },
-   {
-    "url": "https://ideca.gov.co/recursos/mapas/mapa-de-referencia-para-bogota-dc",
-    "words": [
-     "CC BY-SA 4.0",
-     "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
-     "25. Calzada",
-     "1. Malla vial integral"
-    ]
-   }
-  ]
- },
- {
-  "source": "co_bogota_street_regulated_speed_attributes",
-  "publisher": "IDECA / Secretaria Distrital de Movilidad",
-  "place": "Bogotá",
-  "our_copy": "2026-12-22",
-  "data": [
-   {
-    "kind": "arcgis",
-    "url": "https://services1.arcgis.com/J5ltM0ovtzXUbp7B/arcgis/rest/services/Mapa_Referencia/FeatureServer/13?f=json"
-   },
-   {
-    "kind": "count",
-    "url": "https://services1.arcgis.com/J5ltM0ovtzXUbp7B/arcgis/rest/services/Mapa_Referencia/FeatureServer/13/query?where=%281%3D1%29&returnCountOnly=true&f=json"
-   }
-  ],
-  "license": [
-   {
-    "url": "https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia",
-    "words": [
-     "creativecommons.org/licenses/by/4.0"
-    ]
-   },
-   {
-    "url": "https://ideca.gov.co/recursos/mapas/mapa-de-referencia-para-bogota-dc",
-    "words": [
-     "CC BY-SA 4.0",
-     "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
-     "1. Malla vial integral"
-    ]
-   }
-  ]
- },
- {
-  "source": "co_casanare_roads",
-  "publisher": "Gobernación de Casanare",
-  "place": "Colombia, Casanare",
-  "our_copy": "2026-12-23",
-  "data": [
-   {
-    "kind": "head",
-    "url": "https://www.datos.gov.co/resource/dxa6-uijc.json?$limit=5000"
-   },
-   {
-    "kind": "head",
-    "url": "https://www.datos.gov.co/resource/dxa6-uijc.csv?$limit=5000"
-   }
-  ],
-  "license": [
-   {
-    "url": "https://www.datos.gov.co/api/views/dxa6-uijc.json",
-    "words": [
-     "Creative Commons Attribution | Share Alike 4.0 International",
-     "Plan de Vias secundarias del Departamento de Casanare"
-    ]
-   }
-  ]
- },
- {
   "source": "cz_brno_pentlogram_2024",
   "publisher": "City of Brno",
   "place": "Czechia, Brno",
@@ -2389,8 +2255,42 @@
   "publisher": "Bundesanstalt für Straßen- und Verkehrswesen (BASt)",
   "place": "Germany, motorways and federal roads",
   "our_copy": "2026-12-21",
-  "data": [],
-  "license": []
+  "data": [
+   {
+    "kind": "head",
+    "url": "https://www.bast.de/DE/Publikationen/Statistik/Verkehrsdaten/2021/Autobahnen-2021-Zeilenformat.csv?__blob=publicationFile"
+   },
+   {
+    "kind": "head",
+    "url": "https://www.bast.de/DE/Publikationen/Statistik/Verkehrsdaten/2021/Bundesstrassen-2021-Zeilenformat.csv?__blob=publicationFile"
+   },
+   {
+    "kind": "head",
+    "url": "https://www.bast.de/DE/Publikationen/Statistik/Verkehrsdaten/2021/Autobahnen-2021.xlsx?__blob=publicationFile"
+   },
+   {
+    "kind": "head",
+    "url": "https://www.bast.de/DE/Publikationen/Statistik/Verkehrsdaten/2021/Bundesstrassen-2021.xlsx?__blob=publicationFile"
+   },
+   {
+    "kind": "head",
+    "url": "https://www.bast.de/DE/Publikationen/Statistik/Verkehrsdaten/2021/Datensatzbeschreibung.pdf?__blob=publicationFile"
+   }
+  ],
+  "license": [
+   {
+    "url": "https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahmen/verkehrszaehlung/Nutzungsbedingungen.html",
+    "words": [
+     "CC BY 4.0"
+    ]
+   },
+   {
+    "url": "https://www.bast.de/DE/Publikationen/Statistik/Verkehrsdaten/Manuelle-Zaehlung.html",
+    "words": [
+     "2021"
+    ]
+   }
+  ]
  },
  {
   "source": "de_bb_verkehrsstaerke",
@@ -3776,14 +3676,6 @@
     ]
    }
   ]
- },
- {
-  "source": "fr_doubs_comptages",
-  "publisher": "Département du Doubs",
-  "place": "Doubs, department roads",
-  "our_copy": "2026-12-24",
-  "data": [],
-  "license": []
  },
  {
   "source": "fr_eure_classement_sonore",
@@ -6934,30 +6826,6 @@
   ]
  },
  {
-  "source": "us_co_cdot_local_roads_attributes",
-  "publisher": "Colorado DOT",
-  "place": "Colorado",
-  "our_copy": "2026-12-23",
-  "data": [
-   {
-    "kind": "arcgis",
-    "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/14?f=json"
-   },
-   {
-    "kind": "count",
-    "url": "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/14/query?where=%281%3D1%29&returnCountOnly=true&f=json"
-   }
-  ],
-  "license": [
-   {
-    "url": "https://www.arcgis.com/sharing/rest/content/items/f031695aeaeb42a0b86e4887108d03c8?f=json",
-    "words": [
-     "https://creativecommons.org/licenses/by-sa/4.0/"
-    ]
-   }
-  ]
- },
- {
   "source": "us_co_jefferson_county_traffic_counts",
   "publisher": "Jefferson County, Colorado",
   "place": "Jefferson County, Colorado",
@@ -8053,31 +7921,6 @@
     "url": "https://www.arcgis.com/sharing/rest/content/items/cbe5d107b9bf451fa9e1ca903d7a9f48?f=json",
     "words": [
      "redistributions of these data should thoroughly read the contents of this metadata"
-    ]
-   }
-  ]
- },
- {
-  "source": "us_oh_cleveland_traffic_counts",
-  "publisher": "City of Cleveland, Department of Public Works, Division of Traffic Engineering",
-  "place": "Cleveland, Ohio",
-  "our_copy": "2026-12-22",
-  "data": [
-   {
-    "kind": "arcgis",
-    "url": "https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Traffic_Counts_view/FeatureServer/0?f=json"
-   },
-   {
-    "kind": "count",
-    "url": "https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Traffic_Counts_view/FeatureServer/0/query?where=%281%3D1%29&returnCountOnly=true&f=json"
-   }
-  ],
-  "license": [
-   {
-    "url": "https://www.arcgis.com/sharing/rest/content/items/41dac8cbf74a4e31bda30a105b53bcc6?f=json",
-    "words": [
-     "Open Data Commons Open Database License",
-     "conducted by the City of Cleveland Department of Public Works"
     ]
    }
   ]

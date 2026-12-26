@@ -9,6 +9,9 @@ It offers what the stand-in RC.drawMap offers, so that one can take the place of
   map.zoom(f)          f under 1 zooms in, over 1 zooms out, as in the stand-in. map.home(), map.restyle(), map.remove()
   pick(key)            a country or state was clicked, "" for the chosen one or the sea. From afar the United States is one country
   over(key, event)     the pointer is above a place, "" when it leaves
+  streets              the address of streets.json: from near, single roads take the place of the squares (streets.js, street_map/README.md in the repo). Without it nothing of that is loaded and the map ends at zoom 12
+  view                 where to begin: [zoom, latitude, longitude]. map.look(view) goes there, map.where() says it
+  tapped(found, at)    a road was tapped, from near: what streets.js found, or null, and the place [latitude, longitude]. map.tap(at) does the same from outside, map.untap() takes the mark off
 and beyond that:
   map.roads("a" | "m") all roads or main roads only
   map.lines(true)      the roads themselves instead of squares from zoom 9, where data.roads names a file (a trial)
@@ -33,7 +36,10 @@ const FILLED = { l: "looks like a default or comes from a model", v: "comes from
 const FINEST = 14, FINE = 9, SMALL = 5, COLORS_AT = 8, NUMBERS_AT = 12; // as in pyramid.py: the smallest square, squares in a tile of colors and in one of numbers (powers of 2), and the zooms where these tiles lie
 const FIELDS = ["a", "m", ...["l", "v", "t", "n", "s", "w", "u"].flatMap((l) => ["a", "m", "x", "y"].map((k) => l + k))], CODED = ["l", "v", "t", "n", "s"], ANY = 32; // where the bits of "u" begin: they stand in bytes of their own, after the words of 32 bits
 const CUT = 9; // from this zoom squares end at the coast. Before it small islands would lose their color, Okinawa's and Lofoten's from afar and the Florida Keys still at zoom 8; from it the steps of the squares hide the coast
-const FADED = 0.3; // how strong the squares outside a picked place are drawn
+const FADED = 0.3, PALE = 0.25; // how strong the squares outside a picked place are drawn, and those behind the main roads
+const PALE_SQUARES = "soft"; // the one switch for the squares in nearly empty country, seen from afar: "off", "soft" or "strong"
+const LITTLE = 2, FAINT = { off: 1, soft: 0.35, strong: 0.12 }[PALE_SQUARES], FAINT_UNTIL = [4.5, 6.5]; // from afar squares in nearly empty country are drawn this faint, or one highway through Alaska looks like a city: from which of the 3 steps of EMPTY in outlines.py on, how strong, and between which zooms they get their full color. Far paler than any share, so that it is not read as one
+const GUIDES = 7, STREETS = 10, LOCAL = 11, SINGLE = 12, EXACT = 14, NEAREST = 17; // with single roads: the zooms where motorways are drawn over the squares to see where one is, where the main roads show, where the local streets do (FROM_ZOOM in street_map/shapes.py), where a tap means a road and not a square, where their shapes are the finest, and the end
 const DEEP = 7, DEEPEST = 6, OUTLINED = 7, STATES_FROM = 3.2, FILL = { a: "x", m: "y" };
 const WORLD = [[-168, -54], [179, 76]];
 
@@ -63,17 +69,20 @@ class Squares {
     const p = (this.program = gl.createProgram());
     gl.attachShader(p, shader(gl.VERTEX_SHADER, `uniform mat4 matrix; uniform vec3 tile; uniform vec3 part; out vec2 at;
       void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1); at = (part.xy + q * part.z) * ${2 ** FINE}.; gl_Position = matrix * vec4((tile.xy + part.xy + q * part.z) * tile.z, 0, 1); }`));
-    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, `uniform usampler2D codes, inside, more; uniform bool some; uniform int bit, afloat; uniform vec3 colors[7]; uniform float wide, px; uniform vec2 start; in vec2 at; out vec4 color;
+    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, `uniform usampler2D codes, inside, more; uniform bool some, near, every; uniform float gone, faint, thin; uniform int bit, afloat; uniform vec3 colors[7]; uniform float wide, px; uniform vec2 start; in vec2 at; out vec4 color;
       vec4 one(vec2 p) {
         ivec2 i = clamp(ivec2(floor(p)), 0, ${2 ** FINE - 1}); uint word = texelFetch(codes, i, 0).r, c = (bit < ${ANY} ? word >> bit : texelFetch(more, i, 0).r >> (bit - ${ANY})) & 7u;
         if (c == 0u || afloat > 0 && (c == 1u || (word >> afloat & 1u) == 0u)) return vec4(0); // above the sea: only squares with a value of ours, and with the bit that is asked for
-        float full = some && texelFetch(inside, i, 0).r == 0u ? ${FADED} : 1.; // outside the picked place
+        uint where = some || near ? texelFetch(inside, i, 0).r : 1u; float full = some && (where & 1u) == 0u ? ${FADED} : 1.; // outside the picked place
+        if (near && ((where & 2u) > 0u || every && c != 1u)) full *= gone; // single roads are drawn here instead
+        else if (near && every) full *= max(gone, ${PALE}); // roads without anything of ours, in a place where that is most of them: no lines take the place of these squares
+        if (faint < 1. && !(some && (where & 1u) > 0u) && texelFetch(more, i, 0).r >> 6 >= ${LITTLE}u) full *= afloat > 0 ? thin : faint; // little road around; a picked place is looked at closely, and keeps its colors
         if (c < 7u) return vec4(colors[c - 1u], 1) * full;
         vec2 q = start + p * wide; float s = abs(mod(q.x + q.y, 8. * px) - 4. * px) / 1.414; // the hatch: a line one pixel wide in every eight, fixed to the map
         return vec4(mix(colors[0], colors[6], clamp(px * .5 + .5 - s, 0., 1.)), 1) * full;
       }
       void main() { vec2 d = vec2(.25 / wide, 0); color = (one(at + d.xx) + one(at - d.xx) + one(at + vec2(d.x, -d.x)) + one(at + vec2(-d.x, d.x))) * .25; }`)); // four places in each pixel, so that squares of 1.5 pixels do not come out as 1 and 2
-    gl.linkProgram(p); this.at = Object.fromEntries(["matrix", "tile", "part", "codes", "inside", "more", "some", "bit", "afloat", "colors", "wide", "px", "start"].map((n) => [n, gl.getUniformLocation(p, n)])); this.shape = gl.createVertexArray();
+    gl.linkProgram(p); this.at = Object.fromEntries(["matrix", "tile", "part", "codes", "inside", "more", "some", "near", "every", "gone", "faint", "thin", "bit", "afloat", "colors", "wide", "px", "start"].map((n) => [n, gl.getUniformLocation(p, n)])); this.shape = gl.createVertexArray();
   }
   onRemove(map, gl) { for (const t of this.tiles.values()) { gl.deleteTexture(t.texture); gl.deleteTexture(t.mask); gl.deleteTexture(t.second); t.texture = t.mask = t.second = null; } gl.deleteProgram(this.program); gl.deleteVertexArray(this.shape); }
   /** The tiles in view, now or at the end of a flight: [z, x, y]. */
@@ -110,7 +119,7 @@ class Squares {
     return true;
   }
   render(gl, { defaultProjectionData }, afloat = 0) {
-    const { colors, bit, until, key } = this.look, zoom = this.map.getZoom();
+    const { colors, bit, until, key, street } = this.look, zoom = this.map.getZoom(), close = !!street && zoom > STREETS, part = (from, to) => Math.max(0, Math.min(1, (zoom - from) / (to - from))), gone = 1 - (afloat ? 1 : 1 - PALE) * part(STREETS, STREETS + 0.5) - (afloat ? 0 : PALE) * part(LOCAL, LOCAL + 0.5), faint = FAINT + (1 - FAINT) * part(...FAINT_UNTIL); // the squares step back behind the main roads, and go when the local streets come; above the sea they go at once, for the roads themselves lie above it
     if (!colors || zoom >= until) return;
     const draw = (t, z, x, y, part) => { // part: the corner and the width of what is drawn, in parts of the tile
       if (!t.words || bit >= ANY && !t.more) return;
@@ -121,11 +130,11 @@ class Squares {
         gl.texImage2D(gl.TEXTURE_2D, 0, inner, 2 ** FINE, 2 ** FINE, 0, format, type, data); return made;
       };
       t.texture ??= texture(gl.R32UI, gl.RED_INTEGER, gl.UNSIGNED_INT, t.words);
-      if (bit >= ANY) t.second ??= texture(gl.R8UI, gl.RED_INTEGER, gl.UNSIGNED_BYTE, t.more);
-      if (key) this.places(t);
-      if (key && t.of && (!t.mask || t.for !== key)) { const its = t.lines.map((l) => +l.includes(key)); gl.deleteTexture(t.mask); t.mask = texture(gl.R8UI, gl.RED_INTEGER, gl.UNSIGNED_BYTE, Uint8Array.from(t.of, (i) => its[i])); t.for = key; }
-      const some = !!(key && t.mask && t.for === key); gl.uniform1i(this.at.some, some);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, some ? t.mask : t.texture); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t.second ?? t.texture); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.texture);
+      if (t.more) t.second ??= texture(gl.R8UI, gl.RED_INTEGER, gl.UNSIGNED_BYTE, t.more);
+      if (key || close) this.places(t);
+      if ((key || close) && t.of && (!t.mask || t.for !== key || t.near !== !!street)) { const its = t.lines.map((l) => +l.includes(key) + 2 * +!!street?.places.some((k) => l.includes(k))); gl.deleteTexture(t.mask); t.mask = texture(gl.R8UI, gl.RED_INTEGER, gl.UNSIGNED_BYTE, Uint8Array.from(t.of, (i) => its[i])); t.for = key; t.near = !!street; }
+      const mask = !!(t.mask && t.for === key), some = !!key && mask; gl.uniform1i(this.at.some, some); gl.uniform1i(this.at.near, close && mask); gl.uniform1i(this.at.every, !!street?.every); gl.uniform1f(this.at.gone, gone); gl.uniform1f(this.at.faint, t.second ? faint : 1); gl.uniform1f(this.at.thin, (faint - FAINT) / (1 - FAINT) || 0); // thin: above the sea the squares are drawn a second time, which would make the faint ones stronger
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mask ? t.mask : t.texture); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t.second ?? t.texture); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.texture);
       const dot = this.map.getPixelRatio(), size = 512 * 2 ** (zoom - z) * dot;
       gl.uniform3f(this.at.tile, x, y, 2 ** -z); gl.uniform3f(this.at.part, ...part); gl.uniform1f(this.at.px, dot); gl.uniform1f(this.at.wide, size / 2 ** FINE); gl.uniform2f(this.at.start, (x * size) % (8 * dot), (y * size) % (8 * dot));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -163,7 +172,7 @@ const tileAt = ({ lng, lat }, n) => { const s = Math.sin((Math.min(Math.max(lat,
 
 const script = (src) => new Promise((good, bad) => { const s = Object.assign(document.createElement("script"), { src, onload: good, onerror: () => bad(new Error(`${src} did not load`)) }); document.head.append(s); });
 
-export async function coverageMap(box, { pick = () => {}, over = () => {}, square = () => {}, labels = true, show = "l", roads = "a", tiles = "coverage.pmtiles", data = "coverage.json", compare = "" } = {}) {
+export async function coverageMap(box, { pick = () => {}, over = () => {}, square = () => {}, tapped = () => {}, streets = "", view = null, labels = true, show = "l", roads = "a", tiles = "coverage.pmtiles", data = "coverage.json", compare = "" } = {}) {
   if (!document.createElement("canvas").getContext("webgl2")) throw new Error("The coverage map needs WebGL");
   const at = (f) => new URL(f, document.baseURI).href, css = getComputedStyle(box);
   if (!globalThis.pmtiles) await script(new URL("./lib/pmtiles.js", import.meta.url).href);
@@ -173,7 +182,7 @@ export async function coverageMap(box, { pick = () => {}, over = () => {}, squar
   const theirs = other?.ok ? await other.json() : null, facts = await answer.json(), font = css.fontFamily.split(",")[0].replace(/["']/g, "").trim();
   await document.fonts?.load(`13px "${font}"`).catch(() => {});
   const color = (...names) => { for (const n of names) { const v = css.getPropertyValue(`--${n}`).trim(); if (v) return v; } return "#888"; };
-  let key = "", lines = false, ring = null;
+  let key = "", lines = false, ring = null, street = null, coming = null; // street: streets.js at work, once the map is near
 
   const protocol = new pmtiles.Protocol(), squares = new Squares(), open = () => protocol.add((squares.file = new pmtiles.PMTiles(at(tiles)))); // the map and the squares share what they know about the file
   open(); maplibregl.addProtocol("pmtiles", protocol.tile);
@@ -181,13 +190,14 @@ export async function coverageMap(box, { pick = () => {}, over = () => {}, squar
   const pen = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
   const plain = (c) => { pen.fillStyle = "#888"; pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255); };
   /** What the squares show now, and in which colors. */
-  const look = () => { squares.look = { key, bit: (show === "u" ? ANY : 6 * Math.max(CODED.indexOf(show), 0)) + (roads === "m" ? 3 : 0), until: versus() ? -9 : lines ? 9 : 99, colors: [color("k0", "track"), ...[1, 2, 3, 4, 5].map((k) => color(`k${k}`)), color("mark")].flatMap(plain) }; map.triggerRepaint(); };
+  const look = () => { squares.look = { key, street: street?.squares, bit: (show === "u" ? ANY : 6 * Math.max(CODED.indexOf(show), 0)) + (roads === "m" ? 3 : 0), until: versus() ? -9 : lines ? 9 : 99, colors: [color("k0", "track"), ...[1, 2, 3, 4, 5].map((k) => color(`k${k}`)), color("mark")].flatMap(plain) }; map.triggerRepaint(); };
   const longest = () => { // of both, only ours, only theirs and neither, the one with the most km
     const [b, o, e] = ["b", "o", "e"].map((k) => get(k + roads)), none = ["-", get(roads), ["+", b, o, e]];
     return ["case", [">=", none, ["max", b, o, e]], color("k0", "track"), [">=", b, ["max", o, e]], color("c-both"), [">=", o, e], color("c-ours"), color("c-theirs")];
   };
   const versus = () => theirs && show === "c", seen = (on) => (on ? "visible" : "none");
   const COARSE = ["interpolate", ["linear"], ["zoom"], 8, 1, 10, 0.3]; // the outlines are too coarse for city scales
+  const SHORE = ["interpolate", ["linear"], ["zoom"], 11.5, 1, 12.5, 0]; // the shore is made for zoom 7: among single streets it would cut through the blocks
   const chosen = () => ["==", ["get", "k"], key || "-"];
   const outline = () => ({ type: "FeatureCollection", features: ring ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } }] : [] });
   const inTiles = (id, type, layer, rest) => ({ id, type, source: "tiles", "source-layer": layer, ...rest });
@@ -205,16 +215,16 @@ export async function coverageMap(box, { pick = () => {}, over = () => {}, squar
       inTiles("borders", "line", "borders", { filter: ["!", ["has", "d"]], paint: { "line-color": color("edge", "ink"), "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.6, 5, 1.4], "line-opacity": COARSE } }),
       inTiles("disputed", "line", "borders", { filter: ["has", "d"], paint: { "line-color": color("edge", "ink"), "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.6, 5, 1.4], "line-opacity": COARSE, "line-dasharray": [2, 2] } }), // borders that Overture marks as disputed
       inTiles("chosen", "line", "places", { filter: chosen(), layout: { "line-join": "round" }, paint: { "line-color": color("pick", "ink"), "line-width": 2.25 } }),
-      inTiles("sea", "fill", "sea", { paint: { "fill-color": color("sea", "bg"), "fill-antialias": false } }), // above the squares and borders, which end at the coast in this way
-      inTiles("coast", "line", "coast", { layout: { "line-join": "round" }, paint: { "line-color": color("coast", "edge"), "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.4, 5, 0.8] } }),
+      inTiles("sea", "fill", "sea", { paint: { "fill-color": color("sea", "bg"), "fill-antialias": false, ...(streets && { "fill-opacity": SHORE }) } }), // above the squares and borders, which end at the coast in this way
+      inTiles("coast", "line", "coast", { layout: { "line-join": "round" }, paint: { "line-color": color("coast", "edge"), "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.4, 5, 0.8], ...(streets && { "line-opacity": SHORE }) } }),
       ...(facts.roads ? [road("road-open", false, color("mark")), road("road-covered", true, color("k3"))] : []),
       { id: "square", type: "line", source: "square", paint: { "line-color": color("pick", "ink"), "line-width": 2 } },
       ...(labels ? [inTiles("towns", "symbol", "towns", { minzoom: 3, filter: ["<=", ["get", "rank"], ["-", ["zoom"], 1]], layout: { "text-field": ["get", "name"], "text-font": [font], "text-size": 13 }, paint: { "text-color": color("ink"), "text-halo-color": color("bg"), "text-halo-width": 1.5 } })] : []),
     ],
   });
-  const map = new maplibregl.Map({ container: box, style: style(), bounds: WORLD, minZoom: -1, maxZoom: facts.roads ? 15 : 12, renderWorldCopies: false, dragRotate: false, pitchWithRotate: false, attributionControl: false });
+  const map = new maplibregl.Map({ container: box, style: style(), ...(view ? { zoom: view[0], center: [view[2], view[1]] } : { bounds: WORLD }), minZoom: -1, maxZoom: streets ? NEAREST : facts.roads ? 15 : 12, renderWorldCopies: false, dragRotate: false, pitchWithRotate: false, attributionControl: false });
   map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
-  map.on("style.load", () => { if (!map.getLayer("squares")) { map.addLayer(squares, ["versus", "places"].find((l) => map.getLayer(l))); map.addLayer(afloat(squares), "square"); } look(); });
+  map.on("style.load", () => { if (!map.getLayer("squares")) { map.addLayer(squares, ["versus", "places"].find((l) => map.getLayer(l))); map.addLayer(afloat(squares), "square"); } street?.add("square"); look(); });
   const loaded = new Promise((good) => map.once("load", good));
 
   const place = (point) => { // the United States is one country from afar, and its states from near
@@ -231,21 +241,37 @@ export async function coverageMap(box, { pick = () => {}, over = () => {}, squar
     if (!numbers?.[roads]) { mark(false); return null; }
     return { wide: (40075 / n) * Math.cos((lat(y + 0.5) * Math.PI) / 180), numbers };
   };
+  /** Single roads: their module and its list of files come once the map is near. */
+  const closer = () => {
+    if (!streets || coming || map.getZoom() < GUIDES - 0.5) return;
+    coming = import("./streets.js").then((m) => m.streets(map, { list: at(streets), tiles: at(tiles), protocol: maplibregl.addProtocol, color, font, show, roads })).then((x) => { street = x; if (map.getLayer("square")) x.add("square"); look(); }).catch((e) => { console.warn(e); });
+  };
+  map.on("zoom", closer);
+  const tap = async (lngLat) => { // true if this place has single roads, so that the tap means one of them
+    if (!streets || map.getZoom() < SINGLE) return false;
+    closer(); await coming;
+    if (!street?.places.includes(place(map.project(lngLat))) && !street?.over(map.project(lngLat), 40)) return false; // hardly any data in this place, and none here: the square can say so
+    if (map.getZoom() < EXACT) { const there = new Promise((ok) => map.once("moveend", ok)); map.easeTo({ zoom: EXACT, center: lngLat, duration: 400 }); await there; } // from farther off lines that lie on each other do not do so in the tiles, and a finger covers several roads
+    const found = await street.at(lngLat, () => place(map.project(lngLat)));
+    if (found === undefined) return false;
+    ring = null; map.getSource("square")?.setData(outline()); tapped(found, [lngLat.lat, lngLat.lng]); return true;
+  };
   let turn = 0;
   map.on("click", async (e) => {
     const mine = ++turn, k = place(e.point); let s;
+    if (await tap(e.lngLat) || mine !== turn) return;
     try { s = await under(e); } catch (x) { console.warn(x); } // the figures did not come: the place can be picked all the same
     if (mine !== turn) return; // another click came first
     if (s !== undefined) square(s);
     pick(k === key ? "" : k);
   });
   let last = "";
-  map.on("mousemove", (e) => { const k = place(e.point); map.getCanvas().style.cursor = k ? "pointer" : ""; if (k || last) over(k, e.originalEvent); last = k; });
+  map.on("mousemove", (e) => { const k = place(e.point); if (map.getZoom() >= SINGLE && street && (street.places.includes(k) || street.over(e.point))) { map.getCanvas().style.cursor = street.over(e.point) ? "pointer" : ""; if (last) over(""); last = ""; return; } map.getCanvas().style.cursor = k ? "pointer" : ""; if (k || last) over(k, e.originalEvent); last = k; });
   map.on("mouseout", () => { last = ""; over(""); });
 
   const draw = () => {
     if (!map.getLayer("squares")) { map.once("style.load", draw); return; }
-    look(); map.setFilter("chosen", chosen());
+    look(); map.setFilter("chosen", chosen()); street?.paint(show, roads);
     if (theirs) { map.setLayoutProperty("versus", "visibility", seen(versus())); map.setPaintProperty("versus", "fill-color", longest()); map.setFilter("versus", here()); }
     if (facts.roads) for (const [l, on] of [["road-open", false], ["road-covered", true]]) { map.setFilter(l, single(on)); map.setLayoutProperty(l, "visibility", seen(lines && !versus())); }
     const from = versus() ? theirs : facts, p = from.places[key] ?? from.world;
@@ -258,7 +284,7 @@ export async function coverageMap(box, { pick = () => {}, over = () => {}, squar
     map.stop(); if (animate && end && map.getLayer("squares")) squares.fly(end);
     map.fitBounds(to, { ...how, animate, duration: 700 });
   };
-  draw(); await loaded;
+  draw(); closer(); await loaded;
   const first = () => Promise.all([[0, 0, 0], ...squares.view()].map((t) => squares.load(...t).ready)); // that of the whole world stands in while others are on their way
   await first().catch(() => { open(); return first(); }).catch((e) => { map.remove(); throw e; }); // a second try with nothing remembered, and then the page does without this map
   return {
@@ -269,6 +295,9 @@ export async function coverageMap(box, { pick = () => {}, over = () => {}, squar
     select(k, now) { key = facts.places[k] ? k : ""; draw(); const b = facts.places[key]?.box; fly(b ? [[b[0], b[1]], [b[2], b[3]]] : WORLD, now); },
     zoom(f) { const zoom = Math.min(Math.max(map.getZoom() - Math.log2(f), map.getMinZoom()), map.getMaxZoom()); map.stop(); if (map.getLayer("squares")) squares.fly({ zoom, center: map.getCenter() }); map.zoomTo(zoom); },
     home() { fly(WORLD); },
+    where() { const c = map.getCenter(); return [map.getZoom(), c.lat, c.lng]; },
+    look([zoom, lat, lng]) { map.stop(); map.jumpTo({ zoom, center: [lng, lat] }); },
+    tap: ([lat, lng]) => tap(maplibregl.LngLat.convert([lng, lat])), untap() { street?.mark(null); }, near(from = SINGLE) { return !!street && map.getZoom() >= from && (["", ...street.places].includes(place(map.project(map.getCenter()))) || street.over(map.project(map.getCenter()), 150)); }, // whether single roads are what is seen in the middle
     remove() { dark.removeEventListener("change", restyle); map.remove(); },
   };
 }

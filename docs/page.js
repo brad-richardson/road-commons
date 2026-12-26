@@ -1,6 +1,6 @@
 "use strict";
 /* All content is in index.html. This file shows one view at a time, switches between the attributes, filters the list of sources and puts together the page of a region.
-   The address names what is shown: nothing for the front page, #map for the map on it, #regions #sources #openstreetmap (which belongs to the regions), a region (#NO, #US-FL) or a source by its id, and then &show=traffic&order=missing&data=l&license=pd&values=c&from=old&in=NO&file=1&sharealike=hide&osm=yes&q=toronto&at=NO
+   The address names what is shown: nothing for the front page, #map for the map on it, #regions #sources #openstreetmap (which belongs to the regions), a region (#NO, #US-FL) or a source by its id, and then &show=traffic&order=missing&data=l&license=pd&values=c&from=old&in=NO&file=1&osm=yes&q=toronto&at=NO, and on the map #map=13/42.48/-71.1&at=US-MA&place=42.48,-71.1,Stoneham for a place that was searched for
    Until December 2026 #regions was the front page, #map a view of its own, and so was #gaps or #states, which leads to the regions in the order "Most missing first" */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -85,11 +85,11 @@
   const brief = (text) => text.replace("under ", "<"), short = (k, a) => brief(PLACES[k][a][1]);
   /** Why the ground of the signs is yellow, once beside the first one: the signs themselves are hidden from screen readers. */
   const ground = (k) => DATA.yellow[k] ? `<p class="yellow">${esc(DATA.yellow[k])}</p>` : "";
-  /** A sign for each attribute with the figures in words. What has nothing at all shares one line. */
+  /** A sign for any data, which the map shows first, and one for each attribute, with the figures in words. What has nothing at all shares one line. */
   const pair = (k) => {
     const box = document.createElement("div"), has = KINDS.filter((a) => PLACES[k][a][3]), not = KINDS.filter((a) => !has.includes(a)).map((a) => SHOW[a].name.toLowerCase()), said = new Set();
     box.className = "pair";
-    for (const a of has) {
+    for (const a of has.length ? [ANY, ...has] : []) {
       const one = document.createElement("div");
       one.innerHTML = `<span><h2>${SHOW[a].name}</h2><p>${say(k, a, said)}</p></span>`;
       one.prepend(newSign(k, a, short(k, a))); box.append(one);
@@ -104,9 +104,10 @@
   };
 
   // ---- the address
-  const blank = { view: "home", place: "", source: "", show: START, kind: "", lic: "", says: "", age: "", in: "", file: "", alike: "", osm: "", q: "", at: "", roads: "a", by: "", to: "" }; // to: where to scroll, once
+  const blank = { view: "home", place: "", source: "", show: START, kind: "", lic: "", says: "", age: "", in: "", file: "", osm: "", q: "", at: "", roads: "a", by: "", to: "", map: "", road: "", town: "" }; // to: where to scroll, once; town: a place from the geocoder, "latitude,longitude,name"
   let state = { ...blank };
-  const address = (s) => { const parts = [s.source || s.place || (s.view === "home" ? "map" : s.view), s.show !== START && `show=${WORD[s.show] || s.show}`, s.by && `order=${s.by}`, s.at && `at=${s.at}`, s.roads !== "a" && "roads=main", s.kind && `data=${WORD[s.kind] || s.kind}`, s.lic && `license=${s.lic}`, s.says && `values=${s.says}`, s.age && `from=${s.age}`, s.in && `in=${s.in}`, s.file && "file=1", s.alike && "sharealike=hide", s.osm && "osm=yes", s.q && `q=${encodeURIComponent(s.q)}`].filter(Boolean); return parts.length === 1 && parts[0] === "map" ? location.pathname : `#${parts.join("&")}`; }; // the front page as it starts has the plain address
+  const spotOf = (town) => { const [lat, lng, ...name] = town.split(","); return { at: [+lat, +lng], name: name.join(",") }; };
+  const address = (s) => { const parts = [s.source || s.place || (s.view === "home" ? (s.map ? `map=${s.map}` : "map") : s.view), s.map && s.road && `road=${s.road}`, s.show !== START && `show=${WORD[s.show] || s.show}`, s.by && `order=${s.by}`, s.at && `at=${s.at}`, s.town && `place=${s.town.split(",", 2)},${encodeURIComponent(spotOf(s.town).name)}`, s.roads !== "a" && "roads=main", s.kind && `data=${WORD[s.kind] || s.kind}`, s.lic && `license=${s.lic}`, s.says && `values=${s.says}`, s.age && `from=${s.age}`, s.in && `in=${s.in}`, s.file && "file=1", s.osm && "osm=yes", s.q && `q=${encodeURIComponent(s.q)}`].filter(Boolean); return parts.length === 1 && parts[0] === "map" ? location.pathname : `#${parts.join("&")}`; }; // the front page as it starts has the plain address
   const code = (x) => { const k = x.toUpperCase().replace(/^GB$/, "UK").replace(/^PR$/, "US-PR"); return signs.has(k) ? k : ""; };
   const read = (hash) => {
     const s = { ...blank }, letter = (v) => Object.keys(WORD).find((a) => WORD[a] === v) || v;
@@ -123,6 +124,9 @@
         else if (OLD.includes(k)) s.view = "regions"; // old names of the signs
         else return null;
       }
+      else if (k === "map" && /^\d+(\.\d+)?(\/-?\d+(\.\d+)?){2}$/.test(v)) { s.map = v; s.to = "map"; } // single roads: zoom/latitude/longitude, and the place that was tapped
+      else if (k === "road" && /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(v)) s.road = v;
+      else if (k === "place" && /^-?\d+(\.\d+)?,-?\d+(\.\d+)?,./.test(v)) try { const { at: [lat, lng], name } = spotOf(decodeURIComponent(v)); if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) { s.town = `${lat},${lng},${name.slice(0, 80)}`; s.to = "map"; } } catch { /* not ours */ }
       else if (k === "show" && OPEN[letter(v)]) s.show = letter(v);
       else if (k === "order" && v === "missing") { s.by = v; s.to ||= "key"; }
       else if (k === "roads") s.roads = v === "main" ? "m" : "a";
@@ -130,7 +134,6 @@
       else if (k === "license" || k === "values" || k === "from") s[{ license: "lic", values: "says", from: "age" }[k]] = v;
       else if (k === "in" || k === "at") s[k] = code(v) || (k === "at" && NONE[v.toUpperCase()] ? v.toUpperCase() : "");
       else if (k === "file") s.file = "1";
-      else if (k === "sharealike" && v === "hide") s.alike = "1";
       else if (k === "osm" && v === "yes") s.osm = "1";
       else if (k === "q") try { s.q = decodeURIComponent(v); } catch { /* not ours */ }
     }
@@ -143,16 +146,18 @@
   const go = (change) => {
     const was = state;
     state = tidy({ ...was, ...change });
-    const step = ["view", "place", "source"].some((x) => state[x] !== was[x]);
-    if (step) history.replaceState({ y: scrollY, link: via }, "");
+    if (state.view !== "home") state.map = state.road = state.town = "";
+    const step = ["view", "place", "source"].some((x) => state[x] !== was[x]), opens = state.road && !was.road || state.town && state.town !== was.town; // Back closes the panel of a road, and leaves a place
+    if (step || opens) history.replaceState({ y: scrollY, link: via }, "");
     via = "";
-    history[step ? "pushState" : "replaceState"](null, "", address(state));
+    history[(step || opens) && !landing ? "pushState" : "replaceState"](null, "", address(state)); landing = false;
     draw(was, step);
   };
+  let landing = false; // somebody came with a search from another page: what it finds is no step of its own, so Back returns to that page
   history.scrollRestoration = "manual";
   let via = ""; // the link that was followed: Back returns the focus to it
   const refocus = (link) => { const view = $(`#${state.view}`); ([...$$("a", view)].find((x) => link && x.getAttribute("href") === link && x.getClientRects().length) || $("h1", view)).focus({ preventScroll: true }); };
-  addEventListener("popstate", (e) => { const s = read(location.hash); if (s) { const was = state; state = s; draw(was, false); if (s.source) reach(s.source); else { if (e.state || !s.to) scrollTo(0, e.state?.y || 0); if (["view", "place", "source"].some((x) => s[x] !== was[x])) refocus(e.state?.link); } } });
+  addEventListener("popstate", (e) => { const s = read(location.hash); if (s) { const was = state, to = s.to; state = s; arrive = true; draw(was, false); if (s.source) reach(s.source); else { if (e.state || !to) scrollTo(0, e.state?.y || 0); if (["view", "place", "source"].some((x) => s[x] !== was[x])) refocus(e.state?.link); } } });
 
   // ---- the views
   let shown = START, all = {}, map, near;
@@ -198,14 +203,14 @@
   // each kind of data has its own places where an entry is made of several data sets: `data-apart`
   const items = $$("#list > li").map((el) => {
     const places = el.dataset.p.split(" "), apart = Object.fromEntries(Object.entries(JSON.parse(el.dataset.apart || "{}")).map(([a, x]) => [a, x.split(" ")]));
-    return { el, places, kinds: el.dataset.h.split(" "), at: (a, k) => (apart[a] || places).includes(k), ids: [el.id, ...$$(":scope > span[id]", el).map((x) => x.id)], lic: el.dataset.l.split(" "), says: el.dataset.s.split(" "), age: el.dataset.y, file: !!$(".get :is(.button, .files)", el), alike: el.dataset.a.includes("true"), osm: el.dataset.o.split(" ").every((x) => x === "yes" || x === "permission"),
+    return { el, places, kinds: el.dataset.h.split(" "), at: (a, k) => (apart[a] || places).includes(k), ids: [el.id, ...$$(":scope > span[id]", el).map((x) => x.id)], lic: el.dataset.l.split(" "), says: el.dataset.s.split(" "), age: el.dataset.y, file: !!$(".get :is(.button, .files)", el), osm: el.dataset.o.split(" ").every((x) => x === "yes" || x === "permission"),
       text: plain([$(".who", el).textContent, $(".lic", el).textContent, ...$$(".more dl > div:first-child .part", el).map((x) => x.textContent), ...(places.length < 9 ? places.map((k) => PLACES[k]?.name) : [])].join(" ")) };
   });
   const count = {};
   for (const i of items) for (const k of i.places) count[k] = (count[k] || 0) + 1;
-  const find = ({ q = "", at = "", kind = "", lic = "", says = "", age = "", file = "", alike = "", osm = "" }) => { const words = plain(q).split(/\s+/).filter(Boolean); return items.filter((i) => (!at || i.places.includes(at)) && (!kind || i.kinds.includes(kind) && (!at || i.at(kind, at))) && (!lic || i.lic.includes(lic)) && (!says || i.says.includes(says)) && (!age || i.age === age) && (!file || i.file) && (!alike || !i.alike) && (!osm || i.osm) && words.every((w) => i.text.includes(w))); };
+  const find = ({ q = "", at = "", kind = "", lic = "", says = "", age = "", file = "", osm = "" }) => { const words = plain(q).split(/\s+/).filter(Boolean); return items.filter((i) => (!at || i.places.includes(at)) && (!kind || i.kinds.includes(kind) && (!at || i.at(kind, at))) && (!lic || i.lic.includes(lic)) && (!says || i.says.includes(says)) && (!age || i.age === age) && (!file || i.file) && (!osm || i.osm) && words.every((w) => i.text.includes(w))); };
   const list = () => {
-    const { place: k, q, kind, lic, says, age, file, alike, osm } = state, at = k || state.in, fit = find({ q, at, kind, lic, says, age, file, alike, osm }), finer = lic || says || age, some = kind || finer || file || alike || osm, top = find({ at }).length, most = k ? 10 : 12;
+    const { place: k, q, kind, lic, says, age, file, osm } = state, at = k || state.in, fit = find({ q, at, kind, lic, says, age, file, osm }), finer = lic || says || age, some = kind || finer || file || osm, top = find({ at }).length, most = k ? 10 : 12;
     const seen = new Set(all.list ? fit : fit.slice(0, most));
     if (state.source) seen.add(items.find((i) => i.el.id === state.source));
     for (const i of items) {
@@ -224,9 +229,9 @@
     $("#none").firstChild.textContent = top && (some || q) ? "No source fits these filters. Know one? " : "Nothing here yet. Know a source? ";
     $("#more").hidden = seen.size >= fit.length; $("#more").textContent = `Show all ${fit.length}`;
     for (const [id, v] of [["words", q], ["in", state.in], ["kind", kind], ["lic", lic], ["says", says], ["age", age]]) if ($(`#${id}`) !== document.activeElement || id !== "words") $(`#${id}`).value = v;
-    for (const [id, v] of [["file", file], ["no-alike", alike], ["to-osm", osm]]) if ($(`#${id}`)) $(`#${id}`).checked = !!v;
+    for (const [id, v] of [["file", file], ["to-osm", osm]]) if ($(`#${id}`)) $(`#${id}`).checked = !!v;
     if (finer) $(".finer").open = true;
-    const on = [!k && q, !k && state.in, kind, lic, says, age, file, alike, osm].filter(Boolean).length;
+    const on = [!k && q, !k && state.in, kind, lic, says, age, file, osm].filter(Boolean).length;
     $("#filters-on").textContent = on ? ` (${on} on)` : "";
   };
   const reach = (id) => { const el = document.getElementById(id); $(".more", el).open = true; el.tabIndex = -1; el.scrollIntoView(); el.focus({ preventScroll: true }); };
@@ -238,12 +243,14 @@
   const figures = { places: PLACES, none: NONE, attributes: SHOW, any };
   const onMap = (k) => k.replace(/^US-PR$/, "PR"); // Puerto Rico stands with the US states here, and with the countries on the map
   let facts = {}; // the map's own km by place and its sources, once it is there: `km` and `by` in coverage/coverage.json
+  let road = "", tapped = "", arrive = true; // the panel of the tapped road, from roads.js; its place in the address; the address says where the map has to be, at the start and after Back
   /** The chosen attribute of the picked place out of the chosen roads: the figure of its page where there is one, or else, for trucks and main roads, what the map measures there. For the world the sign says it. */
   const sheet = (k) => {
-    $(".atlas").classList.toggle("picked", !!k);
+    $(".atlas").classList.toggle("picked", !!k || !!road); $(".atlas").classList.toggle("tapped", !!road);
+    if (road) { $("#sheet").innerHTML = `<button type="button" class="text" data-close="road">Close</button>${road}`; return; }
     if (!k) return $("#sheet").replaceChildren();
     const { show: a, roads } = state, main = roads === "m", box = $("#sheet"), one = document.createElement("div"), agencies = SHOW[a] && !main && PLACES[k];
-    box.innerHTML = `<h2 class="where">${esc(PLACES[k]?.name || NONE[k])}</h2>`;
+    box.innerHTML = `${state.town ? `<p class="town"><b>${esc(spotOf(state.town).name)}</b> is in</p>` : ""}<h2 class="where">${esc(PLACES[k]?.name || NONE[k])}</h2>`;
     let note = "";
     if (SHOW[a] && !main && NONE[k]) note = `This area has no page here.${k === "AX" ? " Its data is listed under Finland." : ""}`;
     else if (!agencies && !facts.km) note = "Loading the figures.";
@@ -284,7 +291,17 @@
   const painted = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok)));
   /** The map by road, or the outlines where that cannot run: without WebGL, without the tiles, or opened as a file. */
   const bigMap = async () => {
-    const box = $("#map-box"), options = { ...figures, open: OPEN, tiles: box.dataset.tiles, show: state.show, roads: state.roads, pick: (x) => { if (!x || PLACES[x.code] || NONE[x.code]) go({ at: x?.code || "" }); }, square: (x) => { spot = x; if (x) square(); else $("#square").textContent = "No roads here."; } };
+    const box = $("#map-box"), options = { ...figures, open: OPEN, tiles: box.dataset.tiles, show: state.show, roads: state.roads, pick: (x) => { if (!x || PLACES[x.code] || NONE[x.code]) go({ at: x?.code || "", ...(!x && { map: "", road: "" }), ...(x?.code !== onMap(state.at) && state.town && { town: "", ...(!box.dataset.streets && { map: "" }) }) }); }, square: (x) => { spot = x; if (x) square(); else $("#square").textContent = "No roads here."; if (state.road) go({ road: "" }); },
+      near: (on) => { if (!spot && !road) $("#square").textContent = on ? "Tap a road to see what agencies say about it." : "Pick a place on the map for its figures, or zoom in to single roads."; },
+      streets: box.dataset.streets || "", view: box.dataset.streets && state.map ? state.map.split("/").map(Number) : null,
+      moved: (x, close) => { if (!close && !state.town) x = ""; if (state.view !== "home" || x === state.map) return; if (!x && state.road) return go({ map: "", road: "" }); state = { ...state, map: x }; history.replaceState(history.state, "", address(state)); },
+      road: (html, at) => {
+        spot = null; road = html; $("#square").textContent = html ? "" : "No agency data on a road here.";
+        tapped = html ? at.map((x) => x.toFixed(5)).join(",") : "";
+        go({ road: tapped });
+        const below = $("#sheet").getBoundingClientRect().top - innerHeight + Math.min(260, innerHeight / 3); // on a phone the panel lies under the map
+        if (html && below > 0) scrollBy({ top: below, behavior: calm.matches ? "auto" : "smooth" });
+      } };
     let made;
     if (location.protocol !== "file:") try { made = await (await import("./roads.js")).mount(box, options); } catch (e) { console.info("The outlines stand in for the detailed map.", e); }
     if (!made) { await outlines(); made = RoadOutlines.mount(box, { ...options, show: SHOW[state.show] ? state.show : START }); }
@@ -298,6 +315,7 @@
   const drawMaps = async () => {
     const { view, place: k, show, at } = state;
     if (view === "home") {
+      if (!state.road) road = "";
       sheet(at); square();
       let m;
       try { m = await (map ||= painted().then(bigMap)); } catch (e) {
@@ -308,7 +326,13 @@
       if (state.view !== "home") return;
       if (!m.detailed && (!SHOW[state.show] || state.roads === "m")) return go({ show: SHOW[state.show] ? state.show : START, roads: "a" });
       if (m.facts && facts !== m.facts) { facts = m.facts; sheet(state.at); }
-      m.show(state.show); m.roads?.(state.roads); m.select(m.facts ? onMap(state.at) : state.at);
+      const to = state.map; // where to end: the flight to the region says its own view on the way
+      m.show(state.show); m.roads?.(state.roads); m.select(m.facts ? onMap(state.at) : state.at); m.pin?.(state.town && spotOf(state.town).at);
+      if (!m.tap || !$("#map-box").dataset.streets && !state.town) return;
+      if (arrive) { arrive = false; m.look(to && to.split("/").map(Number)); }
+      if (!state.road) { tapped = ""; m.untap(); }
+      else if (state.road !== tapped) m.tap((tapped = state.road).split(",").map(Number));
+      else { road = m.panel() || road; sheet(state.at); }
     } else if (view === "place") {
       await outlines();
       if (view !== state.view || k !== state.place) return;
@@ -344,12 +368,48 @@
     if (state.to) { document.getElementById(state.to).scrollIntoView(); state.to = ""; }
   };
 
-  // ---- search: one field for regions and for the words of the sources
+  // ---- places: a geocoder on another address, which comes with the page, knows countries, regions, counties and towns, no streets. It is asked while somebody types, so one request at a time, and none again after a failure until it had a rest
+  const GEOCODER = $("#q").dataset.geocoder, enough = (text) => [...text].length >= (/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/u.test(text) ? 2 : 3); // from the third letter on, and from the second character where names are that short
+  const ZOOM = { country: 5, region: 7, county: 10, localadmin: 12, locality: 13, macrohood: 13, neighborhood: 14 }; // its box is often a single point
+  const answers = new Map(); // of this visit, by text
+  let asking = null, rest = 0;
+  /** Its answers to a text, or null where a newer text took its turn. Throws if it can't be asked now. */
+  const askPlaces = async (text) => {
+    asking?.abort(); asking = null;
+    if (answers.has(text)) return answers.get(text);
+    if (Date.now() < rest) throw new Error("resting");
+    const mine = asking = new AbortController(), late = setTimeout(() => mine.abort(), 3000);
+    try {
+      const r = await fetch(`${GEOCODER}/search?q=${encodeURIComponent(text)}&limit=5&ip_location=false`, { signal: mine.signal, credentials: "omit", referrerPolicy: "no-referrer" });
+      if (!r.ok && r.status !== 400) throw new Error(r.status); // 400: a text that it does not take, such as a very long one
+      const found = r.ok ? (await r.json()).results : []; if (!Array.isArray(found)) throw new Error("no results");
+      answers.set(text, found); return asking === mine ? found : null;
+    } catch (e) {
+      if (asking !== mine) return null;
+      rest = Date.now() + (e.message === "429" ? 60000 : 10000); throw e; // it takes 60 requests a minute from one address
+    } finally { clearTimeout(late); if (asking === mine) asking = null; }
+  };
+  /** Its answers as rows of the list, without the regions that stand above them. */
+  const asRows = (list, ours) => {
+    const rows = [];
+    for (const { name: full, type, country = "", region = "", lat, lon } of list) {
+      const own = { XG: "PS", XW: "IL" }[country] || country, k = code(isState(region) ? region : own) || (NONE[own] ? own : ""); // Overture has codes of its own for Gaza and Jerusalem: SAME in website/cities.py
+      const name = [region, region.replace("US-", ""), country].reduce((x, end) => (end && x.endsWith(`, ${end}`) ? x.slice(0, -end.length - 2) : x), full); // "Stoneham, MA"
+      if (PLACES[k] && (type === "country" || isState(k) && type === "region")) { if (!ours.some((x) => x.k === k && !x.city)) rows.push({ k, city: name }); continue; }
+      const wide = type === "region", like = rows.filter((x) => x.town && x.name === name && x.at === k && x.wide === wide);
+      if (like.some((x) => Math.abs(x.lat - lat) < 0.5 && Math.abs(x.lon - lon) < 0.5)) continue; // a town and the county around it
+      rows.push({ town: `${+lat.toFixed(5)},${+lon.toFixed(5)},${name}`, name, at: k, lat, lon, wide, zoom: ZOOM[type] || 12, where: `${wide ? "region, " : ""}${PLACES[k]?.name || NONE[k] || country}${like.length && !isState(k) ? ` (${region})` : ""}` });
+    }
+    return rows;
+  };
+
+  // ---- search: one field for regions, the words of the sources and places
   const ALSO = { US: "usa america", UK: "gb great britain england scotland wales", NL: "holland", CZ: "czech republic", KR: "korea seoul", MM: "burma", CI: "ivory coast", AE: "uae dubai", CD: "congo kinshasa", TR: "turkiye", SZ: "swaziland" };
   const cityName = (x) => plain(x).replace(/\bsaint\b/g, "st").replace(/[.']/g, "").replace(/(?<=.{4}) city$/, ""); // St. Louis and Saint Louis, New York and New York City
   const CITIES = Object.entries(DATA.cities).flatMap(([k, list]) => list.split("|").map((x) => ({ k, city: x.split("~")[0], names: x.split("~").map(cityName) })));
   const keys = [...signs.keys()].sort((a, b) => PLACES[a].name.localeCompare(PLACES[b].name));
-  const suggest = (text) => {
+  /** The first group. withCities: also our own list of cities, each leading to its region, for when the geocoder can't be asked. */
+  const suggest = (text, withCities = true) => {
     const q = plain(text.trim());
     if (!q) return [];
     const rank = (k) => {
@@ -358,42 +418,97 @@
     };
     const bare = Object.keys(NONE).filter((k) => plain(NONE[k]).split(/[\s(]+/).some((w) => w.startsWith(q)) || plain(NONE[k]).startsWith(q)).slice(0, 2).map((k) => ({ none: k }));
     const found = keys.map((k) => [rank(k), k]).filter(([r]) => r < 9).sort((a, b) => a[0] - b[0] || !!count[b[1]] - !!count[a[1]]).slice(0, 6).map(([, k]) => ({ k })), n = find({ q: text }).length;
-    const like = cityName(text.trim()), cities = q.length < 2 ? [] : CITIES.map((c) => [c.names.includes(like) ? 0 : c.names.some((x) => x.startsWith(like)) ? 1 : 9, c]).filter(([r]) => r < 9).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, c]) => c);
+    const like = cityName(text.trim()), cities = q.length < 2 || !withCities ? [] : CITIES.map((c) => [c.names.includes(like) ? 0 : c.names.some((x) => x.startsWith(like)) ? 1 : 9, c]).filter(([r]) => r < 9).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, c]) => c);
     const first = cities[0]?.names.includes(like) && !found.some((x) => plain(PLACES[x.k].name) === q) ? [...cities, ...found] : [...found, ...cities]; // a city of just that name comes before places that only begin so
     return [...first, ...bare, ...(n ? [{ q: text.trim(), n }] : [])];
   };
   {
-    const input = $("#q"), box = document.createElement("ul");
+    const input = $("#q"), box = document.createElement("div"), said = document.createElement("p");
     box.className = "suggest"; box.id = "q-list"; box.hidden = true; box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "Suggestions");
-    input.after(box);
+    box.innerHTML = ["Regions and sources", "Places"].map((name) => `<ul role="group" aria-label="${name}"><li class="head" role="presentation">${name}</li></ul>`).join("");
+    said.className = "said"; said.setAttribute("role", "status"); input.after(box, said);
     for (const [k, v] of Object.entries({ role: "combobox", "aria-expanded": "false", "aria-controls": box.id, "aria-autocomplete": "list", autocomplete: "off", spellcheck: "false" })) input.setAttribute(k, v);
-    let found = [], at = -1;
-    const mark = (i) => { at = i; $$("[role=option]", box).forEach((x, j) => x.setAttribute("aria-selected", j === at)); if (i >= 0) input.setAttribute("aria-activedescendant", box.children[i].id); else input.removeAttribute("aria-activedescendant"); };
-    const close = () => { box.hidden = true; input.setAttribute("aria-expanded", "false"); mark(-1); };
-    const open = () => {
-      found = suggest(input.value);
-      box.replaceChildren(...found.map((x, i) => {
-        const li = document.createElement("li"); li.setAttribute("role", "option"); li.id = `q-${i}`;
-        li.innerHTML = x.none ? `${esc(NONE[x.none])} <span>on the map</span>` : x.city ? `${esc(x.city)} <span>${esc(PLACES[x.k].name)}</span>` : x.k ? `${esc(PLACES[x.k].name)}${isState(x.k) ? ", US" : ""} <span>${count[x.k] ? `${count[x.k]} source${count[x.k] > 1 ? "s" : ""}` : "nothing yet"}</span>` : `Sources that mention “${esc(x.q)}” <span>${x.n}</span>`;
-        if (x.k) li.prepend(newSign(x.k, PLACES[x.k][state.show][3] ? state.show : KINDS.find((a) => PLACES[x.k][a][3]) || START));
-        return li;
-      }));
-      if (!found.length) box.innerHTML = '<li class="none" role="option" aria-disabled="true">No region or source by that name. Try the state or country.</li>';
-      box.hidden = !input.value.trim(); input.setAttribute("aria-expanded", String(!box.hidden)); mark(-1);
+    let ours = [], found = [], at = -1, wait = 0, waiting = false, eager = false; // found: ours and then the places; waiting: for the places; eager: Enter was pressed before they were there
+    const mark = (i) => { at = i; const rows = $$("[role=option]", box); rows.forEach((x, j) => x.setAttribute("aria-selected", j === at)); if (i >= 0) { input.setAttribute("aria-activedescendant", rows[i].id); rows[i].scrollIntoView({ block: "nearest" }); } else input.removeAttribute("aria-activedescendant"); };
+    const forget = () => { clearTimeout(wait); asking?.abort(); asking = null; waiting = eager = false; };
+    const close = () => { forget(); box.hidden = true; said.textContent = ""; input.setAttribute("aria-expanded", "false"); mark(-1); };
+    /** The list ends where the screen or the keyboard begins, and scrolls. */
+    const fit = () => { if (!box.hidden) box.style.maxHeight = `${Math.max((visualViewport ? visualViewport.offsetTop + visualViewport.height : innerHeight) - box.getBoundingClientRect().top - 8, 140)}px`; };
+    const item = (x) => {
+      const li = document.createElement("li"); li.setAttribute("role", "option");
+      li.innerHTML = x.town ? `<svg class="pin" viewBox="0 0 24 32" aria-hidden="true"><use href="#pin"/></svg>${esc(x.name)} <span>${esc(x.where)}</span>` : x.none ? `${esc(NONE[x.none])} <span>on the map</span>` : x.city ? `${esc(x.city)} <span>${esc(PLACES[x.k].name)}</span>` : x.k ? `${esc(PLACES[x.k].name)}${isState(x.k) ? ", US" : ""} <span>${count[x.k] ? `${count[x.k]} source${count[x.k] > 1 ? "s" : ""}` : "nothing yet"}</span>` : `Sources that mention “${esc(x.q)}” <span>${x.n}</span>`;
+      if (x.k) li.prepend(newSign(x.k, PLACES[x.k][state.show][3] ? state.show : KINDS.find((a) => PLACES[x.k][a][3]) || START));
+      return li;
     };
-    const asked = (new URLSearchParams(location.search).get("q") || "").trim(); // from the search field of license-request.html
-    if (asked) { const x = suggest(asked)[0] || { q: asked }; history.replaceState(null, "", location.pathname + address({ ...blank, ...(x.none ? { at: x.none, to: "map" } : x.k ? { view: "place", place: x.k } : { view: "sources", q: x.q }) })); }
-    const take = (x) => { if (!x) return; close(); input.value = ""; input.blur(); go({ ...blank, show: state.show, ...(x.none ? { at: x.none, to: "map" } : x.k ? { view: "place", place: x.k } : { view: "sources", q: x.q }) }); };
-    input.addEventListener("input", open);
-    input.addEventListener("focus", () => input.value && open());
-    input.addEventListener("blur", () => setTimeout(close, 120));
+    const group = (i, rows, note = "") => {
+      const ul = box.children[i], line = document.createElement("li");
+      line.className = "none"; line.setAttribute("role", "option"); line.setAttribute("aria-disabled", "true"); line.textContent = note;
+      ul.replaceChildren(ul.firstElementChild, ...rows.map(item), ...(note ? [line] : [])); ul.hidden = !rows.length && !note;
+      $$("[role=option]", box).forEach((li, j) => { li.id = `q-${j}`; });
+    };
+    /** The second group: rows, or one line in their place. What is marked in the first one stays so. */
+    const places = (rows, note) => { found = [...ours, ...rows]; group(1, rows, note); mark(at < ours.length ? at : -1); fit(); };
+    /** The region of ours of exactly the name that was typed. */
+    const exact = (list, text = input.value) => { const q = plain(text.trim()); return list.find((x) => (x.none || x.k && !x.city) && plain(NONE[x.none] || PLACES[x.k].name) === q); };
+    /** What Enter takes if nothing is marked: a region of just that name, a place of just that name, regions that begin so, places that do, sources, other places. A place in the region of a city of ours by that name counts too: the geocoder says München to Munich. */
+    const best = () => {
+      const like = cityName(input.value.trim()), known = CITIES.filter((c) => c.names.includes(like)), towns = found.filter((x) => x.town);
+      return ours.some((x) => x.city) ? found[0] : exact(ours) || towns.find((x) => cityName(x.name) === like || known.some((c) => c.k === x.at)) || ours.find((x) => !x.q) || towns.find((x) => cityName(x.name).startsWith(like)) || found[0];
+    };
+    const ask = async (text) => {
+      try {
+        const list = await askPlaces(text); if (!list || box.hidden) return;
+        const rows = asRows(list, ours); waiting = false;
+        places(rows, rows.length || ours.length ? "" : "Nothing by that name. Try another spelling, or the state or country.");
+        said.textContent = rows.length ? `${rows.length} place${rows.length === 1 ? "" : "s"}` : ours.length ? "" : "Nothing by that name";
+      } catch { // our own cities stand in
+        const was = found[at]; waiting = false; ours = suggest(input.value); at = was ? ours.findIndex((x) => !x.city && x.k === was.k && x.none === was.none && x.q === was.q) : -1; group(0, ours);
+        const down = ours.length ? "Places can’t be searched right now." : "No region or source by that name, and places can’t be searched right now."; places([], down); said.textContent = down;
+      }
+      const enter = eager; eager = false; if (enter) take(at < 0 ? best() : found[at]);
+    };
+    const open = (now = false) => {
+      const text = input.value.trim(), key = text.toLowerCase().replace(/\s+/g, " "), more = !!GEOCODER && enough(key);
+      forget(); said.textContent = ""; waiting = more;
+      found = ours = suggest(text, !more); at = -1; group(0, ours, ours.length || more ? "" : "No region or source by that name. For a town, type more letters.");
+      box.hidden = !text; input.setAttribute("aria-expanded", String(!box.hidden)); mark(-1);
+      places([], more ? "Searching…" : "");
+      if (more) if (now || answers.has(key) || Date.now() < rest) ask(key); else wait = setTimeout(ask, 300, key);
+    };
+    /** Enter. It waits for the places, unless a row is marked or a region has just that name. */
+    const enter = () => {
+      if (box.hidden) open(true);
+      const x = found[at] || exact(ours);
+      if (x || found.length && !waiting) return take(x || best());
+      if (!asking) open(true);
+      eager = waiting;
+    };
+    const asked = (new URLSearchParams(location.search).get("q") || "").trim(); // from the search field of the other pages
+    const lead = (x) => ({ ...blank, show: state.show, ...(x.town ? { town: x.town, at: x.at, map: `${Math.min(x.zoom, $("#map-box").dataset.streets ? 14 : 9)}/${x.town.split(",", 2).join("/")}`, to: "map" } : x.none ? { at: x.none, to: "map" } : x.k ? { view: "place", place: x.k } : { view: "sources", q: x.q }) });
+    if (asked) {
+      const x = GEOCODER && enough(asked) ? exact(suggest(asked, false), asked) : suggest(asked)[0] || { q: asked };
+      history.replaceState(null, "", location.pathname + (x ? address(lead(x)) : ""));
+      if (!x) { input.value = asked; input.focus(); open(true); eager = landing = true; }
+    }
+    const take = (x) => {
+      if (!x) return;
+      close(); input.value = ""; input.blur();
+      if (x.town) arrive = true;
+      go(lead(x));
+      if (x.town) $("#sheet").focus({ preventScroll: true });
+    };
+    input.addEventListener("input", () => { landing = false; open(); });
+    input.addEventListener("focus", () => input.value && box.hidden && open());
+    input.addEventListener("blur", () => setTimeout(() => input !== document.activeElement && close(), 120));
+    for (const what of ["resize", "scroll"]) visualViewport?.addEventListener(what, fit);
     input.addEventListener("keydown", (e) => {
+      if (e.isComposing) return; // Enter and the arrows belong to the keyboard for Chinese or Japanese while it offers characters
       if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (box.hidden) open(); if (found.length) mark((at + (e.key === "ArrowDown" ? 1 : at < 0 ? 0 : -1) + found.length) % found.length); }
-      else if (e.key === "Enter") { e.preventDefault(); if (box.hidden) open(); take(found[Math.max(at, 0)]); }
+      else if (e.key === "Enter") { e.preventDefault(); enter(); }
       else if (e.key === "Escape") { close(); input.value = ""; }
     });
     box.addEventListener("mousedown", (e) => e.preventDefault()); // the field keeps the focus until the click, so that no tap falls through to what lies below
-    box.addEventListener("click", (e) => take(found[[...box.children].indexOf(e.target.closest("li"))]));
+    box.addEventListener("click", (e) => take(found[$$("[role=option]", box).indexOf(e.target.closest("li"))]));
   }
 
   // ---- clicks and choices
@@ -408,13 +523,14 @@
     if (a?.className === "skip") { e.preventDefault(); $("#main").focus(); }
     else if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { const s = read(a.hash); if (s) { e.preventDefault(); if (!a.hash) scrollTo(0, 0); via = a.getAttribute("href"); go({ ...s, show: state.show }); if (s.source) reach(s.source); } }
     if (!b) return;
-    if (b.dataset.copy) copy(b, b.dataset.copy === "address" ? location.href : b.previousElementSibling.textContent);
+    if (b.dataset.close) { go({ road: "" }); $("#map-box .maplibregl-canvas")?.focus({ preventScroll: true }); }
+    else if (b.dataset.copy) copy(b, b.dataset.copy === "address" ? location.href : b.previousElementSibling.textContent);
     else if (b.closest(".osm")) { const t = osmTables.find((x) => x.box.contains(b)), top = t.box.offsetTop; for (const x of osmTables) if (x.box.offsetTop === top) x.all = true; osmList(); const row = $$("tbody tr", t.box)[11]; row.tabIndex = -1; row.focus({ preventScroll: true }); }
     else if (b.id === "more") { const next = items.filter((i) => !i.el.hidden).length; all.list = true; list(); const el = items.filter((i) => !i.el.hidden)[next].el; $("a, summary", el).focus({ preventScroll: true }); }
     else if (b.closest("#missing")) { const box = b.parentNode, next = $$(".signs a", box).length; all[`missing${!!box.id}`] = true; missing(state.show); $$(".signs a", box)[next].focus({ preventScroll: true }); }
   });
   document.addEventListener("change", (e) => { const x = e.target; if (x.closest(".switch")) go({ show: x.value }); else if (x.id === "main-roads" || x.id === "osm-main") go({ roads: x.checked ? "m" : "a" }); else if (x.id === "order") go({ by: x.value }); else if (x.id === "osm-order") osmList(); });
-  const FILTER = { words: "q", in: "in", kind: "kind", lic: "lic", says: "says", age: "age", file: "file", "no-alike": "alike", "to-osm": "osm" };
+  const FILTER = { words: "q", in: "in", kind: "kind", lic: "lic", says: "says", age: "age", file: "file", "to-osm": "osm" };
   $(".find").addEventListener("submit", (e) => e.preventDefault());
   $(".find").addEventListener("input", (e) => { const t = e.target; all.list = false; const y = scrollY; state = { ...state, source: "" }; go({ [FILTER[t.id]]: t.type === "checkbox" ? (t.checked ? "1" : "") : t.value.trim() }); scrollTo(0, y); });
 
