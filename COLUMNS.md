@@ -30,7 +30,7 @@ One row for each data set that we converted. On the page, data sets of one sourc
 ## For programs, `docs/datasets.json`
 
 One entry for each data set: `id`, `place`, `publisher`, `title`, `kinds` (of data, named as the columns above begin), `license` (`name`, `link`), `share_alike` and `page`, the publisher's page about the data.
-`status` is `included` if the data set is in `sources.csv` or in the files of the newest edition, and else `not_included`, with a `reason`. The page and the figures have only what is `included`.
+`status` is `included` if the data set is in `sources.csv` or in the files of the newest release, and else `not_included`, with a `reason`. The page and the figures have only what is `included`.
 
 | `reason` | Meaning |
 |---|---|

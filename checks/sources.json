@@ -409,7 +409,7 @@
   "source": "au_nsw_speed_zones",
   "publisher": "Transport for NSW",
   "place": "New South Wales",
-  "our_copy": "2026-12-21",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -499,7 +499,7 @@
   "source": "au_qld_gold_coast_road_segments",
   "publisher": "City of Gold Coast",
   "place": "Australia, Gold Coast (Queensland)",
-  "our_copy": "2026-12-24",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -589,7 +589,7 @@
   "source": "au_qld_moreton_bay_road_pavements",
   "publisher": "City of Moreton Bay",
   "place": "Australia, City of Moreton Bay (Queensland)",
-  "our_copy": "2026-12-24",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -609,7 +609,7 @@
   "source": "au_qld_moreton_bay_speed_signs",
   "publisher": "City of Moreton Bay",
   "place": "Australia, City of Moreton Bay (Queensland)",
-  "our_copy": "2026-12-24",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -828,7 +828,7 @@
   "source": "au_vic_wodonga_road_segments",
   "publisher": "City of Wodonga",
   "place": "Australia, Wodonga (Victoria)",
-  "our_copy": "2026-12-24",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -848,7 +848,7 @@
   "source": "au_wa_legal_speed_limits",
   "publisher": "Main Roads Western Australia",
   "place": "Western Australia, state and local roads",
-  "our_copy": "2026-12-21",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -873,7 +873,7 @@
   "source": "au_wa_legal_speed_zones",
   "publisher": "Main Roads Western Australia",
   "place": "Western Australia, state and local roads",
-  "our_copy": "2026-12-24",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -893,7 +893,7 @@
   "source": "au_wa_perth_road_seal",
   "publisher": "City of Perth",
   "place": "Australia, Perth, inner city (Western Australia)",
-  "our_copy": "2026-12-24",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -1178,7 +1178,7 @@
   "source": "ca_ab_edmonton_road_surface",
   "publisher": "City of Edmonton",
   "place": "Edmonton, Alberta",
-  "our_copy": "2026-12-23",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -1371,7 +1371,7 @@
   "source": "ca_bc_abbotsford_road_width",
   "publisher": "City of Abbotsford",
   "place": "Abbotsford, British Columbia",
-  "our_copy": "2026-12-23",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -1580,7 +1580,7 @@
   "source": "ca_ns_halifax_speed_limits",
   "publisher": "Halifax Regional Municipality",
   "place": "Halifax, Nova Scotia, Canada",
-  "our_copy": "2026-12-22",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -1610,7 +1610,7 @@
   "source": "ca_ns_halifax_traffic_studies",
   "publisher": "Halifax Regional Municipality",
   "place": "Halifax, Nova Scotia, Canada",
-  "our_copy": "2026-12-22",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -2385,7 +2385,7 @@
   "source": "de_by_basis_dlm",
   "publisher": "Bayerische Vermessungsverwaltung (LDBV)",
   "place": "Bavaria, Germany, all roads and farm roads",
-  "our_copy": "2026-12-23",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -2429,7 +2429,7 @@
   "source": "de_by_ways_basis_dlm",
   "publisher": "Bayerische Vermessungsverwaltung (LDBV)",
   "place": "Bavaria, Germany, farm and forest ways, tracks and paths",
-  "our_copy": "2026-12-23",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -2933,7 +2933,7 @@
   "source": "dk_vd_mastra_noegletal",
   "publisher": "Vejdirektoratet, with the municipalities",
   "place": "Denmark, state roads and most municipalities",
-  "our_copy": "2026-12-22",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "count",
@@ -2997,23 +2997,14 @@
   "source": "ee_etak_roads",
   "publisher": "Land and Spatial Development Board (Maa- ja Ruumiamet)",
   "place": "Estonia",
-  "our_copy": "2026-12-24",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
     "url": "https://geoportaal.maaruum.ee/index.php?lang_id=2&plugin_act=otsing&andmetyyp=ETAK&dl=1&f=ETAK_Eesti_SHP_transport.zip&page_id=618"
    }
   ],
-  "license": [
-   {
-    "url": "https://geoportaal.maaruum.ee/opendata-licence",
-    "words": [
-     "use the data for commercial or non-commercial purposes and redistribute data",
-     "attach the agreement or the reference",
-     "remove the reference to the data source"
-    ]
-   }
-  ]
+  "license": []
  },
  {
   "source": "es_bizkaia_red_foral_carreteras",
@@ -3633,7 +3624,7 @@
   "source": "fr_dialog_limitations",
   "publisher": "Ministère chargé des transports (DGITM), DiaLog",
   "place": "France, the authorities that take part",
-  "our_copy": "2026-12-22",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -3702,7 +3693,7 @@
   "source": "fr_eure_et_loir_trafics",
   "publisher": "Conseil départemental d'Eure-et-Loir",
   "place": "Eure-et-Loir, département roads",
-  "our_copy": "2026-12-22",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -3751,7 +3742,7 @@
   "source": "fr_gard_trafics",
   "publisher": "Département du Gard",
   "place": "Gard, département roads",
-  "our_copy": "2026-12-23",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -3805,7 +3796,7 @@
   "source": "fr_haute_garonne_trafics",
   "publisher": "Conseil départemental de la Haute-Garonne",
   "place": "Haute-Garonne, département roads",
-  "our_copy": "2026-12-22",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -4098,7 +4089,7 @@
   "source": "fr_loir_et_cher_classement_sonore",
   "publisher": "DDT de Loir-et-Cher",
   "place": "Loir-et-Cher, roads above about 4,750 vehicles a day",
-  "our_copy": "2026-12-23",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -4194,7 +4185,7 @@
   "source": "fr_loiret_trafics",
   "publisher": "Département du Loiret",
   "place": "Loiret, département roads",
-  "our_copy": "2026-12-23",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -4350,7 +4341,7 @@
   "source": "fr_mayenne_limitations",
   "publisher": "Département de la Mayenne",
   "place": "Mayenne, département roads",
-  "our_copy": "2026-12-22",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -4377,7 +4368,7 @@
   "source": "fr_mayenne_trafics",
   "publisher": "Département de la Mayenne",
   "place": "Mayenne, département roads",
-  "our_copy": "2026-12-22",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -4688,7 +4679,7 @@
   "source": "fr_tarn_classement_sonore",
   "publisher": "DDT du Tarn",
   "place": "Tarn, roads above 5,000 vehicles a day",
-  "our_copy": "2026-12-23",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -4717,7 +4708,7 @@
   "source": "fr_toulouse_zones_30",
   "publisher": "Toulouse Métropole",
   "place": "Toulouse Métropole, city streets",
-  "our_copy": "2026-12-22",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -5047,7 +5038,7 @@
   "source": "it_suedtirol_verkehrsnetz",
   "publisher": "Provincia Autonoma di Bolzano - Alto Adige",
   "place": "South Tyrol, Italy, all roads",
-  "our_copy": "2026-12-23",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "count",
@@ -6085,7 +6076,7 @@
   "source": "nz_auckland_carriageway_width",
   "publisher": "Auckland Transport",
   "place": "New Zealand, Auckland",
-  "our_copy": "2026-12-24",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -6539,7 +6530,7 @@
   "source": "us_ada_county_roads",
   "publisher": "Ada County",
   "place": "Ada County, Idaho (Boise)",
-  "our_copy": "2026-12-22",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -6718,7 +6709,7 @@
   "source": "us_bloomington_counts",
   "publisher": "City of Bloomington",
   "place": "Bloomington, Indiana, USA",
-  "our_copy": "2026-12-22",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "head",
@@ -7929,7 +7920,7 @@
   "source": "us_sacramento_county_ca_centerlines",
   "publisher": "County of Sacramento",
   "place": "Sacramento County, California",
-  "our_copy": "2026-12-23",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",
@@ -7950,7 +7941,7 @@
   "source": "us_sacramento_county_ca_posted_limits",
   "publisher": "County of Sacramento",
   "place": "Sacramento County, California",
-  "our_copy": "2026-12-23",
+  "our_copy": "2026-12-28",
   "data": [
    {
     "kind": "arcgis",

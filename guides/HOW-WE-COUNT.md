@@ -24,4 +24,4 @@ We compare only speed limits so far, at the same points on the map. Roads count 
 
 We list and count only what you can download here. We know of about 1,300 data sets worldwide. Most are not listed: their terms or their origin are unclear or unchecked, or we have not converted them yet. So a gray place can still have data.
 
-Figures of December 25, 2026.
+Figures of December 28, 2026.

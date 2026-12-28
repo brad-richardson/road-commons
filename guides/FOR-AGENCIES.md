@@ -55,7 +55,7 @@ A standard license already has a disclaimer, so you need no extra clause of your
 
 #### Can you take the license back?
 
-No. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en#s2a1) and [CC0](https://creativecommons.org/publicdomain/zero/1.0/legalcode.en#waiver) stay valid for data you have already published. But you may [stop offering the data](https://creativecommons.org/licenses/by/4.0/legalcode.en#s6c), or publish later editions under other terms.
+No. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en#s2a1) and [CC0](https://creativecommons.org/publicdomain/zero/1.0/legalcode.en#waiver) stay valid for data you have already published. But you may [stop offering the data](https://creativecommons.org/licenses/by/4.0/legalcode.en#s6c), or publish later releases under other terms.
 
 #### What we cannot include
 
@@ -105,7 +105,7 @@ I suggest CC BY 4.0. Anyone may use the data, also commercially, as long as they
 
 If our rules call for another license, please send me its name, version and link. Which credit line should we use?
 
-Good to know: the license stays valid for data we have already published under it. We can stop offering the data at any time, or choose other terms for later editions.
+Good to know: the license stays valid for data we have already published under it. We can stop offering the data at any time, or choose other terms for later releases.
 ```
 
 ### If someone else runs the site: a message to the person who manages your GIS portal

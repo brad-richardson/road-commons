@@ -46,11 +46,11 @@
   <p class="wide">Download it by <a href="index.html#regions">region</a> or <a href="index.html#sources">source</a>, or read it straight from the web, for example with DuckDB:</p>
   <div class="paste"><button type="button" class="button" aria-live="polite" hidden>Copy</button><pre class="sql" tabindex="0" id="example">-- Roads in Oslo by speed limit in km/h
 SELECT speed_limit, round(sum(length_m) / 1000) AS km
-FROM &#x27;https://data.roadcommons.org/2026-12-26.0/open/europe/no/03/no_nvdb_fartsgrense/speed_limits.parquet&#x27;
+FROM &#x27;https://data.roadcommons.org/2026-12-28.0/open/europe/no/03/no_nvdb_fartsgrense/speed_limits.parquet&#x27;
 WHERE speed_limits IS NOT NULL  -- without values that look filled in
 GROUP BY ALL ORDER BY speed_limit;</pre></div>
-  <p class="wide"><a href="https://data.roadcommons.org/2026-12-26.0/README.md">How to use the files</a> · <a href="https://data.roadcommons.org/2026-12-26.0/index.csv">All files</a></p>
-  <p class="wide">An edition stays online for at least 30 days, so keep your own copy if you need one for longer.</p>
+  <p class="wide"><a href="https://data.roadcommons.org/2026-12-28.0/README.md">How to use the files</a> · <a href="https://data.roadcommons.org/2026-12-28.0/index.csv">All files</a></p>
+  <p class="wide">A release stays online for at least 30 days, so keep your own copy if you need one for longer.</p>
   
   
 </section>

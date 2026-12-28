@@ -8,7 +8,7 @@ Speed limits, traffic volumes, surface, lanes and road width, published by publi
 
 ## Get the data
 
-1,134 tables can be downloaded, in Parquet: [how to use them](https://data.roadcommons.org/2026-12-26.0/README.md), [list of all files](https://data.roadcommons.org/2026-12-26.0/index.csv).
+1,134 tables can be downloaded, in Parquet: [how to use them](https://data.roadcommons.org/2026-12-28.0/README.md), [list of all files](https://data.roadcommons.org/2026-12-28.0/index.csv).
 
 What you may do with it, and how to give credit: [Using the data](https://roadcommons.org/use.html).
 
