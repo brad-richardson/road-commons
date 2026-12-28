@@ -29,9 +29,9 @@ First check whether a law, policy or contract already decides the terms.
 
 #### [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-Anyone may use the data, with credit to you. The most common one in our list: 126 of 370 sources.
+Anyone may use the data, with credit to you. The most common one in our list: 108 of 317 sources.
 
-Used by, for example, the [District of Columbia](https://www.arcgis.com/home/item.html?id=6fcba8618ae744949630da3ea12d90eb) and [Stonecrest, Georgia](https://www.arcgis.com/home/item.html?id=44142139e1784d64a034f3ebc1ab2daa).
+Used by, for example, [Main Roads Western Australia](https://www.arcgis.com/home/item.html?id=8d005d885ab749b9a90a185c1e4d303c) and [Brookhaven, Georgia](https://www.arcgis.com/home/item.html?id=14f7a543d5ff427cb92c4042a7b2ec48).
 
 #### [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
@@ -43,7 +43,7 @@ Used by, for example, the [Kentucky Transportation Cabinet](https://www.arcgis.c
 
 Some governments have their own, such as [Ontario's](https://www.ontario.ca/page/open-government-licence-ontario) and [the UK's](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 
-Used by, for example, [Ontario's road network](https://www.arcgis.com/home/item.html?id=96ba82997d0c4de199c6c18995bf7cb5) and [National Highways](https://www.arcgis.com/home/item.html?id=a849653f5f034cb6931887ff671d9fb0) in England.
+Used by, for example, [Ontario's road network](https://www.arcgis.com/home/item.html?id=96ba82997d0c4de199c6c18995bf7cb5) and [National Highways](https://www.data.gov.uk/dataset/64df0f9e-cb98-4413-a88c-31dc55dd75f0/hapms) in England.
 
 #### Is your license share-alike?
 

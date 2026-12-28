@@ -1,6 +1,6 @@
 "use strict";
 /* All content is in index.html. This file shows one view at a time, switches between the attributes, filters the list of sources and puts together the page of a region.
-   The address names what is shown: nothing for the front page, #map for the map on it, #regions #sources #openstreetmap (which belongs to the regions), a region (#NO, #US-FL) or a source by its id, and then &show=traffic&order=missing&data=l&license=pd&values=c&from=old&in=NO&file=1&osm=yes&q=toronto&at=NO, and on the map #map=13/42.48/-71.1&at=US-MA&place=42.48,-71.1,Stoneham for a place that was searched for
+   The address names what is shown: nothing for the front page, #map for the map on it, #regions #sources #openstreetmap (which belongs to the regions), a region (#NO, #US-FL) or a source by its id, and then &show=traffic&order=missing&data=l&license=pd&values=c&from=old&in=NO&osm=yes&q=toronto&at=NO, and on the map #map=13/42.48/-71.1&at=US-MA&place=42.48,-71.1,Stoneham for a place that was searched for
    Until December 2026 #regions was the front page, #map a view of its own, and so was #gaps or #states, which leads to the regions in the order "Most missing first" */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -110,10 +110,10 @@
   };
 
   // ---- the address
-  const blank = { view: "home", place: "", source: "", show: START, kind: "", lic: "", says: "", age: "", in: "", file: "", osm: "", q: "", at: "", roads: "a", by: "", to: "", map: "", road: "", town: "" }; // to: where to scroll, once; town: a place from the geocoder, "latitude,longitude,name"
+  const blank = { view: "home", place: "", source: "", show: START, kind: "", lic: "", says: "", age: "", in: "", osm: "", q: "", at: "", roads: "a", by: "", to: "", map: "", road: "", town: "" }; // to: where to scroll, once; town: a place from the geocoder, "latitude,longitude,name"
   let state = { ...blank };
   const spotOf = (town) => { const [lat, lng, ...name] = town.split(","); return { at: [+lat, +lng], name: name.join(",") }; };
-  const address = (s) => { const parts = [s.source || s.place || (s.view === "home" ? (s.map ? `map=${s.map}` : "map") : s.view), s.map && s.road && `road=${s.road}`, s.show !== START && `show=${WORD[s.show] || s.show}`, s.by && `order=${s.by}`, s.at && `at=${s.at}`, s.town && `place=${s.town.split(",", 2)},${encodeURIComponent(spotOf(s.town).name)}`, s.roads !== "a" && "roads=main", s.kind && `data=${WORD[s.kind] || s.kind}`, s.lic && `license=${s.lic}`, s.says && `values=${s.says}`, s.age && `from=${s.age}`, s.in && `in=${s.in}`, s.file && "file=1", s.osm && "osm=yes", s.q && `q=${encodeURIComponent(s.q)}`].filter(Boolean); return parts.length === 1 && parts[0] === "map" ? location.pathname : `#${parts.join("&")}`; }; // the front page as it starts has the plain address
+  const address = (s) => { const parts = [s.source || s.place || (s.view === "home" ? (s.map ? `map=${s.map}` : "map") : s.view), s.map && s.road && `road=${s.road}`, s.show !== START && `show=${WORD[s.show] || s.show}`, s.by && `order=${s.by}`, s.at && `at=${s.at}`, s.town && `place=${s.town.split(",", 2)},${encodeURIComponent(spotOf(s.town).name)}`, s.roads !== "a" && "roads=main", s.kind && `data=${WORD[s.kind] || s.kind}`, s.lic && `license=${s.lic}`, s.says && `values=${s.says}`, s.age && `from=${s.age}`, s.in && `in=${s.in}`, s.osm && "osm=yes", s.q && `q=${encodeURIComponent(s.q)}`].filter(Boolean); return parts.length === 1 && parts[0] === "map" ? location.pathname : `#${parts.join("&")}`; }; // the front page as it starts has the plain address
   const code = (x) => { const k = x.toUpperCase().replace(/^GB$/, "UK").replace(/^PR$/, "US-PR"); return KEYS.includes(k) ? k : ""; };
   const read = (hash) => {
     const s = { ...blank }, letter = (v) => Object.keys(WORD).find((a) => WORD[a] === v) || v;
@@ -139,7 +139,6 @@
       else if (k === "data") s.kind = letter(v);
       else if (k === "license" || k === "values" || k === "from") s[{ license: "lic", values: "says", from: "age" }[k]] = v;
       else if (k === "in" || k === "at") s[k] = code(v) || (k === "at" && NONE[v.toUpperCase()] ? v.toUpperCase() : "");
-      else if (k === "file") s.file = "1";
       else if (k === "osm" && v === "yes") s.osm = "1";
       else if (k === "q") try { s.q = decodeURIComponent(v); } catch { /* not ours */ }
     }
@@ -216,14 +215,14 @@
   // each kind of data has its own places where an entry is made of several data sets: `data-apart`
   const items = $$("#list > li").map((el) => {
     const places = el.dataset.p.split(" "), apart = Object.fromEntries(Object.entries(JSON.parse(el.dataset.apart || "{}")).map(([a, x]) => [a, x.split(" ")]));
-    return { el, places, kinds: el.dataset.h.split(" "), at: (a, k) => (apart[a] || places).includes(k), ids: [el.id, ...$$(":scope > span[id]", el).map((x) => x.id)], lic: el.dataset.l.split(" "), says: el.dataset.s.split(" "), age: el.dataset.y, file: !!$(".get :is(.button, .files)", el), osm: el.dataset.o.split(" ").every((x) => x === "yes" || x === "permission"),
+    return { el, places, kinds: el.dataset.h.split(" "), at: (a, k) => (apart[a] || places).includes(k), ids: [el.id, ...$$(":scope > span[id]", el).map((x) => x.id)], lic: el.dataset.l.split(" "), says: el.dataset.s.split(" "), age: el.dataset.y, osm: el.dataset.o.split(" ").every((x) => x === "yes" || x === "permission"),
       text: plain([$(".who", el).textContent, $(".lic", el).textContent, ...$$(".more dl > div:first-child .part", el).map((x) => x.textContent), ...(places.length < 9 ? places.map((k) => PLACES[k]?.name) : [])].join(" ")) };
   });
   const count = {};
   for (const i of items) for (const k of i.places) count[k] = (count[k] || 0) + 1;
-  const find = ({ q = "", at = "", kind = "", lic = "", says = "", age = "", file = "", osm = "" }) => { const words = plain(q).split(/\s+/).filter(Boolean); return items.filter((i) => (!at || i.places.includes(at)) && (!kind || i.kinds.includes(kind) && (!at || i.at(kind, at))) && (!lic || i.lic.includes(lic)) && (!says || i.says.includes(says)) && (!age || i.age === age) && (!file || i.file) && (!osm || i.osm) && words.every((w) => i.text.includes(w))); };
+  const find = ({ q = "", at = "", kind = "", lic = "", says = "", age = "", osm = "" }) => { const words = plain(q).split(/\s+/).filter(Boolean); return items.filter((i) => (!at || i.places.includes(at)) && (!kind || i.kinds.includes(kind) && (!at || i.at(kind, at))) && (!lic || i.lic.includes(lic)) && (!says || i.says.includes(says)) && (!age || i.age === age) && (!osm || i.osm) && words.every((w) => i.text.includes(w))); };
   const list = () => {
-    const { place: k, q, kind, lic, says, age, file, osm } = state, at = k || state.in, fit = find({ q, at, kind, lic, says, age, file, osm }), finer = lic || says || age, some = kind || finer || file || osm, top = find({ at }).length, most = k ? 10 : 12;
+    const { place: k, q, kind, lic, says, age, osm } = state, at = k || state.in, fit = find({ q, at, kind, lic, says, age, osm }), finer = lic || says || age, some = kind || finer || osm, top = find({ at }).length, most = k ? 10 : 12;
     const seen = new Set(all.list ? fit : fit.slice(0, most));
     if (state.source) seen.add(items.find((i) => i.el.id === state.source));
     for (const i of items) {
@@ -242,9 +241,9 @@
     $("#none").firstChild.textContent = top && (some || q) ? "No source fits these filters. Know one? " : "Nothing here yet. Know a source? ";
     $("#more").hidden = seen.size >= fit.length; $("#more").textContent = `Show all ${fit.length}`;
     for (const [id, v] of [["words", q], ["in", state.in], ["kind", kind], ["lic", lic], ["says", says], ["age", age]]) if ($(`#${id}`) !== document.activeElement || id !== "words") $(`#${id}`).value = v;
-    for (const [id, v] of [["file", file], ["to-osm", osm]]) if ($(`#${id}`)) $(`#${id}`).checked = !!v;
+    $("#to-osm").checked = !!osm;
     if (finer) $(".finer").open = true;
-    const on = [!k && q, !k && state.in, kind, lic, says, age, file, osm].filter(Boolean).length;
+    const on = [!k && q, !k && state.in, kind, lic, says, age, osm].filter(Boolean).length;
     $("#filters-on").textContent = on ? ` (${on} on)` : "";
   };
   const reach = (id) => { const el = document.getElementById(id); $(".more", el).open = true; el.tabIndex = -1; el.scrollIntoView(); el.focus({ preventScroll: true }); };
@@ -543,7 +542,7 @@
     else if (b.closest("#missing")) { const box = b.parentNode, next = $$(".rows a", box).length; all[`missing${!!box.id}`] = true; missing(state.show); $$(".rows a", box)[next].focus({ preventScroll: true }); }
   });
   document.addEventListener("change", (e) => { const x = e.target; if (x.closest(".switch")) go({ show: x.value }); else if (x.id === "main-roads" || x.id === "osm-main") go({ roads: x.checked ? "m" : "a" }); else if (x.id === "order") go({ by: x.value }); else if (x.id === "osm-order") osmList(); });
-  const FILTER = { words: "q", in: "in", kind: "kind", lic: "lic", says: "says", age: "age", file: "file", "to-osm": "osm" };
+  const FILTER = { words: "q", in: "in", kind: "kind", lic: "lic", says: "says", age: "age", "to-osm": "osm" };
   $(".find").addEventListener("submit", (e) => e.preventDefault());
   $(".find").addEventListener("input", (e) => { const t = e.target; all.list = false; const y = scrollY; state = { ...state, source: "" }; go({ [FILTER[t.id]]: t.type === "checkbox" ? (t.checked ? "1" : "") : t.value.trim() }); scrollTo(0, y); });
 

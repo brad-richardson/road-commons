@@ -2,7 +2,7 @@
 
 Use it for anything, also in a product you sell. Give credit where the source asks for it.
 
-**All 370 sources** allow commercial use.
+**All 317 sources** allow commercial use.
 
 ## Get the data
 
@@ -53,7 +53,7 @@ For example, OpenStreetMap's roads and **all speed limits** of a region from age
 
 The mix falls under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). If others see anything made from it, even only a map, you must offer them the mixed database, or a file with all your changes, under that license. The license is not clear on answers from an app or API; assume the same.
 
-See the label ["Can go into OpenStreetMap"](https://roadcommons.org/#sources) of each source: 87 yes, 18 yes with permission on file, 146 needs permission, 119 not settled (see the [Foundation's list](https://osmfoundation.org/wiki/Licence/Licence_Compatibility)). Without a plain "yes", ask the publisher first.
+See the label ["Can go into OpenStreetMap"](https://roadcommons.org/#sources) of each source: 77 yes, 18 yes with permission on file, 119 needs permission, 103 not settled (see the [Foundation's list](https://osmfoundation.org/wiki/Licence/Licence_Compatibility)). Without a plain "yes", ask the publisher first.
 
 To add data, ask the community first too. The [rules for imports](https://wiki.openstreetmap.org/wiki/Import/Guidelines) apply even where the license fits.
 

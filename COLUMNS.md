@@ -30,4 +30,13 @@ One row for each data set that we converted. On the page, data sets of one sourc
 ## For programs, `docs/datasets.json`
 
 One entry for each data set: `id`, `place`, `publisher`, `title`, `kinds` (of data, named as the columns above begin), `license` (`name`, `link`), `share_alike` and `page`, the publisher's page about the data.
-`status` is `included` if the data set is in `sources.csv` or in the files of the newest edition, and else `not_included`, with a `reason`. The one reason so far is `share_alike`: the license asks others to publish what they build from the data under the same license, so we name the data set and do not republish it. What we leave out for other reasons is not in the file.
+`status` is `included` if the data set is in `sources.csv` or in the files of the newest edition, and else `not_included`, with a `reason`. The page and the figures have only what is `included`.
+
+| `reason` | Meaning |
+|---|---|
+| `share_alike` | the license asks others to publish what they build from the data under the same license, so we do not republish it |
+| `terms_unclear` | we are not sure that the terms we read allow us to republish all of it |
+| `data_unclear` | we have an open question about the values or where they come from |
+| `newer_exists` | the publisher has a newer one |
+
+A reason says how far we have come, not that something is wrong with the data. The file does not have everything that we know of and leave out.
