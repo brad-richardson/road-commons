@@ -21,8 +21,10 @@ SET VARIABLE files = (  -- those that reach the place
   WHERE f.path LIKE 'type=speed_limits/%' AND getvariable('lon') BETWEEN f.box[1] AND f.box[3] AND getvariable('lat') BETWEEN f.box[2] AND f.box[4]);
 SELECT round(ST_Length_Spheroid(ST_ShortestLine(geometry, ST_Point(getvariable('lon'), getvariable('lat'))))) AS meters_away,
        names.primary AS street,  -- many rows have none
-       speed_limit, speed_limit_unit AS unit,
+       speed_limit, speed_limit_unit AS unit, direction,
+       applies_when,  -- empty: at all times
        basis,  -- posted: set for this road; statutory_default: the general rule; unknown: the agency does not say
+       quality_flags,  -- our warnings about the value; FIELDS.md explains each
        publisher, license
 FROM read_parquet(getvariable('files'))
 WHERE bbox.xmin < getvariable('lon') + 0.001 AND bbox.xmax > getvariable('lon') - 0.001
@@ -50,6 +52,8 @@ SELECT round(ST_Length_Spheroid(ST_ShortestLine(any_value(geometry), ST_Point(ge
        list(DISTINCT aadt) FILTER (aadt IS NOT NULL) AS vehicles_a_day,
        list(DISTINCT surface) FILTER (surface IS NOT NULL) AS surface,
        list(DISTINCT lane_count) FILTER (lane_count IS NOT NULL) AS lanes,
+       max(year) AS year,  -- of the newest value
+       list_distinct(flatten(list(quality_flags))) AS warnings,  -- about any of the values; FIELDS.md explains each
        publisher, any_value(license) AS license
 FROM read_parquet(getvariable('files'), hive_partitioning = true)
 WHERE bbox.xmin < getvariable('lon') + 0.001 AND bbox.xmax > getvariable('lon') - 0.001

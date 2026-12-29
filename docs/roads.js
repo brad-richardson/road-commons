@@ -54,7 +54,7 @@ const opened = async (map) => {
   });
 };
 
-export async function mount(box, { tiles, open, show, roads, pick, square, streets = "", view = null, road = () => {}, moved = () => {}, near: close = () => {} }) {
+export async function mount(box, { tiles, open, show, roads, pick, square, streets = "", view = null, combined = "", road = () => {}, moved = () => {}, near: close = () => {} }) {
   // the tiles must be there and must come in parts; otherwise page.js takes the outlines
   const stop = new AbortController(), first = await fetch(tiles, { headers: { Range: "bytes=0-6" }, signal: stop.signal, cache: "no-store" });
   if (first.status !== 206) { stop.abort(); throw new Error(`no tiles: ${first.status}`); }
@@ -122,6 +122,8 @@ export async function mount(box, { tiles, open, show, roads, pick, square, stree
     frame.addEventListener("keydown", (e) => { if (e.key === "Enter" && map.near()) { const [, lat, lng] = map.where(); map.tap([lat, lng]); } });
   }
 
+  const take = combined && streets ? (await import("./view-download.js")).button(box, inner, { list: combined, near: () => map.near(11), show: () => show }) : () => {};
+
   return {
     detailed: true, facts: map.data, tap: map.tap, untap() { tap = null; map.untap(); }, panel: () => tap && panel(tap, show),
     pin(at) { // the place that was searched for. A tap goes through it
@@ -130,7 +132,7 @@ export async function mount(box, { tiles, open, show, roads, pick, square, stree
       pin = new maplibregl.Marker({ element: mark, anchor: "bottom" }).setLngLat([at[1], at[0]]).addTo(inner);
     },
     look(v) { if (v) { lift(key ? foot() : 0); map.look(v); } else if (map.where()[0] >= 9) map.select(key); }, // Back, and an address
-    show(a) { if (a !== show) { show = a; map.paint(a); } },
+    show(a) { if (a !== show) { show = a; map.paint(a); take(); } },
     roads(r) { if (r !== roads) { roads = r; map.roads(r); } },
     select(k) {
       const late = !sized && box.clientWidth > 0; // built while another view was open: the place has not been fitted to the box yet

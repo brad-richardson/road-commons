@@ -305,7 +305,7 @@
   const bigMap = async () => {
     const box = $("#map-box"), options = { ...figures, open: OPEN, tiles: box.dataset.tiles, show: state.show, roads: state.roads, pick: (x) => { if (!x || PLACES[x.code] || NONE[x.code]) go({ at: x?.code || "", ...(!x && { map: "", road: "" }), ...(x?.code !== onMap(state.at) && state.town && { town: "", ...(!box.dataset.streets && { map: "" }) }) }); }, square: (x) => { spot = x; if (x) square(); else $("#square").textContent = "No roads here."; if (state.road) go({ road: "" }); },
       near: (on) => { if (!spot && !road) $("#square").textContent = on ? "Tap a road to see what agencies say about it." : "Pick a place on the map for its figures, or zoom in to single roads."; },
-      streets: box.dataset.streets || "", view: box.dataset.streets && state.map ? state.map.split("/").map(Number) : null,
+      streets: box.dataset.streets || "", combined: box.dataset.combined || "", view: box.dataset.streets && state.map ? state.map.split("/").map(Number) : null,
       moved: (x, close) => { if (!close && !state.town) x = ""; if (state.view !== "home" || x === state.map) return; if (!x && state.road) return go({ map: "", road: "" }); state = { ...state, map: x }; history.replaceState(history.state, "", address(state)); },
       road: (html, at) => {
         spot = null; road = html; $("#square").textContent = html ? "" : "No agency data on a road here.";

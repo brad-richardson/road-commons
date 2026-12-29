@@ -6,7 +6,7 @@ Every share is out of the same roads: 54 million km worldwide, the roads in Over
 
 ## What counts
 
-A value counts if the agency set, posted, measured or counted it, estimated it from counts, or does not say. For most speed limits, it does not say. Of the US limits, about 389,000 km may be only the state's general rule for that kind of road; the data does not say which ones are posted.
+A value counts if the agency set, posted, measured or counted it, estimated it from counts, or does not say. For most speed limits, it does not say. Of the US limits, about 389,000 km of road may be only the state's general rule for that kind of road; the data does not say which ones are posted.
 
 ## What does not
 

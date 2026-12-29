@@ -22,6 +22,8 @@ One row for each data set that we converted. On the page, data sets of one sourc
 | `share_alike` | always `no`: the list has no data under a share-alike license. The column stays for programs that read it |
 | `osm_import` | whether the license lets the data into OpenStreetMap: `yes`; `yes, permission on file`, where the publisher gave OpenStreetMap a permission; `needs permission`; `not settled`, where we found no clear answer; or `no`. For the French Licence Ouverte it is `not settled`: the French OpenStreetMap community accepts it ([wiki page, in French](https://wiki.openstreetmap.org/wiki/FR:OpenData)), but the Foundation's page does not name it. Not legal advice |
 | `credit`, `credit_required` | the credit line to show, and whether the license requires one |
+| `conditions` | what the terms ask beyond a credit line, in our words, such as a link to the license or a note that the data was changed; empty where they ask nothing more |
+| `publisher_on_warranty` | the page with the publisher's own words on warranty or liability, where it has some |
 | `info_page` | the publisher's page about the data |
 | `download_page` | the publisher's own file or service, which may show only a part of the data at a time; empty if it is the info page, or no single address worked when we tested it |
 | `our_file` | our converted tables, Parquet; several addresses have a space between them |
