@@ -296,7 +296,13 @@ export async function coverageMap(box, { pick = () => {}, over = () => {}, squar
     zoom(f) { const zoom = Math.min(Math.max(map.getZoom() - Math.log2(f), map.getMinZoom()), map.getMaxZoom()); map.stop(); if (map.getLayer("squares")) squares.fly({ zoom, center: map.getCenter() }); map.zoomTo(zoom); },
     home() { fly(WORLD); },
     where() { const c = map.getCenter(); return [map.getZoom(), c.lat, c.lng]; },
-    look([zoom, lat, lng]) { map.stop(); map.jumpTo({ zoom, center: [lng, lat] }); },
+    look([zoom, lat, lng], glide) { // glide: fly there, for a place that was searched for; the longer the way, the longer the flight, between 0.8 and 3.5 s
+      const end = { zoom, center: [lng, lat] }; map.stop();
+      if (!glide || matchMedia("(prefers-reduced-motion: reduce)").matches) return map.jumpTo(end);
+      const a = map.project(map.getCenter()), b = map.project(end.center), far = Math.hypot(a.x - b.x, a.y - b.y) / Math.max(box.clientWidth, 1);
+      if (map.getLayer("squares")) squares.fly(end);
+      map.flyTo({ ...end, duration: Math.min(3500, 800 + 450 * Math.log2(1 + far) + 200 * Math.abs(zoom - map.getZoom())) });
+    },
     tap: ([lat, lng]) => tap(maplibregl.LngLat.convert([lng, lat])), untap() { street?.mark(null); }, near(from = SINGLE) { return !!street && map.getZoom() >= from && (["", ...street.places].includes(place(map.project(map.getCenter()))) || street.over(map.project(map.getCenter()), 150)); }, // whether single roads are what is seen in the middle
     remove() { dark.removeEventListener("change", restyle); map.remove(); },
   };

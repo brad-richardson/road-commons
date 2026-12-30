@@ -131,7 +131,7 @@ export async function mount(box, { tiles, open, show, roads, pick, square, stree
       const mark = Object.assign(document.createElement("i"), { className: "pin", innerHTML: '<svg viewBox="0 0 24 32"><use href="#pin"/></svg>' }); mark.setAttribute("aria-hidden", "true");
       pin = new maplibregl.Marker({ element: mark, anchor: "bottom" }).setLngLat([at[1], at[0]]).addTo(inner);
     },
-    look(v) { if (v) { lift(key ? foot() : 0); map.look(v); } else if (map.where()[0] >= 9) map.select(key); }, // Back, and an address
+    look(v, glide) { if (v) { lift(key ? foot() : 0); map.look(v, glide); } else if (map.where()[0] >= 9) map.select(key); }, // Back, and an address
     show(a) { if (a !== show) { show = a; map.paint(a); take(); } },
     roads(r) { if (r !== roads) { roads = r; map.roads(r); } },
     select(k) {

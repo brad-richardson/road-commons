@@ -255,7 +255,7 @@
   const figures = { places: PLACES, none: NONE, attributes: SHOW, any };
   const onMap = (k) => k.replace(/^US-PR$/, "PR"); // Puerto Rico stands with the US states here, and with the countries on the map
   let facts = {}; // the map's own km by place and its sources, once it is there: `km` and `by` in coverage/coverage.json
-  let road = "", tapped = "", arrive = true; // the panel of the tapped road, from roads.js; its place in the address; the address says where the map has to be, at the start and after Back
+  let road = "", tapped = "", arrive = true, glide = false; // the panel of the tapped road, from roads.js; its place in the address; the address says where the map has to be, at the start and after Back
   /** The chosen attribute of the picked place out of the chosen roads: the figure of its page where there is one, or else, for trucks and main roads, what the map measures there. For the world the sign says it. */
   const sheet = (k) => {
     $(".atlas").classList.toggle("picked", !!k || !!road); $(".atlas").classList.toggle("tapped", !!road);
@@ -341,7 +341,7 @@
       const to = state.map; // where to end: the flight to the region says its own view on the way
       m.show(state.show); m.roads?.(state.roads); m.select(m.facts ? onMap(state.at) : state.at); m.pin?.(state.town && spotOf(state.town).at);
       if (!m.tap || !$("#map-box").dataset.streets && !state.town) return;
-      if (arrive) { arrive = false; m.look(to && to.split("/").map(Number)); }
+      if (arrive) { arrive = false; m.look(to && to.split("/").map(Number), glide); glide = false; } // a place from the search is flown to; the address at the start and Back are not
       if (!state.road) { tapped = ""; m.untap(); }
       else if (state.road !== tapped) m.tap((tapped = state.road).split(",").map(Number));
       else { road = m.panel() || road; sheet(state.at); }
@@ -505,7 +505,7 @@
     const take = (x) => {
       if (!x) return;
       close(); input.value = ""; input.blur();
-      if (x.town) arrive = true;
+      if (x.town) { arrive = glide = true; spot = null; $("#square").textContent = ""; } // the square that was picked before lies somewhere else
       go(lead(x));
       if (x.town) $("#sheet").focus({ preventScroll: true });
     };
