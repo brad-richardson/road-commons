@@ -79,7 +79,7 @@ export async function streets(map, { list, tiles, protocol, color, font, show, r
     return ["all", ["==", ["geometry-type"], good === "spot" ? "Point" : "LineString"], main(), drawn(show), good === "spot" ? some : good ? sure : ["all", some, ["!", sure]]];
   };
   const by = (...w) => ["match", ["get", "c"], 1, w[0], 2, w[1], 3, w[2], 4, w[3], w[4]];
-  const WIDTH = ["interpolate", ["exponential", 1.6], ["zoom"], 10, by(1.6, 1.1, 0.7, 0.5, 0.4), 12, by(2.4, 1.8, 1.4, 1.1, 0.7), 14, by(4, 3.2, 2.7, 2.2, 1.5), 17, by(11, 9.5, 8, 7, 5.5)];
+  const WIDTH = ["interpolate", ["exponential", 1.6], ["zoom"], 9, by(1.3, 0.9, 0.6, 0.5, 0.4), 10, by(1.6, 1.1, 0.7, 0.5, 0.4), 12, by(2.4, 1.8, 1.4, 1.1, 0.7), 14, by(4, 3.2, 2.7, 2.2, 1.5), 17, by(11, 9.5, 8, 7, 5.5)];
   const each = (f) => LAYERS.map((layer) => f("streets", layer));
   /** Written on the road: the value of the kind shown, with any data the limit. A value that does not count, or may be a general limit, gets a paler sign with a broken border. */
   const TEXT = { l: ["to-string", ["get", "v"]], u: ["to-string", ["get", "v"]], v: ["number-format", ["get", "v"], { locale: "en-US" }], t: ["number-format", ["get", "t"], { locale: "en-US" }], n: ["concat", ["get", "l"], ["case", ["==", ["get", "l"], 1], " lane", " lanes"]], s: ["to-string", ["get", "f"]] };
@@ -93,15 +93,15 @@ export async function streets(map, { list, tiles, protocol, color, font, show, r
   };
   // under all: roads that an agency has without this value, or without any
   const base = (source, layer) => ({ id: `streets-base-${layer}`, type: "line", source, "source-layer": layer, filter: ["all", ["==", ["geometry-type"], "LineString"], main(), drawn(show)], layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": color("k0", "track"), "line-width": WIDTH, "line-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0, 10.4, 1] } });
+    paint: { "line-color": color("k0", "track"), "line-width": WIDTH, "line-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0, 9.4, 1] } });
   const line = (good) => (source, layer) => ({ id: `streets-${good ? "real" : "filled"}-${layer}`, type: "line", source, "source-layer": layer, filter: filter(layer, good), layout: { "line-cap": good ? "round" : "butt", "line-join": "round" },
-    paint: { "line-color": good ? color("k3") : color("mark"), "line-width": WIDTH, "line-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0, 10.4, 1], ...(!good && { "line-dasharray": [1.4, 1] }) } });
+    paint: { "line-color": good ? color("k3") : color("mark"), "line-width": WIDTH, "line-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0, 9.4, 1], ...(!good && { "line-dasharray": [1.4, 1] }) } });
   // over the squares, before the roads themselves show: motorways and main highways, to see where one is. They have no color of the key, for they say nothing about data. Of several lines on one road all are drawn: the one that would stand for the others may be from a table that does not say what a main road is
-  const guide = (source, layer) => ({ id: `streets-guide-${layer}`, type: "line", source, "source-layer": layer, minzoom: zooms[0], maxzoom: 10.4, filter: ["all", ["==", ["geometry-type"], "LineString"], ["<=", ["get", "c"], 2]], layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": color("land"), "line-width": ["interpolate", ["linear"], ["zoom"], 7, by(0.7, 0.4, 0, 0, 0), 10, by(2, 1.2, 0, 0, 0)], "line-opacity": ["interpolate", ["linear"], ["zoom"], 7, 0, 7.6, 0.75, 10, 0.75, 10.4, 0] } });
+  const guide = (source, layer) => ({ id: `streets-guide-${layer}`, type: "line", source, "source-layer": layer, minzoom: zooms[0], maxzoom: 9.4, filter: ["all", ["==", ["geometry-type"], "LineString"], ["<=", ["get", "c"], 2]], layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": color("land"), "line-width": ["interpolate", ["linear"], ["zoom"], 7, by(0.7, 0.4, 0, 0, 0), 10, by(2, 1.2, 0, 0, 0)], "line-opacity": ["interpolate", ["linear"], ["zoom"], 7, 0, 7.6, 0.75, 9, 0.75, 9.4, 0] } });
   // around a road, so that it can be told from the squares behind it, which have the same color
   const edge = (source, layer) => ({ id: `streets-edge-${layer}`, type: "line", source, "source-layer": layer, maxzoom: 12, filter: filter(layer, true), layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": color("land"), "line-gap-width": WIDTH, "line-width": 1.6, "line-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0, 10.4, 1, 11, 1, 11.5, 0] } });
+    paint: { "line-color": color("land"), "line-gap-width": WIDTH, "line-width": 1.6, "line-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0, 9.4, 1, 11, 1, 11.5, 0] } });
   const dot = (source, layer) => ({ id: `streets-spot-${layer}`, type: "circle", source, "source-layer": layer, minzoom: 13, filter: filter(layer, "spot"), paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 1.5, 17, 6], "circle-color": color("land"), "circle-stroke-color": color("k3"), "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 13, 1, 17, 2.5] } });
   // drawn with no color, only to be found by a tap, whatever the switch shows
   const under = (source, layer) => ({ id: `streets-under-${layer}`, type: "line", source, "source-layer": layer, minzoom: 12, filter: ["==", ["geometry-type"], "LineString"], paint: { "line-opacity": 0, "line-width": 1 } });

@@ -39,7 +39,7 @@ const CUT = 9; // from this zoom squares end at the coast. Before it small islan
 const FADED = 0.3, PALE = 0.25; // how strong the squares outside a picked place are drawn, and those behind the main roads
 const PALE_SQUARES = "soft"; // the one switch for the squares in nearly empty country, seen from afar: "off", "soft" or "strong"
 const LITTLE = 2, FAINT = { off: 1, soft: 0.35, strong: 0.12 }[PALE_SQUARES], FAINT_UNTIL = [4.5, 6.5]; // from afar squares in nearly empty country are drawn this faint, or one highway through Alaska looks like a city: from which of the 3 steps of EMPTY in outlines.py on, how strong, and between which zooms they get their full color. Far paler than any share, so that it is not read as one
-const GUIDES = 7, STREETS = 10, LOCAL = 11, SINGLE = 12, EXACT = 14, NEAREST = 17; // with single roads: the zooms where motorways are drawn over the squares to see where one is, where the main roads show, where the local streets do (FROM_ZOOM in street_map/shapes.py), where a tap means a road and not a square, where their shapes are the finest, and the end
+const GUIDES = 7, STREETS = 9, LOCAL = 11, SINGLE = 12, EXACT = 14, NEAREST = 17; // with single roads: the zooms where motorways are drawn over the squares to see where one is, where the main roads show, where the local streets do (FROM_ZOOM in street_map/shapes.py), where a tap means a road and not a square, where their shapes are the finest, and the end
 const DEEP = 7, DEEPEST = 6, OUTLINED = 7, STATES_FROM = 3.2, FILL = { a: "x", m: "y" };
 const WORLD = [[-168, -54], [179, 76]];
 
