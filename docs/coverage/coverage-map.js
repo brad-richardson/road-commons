@@ -39,7 +39,7 @@ const CUT = 9; // from this zoom squares end at the coast. Before it small islan
 const FADED = 0.3, PALE = 0.25; // how strong the squares outside a picked place are drawn, and those behind the main roads
 const PALE_SQUARES = "soft"; // the one switch for the squares in nearly empty country, seen from afar: "off", "soft" or "strong"
 const LITTLE = 2, FAINT = { off: 1, soft: 0.35, strong: 0.12 }[PALE_SQUARES], FAINT_UNTIL = [4.5, 6.5]; // from afar squares in nearly empty country are drawn this faint, or one highway through Alaska looks like a city: from which of the 3 steps of EMPTY in outlines.py on, how strong, and between which zooms they get their full color. Far paler than any share, so that it is not read as one
-const GUIDES = 7, STREETS = 9, LOCAL = 11, SINGLE = 12, EXACT = 14, NEAREST = 17; // with single roads: the zooms where motorways are drawn over the squares to see where one is, where the main roads show, where the local streets do (FROM_ZOOM in street_map/shapes.py), where a tap means a road and not a square, where their shapes are the finest, and the end
+const GUIDES = 7, STREETS = 8, THIRD = 10, LOCAL = 11, SINGLE = 12, EXACT = 14, NEAREST = 17; // with single roads: the zooms where motorways are drawn over the squares to see where one is, where the main roads show, where the third kind of them comes, and the squares step back in a place whose agencies do not say which roads are the main ones (late in streets.json), where the local streets do (FROM_ZOOM in street_map/shapes.py), where a tap means a road and not a square, where their shapes are the finest, and the end
 const DEEP = 7, DEEPEST = 6, OUTLINED = 7, STATES_FROM = 3.2, FILL = { a: "x", m: "y" };
 const WORLD = [[-168, -54], [179, 76]];
 
@@ -69,20 +69,21 @@ class Squares {
     const p = (this.program = gl.createProgram());
     gl.attachShader(p, shader(gl.VERTEX_SHADER, `uniform mat4 matrix; uniform vec3 tile; uniform vec3 part; out vec2 at;
       void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1); at = (part.xy + q * part.z) * ${2 ** FINE}.; gl_Position = matrix * vec4((tile.xy + part.xy + q * part.z) * tile.z, 0, 1); }`));
-    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, `uniform usampler2D codes, inside, more; uniform bool some, near, every; uniform float gone, faint, thin; uniform int bit, afloat; uniform vec3 colors[7]; uniform float wide, px; uniform vec2 start; in vec2 at; out vec4 color;
+    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, `uniform usampler2D codes, inside, more; uniform bool some, near, every; uniform float gone, later, faint, thin; uniform int bit, afloat; uniform vec3 colors[7]; uniform float wide, px; uniform vec2 start; in vec2 at; out vec4 color;
       vec4 one(vec2 p) {
         ivec2 i = clamp(ivec2(floor(p)), 0, ${2 ** FINE - 1}); uint word = texelFetch(codes, i, 0).r, c = (bit < ${ANY} ? word >> bit : texelFetch(more, i, 0).r >> (bit - ${ANY})) & 7u;
         if (c == 0u || afloat > 0 && (c == 1u || (word >> afloat & 1u) == 0u)) return vec4(0); // above the sea: only squares with a value of ours, and with the bit that is asked for
         uint where = some || near ? texelFetch(inside, i, 0).r : 1u; float full = some && (where & 1u) == 0u ? ${FADED} : 1.; // outside the picked place
-        if (near && ((where & 2u) > 0u || every && c != 1u)) full *= gone; // single roads are drawn here instead
-        else if (near && every) full *= max(gone, ${PALE}); // roads without anything of ours, in a place where that is most of them: no lines take the place of these squares
+        float back = (where & 4u) > 0u ? later : gone; // a place without main roads in this view: its squares stay until more roads come
+        if (near && ((where & 2u) > 0u || every && c != 1u)) full *= back; // single roads are drawn here instead
+        else if (near && every) full *= max(back, ${PALE}); // roads without anything of ours, in a place where that is most of them: no lines take the place of these squares
         if (faint < 1. && !(some && (where & 1u) > 0u) && texelFetch(more, i, 0).r >> 6 >= ${LITTLE}u) full *= afloat > 0 ? thin : faint; // little road around; a picked place is looked at closely, and keeps its colors
         if (c < 7u) return vec4(colors[c - 1u], 1) * full;
         vec2 q = start + p * wide; float s = abs(mod(q.x + q.y, 8. * px) - 4. * px) / 1.414; // the hatch: a line one pixel wide in every eight, fixed to the map
         return vec4(mix(colors[0], colors[6], clamp(px * .5 + .5 - s, 0., 1.)), 1) * full;
       }
       void main() { vec2 d = vec2(.25 / wide, 0); color = (one(at + d.xx) + one(at - d.xx) + one(at + vec2(d.x, -d.x)) + one(at + vec2(-d.x, d.x))) * .25; }`)); // four places in each pixel, so that squares of 1.5 pixels do not come out as 1 and 2
-    gl.linkProgram(p); this.at = Object.fromEntries(["matrix", "tile", "part", "codes", "inside", "more", "some", "near", "every", "gone", "faint", "thin", "bit", "afloat", "colors", "wide", "px", "start"].map((n) => [n, gl.getUniformLocation(p, n)])); this.shape = gl.createVertexArray();
+    gl.linkProgram(p); this.at = Object.fromEntries(["matrix", "tile", "part", "codes", "inside", "more", "some", "near", "every", "gone", "later", "faint", "thin", "bit", "afloat", "colors", "wide", "px", "start"].map((n) => [n, gl.getUniformLocation(p, n)])); this.shape = gl.createVertexArray();
   }
   onRemove(map, gl) { for (const t of this.tiles.values()) { gl.deleteTexture(t.texture); gl.deleteTexture(t.mask); gl.deleteTexture(t.second); t.texture = t.mask = t.second = null; } gl.deleteProgram(this.program); gl.deleteVertexArray(this.shape); }
   /** The tiles in view, now or at the end of a flight: [z, x, y]. */
@@ -119,7 +120,7 @@ class Squares {
     return true;
   }
   render(gl, { defaultProjectionData }, afloat = 0) {
-    const { colors, bit, until, key, street } = this.look, zoom = this.map.getZoom(), close = !!street && zoom > STREETS, part = (from, to) => Math.max(0, Math.min(1, (zoom - from) / (to - from))), gone = 1 - (afloat ? 1 : 1 - PALE) * part(STREETS, STREETS + 0.5) - (afloat ? 0 : PALE) * part(LOCAL, LOCAL + 0.5), faint = FAINT + (1 - FAINT) * part(...FAINT_UNTIL); // the squares step back behind the main roads, and go when the local streets come; above the sea they go at once, for the roads themselves lie above it
+    const { colors, bit, until, key, street, late } = this.look, zoom = this.map.getZoom(), close = !!street && zoom > STREETS, part = (from, to) => Math.max(0, Math.min(1, (zoom - from) / (to - from))), back = (from) => 1 - (afloat ? 1 : 1 - PALE) * part(from, from + 0.5) - (afloat ? 0 : PALE) * part(LOCAL, LOCAL + 0.5), gone = back(STREETS), later = back(THIRD), faint = FAINT + (1 - FAINT) * part(...FAINT_UNTIL); // the squares step back behind the main roads, and go when the local streets come; above the sea they go at once, for the roads themselves lie above it
     if (!colors || zoom >= until) return;
     const draw = (t, z, x, y, part) => { // part: the corner and the width of what is drawn, in parts of the tile
       if (!t.words || bit >= ANY && !t.more) return;
@@ -132,8 +133,8 @@ class Squares {
       t.texture ??= texture(gl.R32UI, gl.RED_INTEGER, gl.UNSIGNED_INT, t.words);
       if (t.more) t.second ??= texture(gl.R8UI, gl.RED_INTEGER, gl.UNSIGNED_BYTE, t.more);
       if (key || close) this.places(t);
-      if ((key || close) && t.of && (!t.mask || t.for !== key || t.near !== !!street)) { const its = t.lines.map((l) => +l.includes(key) + 2 * +!!street?.places.some((k) => l.includes(k))); gl.deleteTexture(t.mask); t.mask = texture(gl.R8UI, gl.RED_INTEGER, gl.UNSIGNED_BYTE, Uint8Array.from(t.of, (i) => its[i])); t.for = key; t.near = !!street; }
-      const mask = !!(t.mask && t.for === key), some = !!key && mask; gl.uniform1i(this.at.some, some); gl.uniform1i(this.at.near, close && mask); gl.uniform1i(this.at.every, !!street?.every); gl.uniform1f(this.at.gone, gone); gl.uniform1f(this.at.faint, t.second ? faint : 1); gl.uniform1f(this.at.thin, (faint - FAINT) / (1 - FAINT) || 0); // thin: above the sea the squares are drawn a second time, which would make the faint ones stronger
+      if ((key || close) && t.of && (!t.mask || t.for !== key || t.near !== !!street || t.late !== late)) { const its = t.lines.map((l) => +l.includes(key) + 2 * +!!street?.places.some((k) => l.includes(k)) + 4 * +!!late?.some((k) => l.includes(k))); gl.deleteTexture(t.mask); t.mask = texture(gl.R8UI, gl.RED_INTEGER, gl.UNSIGNED_BYTE, Uint8Array.from(t.of, (i) => its[i])); t.for = key; t.near = !!street; t.late = late; }
+      const mask = !!(t.mask && t.for === key), some = !!key && mask; gl.uniform1i(this.at.some, some); gl.uniform1i(this.at.near, close && mask); gl.uniform1i(this.at.every, !!street?.every); gl.uniform1f(this.at.gone, gone); gl.uniform1f(this.at.later, later); gl.uniform1f(this.at.faint, t.second ? faint : 1); gl.uniform1f(this.at.thin, (faint - FAINT) / (1 - FAINT) || 0); // thin: above the sea the squares are drawn a second time, which would make the faint ones stronger
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mask ? t.mask : t.texture); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t.second ?? t.texture); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.texture);
       const dot = this.map.getPixelRatio(), size = 512 * 2 ** (zoom - z) * dot;
       gl.uniform3f(this.at.tile, x, y, 2 ** -z); gl.uniform3f(this.at.part, ...part); gl.uniform1f(this.at.px, dot); gl.uniform1f(this.at.wide, size / 2 ** FINE); gl.uniform2f(this.at.start, (x * size) % (8 * dot), (y * size) % (8 * dot));
@@ -190,7 +191,7 @@ export async function coverageMap(box, { pick = () => {}, over = () => {}, squar
   const pen = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
   const plain = (c) => { pen.fillStyle = "#888"; pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255); };
   /** What the squares show now, and in which colors. */
-  const look = () => { squares.look = { key, street: street?.squares, bit: (show === "u" ? ANY : 6 * Math.max(CODED.indexOf(show), 0)) + (roads === "m" ? 3 : 0), until: versus() ? -9 : lines ? 9 : 99, colors: [color("k0", "track"), ...[1, 2, 3, 4, 5].map((k) => color(`k${k}`)), color("mark")].flatMap(plain) }; map.triggerRepaint(); };
+  const look = () => { squares.look = { key, street: street?.squares, late: street?.squares.late?.[show], bit: (show === "u" ? ANY : 6 * Math.max(CODED.indexOf(show), 0)) + (roads === "m" ? 3 : 0), until: versus() ? -9 : lines ? 9 : 99, colors: [color("k0", "track"), ...[1, 2, 3, 4, 5].map((k) => color(`k${k}`)), color("mark")].flatMap(plain) }; map.triggerRepaint(); };
   const longest = () => { // of both, only ours, only theirs and neither, the one with the most km
     const [b, o, e] = ["b", "o", "e"].map((k) => get(k + roads)), none = ["-", get(roads), ["+", b, o, e]];
     return ["case", [">=", none, ["max", b, o, e]], color("k0", "track"), [">=", b, ["max", o, e]], color("c-both"), [">=", o, e], color("c-ours"), color("c-theirs")];
