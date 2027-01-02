@@ -106,7 +106,7 @@ def test_gml_among_the_raw_files_is_read_without_leaving_a_file_there():
 
 # Who in the package may open connections. Everything else goes through robots.opened, look.page or fetch, which look at robots.txt and hosts.py first.
 OPENS = {"robots.py": "the way itself", "look.py": "the same rules, for one page", "bucket.py": "asks only our own bucket"}
-STARTS = {"jartic.py": {"unzip", "iconv"}, "jartic_limits.py": {"unzip", "iconv"}, "jartic_controls.py": {"unzip", "iconv"}, "provenance.py": {"git"}, "mend.py": {"uv"}, "bucket.py": {"aws"}, "safely.py": {"mount"}, "raw_versions.py": {"rclone"}}  # programs, none of which asks a publisher
+STARTS = {"jartic.py": {"unzip", "iconv"}, "jartic_limits.py": {"unzip", "iconv"}, "jartic_controls.py": {"unzip", "iconv"}, "provenance.py": {"git"}, "mend.py": {"uv"}, "bucket.py": {"aws"}, "safely.py": {"mount"}, "raw_versions.py": {"rclone"}, "refresh.py": {"python -m rst", "rclone"}}  # programs, none of which asks a publisher
 
 
 def test_nothing_else_in_the_package_opens_connections():

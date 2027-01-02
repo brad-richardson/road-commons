@@ -785,6 +785,7 @@ rst/quality_base/pairs.csv
 rst/quality_pairs.py
 rst/raw_versions.py
 rst/recode.py
+rst/refresh.py
 rst/release.py
 rst/release_disclaimers.yaml
 rst/release_fields.md
@@ -975,6 +976,7 @@ tests/test_publish_map.py
 tests/test_publish_r2.py
 tests/test_quality.py
 tests/test_raw_versions.py
+tests/test_refresh.py
 tests/test_release.py
 tests/test_release_site.py
 tests/test_repacked.py

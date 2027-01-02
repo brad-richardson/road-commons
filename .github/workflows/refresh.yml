@@ -1,0 +1,101 @@
+name: Refresh sources
+
+# Downloads again what is due and converts it: see rst/refresh.py. Which sources: those where the weekly check saw something newer,
+# and those it cannot compare once our copy is 30 days old. What was tried in the last six days is left out, so a second start does nothing twice.
+# With the storage key set, a changed download is stored as a version in the private bucket and its tables for the next edition; no edition is touched.
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: "Source ids with commas between them, in place of what is due", required: false }
+      limit: { description: "At most this many downloads", required: false, default: "20" }
+      parts: { description: "At most this many runners side by side; a host is never split", required: false, default: "4" }
+  push:
+    branches: [build]
+    paths: [.github/workflows/refresh.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    outputs:
+      parts: ${{ steps.plan.outputs.parts }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - id: plan
+        env:
+          ONLY: ${{ inputs.only }}
+          LIMIT: ${{ inputs.limit || '15' }}
+          PARTS: ${{ inputs.parts || '2' }}
+        run: |
+          uv run --frozen python -m rst.refresh plan --limit "$LIMIT" --parts "$PARTS" ${ONLY:+--only "$ONLY"} --out plan.json | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "parts=$(python3 -c 'import json; print(json.dumps(json.load(open("plan.json"))["parts"]))')" >> "$GITHUB_OUTPUT"
+
+  fetch:
+    needs: plan
+    if: needs.plan.outputs.parts != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.parts) }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+    env:
+      RST_DATA: ${{ github.workspace }}/data
+      SOURCES: ${{ matrix.sources }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RAW_BUCKET: ${{ vars.RAW_BUCKET }}
+      STAGING_BUCKET: ${{ vars.STAGING_BUCKET }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: From the publishers to the tables
+        run: |
+          mkdir -p "$RST_DATA"
+          if [ -n "$R2_ACCESS_KEY_ID" ] && [ -n "$RAW_BUCKET" ]; then  # the storage key is there: downloads and tables are stored
+            command -v rclone > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q rclone; }
+            export RCLONE_CONFIG=/dev/null RCLONE_CONFIG_R_TYPE=s3 RCLONE_CONFIG_R_PROVIDER=Cloudflare RCLONE_CONFIG_R_REGION=auto RCLONE_CONFIG_R_NO_CHECK_BUCKET=true RCLONE_CONFIG_R_ACL=private
+            export RCLONE_CONFIG_R_ENDPOINT="$R2_ENDPOINT" RCLONE_CONFIG_R_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" RCLONE_CONFIG_R_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
+            export RAW_REMOTE="r:$RAW_BUCKET" ${STAGING_BUCKET:+STAGING_REMOTE="r:$STAGING_BUCKET"}
+          fi
+          uv run --frozen python -m rst.refresh run $SOURCES --results "results/part-${{ matrix.part }}" --minutes 300
+          df -h / | tail -1
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: results-${{ matrix.part }}
+          path: results
+          retention-days: 14
+
+  record:
+    needs: fetch
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: write # to save what the downloads looked like
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          path: got
+          merge-multiple: true
+      - name: Take the results over
+        run: |
+          uv run --frozen python -m rst.refresh record got/part-* | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo; echo '```'; cat rst/refresh_log.csv | cut -c1-300; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save them
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rst/fingerprints.csv rst/refresh_log.csv
+          git diff --cached --quiet || git commit -m "Sources fetched again on $(date -u +%F)"
+          git pull --rebase
+          git push
