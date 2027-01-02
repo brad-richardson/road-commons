@@ -1,0 +1,34 @@
+name: Tests
+
+# Every test of the build, and the search for private text, on each change. No key is in reach of this workflow.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["checks/state.json", "checks/status.csv", "rst/refresh_log.csv"] # what the weekly jobs write
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false } # the whole history, for the search
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Every test
+        run: JOBS=4 ./test_all.sh 2>&1 | tail -80
+      - name: Nothing private in the repo or its history
+        if: always()
+        run: uv run --frozen python website/release.py --look 2>&1 | tail -60
