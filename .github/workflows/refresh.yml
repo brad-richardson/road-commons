@@ -10,6 +10,7 @@ on:
       only: { description: "Source ids with commas between them, in place of what is due", required: false }
       limit: { description: "At most this many downloads", required: false, default: "20" }
       parts: { description: "At most this many runners side by side; a host is never split", required: false, default: "4" }
+      trial: { description: "Only try: store nothing and save no record, so the same sources are due again", type: boolean, default: false }
   schedule:
     - cron: "17 11 * * 1" # Mondays, 11:17 UTC, after the weekly source check
 
@@ -56,13 +57,14 @@ jobs:
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       RAW_BUCKET: ${{ vars.RAW_BUCKET }}
       STAGING_BUCKET: ${{ vars.STAGING_BUCKET }}
+      TRIAL: ${{ inputs.trial }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: From the publishers to the tables
         run: |
           mkdir -p "$RST_DATA"
-          if [ -n "$R2_ACCESS_KEY_ID" ] && [ -n "$RAW_BUCKET" ]; then  # the storage key is there: downloads and tables are stored
+          if [ -n "$R2_ACCESS_KEY_ID" ] && [ -n "$RAW_BUCKET" ] && [ "$TRIAL" != "true" ]; then  # the storage key is there: downloads and tables are stored
             command -v rclone > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q rclone; }
             export RCLONE_CONFIG=/dev/null RCLONE_CONFIG_R_TYPE=s3 RCLONE_CONFIG_R_PROVIDER=Cloudflare RCLONE_CONFIG_R_REGION=auto RCLONE_CONFIG_R_NO_CHECK_BUCKET=true RCLONE_CONFIG_R_ACL=private
             export RCLONE_CONFIG_R_ENDPOINT="$R2_ENDPOINT" RCLONE_CONFIG_R_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" RCLONE_CONFIG_R_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
@@ -94,6 +96,7 @@ jobs:
           uv run --frozen python -m rst.refresh record got/part-* | tee -a "$GITHUB_STEP_SUMMARY"
           { echo; echo '```'; cat rst/refresh_log.csv | cut -c1-300; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Save them
+        if: ${{ !inputs.trial }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
