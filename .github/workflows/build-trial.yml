@@ -32,8 +32,10 @@ jobs:
           uname -m; nproc; free -g | head -2; df -h / | tail -1
       - name: From the publisher to the table
         run: |
+          set -o pipefail
+          mkdir -p "$RST_DATA"
           for source in ca_bc_abbotsford_road_centre_lines au_sa_traffic_volumes; do
-            /usr/bin/time -v uv run --frozen python -m rst all "$source" 2> "time-$source.txt" | tail -5
+            /usr/bin/time -v -o "time-$source.txt" uv run --frozen python -m rst all "$source" 2>&1 | tail -8
             grep -E "Elapsed|Maximum resident" "time-$source.txt"
           done
       - name: What came out
