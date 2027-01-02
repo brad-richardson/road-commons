@@ -1,0 +1,685 @@
+# Africa, found in the search of 2026-12-22. Nothing here is converted yet.
+- id: ma_dgr_recueil_trafic_routier
+  name: Recueil du trafic routier 2024 (and 2019-2023)
+  publisher: Direction Générale des Routes / Centre National d'Études et de Recherches Routières (CNER), Ministère de l'Équipement et de l'Eau
+  region: Morocco, all classified paved roads that are counted
+  kind:
+  - traffic_volume
+  landing_url: https://www.cner.ma/portail-applicatif.html
+  data_url: https://www.cner.ma/Recueils-Trafic/RECUEIL%20TR%202024.pdf
+  format: PDF with real text tables (164 pages, 6.2 MB)
+  license:
+    name: none named
+    spdx: null
+    url: >-
+      https://adala.justice.gov.ma/api/uploads/2025/10/27/Dahir%20n%C2%B0%201-18-15%20portant%20promulgation%20de%20la%20loi%20n%C2%B0%2031-13%20relative%20au%20droit%20d%27acc%C3%A8s%20%C3%A0%20l%27information-1761558922160.pdf
+    dataset_terms_url: https://www.cner.ma/portail-applicatif.html
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: source and date of issue (law 31-13, art. 6)
+    share_alike: unclear
+    other_conditions: >-
+      Law Art. 29 penalises alteration that harms the body, or reuse that harms the general interest or others' rights. data.gov.ma has an ODbL-based licence,
+      but only for data on that portal; this set was not found there.
+    third_party: None named.
+    evidence: >-
+      First reading: "(CNER site and book: no words on reuse.) Law 31-13, article 6: 'Les informations ayant été publiées, mises à la disposition du public,
+      ou délivrées à leur demandeur, par les institutions ou les organismes concernés, peuvent être utilisées ou réutilisées à condition que cela soit fait
+      à des fins légitimes sans altération du contenu desdites informations, que leur source et la date de leur émission soient indiquées et qu'il n'y ait
+      pas atteinte ou préjudice à l'intérêt général ou atteinte aux droits d'autrui.'" [EN: Information published by the institutions concerned may be used
+      or reused, for legitimate purposes, without altering its content, naming its source and date of issue, and without harm to the general interest or
+      the rights of others.] Second reading: Page and the 164-page PDF name no terms. Law 31-13, Art. 6: "Les informations ayant été publiées, mises à la
+      disposition du public, ou délivrées à leur demandeur, par les institutions ou les organismes concernés, peuvent être utilisées ou réutilisées à condition
+      que cela soit fait à des fins légitimes sans altération du contenu desdites informations, que leur source et la date de leur émission soient indiquées
+      et qu'il n'y ait pas atteinte ou préjudice à l'intérêt général ou atteinte aux droits d'autrui." [EN: Law: information published by the bodies concerned
+      may be used or reused if done for legitimate purposes without altering its content, with its source and issue date stated, and without harm to the
+      general interest or the rights of others.] Against: No licence. The law does reach published information, but it is not a licence and its "no alteration"
+      condition speaks against changed copies.
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+  geometry: linear_ref
+  fields: >-
+    N° de la route, N° du poste (* = estimated), P.K (of the post), DPETL (province), ORIGINE, EXTREMITE, P.K O, P.K E, LONG. EN KM, TMJA en 2024 (veh/day),
+    Circulation (veh.km/day)
+  size:
+    rows: 1030
+    rows_how: pages 35-75 read by script, one row a section
+    km: 29195.4
+    km_how: >-
+      sum of LONG. over the 1,030 rows; equals the sum of P.K E minus P.K O, and the publisher's own total (29,195 km). 119 km overlap inside a road number,
+      not removed. Both directions together
+  populated_pct: null
+  updated: '2024; same book for 2019, 2020, 2021, 2022, 2023 on the same page (2023 read: 1,022 rows, 28,999 km)'
+  cadence: null
+  coverage_notes: Motorways 1,749 km, national 10,359, regional 8,667, provincial 8,421 (publisher). Largest find of this group by km.
+  quality_notes: >-
+    626 of 1,030 rows (18,057 km) carry *: estimated from older counts; 404 rows (11,139 km) counted in 2024. Chapter 2 has the posts themselves with counting
+    hours and change from 2023. Numbers mix ' ' and ',' as separators. Basis: counted: 195 permanent and 866 periodic posts; rows with * are estimated by
+    the publisher from the last data before 2024. Second reader: Part of the volumes are estimates for uncounted roads (basis: a 1981 study). 195 permanent
+    and 866 periodic posts.
+  match_notes: road number with start and end kilometre (PK), origin and end place; no coordinates
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'high once licensed: the whole classified network of Morocco, 29,195 km'
+
+- id: eg_wb_cairo_corridor_counts_2005
+  name: 'Cairo Traffic Congestion Study Phase 1, Annexes: Table 2.9 Traffic counts in the eleven corridors (2005)'
+  publisher: World Bank (2005 counts from JICA surveys)
+  region: Greater Cairo
+  kind:
+  - traffic_volume
+  landing_url: http://documents.worldbank.org/curated/en/650141468248419267/
+  data_url: http://documents1.worldbank.org/curated/en/650141468248419267/pdf/718450ESW0Whit0ing0Annexes00PUBLIC0.pdf
+  format: PDF table
+  license:
+    name: World Bank website terms (general)
+    spdx: null
+    url: https://www.worldbank.org/ext/en/legal/terms-conditions
+    dataset_terms_url: https://www.worldbank.org/ext/en/legal/terms-conditions
+    redistribute: non_commercial
+    commercial_use: 'no'
+    derivatives: 'no'
+    attribution_required: unclear
+    attribution: World Bank Group
+    share_alike: 'no'
+    other_conditions: The document itself carries only "Public Disclosure Authorized", no licence.
+    third_party: 'Yes: Table 2.9 (2005) comes from a JICA study (Cairo Urban Toll Expressway Network Development).'
+    evidence: >-
+      Second reading: "For the remainder of the Materials, you may make non-commercial uses thereof, but you may not make any derivative work or commercial
+      use, including without limitation reselling them, charging to access them, charging to redistribute them, … without the prior written consent of the
+      relevant member institution(s)." Against: A later report, "Cairo Traffic Congestion Study: Final Report" (2013, hdl 10986/18735), is CC BY 3.0 IGO
+      on the Bank's repository. It is another document: three counts of Table 2.9 that I searched for are not in its text version.
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+  geometry: none; corridor and count site named
+  fields: Corridor, Count Site, Direction, 16 Hour Count (2005), Total, 24-Hour vehicles (2005), 24-Hour PCU (2005), ADT (2005), Growth rate PCU (%)
+  size:
+    rows: 11
+    rows_how: corridors in the table, two directions each
+    km: null
+    km_how: not measured (count sites)
+  populated_pct: null
+  updated: 2005 (Table 2.10 gives 2010 values that are estimated from 2005)
+  cadence: null
+  coverage_notes: 11 corridors
+  quality_notes: >-
+    Old and very small; the PDF table is wrapped over lines. Basis: counted (2005); estimated (2010). Second reader: The report is a 2010 study; the 2005
+    values are 16-hour JICA counts scaled to 24 hours by the consultants.
+  match_notes: named bridge or road
+  checked:
+    'on': '2026-12-22'
+    how: read
+  priority: 'low: terms'
+
+- id: za_wc_rnis_aadt
+  name: 'DOI Transport: RNIS Maps Annual Average Daily Traffic (AADT)'
+  publisher: Western Cape Government, Department of Infrastructure (Transport), Road Network Information System
+  region: Western Cape, provincial roads
+  kind:
+  - traffic_volume
+  landing_url: https://gis.westerncape.gov.za/portal/apps/experiencebuilder/experience/?id=6dff4458dd5943a8b1d7e49baa6c570b
+  data_url: https://gis.westerncape.gov.za/server4/rest/services/RNIS/RNIS_Maps_QRY_Stat_graph/MapServer/5
+  format: arcgis_rest
+  license:
+    name: Western Cape Government website terms
+    spdx: LicenseRef-WCG-terms
+    url: https://www.westerncape.gov.za/terms-of-use
+    dataset_terms_url: https://gis.westerncape.gov.za/portal/apps/experiencebuilder/experience/?id=6dff4458dd5943a8b1d7e49baa6c570b
+    redistribute: non_commercial
+    commercial_use: 'no'
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: source with URL and copyright status must be named
+    share_alike: 'no'
+    other_conditions: Accurate reproduction; non-commercial
+    third_party: Third-party material is excluded.
+    evidence: >-
+      First reading: "You may reproduce written copyright material (except that belonging to third parties) on the WCG digital channels for non-commercial
+      purposes in any format or media without obtaining permission. ... Commercial: Permission to reproduce content for commercial purposes may be granted
+      subject to a written request to [address held back]" Second reading: Portal item: licence field empty; credit "Department of Infrastructure
+      Transport". Western Cape Government terms: "You may reproduce written copyright material... for non-commercial purposes in any format or media without
+      obtaining permission."; "All other content must be considered as a WCG Copyright" [EN: (English text)] Against: The general terms do not name the
+      gis. or rnis. hosts among the channels they cover, so even non-commercial use is an assumption. If they do not apply, there is no licence at all.
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+  geometry: line
+  fields: >-
+    ROADNO, STARTKM, ENDKM, LENGTH, AADLIGHTT, AADHEAVYT, AADBUST, AADTAXIT, AADTOTALT, AADT_CLASS, E80, PASSENGERS, GROWTHRATE, REAL_GROWTHRATE, SURFACE_TYPE,
+    ROAD_TYPE, DMC_NAME
+  size:
+    rows: 3390
+    rows_how: whole attribute table read
+    km: 16253
+    km_how: sum of ENDKM-STARTKM; the union per road number gives the same, so no stretch is doubled; all rows have a volume above 0
+  populated_pct: null
+  updated: >-
+    not in the layer; the RNIS site says link volumes are the average between two counting stations projected to the current year (2026); station counts
+    seen are dated March to June 2025
+  cadence: null
+  coverage_notes: '961 provincial roads: trunk, main, divisional and some minor roads; gravel roads included. National roads (SANRAL) and municipal streets
+    are not in it.'
+  quality_notes: >-
+    Layers 0 to 7 of RNIS_Maps_AADT hold the same roads split by class. No default value seen: the commonest total (62) is on 17 rows. Basis: estimated
+    (counted at stations, averaged between them and projected with a growth rate). Second reader: Layer 5 has 3,390 rows and opens without login. The service
+    description does not mention AADT (it speaks of surface condition and climate), and the page speaks of "average annual daily traffic classes", so check
+    whether values or classes are given.
+  match_notes: lines, also road number with start and end km
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'high if commercial use is allowed: 16,253 km of provincial roads with lines'
+
+- id: ke_krb_rics_western_counties
+  name: Roads (Road Inventory and Condition Survey 2022, copy in 'Value Chain_WFL1')
+  publisher: >-
+    Data of the Kenya Roads Board's road inventory and condition survey, as far as the field names and survey dates show; uploaded by a survey firm (ArcGIS
+    Online user planning_ggil7)
+  region: Western Kenya, 33.96 to 35.99 E, 1.39 S to 2.52 N
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=1a9e334319974825a65be8c4df3bbfab
+  data_url: https://services7.arcgis.com/2QnOkWUxsp4IWuaT/arcgis/rest/services/Value_Chain_WFL1/FeatureServer/9
+  format: arcgis_rest
+  license:
+    name: none stated
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=1a9e334319974825a65be8c4df3bbfab
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: None stated
+    share_alike: unclear
+    other_conditions: No terms word for word on the item
+    third_party: Uploaded by a third party, not by the road agency.
+    evidence: >-
+      Second reading: Item record: licenseInfo "" (empty), accessInformation "" (empty), description "" (empty); owner planning_ggil7 [EN: (no text to translate)]
+      Against: Public access is not a licence, and an uploader cannot license an agency's survey.
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+  geometry: line
+  fields: SpeedLT, RdNum, RdName, RdClass, RdLength, Direction, RdType, NumLanes, CWSurfType, CWSurfCond, CWWid, RdMark, Guardrails, InventDate, Status,
+    Surveyor
+  size:
+    rows: 36591
+    rows_how: whole attribute table read; 18,825 rows with SpeedLT of 10 or more
+    km: 23662
+    km_how: sum of RdLength over the 18,825 rows with SpeedLT >= 10; the whole table is 39,493 km. No identical rows. 626 rows are one way (dual carriageways
+      twice), not removed
+  populated_pct: null
+  updated: surveyed April to December 2022, some rows 2017
+  cadence: null
+  coverage_notes: All classes, mostly rural and unclassified roads. SpeedLT is 0 (no value) on 17,766 rows, 15,831 km. The copy covers only the west of
+    the country.
+  quality_notes: >-
+    Values 30, 40, 50 and 80 make up nearly all rows and follow the surveyor and the surface (one surveyor has 80 on 2,644 rows; 8,483 km of gravel road
+    have 40 or 50), so many are probably assigned and not read from signs. 80 on gravel and earth: 2,078 km. Basis: not stated (field survey; whether SpeedLT
+    is a sign, the legal limit or the surveyor's estimate is not said). Second reader: The item title is "Value Chain", not a road survey. krb.go.ke timed
+    out, so the owner's terms were not read.
+  match_notes: lines, with road number
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: limits look assigned by the surveyor, owner not named'
+
+- id: ke_kenha_rics_trunk_roads
+  name: KENHA_Trunk_roads (Road Inventory and Condition Survey 2022, copy in 'KURA ROAD SAFETY AND BLACKSPOT MAPPING_WFL1')
+  publisher: 'As above: survey data of the Kenyan road agencies, uploaded by a survey firm (planning_ggil7)'
+  region: Trunk roads of class A, B and S, around Nairobi, Kiambu and Nakuru
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=ef4be4737eb340a48d4451940eb4f76e
+  data_url: https://services7.arcgis.com/2QnOkWUxsp4IWuaT/arcgis/rest/services/KURA_ROAD_SAFETY_AND_BLACKSPOT_MAPPING_WFL1/FeatureServer/9
+  format: arcgis_rest
+  license:
+    name: none stated
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=ef4be4737eb340a48d4451940eb4f76e
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: None stated
+    share_alike: unclear
+    other_conditions: No terms word for word on the item
+    third_party: Uploaded by a third party, not by the road agency.
+    evidence: >-
+      Second reading: Item record: licenseInfo "" (empty), accessInformation "" (empty), description "" (empty); owner planning_ggil7 [EN: (no text to translate)]
+      Against: Public access is not a licence, and an uploader cannot license an agency's survey.
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+  geometry: line
+  fields: SpeedLT, RdNum, RdName, RdClass, RdLength, Direction, InventDate
+  size:
+    rows: 1747
+    rows_how: whole attribute table read; 1,145 rows with SpeedLT of 10 or more
+    km: 761
+    km_how: >-
+      sum of RdLength with SpeedLT >= 10 (80: 665 km, 50: 44, 100: 32, 110: 15, 30: 5); 608 of the 1,747 rows are one way, so dual carriageways count twice.
+      Whole table 1,299 km
+  populated_pct: null
+  updated: February to October 2022
+  cadence: null
+  coverage_notes: Only 2 rows are also in ke_krb_rics_western_counties
+  quality_notes: >-
+    0 on 601 rows (537 km); 80 on 87 % of the km with a value Basis: not stated (field survey). Second reader: The layer is KeNHA's, but it sits in an item
+    named "KURA road safety and blackspot mapping". The KeNHA home page shows only "© 2026 Kenya National Highways Authority" and links its own GIS portal
+    (not opened).
+  match_notes: lines, with road number
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: terms'
+
+- id: cm_mintp_tmja_2019
+  name: 'Annuaire statistique du secteur des infrastructures au Cameroun, édition 2020: tableaux 93 à 101, TMJA par région en 2019'
+  publisher: Ministère des Travaux Publics (MINTP), Cameroun; file served by the Institut National de la Statistique
+  region: Nine of ten regions (no table for the North-West)
+  kind:
+  - traffic_volume
+  landing_url: https://ins-cameroun.cm/statistique/annuaire-statistique-mintp-2020/
+  data_url: https://ins-cameroun.cm/wp-content/uploads/2025/06/ANNUAIRE-MINTP-REPARE.pdf
+  format: pdf (text tables, pages 87 to 95; heaviest sections with length on 96 and 97)
+  license:
+    name: Legal notice of the Institut National de la Statistique (INS)
+    spdx: null
+    url: https://ins-cameroun.cm/terms-conditions/
+    dataset_terms_url: https://ins-cameroun.cm/terms-conditions/
+    redistribute: non_commercial
+    commercial_use: 'no'
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: 'Required: source and date'
+    share_alike: 'no'
+    other_conditions: 'Footer: "Tous droits réservés"'
+    third_party: The yearbook is the work of the Ministry of Public Works (MINTP), not of INS.
+    evidence: >-
+      Second reading: "Toute reproduction ou représentation, totale ou partielle, à des fins commerciales, est interdite sans autorisation préalable. La
+      citation d'extraits est autorisée à condition d'en indiquer la source et la date." [EN: "Any reproduction or representation, in whole or in part,
+      for commercial purposes is forbidden without prior authorisation. Quoting extracts is allowed provided the source and date are given."] Against: Non-commercial
+      is already the generous reading: non-commercial reproduction is allowed only by implication.
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+  geometry: none
+  fields: Section, VP, Pick Up, Minibus, Autocars, Camions 2E, Camions 3E, Ensembles articulés, Grumiers, TOTAL, %PLT, NbEsEq, Classe de Trafic
+  size:
+    rows: 132
+    rows_how: lines of tables 93 to 101 that end in a traffic class, counted by script; rows broken over two lines may be missed
+    km: null
+    km_how: 'not measured: the main tables give no length; tables 104 and 105 give a length for the busiest sections'
+  populated_pct: null
+  updated: '2019'
+  cadence: null
+  coverage_notes: Newer than cm_wb_aicd_roads
+  quality_notes: 'Paved and earth roads Basis: counted (TMJA; the method is not described on the pages read).'
+  match_notes: two place names per section, no road number; needs matching to the network by hand
+  checked:
+    'on': '2026-12-22'
+    how: read
+  priority: 'low: terms'
+
+- id: za_ethekwini_traffic_counts_edge
+  name: EThekwini Traffic Data
+  publisher: eThekwini Municipality (eThekwini Transport Authority), on the Durban EDGE open data portal
+  region: Durban, 2 survey points
+  kind:
+  - traffic_volume
+  landing_url: https://datasets.edge.durban/dataset/ethekwini-traffic-data
+  data_url: >-
+    https://datasets.edge.durban/dataset/24ebe9c2-990f-414e-a6f9-902f91167945/resource/0f6ea92c-8dcc-4244-8e80-7cb69ad0de2e/download/traffic-count-dataset-in-ruth-first-freeway-m4n-at-umgeni-river.xlsx
+  format: xlsx (2 files)
+  license:
+    name: Creative Commons Attribution (no version), with Durban EDGE Terms of Use v2.0 (June 2026)
+    spdx: LicenseRef-CC-BY-unversioned
+    url: http://www.opendefinition.org/licenses/cc-by
+    dataset_terms_url: https://datasets.edge.durban/dataset/ethekwini-traffic-data
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Source: eThekwini Transport Authority, 2020.'
+    share_alike: 'no'
+    other_conditions: >-
+      Indemnity without a cap (cl. 11). No bots faster than a human (3.3). Data Access Agreement v1.1 bans "data brokerage services" (5.7) and asks for
+      records (5.9), but the open licence prevails in a conflict (5.8).
+    third_party: Not mentioned for this data set.
+    evidence: >-
+      Second reading: Record: "Creative Commons Attribution"; "Source: eThekwini Transport Authority, 2020". Terms 5.1: "you are permitted to access, download,
+      copy, publish, distribute, and transmit Data published by eThekwini Municipality for both commercial and non-commercial purposes, at no cost." [EN:
+      (English text)] Against: No CC version. The footer says "All rights reserved". The access agreement calls the licence revocable and bans data brokerage;
+      only its clause 5.8 puts the CC licence first.
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+    hold: the terms of the portal ask for an indemnity without a cap; the owner has to decide
+  geometry: none
+  fields: SURVEY POINTS, IN/OUTBOUND DIRECTION, DATE OF SURVEY, TIME OF CAPTURING, CAR, TAXI (14/16), MIDIBUS (22/25), MIDIBUS (35/37), BUS, HEAVY, TOTAL
+  size:
+    rows: 384
+    rows_how: quarter hours in the first file; the second is of the same size
+    km: null
+    km_how: 2 points
+  populated_pct: null
+  updated: 2010 to 2018, one 12-hour day a year
+  cadence: null
+  coverage_notes: 06:00 to 18:00 only, so not a daily volume
+  quality_notes: >-
+    Single survey days of 12 hours at two points, not AADT. Basis: counted. Second reader: The name suggests city-wide data, but there are only a few freeway
+    points. The file tested has 15-minute counts for the M4 at Umgeni River on eight single survey days, one a year from 2011 to 2018, both directions added
+    together, 06:00 to 18:00 only. That is not AADT, and the record says 2020.
+  match_notes: place names
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: small'
+
+- id: bw_statsbots_average_daily_traffic
+  name: 'Botswana Transport Statistics 2007 and 2008: Average Daily Vehicle Traffic by Place and Direction (tables 1.2 and 12.1)'
+  publisher: Statistics Botswana (then Central Statistics Office); source Roads Department
+  region: whole country, main roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.statsbots.org.bw/publication-by-sector/transport-statistics
+  data_url: https://www.statsbots.org.bw/sites/default/files/publications/2008_transport_report.pdf
+  format: 'pdf (text tables): 2008 report pages 53 to 65; 2007 report https://www.statsbots.org.bw/sites/default/files/publications/2007%20transport_statsreport.pdf
+    pages 13 to 24'
+  license:
+    name: Statistics Botswana terms of use
+    spdx: LicenseRef-Statistics-Botswana-Terms
+    url: https://www.statsbots.org.bw/terms-use
+    dataset_terms_url: https://www.statsbots.org.bw/terms-use
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Statistics Botswana as source; state that the processing is one's own
+    share_alike: 'no'
+    other_conditions: Attribution
+    third_party: Traffic data come from the Roads Department; no word on its rights.
+    evidence: >-
+      Second reading: Site: "Statistics Botswana products are protected by copyright. This notwithstanding, whether such information is copywritten or not,
+      users may utilise the information as they wish, provided that they acknowledge Statistics Botswana as the source of the basic data wherever they process,
+      apply, utilise, publish or distribute the data." Report cover: "COPYRIGHT RESERVED Extracts may be published if source is duly acknowledge" [EN: (English
+      text)] Against: Medium confidence. The printed notice (2009) is narrower: it reserves copyright, allows only extracts, and is silent on changes and
+      commercial use. The site terms are newer and broader and cover the office's "products", but commercial use rests on "as they wish" alone. An owner
+      who wants the word "commercial" should treat this as unclear.
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+  geometry: none
+  fields: Station, Place, Section of Road, 1995 ... 2008 (one column per year)
+  size:
+    rows: 176
+    rows_how: >-
+      road arms with yearly values read by script in the 2008 table on 12 of its 13 pages (the script missed page 63); 181 on 11 of 12 pages of the 2007
+      table. 62 station codes (N1 to N30, S1 to S27, W1 to W9). 117 of the 176 rows have a 2008 value
+    km: null
+    km_how: points; not measured
+  populated_pct: null
+  updated: 1995 to 2008; counting was then suspended (2010 and 2011 reports), later editions have no count table
+  cadence: null
+  coverage_notes: Newer and longer than an AICD-age snapshot, but 18 years old
+  quality_notes: >-
+    Many gaps ('..'); one arm looks swapped in 2002 (Bobonong turn-off: 1,796 and 477) Basis: counted: seven days of 24 hours, at least four times a year.
+    Second reader: The file is the 2008 report with a table for 1999-2008 (appendix 1, from printed p. 49). Stations change from year to year, and many
+    cells are empty.
+  match_notes: junction or place name and the arm of the road; route number only in some rows; place by hand
+  checked:
+    'on': '2026-12-22'
+    how: read
+  priority: 'low: 62 stations, 1995 to 2008'
+
+- id: ng_jica_traffic_count_2024
+  name: 'Data Collection Survey on Transport and Logistics Sectors in the Federal Republic of Nigeria, Final Report: traffic count survey'
+  publisher: Japan International Cooperation Agency (JICA)
+  region: Lagos, Ogun, Abuja, Kwara
+  kind:
+  - traffic_volume
+  landing_url: https://openjicareport.jica.go.jp/pdf/12395919.pdf
+  data_url: https://openjicareport.jica.go.jp/pdf/12395919.pdf
+  format: pdf, chapter 6 from page 205 and hourly charts from page 302
+  license:
+    name: JICA site policy
+    spdx: null
+    url: https://www.jica.go.jp/english/policy/
+    dataset_terms_url: https://www.jica.go.jp/english/policy/
+    redistribute: 'no'
+    commercial_use: 'no'
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Not relevant
+    share_alike: unclear
+    other_conditions: Personal use only
+    third_party: Not checked
+    evidence: >-
+      First reading: "当サイト上の掲載情報の全部または一部については、法律で認められている場合を除き、私的使用以外の目的で転載、複製等することはできません。" [EN: Except where the law allows it, all or part of the information
+      on this site may not be reprinted or copied for other than private use.] Second reading: Site policy: "The reuse or reproduction of any or all data
+      on this site for purposes other than personal use is prohibited."; "Data on this website cannot be used for commercial purposes". Library page: "Copyright
+      © JICA. All rights reserved." [EN: (English text; the Japanese version says the same)] Against: Clear refusal. The policy is for the JICA site; the
+      library host names no terms of its own beyond "All rights reserved".
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+  geometry: none (map figure)
+  fields: location, date, vehicle class, direction, vehicles per day
+  size:
+    rows: 9
+    rows_how: survey locations
+    km: null
+    km_how: 9 points
+  populated_pct: null
+  updated: April to July 2024
+  cadence: null
+  coverage_notes: null
+  quality_notes: >-
+    Location 9 is named Ogbomoso-Ilorin (A1) on one page and Ilorin-Jebba (A14) on another Basis: counted, rubber tubes, 24 hours, 3 or 7 days. Second reader:
+    Only the address was tested (15.4 MB); the report was not read.
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: read
+  priority: 'low: terms'
+
+- id: ug_jica_kampala_counts_2019
+  name: 'Data Collection Survey on Infrastructure Development for Northern Economic Corridor, Final Report: traffic survey in Kampala'
+  publisher: Japan International Cooperation Agency (JICA)
+  region: Kampala
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://openjicareport.jica.go.jp/pdf/12345120_01.pdf
+  data_url: https://openjicareport.jica.go.jp/pdf/12345120_01.pdf
+  format: pdf, pages 151 to 155, values on a map figure
+  license:
+    name: JICA site policy
+    spdx: null
+    url: https://www.jica.go.jp/english/policy/
+    dataset_terms_url: https://www.jica.go.jp/english/policy/
+    redistribute: 'no'
+    commercial_use: 'no'
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Not relevant
+    share_alike: unclear
+    other_conditions: Personal use only
+    third_party: Not checked
+    evidence: >-
+      First reading: "当サイト上の掲載情報の全部または一部については、法律で認められている場合を除き、私的使用以外の目的で転載、複製等することはできません。" [EN: May not be reprinted or copied for other than private use,
+      except where the law allows it.] Second reading: Site policy: "The reuse or reproduction of any or all data on this site for purposes other than personal
+      use is prohibited."; "Data on this website cannot be used for commercial purposes". Library page: "Copyright © JICA. All rights reserved." [EN: (English
+      text; the Japanese version says the same)] Against: Clear refusal. The policy is for the JICA site; the library host names no terms of its own beyond
+      "All rights reserved".
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+  geometry: none
+  fields: survey point, PCU/day
+  size:
+    rows: 11
+    rows_how: 'count points: 10 of 16 hours, 1 of 24 hours; also 2 junctions and one speed route'
+    km: null
+    km_how: points
+  populated_pct: null
+  updated: March 2019
+  cadence: null
+  coverage_notes: null
+  quality_notes: 'Car units, not vehicles Basis: counted by hand, given in passenger car units. Second reader: Only the address was tested (13.9 MB); the
+    report was not read.'
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: read
+  priority: 'low: terms'
+
+- id: za_wc_rnis_station_counts
+  name: 'RNIS road reports: Link Volumes and station counts'
+  publisher: Western Cape Government, road network information system (RNIS)
+  region: Western Cape
+  kind:
+  - traffic_volume
+  landing_url: https://rnis.westerncape.gov.za/rnis/rnis_web_reports.main
+  data_url: https://rnis.westerncape.gov.za/rnis/rnisx_link_volumes.svg_graph?p_roadno=MR00023&p_str=MR00023;&p_skm=&p_ekm=
+  format: html/svg report, one per road
+  license:
+    name: Western Cape Government website terms
+    spdx: null
+    url: https://www.westerncape.gov.za/terms-of-use
+    dataset_terms_url: https://rnis.westerncape.gov.za/rnis/rnis_web_reports.main
+    redistribute: non_commercial
+    commercial_use: 'no'
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: 'Required: source with URL and copyright status'
+    share_alike: 'no'
+    other_conditions: Accurate reproduction; non-commercial
+    third_party: Third-party material is excluded.
+    evidence: >-
+      Second reading: RNIS site: no terms found. Western Cape Government terms: "You may reproduce written copyright material... for non-commercial purposes
+      in any format or media without obtaining permission."; "All other content must be considered as a WCG Copyright" [EN: (English text)] Against: The
+      general terms do not name the gis. or rnis. hosts among the channels they cover, so even non-commercial use is an assumption. If they do not apply,
+      there is no licence at all.
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+  geometry: none (road number and km)
+  fields: station, km, count date, AADT, light, heavy, taxi, bus, total
+  size:
+    rows: 961
+    rows_how: >-
+      different roads in the pick lists of the Paarl and Oudtshoorn areas (one report each). Station entries of the whole set not counted; a random sample
+      of 30 roads has 170 station entries, and no road of the sample is without one
+    km: null
+    km_how: not measured
+  populated_pct: null
+  updated: 'count dates in the sample of 30 roads: 2018 1, 2019 5, 2023 26, 2024 54, 2025 66, 2026 18'
+  cadence: null
+  coverage_notes: >-
+    A newer site, https://rnis.westerncaperoadsinfrastructure.org.za/report-landing/traffic, lists the same reports (Station Data, Link Volumes, Electronic
+    Counts, PCS Speed Profile); not opened further. Also 82 electronic stations with hourly charts and a PCS speed profile report (observed speeds), not
+    read in detail
+  quality_notes: >-
+    Reports for screen use; one request per road Basis: counted at stations (AADT); link volumes are averages between two stations projected to the current
+    year. Second reader: The address returns an SVG chart (31 KB) for one road, not a table.
+  match_notes: road number and km; the public layer Km_Markers (31,782 points) gives positions
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: terms'
+
+- id: za_mp_freight_truck_surveys
+  name: 'Mpumalanga Province Freight Data Bank: road surveys'
+  publisher: Mpumalanga Province Freight Data Bank, hosted by safiri.co.za (owner of the data not confirmed)
+  region: Mpumalanga
+  kind:
+  - traffic_volume
+  landing_url: https://safiri.co.za/mpfdb/roads-statistics.html
+  data_url: https://safiri.co.za/mpfdb/024-N4-Middelburg-Nelspruit.xls
+  format: xls, one per road section
+  license:
+    name: none stated
+    spdx: null
+    url: null
+    dataset_terms_url: https://safiri.co.za/mpfdb/roads-statistics.html
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: None stated
+    share_alike: unclear
+    other_conditions: Copyright lines only; no permission of any kind
+    third_party: Hosted by a consultancy (Safiri).
+    evidence: >-
+      Second reading: Footer: "Copyright © 2010 Mpumalanga Province Freight Transport Data Bank"; main site: "© 2019 Safiri, All rights reserved" [EN: (English
+      text)] Against: No licence; in practice this is a no until the owner is found and asked.
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+  geometry: none
+  fields: TIME, EAST, WEST, Vehicle Group, Vehicle Type, Commodity
+  size:
+    rows: 30
+    rows_how: survey files linked on the page (28 road sections, 2 weighbridges); one opened
+    km: null
+    km_how: not measured; sections named by two towns
+  populated_pct: null
+  updated: not stated in the file opened; other pages of the site quote 2008/09
+  cadence: null
+  coverage_notes: null
+  quality_notes: >-
+    Not total traffic, so not usable as AADT Basis: counted; goods vehicles and buses only, light vehicles are 0; hours 06:00 to 18:00. Second reader: The
+    file gives shares of trucks and hourly truck counts from a roadside survey on the N4; light vehicles are 0. It is not a traffic count of all vehicles.
+    No survey date in the parts read.
+  match_notes: town names and route number; survey point not given in the file opened
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: terms'
+
+- id: ke_kura_rics_urban_roads
+  name: KURA_ROAD_NETWORK (urban road network joined to the 2022 inventory survey, 'RICS_KURA_MAP_WFL1')
+  publisher: Survey data of the Kenyan road agencies (KURA), uploaded by a survey firm
+  region: Towns across Kenya
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=1e6b1086c593412a918c295c2df36405
+  data_url: https://services7.arcgis.com/2QnOkWUxsp4IWuaT/arcgis/rest/services/RICS_KURA_MAP_WFL1/FeatureServer/2
+  format: arcgis_rest
+  license:
+    name: none stated
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=1e6b1086c593412a918c295c2df36405
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: None stated
+    share_alike: unclear
+    other_conditions: No terms word for word on the item
+    third_party: Uploaded by a third party, not by the road agency.
+    evidence: >-
+      Second reading: Item record: licenseInfo "" (empty), accessInformation "" (empty), description "" (empty); owner planning_ggil7 [EN: (no text to translate)]
+      Against: Public access is not a licence, and an uploader cannot license an agency's survey.
+    read_on: '2026-12-22'
+    how: two readers on 2026-12-22, the second without seeing the first answer
+  geometry: line
+  fields: SpeedLT, RdNum24, RdName24, RdClass24, RdLength, RdLength_1, Join_Count, InventDate, UrbanArea
+  size:
+    rows: 2622
+    rows_how: whole attribute table read; 748 rows with SpeedLT of 10 or more
+    km: 581
+    km_how: >-
+      sum of RdLength_1, the survey section the value comes from, over the 748 rows. The whole roads they are joined to are 1,405 km (RdLength), but one
+      section's value stands for the whole road, so that figure says too much
+  populated_pct: null
+  updated: survey rows seen are of 2022; not read in full
+  cadence: null
+  coverage_notes: null
+  quality_notes: >-
+    80: 219 rows, 50: 151, 30: 119, 100: 105, 40: 102. Joined table: up to many survey sections per road (Join_Count), only one value kept. Overlap with
+    the other two Kenyan layers not checked for this layer. Basis: not stated (field survey). Second reader: KURA's own terms page (https://kura.go.ke/terms-conditions/)
+    says only "To be Updated". KURA has its own page "Urban Roads Status Data" (not opened).
+  match_notes: lines, with road number
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: terms'

@@ -1,0 +1,63 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the roads administration gives counts by day; the mean of the days is ours, with a rule of ours for which days count. No mean of the publisher's own was found in the file or on its saved page.
+# The config stays, so that the raw counts can be collected.
+# Luxembourg, the counters of the roads administration on state roads: vehicles of every day of 2025 at 272 posts. A row is one post: the mean of its days, most of them 317 to 361 days.
+id: lu_pch_comptage
+
+extensions: [excel]
+
+fetch:
+  method: file
+  files:
+    counts.xlsx: https://download.data.public.lu/resources/pch-comptage-trafic/20260427-044456/donneestrafic-2025.xlsx
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://data.public.lu/api/1/datasets/pch-comptage-trafic/", says: ['"license": "cc-zero"', 'donneestrafic-2025.xlsx']}
+  dataset_page.html: {url: "https://data.public.lu/fr/datasets/pch-comptage-trafic/", says: ['Creative Commons Zero (CC0)', 'Administration des Ponts et Chauss']}
+
+# DIRECTION 3 is both ways together ("deux sens"), 1 and 2 are the ways. VEHICULE U is V and C together. The file does not explain the letters; C is 5% of all, so probably lorries ("camions"), and in extra under its own letter.
+read: >-
+  with d as (select POSTE_ID::int as post, DIRECTION as way, VEHICULE as class, SUM_TRAF as v, DATECOM as day, LOCALITE, ROUTE, D1, D2, COORD_X, COORD_Y from read_xlsx('{dir}/counts.xlsx')),
+  m as (select post, the_one(LOCALITE) as town, the_one(ROUTE) as road, the_one(D1) as end1, the_one(D2) as end2, avg(v) filter (way = '3' and class = 'U') as both_ways, avg(v) filter (way = '1' and class = 'U') as way1,
+  avg(v) filter (way = '2' and class = 'U') as way2, avg(v) filter (way = '3' and class = 'C') as heavy_both, avg(v) filter (way = '1' and class = 'C') as heavy1, count(distinct day) as days,
+  ST_Transform(ST_Point(the_one(COORD_X), the_one(COORD_Y)), 'EPSG:2169', 'EPSG:4326') as place from d group by post)
+  select * from m
+
+columns:
+  source_record_id: post
+  road_ref: road
+  direction: "case when both_ways is null then 'one_way' else 'both' end"     # 11 posts have one way only
+  year: "2025"
+  geometry: place
+
+extra:
+  municipality: town
+  between: "concat_ws(' - ', end1, end2)"
+  days_counted: days
+
+flags:
+  few_days: days < 90
+
+tables:
+  traffic:
+    where: coalesce(both_ways, way1) > 0
+    unit: vehicles/day
+    value: round(coalesce(both_ways, way1))::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      aadt_direction_1: round(way1)::int
+      aadt_direction_2: round(way2)::int
+      vehicles_per_day_class_c: round(coalesce(heavy_both, heavy1))::int
+
+areas: {LU: }
+
+expected:
+  traffic: {rows: "select count(distinct (COORD_X, COORD_Y)) from read_xlsx('{dir}/counts.xlsx')"}
+
+sample:                                   # the workbook is the only copy
+  against: the 24 hours of each day in the same file, added up
+  max_offset_m: 0.05
+  sql: >-
+    select POSTE_ID::int::varchar, round(coalesce(avg(h) filter (DIRECTION = '3'), avg(h) filter (DIRECTION = '1')))::int::varchar, ST_Transform(ST_Point(any_value(COORD_X), any_value(COORD_Y)), 'EPSG:2169', 'EPSG:4326')
+    from (select *, P00_01 + P01_02 + P02_03 + P03_04 + P04_05 + P05_06 + P06_07 + P07_08 + P08_09 + P09_10 + P10_11 + P11_12 + P12_13 + P13_14 + P14_15 + P15_16 + P16_17 + P17_18 + P18_19 + P19_20 + P20_21 + P21_22 + P22_23 + P23_24 as h
+    from read_xlsx('{dir}/counts.xlsx') where VEHICULE = 'U') where POSTE_ID::int::varchar in ({ids}) group by 1

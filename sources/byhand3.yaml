@@ -1,0 +1,1467 @@
+# Files that a person downloaded in a browser on 2026-12-24, see handback/byhand-batch2.md and handback/byhand3.md. More of that batch have older records in the other lists.
+- id: es_vitoria_red_viaria
+  name: Red viaria de Vitoria-Gasteiz
+  publisher: Ayuntamiento de Vitoria-Gasteiz, Centro de Estudios Ambientales (CEA)
+  region: Vitoria-Gasteiz, all streets and roads of the municipality
+  kind:
+  - speed_limit
+  - road_attribute
+  landing_url: https://www.vitoria-gasteiz.org/wb021/was/contenidoAction.do?uid=app_j34_0250&idioma=es
+  format: SHP in a zip, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.vitoria-gasteiz.org/wb021/was/contenidoAction.do?uid=app_j34_0250&idioma=es
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ayuntamiento de Vitoria-Gasteiz, Centro de Estudios Ambientales (CEA), CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'The data set''s page: "Licencia CC BY 4.0 (Internacional): Se permite cualquier explotación de la obra, incluyendo una finalidad comercial".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: '"Velocidad permitida por señalización o por normativa"; the page names the city''s Centro de Estudios Ambientales as source, scale 1:500.'
+    url: https://www.vitoria-gasteiz.org/wb021/was/contenidoAction.do?uid=app_j34_0250&idioma=es
+    read_on: '2026-12-24'
+  geometry: line
+  fields: Veloc (km/h, O by bylaw, S by sign), Carriles, Sentido, Longitud, Centro, Jerar_prop, Vel_2030 (a proposal)
+  size:
+    rows: 3226
+    rows_how: rows of the file
+    km: 412.9
+    km_how: length of the lines
+  populated_pct: null
+  updated: '2026-12-10'
+  cadence: null
+  coverage_notes: All streets and roads in the municipality, pedestrian streets too (64 km, no limit).
+  quality_notes: 'The limits say who set them for 199 of 348 km: bylaw (172 km) or sign (33 km); plain 20, 50 and 90 are not explained. No id. A street with a middle strip has two lines. The file explains the lanes only as "Número de carriles de circulación": on streets with two directions it does not say whether that is both together, so the rows have the flag lanes_directions_not_stated there.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: the only Spanish city found that keeps limits by bylaw and by sign apart'
+
+- id: be_la_louviere_voiries
+  name: Voiries La Louvière
+  publisher: Ville de La Louvière
+  region: La Louvière, all streets, paths and towpaths
+  kind:
+  - speed_limit
+  landing_url: https://www.odwb.be/explore/dataset/voiries-la-louviere/
+  format: GeoJSON, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.odwb.be/explore/dataset/voiries-la-louviere/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ville de La Louvière, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'The page''s label is "CC BY" without a version; the version stands in the page''s own schema.org record: "license": "https://creativecommons.org/licenses/by/4.0/", with "creator": "Ville de La Louvière". The portal is that of Wallonia and Brussels, where each body puts its own data; its terms (https://www.odwb.be/terms/terms-and-conditions/): "Each public service or public institution personally determines the conditions of access to the data and the conditions of use of the data (through the selection of an appropriate license when uploading a dataset)".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: not stated
+    said: The page names the city as publisher and says nothing on how the speed regimes were gathered.
+    url: https://www.odwb.be/explore/dataset/voiries-la-louviere/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: regimevite (km/h, or 30 Ecole, 30 Quartier, Piéton), typevoirie, sensunique, sensuniq_1, rue_nom1
+  size:
+    rows: 3955
+    rows_how: rows of the file
+    km: 533.7
+    km_how: length of the lines
+  populated_pct: null
+  updated: '2020-12-29'
+  cadence: null
+  coverage_notes: The whole municipality, regional roads and motorways too.
+  quality_notes: >-
+    State of 29 December 2020. 50 on every municipal street outside the 30 zones and 120 on every motorway look like the general limits, not signs. No id. Motorways are drawn as a line for each carriageway, without a
+    direction of travel, so none is given.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: second Walloon city with a limit on each street'
+
+- id: ca_yt_whitehorse_ng911_roads
+  name: NG911 Roads - Whitehorse
+  publisher: Government of Yukon on behalf of the City of Whitehorse
+  region: Whitehorse, Yukon, all streets
+  kind:
+  - speed_limit
+  landing_url: https://open.canada.ca/data/en/dataset/cabf605c-b87d-40da-858f-6147a86916bd
+  format: SHP in a zip, by hand in a browser
+  license:
+    name: Open Government Licence - Yukon 2.0
+    spdx: LicenseRef-OGL-Yukon-2.0
+    url: https://yukon.ca/en/your-government/open-government/open-government-licence-yukon
+    dataset_terms_url: https://open.canada.ca/data/en/dataset/cabf605c-b87d-40da-858f-6147a86916bd
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence – Yukon.
+    share_alike: 'no'
+    other_conditions: no suggestion of official status; personal information, third-party rights and official marks are not covered
+    third_party: null
+    evidence: 'The record of the federal portal: "Licence: Open Government Licence - Yukon". The licence (read by a person; yukon.ca refuses scripts): "worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: not stated
+    said: '"NG911 ... estimated centreline": the page says what the lines are, not where the speeds come from.'
+    url: https://open.canada.ca/data/en/dataset/cabf605c-b87d-40da-858f-6147a86916bd
+    read_on: '2026-12-24'
+  geometry: line
+  fields: SPEEDLIMIT, ROADCLASS, ONEWAY, RCL_NGUID, DATEUPDATE, EFFECTIVE
+  size:
+    rows: 7480
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2024-09-18'
+  cadence: null
+  coverage_notes: City of Whitehorse with its country roads.
+  quality_notes: 'Four deliveries stand on top of one another: 1,905 streets by number, 1,863 in the last one. The last one''s lines are in UTM 8N although the file says Yukon Albers. 0 on the Alaska and Klondike Highways is no limit. 50 looks filled in on trails and alleys.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: the only limits found for Yukon''s capital'
+
+- id: ca_yt_road_network
+  name: Yukon road network
+  publisher: Government of Yukon, Geomatics Yukon
+  region: Yukon, all roads
+  kind:
+  - road_attribute
+  landing_url: https://open.canada.ca/data/en/dataset/b80aaa40-caa5-4044-9fc6-b8e9b205a55f
+  format: SHP in a zip, by hand in a browser
+  license:
+    name: Open Government Licence - Yukon 2.0
+    spdx: LicenseRef-OGL-Yukon-2.0
+    url: https://yukon.ca/en/your-government/open-government/open-government-licence-yukon
+    dataset_terms_url: https://open.canada.ca/data/en/dataset/b80aaa40-caa5-4044-9fc6-b8e9b205a55f
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence – Yukon.
+    share_alike: 'no'
+    other_conditions: no suggestion of official status; personal information, third-party rights and official marks are not covered
+    third_party: roads that the territory does not run come from the federal CanVec map (Open Government Licence - Canada)
+    evidence: 'The record of the federal portal: "Licence: Open Government Licence - Yukon". The licence (read by a person; yukon.ca refuses scripts): "worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: '"The Yukon Road Network is the authoritative source of road data for Yukon", and "road features not administered by Government of Yukon are supplied by Canvec Road Network".'
+    url: https://open.canada.ca/data/en/dataset/b80aaa40-caa5-4044-9fc6-b8e9b205a55f
+    read_on: '2026-12-24'
+  geometry: line
+  fields: NUM_LANES, SURF_TYPE, LANECONFIG, ROAD_TYPE, HWY_TYPE, ROAD_ADMIN, ROUTENAME1, ROUTENUM1, POLDIVISIO
+  size:
+    rows: 8358
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2026-12-20'
+  cadence: null
+  coverage_notes: All roads of the territory, and 2,000 km in British Columbia, the Northwest Territories and Alaska that lead to them.
+  quality_notes: Surface on 73% of the km, on nearly all highways. Two lanes on nearly everything, gravel roads too. No id.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: surface of the highways'
+
+- id: fr_rrn_nombre_voies
+  name: Voies par chaussée sur le réseau routier national
+  publisher: Cerema, for the ministry of transport
+  region: France, state roads and motorways (conceded ones too)
+  kind:
+  - road_attribute
+  landing_url: https://www.data.gouv.fr/datasets/voies-par-chaussee-sur-le-reseau-routier-national/
+  format: SHP in a zip, by hand in a browser
+  license:
+    name: Licence Ouverte / Open Licence, version not named
+    spdx: LicenseRef-Licence-Ouverte-unversioned
+    url: https://www.etalab.gouv.fr/licence-ouverte-open-licence
+    dataset_terms_url: https://www.data.gouv.fr/api/1/datasets/voies-par-chaussee-sur-le-reseau-routier-national/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Cerema, for the ministry of transport, Licence Ouverte / Open Licence, version not named
+    share_alike: 'no'
+    other_conditions: name the source and the date of its last update
+    third_party: null
+    evidence: 'The record at data.gouv.fr: "license": "fr-lo" (Licence Ouverte, no version named).'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: The page describes the fields as an extract of the ministry's road reference (référentiel routier national), state of 1 January of the year.
+    url: https://www.data.gouv.fr/datasets/voies-par-chaussee-sur-le-reseau-routier-national/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: route, cote (D, G, I), nBVoiesDro, nBVoiesGau, prD, absD, cumulD, longueur, concession, dateRefere
+  size:
+    rows: 28912
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2025-01-01'
+  cadence: yearly
+  coverage_notes: State roads and motorways in mainland France, Guyane, Mayotte, Saint-Pierre-et-Miquelon. 1 January 2025.
+  quality_notes: No number of lanes on 6,216 rows (3,300 km), most of them ramps. The two sides of a divided road are rows of their own; the page of the data set explains "chaussée séparée droite (D) ou gauche (G)" [separate carriageway, right or left]. The side is in extra.side; which way the traffic runs along the drawn line is not said.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: the state''s own number of lanes on each carriageway'
+
+- id: pt_ip_rede_rodoviaria
+  name: Rede Rodoviária Nacional
+  publisher: Infraestruturas de Portugal
+  region: Portugal (mainland), national road network
+  kind:
+  - road_attribute
+  landing_url: https://dados.gov.pt/pt/datasets/rede-rodoviaria-nacional
+  format: SHP in a zip, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://dados.gov.pt/pt/datasets/rede-rodoviaria-nacional
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Infraestruturas de Portugal, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'The portal''s page of the data set: "Creative Commons Attribution 4.0 - CC BY 4.0".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: The publisher is the state's road company; the page says nothing more on how the lanes were gathered.
+    url: https://dados.gov.pt/pt/datasets/rede-rodoviaria-nacional
+    read_on: '2026-12-24'
+  geometry: line
+  fields: roadnumber, categoria, n_vias, estado, gestao, distrito
+  size:
+    rows: 4077
+    rows_how: rows of the file
+    km: 31128
+    km_how: length of the lines of the 4,004 rows with lanes; both carriageways of a divided road are drawn, so this is not the length of road
+  populated_pct: null
+  updated: see the file
+  cadence: null
+  coverage_notes: Motorways, IP, IC, national and regional roads, ramps, also those now run by the municipalities.
+  quality_notes: 'A divided road is one row with the lines of both carriageways, so its drawn length is about twice the road''s. For the length of road take half the length of the rows with two or more lanes on each side, such as 2+2 or 2+3 (6,878 km drawn, about 3,440 of road). The 74 rows with 1+1 or 2+1 (178 km) are mostly drawn once, with only 30% of the line beside its other half: about 151 km of road. The others count whole (24,074 km, 2,189 of them ramps): about 27,600 km together. Measured on the lines, 95% of the drawing of the first kind has its other half within 60 m, so half is up to 180 km too little. `lanes` is the number of both directions together. n_vias is not explained by the publisher, so whether a road has two directions is not said either: direction is `unknown`. 67 rows are planned or under construction and left out.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: first lanes for Portugal'
+
+- id: es_madrid_carriles
+  name: Número de carriles por calles
+  publisher: Ayuntamiento de Madrid, Dirección General de Planificación e Infraestructuras de Movilidad
+  region: Madrid (city), main streets
+  kind:
+  - road_attribute
+  landing_url: https://datos.madrid.es/dataset/300723-0-carriles-mapas
+  format: SHP in a zip, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datos.madrid.es/dataset/300723-0-carriles-mapas
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ayuntamiento de Madrid, Dirección General de Planificación e Infraestructuras de Movilidad, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'The data set''s page: "Creative Commons Attribution 4.0 International (CC BY 4.0)".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: not stated
+    said: '"Grafo con el número de carriles por tramos viarios obtenido del Simulador de Transportes del Ayuntamiento de Madrid": the network of the city''s traffic model; whose lines and numbers went into it is not stated.'
+    url: https://datos.madrid.es/dataset/300723-0-carriles-mapas
+    read_on: '2026-12-24'
+  geometry: line
+  fields: N_CARRILES, Calle, Longitud
+  size:
+    rows: 17023
+    rows_how: rows of the file
+    km: 2988
+    km_how: length of the lines, each direction by itself; not the length of streets
+  populated_pct: null
+  updated: '2024-11-22'
+  cadence: null
+  coverage_notes: Streets that the city's traffic model has. Each direction is a line of its own, so a two-way street has two and a one-way street one.
+  quality_notes: 'For the length of street, count a line half where another one runs the opposite way beside it: no field names the pairs. By distance alone that gives about 2,200 km (a pair is up to 15 m apart), 2,060 (20 m) or 1,960 (25 m) of the 2,988 km drawn; halving everything (1,490) is wrong. Kilometres of lane need no pairs: length times `lanes`, added up over all lines. The page does not say whether carriles counts the lanes of one direction or of both, so every row has the flag lanes_directions_not_stated; the pairs of lines look like one direction each. Which way along a line the traffic runs is not said. Files of May 2021, published 2024. From a model''s network, not a survey. No street name on 38% of the rows. No id.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: lanes of the main streets of Madrid'
+
+- id: fr_nantes_troncon_chaussee
+  name: Tronçons des chaussées de Nantes Métropole
+  publisher: Nantes Métropole
+  region: Nantes, 24 communes, all road sections
+  kind:
+  - road_attribute
+  landing_url: https://data.nantesmetropole.fr/explore/dataset/244400404_troncon-chaussee-nantes-metropole/
+  format: GeoJSON, by hand in a browser
+  license:
+    name: Licence Ouverte / Open Licence 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://data.nantesmetropole.fr/explore/dataset/244400404_troncon-chaussee-nantes-metropole/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Nantes Métropole, Licence Ouverte / Open Licence 2.0
+    share_alike: 'no'
+    other_conditions: name the source and the date of its last update
+    third_party: null
+    evidence: 'The record at data.gouv.fr: "license": "lov2"; the publisher''s own page: "Licence Ouverte-LO".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: '"Largeur de la chaussée", "Code du revetement de la chaussée": a register of the metropolis''s road department.'
+    url: https://data.nantesmetropole.fr/explore/dataset/244400404_troncon-chaussee-nantes-metropole/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: largeur, code_revetement, nature, statut, longueur, gestionnaire, projet, gid, identifiant
+  size:
+    rows: 42017
+    rows_how: rows of the file
+    km: 4157
+    km_how: length of the lines
+  populated_pct: null
+  updated: '2026-12-22'
+  cadence: daily
+  coverage_notes: All public roads and most private ones in 24 communes.
+  quality_notes: Width on 89% of the rows. The codes of the surface are not explained anywhere, so the surface cannot be used yet.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: width of 3,540 km of streets'
+
+- id: es_ic_eiel
+  name: 'Encuesta de Infraestructura y Equipamientos Locales: tramos de carreteras, viario municipal'
+  publisher: Gobierno de Canarias
+  region: Canary Islands without La Palma
+  kind:
+  - road_attribute
+  landing_url: https://www3.gobiernodecanarias.org/aplicaciones/unifica/Transparencia/ExportShape/Index
+  format: SHP in a zip for each island, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datos.canarias.es/portal/aviso-legal-y-condiciones-de-uso
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Fuente: Gobierno de Canarias, CC BY 4.0'
+    share_alike: 'no'
+    other_conditions: 'name the source as "Fuente: Gobierno de Canarias" and the date of the last update, if the document has one; keep the metadata on that date and on the terms; do not distort the sense; no suggestion of endorsement'
+    third_party: null
+    evidence: 'The export page names no licence. The general notice (https://datos.canarias.es/portal/aviso-legal-y-condiciones-de-uso): "Todos los conjuntos de datos que ofrece el Gobierno de Canarias, si no se indica lo contrario, se publican bajo los términos de la licencia Creative Commons-Reconocimiento (CC-by 4.0)", which allows "Modificar, transformar y adaptar"; "cada organización establece sus propias condiciones". Among its conditions: "El contenido de la información, incluyendo sus metadatos, no será alterado. Es decir, no será posible conservar, alterar, ni suprimir los metadatos sobre la fecha de actualización y las condiciones de reutilización aplicables".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+    hold: 'the licence stands only in a general notice of another site of the same government, and that notice says "El contenido de la información, incluyendo sus metadatos, no será alterado": on hold until the government says whether data may be converted; the question is in areas/agencies.yaml (es-canarias-unifica)'
+  origin_of_values:
+    verdict: own
+    said: The survey of local infrastructure (EIEL) of the island councils, published by the government.
+    url: https://www3.gobiernodecanarias.org/aplicaciones/unifica/Transparencia/ExportShape/Index
+    read_on: '2026-12-24'
+  geometry: line
+  fields: ancho, tipo_firme or material, estado, titular, longitud, codigo, pk_inicial, pk_final, geocodigo
+  size:
+    rows: 14100
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2024'
+  cadence: null
+  coverage_notes: Roads between places on six islands (each of another year, 2011 to 2024) and the streets of Gran Canaria.
+  quality_notes: What ancho means is not said, so it is in width_unspecified_m. The other islands' streets have no lines (26,791 rows), nor have 106 of El Hierro's 139 roads.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: width and surface for all of Gran Canaria'
+
+- id: es_castellon_eiel_carreteras
+  name: Carreteras (EIEL)
+  publisher: Diputación Provincial de Castellón
+  region: Castellón province, roads between places
+  kind:
+  - road_attribute
+  landing_url: https://datosabiertos.dipcas.es/explore/dataset/carreteras0/
+  format: GeoJSON, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datosabiertos.dipcas.es/explore/dataset/carreteras0/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Diputación Provincial de Castellón, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'The page''s label is "CC BY" without a version; the version stands in the page''s own schema.org record: "license": "https://creativecommons.org/licenses/by/4.0/", with "creator": "Diputación Provincial de Castelló/Castellón". The portal is the council''s own.'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: Survey of local infrastructure (EIEL) of the provincial council, phase of 2024; the lines of its own roads come from its road map ("gvsigroads").
+    url: https://datosabiertos.dipcas.es/explore/dataset/carreteras0/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: ancho, firme, estado, titular, codigo_carret, pk_inicial, pk_final, longitud, globalid
+  size:
+    rows: 1227
+    rows_how: rows of the file
+    km: 2948
+    km_how: length of the lines
+  populated_pct: null
+  updated: '2026-11-30'
+  cadence: null
+  coverage_notes: State, regional, provincial and municipal roads outside the towns.
+  quality_notes: What ancho means is not said; it is about 2 m more than in the region's catalogue, so shoulders seem to be in it. That it is the width of the whole road is our reading, so it is in width_unspecified_m. A divided road is one row with the lines of both carriageways, so its drawn length is about twice the road's.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: the region''s catalogue has most of these roads'
+  superseded_by:  # its width takes in the shoulders and that of the other does not: two things, so both stay
+    id: es_vc_catalogo_viario
+    why: the region's road register has the surface of the same roads, equal on all of the km that both have
+    columns: [surface]
+
+- id: ch_bs_dtv_geschwindigkeitsmonitoring
+  name: 'Geschwindigkeitsmonitoring: Kennzahlen pro Mess-Standort (DTV)'
+  publisher: Kanton Basel-Stadt, Amt für Mobilität
+  region: Basel-Stadt, 979 street places
+  kind:
+  - traffic_volume
+  landing_url: https://data.bs.ch/explore/dataset/100199/
+  format: CSV, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://data.bs.ch/explore/dataset/100199/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Kanton Basel-Stadt, Amt für Mobilität, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: The data set's page links https://creativecommons.org/licenses/by/4.0/.
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: The canton's own speed-monitoring devices; the page warns that a count is "nicht zwingend repräsentativ für das ganze Jahr".
+    url: https://data.bs.ch/explore/dataset/100199/
+    read_on: '2026-12-24'
+  geometry: point
+  fields: Durchschnittlicher Tagesverkehr (DTV), three length classes, Richtung, Anfangszeit, Endzeit, Messdauer, ausserordentliche Verkehrsführung
+  size:
+    rows: 1707
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2026-12-22'
+  cadence: daily
+  coverage_notes: Basel, Riehen and Bettingen, streets where speeds were watched.
+  quality_notes: Short counts, 13 days in the middle. Length classes, no vehicle classes.
+  match_notes: Points, to be matched to a road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: 979 places in one city, but short counts'
+
+- id: ch_sg_stgallen_miv
+  name: Verkehrszählung MIV Stadt St.Gallen
+  publisher: Stadt St.Gallen, Tiefbauamt
+  region: St.Gallen, 50 permanent stations
+  kind:
+  - traffic_volume
+  landing_url: https://daten.stadt.sg.ch/explore/dataset/verkehrszahlung-miv-stadt-stgallen/
+  format: CSV, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://daten.stadt.sg.ch/explore/dataset/verkehrszahlung-miv-stadt-stgallen/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Stadt St.Gallen, Tiefbauamt, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'The page''s label is "CC BY" without a version; the version stands in the page''s own schema.org record: "license": "https://creativecommons.org/licenses/by/4.0/", with "creator": "Tiefbauamt, Stadt St.Gallen". The portal is the city''s; its terms (https://daten.stadt.sg.ch/terms/terms-and-conditions/): "Dateneigner sind die Daten publizierenden öffentlichen Organe".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: '"Das Tiefbauamt der Stadt St.Gallen zählt den Motorisierten Individualverkehr (MIV) an verschiedenen Orten der Stadt"; the figures are "bereits plausibilisiert".'
+    url: https://daten.stadt.sg.ch/explore/dataset/verkehrszahlung-miv-stadt-stgallen/
+    read_on: '2026-12-24'
+  geometry: point
+  fields: ort_id, bezeichnung, standort, datum, richtung, hours 1 to 24, tagestotal
+  size:
+    rows: 373302
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2026-03-04'
+  cadence: yearly
+  coverage_notes: 55 stations of the city, 50 with a position.
+  quality_notes: Days by hour, 2018 to 2024. A direction number is a stream whose meaning stands in the stations' plans, another data set.
+  match_notes: Points, to be matched to a road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: long daily series, one city'
+
+- id: pt_lisboa_trafego
+  name: 'Monitorização de parâmetros ambientais da cidade de Lisboa: Tráfego'
+  publisher: Município de Lisboa
+  region: Lisbon, 6 stations
+  kind:
+  - traffic_volume
+  landing_url: https://dados.gov.pt/pt/datasets/monitorizacao-de-parametros-ambientais-da-cidade-de-lisboa-historico-15-07-2021-a-15-01-2024
+  format: CSV, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://dados.gov.pt/pt/datasets/monitorizacao-de-parametros-ambientais-da-cidade-de-lisboa-historico-15-07-2021-a-15-01-2024
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Município de Lisboa, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'The portal''s page of the data set: "Creative Commons Attribution 4.0 - CC BY 4.0".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: '"Valores dos parâmetros ambientais obtidos dos sensores instalados em diversos locais da cidade de Lisboa".'
+    url: https://dados.gov.pt/pt/datasets/monitorizacao-de-parametros-ambientais-da-cidade-de-lisboa-historico-15-07-2021-a-15-01-2024
+    read_on: '2026-12-24'
+  geometry: point
+  fields: SMO_FROMTO_TOTAL and SMO_TOFROM_TOTAL, each with classes L, M, P; station, position, hour
+  size:
+    rows: 79348
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2024-07-02'
+  cadence: none, ended January 2024
+  coverage_notes: Six main streets, both directions.
+  quality_notes: All values of July to October 2021 are 0. Gaps in many days. The classes are not explained.
+  match_notes: Points, to be matched to a road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: six places'
+
+- id: fr_nievre_trafic
+  name: Trafic routier dans le département de la Nièvre
+  publisher: Conseil départemental de la Nièvre
+  region: Nièvre, department roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/departement-de-la-nievre-trafic-routier
+  format: CSV with lines, by hand in a browser
+  license:
+    name: Licence Ouverte / Open Licence 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/departement-de-la-nievre-trafic-routier
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Conseil départemental de la Nièvre, Licence Ouverte / Open Licence 2.0
+    share_alike: 'no'
+    other_conditions: name the source and the date of its last update
+    third_party: null
+    evidence: 'The record at data.gouv.fr: "license": "lov2".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: not stated
+    said: The page says only "Trafic routier dans le département de la Nièvre".
+    url: https://www.data.gouv.fr/datasets/departement-de-la-nievre-trafic-routier
+    read_on: '2026-12-24'
+  geometry: line
+  fields: trafic_vl, trafic_pl (per cent), annee, route, nom_segment
+  size:
+    rows: 663
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2026-11-01'
+  cadence: yearly
+  coverage_notes: Nearly all roads of the department, 294 road numbers.
+  quality_notes: Not said whether trafic_vl has the lorries in it, nor that it was counted, nor whether both directions are together. So the volume of all vehicles is empty (flag unit_unclear) and both numbers are in extra.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: a whole department'
+
+- id: fr_pyrenees_orientales_comptages
+  name: Données SIG de comptages routiers sur la voirie départementale des Pyrénées-Orientales en 2024
+  publisher: Département des Pyrénées-Orientales
+  region: Pyrénées-Orientales, department roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/donnees-sig-de-comptages-routiers-sur-la-voirie-departementale-des-pyrenees-orientales-en-2024
+  format: SHP in a zip, by hand in a browser
+  license:
+    name: Licence Ouverte / Open Licence 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/donnees-sig-de-comptages-routiers-sur-la-voirie-departementale-des-pyrenees-orientales-en-2024
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Département des Pyrénées-Orientales, Licence Ouverte / Open Licence 2.0
+    share_alike: 'no'
+    other_conditions: name the source and the date of its last update
+    third_party: null
+    evidence: 'The record at data.gouv.fr: "license": "lov2".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: '"Comptages routiers effectués sur la voirie départementale des Pyrénées Orientales à partir de boucles électromagnétiques permanentes implantées dans la chaussée ou de compteurs routiers utilisant des tubes pneumatiques installés temporairement sur le réseau".'
+    url: https://www.data.gouv.fr/datasets/donnees-sig-de-comptages-routiers-sur-la-voirie-departementale-des-pyrenees-orientales-en-2024
+    read_on: '2026-12-24'
+  geometry: line
+  fields: MJA_CUMUL, MJE_CUMUL (summer), POURCENTAG, ANNEE_COMP, AXE, CUMULD, CUMULF
+  size:
+    rows: 416
+    rows_how: rows of the file
+    km: 2053
+    km_how: length of the lines
+  populated_pct: null
+  updated: '2025-11-12'
+  cadence: null
+  coverage_notes: All main department roads.
+  quality_notes: Counts of 2014 to 2024; 152 of 416 sections are of 2024.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: a whole department, counted'
+
+- id: fr_lozere_comptages
+  name: Trafic moyen journalier annuel (Lozère)
+  publisher: Département de la Lozère
+  region: Lozère, department and state roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/trafic-moyen-journalier-annuel
+  format: GPKG, by hand in a browser
+  license:
+    name: Licence Ouverte / Open Licence 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/trafic-moyen-journalier-annuel
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Département de la Lozère, Licence Ouverte / Open Licence 2.0
+    share_alike: 'no'
+    other_conditions: name the source and the date of its last update
+    third_party: null
+    evidence: 'The record at data.gouv.fr: "license": "lov2".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: '"Les comptages proviennent des stations SIREDO et des plaques de comptage ou tubes" (metadata sheet).'
+    url: https://www.data.gouv.fr/datasets/trafic-moyen-journalier-annuel
+    read_on: '2026-12-24'
+  geometry: line
+  fields: tmjatv, tmjapl, type (SIREDO, TOURNANT), annee, route, prd, prf, categorie_route
+  size:
+    rows: 405
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2026-09-01'
+  cadence: yearly
+  coverage_notes: Nearly all roads of the department, and the A75, N88 and N106.
+  quality_notes: The metadata say "tous véhicules (hors pl)", so without lorries; by the numbers they are in tmjatv. That is our finding, and the words of the publisher are in extra. Counts of 2010 to 2025.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: a whole department, counted'
+
+- id: it_firenze_a1_traffico
+  name: Traffico giornaliero A1
+  publisher: Comune di Firenze (data of Autostrade per l'Italia)
+  region: A1 motorway at Florence, 4 sections
+  kind:
+  - traffic_volume
+  landing_url: http://opendata.comune.fi.it/?q=metarepo/datasetinfo&id=traffico-giornaliero-a1
+  format: CSV in a zip, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: http://opendata.comune.fi.it/?q=metarepo/datasetinfo&id=traffico-giornaliero-a1
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Autostrade per l'Italia / Comune di Firenze, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'licenza.txt in the zip: "La licenza Creative Commons Attribuzione 4.0 Internazionale (CC-BY 4.0)" with the link to /licenses/by/4.0/; the notes in it: "È possibile riprodurre, distribuire, trasmettere e adattare liberamente i dati pubblicati dal Comune di Firenze, anche a scopi commerciali".'
+    read_on: '2026-12-24'
+    how: read in the files of the download by a person and by a program; the site is closed to scripts
+  origin_of_values:
+    verdict: own
+    said: The metadata name "Autostrade per l'Italia (ASPI)", the road's operator, as creator and the city as publisher.
+    url: http://opendata.comune.fi.it/?q=metarepo/datasetinfo&id=traffico-giornaliero-a1
+    read_on: '2026-12-24'
+  geometry: none
+  fields: Anno, Tratto elementare, light, heavy and total for each direction
+  size:
+    rows: 56
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2019-05-30'
+  cadence: none
+  coverage_notes: Four sections between Firenze Nord and Firenze Sud, 1997 to 2010.
+  quality_notes: Old, and without lines. How the operator got the numbers is not said.
+  match_notes: By the names of the motorway exits.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: 4 sections, 2010'
+
+- id: gb_tfwm_survey_counts_2025
+  name: Transport for West Midlands traffic survey counts 2025 (static counters, sensors, 700 Point, cordon)
+  publisher: Transport for West Midlands
+  region: West Midlands, mostly Birmingham
+  kind:
+  - traffic_volume
+  landing_url: https://cityobservatory.birmingham.gov.uk/explore/dataset/transport-for-west-midlands-traffic-survey-counts-2025-static-automated-traffic-counters/
+  format: CSV, by hand in a browser
+  license:
+    name: Open Government Licence v3.0
+    spdx: OGL-UK-3.0
+    url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+    dataset_terms_url: https://cityobservatory.birmingham.gov.uk/explore/dataset/transport-for-west-midlands-traffic-survey-counts-2025-static-automated-traffic-counters/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains public sector information licensed under the Open Government Licence v3.0. Transport for West Midlands.
+    share_alike: 'no'
+    other_conditions: no suggestion of official status
+    third_party: null
+    evidence: 'All five pages: "license": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" (label "Open Government Licence v3.0").'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: '"Daily classified vehicle counts from Static Automated Traffic Counters (SATCs), mainly in Birmingham, during 2025"; the sites come from the agency''s own data tool.'
+    url: https://cityobservatory.birmingham.gov.uk/explore/dataset/transport-for-west-midlands-traffic-survey-counts-2025-static-automated-traffic-counters/
+    read_on: '2026-12-24'
+  geometry: point
+  fields: counts for each day, direction and class; Survey ID; site list with description and British grid
+  size:
+    rows: 217892
+    rows_how: rows of the four count files together
+  populated_pct: null
+  updated: '2026-09-16'
+  cadence: yearly
+  coverage_notes: Birmingham, with single places in Sandwell, Walsall and Bromsgrove.
+  quality_notes: 'Four kinds of count: permanent, camera lines (also over paths), and two surveys of 7 days. 17 permanent counters have no place. At CAMR13 and CAMR19 four small classes are empty, so their volume is the sum of the classes given.'
+  match_notes: Points, to be matched to a road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: permanent counters of one large city'
+
+- id: it_bologna_traffico_spire
+  name: Rilevazione flusso veicoli tramite spire - anno 2025
+  publisher: Comune di Bologna
+  region: Bologna, 840 loops
+  kind:
+  - traffic_volume
+  landing_url: https://opendata.comune.bologna.it/explore/dataset/rilevazione-flusso-veicoli-tramite-spire-anno-2025/
+  format: CSV, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://opendata.comune.bologna.it/explore/dataset/rilevazione-flusso-veicoli-tramite-spire-anno-2025/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Comune di Bologna, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'The page: "This dataset is licensed under : CC BY 4.0"; its schema.org record links https://creativecommons.org/licenses/by/4.0/.'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: '"Rilevazione oraria degli autoveicoli tramite spire e loro posizione geografica".'
+    url: https://opendata.comune.bologna.it/explore/dataset/rilevazione-flusso-veicoli-tramite-spire-anno-2025/
+    read_on: '2026-12-24'
+  geometry: point
+  fields: data, codice spira, 24 hours, id_uni, Livello, Nome via, direzione, angolo, longitudine, latitudine
+  size:
+    rows: 304824
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2025-12-31'
+  cadence: yearly, one set a year
+  coverage_notes: Main streets of the city, each direction by itself.
+  quality_notes: 52,650 of 304,824 loop-days are 0. The accuracy by hour is in another set, not held.
+  match_notes: Points, to be matched to a road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high for a city: 840 loops over a whole year'
+
+- id: it_bari_flussi
+  name: Flussi di traffico giornalieri; Centraline semaforiche
+  publisher: Comune di Bari
+  region: Bari, 529 detectors at 83 traffic lights
+  kind:
+  - traffic_volume
+  landing_url: https://opendata.comune.bari.it/dataset/flussi-di-traffico-giornalieri
+  format: CSV by month and JSON, by hand in a browser
+  license:
+    name: CC BY, version not named
+    spdx: LicenseRef-CC-BY-unversioned
+    url: http://www.opendefinition.org/licenses/cc-by
+    dataset_terms_url: https://opendata.comune.bari.it/dataset/flussi-di-traffico-giornalieri
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Comune di Bari, CC BY, version not named
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; no suggestion of endorsement
+    third_party: null
+    evidence: 'The page of the counts: "Creative Commons Attribution", without a version (read by a person; the site is closed to scripts).'
+    read_on: '2026-12-24'
+    how: read by a person in a browser on 2026-12-24; the site is closed to scripts
+    hold: 'CC BY without a version: on hold until the publisher names the version, by the owner''s rule. The site is closed to scripts, so its machine-readable record was not looked at'
+  origin_of_values:
+    verdict: own
+    said: The city's own detectors at traffic lights.
+    url: https://opendata.comune.bari.it/dataset/flussi-di-traffico-giornalieri
+    read_on: '2026-12-24'
+  geometry: point
+  fields: one row a detector, one column a day; controllers with name, position and detectors
+  size:
+    rows: 5644
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2026-07-06'
+  cadence: monthly
+  coverage_notes: Main junctions of the city, August 2025 to June 2026.
+  quality_notes: A detector is a lane or a turn, not a street. 24 days with a break of the system. The point is the junction's.
+    The publisher does not say whether a volume is that of one or both directions.
+  match_notes: Points, to be matched to a road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: low until lanes can be put together to streets
+
+- id: fr_rennes_vitesse
+  name: Vitesse de circulation sur Rennes Métropole
+  publisher: Rennes Métropole, Direction de la Voirie
+  region: Rennes city region
+  kind:
+  - speed_limit
+  landing_url: https://www.data.gouv.fr/datasets/vitesse-de-circulation-sur-rennes-metropole
+  format: GeoJSON, by hand in a browser
+  license:
+    name: ODbL 1.0
+    spdx: ODbL-1.0
+    url: https://opendatacommons.org/licenses/odbl/1-0/
+    dataset_terms_url: https://www.data.gouv.fr/datasets/vitesse-de-circulation-sur-rennes-metropole
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Rennes Métropole, Direction de la Voirie, ODbL 1.0
+    share_alike: 'yes'
+    other_conditions: 'share-alike: a database made from it goes out under ODbL'
+    third_party: null
+    evidence: 'The record at data.gouv.fr: "license": "odc-odbl".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: 'The city''s own register of streets and orders. The remarks of 205 sections say that the signs were looked up "sur maps" or in Street View, a map service: these are left out.'
+    url: https://www.data.gouv.fr/datasets/vitesse-de-circulation-sur-rennes-metropole
+    read_on: '2026-12-24'
+  geometry: line
+  fields: vitesse_maxi, circul_regl, ref_arrete, date_maj, nom_voie, code_insee, id_troncon
+  size:
+    rows: 51404
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2026-12-24'
+  cadence: null
+  coverage_notes: The city says "en cours de consolidation et n'est donc pas exhaustive".
+  quality_notes: No value on 4,183 sections.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: a whole city region, but share-alike'
+
+- id: us_ma_massdot_speed_limit_signs
+  name: 'Highway Assets: Sign (R2-1, speed limit)'
+  publisher: Massachusetts Department of Transportation, Highway Division
+  region: Massachusetts, state roads
+  kind:
+  - speed_limit
+  landing_url: https://geo-massdot.opendata.arcgis.com/datasets/61d7f5c1a1f54598b6a334d8f0c798ae_1
+  format: GeoJSON, by hand in a browser
+  license:
+    name: MassDOT public domain statement
+    spdx: LicenseRef-MassDOT-Public-Domain
+    url: https://www.arcgis.com/home/item.html?id=61d7f5c1a1f54598b6a334d8f0c798ae
+    dataset_terms_url: https://geo-massdot.opendata.arcgis.com/datasets/61d7f5c1a1f54598b6a334d8f0c798ae_1
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Massachusetts Department of Transportation, Highway Division, MassDOT public domain statement
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'The item: "This data is in the public domain and therefore can be used by anyone for any purpose."'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: The department's register of its road signs, read off roadside pictures.
+    url: https://geo-massdot.opendata.arcgis.com/datasets/61d7f5c1a1f54598b6a334d8f0c798ae_1
+    read_on: '2026-12-24'
+  geometry: point
+  fields: MUTCDCode, MUTCDLegendText, TravelDirection, RouteKey, MileMarker, ExtractDate; the names of persons in three fields are not read
+  size:
+    rows: 216055
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2024-09-10'
+  cadence: none
+  coverage_notes: Signs of all kinds along the state's roads; 12,778 are speed limits.
+  quality_notes: Read off in 2014 to 2017.
+  match_notes: Points, to be matched to a road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: posted limits to compare the road inventory with'
+
+- id: fr_doubs_comptages
+  name: Comptages
+  publisher: Département du Doubs
+  region: Doubs, department roads
+  kind:
+  - traffic_volume
+  landing_url: https://opendata.doubs.fr/explore/dataset/comptages/
+  format: CSV, by hand in a browser
+  license:
+    name: ODbL 1.0
+    spdx: ODbL-1.0
+    url: https://opendatacommons.org/licenses/odbl/1-0/
+    dataset_terms_url: https://opendata.doubs.fr/explore/dataset/comptages/
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Département du Doubs, ODbL 1.0
+    share_alike: 'yes'
+    other_conditions: 'share-alike: a database made from it goes out under ODbL'
+    third_party: null
+    evidence: 'The page: "Ce jeu de données est soumis à la licence : Open Database License (ODbL)" (read by a person).'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: The department's own counters, with the days they were laid and taken up.
+    url: https://opendata.doubs.fr/explore/dataset/comptages/
+    read_on: '2026-12-24'
+  geometry: none
+  fields: Route, Point de Repère, Localisation, Année, volumes of both directions and of each, lorries
+  size:
+    rows: 3953
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2023-01-30'
+  cadence: null
+  coverage_notes: Department roads.
+  quality_notes: No positions. Counts of some days.
+  match_notes: By road number and marker point.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low here: share-alike and without positions'
+
+- id: ca_ab_red_deer_road_network
+  name: Road Network
+  publisher: City of Red Deer
+  region: Red Deer, Alberta
+  kind:
+  - road_attribute
+  landing_url: https://data.reddeer.ca/roadnetwork
+  format: SHP in a zip, by hand in a browser
+  license:
+    name: not clear
+    spdx: null
+    url: null
+    dataset_terms_url: https://data.reddeer.ca/roadnetwork
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: City of Red Deer, not clear
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: The page of the data set names no license; words on use stand on the site's page "About" only.
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: not stated
+    said: The page names no origin.
+    url: https://data.reddeer.ca/roadnetwork
+    read_on: '2026-12-24'
+  geometry: line
+  fields: class and name; no limits, surface or lanes
+  size:
+    rows: 4008
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2026-12-23'
+  cadence: null
+  coverage_notes: The city.
+  quality_notes: 'Not converted: no license for this data set, and nothing in it that we look for.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: none
+
+- id: at_burgenland_dauerzaehlstellen
+  name: Dauerzählstellen 2008-2023
+  publisher: Land Burgenland
+  region: Burgenland
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gv.at/datasets/3869e9c2-70f0-4a17-96ad-c8552cafef14/distributions
+  format: CSV, by hand in a browser
+  license:
+    name: not clear
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.data.gv.at/datasets/3869e9c2-70f0-4a17-96ad-c8552cafef14/distributions
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: Land Burgenland, not clear
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: The line "Lizenz" on the data set's page is empty; the machine-readable record had CC BY 4.0 when the list of downloads was made. Two statements of one portal that do not agree.
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: not stated
+    said: The page names no origin.
+    url: https://www.data.gv.at/datasets/3869e9c2-70f0-4a17-96ad-c8552cafef14/distributions
+    read_on: '2026-12-24'
+  geometry: point
+  fields: yearly volumes of permanent counters; the long list has no positions
+  size:
+    rows: null
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2026-05-13'
+  cadence: null
+  coverage_notes: Permanent counters of the state.
+  quality_notes: 'Not converted: license not clear.'
+  match_notes: Points, to be matched to a road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: once the license stands on the page'
+
+- id: at_vorarlberg_belag
+  name: Straßenbelag
+  publisher: Land Vorarlberg
+  region: Vorarlberg
+  kind:
+  - road_attribute
+  landing_url: https://www.data.gv.at/datasets/dc8d06c5-d012-4f10-9b55-98c28737d0fd/distributions
+  format: GPKG, by hand in a browser
+  license:
+    name: not clear
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.data.gv.at/datasets/dc8d06c5-d012-4f10-9b55-98c28737d0fd/distributions
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: Land Vorarlberg, not clear
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: The line "Lizenz" on the data set's page is empty; the machine-readable record had CC BY 4.0 when the list of downloads was made.
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: not stated
+    said: 'The page says only: "Es besteht kein Anspruch auf Vollständigkeit".'
+    url: https://www.data.gv.at/datasets/dc8d06c5-d012-4f10-9b55-98c28737d0fd/distributions
+    read_on: '2026-12-24'
+  geometry: line
+  fields: belag (surface)
+  size:
+    rows: 40128
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2026-12-19'
+  cadence: null
+  coverage_notes: The state.
+  quality_notes: 'Not converted: license not clear.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: surface of a whole state, once the license stands on the page'
+
+- id: pt_alto_tamega_rede_viaria
+  name: Rede viária do Alto Tâmega e Barroso
+  publisher: Comunidade Intermunicipal do Alto Tâmega e Barroso
+  region: Alto Tâmega, Portugal
+  kind:
+  - speed_limit
+  - road_attribute
+  landing_url: https://dados.gov.pt/pt/datasets/rede-viaria-do-alto-tamega-e-barroso/
+  format: GPKG, by hand in a browser
+  license:
+    name: not clear
+    spdx: null
+    url: null
+    dataset_terms_url: https://dados.gov.pt/pt/datasets/rede-viaria-do-alto-tamega-e-barroso/
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: Comunidade Intermunicipal do Alto Tâmega e Barroso, not clear
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'The page: "Creative Commons Attribution 4.0 - CC BY 4.0". But the data do not look like the publisher''s own, and nobody can license another''s.'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: not stated
+    said: Not said on the page. VERSION is "PTX_IP_V2018.09" in the rows looked at, and field names such as NET2CLASS, FOW, F_JNCTID, L_A_FROM and DT_RSU are those of a car navigation map (our inference).
+    url: https://dados.gov.pt/pt/datasets/rede-viaria-do-alto-tamega-e-barroso/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: MAX_SD, LANES, PAVED, FOW, NET2CLASS
+  size:
+    rows: 26447
+    rows_how: rows of the file
+    km: 4261
+    km_how: length of the lines
+  populated_pct: null
+  updated: '2023-03-17'
+  cadence: null
+  coverage_notes: Six municipalities.
+  quality_notes: 'Not converted: most likely a commercial map''s data.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: none, unless the publisher shows another origin
+
+- id: es_madrid_ancho_viario
+  name: Ancho medio del viario
+  publisher: Ayuntamiento de Madrid
+  region: Madrid
+  kind:
+  - road_attribute
+  landing_url: https://datos.madrid.es/dataset/300715-0-ancho-viario-mapas
+  format: SHP in a zip, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datos.madrid.es/dataset/300715-0-ancho-viario-mapas
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ayuntamiento de Madrid, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'The page: "Creative Commons Attribution 4.0 International (CC BY 4.0)".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: 'Worked out by the city from the areas of its own map, without the pavements: two times the area divided by the perimeter.'
+    url: https://datos.madrid.es/dataset/300715-0-ancho-viario-mapas
+    read_on: '2026-12-24'
+  geometry: polygon
+  fields: Ancho_medi (m, two times area by perimeter of the row), VIAS (street name, on 30,106 rows), SVIA_ID (27,429 areas of the city's map), TSVIA_TX_D (kind of public area, 8 kinds), Shape_STAr (area before the pavements were taken out), Shape_ST_1 and Shape_ST_2 (area and perimeter of the row), FID_ACERAS (-1 on every row)
+  size:
+    rows: 30267
+    rows_how: 'rows of the file: 13,738 polygons and 16,529 multipolygons, EPSG:25830; 60.2 km2 (the areas they were cut from: 79.1 km2), zip of 29.5 MB'
+  populated_pct: 100
+  updated: '2019-12-01'
+  cadence: null
+  coverage_notes: The city.
+  quality_notes: 'Not converted: areas, not lines. The width is without the pavements: by the process history in the file (.shp.xml, July 2023) the public areas were cut with the pavements (ACERAS), and the rows are the parts outside them. What else than the carriageway is left in them, such as medians, is not said. It is a figure of the shape, for a rectangle always below the true width, and the page says it is less exact where the area is not a rectangle. Median 6.0 m, half of the rows between 4.3 and 8.6.'
+  match_notes: 'Areas, not lines: a street network has to be laid over them.'
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: the only width of Madrid''s streets, but on areas'
+
+- id: ch_sg_stgallen_tempo30
+  name: Tempo-30-Zonen
+  publisher: Stadt St.Gallen, Rauminformationszentrum
+  region: St.Gallen
+  kind:
+  - speed_limit
+  landing_url: https://daten.stadt.sg.ch/explore/assets/tempo-30-zonen/
+  format: GeoJSON, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://daten.stadt.sg.ch/explore/assets/tempo-30-zonen/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Stadt St.Gallen, Rauminformationszentrum, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'The page''s label is "CC BY" without a version; the version stands in the page''s own schema.org record: "license": "https://creativecommons.org/licenses/by/4.0/", with "creator": "Rauminformationszentrum (RIZ) Stadt St.Gallen". The portal is the city''s; its terms (https://daten.stadt.sg.ch/terms/terms-and-conditions/): "Dateneigner sind die Daten publizierenden öffentlichen Organe".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: not stated
+    said: The page names no origin; the publisher is the city's office for spatial information.
+    url: https://daten.stadt.sg.ch/explore/assets/tempo-30-zonen/
+    read_on: '2026-12-24'
+  geometry: polygon
+  fields: gebiet, nr, realisiert (date)
+  size:
+    rows: 90
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2025-12-13'
+  cadence: null
+  coverage_notes: 90 zones of 1994 to 2026, one without an outline.
+  quality_notes: 'Not converted: areas; a limit needs the streets in them.'
+  match_notes: 'Areas, not lines: a street network has to be laid over them.'
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: with a street network it gives posted limits and their dates'
+
+- id: fr_rueil_zones30
+  name: Zones 30
+  publisher: Ville de Rueil-Malmaison
+  region: Rueil-Malmaison
+  kind:
+  - speed_limit
+  landing_url: https://www.data.gouv.fr/datasets/zones-30-3
+  format: GeoJSON, by hand in a browser
+  license:
+    name: Licence Ouverte / Open Licence, version not named
+    spdx: LicenseRef-Licence-Ouverte-unversioned
+    url: https://www.etalab.gouv.fr/licence-ouverte-open-licence
+    dataset_terms_url: https://www.data.gouv.fr/datasets/zones-30-3
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ville de Rueil-Malmaison, Licence Ouverte / Open Licence, version not named
+    share_alike: 'no'
+    other_conditions: name the source and the date of its last update
+    third_party: null
+    evidence: 'The page: "Licence Ouverte / Open Licence".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: not stated
+    said: The page names no origin.
+    url: https://www.data.gouv.fr/datasets/zones-30-3
+    read_on: '2026-12-24'
+  geometry: polygon
+  fields: type, outline; no names or dates
+  size:
+    rows: 29
+    rows_how: rows of the file
+  populated_pct: null
+  updated: '2020-01-06'
+  cadence: null
+  coverage_notes: 29 zones.
+  quality_notes: 'Not converted: areas; a limit needs the streets in them.'
+  match_notes: 'Areas, not lines: a street network has to be laid over them.'
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: low
+
+- id: nl_arnhem_wegbeheer
+  name: Wegbeheer Arnhem
+  publisher: Gemeente Arnhem
+  region: Arnhem
+  kind:
+  - road_attribute
+  landing_url: https://data.overheid.nl/dataset/wegbeheer-arnhem
+  format: KML, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://data.overheid.nl/dataset/wegbeheer-arnhem
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Gemeente Arnhem, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'The page: "Licentie CC-BY (4.0)".'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: The city's register for the upkeep of its roads.
+    url: https://data.overheid.nl/dataset/wegbeheer-arnhem
+    read_on: '2026-12-24'
+  geometry: polygon
+  fields: VERHARDINGSGROEP (8 groups of pavement), VERHARDINGSSOORT (22 kinds), ONDERDEELTYPE (26 parts of the road), BEHEEROBJECTTYPE (54, with left and right), WEGTYPE (6), GEBRUIKSFUNCTIE (12), STRAAT (street name), OPPERVLAKTE (m2), AANLEGJAAR (year built), BEHEERDER; no width
+  size:
+    rows: 42550
+    rows_how: rows of the file, all polygons, EPSG:4326; 8.22 km2, of which 7,424 rows and 3.77 km2 are main carriageway (Hoofdrijbaan); KML of 86 MB
+  populated_pct: null
+  updated: '2026-12-23'
+  cadence: null
+  coverage_notes: Pavement by pavement, all of the city.
+  quality_notes: 'Not converted: areas of pavement, no lines. By area: main carriageway 46%, footway (Trottoir) 18%, parking bays 8%, cycle tracks 8%. The fields of the KML stand in ExtendedData, which DuckDB''s reader drops.'
+  match_notes: 'Areas, not lines: a street network has to be laid over them.'
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: the format has no place for areas'
+
+- id: nl_utrecht_verhardingen
+  name: Verhardingen provinciale wegen
+  publisher: Provincie Utrecht
+  region: Province of Utrecht
+  kind:
+  - road_attribute
+  landing_url: https://download.geodata-utrecht.nl/download/vector/afc367a7-18c5-43e3-b1c6-a2a1722ca249
+  format: GPKG in a zip, by hand in a browser
+  license:
+    name: Public Domain Mark 1.0
+    spdx: CC-PDM-1.0
+    url: https://creativecommons.org/publicdomain/mark/1.0/
+    dataset_terms_url: https://download.geodata-utrecht.nl/download/vector/afc367a7-18c5-43e3-b1c6-a2a1722ca249
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Provincie Utrecht, Public Domain Mark 1.0
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'leesmij.xml in the zip: "Geen gebruiksbeperkingen" and https://creativecommons.org/publicdomain/mark/1.0/deed.nl; the page itself names no license.'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set: by a person in a browser and again with rst.look'
+  origin_of_values:
+    verdict: own
+    said: The province's own roads.
+    url: https://download.geodata-utrecht.nl/download/vector/afc367a7-18c5-43e3-b1c6-a2a1722ca249
+    read_on: '2026-12-24'
+  geometry: polygon
+  fields: 'VERHARDINGSOORT (62 values, one of them empty), OMSCHRIJVING (one text on 30,789 rows: part of the road; pavement; km from; km to; which strip, often cut off at the end), GELUIDSREDUCEREND (noise-reducing or not); no road number and no width'
+  size:
+    rows: 35786
+    rows_how: 'rows of the file: 35,785 polygons and 1 multipolygon, EPSG:28992; 4.94 km2, of which 8,418 rows and 2.63 km2 are traffic lanes (Rijstrook); GeoPackage of 25 MB'
+  populated_pct: null
+  updated: '2025-03-18'
+  cadence: null
+  coverage_notes: Provincial roads.
+  quality_notes: 'Not converted: areas of pavement, no lines. By area: traffic lanes 53%, cycle tracks 14%, service roads (Parallelweg) 6%. 2,980 rows have no OMSCHRIJVING.'
+  match_notes: 'Areas, not lines: a street network has to be laid over them.'
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: the format has no place for areas'

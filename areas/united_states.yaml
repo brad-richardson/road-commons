@@ -1,0 +1,1999 @@
+# Collection plan, United States. primary: broadest usable source; fill: in order, sources that add roads the primary lacks.
+# status is for the primary; each fill has its own. ready = redistribution allowed, checked twice; share_alike = the same, but the license is share-alike, so the data is not republished (DECISIONS.md, 3);
+# check_licence = the terms are not clear; blocked = see blocked_by.
+# New km is a source's km minus the primary's, so it assumes the primary's roads are inside the source.
+- area: US
+  name: United States, national sets
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 1,119,994 km with a limit, 14% of 7,902,417 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_ntad_hpms_2024
+        reason: the year before; use it for geometry with measures
+      - id: us_fhwa_speed_limit_study_2022
+        reason: NHS roads HPMS covers, 2020-2022
+      - id: us_ntad_north_american_roads
+        reason: coarse, major roads HPMS covers
+      - id: us_fhwa_arnold_2019
+        reason: no speed field
+      - id: us_fra_crossing_inventory
+        reason: points at rail crossings; use to check posted against statutory limits
+      note: States and their fills are listed one by one below.
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 2,581,001 km with AADT, one side of divided roads; 2,611,907 km with both, 33% of 7,902,417 km. 359,807 km of them given to groups of roads, inferred from the values
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_nbi_2025
+        adds: '619,303 bridges with a volume, for years to 2025; for 176,909 of them, 148,884 on local roads, no released source has a volume of the same road within 100 m'
+        why: small roads. Points, not km. Counted and estimated volumes are not told apart
+        status: ready
+      skipped:
+      - id: us_fhwa_hpms_older
+        reason: history only
+      - id: us_fhwa_tmas_volume_2023
+        reason: hourly station counts without locations; use for profiles
+      - id: us_fhwa_tvt
+        reason: national totals
+      - id: us_fra_crossing_inventory
+        reason: points at rail crossings
+      - id: us_uvm_hpms_ml_truck_volumes
+        reason: HPMS 2018 with a modelled truck split
+      - id: us_20_city_assignment_flows
+        reason: modelled assignment, no licence stated
+    observed_speed:
+      primary:
+        id: us_npmrds
+        coverage: the National Highway System
+        coverage_from: catalogue
+      status: blocked
+      blocked_by: agency account and a data use agreement that bars redistribution
+      skipped:
+      - id: us_fhwa_nhs_monthly_speed
+        reason: totals by road type, no roads
+- area: US-AL
+  name: Alabama
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 15,147 km, 9% of the state's 175,360 km in HPMS; local roads 4,852 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024
+        adds: 13,503 km, and 2,204 km of likely defaults
+        why: limits of the year before that HPMS 2025 leaves empty
+        status: ready
+      skipped:
+      - id: us_al_aldot_speed_limit
+        reason: 'about 110 km beyond HPMS 2025 and 2024 together (random sample of 1,500 rows; 16,688 km beyond 2025 alone); 97% of the shared km have the same limit'
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 52,596 km, one side of divided roads; with both 52,637 km, 30% of the state's 175,360 km in HPMS; local roads 606 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_al_aadt
+        reason: 15,943 km of main routes HPMS covers
+    observed_speed:
+      primary: null
+      status: none
+- area: US-AK
+  name: Alaska
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 4,644 km, 20% of the state's 23,361 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_ak_akdot_speed_limit
+        adds: '7,055 km not in HPMS, and 5,905 km more that look like borough defaults'
+        why: reaches local roads, where HPMS has none
+        status: blocked
+        blocked_by: 'the permission does not cover the borough and city files: the owner decides'
+      - id: us_fairbanks_ak_roads
+        adds: 4,509 km, overlap with HPMS not measured
+        why: borough roads
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 7,461 km, 32% of the state's 23,361 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_ak_aadt
+        reason: 'not converted: values of 2020, no normal year, and hardly any shared road agrees with HPMS (0% the same, 20% within 10%); 1,956 km beyond HPMS, measured on every row'
+    observed_speed:
+      primary: null
+      status: none
+- area: US-AZ
+  name: Arizona
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 9,740 km, 8% of the state's 119,907 km (FHWA, table HM-20, 2022); local roads 0 km. HPMS lists 207,902 km, of which 10,856 are the other direction and 20,928 have no kind of road
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21; split by facility_type and the state''s length on 2026-12-23'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2022
+        adds: 20,092 km beyond HPMS 2025 and 2024, 220 km of them likely defaults
+        why: limits that the state sent in 2022 and not in the later years; order 2025, then 2024, then 2022
+        status: ready
+      - id: us_fhwa_hpms_2024
+        adds: 543 km, without ramps
+        why: limits of the year before that HPMS 2025 leaves empty
+        status: ready
+      - id: us_az_ng911_centerlines
+        adds: 'about 65,900 km: 75,669 km against 9,740 km in HPMS'
+        why: county and city roads
+        status: blocked
+        blocked_by: changing the data needs permission from the Arizona 9-1-1 Program, and converting is changing
+      - id: us_pinal_county_az_roads
+        adds: 11,527 km, overlap with HPMS not measured
+        why: one county of the statewide 911 file, which may not be changed
+        status: check_licence
+      - id: us_az_adot_speed_limit_2024
+        adds: 'up to 20,600 km: 30,371 km typed regulatory against 9,741 km in HPMS'
+        why: typed values, so unposted, advisory and school rows can be dropped; divided roads have two rows, so the true
+          gain is lower
+        status: check_licence
+      skipped:
+      - id: us_tucson_speed_limits
+        reason: 616 km of major streets, mostly in the ADOT layer
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 39,519 km, one side of divided roads, 33% of the state's 119,907 km (FHWA, table HM-20, 2022); with both sides 39,556 km; local roads 4,561 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21; split by facility_type and the state''s length on 2026-12-23'
+      status: ready
+      skipped:
+      - id: us_az_aadt
+        reason: 39,559 km, the same as HPMS (39,555 km)
+    observed_speed:
+      primary: null
+      status: none
+- area: US-AR
+  name: Arkansas
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 2,416 km, 1% of the state's 163,197 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024
+        adds: 4,304 km, and 295 km of likely defaults
+        why: limits of the year before that HPMS 2025 leaves empty
+        status: ready
+      - id: us_ar_ardot_speed_zones
+        adds: '19,489 km of signed state roads without a limit in HPMS 2025 and 2024, measured on the lines of HPMS (areas/new_km.py), for the lines of the state are not held; up to 22,100 km with its 2,600 km that are not signed'
+        why: close to the whole state system (28,358 km), nearly empty in HPMS; leave out sibling layer 3, Assumed55mph
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 37,256 km, 23% of the state's 163,197 km in HPMS; local roads 5 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_ar_aadt
+        reason: 160,006 km, but the extra roads repeat class averages (36 on 11,744 rows)
+    observed_speed:
+      primary: null
+      status: none
+- area: US-CA
+  name: California
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 23,123 km, 8% of the state's 295,656 km in HPMS; local roads 37 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_sacramento_county_ca_centerlines
+        adds: 9,267 km beyond HPMS, measured on every row; 2,734 km without suspected defaults
+        why: arterials and collectors; the same limit as the county's own table of posted limits on 97% of 468 km
+        status: ready
+      - id: us_sacramento_county_ca_posted_limits
+        adds: 343 km beyond HPMS
+        why: posted limits, the test for the centre lines; the same roads
+        status: ready
+      - id: us_santa_clara_city_ca_streets
+        adds: 692 km beyond HPMS and San José; 642 km without suspected defaults
+        why: city streets; the terms ask for an indemnity
+        status: check_licence
+      - id: us_anaheim_ca_streets
+        adds: 1,008 km beyond HPMS; 202 km without suspected defaults
+        why: city streets; on hold after a refusal (403)
+        status: check_licence
+      - id: us_santa_clara_county_roads
+        adds: county local roads, 70,264 rows, km not measured
+        why: HPMS has 37 km of local limits in the state; 59,431 rows are 25 mph, so treat as mostly default
+        status: check_licence
+      - id: us_san_bernardino_county_roads
+        adds: 42,743 km, overlap with HPMS not measured
+        why: county roads
+        status: check_licence
+      - id: us_tulare_county_ca_roads
+        adds: 'about 13,900 km beyond HPMS, from a random sample; 14,262 km with a limit in all'
+        why: local streets
+        status: check_licence
+      - id: us_san_jose_ca_streets
+        adds: '4,375 km beyond HPMS, measured on every row; 711 km without suspected defaults and counties that disagree with HPMS'
+        why: local streets
+        status: ready
+      - id: us_napa_county_ca_roads
+        adds: 1,424 km beyond HPMS, measured on every row; 1,424 km without suspected defaults
+        why: local streets
+        status: ready
+      - id: us_santa_monica_ca_streets
+        adds: 335 km beyond HPMS, measured on every row; 102 km without suspected defaults
+        why: city streets
+        status: ready
+      - id: us_santa_ana_ca_streets
+        adds: 974 km beyond HPMS, measured on every row; 105 km without suspected defaults
+        why: city streets
+        status: ready
+      skipped:
+      - id: us_sf_speed_limits
+        reason: 235 km beyond HPMS, 235 km without suspected defaults, measured on every row; under 300 km, so not converted; its limits are legislated, the defaults are marked
+      - id: us_ca_caltrans_d4_speed_limit
+        reason: one district, made for a bicycle plan, 3,744 km
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 95,224 km, 32% of the state's 295,656 km in HPMS; local roads 5 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_ca_aadt
+        reason: state highways HPMS covers
+      - id: us_ca_truck_aadt
+        reason: old, mixed estimate years
+    observed_speed:
+      primary:
+        id: us_ca_pems_5min
+        coverage: 19,909 freeway stations in nine districts, km not applicable
+        coverage_from: catalogue, station count in the latest files
+      status: check_licence
+      skipped:
+      - id: us_la_ladot_counts
+        reason: volumes only, 2016, no geometry
+- area: US-CO
+  name: Colorado
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 9,901 km, 7% of the state's 148,755 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_co_drcog_speed_limit
+        adds: 'about 31,000 km: 41,264 km against 9,901 km in HPMS'
+        why: posted limits across the Denver region
+        status: check_licence
+      - id: us_mesa_county_co_roads
+        adds: 4,831 km beyond HPMS, measured on every row; 4,686 km without suspected defaults
+        why: county roads, open licence
+        status: ready
+      - id: us_co_cdot_highways
+        adds: 6,573 km with a limit that HPMS does not have, of 14,589 km
+        why: completes the state highways; CC BY-SA, so it needs a decision on share-alike
+        status: share_alike
+      - id: us_boulder_county_co_streets
+        adds: '6,029 km beyond HPMS, measured on every row; 4,626 km without suspected defaults and counties that disagree with HPMS'
+        why: local streets
+        status: ready
+      - id: us_denver_co_street_centerline
+        adds: 'about 4,100 km beyond HPMS, from a random sample; 4,416 km with a limit in all'
+        why: local streets
+        status: check_licence
+      skipped:
+      - id: us_boulder_co_streets
+        reason: inside us_boulder_county_co_streets
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 29,322 km, 20% of the state's 148,755 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_co_traffic_counts
+        adds: 45,133 local-road rows, km not measured
+        why: roads under local control; HPMS has none of its local class. Drop derived values once aadtderiv is decoded
+        status: share_alike
+      - id: us_co_jefferson_county_traffic_counts
+        adds: '1,130 places with a count, 346 of them without an HPMS volume within 30 m'
+        why: county roads and streets; short counts, not annual averages
+        status: ready
+      - id: us_co_adams_county_traffic_counts
+        adds: '499 places with a count, 331 of them without an HPMS volume within 30 m'
+        why: small roads of the county; short counts, not annual averages
+        status: ready
+      skipped:
+      - id: us_co_aadt
+        reason: 14,596 km of state highways, and CC BY-SA
+    observed_speed:
+      primary: null
+      status: none
+- area: US-CT
+  name: Connecticut
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 3,361 km, 9% of the state's 36,535 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_hartford_ct_streets
+        adds: 425 km beyond HPMS, measured on every row
+        why: streets of Hartford; on the 41 km of ramps and expressways among them the limits are probably wrong and flagged
+        status: ready
+      - id: us_ct_ctdot_osta_speed_limits
+        adds: 'about 20,000 km: 24,193 km against 3,361 km in HPMS, less doubled state rows'
+        why: 16,700 km is local road, set by legal approval
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 13,050 km, 36% of the state's 36,535 km in HPMS; local roads 1,425 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_ct_aadt
+        adds: '21,335 km beyond HPMS (random sample), looks modelled'
+        why: town roads, but 21,714 km is StreetLight-calibrated, so vendor terms may apply
+        status: check_licence
+    observed_speed:
+      primary: null
+      status: none
+- area: US-DE
+  name: Delaware
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 1,127 km, 8% of the state's 14,136 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_de_road_inventory
+        adds: 'about 10,200 km: 11,362 km against 1,127 km in HPMS'
+        why: whole inventory with local streets; layer 15 tells posted from Delaware Code
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 6,455 km, 46% of the state's 14,136 km in HPMS; local roads 3,318 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_de_aadt
+        reason: 7,003 km against 6,455 km in HPMS
+    observed_speed:
+      primary: null
+      status: none
+- area: US-DC
+  name: District of Columbia
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 390 km, 20% of the state's 1,977 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_dc_ddot_roadway_block
+        adds: 871 km beyond HPMS, measured on every row; 387 km of them the legal default of 20 mph
+        why: all streets, by direction; disagrees with HPMS on half of the shared km
+        status: ready
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 764 km, one side of divided roads; with both 798 km, 40% of the state's 1,977 km in HPMS; local roads 5 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_dc_aadt
+        reason: 620 km against 798 km in HPMS
+    observed_speed:
+      primary: null
+      status: none
+- area: US-FL
+  name: Florida
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 19,109 km, 8% of the state's 234,149 km in HPMS; local roads 27 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fl_fdot_maxspeed
+        adds: 'about 23,400 km: 42,488 km against 19,109 km in HPMS'
+        why: roads off the NHS; one row for most roads, 2,803 km is split by side
+        status: check_licence
+      - id: us_flagler_county_fl_streets
+        adds: 8,294 km, overlap with HPMS not measured
+        why: three counties
+        status: check_licence
+      - id: us_citrus_county_fl_streets
+        adds: '4,599 km beyond HPMS, measured on every row; 3 km without suspected defaults and counties that disagree with HPMS'
+        why: local streets
+        status: ready
+      - id: us_tampa_fl_streets
+        adds: 2,550 km beyond HPMS, measured on every row; 536 km without suspected defaults
+        why: local streets
+        status: ready
+      skipped:
+      - id: us_lee_county_fl_roads
+        reason: 56,893 of 68,223 rows are calculated
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 55,023 km, 23% of the state's 234,149 km in HPMS; local roads 1,568 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_fl_aadt
+        reason: 55,339 km against 55,023 km in HPMS
+    observed_speed:
+      primary: null
+      status: none
+- area: US-GA
+  name: Georgia
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 14,678 km, 7% of the state's 206,564 km in HPMS; local roads 27 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_gwinnett_roads
+        adds: up to 7,059 km
+        why: county streets; no state layer exists
+        status: check_licence
+      - id: us_sandy_springs_streets
+        adds: 878 km beyond HPMS, measured on every row; 306 km without suspected defaults
+        why: city streets outside Gwinnett
+        status: ready
+      - id: us_dekalb_county_ga_roads
+        adds: 5,448 km, overlap with HPMS not measured
+        why: county streets
+        status: check_licence
+      - id: us_brookhaven_ga_streets
+        adds: 477 km beyond HPMS, measured on every row; 477 km without suspected defaults
+        why: local streets
+        status: ready
+      - id: us_douglas_county_ga_roads
+        adds: 402 km beyond HPMS, measured on every row, none of it suspected defaults
+        why: the county's own roads and the state's in it; the same limits as in the county's ordinance on 98.6% of 237 shared km
+        status: ready
+      - id: us_ga_local_radar_lists
+        adds: 1,503 km beyond HPMS on six lists, measured on lines that did not pass their check; about 515 km more expected on three lists not read yet
+        why: limits of counties and cities in the lists for their radar permits
+        status: check_licence
+      - id: us_stonecrest_ga_posted_limits
+        adds: 282 km beyond HPMS, measured on every row
+        why: limits read from signs; disagrees with HPMS, mostly on one Interstate
+        status: ready
+      - id: us_johns_creek_streets
+        adds: 561 km beyond HPMS, measured on every row; 138 km without suspected defaults
+        why: city streets
+        status: ready
+      - id: us_dunwoody_ga_streets
+        adds: 208 km beyond HPMS and the files of the cities around it, measured on every row; 49 km without suspected defaults
+        why: local streets
+        status: ready
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 52,701 km, 26% of the state's 206,564 km in HPMS; local roads 27 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024_traffic
+        adds: 151,369 km; 137,123 km of them given to groups of roads
+        why: volumes of the year before that HPMS 2025 leaves empty, local roads and minor collectors; five round values stand on 75% of the local roads
+        status: ready
+      skipped:
+      - id: us_ga_aadt
+        reason: 2017 values, third-party copy
+    observed_speed:
+      primary: null
+      status: none
+- area: US-HI
+  name: Hawaii
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 2,666 km, 35% of the state's 7,635 km in HPMS; local roads 33 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 2,759 km, 36% of the state's 7,635 km in HPMS; local roads 29 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_hi_aadt
+        reason: the 2021 HPMS submission
+    observed_speed:
+      primary: null
+      status: none
+- area: US-ID
+  name: Idaho
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 8,911 km, 8% of the state's 111,973 km in HPMS; local roads 12 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024
+        adds: 473 km, and 120 km of likely defaults
+        why: limits of the year before that HPMS 2025 leaves empty
+        status: ready
+      - id: us_ada_county_roads
+        adds: 5,040 km beyond HPMS, measured on every row; 1,307 km without suspected defaults
+        why: county roads around Boise
+        status: ready
+      - id: us_id_idaho_map_centerlines
+        adds: 'about 43,900 km: 52,800 km against 8,911 km in HPMS'
+        why: county and city roads
+        status: check_licence
+      skipped:
+      - id: us_id_itd_hpms_off_highway
+        reason: 1,018 km that HPMS already carries
+      - id: us_id_compass_segments
+        reason: inside the statewide file
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 29,160 km, one side of divided roads; with both 29,183 km, 26% of the state's 111,973 km in HPMS; local roads 4,028 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_id_aadt
+        reason: 'many years in one layer; 6,500 km of rows beyond HPMS, 30 on 66%'
+    observed_speed:
+      primary: null
+      status: none
+- area: US-IL
+  name: Illinois
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 38,512 km, 16% of the state's 245,492 km in HPMS; local roads 15 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_il_idot_allroads
+        adds: 'about 13,600 km beyond HPMS, from a sample of 2,181 rows; second carriageways left out'
+        why: 12,528 km is local road, where HPMS has 15 km
+        status: check_licence
+      - id: us_mclean_county_il_streets
+        adds: '4,256 km beyond HPMS, measured on every row; 1,136 km without suspected defaults, only 37% of 301 shared km of them have the limit HPMS gives'
+        why: county roads and the streets of Bloomington and Normal
+        status: ready
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 57,537 km, 23% of the state's 245,492 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_il_aadt
+        adds: local roads, 281,761 rows, km not measured
+        why: HPMS has no AADT on Illinois local roads; rounded counts, some from 2014
+        status: check_licence
+      - id: us_chicago_adt
+        adds: camera counts by segment in Chicago
+        why: counted, city streets
+        status: check_licence
+    observed_speed:
+      primary:
+        id: us_chicago_congestion_segments
+        coverage: over 1,000 half-mile arterial segments in Chicago
+        coverage_from: publisher description in the catalogue
+      status: check_licence
+- area: US-IN
+  name: Indiana
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 60,544 km, 37% of the state's 164,890 km in HPMS; local roads 25,369 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_bloomington_in_roads
+        adds: 913 km beyond HPMS, measured on every row; 460 km without suspected defaults
+        why: streets of Bloomington and roads of Monroe County; those of the state are flagged
+        status: ready
+      - id: us_in_harvest_centerlines
+        adds: 'about 22,300 km: 24,024 km beyond HPMS (random sample), less 1,704 km that are likely the other side of divided roads'
+        why: county and town roads
+        status: check_licence
+      skipped:
+      - id: us_in_indot_speed_limits
+        reason: 60,886 km against 60,544 km in HPMS, with unflagged defaults from 2010-2015
+      - id: us_in_purdue_speed_signs
+        reason: signs on INDOT roads HPMS covers; use as a check
+      note: HPMS holds 24.7% of local miles here, but values above 85 on 75,298 rows must be dropped.
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 63,331 km, one side of divided roads; with both 63,394 km, 38% of the state's 164,890 km in HPMS; local roads 9,435 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024_traffic
+        adds: 683 km; 402 km of them given to groups of roads
+        why: volumes of the year before that HPMS 2025 leaves empty, minor collectors
+        status: ready
+      - id: us_bloomington_counts
+        adds: '1,236 places with a count, 49 of them without an HPMS volume within 30 m'
+        why: city counts; the publisher calls them AADT
+        status: ready
+      skipped:
+      - id: us_in_aadt
+        reason: 2014 values
+    observed_speed:
+      primary: null
+      status: none
+- area: US-IA
+  name: Iowa
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 189,825 km, 99% of the state's 190,893 km in HPMS; local roads 116,223 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_ia_iowadot_road_network
+        reason: same 189,819 km as HPMS; on hold, the terms ask for an indemnity
+      note: Local values are nearly all 55 or 25 mph, so most look statutory.
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 185,238 km, one side of divided roads; with both 189,632 km, 99% of the state's 190,893 km in HPMS; local roads 116,045 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_ia_aadt
+        reason: 158,848 km against 189,632 km in HPMS; on hold, the terms ask for an indemnity
+    observed_speed:
+      primary: null
+      status: none
+- area: US-KS
+  name: Kansas
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 8,975 km, 4% of the state's 228,054 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_ks_ng911_centerlines
+        adds: 'about 55,300 km: 56,064 km beyond HPMS (random sample), less 775 km that are likely the other side of divided roads; 41,065 km without 55 mph; 64% of 28 shared km have the limit HPMS gives'
+        why: county and city roads
+        status: check_licence
+      - id: us_ks_kdot_speed_limits
+        adds: '9,490 km of signed state roads without a limit in HPMS, measured on the lines of HPMS (areas/new_km.py), for the lines of the state are not held'
+        why: the whole state system
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 57,022 km, 25% of the state's 228,054 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_ks_aadt
+        reason: state and non-state layers HPMS covers
+    observed_speed:
+      primary: null
+      status: none
+- area: US-KY
+  name: Kentucky
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 46,695 km, 32% of the state's 144,510 km in HPMS; local roads 8,059 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_ky_kytc_all_roads
+        adds: 27 km of posted limits and 15 km of limits set by law beyond HPMS; the other side of divided highways is not new
+        why: tells ordered limits from the limit in law, 39,100 km, on all state roads
+        status: ready
+      - id: us_ky_911_centerlines
+        adds: '24,038 km beyond HPMS and us_ky_kytc_all_roads, measured on every row; 15,697 km without suspected defaults and counties that disagree with HPMS'
+        why: local streets of 34 of 110 agencies, CC0
+        status: ready
+      skipped:
+      - id: us_ky_kytc_speed_limits
+        reason: 46,838 km, the same roads as HPMS and as the all-roads layer
+      - id: us_lexington_street_centerline
+        reason: 2,756 km under terms accepted by downloading
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 24,519 km, 17% of the state's 144,510 km in HPMS; local roads 7 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_ky_aadt
+        adds: 24,169 km not in HPMS, of 48,669 km
+        why: actual counts with their year
+        status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: US-LA
+  name: Louisiana
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 6,097 km, 5% of the state's 114,135 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2022
+        adds: 22,945 km beyond HPMS 2025 and 2024, 14,898 km of them likely defaults
+        why: limits that the state sent in 2022 and not in the later years; order 2025, then 2024, then 2022
+        status: ready
+      - id: us_la_dotd_speed_limit_zones
+        adds: about 86,900 km beyond HPMS, from samples; 49,100 km of them with a sign of the same limit
+        why: state, parish and city roads of the whole state; terms are missing, and most limits come from Mapillary
+        status: check_licence
+      - id: us_la_dotd_speed_signs
+        adds: 142,263 posted signs on the state roads
+        why: better terms than the lines, which are for internal use only
+        status: check_licence
+      - id: us_la_dotd_speed_limits
+        adds: '22,372 km of signed state roads without a limit in HPMS, measured on the lines of HPMS (areas/new_km.py), for the lines of the state are not held'
+        why: the whole state system (32,490 km)
+        status: blocked
+        blocked_by: '"may be reproduced solely for internal use only"'
+      - id: us_baton_rouge_street_range
+        adds: 29,987 rows of parish streets, km not measured
+        why: local streets
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 108,388 km (52,277 of them given to groups of roads), 95% of the state's 114,135 km in HPMS; local roads 77,020 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_la_aadt
+        reason: 2015-2016 values
+    observed_speed:
+      primary: null
+      status: none
+- area: US-ME
+  name: Maine
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2024
+        coverage: 10,202 km, the same roads as HPMS 2025, where a fifth of the values are wrong
+        coverage_from: 'measured: section lengths of the converted rows, 2026-12-22; MaineDOT has the 2024 value at 65 of 70 spots where the years differ, the 2025 value at 1'
+      status: ready
+      fill:
+      - id: us_me_mainedot_posted_speed
+        adds: 'about 10,400 km: 20,640 km against 10,203 km in HPMS'
+        why: posted by definition, town roads included
+        status: check_licence
+      skipped:
+      - id: us_fhwa_hpms_2025
+        reason: another value than 2024 on 22% of the km, and MaineDOT agrees with 2024
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 10,424 km, 24% of the state's 42,924 km in HPMS; local roads 2 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_me_aadt
+        adds: 'about 27,200 km: 37,641 km against 10,424 km in HPMS'
+        why: all public roads, but 24,743 km is type E, probably estimated
+        status: check_licence
+    observed_speed:
+      primary: null
+      status: none
+- area: US-MD
+  name: Maryland
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 4,972 km, 9% of the state's 56,144 km in HPMS; local roads 7 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_montgomery_county_md_streets
+        adds: 'at least 6,250 km: about 6,714 km with a limit (scaled up from 300 rows) less all 459 km that HPMS has in the county; 25 mph stands on 64%'
+        why: county streets, which HPMS and the state signs miss
+        status: check_licence
+      - id: us_prince_georges_county_md_streets
+        adds: 'at least 7,620 km: 8,103 km less all 483 km that HPMS has in the county'
+        why: county streets; its metadata says both CC BY 4.0 and that access needs approval
+        status: check_licence
+      skipped:
+      - id: us_md_sha_speed_signs
+        reason: points on state roads; use as a check
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 14,134 km, 25% of the state's 56,144 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024_traffic
+        adds: 2,842 km
+        why: volumes of the year before that HPMS 2025 leaves empty, minor collectors and local roads
+        status: ready
+      - id: us_md_aadt
+        adds: 325 km not in HPMS 2025 or 2024, of 17,253 km, values of 2019
+        why: marks counted against factored
+        status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: US-MA
+  name: Massachusetts
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 15,325 km, 19% of the state's 80,718 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_ma_massdot_road_inventory_2025
+        adds: 3,567 km of posted limits and 2,997 km with only a regulation
+        why: newer and kept apart from regulation speed
+        status: ready
+      - id: us_ma_massdot_speed_limit_signs
+        adds: '12,759 speed limit signs along the state''s roads, points, 2014 to 2017'
+        why: posted limits, to compare the inventory with
+        status: ready
+      skipped:
+      - id: us_boston_streets
+        reason: 274 km derived from MassDOT
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 19,189 km, 24% of the state's 80,718 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_ma_aadt
+        adds: 1,008 km beyond HPMS that are not modelled, measured on every row; the 40,121 modelled km beyond HPMS do not count
+        why: 'local roads, but 40,350 km are modelled by the publisher''s own code (25), with nine values in all'
+        status: ready
+      - id: us_cambridge_counts
+        adds: camera counts in one city
+        why: counted
+        status: ready
+    observed_speed:
+      primary:
+        id: us_cambridge_counts
+        coverage: one city, speed studies
+        coverage_from: catalogue
+      status: ready
+- area: US-MI
+  name: Michigan
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 14,339 km, 7% of the state's 202,951 km in HPMS; local roads 1 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024
+        adds: 1,216 km, and 180 km of likely defaults
+        why: limits of the year before that HPMS 2025 leaves empty
+        status: ready
+      - id: us_mi_mdot_speed_limits
+        adds: 'about 10,600 km: 19,509 km against 8,926 km of state-owned road in HPMS'
+        why: the whole trunkline system; terms allow distribution but include an indemnity clause to read
+        status: blocked
+        blocked_by: 'an unlimited indemnity in the terms: out, decided on 2026-12-23'
+      - id: us_oakland_county_mi_roads
+        adds: 'about 3,200 km beyond HPMS, from a random sample; 3,823 km with a limit in all'
+        why: local streets
+        status: check_licence
+      - id: us_ottawa_county_mi_streets
+        adds: 2,041 km beyond HPMS, measured on every row; 745 km without suspected defaults
+        why: local streets
+        status: ready
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 60,722 km, 30% of the state's 202,951 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024_traffic
+        adds: 134,559 km; 133,126 km of them given to groups of roads
+        why: volumes of the year before that HPMS 2025 leaves empty, local roads and minor collectors; the state's own file, us_mi_aadt, is not needed for them
+        status: ready
+      - id: us_ottawa_county_mi_traffic_counts
+        adds: 834 stations in Ottawa County, 6 of them without an HPMS volume
+        why: counts of 2024 to 2026
+        status: ready
+      skipped:
+      - id: us_mi_aadt
+        reason: 'not needed: HPMS 2024 has 99% of its local roads (sample of 1,200 rows), with values given to groups of roads as here, and on the other roads HPMS 2025 has the same values. Also on hold, the terms ask for an indemnity without limit'
+    observed_speed:
+      primary: null
+      status: none
+- area: US-MN
+  name: Minnesota
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 10,649 km, 5% of the state's 230,485 km (FHWA, table HM-20, 2022); local roads 10 km. HPMS lists 485,043 km of which 227,779 are the other direction of the same roads and 27,597 not built; 8,460 km of its limits are on such rows
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21; split by facility_type and the state''s length on 2026-12-23'
+      status: ready
+      fill:
+      - id: us_renville_county_mn_roads
+        adds: 3,008 km beyond HPMS; 8 km without suspected defaults
+        why: county roads, nearly all at 55 mph
+        status: ready
+      - id: us_minneapolis_speed_limits
+        adds: up to 1,965 km
+        why: city streets with the limits of 2022; no licence on the item, and the city's CC0 centerlines have the older limits
+        status: check_licence
+      - id: us_hennepin_county_mn_streets
+        adds: 10,366 km, overlap with HPMS not measured
+        why: county and city streets
+        status: check_licence
+      - id: us_mn_open_centerlines
+        adds: '78,374 km beyond HPMS, the Twin Cities file and the files of Clay and Renville counties, measured on every row; 29,838 km without suspected defaults and counties that disagree with HPMS'
+        why: 53 of the 59 counties that share their roads openly; posted and estimated values are mixed
+        status: ready
+      - id: us_mn_metro_road_centerlines
+        adds: '27,144 km beyond HPMS, measured on every row; 8,107 km without suspected defaults and counties that disagree with HPMS'
+        why: local streets of nine metro counties; posted and estimated values are mixed
+        status: ready
+      - id: us_clay_county_mn_roads
+        adds: 3,361 km beyond HPMS, measured on every row; 552 km without suspected defaults
+        why: local streets
+        status: ready
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 56,487 km, 25% of the state's 230,485 km (FHWA, table HM-20, 2022); local roads 4 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21; split by facility_type and the state''s length on 2026-12-23'
+      status: ready
+      fill:
+      - id: us_mn_aadt
+        adds: 'about 44,400 km: 100,861 km against 56,487 km in HPMS'
+        why: low-volume local roads with a year for each count
+        status: check_licence
+    observed_speed:
+      primary:
+        id: us_mn_detector_archive
+        coverage: 10,327 detector entries on Twin Cities freeways; the archive was not reached
+        coverage_from: catalogue
+      status: blocked
+      blocked_by: the archive address is unknown; ask the University or MnDOT
+- area: US-MS
+  name: Mississippi
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 12,556 km, 9% of the state's 133,067 km in HPMS; local roads 3 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_harrison_county_ms_roads
+        adds: 4,387 km, overlap with HPMS not measured
+        why: county roads
+        status: check_licence
+      skipped:
+      - id: us_ms_rci_third_party
+        reason: '79% beyond HPMS (9,565 km), but an unofficial copy with 55 mph on 80%'
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 36,481 km, 27% of the state's 133,067 km in HPMS; local roads 3 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_ms_aadt
+        reason: points on roads HPMS covers
+    observed_speed:
+      primary: null
+      status: none
+- area: US-MO
+  name: Missouri
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2024
+        coverage: 11,162 km, the same roads as HPMS 2025, whose values are wrong here
+        coverage_from: 'measured: section lengths of the converted rows, 2026-12-22'
+      status: ready
+      fill:
+      - id: us_mo_modot_travelway
+        adds: 'up to 43,300 km: 54,478 km measured on the service, less 11,162 km in HPMS'
+        why: the layer holds 140,261 km with limits for 2026, enough for the state system in both directions; needs deduplicating
+        status: check_licence
+      - id: us_springfield_mo_streets
+        adds: 8,166 km beyond HPMS, measured on every row; 5,431 km without suspected defaults
+        why: all roads of Springfield and Greene County; terms allow it with a disclaimer, but users hold the city harmless
+        status: check_licence
+      skipped:
+      - id: us_fhwa_hpms_2025
+        reason: the values are wrong at the source, one per route
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 51,315 km, 21% of the state's 248,720 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_mo_aadt
+        reason: third-party regional copy, 1,528 rows
+    observed_speed:
+      primary: null
+      status: none
+- area: US-MT
+  name: Montana
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 8,318 km, 7% of the state's 123,018 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_gallatin_county_mt_roads
+        adds: 11,361 km, overlap with HPMS not measured
+        why: county roads
+        status: check_licence
+      skipped:
+      - id: us_mt_transportation_framework
+        reason: 113,755 km of calculated routing speeds, not limits
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 120,611 km (83,012 of them given to groups of roads), 98% of the state's 123,018 km in HPMS; local roads 82,307 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_mt_aadt
+        reason: 36,275 km against 120,611 km in HPMS; use the points to tell actual from estimated
+    observed_speed:
+      primary: null
+      status: none
+- area: US-NE
+  name: Nebraska
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 16,499 km, 11% of the state's 154,302 km in HPMS; local roads 5 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_sarpy_county_ne_roads
+        adds: 2,223 km beyond HPMS, measured on every row; 2,197 km without suspected defaults
+        why: roads of the county, its cities and districts; those of the state are flagged
+        status: ready
+      skipped:
+      - id: us_ne_ndot_speed_limits
+        reason: 15,293 km of state roads against 15,890 km already in HPMS
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 48,184 km, 31% of the state's 154,302 km in HPMS; local roads 10 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_ne_aadt
+        reason: state system HPMS covers
+    observed_speed:
+      primary: null
+      status: none
+- area: US-NV
+  name: Nevada
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 6,032 km, 9% of the state's 68,814 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_nv_ndot_speed_limit
+        adds: '957 km beyond HPMS (random sample)'
+        why: the state system
+        status: check_licence
+      - id: us_henderson_nv_centerlines
+        adds: 16,042 km, overlap with HPMS not measured
+        why: Henderson and around
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 17,122 km, 25% of the state's 68,814 km in HPMS; local roads 16 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_nv_aadt
+        reason: stations on roads HPMS covers
+    observed_speed:
+      primary: null
+      status: none
+- area: US-NH
+  name: New Hampshire
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 2,332 km, 9% of the state's 27,116 km in HPMS; local roads 2 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_nh_nhdot_hpms_2024
+        reason: 2,846 km against 2,332 km in HPMS; the same submission a year earlier
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 6,222 km, 23% of the state's 27,116 km in HPMS; local roads 2 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_nh_aadt
+        adds: '17,921 km beyond HPMS (random sample), 97% of it estimated'
+        why: local roads with the method stated; 17,332 km is estimated
+        status: check_licence
+    observed_speed:
+      primary: null
+      status: none
+- area: US-NJ
+  name: New Jersey
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 7,980 km, 12% of the state's 65,618 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_nj_njogis_road_centerlines
+        reason: '87% of its km lie beyond HPMS, but only 16% of 114 shared km agree; 30 mph looks filled in (sample, 2026-12-22)'
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 18,519 km, 28% of the state's 65,618 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_nj_aadt
+        reason: values to 2021, a third empty
+    observed_speed:
+      primary: null
+      status: none
+- area: US-NM
+  name: New Mexico
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 6,588 km, 5% of the state's 123,331 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_nm_911_centerlines
+        adds: 'about 20,000 km: 26,608 km against 6,588 km in HPMS'
+        why: local roads
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 20,307 km, 16% of the state's 123,331 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_nm_aadt
+        adds: 'about 7,400 km: 27,690 km of source A against 20,307 km in HPMS'
+        why: leave out source B (89,267 km), which repeats a few values
+        status: check_licence
+    observed_speed:
+      primary: null
+      status: none
+- area: US-NY
+  name: New York
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 71,030 km, 36% of the state's 195,467 km in HPMS; local roads 18,027 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_nyc_vzv_speed_limits
+        adds: 6,331 km beyond HPMS, measured on every row; 510 km of them signed, the rest nearly all the 25 mph default
+        why: local streets; 115,394 rows are the 25 mph default
+        status: ready
+      skipped:
+      - id: us_ny_nyc_centerline
+        reason: the same streets as us_nyc_vzv_speed_limits, which also tells signed limits from the default
+      - id: us_ny_nysdot_roadway_inventory
+        reason: 70,898 km against 71,030 km in HPMS, with worse terms
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 47,712 km, 24% of the state's 195,467 km in HPMS; local roads 7 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024_traffic
+        adds: 142,152 km; 100,668 km of them given to groups of roads
+        why: volumes of the year before that HPMS 2025 leaves empty, local roads and minor collectors
+        status: ready
+      - id: us_nyc_atvc
+        adds: '2,113 places with a count, 336 of them without an HPMS volume within 30 m'
+        why: tube counts on city streets; short counts, not annual averages
+        status: ready
+      skipped:
+      - id: us_ny_aadt
+        reason: stations to 2019 on roads HPMS covers
+      - id: us_nyc_vehicle_class
+        reason: small companion to the volume counts
+    observed_speed:
+      primary:
+        id: us_nyc_dot_speeds
+        coverage: New York City arterials and bridges only; link count not obtained
+        coverage_from: catalogue
+      status: ready
+- area: US-NC
+  name: North Carolina
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 37,804 km, 20% of the state's 191,039 km in HPMS; local roads 8 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2022
+        adds: 90,813 km beyond HPMS 2025 and 2024, 14,483 km of them likely defaults
+        why: limits that the state sent in 2022 and not in the later years; order 2025, then 2024, then 2022
+        status: ready
+      - id: us_wake_county_nc_streets
+        adds: 6,939 km beyond HPMS 2025 and 2022, 392 km of them likely filled in
+        why: every street of Wake County; not compared with the NCDOT layer
+        status: ready
+      - id: us_nc_ncdot_speed_limits
+        adds: 'about 95,600 km: 102,529 km beyond HPMS (random sample), less 6,967 km that are likely the other side of divided roads'
+        why: state-maintained rural local roads; legal limits with 35 and 55 defaults mixed in
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 42,949 km, 22% of the state's 191,039 km in HPMS; local roads 36 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_nc_aadt
+        adds: '32,201 km beyond HPMS (random sample)'
+        why: secondary roads; 2021 values
+        status: check_licence
+    observed_speed:
+      primary: null
+      status: none
+- area: US-ND
+  name: North Dakota
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 8,450 km, 6% of the state's 144,993 km in HPMS; local roads 8 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_nd_ng911_roads
+        adds: 'about 118,600 km: 127,022 km against 8,450 km in HPMS'
+        why: all local roads
+        status: check_licence
+      - id: us_nd_nddot_speed_zones
+        adds: '4,577 km beyond HPMS of 13,271 km, each road once, measured on every row (areas/new_km.py)'
+        why: the whole state system
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 31,248 km, 22% of the state's 144,993 km in HPMS; local roads 28 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_nd_aadt
+        reason: '31 km beyond HPMS of 13,270 km, measured on every row (areas/new_km.py)'
+    observed_speed:
+      primary: null
+      status: none
+- area: US-OH
+  name: Ohio
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 11,875 km, 5% of the state's 219,404 km in HPMS; local roads 20 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_columbus_regional_centerlines
+        adds: 6,008 km not in HPMS, and 8,356 km more that look like defaults
+        why: 'ready now: CC0'
+        status: ready
+      - id: us_oh_odot_road_inventory
+        adds: 'about 197,100 km: 199,300 km beyond HPMS, less 2,204 km that are likely the other side of divided roads'
+        why: county, township and city roads; many values are statutory defaults
+        status: check_licence
+      skipped:
+      - id: us_oh_odot_speed_zones
+        reason: legal zones on the same roads; use it to label defaults
+      - id: us_oh_lbrs_centerlines
+        reason: same roads as the ODOT inventory with more varied limits; use one of the two, probably this one
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 52,577 km, 24% of the state's 219,404 km in HPMS; local roads 22 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_oh_aadt
+        adds: 'about 41,700 km: 94,243 km against 52,577 km in HPMS'
+        why: local roads with varied values, not class averages
+        status: check_licence
+      - id: us_oh_cleveland_traffic_counts
+        adds: '1,704 places with a count, 1,248 of them without an HPMS volume within 30 m'
+        why: residential streets; short counts, not annual averages. ODbL, so apart; a policy paper of the city says CC0, which the city may confirm
+        status: share_alike
+    observed_speed:
+      primary: null
+      status: none
+- area: US-OK
+  name: Oklahoma
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 7,811 km, 4% of the state's 197,613 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2022
+        adds: 16,635 km beyond HPMS 2025 and 2024, 5,052 km of them likely defaults
+        why: limits that the state sent in 2022 and not in the later years; order 2025, then 2024, then 2022
+        status: ready
+      - id: us_ok_odot_roadways
+        adds: 'about 23,400 km: 31,203 km against 7,811 km in HPMS'
+        why: highways and some other roads
+        status: blocked
+        blocked_by: 'open records request: "All official use permissions must be obtained by an Open Records Request"'
+      - id: us_oklahoma_city_streets
+        adds: 7,856 km, overlap with HPMS not measured
+        why: city streets
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 58,247 km, 29% of the state's 197,613 km in HPMS; local roads 1 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_ok_aadt
+        reason: 58,077 km, the same as HPMS (58,247 km), and restricted
+    observed_speed:
+      primary: null
+      status: none
+- area: US-OR
+  name: Oregon
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 17,160 km, 13% of the state's 127,373 km (FHWA, table HM-20, 2022); local roads 239 km. HPMS lists 365,578 km, of which 313,010 have neither a class nor a kind of road, and 1,546 are the other direction; 1,498 km of its limits are on such rows
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21; split by facility_type and the state''s length on 2026-12-23'
+      status: ready
+      fill:
+      - id: us_or_metro_posted_speed
+        adds: 'up to 9,300 km: 13,554 km, less the 4,296 km of non-state roads with a limit in HPMS'
+        why: Portland-area local streets; drop the dictionary and OSM rows
+        status: check_licence
+      - id: us_medford_or_roads
+        adds: 10,540 km beyond HPMS, measured on every row; 3,635 km without suspected defaults
+        why: open licence
+        status: ready
+      - id: us_bend_or_streets
+        adds: '757 km beyond HPMS, measured on every row; 82 km without suspected defaults'
+        why: city streets
+        status: blocked
+        blocked_by: 'on hold: the city compared its limits with OpenStreetMap and Google'
+      skipped:
+      - id: us_or_odot_posted_speed
+        reason: 13,383 km of state highways against 14,363 km in HPMS
+      - id: us_portland_speed_limits
+        reason: 3,369 km already in the Metro layer
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 31,012 km, 24% of the state's 127,373 km (FHWA, table HM-20, 2022); local roads 219 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21; split by facility_type and the state''s length on 2026-12-23'
+      status: ready
+      fill:
+      - id: us_or_medford_traffic_volumes
+        adds: '60 km without an HPMS volume within 20 m, of 242 km, measured on every row'
+        why: city streets; short counts, not annual averages
+        status: blocked
+        blocked_by: 'on hold: the city''s general website refused our program; a person reads its terms first'
+      skipped:
+      - id: us_or_aadt
+        reason: '13,090 km beyond HPMS, measured on every row, each stretch once (44,045 km in all); the same value on the shared roads; on hold, the permission is a state law'
+    observed_speed:
+      primary:
+        id: us_portland_i205_test
+        coverage: 10 miles of I-205, 2011
+        coverage_from: catalogue
+      status: share_alike
+- area: US-PA
+  name: Pennsylvania
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 189,839 km, 93% of the state's 203,311 km in HPMS; local roads 136,597 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_pittsburgh_pa_streets
+        adds: 303 km beyond HPMS, measured on every row; 3 km without suspected defaults
+        why: city streets
+        status: blocked
+        blocked_by: the portal's agreement asks every user for an indemnity without a cap
+      skipped:
+      - id: us_pa_penndot_rmsadmin
+        reason: 204,253 km on the roads HPMS covers, with the same 25 mph fill; only JURIS 1 is usable
+      - id: us_pa_nj_dvrpc_speed_limits
+        reason: not edited since 2019
+      - id: us_montgomery_county_pa_streets
+        reason: HPMS covers 93% of the state
+      note: 125,000 km of local roads sit at 25 mph in HPMS and jumped from 2.7% to 93.4% of miles in a year, so treat Pennsylvania
+        local limits as defaults.
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 196,824 km, one side of divided roads; with both 203,301 km (96,767 of them given to groups of roads), 100% of the state's 203,311 km in HPMS; local roads 137,928 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_pa_aadt
+        reason: state roads HPMS covers; better base years, so use it as a check
+    observed_speed:
+      primary: null
+      status: none
+- area: US-PR
+  name: Puerto Rico
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 7,123 km, 20% of the state's 36,178 km in HPMS; local roads 1,582 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 33,853 km, one side of divided roads; with both 33,956 km, 94% of the state's 36,178 km in HPMS; local roads 27,825 km. None of it counts or is released, as the lines are OpenStreetMap's (rst/release_known.yaml)
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: US-RI
+  name: Rhode Island
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 2,929 km, 25% of the state's 11,578 km in HPMS; local roads 1 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 3,196 km, one side of divided roads; with both 3,262 km, 28% of the state's 11,578 km in HPMS; local roads 31 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_ri_aadt
+        reason: deprecated by its publisher
+    observed_speed:
+      primary: null
+      status: none
+- area: US-SC
+  name: South Carolina
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 7,286 km, 6% of the state's 128,661 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_greenville_county_sc_roads
+        adds: 6,861 km, overlap with HPMS not measured
+        why: county roads
+        status: check_licence
+      skipped:
+      - id: us_sc_scdot_speed_limits
+        reason: 5,022 km, a third empty, last edited 2020
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 125,089 km (67,473 of them given to groups of roads), 97% of the state's 128,661 km in HPMS; local roads 86,718 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_sc_aadt
+        reason: points on roads HPMS covers
+    observed_speed:
+      primary: null
+      status: none
+- area: US-SD
+  name: South Dakota
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 8,842 km, 7% of the state's 133,835 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024
+        adds: 24,624 km, and 10,709 km of likely defaults
+        why: limits of the year before that HPMS 2025 leaves empty
+        status: ready
+      - id: us_sd_sioux_falls_streets
+        adds: 294 km in and around Sioux Falls, and 1,676 km that HPMS has
+        why: city streets
+        status: ready
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 32,448 km, 24% of the state's 133,835 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024_traffic
+        adds: 6,235 km
+        why: volumes of the year before that HPMS 2025 leaves empty, minor collectors and local roads
+        status: ready
+      - id: us_sd_sioux_falls_traffic_counts
+        adds: '493 places with a count, 93 of them without an HPMS volume within 30 m'
+        why: the city's own counts, adjusted by the city to an average day of the year
+        status: ready
+      - id: us_sd_local_traffic_counts
+        adds: 4,536 places with a count, 77 of them without a volume of HPMS or the state's
+        why: the counts behind estimates
+        status: ready
+      skipped:
+      - id: us_sd_aadt
+        reason: 'converted; HPMS 2025 and 2024 have its roads but for 1.3 km, measured on every row, which a release keeps (`superseded_by`): the other km that HPMS 2025 does not draw are second carriageways and ramps. Good for one volume per side, and for the years 2016 to 2024'
+    observed_speed:
+      primary: null
+      status: none
+- area: US-TN
+  name: Tennessee
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 10,493 km, 7% of the state's 156,064 km in HPMS; local roads 7 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_shelby_county_911_roads
+        adds: 7,924 km beyond HPMS, measured on every row; 7,922 km without suspected defaults
+        why: all roads of Memphis and its county; the same roads as in the state 911 file, but with clear terms and updated daily
+        status: ready
+      - id: us_tn_ng911_centerlines
+        adds: '90,533 km beyond HPMS, measured on every row; 22,840 km without suspected defaults and counties that disagree with HPMS, 7,917 of them in Shelby County, which has its own file'
+        why: county and city roads; the item asks users to hold the State harmless
+        status: check_licence
+      - id: us_tn_tdot_road_geometrics
+        adds: 49,482 km beyond HPMS, measured on every row; 20,914 km beyond HPMS and the state 911 file
+        why: field-collected, on all classes
+        status: ready
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 47,938 km, 31% of the state's 156,064 km in HPMS; local roads 1 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_tn_aadt
+        reason: '0 km beyond HPMS (random sample): each road is in the layer twice, for 2024 and 2025, and HPMS has a volume on all of them'
+    observed_speed:
+      primary: null
+      status: none
+- area: US-TX
+  name: Texas
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 37,742 km, 7% of the state's 565,121 km in HPMS; local roads 17 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_odessa_tx_roads
+        adds: 3,018 km beyond HPMS; 884 km without 30 mph
+        why: city and county roads; often differs from HPMS
+        status: ready
+      - id: us_longview_tx_streets
+        adds: 2,241 km beyond HPMS; 578 km without 30 mph
+        why: city streets; often differs from HPMS
+        status: ready
+      - id: us_college_station_tx_streets
+        adds: 695 km beyond HPMS; 296 km without suspected defaults
+        why: city streets
+        status: ready
+      - id: us_tx_txdot_roadway_inventory
+        adds: 'about 114,300 km: 117,958 km beyond HPMS (random sample), less 3,632 km that are likely the other side of divided roads'
+        why: on-system and some local roads
+        status: blocked
+        blocked_by: TxDOT's written consent is required to redistribute
+      - id: us_austin_speed_limits
+        adds: up to 4,281 km
+        why: city streets
+        status: check_licence
+      - id: us_frisco_roads
+        adds: up to 1,935 km
+        why: city streets
+        status: check_licence
+      - id: us_tx_capcog_centerlines
+        adds: about 18,900 km
+        why: ten counties around Austin
+        status: check_licence
+      - id: us_dallas_area_roads
+        adds: 24,376 km, values to check
+        why: Dallas area
+        status: check_licence
+      skipped:
+      - id: us_fort_worth_streets
+        reason: 5,502 km beyond HPMS, 1,612 km without suspected defaults, measured on every row; the values look like one per kind of street, as the city says of its other street layer ("procedurally generated"), and agree with a third source on 45% of 445 km. HPMS proves nothing here, it has 35 mph on nearly all of the city's roads
+      - id: us_tx_txdot_speed_limits
+        reason: the on-system part of the inventory, same bar on redistribution
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 148,147 km, 26% of the state's 565,121 km in HPMS; local roads 17 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_austin_radar
+        adds: a few radar sites, 2017-2021
+        why: counted, with speed
+        status: check_licence
+      skipped:
+      - id: us_tx_aadt
+        reason: 566,577 km, but redistribution is prohibited without written consent
+    observed_speed:
+      primary:
+        id: us_austin_radar
+        coverage: a few Austin radar sites, 2017-2021
+        coverage_from: catalogue
+      status: check_licence
+      fill:
+      - id: us_austin_bluetooth
+        adds: Austin corridors 2013-2021
+        why: travel speeds between readers
+        status: check_licence
+- area: US-UT
+  name: Utah
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 12,696 km, 17% of the state's 73,424 km in HPMS; local roads 24 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_ut_ugrc_roads
+        adds: 7,046 km not in HPMS
+        why: another 168,601 km look like defaults, nearly all 25 mph; kept apart
+        status: blocked
+        blocked_by: 'an indemnity to the State of Utah in the terms: out, decided on 2026-12-23'
+      - id: us_draper_ut_streets
+        adds: 301 km beyond HPMS and the limits of us_ut_ugrc_roads that are no default, measured on every row
+        why: city streets with their own limits, where the statewide file has 25 mph on all
+        status: ready
+      skipped:
+      - id: us_ut_udot_state_routes
+        reason: 11,155 km against 11,067 km of state-owned road in HPMS
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 23,860 km, one side of divided roads; with both 23,870 km, 33% of the state's 73,424 km in HPMS; local roads 1,614 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_ut_aadt
+        reason: 16,415 km against 23,870 km in HPMS
+    observed_speed:
+      primary: null
+      status: none
+- area: US-VT
+  name: Vermont
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 2,039 km, 9% of the state's 23,696 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_vt_vtrans_speed_limits
+        adds: 'about 6,000 km: 8,072 km against 2,039 km in HPMS'
+        why: certificate-based limits on state and town highways
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 6,469 km, 27% of the state's 23,696 km in HPMS; local roads 0 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_vt_aadt
+        reason: 5,765 km against 6,469 km in HPMS
+    observed_speed:
+      primary: null
+      status: none
+- area: US-VA
+  name: Virginia
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 43,826 km, 33% of the state's 131,568 km in HPMS; local roads 16,861 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_va_vgin_vdot_speed
+        adds: '1,608 km beyond HPMS, measured on every row, without 3,320 km of second carriageways that HPMS draws once'
+        why: VDOT posted limits under CC0
+        status: ready
+      - id: us_va_vdot_posted_speed_limits
+        adds: '1,298 km beyond HPMS (random sample); less beyond us_va_vgin_vdot_speed'
+        why: posted limits on secondary roads; HPMS has 8,021 km of its local limits at 25 mph
+        status: check_licence
+      - id: us_fairfax_roadways
+        adds: 22,403 km around the county, part of it on VDOT roads
+        why: city and private streets VDOT does not keep
+        status: blocked
+        blocked_by: reproduction for internal or personal use only
+      - id: us_chesterfield_county_va_roads
+        adds: '2,527 km beyond HPMS and us_va_vgin_vdot_speed, measured on every row; 2,503 km without Amelia County, which disagrees with HPMS'
+        why: local streets
+        status: blocked
+        blocked_by: 'on hold: the limits may come from Navteq'
+      - id: us_newport_news_va_streets
+        adds: '1,186 km beyond HPMS and us_va_vgin_vdot_speed, measured on every row; 328 km without suspected defaults'
+        why: city streets
+        status: blocked
+        blocked_by: 'on hold: the limits may come from Navteq'
+      skipped:
+      - id: us_blacksburg_va_roads
+        reason: 226 km beyond HPMS, 92 km without suspected defaults, measured on every row; under 300 km, so not converted
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 122,314 km (18,242 of them given to groups of roads), 93% of the state's 131,568 km in HPMS; local roads 78,236 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_va_vgin_vdot_speed
+        adds: '2,893 km beyond HPMS 2025 and 2024, measured on every row, without 3,448 km of second carriageways that HPMS draws once'
+        why: local and city roads
+        status: ready
+      skipped:
+      - id: us_va_aadt
+        reason: '5,161 km beyond HPMS (sample); terms unclear; much the same as us_va_vgin_vdot_speed'
+    observed_speed:
+      primary:
+        id: us_norfolk_speed_studies
+        coverage: 146 studies in Norfolk
+        coverage_from: catalogue
+      status: ready
+- area: US-WA
+  name: Washington
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 14,327 km, 12% of the state's 117,993 km in HPMS; local roads 4 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_wa_crab_county_road_log
+        adds: about 35,500 km of county roads; HPMS has 4 km of local limits
+        why: every county road, with lanes and surface
+        status: check_licence
+      - id: us_seattle_streets
+        adds: 2,498 km beyond HPMS; 2,007 of the 2,974 km in all are the general limit of the city, 20 mph
+        why: city streets; HPMS has 4 km of local limits in the state
+        status: ready
+      - id: us_tacoma_speed_limits
+        adds: up to 1,362 km
+        why: city streets
+        status: check_licence
+      - id: us_jefferson_county_wa_roads
+        adds: 649 km beyond HPMS, measured on every row; 649 km without suspected defaults
+        why: local streets
+        status: ready
+      skipped:
+      - id: us_wa_wsdot_legal_speed_limits
+        reason: about 11,300 km after halving directions, against 11,348 km in HPMS
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 34,749 km, 29% of the state's 117,993 km in HPMS; local roads 4 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_seattle_counts
+        adds: 64,667 studies on city streets
+        why: counted; needs geocoding
+        status: ready
+      skipped:
+      - id: us_wa_aadt
+        reason: 11,364 km of state highways HPMS covers
+    observed_speed:
+      primary:
+        id: us_wa_uw_loops
+        coverage: Seattle freeways, 2015 only
+        coverage_from: catalogue
+      status: check_licence
+- area: US-WV
+  name: West Virginia
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 6,849 km, 10% of the state's 65,931 km in HPMS; local roads 2 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2022
+        adds: 1,020 km beyond HPMS 2025 and 2024, 27 km of them likely defaults
+        why: limits that the state sent in 2022 and not in the later years; order 2025, then 2024, then 2022
+        status: ready
+      skipped:
+      - id: us_wv_wvdot_speed_limit
+        reason: '48 km beyond HPMS (random sample)'
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 56,665 km (11,019 of them given to groups of roads), 86% of the state's 65,931 km in HPMS; local roads 35,748 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_wv_aadt
+        reason: 56,665 km, the same as HPMS
+    observed_speed:
+      primary: null
+      status: none
+- area: US-WI
+  name: Wisconsin
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 10,320 km, 6% of the state's 186,306 km (FHWA, table HM-20, 2022); local roads 0 km. HPMS lists 371,318 km, of which 184,891 are the other direction of the same roads
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21; split by facility_type and the state''s length on 2026-12-23'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024
+        adds: 447 km, and 2 km of likely defaults; and it replaces the principal arterials and other freeways of 2025, 8,076 km
+        why: 2025 has 55 mph on 92% of the first and 65 mph on 71% of the second, and where the years differ the state 911 file has the 2024 value at 58 places against 15, and at 157 against 48
+        status: ready
+      - id: us_columbia_county_wi_roads
+        adds: 2,836 km beyond HPMS, measured on every row; 1,906 km without suspected defaults
+        why: county, town and village roads with clear terms
+        status: ready
+      - id: us_wood_county_wi_roads
+        adds: 734 km beyond HPMS 2024 and 2025, measured on every row; 140 km without suspected defaults
+        why: county, town and village roads
+        status: ready
+      - id: us_waupaca_county_wi_roads
+        adds: 2,734 km beyond HPMS, measured on every row; 2,062 km without suspected defaults
+        why: county, town and village roads with clear terms; 47% of 168 shared km has the limit HPMS gives, so all of it counts as doubtful
+        status: ready
+      - id: us_wi_ng911_centerlines
+        adds: 'about 98,000 km: 108,404 km against 10,356 km in HPMS'
+        why: county and town roads statewide
+        status: check_licence
+      - id: us_madison_mpo_centerlines
+        adds: up to 7,960 km
+        why: regional local roads, but a planning value
+        status: check_licence
+      skipped:
+      - id: us_dane_county_wi_centerlines
+        reason: inside the statewide file
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 47,594 km, one side of divided roads, 26% of the state's 186,306 km (FHWA, table HM-20, 2022); with both sides 65,741 km; local roads 19 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21; split by facility_type and the state''s length on 2026-12-23'
+      status: ready
+      skipped:
+      - id: us_wi_aadt
+        reason: 27,090 count points; HPMS lists 65,741 km
+    observed_speed:
+      primary: null
+      status: none
+- area: US-WY
+  name: Wyoming
+  themes:
+    speed_limit:
+      primary:
+        id: us_fhwa_hpms_2025
+        coverage: 8,738 km, 20% of the state's 42,704 km in HPMS; local roads 249 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      fill:
+      - id: us_fhwa_hpms_2024
+        adds: 811 km, and 127 km of likely defaults
+        why: limits of the year before that HPMS 2025 leaves empty
+        status: ready
+    traffic_volume:
+      primary:
+        id: us_fhwa_hpms_2025_traffic
+        coverage: 41,079 km, one side of divided roads; with both 42,581 km (15,805 of them given to groups of roads), 100% of the state's 42,704 km in HPMS; local roads 16,777 km
+        coverage_from: 'measured: SoQL sum of sectionlength, 2026-12-21'
+      status: ready
+      skipped:
+      - id: us_wy_aadt
+        reason: 'state system; HPMS has a volume on all but 122 km of the 42,703 km of the state'
+    observed_speed:
+      primary: null
+      status: none

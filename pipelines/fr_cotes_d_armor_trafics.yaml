@@ -1,0 +1,56 @@
+# Côtes-d'Armor, mean daily traffic of 2025 (TMJA) on the counted sections of the département's roads, all vehicles, both directions together. A section can have
+# several rows with the same count: its main line, and pieces such as the arms of a roundabout (D768_G10).
+id: fr_cotes_d_armor_trafics
+
+fetch:
+  method: file
+  files:
+    sections.geojson: https://datarmor.cotesdarmor.fr/data-fair/api/v1/datasets/trafic-routier-par-section-sur-le-reseau-departemental-costarmoricain-de-2025/convert
+    second.zip: https://datarmor.cotesdarmor.fr/data-fair/api/v1/datasets/trafic-routier-par-section-sur-le-reseau-departemental-costarmoricain-de-2025/raw
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/trafic-routier-par-section-sur-le-reseau-departemental-costarmoricain-de-2025/", says: ['"license": "fr-lo"']}
+  publisher_record.json: {url: "https://datarmor.cotesdarmor.fr/data-fair/api/v1/datasets/trafic-routier-par-section-sur-le-reseau-departemental-costarmoricain-de-2025", says: ['2014/05/Licence_Ouverte.pdf', 'Licence Ouverte / Open Licence']}
+
+read: >-
+  select * exclude geom, ST_Transform(case when len(ST_Dump(geom)) = 1 then (ST_Dump(geom))[1].geom else geom end, 'EPSG:2154', 'EPSG:4326') as line
+  from (select * replace (geom::geometry as geom) from ST_Read('{dir}/sections.geojson'))
+
+columns:
+  source_record_id: Identifiant
+  road_ref: "case when axe[1] = 'D' then regexp_replace(axe, '_.*$', '') end"
+  route_id: axe
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  direction: "'both'"
+  length_source_m: cumulf - cumuld
+  year: annee_trafic::int
+  geometry: line
+
+extra:
+  section: nom_section
+  count_method: "case type_compteur when 'Permanent' then 'permanent counter' when 'Tournant' then 'temporary counter, in turn' end"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: TMJA::varchar
+    basis: "'counted'"                    # "sur la base de mesures réalisées par des compteurs tournants ou permanents"
+    valid_range: [1, 200000]
+    extra:
+      heavy_vehicles_per_day: TMJA_pl
+      heavy_share_pct: pc_pl
+      aadt_direction_1: tmja_tv_sens_1
+      aadt_direction_2: tmja_tv_sens_2
+
+areas: {FR-22: }
+
+expected:
+  traffic: {rows: "select count(*) from ST_Read('/vsizip/{dir}/second.zip/v_gpv_gl_trafic_all 2025 - EPSG2154.geojson')"}
+
+sample:
+  against: the publisher's original file
+  max_offset_m: 0.05
+  sql: >-
+    select Identifiant as id, TMJA::varchar, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') from ST_Read('/vsizip/{dir}/second.zip/v_gpv_gl_trafic_all 2025 - EPSG2154.geojson') where id in ({ids})

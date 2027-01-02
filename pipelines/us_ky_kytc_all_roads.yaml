@@ -1,0 +1,93 @@
+# Kentucky, the Transportation Cabinet's road data cut at every change of any attribute.
+# KRS 189.390(3) sets 55 mph on state highways other than interstates and parkways, and 35 in a business or residential district, unless the
+# Cabinet sets another limit by official order (read 2026-12-22, apps.legislature.ky.gov/law/statutes/statute.aspx?id=52569). So state roads
+# at 55 or 35 without an order number probably have the limit in law; the file calls their limit posted all the same, so they are posted, with the flag general_limit_likely. An order can be missing: where the 911 file (us_ky_911_centerlines) has a limit on
+# the 55s, 14% of the km differs. Of the 2,207 km of them inside city limits 5% is 35 or less there, so no sign of a general mistake.
+# A divided highway at 55 without an order is doubtful: many of them, such as KY-3690, have a higher limit on the ground. They keep the value and get
+# the flag default_doubtful.
+id: us_ky_kytc_all_roads
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KY_All_Roads_Assets_Flattened/FeatureServer/0
+      where: Speed_Limit_Posted_MPH > 0
+      columns: OBJECTID,Begin_Milepoint,End_Milepoint,Cardinality,City,County_Name,Direction,Functional_Class,Government_Level,Lanes_Total_Number_Driving,Lane_Width_Feet,Median_Type,Road_Name,Road_Shield_Label,Route,Route_Unique_Identifier,Route_Prefix,Route_Section,Route_Type,Speed_Limit_Official_Order,Speed_Limit_Posted_MPH,Surface_Type,Type_Operation,Last_Update_Date
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/6202f8469aeb435cbf110e6fc484ac8c?f=json", says: ['KYTC publishes this data under the Creative Commons Zero (CC0) license']}
+
+areas: {US-KY: }
+
+read: >-
+  select *, coalesce(Speed_Limit_Posted_MPH in (35, 55) and Speed_Limit_Official_Order is null and Government_Level = 'State Maintained Roads'
+  and Route_Prefix <> 'XX' and Functional_Class <> 'Interstate', false) as by_law from (
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","Begin_Milepoint":"DOUBLE","End_Milepoint":"DOUBLE","Cardinality":"VARCHAR","City":"VARCHAR","County_Name":"VARCHAR",
+  "Direction":"VARCHAR","Functional_Class":"VARCHAR","Government_Level":"VARCHAR","Lanes_Total_Number_Driving":"INTEGER","Lane_Width_Feet":"INTEGER","Median_Type":"VARCHAR",
+  "Road_Name":"VARCHAR","Road_Shield_Label":"VARCHAR","Route":"VARCHAR","Route_Unique_Identifier":"VARCHAR","Route_Prefix":"VARCHAR","Route_Section":"INTEGER","Route_Type":"VARCHAR",
+  "Speed_Limit_Official_Order":"BIGINT","Speed_Limit_Posted_MPH":"INTEGER","Surface_Type":"VARCHAR","Type_Operation":"VARCHAR","Last_Update_Date":"BIGINT"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: County_Name
+  road_name: nullif(trim(Road_Name), '')
+  road_ref: case when Route_Prefix in ('KY', 'US', 'I') then Route end
+  route_id: Route_Unique_Identifier
+  route_from: Begin_Milepoint             # miles
+  route_to: End_Milepoint
+  # the non-cardinal side of a divided road has its own line; which way lines are drawn is not written down
+  direction: "case when Type_Operation = 'Two-Way' then 'both' when Type_Operation is not null then 'one_way' else 'unknown' end"
+  road_type: "case when Type_Operation = 'Two-Way' then 'two_way' when Type_Operation is not null then 'one_way' end"
+  functional_class: >-
+    case Functional_Class when 'Interstate' then 'interstate' when 'Principal Arterial - Other Freeways and Expressway' then 'other_freeway_expressway'
+    when 'Principal Arterial - Other' then 'other_principal_arterial' when 'Minor Arterial' then 'minor_arterial' when 'Major Collector' then 'major_collector'
+    when 'Minor Collector' then 'minor_collector' when 'Local' then 'local' end
+  functional_class_original: Functional_Class
+  length_source_m: (End_Milepoint - Begin_Milepoint) * 1609.344
+  year: "null"                            # the publisher names none: extracted every week
+  geometry: line
+
+flags:
+  general_limit_likely: by_law
+  default_doubtful: by_law and Speed_Limit_Posted_MPH = 55 and Type_Operation = 'One Side of Divided Highway'
+
+extra:
+  official_order: Speed_Limit_Official_Order
+  owner: lower(Government_Level)
+  direction_name: lower(Direction)
+  cardinality: lower(Cardinality)
+  operation: lower(Type_Operation)
+  lanes: nullif(Lanes_Total_Number_Driving, 0)
+  lane_width_ft: nullif(Lane_Width_Feet, 0)
+  surface: lower(Surface_Type)
+  city: nullif(trim(City), '')
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: Speed_Limit_Posted_MPH::varchar
+    # The publisher's words for the two fields: "Speed limited posted along roadway", and "Speed limit for road segment designated by an Official Order". The value is
+    # the first one, so every row is posted. Our doubt where the number is that of the law and no order is named is the flag general_limit_likely.
+    basis: "'posted'"
+    valid_range: [10, 70]
+
+expected:                                 # the server's counts by value on 2026-12-22, added up
+  speed_limits: {rows: select 362801 + 66207 + 35764 + 15252 + 13822 + 3515 + 3092 + 1674 + 1534 + 362 + 207 + 33}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KY_All_Roads_Assets_Flattened/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,Speed_Limit_Posted_MPH", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'Speed_Limit_Posted_MPH', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

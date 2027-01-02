@@ -1,0 +1,45 @@
+# Sioux Falls, South Dakota, surface, lanes and width of the same streets as us_sd_sioux_falls_streets. AS/CON is a code that the city does not explain (asphalt over concrete, most likely), so it has no surface here and stays in surface_original; PAPER is a street that was never built, and gets no surface.
+# SURFWID is the width of the surface in feet; STREETWIDTH, mostly 4 ft more, takes in the gutters and is kept beside it. Lanes: 2 on 90% of the km, so part of them may be filled in; parking lanes are apart.
+id: us_sd_sioux_falls_streets_attributes
+
+raw_of: us_sd_sioux_falls_streets                 # the same pages, downloaded once
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'STATUS' = 'Active' and coalesce(p->>'UNITTYPE', '') <> 'VACATE' and (p->>'SURFTYPE' in ('ASPHLT', 'CONC', 'GRAVEL', 'AS/CON', 'COBBLE') or (p->>'NOLANES')::int > 0 or (p->>'SURFWID')::double > 0)
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'STREETNAME'), '')
+  road_ref: "case trim(p->>'PRTYP1') when 'I' then 'I-' || trim(p->>'HWYNO1') when 'HWY' then 'HWY ' || trim(p->>'HWYNO1') end"   # HWY for state and county roads alike, as the city writes it; ROUTE is no road number
+  route_id: p->>'GISID'
+  # ONEWAY has FT, TF or nothing, and the publisher does not say what they mean; the code is in `extra`.
+  direction: "'unknown'"
+  road_type: "case when trim(p->>'STREETNAME') like '% RAMP' then 'ramp' end"
+  functional_class_original: nullif(trim(p->>'UNITTYPE'), '')
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(p->>'SURFTYPE', 'PAPER')", codes: {ASPHLT: asphalt, CONC: concrete, GRAVEL: gravel, COBBLE: sett}, one_value: false}
+      lanes: {value: "nullif(p->>'NOLANES', '0')", valid_range: [1, 8]}
+      paved_width_m: {value: "nullif((p->>'SURFWID')::double, 0)", unit: ft, valid_range: [6, 200]}
+    extra:
+      oneway_code: p->>'ONEWAY'
+      street_width_ft: nullif((p->>'STREETWIDTH')::double, 0)
+      parking_lanes: (p->>'PARKLANES')::int
+
+areas: {US-SD: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 10796, values: {surface: select 10794, lanes: select 10782, paved_width_m: select 9659}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://gis.siouxfalls.gov/arcgis/rest/services/Data/Transportation/MapServer/6/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SURFTYPE,NOLANES,SURFWID", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (nullif(p->>'SURFTYPE', 'PAPER')), 'lanes=' || (nullif(p->>'NOLANES', '0')), 'paved_width=' || (nullif((p->>'SURFWID')::double, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

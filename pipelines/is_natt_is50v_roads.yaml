@@ -1,0 +1,62 @@
+# Iceland, surface of the roads in the national map IS 50V (scale 1:50,000), layer samgongur_linur, edition of 2026-08-25: public and private roads, town streets and highland tracks, a line each.
+# The map has three of its eleven surface codes in use: 10 "Bundið", bound but not said with what (asphalt, chip seal or concrete), given here as `paved`; 21 "Möl", gravel; 20 "Óbundið", loose and not said what, given as `unpaved`.
+# No lanes and no widths: the road type (extra.road_type) has a width only in its definition (A, B, C, D and the highland classes F1 to F3), so no width is derived from it.
+# LEFT OUT: 15,449 of 58,285 lines, 1,419 km, that the file itself gives to a private map firm, as owner (gagnaeigandi) or as source (heimild): Samsýn and Loftmyndir ehf. 14,902 of them are public roads that are no numbered ones ("Almennir vegir"). The institute releases the whole map under CC BY 4.0,
+# but does not say on what terms it has the firms' lines, so they stay out until that is settled. To take them in again, drop the `where` in `read` and in `expected`. "Loftmynd" as the source of 42 lines is the plain word for an aerial picture, not the firm: they stay.
+# The other owners are the road administration (Vg, Vegagerðin), the institute itself (NÁTT), the city of Reykjavík (LUKR) and Hafnarfjörður; extra.data_owner and extra.data_source have them.
+# A person downloaded the file at the `by_hand` page into raw/is_natt_is50v_roads/by_hand/ (2026-12-23).
+id: is_natt_is50v_roads
+extensions: [sqlite_scanner]
+
+fetch:
+  method: file
+  by_hand: https://www.natt.is/is/midlun/opin-gogn/nidurhal-gagna
+  files:
+    roads.zip: "file://$RST_DATA/raw/is_natt_is50v_roads/by_hand/*.zip"
+unpack: [roads.zip]
+
+licence_evidence:
+  open_data.html: {url: "https://www.natt.is/is/midlun/opin-gogn", says: ['CC BY 4.0', 'Opin gögn Náttúrufræðistofnunar']}
+
+read: >-
+  select * exclude geom, ST_Transform(ST_Force2D(geom::geometry), 'EPSG:8088', 'EPSG:4326') as line from ST_Read('{unpacked}/is_50v_samgongur_epsg_8088.gpkg', layer='samgongur_linur')
+  where coalesce(gagnaeigandi, '') not like '%Samsýn%' and coalesce(heimild, '') not like '%Samsýn%' and coalesce(gagnaeigandi, '') not like '%Loftmyndir%' and coalesce(heimild, '') not like '%Loftmyndir%'
+
+columns:
+  source_record_id: objectid
+  road_name: nullif(trim(nafnfitju), '')
+  route_id: nullif(trim(vegnr), '')       # the road administration's road number
+  functional_class_original: "case vegflokkun when 1 then 'Stofnvegur' when 2 then 'Tengivegur' when 3 then 'Héraðsvegur' when 4 then 'Landsvegur' when 5 then 'Almennir vegir' when 8 then 'Stofnvegur um hálendið' when 11 then 'Sveitarfélagsvegir' when 12 then 'Einkavegir' end"
+  direction: "'unknown'"
+  year: "null"                           # the publisher names none: the page names no edition; only the file bears a day in August 2026
+  geometry: line
+
+flags:
+  private_road: coalesce(vegflokkun = 12, false)
+
+tables:
+  road_attributes:
+    where: "true"
+    attributes:
+      surface:
+        value: slitlag
+        codes: {'10': paved, '20': unpaved, '21': gravel}
+    extra:
+      road_section: nullif(trim(kaflanr), '')   # the road administration's section of that road
+      road_type: nullif(trim(vegtegund), '')
+      data_owner: nullif(trim(gagnaeigandi), '')
+      data_source: nullif(trim(heimild), '')
+      source_date: dagsheimildar::date::varchar
+      tunnel: case when einingvegakerfis = 4 then true end
+
+areas: {IS: }
+
+expected:                                 # counted with Python's sqlite3 in the GeoPackage
+  road_attributes: {rows: select 58285 - 15449, values: {surface: select 21271 + 614 + 20951}}
+
+sample:
+  against: the values in the GeoPackage read as an SQLite table, not with GDAL (one download by hand); the line is from the same file
+  max_offset_m: 0.05
+  sql: >-
+    select s.objectid::varchar, 'surface=' || s.slitlag::varchar, ST_Transform(ST_Force2D(g.geom::geometry), 'EPSG:8088', 'EPSG:4326') from sqlite_scan('{unpacked}/is_50v_samgongur_epsg_8088.gpkg', 'samgongur_linur') s
+    join ST_Read('{unpacked}/is_50v_samgongur_epsg_8088.gpkg', layer='samgongur_linur') g on g.objectid = s.objectid where s.objectid::varchar in ({ids})

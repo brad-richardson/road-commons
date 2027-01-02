@@ -1,0 +1,660 @@
+country,area,theme,class,source,km,basis,overlap,note
+US,US,limits,mixed,us_fhwa_hpms_2025,759969,measured,none,"1,119,994 km have a value; less 313,389 km of likely class defaults (324 of them in Puerto Rico; Wisconsin's 952 km not among them: HPMS 2024 counts there, also on 849 km of freeways, of which 262 km are likely defaults that are still in this number), 28,303 km of non-inventory and unbuilt rows, 11,163 km in Missouri, 6,794 km in Puerto Rico, whose lines are OpenStreetMap's (leave_out in rst/release_known.yaml), and 114 km of flagged Interstates in California and North Carolina"
+US,US-MO,limits,mixed,us_fhwa_hpms_2024,11162,measured,none,"instead of HPMS 2025, whose values are wrong here (35 mph on all of I-70); the 2024 release has 45 to 70"
+US,US-AL,limits,mixed,us_fhwa_hpms_2024,13503,measured,subtracted,"limits that HPMS 2025 leaves empty, by route id, milepoint and position"
+US,US-AR,limits,mixed,us_fhwa_hpms_2024,4304,measured,subtracted,"limits that HPMS 2025 leaves empty; on shared roads a quarter has another value in 2025, so some may be out of date"
+US,US-SD,limits,mixed,us_fhwa_hpms_2024,24624,measured,subtracted,"limits that HPMS 2025 leaves empty"
+US,US-MI,limits,mixed,us_fhwa_hpms_2024,1216,measured,subtracted,"limits that HPMS 2025 leaves empty"
+US,US-WY,limits,mixed,us_fhwa_hpms_2024,811,measured,subtracted,"limits that HPMS 2025 leaves empty"
+US,US-AZ,limits,mixed,us_fhwa_hpms_2024,543,measured,subtracted,"limits that HPMS 2025 leaves empty; without ramps, which are 448 km more"
+US,US-ID,limits,mixed,us_fhwa_hpms_2024,473,measured,subtracted,"limits that HPMS 2025 leaves empty"
+US,US-WI,limits,mixed,us_fhwa_hpms_2024,447,measured,subtracted,"limits that HPMS 2025 leaves empty; it also replaces 2025 on principal arterials and on 849 km of other freeways, which adds no km; 262 km of these freeways are likely defaults"
+US,US-MI,limits,default,us_fhwa_hpms_2024,180,measured,subtracted,"likely defaults, as in Alabama"
+US,US-WY,limits,default,us_fhwa_hpms_2024,127,measured,subtracted,"likely defaults, as in Alabama"
+US,US-ID,limits,default,us_fhwa_hpms_2024,120,measured,subtracted,"likely defaults, as in Alabama"
+US,US-WI,limits,default,us_fhwa_hpms_2024,264,measured,subtracted,"likely defaults, as in Alabama; 262 km of them on freeways other than Interstates, taken off the line of HPMS 2025"
+US,US-AL,limits,default,us_fhwa_hpms_2024,2204,measured,subtracted,"likely defaults: one value on 90% of a county's km in a road class"
+US,US-AR,limits,default,us_fhwa_hpms_2024,295,measured,subtracted,"likely defaults, as in Alabama"
+US,US-SD,limits,default,us_fhwa_hpms_2024,10709,measured,subtracted,"likely defaults, as in Alabama"
+US,US-SD,limits,mixed,us_sd_sioux_falls_streets,111,measured,subtracted,"beyond HPMS; without suspected defaults"
+US,US-SD,limits,default,us_sd_sioux_falls_streets,183,measured,subtracted,"beyond HPMS; 25 mph on residential, local and private streets"
+US,US-AZ,limits,mixed,us_fhwa_hpms_2022,12997,measured,subtracted,"limits of 2022 that HPMS 2025 and 2024 leave empty; neither 25 nor 65 mph, the state's general limits; without ramps, which are 260 km more"
+US,US-AZ,limits,default,us_fhwa_hpms_2022,7095,measured,subtracted,"limits of 2022 that HPMS 2025 and 2024 leave empty; 25 mph, which the law gives business and residence districts, and 65 on other roads (flag may_be_general_limit), or one limit on nearly all roads of a class in a county; nothing says whether somebody set them"
+US,US-LA,limits,mixed,us_fhwa_hpms_2022,1193,measured,subtracted,"limits of 2022 that HPMS 2025 leaves empty; none of the state's general limits (55, 65, 70)"
+US,US-LA,limits,default,us_fhwa_hpms_2022,21752,measured,subtracted,"limits of 2022 that HPMS 2025 leaves empty; 55, 65 and 70 mph, which the law gives a road where nobody set another one (flag may_be_general_limit); nothing says whether somebody did; ramps, 879 km more, all have 55"
+US,US-NC,limits,mixed,us_fhwa_hpms_2022,16430,measured,subtracted,"limits of 2022 that HPMS 2025 leaves empty; neither 35 nor 55 mph, the state's general limits, so by the state's own words an ordinance set them"
+US,US-NC,limits,default,us_fhwa_hpms_2022,74383,measured,subtracted,"limits of 2022 that HPMS 2025 leaves empty; 35 and 55 mph, which hold in towns and outside where there is no ordinance (flag may_be_general_limit); the state does not say which rows have one"
+US,US-NC,limits,mixed,us_wake_county_nc_streets,6547,measured,subtracted,"Wake County, beyond HPMS 2025 and 2022; 25 mph on 84%; not compared with us_nc_ncdot_speed_limits"
+US,US-NC,limits,default,us_wake_county_nc_streets,392,measured,subtracted,"Wake Forest and Zebulon, where one value stands on nearly every street of a class"
+US,US-OK,limits,mixed,us_fhwa_hpms_2022,11287,measured,subtracted,"limits of 2022 that HPMS 2025 leaves empty; 65 mph on 6,500 km of state highways, for which the law names no number"
+US,US-OK,limits,default,us_fhwa_hpms_2022,5348,measured,subtracted,"limits of 2022 that HPMS 2025 leaves empty; one limit on nearly all roads of a class in a county, or 55 mph on roads that are no state highways, the law's limit on county roads (flag may_be_general_limit)"
+US,US-WV,limits,mixed,us_fhwa_hpms_2022,484,measured,subtracted,"limits of 2022 that HPMS 2025 leaves empty; neither 55 nor 25 mph, the state's general limits"
+US,US-WV,limits,default,us_fhwa_hpms_2022,536,measured,subtracted,"limits of 2022 that HPMS 2025 leaves empty; 55 and 25 mph, which the law gives open country roads and business and residence districts (flag may_be_general_limit); nothing says whether somebody set them"
+US,US,limits,default,us_fhwa_hpms_2025,313065,measured,none,"likely class defaults, flagged by the pipeline; without 324 km in Puerto Rico, whose lines are OpenStreetMap's (leave_out in rst/release_known.yaml)"
+US,US-AK,limits,mixed,us_ak_akdot_speed_limit,7055,measured,subtracted,
+US,US-AK,limits,default,us_ak_akdot_speed_limit,5905,measured,subtracted,one value in five borough and city files
+US,US-KY,limits,set,us_ky_kytc_all_roads,27,measured,subtracted,"beyond HPMS, on every row, without 1,861 km that are the other side of divided highways or lie beside an HPMS road drawn once; 12,143 km in all, which tell ordered limits from the limit in law"
+US,US-KY,limits,default,us_ky_kytc_all_roads,15,measured,subtracted,"called posted by the state, probably the limit in law, no order named; without 452 km that are the other side of divided highways or lie beside an HPMS road drawn once"
+US,US-MA,limits,set,us_ma_massdot_road_inventory_2025,6564,measured,subtracted,"3,567 km posted, 2,997 km by regulation"
+US,US-MA,limits,set,us_ma_massdot_speed_limit_signs,,,none,"12,759 speed limit signs along state roads, points"
+US,US-UT,limits,mixed,us_ut_ugrc_roads,7038,measured,subtracted,"rows that do not look like a default, without 8 km of roads not built; old limits on freeways, HPMS is better there"
+US,US-UT,limits,mixed,us_draper_ut_streets,301,measured,subtracted,beyond HPMS and the limits of us_ut_ugrc_roads that are no default
+US,US-UT,limits,default,us_ut_ugrc_roads,168281,measured,subtracted,"25 mph on every local street, ramps at 40, unpaved roads at 45; less 289 km that us_draper_ut_streets has with real limits and 31 km of roads not built"
+US,US-VA,limits,set,us_va_vgin_vdot_speed,1608,measured,subtracted,"beyond HPMS, on every row, without 3,320 km that are the second carriageway of a road HPMS draws once; 50,160 km in all"
+US,US-OH,limits,mixed,us_columbus_regional_centerlines,6008,measured,subtracted,without 3 km of paper streets
+US,US-OH,limits,default,us_columbus_regional_centerlines,8356,measured,subtracted,25 mph on local and private streets and ramps; without 26 km of paper streets
+US,US-MD,limits,mixed,us_prince_georges_county_md_streets,7620,measured,subtracted,"at least: 8,103 km less all 483 km that HPMS has in the county; on hold: CC BY 4.0 and ""requires approval"" in the same metadata"
+US,US-CO,limits,mixed,us_co_cdot_highways,6573,measured,subtracted,
+US,US-MI,limits,mixed,us_mi_mdot_speed_limits,10600,measured,subtracted,indemnity
+US,US-OH,limits,mixed,us_oh_odot_road_inventory,184300,measured,subtracted,"199,317 km beyond HPMS, less 12,805 km that lie on a line of us_columbus_regional_centerlines, measured on every row, and less 2,204 km for the other side of divided roads, estimated from a sample; us_oh_lbrs_centerlines has the same roads with better limits, 189,973 km"
+US,US-ND,limits,default,us_nd_ng911_roads,116600,sampled,subtracted,45 mph on 70%; the other side of divided roads is not taken off
+US,US-NC,limits,mixed,us_nc_ncdot_speed_limits,4735,sampled,subtracted,"beyond HPMS 2025 and 2022, which has the state's own limits of that year (95,345 km before that); 85% of the rest is 55 mph, the general limit; from a sample of 4,000 rows"
+US,US-WI,limits,mixed,us_wi_ng911_centerlines,82215,sampled,subtracted,"without Waupaca and Columbia County, which have their own rows"
+US,US-WI,limits,mixed,us_columbia_county_wi_roads,1906,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-WI,limits,default,us_columbia_county_wi_roads,930,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-WI,limits,default,us_waupaca_county_wi_roads,2734,measured,subtracted,beyond HPMS; doubtful: 47% of 168 shared km has the limit HPMS gives; on 672 km one value also stands on 90% of a road class
+US,US-TN,limits,mixed,us_tn_ng911_centerlines,14923,measured,subtracted,"beyond HPMS; without Shelby County, which has its own row, suspected defaults, and counties that disagree with HPMS on more than 40% of the shared km"
+US,US-TN,limits,mixed,us_shelby_county_911_roads,7922,measured,subtracted,beyond HPMS; 30 mph on 59% of these km; the state 911 file has the same roads
+US,US-TN,limits,default,us_tn_ng911_centerlines,67694,measured,subtracted,"beyond HPMS; 43,893 km where one value stands on 90% of a county or road class, and 23,801 km in counties that agree with HPMS on less than 60% of the shared km"
+US,US-KY,limits,mixed,us_ky_911_centerlines,15697,measured,subtracted,"beyond HPMS and us_ky_kytc_all_roads; without suspected defaults and counties that disagree with HPMS on more than 40% of the shared km"
+US,US-KY,limits,default,us_ky_911_centerlines,8341,measured,subtracted,"beyond HPMS and us_ky_kytc_all_roads; 4,435 km where one value stands on 90% of a county or road class, and 3,906 km in counties that agree with HPMS on less than 60% of the shared km"
+US,US-MN,limits,mixed,us_mn_metro_road_centerlines,8107,measured,subtracted,"beyond HPMS; without suspected defaults and counties that disagree with HPMS on more than 40% of the shared km"
+US,US-MN,limits,default,us_mn_metro_road_centerlines,19037,measured,subtracted,"beyond HPMS; 3,736 km where one value stands on 90% of a county or road class, and 15,301 km in counties that agree with HPMS on less than 60% of the shared km"
+US,US-CA,limits,mixed,us_san_jose_ca_streets,711,measured,subtracted,"beyond HPMS; without suspected defaults and counties that disagree with HPMS on more than 40% of the shared km"
+US,US-CA,limits,default,us_san_jose_ca_streets,3664,measured,subtracted,"beyond HPMS; 3,664 km where one value stands on 90% of a county or road class, and 0 km in counties that agree with HPMS on less than 60% of the shared km"
+US,US-CO,limits,mixed,us_boulder_county_co_streets,4626,measured,subtracted,"beyond HPMS; without suspected defaults and counties that disagree with HPMS on more than 40% of the shared km"
+US,US-CO,limits,default,us_boulder_county_co_streets,1403,measured,subtracted,"beyond HPMS; 574 km where one value stands on 90% of a county or road class, and 829 km in counties that agree with HPMS on less than 60% of the shared km"
+US,US-VA,limits,mixed,us_chesterfield_county_va_roads,2503,measured,subtracted,"beyond HPMS and us_va_vgin_vdot_speed"
+US,US-VA,limits,mixed,us_newport_news_va_streets,328,measured,subtracted,beyond HPMS and us_va_vgin_vdot_speed; without suspected defaults
+US,US-VA,limits,default,us_newport_news_va_streets,858,measured,subtracted,beyond HPMS and us_va_vgin_vdot_speed; one value stands on 90% of a road class
+US,US-FL,limits,default,us_citrus_county_fl_streets,4595,measured,subtracted,"beyond HPMS; doubtful: 38% of 153 shared km has the limit HPMS gives"
+US,US-OR,limits,mixed,us_medford_or_roads,3635,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-OR,limits,default,us_medford_or_roads,6905,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-OR,limits,mixed,us_bend_or_streets,82,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-OR,limits,default,us_bend_or_streets,675,measured,subtracted,beyond HPMS; one value stands on 90% of a road class
+US,US-CO,limits,mixed,us_mesa_county_co_roads,4686,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-CO,limits,default,us_mesa_county_co_roads,145,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-CA,limits,mixed,us_napa_county_ca_roads,1424,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-ID,limits,mixed,us_ada_county_roads,1307,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-ID,limits,default,us_ada_county_roads,3733,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-MI,limits,mixed,us_ottawa_county_mi_streets,745,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-MI,limits,default,us_ottawa_county_mi_streets,1296,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-WA,limits,mixed,us_jefferson_county_wa_roads,649,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-FL,limits,mixed,us_tampa_fl_streets,536,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-FL,limits,default,us_tampa_fl_streets,2015,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-GA,limits,mixed,us_brookhaven_ga_streets,477,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-GA,limits,mixed,us_sandy_springs_streets,306,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-GA,limits,default,us_sandy_springs_streets,571,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-MN,limits,mixed,us_clay_county_mn_roads,552,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-MN,limits,default,us_clay_county_mn_roads,2809,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-NY,limits,set,us_nyc_vzv_speed_limits,510,measured,subtracted,beyond HPMS; signed limits
+US,US-NY,limits,default,us_nyc_vzv_speed_limits,5821,measured,subtracted,"beyond HPMS; 5,762 km with the 25 mph that the law sets without a sign, 59 km of other limits without a sign"
+US,US-TX,limits,default,us_fort_worth_streets,5502,measured,subtracted,"beyond HPMS; doubtful: 3,912 km have the 30 mph of residential streets, and on 445 km that a third source has, 45% agree; HPMS itself has 35 mph on 92% of the compared roads and proves nothing; not converted"
+US,US-NE,limits,mixed,us_sarpy_county_ne_roads,2135,measured,subtracted,"beyond HPMS; roads of the county, its cities and districts, without suspected defaults"
+US,US-NE,limits,default,us_sarpy_county_ne_roads,88,measured,subtracted,"beyond HPMS; 62 km of roads of the state, where the limits are probably old, and 27 km of likely defaults"
+US,US-WI,limits,mixed,us_wood_county_wi_roads,141,measured,subtracted,"beyond HPMS 2024 and 2025; without suspected defaults"
+US,US-WI,limits,default,us_wood_county_wi_roads,593,measured,subtracted,"beyond HPMS 2024 and 2025; one value stands on 90% of a road class"
+US,US-IN,limits,mixed,us_bloomington_in_roads,395,measured,subtracted,"beyond HPMS; roads of the city, the county and Ellettsville, without suspected defaults"
+US,US-IN,limits,default,us_bloomington_in_roads,518,measured,subtracted,"beyond HPMS; 453 km of local streets at 25 in the city and 30 in the county, and 65 km of roads of the state, where the limits are probably old"
+US,US-DC,limits,default,us_dc_ddot_roadway_block,871,measured,subtracted,"beyond HPMS; 387 km are probably the legal default of 20 mph; the rest is doubtful: 51% of 351 shared km has the limit HPMS gives"
+US,US-CT,limits,mixed,us_hartford_ct_streets,385,measured,subtracted,"beyond HPMS; streets of the city"
+US,US-CT,limits,default,us_hartford_ct_streets,40,measured,subtracted,"beyond HPMS; ramps and expressways, where the limits are probably wrong"
+US,US-GA,limits,default,us_stonecrest_ga_posted_limits,282,measured,subtracted,"beyond HPMS; read from signs, but 28% of 33 shared km has the limit HPMS gives"
+US,US-GA,limits,mixed,us_johns_creek_streets,138,measured,subtracted,beyond HPMS; without suspected defaults; car parks left out
+US,US-GA,limits,default,us_johns_creek_streets,422,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-GA,limits,mixed,us_douglas_county_ga_roads,402,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-CA,limits,mixed,us_santa_ana_ca_streets,105,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-CA,limits,default,us_santa_ana_ca_streets,869,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-CA,limits,mixed,us_santa_monica_ca_streets,102,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-CA,limits,default,us_santa_monica_ca_streets,233,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-VA,limits,mixed,us_blacksburg_va_roads,92,measured,subtracted,"beyond HPMS; without suspected defaults; not converted, small"
+US,US-VA,limits,default,us_blacksburg_va_roads,134,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-PA,limits,mixed,us_pittsburgh_pa_streets,3,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-PA,limits,default,us_pittsburgh_pa_streets,300,measured,subtracted,beyond HPMS; one value stands on 90% of a county or road class
+US,US-CA,limits,mixed,us_sf_speed_limits,235,measured,subtracted,"beyond HPMS; without suspected defaults; not converted, small"
+US,US-MN,limits,mixed,us_mn_open_centerlines,29838,measured,subtracted,"53 counties, beyond HPMS and the files of the Twin Cities, Clay and Renville; posted and estimated values are mixed; without suspected defaults and counties that disagree with HPMS on more than 40% of the shared km"
+US,US-MN,limits,default,us_mn_open_centerlines,48536,measured,subtracted,"beyond the same sources; 39,278 km where one value stands on 90% of a county or of a kind of road in it, and 9,258 km more in counties that agree with HPMS on less than 60% of the shared km"
+US,US-MN,limits,mixed,us_renville_county_mn_roads,8,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-MN,limits,default,us_renville_county_mn_roads,3000,measured,subtracted,beyond HPMS; 55 mph on 92% of the km
+US,US-VA,limits,set,us_va_vdot_posted_speed_limits,1300,sampled,subtracted,"beyond HPMS; us_va_vgin_vdot_speed is not taken off, so it may be less"
+US,US-MO,limits,mixed,us_mo_modot_travelway,43300,measured,subtracted,"54,478 km on the service, less the 11,162 km in HPMS"
+US,US-ID,limits,mixed,us_id_idaho_map_centerlines,43900,sampled,subtracted,
+US,US-CA,limits,mixed,us_san_bernardino_county_roads,42743,sampled,unknown,
+US,US-CA,limits,mixed,us_santa_clara_city_ca_streets,642,measured,subtracted,"beyond HPMS and San José; without suspected defaults"
+US,US-CA,limits,default,us_santa_clara_city_ca_streets,50,measured,subtracted,beyond HPMS and San José; one value stands on 90% of a road class
+US,US-CA,limits,mixed,us_anaheim_ca_streets,202,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-CA,limits,default,us_anaheim_ca_streets,806,measured,subtracted,beyond HPMS; one value stands on 90% of a road class
+US,US-IN,limits,mixed,us_in_harvest_centerlines,22300,sampled,subtracted,"24,024 km beyond HPMS, less 1,704 for the other side of divided roads"
+US,US-KS,limits,mixed,us_ks_ng911_centerlines,55300,sampled,subtracted,"56,064 km beyond HPMS, less 775 for the other side of divided roads; 64% of 28 shared km have the limit HPMS gives"
+US,US-WA,limits,mixed,us_wa_crab_county_road_log,35500,measured,subtracted,
+US,US-WA,limits,mixed,us_seattle_streets,513,measured,subtracted,"beyond HPMS; without the general limit of the city"
+US,US-WA,limits,default,us_seattle_streets,1985,measured,subtracted,"beyond HPMS; 20 mph on streets that are no arterials, the general limit of the city"
+US,US-CO,limits,mixed,us_co_drcog_speed_limit,31000,sampled,subtracted,
+US,US-AR,limits,mixed,us_ar_ardot_speed_zones,19500,measured,subtracted,"signed state roads without a limit in HPMS 2025 and 2024, on HPMS's own lines (areas/new_km.py): the state's lines are not held. Up to 22,100 if the 2,600 km of its layer that are not signed are new too"
+US,US-TX,limits,modelled,us_dallas_area_roads,24376,sampled,unknown,may be routing speeds
+US,US-MO,limits,mixed,us_springfield_mo_streets,5431,measured,subtracted,beyond HPMS; without suspected defaults; on hold for its indemnity
+US,US-MO,limits,default,us_springfield_mo_streets,2735,measured,subtracted,beyond HPMS; one value stands on 90% of a road class
+US,US-LA,limits,mixed,us_la_dotd_speed_limit_zones,32124,sampled,subtracted,"beyond HPMS 2025 and 2022 (50,904 km before 2022), each road once; zones with a sign of the same limit in the sign layer, nearly all on parish and city roads. On 18,162 km more of state roads such a sign could tell what HPMS 2022 leaves open: whether its limit is the general one; no terms yet"
+US,US-LA,limits,default,us_la_dotd_speed_limit_zones,33288,sampled,subtracted,"beyond HPMS 2025 and 2022, each road once; zones without a sign of the same limit"
+US,US-FL,limits,mixed,us_fl_fdot_maxspeed,23400,measured,subtracted,
+US,US-IL,limits,mixed,us_il_idot_allroads,13600,sampled,subtracted,"beyond HPMS 2025, from 2,181 random rows (11,600 to 15,700); without about 4,600 km of second carriageways, nearly all on interstates"
+US,US-AZ,limits,mixed,us_az_adot_speed_limit_2024,2700,sampled,subtracted,"beyond HPMS 2025, 2024 and 2022: 13% of the 20,600 km measured before 2022 came in, from a sample of 4,000 rows; a quarter of it are roads that the file calls unposted"
+US,US-CT,limits,mixed,us_ct_ctdot_osta_speed_limits,19400,sampled,subtracted,"20,081 km beyond HPMS, less 634 for the other side of divided roads"
+US,US-NM,limits,mixed,us_nm_911_centerlines,20000,sampled,subtracted,
+US,US-TX,limits,mixed,us_tx_capcog_centerlines,18870,sampled,unknown,
+US,US-TX,limits,mixed,us_odessa_tx_roads,884,measured,subtracted,"beyond HPMS; without 30 mph, which stands on 71% of the new km; agrees with HPMS on 34% of the shared km"
+US,US-TX,limits,default,us_odessa_tx_roads,2134,measured,subtracted,beyond HPMS; 30 mph
+US,US-TX,limits,mixed,us_longview_tx_streets,578,measured,subtracted,"beyond HPMS; without 30 mph, which stands on 74% of the new km; agrees with HPMS on 28% of the shared km"
+US,US-TX,limits,default,us_longview_tx_streets,1663,measured,subtracted,beyond HPMS; 30 mph
+US,US-TX,limits,mixed,us_college_station_tx_streets,296,measured,subtracted,beyond HPMS; without suspected defaults
+US,US-TX,limits,default,us_college_station_tx_streets,399,measured,subtracted,beyond HPMS; one value stands on 90% of a road class
+US,US-IL,limits,mixed,us_mclean_county_il_streets,1136,measured,subtracted,beyond HPMS; without suspected defaults; only 37% of 301 shared km have the limit HPMS gives
+US,US-IL,limits,default,us_mclean_county_il_streets,3121,measured,subtracted,beyond HPMS; one value stands on 90% of a road class
+US,US-NV,limits,mixed,us_henderson_nv_centerlines,16042,sampled,unknown,
+US,US-AZ,limits,mixed,us_pinal_county_az_roads,8603,sampled,subtracted,"beyond HPMS 2025, 2024 and 2022, from a sample of 3,000 rows; 25 mph on 89%"
+US,US-MT,limits,mixed,us_gallatin_county_mt_roads,11361,sampled,unknown,
+US,US-ME,limits,mixed,us_me_mainedot_posted_speed,10400,measured,subtracted,
+US,US-DE,limits,mixed,us_de_road_inventory,10200,measured,subtracted,
+US,US-OR,limits,mixed,us_or_metro_posted_speed,9300,measured,subtracted,upper bound
+US,US-FL,limits,mixed,us_flagler_county_fl_streets,8294,sampled,unknown,
+US,US-OK,limits,mixed,us_oklahoma_city_streets,7094,sampled,subtracted,"beyond HPMS 2025 and 2022, from a sample of 3,000 rows; 25 mph on 71%"
+US,US-GA,limits,mixed,us_gwinnett_roads,7059,sampled,unknown,upper bound
+US,US-SC,limits,mixed,us_greenville_county_sc_roads,6861,sampled,unknown,
+US,US-VT,limits,mixed,us_vt_vtrans_speed_limits,6000,measured,subtracted,
+US,US-NV,limits,mixed,us_nv_ndot_speed_limit,960,sampled,subtracted,
+US,US-GA,limits,mixed,us_dekalb_county_ga_roads,4787,sampled,unknown,without 453 km on lines of us_brookhaven_ga_streets and 208 km of us_dunwoody_ga_streets
+US,US-GA,limits,mixed,us_dunwoody_ga_streets,49,measured,subtracted,"beyond HPMS and the city files of Brookhaven and Sandy Springs; without suspected defaults"
+US,US-GA,limits,default,us_dunwoody_ga_streets,159,measured,subtracted,"beyond HPMS and the city files of Brookhaven and Sandy Springs; one value stands on 90% of a road class"
+US,US-AK,limits,mixed,us_fairbanks_ak_roads,4509,sampled,unknown,
+US,US-MS,limits,mixed,us_harrison_county_ms_roads,4387,sampled,unknown,
+US,US,volumes,official,us_fhwa_hpms_2025_traffic,2188158,measured,none,"of 2,611,907 km with a volume; without 33,036 km in Puerto Rico, whose lines are OpenStreetMap's (leave_out in rst/release_known.yaml), those given to groups of roads and 30,906 km of the other side of divided roads and of unbuilt roads (217 km of other-side rows stay, where no other row was found for the road). Counted, factored and estimated not told apart"
+US,US,volumes,modelled,us_fhwa_hpms_2025_traffic,358991,measured,none,"given to groups of roads, inferred from the values (rst/grouped.py): one value on at least 10 roads of a class in a county. Pennsylvania 96,767, Montana 83,012, South Carolina 67,473, Louisiana 52,277, Virginia 18,242, Wyoming 15,805, West Virginia 11,019, the other states 14,396; without 816 km in Puerto Rico that are left out"
+US,US-GA,volumes,official,us_fhwa_hpms_2024_traffic,14246,measured,subtracted,"roads that HPMS 2025 leaves empty; without the values given to groups of roads"
+US,US-GA,volumes,modelled,us_fhwa_hpms_2024_traffic,137123,measured,subtracted,"roads that HPMS 2025 leaves empty; given to groups of roads, by the measure of the row for HPMS 2025"
+US,US-NY,volumes,official,us_fhwa_hpms_2024_traffic,41484,measured,subtracted,"roads that HPMS 2025 leaves empty; without the values given to groups of roads"
+US,US-NY,volumes,modelled,us_fhwa_hpms_2024_traffic,100668,measured,subtracted,"roads that HPMS 2025 leaves empty; given to groups of roads, by the measure of the row for HPMS 2025"
+US,US-MI,volumes,official,us_fhwa_hpms_2024_traffic,1433,measured,subtracted,"roads that HPMS 2025 leaves empty; without the values given to groups of roads"
+US,US-MI,volumes,modelled,us_fhwa_hpms_2024_traffic,133126,measured,subtracted,"roads that HPMS 2025 leaves empty; given to groups of roads, by the measure of the row for HPMS 2025"
+US,US-SD,volumes,official,us_fhwa_hpms_2024_traffic,6235,measured,subtracted,"roads that HPMS 2025 leaves empty"
+US,US-MD,volumes,official,us_fhwa_hpms_2024_traffic,2842,measured,subtracted,"roads that HPMS 2025 leaves empty"
+US,US-IN,volumes,official,us_fhwa_hpms_2024_traffic,281,measured,subtracted,"roads that HPMS 2025 leaves empty; without the values given to groups of roads"
+US,US-IN,volumes,modelled,us_fhwa_hpms_2024_traffic,402,measured,subtracted,"roads that HPMS 2025 leaves empty; given to groups of roads, by the measure of the row for HPMS 2025"
+US,US-KY,volumes,official,us_ky_aadt,24169,measured,subtracted,actual counts
+US,US-MA,volumes,official,us_ma_aadt,1008,measured,subtracted,"beyond HPMS 2025, without the modelled values; the state says of 712 km in all that they were counted in the year itself"
+US,US-MA,volumes,modelled,us_ma_aadt,40121,measured,subtracted,"beyond HPMS 2025; modelled by the publisher's own code, nine values in all"
+US,US-MN,volumes,official,us_mn_aadt,44400,measured,subtracted,
+US,US-VA,volumes,official,us_va_vgin_vdot_speed,2893,measured,subtracted,"beyond HPMS 2025 and 2024, on every row, without 3,448 km that are the second carriageway of a road HPMS draws once; 131,416 km in all"
+US,US-OH,volumes,official,us_oh_aadt,41700,measured,subtracted,
+US,US-ME,volumes,official,us_me_aadt,27200,measured,subtracted,mostly estimated
+US,US-CT,volumes,official,us_ct_aadt,21300,sampled,subtracted,looks modelled
+US,US-NH,volumes,official,us_nh_aadt,17900,sampled,subtracted,97% estimated
+US,US-NM,volumes,official,us_nm_aadt,7400,measured,subtracted,
+US,US-NC,volumes,official,us_nc_aadt,32200,sampled,subtracted,
+US,US-MD,volumes,official,us_md_aadt,325,measured,subtracted,"beyond HPMS 2025 and 2024, without 7 km of second carriageways; 2019 values, some carried on from older counts"
+CA,CA-ON,limits,mixed,ca_on_orn_speed_limit,203137,measured,none,signed and statutory not told apart
+CA,CA-ON,limits,default,ca_on_orn_speed_limit,54590,measured,none,flagged suspected_class_default
+CA,CA-QC,limits,set,ca_qc_montreal_speed_limits,3363,measured,none,"posted, says the city; its own streets, instead of the province's values"
+CA,CA-QC,limits,mixed,ca_qc_montreal_speed_limits,697,measured,none,"the same streets at 50 km/h, the usual limit in towns: posted, says the city, but it could be general"
+CA,CA-QC,limits,mixed,ca_qc_rqrr,126378,measured,subtracted,"signed and statutory not told apart; without ferry lines, planned roads, 3,139 km of retired segments and the streets that Montréal looks after"
+CA,CA-QC,limits,default,ca_qc_rqrr,15208,measured,none,"likely defaults on ramps and forest roads, flagged by the pipeline"
+CA,CA-SK,limits,mixed,ca_statcan_nrn,49954,measured,none,
+CA,CA-SK,limits,default,ca_statcan_nrn,160635,measured,none,"grid roads at 80 km/h, the rural default"
+CA,CA-NB,limits,set,ca_nb_nbrn,15001,measured,none,"from the ministry's sign data and by-laws"
+CA,CA-NB,limits,mixed,ca_nb_nbrn,2960,measured,none,source observed or not known
+CA,CA-PE,limits,mixed,ca_statcan_nrn,5958,measured,none,
+CA,CA-MB,limits,set,ca_mb_winnipeg_speed_limits,695,measured,none,Winnipeg
+CA,CA-MB,limits,default,ca_mb_winnipeg_speed_limits,2946,measured,none,"Winnipeg, 50 km/h or less, the general limit"
+CA,CA-MB,limits,mixed,ca_mb_springfield_roads,1327,sampled,none,
+CA,CA-MB,limits,mixed,ca_mb_master_road_centreline_2026,1170,sampled,none,
+CA,CA-BC,limits,set,ca_bc_vancouver_30_zones,250,measured,none,
+CA,CA-AB,limits,mixed,ca_ab_municipal_roads,25427,sampled,none,eight counties and towns
+CA,CA-AB,limits,mixed,ca_ab_strathcona_county_roads,919,measured,none,
+CA,CA-AB,limits,default,ca_ab_strathcona_county_roads,1486,measured,none,"likely defaults: local and collector roads at 50 or 80"
+CA,CA-AB,limits,set,ca_ab_calgary_speed_limits,2470,measured,none,Calgary; only roads that differ from the default
+CA,CA-AB,limits,set,ca_ab_edmonton_speed_zones,1784,measured,none,Edmonton
+CA,CA-AB,limits,default,ca_ab_edmonton_speed_zones,3502,measured,none,"Edmonton, by-law default"
+CA,CA-AB,limits,mixed,ca_ab_cochrane_roads,330,sampled,none,the town calls the values under development
+CA,CA-AB,limits,mixed,ca_ab_lethbridge_streets,801,sampled,none,indemnity
+CA,CA-AB,limits,mixed,ca_ab_leduc_streets,115,measured,none,Leduc
+CA,CA-AB,limits,default,ca_ab_leduc_streets,152,measured,none,"Leduc, likely defaults: local streets at 40, lanes at 20"
+CA,CA-AB,limits,mixed,ca_ab_grande_prairie_county,879,measured,none,County of Grande Prairie
+CA,CA-AB,limits,modelled,ca_ab_grande_prairie_county,938,measured,none,"private roads, not known to be legal limits"
+CA,CA-AB,limits,mixed,ca_ab_vermilion_river_roads,3521,sampled,none,
+CA,CA-AB,limits,mixed,ca_ab_bonnyville_md_roads,2876,sampled,none,
+CA,CA-AB,limits,mixed,ca_ab_lac_la_biche_roads,1182,sampled,none,
+CA,CA-AB,limits,default,ca_ab_grande_prairie_county,3558,measured,none,"likely defaults: local and collector roads at 50 or 80"
+CA,CA-AB,limits,set,ca_ab_grande_prairie_city_speed_limits,164,measured,subtracted,"City of Grande Prairie, limits other than the general one"
+CA,CA-NS,limits,mixed,ca_ns_halifax_speed_limits,2363,measured,none,Halifax
+CA,CA-NS,limits,default,ca_ns_halifax_speed_limits,2371,measured,none,"Halifax, likely defaults: local streets at 50"
+CA,CA-YT,limits,mixed,ca_yt_whitehorse_ng911_roads,109,measured,none,"Whitehorse, each road once"
+CA,CA-YT,limits,default,ca_yt_whitehorse_ng911_roads,344,measured,none,"Whitehorse; 248 km have 50 km/h, the general limit, and 97 km one value on nearly every road of a class"
+CA,CA-YT,limits,mixed,ca_yt_trondek_roads_speed_limit,1518,sampled,none,
+CA,CA-BC,limits,mixed,ca_bc_crd_roads,3990,sampled,none,
+CA,CA-BC,limits,mixed,ca_bc_surrey_road_centrelines,535,measured,none,Surrey
+CA,CA-BC,limits,default,ca_bc_surrey_road_centrelines,1380,measured,none,"Surrey, likely defaults: local and collector roads at 50"
+CA,CA-BC,limits,mixed,ca_bc_kamloops_streets,600,measured,none,Kamloops
+CA,CA-BC,limits,modelled,ca_bc_kamloops_streets,210,measured,none,"Kamloops, 15 to 25 on gravel and private roads, more likely a usual speed"
+CA,CA-BC,limits,default,ca_bc_kamloops_streets,621,measured,none,"Kamloops, likely defaults: local and collector roads at 50"
+CA,CA-BC,limits,mixed,ca_bc_abbotsford_road_centre_lines,151,measured,none,"Abbotsford, truck routes"
+CA,CA-BC,limits,default,ca_bc_abbotsford_road_centre_lines,72,measured,none,"Abbotsford, truck routes at 50, the general limit in towns"
+CA,CA-BC,limits,mixed,ca_bc_prince_george_roads,262,measured,none,Prince George
+CA,CA-BC,limits,default,ca_bc_prince_george_roads,639,measured,none,"Prince George, likely defaults: local and collector roads at 50, lanes at 20"
+CA,CA-AB,volumes,official,ca_ab_traffic_volumes,28583,measured,none,
+CA,CA-QC,volumes,official,ca_qc_mtmd_aadt,24390,measured,none,estimated by the ministry
+CA,CA-ON,volumes,official,ca_on_toronto_midblock,2345,measured,none,"Toronto, counted for a few days, 1993 to 2026"
+CA,CA-ON,volumes,official,ca_on_durham_region_aadt,849,measured,none,"Durham regional roads, 2024"
+CA,CA-ON,volumes,official,ca_on_sudbury_traffic_counts,152,measured,none,"Greater Sudbury, 2018 to 2022"
+CA,CA-ON,volumes,modelled,ca_on_sudbury_traffic_counts,1535,measured,none,"Greater Sudbury, 2017; how they were made is not said"
+CA,CA-ON,volumes,modelled,ca_on_barrie_road_segment_aadt,600,measured,none,"Barrie, no year and mostly round values; how they were made is not said"
+CA,CA-ON,volumes,official,ca_on_kitchener_traffic_volumes,979,measured,none,"Kitchener, mixed years, basis not stated"
+CA,CA-ON,volumes,official,ca_on_mto_historical_aadt,15512,sampled,none,provincial highways
+CA,CA-ON,volumes,official,ca_on_waterloo_region_aadt,578,measured,subtracted,"Region of Waterloo, 2022, basis not stated"
+CA,CA-ON,volumes,official,ca_on_oshawa_aadt,119,measured,none,"Oshawa, 2019 to 2025"
+CA,CA-SK,volumes,official,ca_sk_sgi_adt_sections,22687,sampled,none,"numbered highways, a PDF without lines"
+CA,CA-MB,volumes,official,ca_mb_mhtis_flow,17898,sampled,none,provincial highways
+CA,CA-PE,volumes,official,ca_pe_traffic_volumes,3462,sampled,none,
+CA,CA-NS,volumes,official,ca_ns_traffic_volumes,6677,measured,none,counted
+CA,CA,volumes,official,ca_nb_traffic_counts,,,none,"Ontario, New Brunswick and British Columbia: sections or points, km not measured"
+MX,MX,limits,modelled,mx_inegi_rnc_routing_speed,427523,measured,none,"routing speeds; without 527,319 km of tracks (Camino)"
+MX,MX,limits,default,mx_cdmx_primary_road_speed,1162,measured,none,
+MX,MX,limits,mixed,mx_puebla_permitted_speed,606,measured,none,main roads of the city; without suspected defaults
+MX,MX,limits,default,mx_puebla_permitted_speed,147,measured,none,one value stands on 90% of a road class
+MX,MX,volumes,official,mx_sict_capacity_sections,52848,measured,none,"the point counts in mx_sict_datos_viales reach along 67,340 km of roads, 20,142 of them beyond these sections, not added here"
+JM,JM,limits,mixed,jm_nwa_main_road_speed_limit,4356,measured,none,"main roads; 50 on 3,993 km"
+JM,JM,volumes,official,jm_mtm_main_road_aadt,4575,measured,none,"main roads, year not stated"
+DO,DO,volumes,official,do_mopc_toll_traffic,,,none,fewer than 22 toll plazas
+BR,BR,limits,mixed,br_rio_logradouros,4138,measured,none,Rio
+BR,BR,limits,default,br_rio_logradouros,6106,measured,none,"30 on local streets, the statutory default"
+BR,BR,limits,set,br_antt_speed_limit_signs,16324,reach,none,"22,079 signs on roads of this length, not km with a known limit"
+BR,BR,limits,mixed,br_pr_curitiba_speed_limits,5005,sampled,none,Curitiba
+BR,BR,volumes,official,br_dersp_vdm,547,measured,none,
+BR,BR,volumes,modelled,br_dnit_vmda_modelled,162751,measured,none,
+BR,BR,volumes,official,br_mg_der_vmdat,37605,sampled,none,"state roads of Minas Gerais, 26,826 km counted"
+CO,CO,limits,default,co_bogota_street_regulated_speed,5062,measured,none,Bogota; 30 or 50 by road class
+CO,CO,volumes,official,co_invias_tpds,16770,measured,none,
+AR,AR,volumes,official,ar_buenos_aires_vehicle_flow,,,none,sites in Buenos Aires
+AR,AR,volumes,official,ar_tmda_2016,38126,measured,none,
+EC,EC,volumes,official,ec_mtop_tpda_2012,8758,measured,none,
+CL,CL,volumes,official,cl_mop_censo_vial,,,none,"2,364 road branches"
+CL,CL,volumes,official,cl_atacama_tmda,2941,measured,none,Atacama region
+PE,PE,limits,set,pe_sutran_speed_cameras,,,none,"1,637 camera spots"
+NO,NO,limits,set,no_nvdb_fartsgrense,22790,measured,none,public roads with the number of a decision; each stretch once
+NO,NO,limits,inferred,no_nvdb_fartsgrense,19374,measured,none,"public roads without a number: the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+NO,NO,limits,mixed,no_nvdb_fartsgrense,50683,measured,none,"public roads with 50 or 80 and without a number; the publisher asks for one only where a new limit deviates from 50 and 80, so an empty field does not say which it is"
+NO,NO,limits,default,no_nvdb_fartsgrense,156709,measured,none,"3,227 km of public roads whose decision field names the general limit, or with 5 for pedestrian streets; and 153,482 km of private and forest roads, nearly all 50, of which 26 km are said to be signed and 107 have a decision number"
+NO,NO,volumes,official,no_nvdb_trafikkmengde,59727,measured,none,"each stretch once, without ferries, paths and roads being built; 4,571 km are municipal roads, the rest nearly all of the E, R and F network"
+SE,SE,limits,set,se_nvdb_hastighetsgrans,10138,measured,none,the number of the order that set the limit is given
+SE,SE,limits,inferred,se_nvdb_hastighetsgrans,76796,measured,none,"no order named, but not one of the general limits (70 outside towns, 50 in towns, 110 on motorways); 309 km at walking pace have no number any more, not measured in which of the three rows they are"
+SE,SE,limits,default,se_nvdb_hastighetsgrans,562460,measured,none,"1,713 km marked as the general limit by the publisher; 560,747 km have the value of a general limit and name no order (flag general_limit_likely); most are private roads"
+SE,SE,volumes,official,se_trafikverket_adt,106209,measured,none,"state roads; sample counts on about 101,600 km and judged without a count of their own on about 5,000; divided roads count as two lines, 14,087 km of carriageways; some 59 km of ferry routes are among them"
+FI,FI,limits,set,fi_digiroad_nopeusrajoitus,32923,measured,none,"state roads; set by the class in fi_vayla_nopeusrajoitukset, joined by road address; each stretch once, without unbuilt links and winter limits"
+FI,FI,limits,default,fi_digiroad_nopeusrajoitus,42344,measured,none,"state roads with the general limit (80 outside, 50 in built-up areas) by the same class"
+FI,FI,limits,inferred,fi_digiroad_nopeusrajoitus,26039,measured,none,"municipal roads: the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+FI,FI,limits,mixed,fi_digiroad_nopeusrajoitus,53919,measured,none,"4,653 km of municipal roads, private roads and 6,786 km of state roads: set and general not told apart"
+FI,FI,volumes,official,fi_vayla_liikennemaarat,80450,measured,none,without 539 km of ramps whose volume may come from TomTom data
+DK,DK,limits,set,dk_vd_hastighedsgraenser,6319,measured,none,"municipal roads with a value in the local-limit field; one value per stretch and side"
+DK,DK,limits,default,dk_vd_hastighedsgraenser,33750,measured,none,municipal roads; the publisher gives the general limit as the one in force; not known if a local limit can be missing
+DK,DK,limits,set,dk_vd_state_road_limits,1627,measured,none,"state roads with a value in the local-limit field; a limit for one side counted half"
+DK,DK,limits,default,dk_vd_state_road_limits,3192,measured,none,state roads where the publisher gives the general limit as the one in force
+DK,DK,limits,mixed,dk_vd_mastra_noegletal,,,none,"33,007 counting sites with the limit there, no lines"
+DK,DK,volumes,official,dk_vd_trafiktal_aadt,19184,measured,none,
+DK,DK,volumes,official,dk_vd_mastra_noegletal,,,none,"34,446 counting sites, no lines"
+EE,EE,limits,set,ee_teeregister_kiiruspiirang,2552,measured,none,"type of limit local, variable, stepped or raised"
+EE,EE,limits,default,ee_teeregister_kiiruspiirang,14397,measured,none,type of limit general (90) or settlement (50)
+EE,EE,limits,mixed,ee_teeregister_kiiruspiirang,11,measured,none,no type given
+EE,EE,limits,set,ee_tallinn_liikluspiirangud,819,measured,none,streets of Tallinn that differ from 50
+EE,EE,volumes,official,ee_teeregister_liiklussagedus,16717,measured,none,
+EE,EE,volumes,modelled,ee_tartu_liikluskoormus,602,measured,none,streets of Tartu
+LV,LV,volumes,official,lv_lvc_satiksmes_intensitate,17343,measured,none,"2,565 km more only say at most 100 vehicles"
+LT,LT,limits,mixed,lt_vialietuva_greicio_rezimai,21095,measured,none,
+LT,LT,volumes,official,lt_vialietuva_vmpei_pub,21066,measured,none,state roads 2025
+IS,IS,volumes,official,is_vegagerdin_umferd,10299,measured,none,worked out from counters
+IS,IS,limits,set,is_kopavogur_samgongukerfi,183,measured,none,streets of Kópavogur
+NL,NL,limits,inferred,nl_wkd_maximumsnelheden,106222,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so; without the 4% filled by algorithm"
+NL,NL,limits,mixed,nl_wkd_maximumsnelheden,46512,measured,none,4% filled by algorithm; divided roads are two lines
+BE,BE-VLG,limits,mixed,be_vlg_afgeleide_snelheidsregimes,27418,measured,none,worked out from a sign with a number in at least one direction; each stretch once. The national total lacks some roads
+BE,BE-VLG,limits,default,be_vlg_afgeleide_snelheidsregimes,39170,measured,none,"the limit by law in both directions: no sign, or a sign that starts a legal default"
+BE,BE-VLG,volumes,official,be_vlg_hoofdwegen_geluid_2021,4100,measured,none,"main roads, 2021, input of the noise maps, not said which are counted; 236 km of slip and connecting roads not counted"
+BE,BE-BRU,limits,inferred,be_bru_ville30,286,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+BE,BE-BRU,limits,mixed,be_bru_ville30,1739,measured,none,the whole Brussels region
+BE,BE-WAL,limits,inferred,be_liege_vitesses,2,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+BE,BE-WAL,limits,mixed,be_liege_vitesses,603,measured,none,streets of Liège
+BE,BE-WAL,limits,mixed,be_la_louviere_voiries,62,measured,none,streets of La Louvière
+BE,BE-WAL,limits,default,be_la_louviere_voiries,368,measured,none,"La Louvière; 50 on municipal streets and 120 on motorways, the general limits, and not said whether a sign stands there"
+BE,BE-WAL,volumes,official,be_wal_bruitmroadso_2020,2882,measured,none,"roads above 3 million vehicles a year, 2021, input of the noise maps, not said which are counted; without 184 km that share a value with other roads and 458 km that only say more than 3 million"
+LU,LU,volumes,official,lu_major_roads_noise_2020,557,measured,none,roads above 3 million vehicles a year
+LU,LU,limits,set,lu_bettembourg_axes_rues,130,measured,none,streets of Bettembourg
+MT,MT,volumes,modelled,mt_era_major_roads_noise_2016,287,measured,none,"2016, input of the noise maps, worked out and not said how"
+DE,DE-HH,limits,set,de_hh_hoechstgeschwindigkeiten,2140,measured,none,"zones of 20 or 30 named by the city, and limits with hours; each stretch once, twin carriageways as one, paths included"
+DE,DE-HH,limits,inferred,de_hh_hoechstgeschwindigkeiten,137,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+DE,DE-HH,limits,mixed,de_hh_hoechstgeschwindigkeiten,1818,measured,none,"mostly 50, which may be the general limit; 130 km of line at walking pace have no number any more, not measured in which of the three rows they are"
+DE,DE-BE,limits,set,de_be_tempolimits,4420,measured,none,"exceptions to 50 km/h, and motorways"
+DE,DE-BW,limits,set,de_ka_geschwindigkeiten,35,measured,none,"main streets of Karlsruhe, where the city gives the reason or the hours"
+DE,DE-BW,limits,inferred,de_ka_geschwindigkeiten,60,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+DE,DE-BW,limits,mixed,de_ka_geschwindigkeiten,227,measured,none,main streets of Karlsruhe
+DE,DE-BW,limits,set,de_ka_tempozonen,783,measured,none,"zones of 30 and 20 km/h in six towns, without 77 km of home zones, which have no number; streets drawn as two lines once; 0.2 km lie on the main-road lines"
+DE,DE,volumes,official,de_bast_svz_2021,46064,measured,none,
+DE,DE,volumes,official,de_bast_dauerzaehlstellen,,,none,"1,592 permanent counters on motorways and federal roads with a mean of 2025, no lines"
+DE,DE-BY,volumes,official,de_by_svz_2021,30658,measured,subtracted,state and county roads
+DE,DE-NW,volumes,official,de_nw_verkehrswerte,14589,measured,subtracted,all that is not in the federal file
+DE,DE-NW,volumes,official,de_nw_duesseldorf_verkehrszaehlung,,,none,"no km yet: 395 km of city streets, part of them may be in the federal noise layer counted here"
+DE,DE-SN,volumes,official,de_sn_svz_2021,4555,measured,subtracted,state and county roads
+DE,DE-BB,volumes,official,de_bb_verkehrsstaerke,4521,measured,subtracted,state and county roads
+DE,DE-BE,volumes,modelled,de_be_dtvw_2023,1139,measured,subtracted,working days; not said which links were counted
+DE,DE-TH,volumes,official,de_th_svz_2015,3525,measured,subtracted,state and county roads
+DE,DE-BW,volumes,official,de_bw_svz_2024,11239,measured,subtracted,"state and county roads; only the section each counter stands on; without 1,193 km in the noise layer"
+DE,DE,volumes,official,de_uba_hauptverkehrsstrassen_2022,9347,measured,subtracted,"state, county and city roads over 8,220 a day; without federal roads, the lines of the state sources above and the threshold rows; mostly not said how the values were made"
+DE,DE-HE,volumes,modelled,de_uba_hauptverkehrsstrassen_2022,1340,measured,subtracted,"state, county and city roads; traffic model, mostly working days"
+DE,DE-HB,volumes,modelled,de_uba_hauptverkehrsstrassen_2022,201,measured,subtracted,"city roads; traffic model"
+DE,DE-BY,volumes,modelled,de_uba_hauptverkehrsstrassen_2022,105,measured,subtracted,"state roads not on a line of de_by_svz_2021; count of 2015 projected to 2019"
+DE,DE-NI,volumes,official,de_ni_laermstrassen_2023_plus,1154,measured,subtracted,"state, county and city roads without a line of the federal noise layer; not said how the values were made"
+DE,DE-NI,volumes,official,de_ni_svz_2021,,,none,"no km yet: of its 13,980 km, 8,016 km of state roads are not in the federal file, but part of them may be in the noise layers counted here"
+AT,AT,limits,set,at_gip_ogd,10374,measured,none,"ordered limits, each stretch once, roads of classes 0 to 8"
+AT,AT,limits,mixed,at_gip_ogd,4292,measured,none,"20, 50, 100 or 130 for all motor traffic: a sign or the general limit. Another 5,213 km have several limits and no place for each, not counted"
+AT,AT,limits,default,at_gip_ogd,44650,measured,none,"the limits by law; on 8,016 km both 50 and 100 without the place of the change. Another 18,926 km are on tracks. Where the publisher gives several limits there is none any more: at most 2,153 km of line less in the three rows, not measured"
+AT,AT,volumes,official,at_strassenverkehrszaehlung,,,none,"main roads, not opened"
+AT,AT,volumes,official,at_umgebungslaerm_strassen_2025,6272,measured,none,"roads above 3 million vehicles a year, 347 km of them streets in Vienna; reported in 2025 for the noise maps, not said how the values were made"
+CH,CH,limits,set,ch_be_bern_hoechstgeschwindigkeit,386,measured,none,
+CH,CH-GE,limits,set,ch_ge_limitations_vitesse,,,none,"Geneva 13,425 segments; Zürich and Lucerne sections"
+CH,CH,limits,set,ch_sz_geschwindigkeitsbereich,222,measured,none,
+CH,CH,limits,set,ch_be_biel_geschwindigkeit,159,measured,none,
+CH,CH-ZH,limits,set,ch_zh_signalisierte_geschwindigkeit,1383,measured,none,without the cities of Zürich and Winterthur
+CH,CH-FR,limits,set,ch_fr_limitations_vitesse,660,measured,none,
+CH,CH-UR,limits,inferred,ch_ur_geschwindigkeit,22,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+CH,CH-UR,limits,mixed,ch_ur_geschwindigkeit,148,measured,none,
+CH,CH,limits,mixed,ch_tg_strassenlaerm_emission,739,measured,none,
+CH,CH,limits,mixed,ch_sh_strassenlaerm_emission,272,measured,none,
+CH,CH,volumes,official,ch_tg_strassenlaerm_emission,739,measured,none,
+CH,CH,volumes,official,ch_sh_strassenlaerm_emission,272,measured,none,
+CH,CH-ZH,volumes,official,ch_zh_strassenlaerm_emission,1819,measured,none,
+UK,GB-ENG,limits,inferred,uk_nh_srn_speed_limits_2025,419,measured,none,"April 2025 to March 2026; the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+UK,GB-ENG,limits,mixed,uk_nh_srn_speed_limits_2025,6558,measured,none,"April 2025 to March 2026; 30, 60 or 70 mph, which is a sign or the national limit; each road once, without slip roads; replaces the edition of 2017"
+UK,GB-ENG,limits,mixed,uk_dft_local_a_link_speeds,28103,measured,none,
+UK,GB-ENG,limits,mixed,uk_bristol_speed_limits,1248,measured,none,
+UK,GB-SCT,limits,set,uk_aberdeenshire_speed_limit_orders,1314,measured,none,
+UK,GB-SCT,limits,mixed,uk_edinburgh_speed_limits,1381,measured,none,"1,194 km by order"
+UK,GB-ENG,limits,set,uk_hertfordshire_speed_limit,5435,measured,unknown,may share main roads with uk_dft_local_a_link_speeds
+UK,GB-ENG,limits,set,uk_bracknell_forest_speed_limits,464,measured,unknown,
+UK,GB-ENG,limits,mixed,uk_west_berkshire_speed_limits,1279,measured,unknown,may share main roads with uk_dft_local_a_link_speeds; age not stated
+UK,GB-SCT,limits,mixed,uk_north_ayrshire_road_speeds,1081,measured,none,
+UK,GB-SCT,limits,mixed,uk_midlothian_speed_limits,996,measured,none,
+UK,GB,volumes,official,uk_dft_aadf,51534,measured,none,"13,021 km counted, 38,513 km estimated"
+UK,GB-ENG,volumes,modelled,uk_gla_laei_2022_traffic,2739,measured,subtracted,"London; B, C and unclassified roads, without the A roads and motorways of uk_dft_aadf"
+IE,IE,limits,mixed,ie_dublin_speed_limits,1338,measured,none,city of Dublin
+IE,IE,limits,mixed,ie_tipperary_speed_limits,720,measured,none,special limits
+IE,IE,limits,mixed,ie_wicklow_speed_limits,519,measured,none,special limits
+IE,IE,limits,mixed,ie_sdcc_speed_limits_2026,1030,sampled,none,
+IE,IE,limits,mixed,ie_dlr_special_limits_2024,806,measured,none,south of Dublin
+IE,IE,limits,default,ie_dlr_special_limits_2024,17,measured,none,general limits
+IE,IE,volumes,official,ie_tii_traffic_counters,,,none,308 sites
+FR,FR,limits,set,fr_aveyron_vitesse,1507,measured,none,"with the number of an order; each stretch once"
+FR,FR,limits,inferred,fr_aveyron_vitesse,53,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+FR,FR,limits,mixed,fr_aveyron_vitesse,3877,measured,none,"no order named, nearly all 90 km/h"
+FR,FR,limits,default,fr_aveyron_vitesse,533,measured,none,50 km/h in a named town without an order
+FR,FR,limits,inferred,fr_seine_maritime_vitesse_2026,234,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+FR,FR,limits,mixed,fr_seine_maritime_vitesse_2026,5538,measured,none,
+FR,FR,limits,inferred,fr_nantes_limitations_vitesse,171,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+FR,FR,limits,mixed,fr_nantes_limitations_vitesse,2921,measured,none,"city streets, 1,793 km of them at 20 or 30"
+FR,FR,limits,inferred,fr_brest_vitemax,32,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+FR,FR,limits,mixed,fr_brest_vitemax,1379,measured,none,"city streets, 585 km of them at 20 or 30"
+FR,FR,limits,inferred,fr_alpes_maritimes_vitesse,134,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+FR,FR,limits,mixed,fr_alpes_maritimes_vitesse,1206,measured,none,
+FR,FR,limits,inferred,fr_loir_et_cher_vitesse,46,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+FR,FR,limits,mixed,fr_loir_et_cher_vitesse,846,measured,none,main axes
+FR,FR,limits,set,fr_toulouse_zones_30,1743,measured,none,"streets in a zone 30; three quarters have the number of an order"
+FR,FR,limits,set,fr_mulhouse_zones_30,132,measured,none,"streets of Mulhouse in a zone 30, all with the date of the order"
+FR,FR,limits,mixed,fr_mulhouse_zones_30,22,measured,none,"streets of Habsheim in a zone 30, without an order"
+FR,FR,volumes,official,fr_mayenne_trafics,3695,measured,subtracted,"newest count per section, 2011 to 2025; without 37 km of D962 that fr_tmja_rrn still has as a national road"
+FR,FR,volumes,official,fr_eure_et_loir_trafics,3535,measured,none,"counts of 2021 to 2025"
+FR,FR,volumes,official,fr_loiret_trafics,3504,measured,none,"2025: 1,705 km counted, 1,799 estimated"
+FR,FR,volumes,official,fr_isere_trafics,2911,measured,subtracted,"map of 2022; without 287 km of motorways and national roads in fr_tmja_rrn"
+FR,FR,volumes,official,fr_alpes_haute_provence_trafics,2439,measured,subtracted,"newest count per section, 2007 to 2021; without 59 km of N85 and N202 in fr_tmja_rrn"
+FR,FR,volumes,official,fr_cotes_d_armor_trafics,1351,measured,none,"2025, counted"
+FR,FR,volumes,official,fr_aude_trafics,1022,measured,none,"2025, counted"
+FR,FR,volumes,official,fr_ain_trafics,4433,measured,none,"counted, newest year per section, 2013 to 2025; about 5 km, crossings, lie on lines of fr_tmja_rrn"
+FR,FR,volumes,official,fr_haute_savoie_trafics,1162,measured,subtracted,"counted, 2025, 153 km of 2011 to 2018; without 171 km in fr_tmja_rrn"
+FR,FR,volumes,official,fr_pas_de_calais_classement_sonore,1542,measured,subtracted,"roads above 4,750 vehicles a day, 1993 to 2021, mostly 2014 and 2015, not said which are counted; without 245 km in fr_tmja_rrn"
+FR,FR,volumes,official,fr_indre_et_loire_classement_sonore,651,measured,subtracted,"roads above 4,700 vehicles a day, 2023, not said which are counted; without 198 km in fr_tmja_rrn"
+FR,FR,volumes,official,fr_eure_classement_sonore,579,measured,subtracted,"roads above 4,750 vehicles a day, 2024, not said which are counted; without 239 km in fr_tmja_rrn"
+FR,FR,volumes,official,fr_vienne_classement_sonore,481,measured,subtracted,"roads above 4,150 vehicles a day, 2010, not said which are counted; without 172 km in fr_tmja_rrn"
+FR,FR,volumes,official,fr_loir_et_cher_classement_sonore,426,measured,subtracted,"roads above 4,750 vehicles a day, 2022, not said which are counted; without 218 km in fr_tmja_rrn"
+FR,FR,volumes,official,fr_orne_classement_sonore,328,measured,subtracted,"roads above 5,000 vehicles a day, 2024, not said which are counted; without 187 km that other French sources have"
+FR,FR,volumes,official,fr_seine_maritime_classement_sonore,1033,measured,subtracted,"roads above 5,000 vehicles a day, not later than May 2016, the year is not said, nor which are counted; without 294 km in fr_tmja_rrn"
+FR,FR,volumes,official,fr_marne_classement_sonore,371,measured,subtracted,"roads above 5,000 vehicles a day, 2016 to 2021, 102 km without a year; 106 km counted, 265 not said; without 221 km in fr_tmja_rrn"
+FR,FR,volumes,modelled,fr_marne_classement_sonore,156,measured,subtracted,"streets of Reims from the city's traffic model, and volumes of working days in Châlons times 0.9"
+FR,FR,volumes,official,fr_tarn_classement_sonore,184,measured,subtracted,"roads above 5,000 vehicles a day, 2001 to 2011, 178 km counted, 6 not said; without 82 km in fr_tmja_rrn"
+FR,FR,volumes,modelled,fr_tarn_classement_sonore,194,measured,subtracted,"estimated by the office, mostly from counts on other sections; 24 km have exactly 5,000, from which roads are listed"
+FR,FR,volumes,official,fr_indre_classement_sonore,205,measured,subtracted,"roads above 4,700 vehicles a day, 2022, not said which are counted; without 87 km in fr_tmja_rrn"
+FR,FR,volumes,official,fr_meuse_classement_sonore,201,measured,subtracted,"roads above 5,000 vehicles a day, 2008 to 2021; 67 km counted, 134 not said; without 65 km in fr_tmja_rrn"
+FR,FR,volumes,official,fr_loiret_classement_sonore,182,measured,subtracted,"mostly streets above 4,750 vehicles a day, 2025, not said which are counted; without 926 km that fr_tmja_rrn or fr_loiret_trafics has and 12 km of streets with exactly 5,000"
+FR,FR,limits,set,fr_ain_bdr_axe,86,measured,none,found in an order
+FR,FR,limits,inferred,fr_ain_bdr_axe,178,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+FR,FR,limits,mixed,fr_ain_bdr_axe,3231,measured,none,"found by survey, or not said"
+FR,FR,limits,set,fr_finistere_vitesse,458,measured,subtracted,"by the publisher from an order; without the roads that Brest has"
+FR,FR,limits,mixed,fr_finistere_vitesse,727,measured,subtracted,"50 km/h: an order, or the general limit in towns; without the roads that Brest has"
+FR,FR,limits,default,fr_finistere_vitesse,2196,measured,subtracted,"80, 90 or 110, which the publisher names as the general limit where there is no order, and the file does not tell them apart (flag general_limit_likely); without the roads that Brest has"
+FR,FR,limits,set,fr_lozere_vitesse,2057,measured,none,
+FR,FR,limits,mixed,fr_cannes_vitesse,83,measured,none,"streets of Cannes in 30 and 20 zones, without an order"
+FR,FR,limits,mixed,fr_tours_limitation_vitesse,807,measured,none,city streets
+FR,FR,limits,inferred,fr_tours_limitation_vitesse,19,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+FR,FR,limits,set,fr_charente_maritime_vitesse,744,measured,none,not complete
+FR,FR,limits,set,fr_mayenne_limitations,506,measured,none,"exceptions; 0.8 km of zones without a number are still counted"
+FR,FR,limits,set,fr_alpes_haute_provence_vitesse,102,measured,none,exceptions
+FR,RE,limits,mixed,re_rn_speed_limits,435,measured,none,"Réunion, each road once, ramps included; the national total leaves the island out"
+FR,RE,limits,inferred,re_rn_speed_limits,49,measured,none,"Réunion; the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+FR,FR,limits,set,fr_signalisation_vma,,,none,"265,967 limit signs in 84 départements"
+FR,FR,volumes,official,fr_tmja_rrn,15091,measured,none,toll roads of 2024; the rest of the national network is of 2019
+FR,FR,volumes,official,fr_finistere_trafics,3254,measured,none,département roads
+FR,RE,volumes,official,re_rn_aadt,317,measured,none,Réunion
+ES,ES,limits,mixed,es_dgt_velocidad,124380,measured,none,half of the km in both directions
+ES,ES,limits,inferred,es_valencia_velocidad_calles,3,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+ES,ES,limits,mixed,es_valencia_velocidad_calles,864,measured,none,city streets
+ES,ES,limits,inferred,es_zaragoza_jerarquia_viaria,34,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+ES,ES,limits,mixed,es_zaragoza_jerarquia_viaria,704,measured,none,city streets
+ES,ES,limits,set,es_vitoria_red_viaria,40,measured,none,"Vitoria-Gasteiz, by sign"
+ES,ES,limits,mixed,es_vitoria_red_viaria,137,measured,none,"Vitoria-Gasteiz, not said whether by sign or by bylaw"
+ES,ES,limits,default,es_vitoria_red_viaria,172,measured,none,"Vitoria-Gasteiz, 30 by the bylaw for streets without a sign"
+ES,ES,volumes,official,es_vc_aforos,2778,measured,none,Valencia region
+ES,ES,volumes,official,es_bizkaia_imd_2019,1322,measured,none,"Bizkaia, 2019; the publisher does not say whether counted or modelled"
+ES,ES,volumes,official,es_madrid_imd,,,none,"2,151 count places in the city of Madrid, 2019, no lines"
+ES,ES,volumes,official,es_mitma_mapa_trafico_2022,26520,measured,none,state roads 2022; 682 km without a station of the same volume
+ES,ES,volumes,official,es_cyl_imd,11289,measured,none,"Castilla y León, no lines; 754 km repeat the volume of another section"
+ES,ES,volumes,official,es_navarra_imd,2752,measured,subtracted,"Navarra, without 35 km in the state map"
+ES,ES,volumes,official,es_diba_imd,1588,measured,none,"local roads, province of Barcelona"
+ES,ES,volumes,official,es_andalucia_aforos_2024,10601,measured,none,Andalusia
+ES,ES,volumes,official,es_murcia_aforos_2025,2600,measured,none,Murcia
+ES,ES,volumes,official,es_clm_aforos,8327,read,none,Castilla-La Mancha
+IT,IT,limits,inferred,it_bologna_citta30,574,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+IT,IT,limits,mixed,it_bologna_citta30,430,measured,none,city streets
+IT,IT,limits,set,it_pisa_limiti,387,measured,none,"provincial roads, with the number of the order"
+IT,IT,limits,inferred,it_pisa_limiti,5,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+IT,IT,limits,mixed,it_pisa_limiti,7,measured,none,provincial roads
+IT,IT,volumes,modelled,it_piemonte_svr_2025,15366,measured,none,Piedmont
+PT,PT,volumes,modelled,pt_imt_rrn_tmda_2018,11786,measured,none,
+PL,PL,volumes,official,pl_gddkia_sdrr_2025,18321,measured,none,
+PL,PL,volumes,official,pl_gddkia_gpr2020_dw,27676,measured,none,
+PL,PL,volumes,official,pl_mkis_noise_major_roads_2020,2391,measured,subtracted,"without the national roads; 1,896 km of it are provincial roads that pl_gddkia_gpr2020_dw would also have"
+CZ,CZ,volumes,official,cz_brno_pentlogram_2024,379,measured,none,main streets of Brno
+CZ,CZ,volumes,official,cz_praha_tsk_intenzity,666,measured,none,
+CZ,CZ,limits,set,cz_jmk_silnicni_databaze,224,measured,none,
+SI,SI,volumes,official,si_dri_pldp,6604,measured,none,749 km assumed by the publisher; no lines
+HR,HR,volumes,official,hr_hc_brojenje_prometa,4838,measured,none,no lines
+RS,RS,volumes,official,rs_putevi_pgds,8691,measured,none,
+NL,NL,volumes,official,nl_ndw_verkeersgegevens,,,none,live and past counts on main roads
+NL,NL,volumes,official,nl_rws_inweva_2025,3065,measured,none,"motorways and national roads of the state, each road once; 1,971 km of slip and connecting roads not counted. NDW's other roads are not measured"
+NL,NL-ZH,volumes,official,nl_zh_verkeersintensiteit,690,measured,none,"counted, provincial roads, 2025"
+NL,NL-OV,volumes,official,nl_ov_verkeersintensiteit,590,measured,none,"counted, provincial roads, 2025"
+NL,NL-UT,volumes,official,nl_ut_verkeersintensiteit_milieu,303,measured,none,"provincial roads, 2025; not said whether counted or modelled"
+NL,NL,volumes,official,nl_ienw_hoofdwegen_geluid_2022,2652,measured,subtracted,"provincial roads, 2021, input of the noise maps, not said which are counted; 4,093 km less about 50 on INWEVA's lines and 1,387 in the volumes of Zuid-Holland, Zeeland, Overijssel and Utrecht"
+IT,IT,volumes,official,it_anas_tgm_2015,,,none,"state roads, November 2015, not opened"
+IT,IT,volumes,official,it_firenze_a1_traffico,,,none,"4 sections of the A1 at Florence, 2010, no lines"
+GR,GR,volumes,official,gr_hellastron_tolls,,,none,93 toll station rows
+CY,CY,volumes,official,cy_dromos_measured_data,,,none,live detectors
+CH,CH,volumes,official,ch_astra_verkehrszaehlung,,,none,counters
+CH,CH,volumes,official,ch_bs_dtv_geschwindigkeitsmonitoring,,,none,"1,685 short counts by direction in Basel-Stadt, points"
+CH,CH,volumes,modelled,ch_so_verkehrsmodell_2019,843,measured,none,
+GR,GR,volumes,modelled,gr_chania_svak_volumes,,,none,"300 km, but for the morning period only, not a daily average"
+CY,CY,limits,set,cy_dromos_speed_limits,,,none,"2,059 limit points on 302 roads"
+JP,JP,limits,set,jp_jartic_traffic_regulations,218728,measured,none,"232,319 km as drawn; lines up to 15 m apart counted once here"
+JP,JP,volumes,official,jp_mlit_road_census_2021,191491,measured,none,"30,714 km counted for 24 h, the rest scaled from 12 h or estimated"
+KR,KR,limits,mixed,kr_standard_node_link,108150,measured,none,"half of 216,300 km counted per direction; the newer of two editions in a copy, the ministry file is not opened"
+KR,KR,volumes,official,kr_kict_traffic_counts,,,none,"3,983 stations"
+TW,TW,limits,set,tw_provincial_highway_speed_signs,,,none,"11,989 maximum speed signs, points"
+TW,TW,limits,set,tw_freeway_traffic_signs,,,none,"1,698 maximum speed signs on freeways, points; an old list"
+IL,IL,volumes,official,il_vehicle_counts,,,none,count sites
+TW,TW,limits,mixed,tw_expressway_speed_limits,632,measured,none,"provincial expressways, no lines; length by the kilometre posts"
+TW,TW,volumes,official,tw_provincial_highway_traffic_survey,5323,measured,none,"provincial highways, 2025, no lines; length by the kilometre posts; the mean of a few days, motorcycles included"
+KR,KR,volumes,official,kr_expressway_vds_statistics,,,none,expressway detectors
+TR,TR,volumes,official,tr_kgm_state_road_panel,30608,measured,none,
+IN,IN,volumes,official,in_morth_nh_gatishakti,71478,measured,none,what the numbers count is not established
+ID,ID,volumes,official,id_bina_marga_aadt,46211,measured,none,
+ID,ID,volumes,official,id_bina_marga_regional_lhrt,41200,extrapolated,none,
+TH,TH,volumes,official,th_drr_aadt,47578,measured,none,
+BD,BD,volumes,official,bd_rhd_adt_2024,20596,reach,none,"1,158 stations on roads of this length"
+HK,HK,limits,set,hk_road_network_speed_limit,870,measured,none,every other road is 50
+HK,HK,volumes,official,hk_annual_traffic_census,,,none,"1,694 stations"
+MY,MY,volumes,official,my_kkr_traffic_census,,,none,549 stations
+AU,AU-NSW,limits,set,au_nsw_speed_zones,67929,measured,none,signposted
+AU,AU-NSW,limits,default,au_nsw_speed_zones,137350,measured,none,labelled statutory default
+AU,AU-VIC,limits,set,au_vic_ausrap_attributes,14496,measured,none,"zones of 4,673 km (inferred) and 9,823 km (mixed) beside which the AusRAP survey saw a sign with the same value in the same stretch; counted here and no longer in the two rows below. A further 85 km are in the row above. 2,169 km with a sign of another value than the zone stay where they were"
+AU,AU-VIC,limits,inferred,au_vic_speed_zones,15830,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so; 17,470 km less 4,673 km with a sign seen, and 3,033 km with the number of an authorisation (MOA), which no field of the publisher calls an order"
+AU,AU-VIC,limits,mixed,au_vic_speed_zones,185912,measured,none,"195,735 km less 9,823 km with a sign seen; signs and general limits not told apart; an authorisation at 50 or 100, or a number that begins with GCR, does not say which"
+AU,AU-QLD,limits,set,au_qld_traffic_census,32743,reach,none,"posted, but only known at 2,255 count sites; the km are the stretches the counts stand for"
+AU,AU-QLD,limits,mixed,au_qld_logan_traffic_counts,,,none,"the limit at 2,082 count places in Logan"
+AU,AU-QLD,limits,set,au_qld_moreton_bay_speed_signs,,,none,"201 speed signs in the City of Moreton Bay"
+AU,AU-WA,limits,set,au_wa_legal_speed_limits,31904,measured,none,
+AU,AU-WA,limits,default,au_wa_legal_speed_limits,116569,measured,none,"50 or 110 km/h by built-up area, given as a rule"
+AU,AU-SA,limits,mixed,au_ga_national_roads,17842,measured,none,"6,911 km of arterial roads at 100 may follow from the state's rule outside towns"
+AU,AU-SA,limits,default,au_ga_national_roads,4647,measured,none,local roads at 100
+AU,AU-TAS,limits,mixed,au_ga_national_roads,4001,measured,none,
+AU,AU-ACT,limits,mixed,au_act_speed_zones_2020,1427,measured,none,"another limit than 50 km/h; the publisher does not say that these are posted"
+AU,AU-ACT,limits,default,au_act_speed_zones_2020,2128,measured,none,"50 km/h, the general limit in built-up areas"
+AU,AU-TAS,limits,mixed,au_tas_launceston_speed_limits,734,measured,unknown,each road once; without suspected defaults
+AU,AU-TAS,limits,default,au_tas_launceston_speed_limits,230,measured,unknown,80 km/h on 98% of the unsealed roads
+AU,AU-TAS,limits,mixed,au_tas_hobart_road_centre_lines,28,measured,subtracted,"Hobart, limits other than 50; 52 km in all"
+AU,AU-QLD,volumes,official,au_qld_traffic_census,33472,measured,none,
+AU,AU-QLD,volumes,official,au_qld_logan_road_blocks,2165,measured,subtracted,"Logan, 2017; how the volumes were made is not said"
+AU,AU-QLD,volumes,official,au_qld_logan_traffic_counts,,,none,"2,234 places in Logan, 2015 to 2025"
+AU,AU-QLD,volumes,official,au_qld_gold_coast_traffic_counts,,,none,"4,440 places on the Gold Coast, 2017 to 2026"
+AU,AU-VIC,volumes,official,au_vic_historical_aadt,25788,measured,none,"2019; 48,371 km by direction, 4,387 km of it counted"
+AU,AU-SA,volumes,official,au_sa_traffic_volumes,19187,measured,none,
+AU,AU,volumes,official,au_austroads_ausrap,43278,measured,none,"WA 18,183, NSW 17,737, NT 6,893 and ACT 465 km, which have no other volumes on lines; divided roads once, without 3,875 km of second carriageways; the other states are covered by their own data. Method not stated"
+AU,AU-WA,volumes,official,au_wa_perth_traffic_counts,,,none,"116 places in the inner city of Perth, 2022 and 2023"
+NZ,NZ,limits,set,nz_nslr_speed_limit_zones,95000,guess,none,"size of the public network; the register was being reloaded on 2026-12-22, the pipeline is prepared"
+NZ,NZ,volumes,official,nz_rca_carriageway_volumes,81742,measured,none,"by the publisher's positions; only the two ends of each carriageway are open"
+NZ,NZ,volumes,official,nz_state_highway_monitoring_sites,,,none,"1,997 sites on state highways, 1,794 with a volume of 2025"
+NZ,NZ,volumes,official,nz_auckland_traffic_counts,7874,measured,subtracted,"Auckland; on lines, and 11,834 counts at points; how the volumes on lines were made is not said"
+NZ,NZ,volumes,official,nz_hamilton_traffic_counts,,,none,"787 places in Hamilton; nearly all beside a volume of the primary"
+GU,GU,limits,default,gu_govguam_road_segments,1102,measured,none,
+NC,NC,limits,set,nc_dittt_speed_limits,584,measured,none,
+NC,NC,limits,set,nc_bdroute,236,measured,subtracted,
+NC,NC,limits,default,nc_bdroute,9781,measured,subtracted,"without 38,852 km of tracks and paths"
+NC,NC,volumes,official,nc_dittt_traffic_counts,,,none,46 stations
+AO,AO,volumes,modelled,ao_wb_aicd_roads,19262,measured,none,"World Bank; vehicles; year of the traffic not known; few distinct round values, assumed by class"
+BF,BF,volumes,official,bf_wb_aicd_roads,6384,measured,none,"World Bank; passenger car units, not vehicles; traffic of 2006"
+BI,BI,volumes,official,bi_wb_aicd_roads,948,measured,none,"World Bank; vehicles, or passenger car units (the metadata says both); traffic of 2008"
+BJ,BJ,volumes,official,bj_wb_aicd_roads,3561,measured,none,"World Bank; passenger car units, not vehicles; traffic of 2001 to 2006"
+BW,BW,volumes,official,bw_wb_aicd_roads,4034,measured,none,"World Bank; vehicles; year of the traffic not known; estimated, says the metadata"
+CD,CD,volumes,official,cd_wb_aicd_roads,323,measured,none,"World Bank; vehicles, or passenger car units (the metadata says both); traffic of 2004"
+CG,CG,volumes,official,cg_wb_aicd_roads,95,measured,none,"World Bank; vehicles, or passenger car units (the metadata says both); traffic of 2008"
+CI,CI,volumes,modelled,ci_wb_aicd_roads,12481,measured,none,"World Bank 2007 to 2009; few distinct round values, assumed by class"
+CM,CM,volumes,official,cm_wb_aicd_roads,10042,measured,none,"World Bank; passenger car units, not vehicles; traffic of 2005"
+ER,ER,volumes,modelled,er_wb_aicd_roads,4358,measured,none,"World Bank; vehicles; year of the traffic not known; few distinct round values, assumed by class"
+ET,ET,volumes,official,et_wb_aicd_roads,5139,measured,none,"World Bank; vehicles; traffic of 2005 and 2006; estimated, says the metadata"
+GA,GA,volumes,official,ga_wb_aicd_roads,5254,measured,none,"World Bank; vehicles, or passenger car units (the metadata says both); traffic of 2008"
+GM,GM,volumes,official,gm_wb_aicd_roads,707,measured,none,World Bank; vehicles; year of the traffic not known
+GN,GN,volumes,official,gn_wb_aicd_roads,5596,measured,none,"World Bank; vehicles, or passenger car units (the metadata says both); traffic of 2002, 2004 and 2005"
+KE,KE,volumes,official,ke_wb_aicd_roads,4154,measured,none,"World Bank; vehicles; traffic of 2005; estimated, says the metadata; without 2,139 km of repeated rows"
+KE,KE,volumes,official,ke_wb_roads,21230,measured,none,"World Bank; vehicles; about 2005; estimated, says the metadata of the smaller file; secondary and tertiary roads, no road in both"
+LR,LR,volumes,modelled,lr_wb_aicd_roads,2335,measured,none,"World Bank; vehicles; year of the traffic not known; few distinct round values, assumed by class"
+LS,LS,volumes,official,ls_wb_aicd_roads,2812,measured,none,"World Bank; vehicles; traffic of 2007; estimated, says the metadata"
+MG,MG,volumes,official,mg_wb_aicd_roads,13117,measured,none,World Bank; vehicles; traffic of 2006
+ML,ML,volumes,official,ml_wb_aicd_roads,10840,measured,none,"World Bank; passenger car units, not vehicles; traffic of 2005 or 2008"
+MR,MR,volumes,official,mr_wb_aicd_roads,861,measured,none,"World Bank; vehicles, or passenger car units (the metadata says both); traffic of 2006"
+MW,MW,volumes,official,mw_wb_aicd_roads,10081,measured,none,World Bank; vehicles; traffic of 2006
+NA,NA,volumes,official,na_wb_aicd_roads,15416,measured,none,"World Bank; vehicles; traffic of 2006; estimated, says the metadata"
+NE,NE,volumes,official,ne_wb_aicd_roads,8466,measured,none,"World Bank; passenger car units, not vehicles; traffic of 1999 to 2006"
+NG,NG,volumes,official,ng_wb_aicd_roads,19769,measured,none,"World Bank; vehicles; traffic of 1998; estimated, says the metadata"
+RW,RW,volumes,official,rw_wb_aicd_roads,907,measured,none,"World Bank; passenger car units, not vehicles; traffic of 2003"
+SD,SD,volumes,modelled,sd_wb_aicd_roads,24032,measured,none,"World Bank; vehicles; year of the traffic not known; few distinct round values, assumed by class"
+SL,SL,volumes,official,sl_wb_aicd_roads,2863,measured,none,World Bank; vehicles; year of the traffic not known
+SN,SN,volumes,official,sn_wb_aicd_roads,6598,measured,none,World Bank; vehicles; traffic of 2002
+SS,SS,volumes,modelled,ss_wb_aicd_roads,11210,measured,none,"World Bank; vehicles; year of the traffic not known; few distinct round values, assumed by class"
+SZ,SZ,volumes,official,sz_wb_aicd_roads,2929,measured,none,World Bank; vehicles; year of the traffic not known
+TG,TG,volumes,official,tg_wb_aicd_roads,2349,measured,none,"World Bank; vehicles, or passenger car units (the metadata says both); traffic of 2002"
+TZ,TZ,volumes,official,tz_wb_aicd_roads,9872,measured,none,"World Bank; vehicles; traffic of 2004; estimated, says the metadata"
+UG,UG,volumes,official,ug_wb_aicd_roads,3225,measured,none,"World Bank; vehicles; traffic of 2004; estimated, says the metadata"
+ZA,ZA,volumes,official,za_wb_aicd_roads,19352,measured,none,"World Bank; vehicles; traffic of 2006; estimated, says the metadata"
+ZM,ZM,volumes,official,zm_wb_aicd_roads,2970,measured,none,"World Bank; vehicles; traffic of 2006; estimated, says the metadata"
+ZW,ZW,volumes,official,zw_wb_aicd_roads,12014,measured,none,"World Bank; vehicles; year of the traffic not known; estimated, says the metadata"
+ZA,ZA-LP,volumes,official,za_lp_ral_traffic_2016,19981,measured,none,Limpopo provincial roads
+ZA,ZA-CPT,limits,set,za_cape_town_road_centreline,1900,measured,none,confirmed
+ZA,ZA-CPT,limits,default,za_cape_town_road_centreline,9662,measured,none,inferred by class
+SK,SK,volumes,official,sk_ttsk_scitanie_2022_2023,11939,measured,none,census of 2022 and 2023
+UA,UA,volumes,official,ua_restoration_intensity_2025,989,read,none,"four state roads, estimated"
+RO,RO,limits,mixed,ro_mt_cef_viteza,5251,measured,none,the publisher does not say what the values are
+RO,RO,volumes,official,ro_mmap_zgomot_drumuri_principale,3869,measured,none,
+BA,BA,volumes,official,ba_rs_brojanje_vozila,3824,read,none,Republika Srpska
+JE,JE,limits,mixed,je_roads_polylines,812,measured,none,tracks and private roads are probably in it
+KR,KR,volumes,official,kr_expressway_aadt,4392,measured,none,"every expressway section, 2021 to 2025; seen in a copy that we no longer hold, measure again from a person's download"
+KR,KR,limits,set,kr_fixed_speed_cameras_national,,,unknown,"34,523 cameras with a posted limit; km not worked out; seen in a copy that we no longer hold, measure again from a person's download"
+TW,TW,volumes,official,tw_freeway_daily_volume_reference,,,none,408 freeway sections by direction
+TH,TH,volumes,official,th_kku_doh_unit_aadt,34988,measured,none,national highways within 10 km of a station; station value spread over the km
+LK,LK,limits,set,lk_gazette_1763_26_speed_limits,1759,measured,none,"built-up sections with 50 by gazette 1763/26 of 2012, no lines; the document's own km, each stretch once: 1,703 of A, AB and B roads and 56 of Colombo streets"
+MA,MA,volumes,official,ma_dgr_recueil_trafic_routier,29076,measured,none,"29,195 km less 119 km listed twice; 18,057 km estimated by the publisher"
+IN,IN,volumes,official,in_ka_pwd_pramc_traffic,44506,measured,none,Karnataka state highways and district roads; count of two days
+IN,IN,limits,set,in_goa_gazette_nh_speed_limits,251,measured,none,national highways of Goa
+ID,ID,volumes,official,id_bpjt_toll_road_adt,3020,read,unknown,toll roads; total printed by the publisher
+IL,IL,limits,set,il_tel_aviv_speed_limits,672,measured,none,Tel Aviv
+MY,MY,limits,set,my_expressway_speed_limit_orders,458,measured,none,sections named in the orders
+MY,MY,limits,set,my_federal_roads_speed_limit_orders_west,219,measured,none,amendments only
+MY,MY,limits,set,my_federal_roads_speed_limit_orders_sarawak,67,measured,none,amendments only
+MY,MY,limits,set,my_federal_roads_speed_limit_orders_sabah,23,measured,none,amendments only
+KE,KE,limits,modelled,ke_krb_rics_western_counties,23662,measured,none,values look assigned by the surveyor
+KH,KH,volumes,official,kh_adb_provincial_roads_aadt,156,measured,none,estimates for 2011
+BW,BW,volumes,official,bw_statsbots_average_daily_traffic,,,unknown,"62 stations, 1995 to 2008"
+FR,FR,limits,set,fr_dialog_limitations,1980,measured,subtracted,"orders in the national register, 7,132 km in all; 5,243 km lie on roads that other sources here have, 5,005 of them in Aveyron"
+FR,FR,limits,set,fr_lyon_vitesse,1647,measured,none,streets with the number of an order
+FR,FR,limits,inferred,fr_lyon_vitesse,213,measured,none,"the value is none of the general limits (areas/general_limits.csv), so somebody must have set it; the publisher does not say so"
+FR,FR,limits,mixed,fr_lyon_vitesse,2786,measured,none,"city streets; another 611 km at 5 km/h, mostly small ways, not counted"
+FR,FR,limits,mixed,fr_lorient_voirie,1379,measured,none,"Lorient Agglomération; how the limits were taken is not said"
+FR,FR,limits,set,fr_limoges_limitation_vitesse,250,measured,none,"Limoges, streets in a zone or with a limit of their own"
+FR,FR,limits,default,fr_limoges_limitation_vitesse,40,measured,none,"Limoges, streets with the general limit"
+FR,FR,limits,set,fr_versailles_grand_parc_zone_30,220,measured,none,"streets in a zone 30, state of 2017"
+FR,FR,limits,set,fr_dordogne_restriction_vitesse,1198,measured,none,"Dordogne, limits by order"
+FR,FR,volumes,official,fr_grand_est_trafics,,,none,"3,242 count sites of 2025, no lines"
+FR,FR,volumes,official,fr_ile_de_france_trafics,,,none,"2,906 count sites by direction, no lines; without the city of Paris"
+FR,FR,volumes,official,fr_haute_garonne_trafics,,,none,"3,879 count sites, no lines"
+FR,FR,volumes,official,fr_hauts_de_seine_trafics,338,measured,subtracted,"newest count per section, 2006 to 2023; without 27 km within 15 m of fr_tmja_rrn"
+FR,FR,volumes,official,fr_gard_trafics,,,none,"194 count sites, no lines"
+FR,FR,volumes,official,fr_vaucluse_trafics,,,none,"111 count sites, no lines"
+FR,FR,volumes,official,fr_hautes_pyrenees_trafics,,,none,"49 count sites, no lines"
+FR,FR,volumes,official,fr_sarthe_trafics,,,none,"1,442 count sites, no lines"
+FR,FR,volumes,official,fr_loire_atlantique_trafics,,,none,"531 count sites, no lines"
+FR,FR,volumes,official,fr_lyon_comptages,,,none,"1,704 count sites by direction, no lines"
+FR,FR,volumes,official,fr_pyrenees_orientales_comptages,1846,measured,subtracted,"department roads of Pyrénées-Orientales, counted 2014 to 2024, without what lies within 50 m of fr_tmja_rrn"
+FR,FR,volumes,official,fr_lozere_comptages,2334,measured,subtracted,"roads of Lozère, counted 2010 to 2025, without what lies within 50 m of fr_tmja_rrn"
+FR,FR,volumes,official,fr_aix_marseille_trafic_2020,2034,extrapolated,subtracted,"Marseille and Aix, numbers of the road managers only: 2,420 km of lines beyond fr_tmja_rrn, those of one direction counted half"
+FR,FR,volumes,official,fr_doubs_comptages,,,none,"937 count places in Doubs, no lines"
+FR,FR,limits,mixed,fr_rennes_vitesse,3489,measured,none,Rennes city region; 193 km of them at a value that is no general limit
+FR,FR,limits,set,fr_rennes_vitesse,378,measured,none,"Rennes city region, with the number of an order"
+FR,FR,volumes,official,fr_cantal_comptages_2015,,,none,"134 count sites, 2013 to 2015, no lines"
+FR,FR,volumes,official,fr_lille_comptages,680,measured,none,"streets of the city region of Lille, mean working day, 2012 to 2024"
+FR,FR,volumes,official,fr_rouen_comptages,,,none,"2,568 count places by direction, points"
+FR,FR,volumes,official,fr_meuse_trafics,3232,measured,subtracted,"Meuse, counts of a week, 2002 to 2025; beyond the state roads"
+FR,FR,volumes,official,fr_indre_et_loire_trafics,1682,measured,subtracted,"Indre-et-Loire, 2025; beyond the state roads"
+FR,FR,volumes,official,fr_seine_maritime_trafics,1357,measured,subtracted,"Seine-Maritime, 2022; beyond the state roads"
+FR,FR,volumes,official,fr_cotes_d_armor_trafics_2022,1328,measured,subtracted,"Côtes-d'Armor, 2022"
+FR,FR,volumes,official,fr_brest_trafics,476,measured,subtracted,"Brest, 2005 to 2026"
+AT,AT-9,volumes,official,at_wien_dauerzaehlstellen,,,none,"70 counters in Vienna, 9 of them for one direction only, no lines; the city's mean of one month, not of the year"
+AT,AT-9,volumes,official,at_wien_strassenverkehrszaehlung_2010,,,none,"184 count sites of 2010, no lines"
+DK,DK,volumes,official,dk_kobenhavn_trafiktal,,,none,"619 count sites in Copenhagen, no lines"
+CH,CH-FR,volumes,official,ch_fr_trafic_journalier_moyen,779,measured,none,"2025, basis not stated"
+MZ,MZ,volumes,modelled,mz_wb_roads_traffic_1994,5712,measured,none,"World Bank; 1994; counted and filled-in values not told apart"
+US,US-TN,limits,mixed,us_tn_tdot_road_geometrics,20914,measured,subtracted,"beyond HPMS and the state 911 file"
+US,US-CA,limits,mixed,us_sacramento_county_ca_centerlines,2734,measured,subtracted,"beyond HPMS, without suspected defaults"
+DE,DE-SL,volumes,official,de_sl_svz_2021,1173,measured,subtracted,"state roads, 2021"
+FO,FO,limits,mixed,fo_us_vegir,390,measured,none,"most of it in Tórshavn"
+KR,KR,limits,set,kr_police_expressway_limits,,,none,"13 expressway sections with 110 or 120 km/h by two police orders of 2024, no lines and no lengths"
+TH,TH,volumes,official,th_chaiyaphum_doh_aadt,,,none,"31 survey points in Chaiyaphum, 2021 to 2025, no lines"
+AT,AT-4,volumes,official,at_ooe_punktuelle_verkehrszaehlungen,,,none,"146 counters on state roads, no lines"

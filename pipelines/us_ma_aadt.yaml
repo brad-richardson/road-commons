@@ -1,0 +1,85 @@
+# Massachusetts, the state's traffic inventory at the end of 2024: one volume for each stretch of all its public roads. TWO THIRDS OF THE KM ARE NOT COUNTS: `extra.derivation` has the publisher's word for how each number was made.
+# - 25 "Modeled Count", 40,359 km, all of them local roads: nine numbers in all (350, 682, 898, 1000, 1069, 1074, 1154, 1160 and 1184), one for the local roads of a town or a part of it. 1154 stands on 18,578 km. The state's own words:
+#   "modeled values do not reflect actual AADT counts". It does not name the model. Basis estimated, with `estimate_without_count` and `few_distinct_values`: do not use them as the volume of a road.
+# - 1 "Actual", 712 km: counted.
+# - 3 grown, 4 from partial counts, 7 combined, 8 balanced at ramps, 12 doubled from one direction, 14 grown from the network of the year before: estimated, `estimate_from_count`.
+# - 6 "Pulled back from HPMS network estimation routine", 11,255 km: `estimate_from_count` where the state gives the source as "actual count" (4,239 km), else `estimate_unexplained`, as for 2 "Estimate" and 23.
+# - 5 "Unknown Source", 4 km: basis unknown. No row has a private firm as its source (codes C and D of the list); the modeled rows have no source.
+# aadt is the total of both directions; of a divided road only one side is in the file. route_from and route_to are miles. extra.aadt_year is the year of the volume, back to 1997; measured_date the "Data Collection Date".
+# Left out: 1,508 slivers without a line (3 m in all), one row without a volume and the bicycle and foot paths (facility 12, 10 km).
+# robots.txt closes the state's map server to scripts, so a person downloaded the file at the `by_hand` page into raw/us_ma_aadt/by_hand/ (2026-12-23).
+id: us_ma_aadt
+
+fetch:
+  method: file
+  by_hand: https://geodot.mass.gov/datasets/7d1b621999a94265b9a7d6516e68ca63/explore
+  files:
+    volumes.zip: "file://$RST_DATA/raw/us_ma_aadt/by_hand/Traffic_Inventory_2024.gdb.zip"
+unpack: [volumes.zip]
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/7d1b621999a94265b9a7d6516e68ca63?f=json", says: ['This data is in the public domain and therefore can be used by anyone for any purpose', 'modeled values do not reflect actual AADT counts']}
+
+read: >-
+  select * exclude SHAPE, ST_Transform(ST_Force2D(SHAPE::geometry), 'EPSG:26986', 'EPSG:4326') as line,
+  case when AADT_Deriv in (3, 4, 7, 8, 12, 14) or (AADT_Deriv = 6 and Source = 'A') then 'from count' when AADT_Deriv = 25 then 'model' when AADT_Deriv in (2, 6, 23) then 'unexplained' end as estimate
+  from ST_Read('{unpacked}/_ags_data364421B938DC4282ABAF0EBD3762CC91.gdb', layer='TrafficInventory2024') where Facility <> 12
+
+columns:
+  source_record_id: OBJECTID
+  county: "case County when 1 then 'Barnstable' when 3 then 'Berkshire' when 5 then 'Bristol' when 7 then 'Dukes' when 9 then 'Essex' when 11 then 'Franklin' when 13 then 'Hampden' when 15 then 'Hampshire' when 17 then 'Middlesex' when 19 then 'Nantucket' when 21 then 'Norfolk' when 23 then 'Plymouth' when 25 then 'Suffolk' when 27 then 'Worcester' end"
+  road_name: nullif(trim(St_Name), '')
+  road_ref: "case Route_System when 'I' then 'I-' || Route_Number when 'US' then 'US-' || Route_Number when 'SR' then 'MA-' || Route_Number end"
+  route_id: route_id
+  route_from: from_measure                # miles
+  route_to: to_measure
+  direction: "case when Opp_Lanes > 0 then 'both' else 'unknown' end"
+  road_type: "case when Facility in (7, 8, 9, 11) then 'ramp' end"
+  functional_class: >-
+    case F_F_Class when 1 then 'interstate' when 2 then 'other_freeway_expressway' when 3 then 'other_principal_arterial' when 4 then 'minor_arterial'
+    when 5 then 'major_collector' when 6 then 'minor_collector' when 7 then 'local' end
+  functional_class_original: F_F_Class::varchar
+  length_source_m: Length * 1609.344
+  year: "'2024'"
+  geometry: line
+
+flags:
+  estimate_from_count: coalesce(estimate = 'from count', false)
+  estimate_without_count: coalesce(estimate = 'model', false)
+  estimate_unexplained: coalesce(estimate = 'unexplained', false)
+  few_distinct_values: coalesce(estimate = 'model', false)
+
+tables:
+  traffic:
+    where: AADT is not null and line is not null
+    unit: vehicles/day
+    value: AADT::varchar
+    basis: "case when AADT_Deriv = 1 then 'counted' when estimate is not null then 'estimated' else 'unknown' end"
+    valid_range: [1, 300000]
+    columns:
+      aadt_single_unit: Av_Pct_SUT        # the field's own alias: "Single-Unit Truck and Bus AADT"
+      aadt_combination: Av_Pct_CT         # "Combination Truck AADT"
+      k_factor_pct: K_Factor
+      directional_factor_pct: D_Factor
+      measured_date: TestDate::date
+    extra:
+      derivation: >-
+        case AADT_Deriv when 1 then 'Actual' when 2 then 'Estimate' when 3 then 'Grown' when 4 then 'Calculated from Partial Counts' when 5 then 'Unknown Source' when 6 then 'Pulled back from HPMS network estimation routine'
+        when 7 then 'Combined from child AADT''s' when 8 then 'Modified by Ramp Balancing' when 12 then 'Doubled from single direction' when 14 then 'Grown from Prior Year HPMS Network' when 23 then 'AADT synchronized with other stations on the segment'
+        when 25 then 'Modeled Count' end
+      aadt_year: AADT_Year
+      source_code: nullif(Source, '')     # A actual count, B other count method, both by a state or local agency
+      station: nullif(Local_ID, '')
+      route_direction: nullif(Route_Direction, '')
+      jurisdiction_code: nullif(Jurisdictn, '')
+
+areas: {US-MA: }
+
+expected:                                 # counted with pyogrio in the file: rows with a line and a volume, without facility 12
+  traffic: {rows: select 436594}
+
+sample:
+  against: the publisher's file, read again (there is no second copy)
+  max_offset_m: 0.05
+  sql: >-
+    select OBJECTID::varchar, AADT::varchar, ST_Transform(ST_Force2D(SHAPE::geometry), 'EPSG:26986', 'EPSG:4326') from ST_Read('{unpacked}/_ags_data364421B938DC4282ABAF0EBD3762CC91.gdb', layer='TrafficInventory2024') where OBJECTID::varchar in ({ids})

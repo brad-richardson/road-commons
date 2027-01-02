@@ -1,0 +1,875 @@
+# Finds of the fourth round of the matrix in Australia and New Zealand, converted on 2026-12-24. What each lacks is in handback/au-nz-cities.md.
+- id: au_qld_logan_road_blocks
+  name: 'Logan City Council Road Blocks, Pre 2020: daily volume'
+  publisher: Logan City Council
+  region: Australia, Logan City (Queensland)
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=f5e2b4a1303f47018ce19582f108e4c1
+  data_url: https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services/Logan_City_Council_Road_Blocks/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 3.0 Australia
+    spdx: CC-BY-3.0-AU
+    url: https://creativecommons.org/licenses/by/3.0/au/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=f5e2b4a1303f47018ce19582f108e4c1
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Logan City Council, Logan City Council Road Blocks-Pre 2020, CC BY 3.0 Australia
+    share_alike: 'no'
+    other_conditions: name the source; indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 3.0 Australia License" (license field of the item, with the address of that version)'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"This dataset provides an overview of road blocks owned and managed by Logan City Council." The volumes stand in the network of the council''s pavement system with a code for where each comes
+      from.'
+    url: https://www.arcgis.com/home/item.html?id=f5e2b4a1303f47018ce19582f108e4c1
+    read_on: '2026-12-24'
+  geometry: line
+  fields: AADT, AADT_Source, AADT_Date, Way_Code, Percent_COM_VEH
+  size:
+    rows: 8156
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 2262
+    road_km_how: length of the converted lines on the ellipsoid; 2,202 km with each stretch of road once (areas/new_km.py)
+  populated_pct: 100
+  updated: '2017-07-25'
+  cadence: none seen
+  coverage_notes: Logan City, about 2,200 km of streets, state of 2017.
+  quality_notes: 'The council explains neither AADT_Source nor Way_Code, so basis and direction are unknown and the codes stand in extra. By our reading only 910 of 8,156 rows are counts (METRO, a MetroCount counter), and 6,651 are estimates (EST) or taken from a neighboring block (ADJ).
+    Beside later counts of the council the values with EST and ADJ are often far off: half of them between 0.3 and 1.35 times the count.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: a volume on nearly every street, but mostly estimated and nine years old'
+- id: au_qld_logan_road_blocks_attributes
+  name: 'Logan City Council Road Blocks, Pre 2020: surface and pavement width'
+  publisher: Logan City Council
+  region: Australia, Logan City (Queensland)
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=f5e2b4a1303f47018ce19582f108e4c1
+  data_url: https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services/Logan_City_Council_Road_Blocks/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 3.0 Australia
+    spdx: CC-BY-3.0-AU
+    url: https://creativecommons.org/licenses/by/3.0/au/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=f5e2b4a1303f47018ce19582f108e4c1
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Logan City Council, Logan City Council Road Blocks-Pre 2020, CC BY 3.0 Australia
+    share_alike: 'no'
+    other_conditions: name the source; indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 3.0 Australia License" (license field of the item, with the address of that version)'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: 'The network of the council''s own pavement system: "This dataset provides an overview of road blocks owned and managed by Logan City Council".'
+    url: https://www.arcgis.com/home/item.html?id=f5e2b4a1303f47018ce19582f108e4c1
+    read_on: '2026-12-24'
+  geometry: line
+  fields: Surface, PAV_Width
+  size:
+    rows: 8982
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 2554
+    road_km_how: length of the converted lines on the ellipsoid; 2,435 km with each stretch of road once (areas/new_km.py)
+  populated_pct: 100
+  updated: '2017-07-25'
+  cadence: none seen
+  coverage_notes: Logan City, state of 2017.
+  quality_notes: Surface has the letters S, U, E and A, which the council does not explain, so ours is empty (one row says SEALED). Most likely they are sealed, unsealed, earth and asphalt; the national map says paved beside 98% of the blocks with S. Unbuilt roads (Way_Code U, 221 km) are
+    left out, and so are lanes (2 on 90%).
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: widths of a city of 380,000, nine years old'
+- id: au_qld_logan_traffic_counts
+  name: Logan City Council Traffic Counts
+  publisher: Logan City Council
+  region: Australia, Logan City (Queensland)
+  kind:
+  - traffic_volume
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=65fde626eb1c497c9f1eceaf6155329f
+  data_url: https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services/Logan_City_Council_Traffic_Counts/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 3.0 Australia
+    spdx: CC-BY-3.0-AU
+    url: https://creativecommons.org/licenses/by/3.0/au/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=65fde626eb1c497c9f1eceaf6155329f
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Logan City Council, Logan City Council Traffic Counts, CC BY 3.0 Australia
+    share_alike: 'no'
+    other_conditions: name the source; indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 3.0 Australia License" (license field of the item, with the address of that version)'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: 'The council''s own counts: "This dataset provides an overview of traffic counts on Logan City Council maintained roads. The dataset contains counts, avg speed and vehicle types".'
+    url: https://www.arcgis.com/home/item.html?id=65fde626eb1c497c9f1eceaf6155329f
+    read_on: '2026-12-24'
+  geometry: point
+  fields: AADT, AAWT, SPEED_LIMIT, SPEED_AVG, SPEED_85_, VOL1, VOL2, DIR1, DIR2
+  size:
+    rows: 2399
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: null
+    road_km_how: null
+  populated_pct: 92
+  updated: '2025-05-15'
+  cadence: irregular
+  coverage_notes: Logan City, 2,234 places, the newest count of each, 2015 to 2025; the limit at 2,082 of them.
+  quality_notes: Short counts, mostly of a week, not adjusted to the year. 46 rows whose AADT is 1.9 times the weekday mean or more, most of them the total of the week, are left out. The limit was written
+    down at the count; who read it is not said.
+  match_notes: 'Points: they need a road name and a place to find their segment.'
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: real counts, 2015 to 2025'
+- id: nz_auckland_carriageway_width
+  name: 'Auckland Transport TrafficService, Traffic Management Levels: carriageway width'
+  publisher: Auckland Transport
+  region: New Zealand, Auckland
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=a204ffd92f7546e898402e064bda6609
+  data_url: https://services2.arcgis.com/JkPEgZJGxhSjYOo0/arcgis/rest/services/TrafficService/FeatureServer/1
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=a204ffd92f7546e898402e064bda6609
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Auckland Transport, TrafficService, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License" (license field of the item)'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"This data is obtained from Auckland Transport Asset Inventory Database." The rows are the table carr_way of its road register (RAMM).'
+    url: https://www.arcgis.com/home/item.html?id=a204ffd92f7546e898402e064bda6609
+    read_on: '2026-12-24'
+  geometry: line
+  fields: cway_width, road_name, carr_way_no, traff_manage_level
+  size:
+    rows: 38376
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 8754
+    road_km_how: length of the converted lines on the ellipsoid; 8,706 km with each stretch of road once (areas/new_km.py)
+  populated_pct: 99
+  updated: '2026-12-19'
+  cadence: kept up all the time
+  coverage_notes: All roads of Auckland Council, which the national file nz_rca_carriageway_attributes does not have.
+  quality_notes: Walkways, cycleways and car parks are left out by their names, and 8 roundabouts drawn on OpenStreetMap. 3 m on 200 small roundabouts may be a value that was filled in. The unit is not
+    written on the layer; the numbers are meters.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: the largest gap of widths in New Zealand'
+- id: au_qld_moreton_bay_road_pavements
+  name: 'CMB Council Assets, layer 29: road pavements with surface and width'
+  publisher: City of Moreton Bay
+  region: Australia, City of Moreton Bay (Queensland)
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=3480f37df39d4b4782196b1664ad723e
+  data_url: https://services-ap1.arcgis.com/152ojN3Ts9H3cdtl/arcgis/rest/services/CMB_Council_Assets/FeatureServer/29
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=3480f37df39d4b4782196b1664ad723e
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Moreton Bay, CMB Council Assets, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License" (license field of the item)'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"This service contains all of the City of Moreton Bay commisioned asset''s", "updated daily": the council''s asset register.'
+    url: https://www.arcgis.com/home/item.html?id=3480f37df39d4b4782196b1664ad723e
+    read_on: '2026-12-24'
+  geometry: line
+  fields: SURFACE_MATERIAL, SURFACE_WIDTH_M, WAY_CODE, HIERARCHYDESCRIPTION
+  size:
+    rows: 24106
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 3860
+    road_km_how: length of the converted lines on the ellipsoid; 3,779 km with each stretch of road once (areas/new_km.py)
+  populated_pct: 100
+  updated: '2026-12-23'
+  cadence: daily
+  coverage_notes: City of Moreton Bay, all council roads.
+  quality_notes: >-
+    Accesses of parks, housing complexes, basins and waste stations are left out (112 km). A row is a stretch of pavement, so width and material are of that stretch and not of a class. WAY_CODE 1 (139 rows) is not
+    explained; direction unknown.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: kind of surface and width, daily'
+- id: au_qld_rockhampton_road_segments
+  name: Rockhampton Regional Council Road Segments
+  publisher: Rockhampton Regional Council
+  region: Australia, Rockhampton Region (Queensland)
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=9fe724e4b88f42b2b7c4a77f87479388
+  data_url: https://services-ap1.arcgis.com/hx2J5p82likyGt5G/arcgis/rest/services/Road_Segments/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=9fe724e4b88f42b2b7c4a77f87479388
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Rockhampton Regional Council, Road Segments, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"https://creativecommons.org/licenses/by/4.0/" (license field of the item)'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"The data has been created by and is maintained by Council". Compiled from "ADAC Survey, As-Built Construction plans, For Construction plans" and others.'
+    url: https://www.arcgis.com/home/item.html?id=9fe724e4b88f42b2b7c4a77f87479388
+    read_on: '2026-12-24'
+  geometry: line
+  fields: Surface_Type, Rd_Width
+  size:
+    rows: 6781
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 2160
+    road_km_how: >-
+      length of the converted lines on the ellipsoid; 2,128 km with each stretch of road once (areas/new_km.py), before 112 rows without a kind of surface came in on 2026-12-24
+  populated_pct: 100
+  updated: '2026-10-15'
+  cadence: irregular
+  coverage_notes: 'Rockhampton Region: 1,052 km gravel, 591 km asphalt, 432 km sprayed seal.'
+  quality_notes: Given on a "best-available basis and may not be fully field verified". Highways, fire trails and a few private roads are in it without a mark.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: gravel roads with widths'
+- id: au_qld_gold_coast_traffic_counts
+  name: City of Gold Coast Traffic Count
+  publisher: City of Gold Coast
+  region: Australia, Gold Coast (Queensland)
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=58e68b12ad274dad928f835d3b8a7de3
+  data_url: https://services.arcgis.com/3vStCH7NDoBOZ5zn/arcgis/rest/services/Traffic_Count/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 3.0 Unported
+    spdx: CC-BY-3.0
+    url: https://creativecommons.org/licenses/by/3.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=58e68b12ad274dad928f835d3b8a7de3
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Gold Coast, Traffic Count, CC BY 3.0
+    share_alike: 'no'
+    other_conditions: name the source; indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 3.0 Unported License" (license field of the item). The description disclaims liability: "Any use of, or reliance on, such information
+      is at the risk of the user who accepts all risk, responsibility and liability for any loss, damage, cost or other consequence arising directly or indirectly from such use or reliance." That is use
+      at one''s own risk; no word of indemnifying the council.'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: The city says no more than "Shows point locations of traffic count surveys with associated data for vehicle numbers." Who counted is not named.
+    url: https://www.arcgis.com/home/item.html?id=58e68b12ad274dad928f835d3b8a7de3
+    read_on: '2026-12-24'
+  geometry: point
+  fields: VPD, DIRECTION_1A, DIRECTION_2A, SURVEY_DATE, STREET, LOCATION
+  size:
+    rows: 4440
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: null
+    road_km_how: null
+  populated_pct: 100
+  updated: '2026-12-20'
+  cadence: kept up all the time
+  coverage_notes: Gold Coast, 4,440 places, the newest survey of each, 2017 to 2026.
+  quality_notes: >-
+    How long a survey lasts is not said and nothing is adjusted to the year. 63 rows have the flag `source_error_likely`, 62 of them because the two directions do not add up to the total. On 46 rows
+    the total is the number of one direction (`one_direction_counted`). The direction is unknown wherever only one of two has a number and not both are named.
+  match_notes: 'Points: they need a road name and a place to find their segment.'
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: real counts on streets of all kinds'
+- id: au_nt_palmerston_road_segments
+  name: CoP_PUBLIC_ROADS_SEGMENTS
+  publisher: City of Palmerston
+  region: Australia, Palmerston (Northern Territory)
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=857e65b1c37b465f83d4ade41e426c00
+  data_url: https://services-ap1.arcgis.com/PjwIgmNDvkMlgeWY/arcgis/rest/services/Roads/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=857e65b1c37b465f83d4ade41e426c00
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Palmerston, CoP_PUBLIC_ROADS_SEGMENTS, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This data by City of Palmerston is licensed under a Creative Commons Attribution 4.0 International License." (license field of the item)'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"This data set contains all the constructed roads within the City of Palmerston"; "The majority of these are Council maintained road assets".'
+    url: https://www.arcgis.com/home/item.html?id=857e65b1c37b465f83d4ade41e426c00
+    read_on: '2026-12-24'
+  geometry: line
+  fields: WIDTH, MATERIAL
+  size:
+    rows: 1832
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 239
+    road_km_how: length of the converted lines on the ellipsoid; 239 km with each stretch of road once (areas/new_km.py)
+  populated_pct: 99
+  updated: '2026-12-24'
+  cadence: kept up all the time
+  coverage_notes: Palmerston, the roads of the council.
+  quality_notes: 'Most widths are whole meters: 7 m on half of the access streets and 6 m on half of the minor ones, perhaps the design width. The roads of the territory have no values.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: small, but clean'
+- id: au_vic_wodonga_road_segments
+  name: Wodonga Council managed roads
+  publisher: City of Wodonga
+  region: Australia, Wodonga (Victoria)
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=c8b94f6d48d14612be5a893b243f82a5
+  data_url: https://services-ap1.arcgis.com/w6r4LlwgJu8O0neQ/arcgis/rest/services/Council_managed_roads/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=c8b94f6d48d14612be5a893b243f82a5
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Wodonga, Wodonga Council managed roads, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License" (license field of the item)'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: 'The city''s register: "This layer provides the road network geometry data with hierarchy information from the asset management system".'
+    url: https://www.arcgis.com/home/item.html?id=c8b94f6d48d14612be5a893b243f82a5
+    read_on: '2026-12-24'
+  geometry: line
+  fields: cway_width, pavement_type
+  size:
+    rows: 2079
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 598
+    road_km_how: length of the converted lines on the ellipsoid; 594 km with each stretch of road once (areas/new_km.py)
+  populated_pct: 99
+  updated: '2026-12-24'
+  cadence: kept up all the time
+  coverage_notes: Wodonga, all roads that the council manages.
+  quality_notes: Surface is only sealed or not. Lanes (2 on 99.5%) and classes of traffic look filled in and are left out.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: small, but clean'
+- id: nz_hamilton_traffic_counts
+  name: Hamilton City Traffic Counts QA
+  publisher: Hamilton City Council
+  region: New Zealand, Hamilton
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=902369530d1841348a81763fdee5fb18
+  data_url: https://services1.arcgis.com/R6s0QqCMQdwKY6yp/arcgis/rest/services/Hamilton%20City%20Traffic%20Counts%20QA/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=902369530d1841348a81763fdee5fb18
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Hamilton City Council, Hamilton City Traffic Counts, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License" (license field of the item)'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: The council's own counts. "Most sites are counted for a seven day period once every one or two years. These counts are adjusted using factors derived from the continuous sites and then an estimate
+      of the average daily traffic for the year is made".
+    url: https://www.arcgis.com/home/item.html?id=902369530d1841348a81763fdee5fb18
+    read_on: '2026-12-24'
+  geometry: point
+  fields: Year2000 to Year2025, Direction, Site_Name
+  size:
+    rows: 800
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: null
+    road_km_how: null
+  populated_pct: 98
+  updated: '2026-12-08'
+  cadence: yearly
+  coverage_notes: Hamilton, 787 places; the newest year of each, 2025 at 505.
+  quality_notes: The layer is called QA, the one without that word ends in 2023; the common values are the same but for 33 of 6,097.
+  match_notes: 'Points: they need a road name and a place to find their segment.'
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: nearly all places have a volume in nz_rca_carriageway_volumes, but these are counts, to 2025'
+- id: au_wa_perth_traffic_counts
+  name: City of Perth Traffic Count
+  publisher: City of Perth
+  region: Australia, Perth, inner city (Western Australia)
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=52e56029c197448280e9f861d27c9933
+  data_url: https://services7.arcgis.com/v8XBa2naYNQGOjlG/arcgis/rest/services/TRN_RD_TRAFFICCOUNT_TVW_PV/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=52e56029c197448280e9f861d27c9933
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Perth, Traffic Count, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"Licence Attribution 4.0 International (CC BY 4.0)" (license field of the item, linked)'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"The City of Perth traffic count provides information about the number of vehicles, speed of travel and peak travel numbers on particular roads within the Perth LGA". Each row names who counted.'
+    url: https://www.arcgis.com/home/item.html?id=52e56029c197448280e9f861d27c9933
+    read_on: '2026-12-24'
+  geometry: point
+  fields: ADT, COUNT_YEAR, DIRECTION_BOUND, PERCENT_HEAVY_VEHICLES
+  size:
+    rows: 172
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: null
+    road_km_how: null
+  populated_pct: 100
+  updated: '2024-04-23'
+  cadence: none seen
+  coverage_notes: The inner city, 116 places, 2022 and 2023.
+  quality_notes: Counts of one to two weeks. 49 of 172 rows are single lanes (`part_of_the_lanes`).
+  match_notes: 'Points: they need a road name and a place to find their segment.'
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: small, but no other volumes of city streets there'
+- id: au_wa_legal_speed_zones
+  name: 'Main Roads WA Legal Speed Zones: school zones with their hours'
+  publisher: Main Roads Western Australia
+  region: Western Australia, state and local roads
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=8d005d885ab749b9a90a185c1e4d303c
+  data_url: https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/RIVN_Legal_Speed_Zones_RIMS/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=8d005d885ab749b9a90a185c1e4d303c
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: The Commissioner of Main Roads is the creator and owner of the data and licensed material, which is accessed under a Creative Commons Attribution Licence. This licence includes a disclaimer
+      of warranties and a limitation of liability. The data may not be current or accurate. The only enforceable source of speed limits is the road sign at the relevant physical location.
+    share_alike: 'no'
+    other_conditions: State that changes were made; pass on the set notice when sharing (see attribution); the publisher does not recommend use in navigation systems
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License" (license field of the item); the record mrwa-legal-speed-zones in the catalogue of the state has "cc-by"
+      with the address of version 4.0.'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"This layer shows the location of Speed Zones on all public access roads found in the Integrated Road Information System (IRIS)".'
+    url: https://www.arcgis.com/home/item.html?id=8d005d885ab749b9a90a185c1e4d303c
+    read_on: '2026-12-24'
+  geometry: line
+  fields: SPEED_ZONE_SIGN_TYPE, SPEED_ZONE_SIGN_VALUE, ROAD, START_SLK, END_SLK
+  size:
+    rows: 6638
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 809
+    road_km_how: length of the converted lines on the ellipsoid; 756 km with each stretch of road once (areas/new_km.py)
+  populated_pct: 100
+  updated: '2026-12-23'
+  cadence: each business day
+  coverage_notes: School zones and children's crossings of the whole state, all 40 km/h.
+  quality_notes: Holds only at the hours in `applies_when`; at other times au_wa_legal_speed_limits has the limit, on 72% of the km only as the rule "50 or 110". Two kinds of sign name no days.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: limits with their hours'
+- id: au_tas_launceston_speed_limits_attributes
+  name: 'City of Launceston road segments: sealed or unsealed'
+  publisher: City of Launceston
+  region: Australia, Launceston (Tasmania)
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=52c43d335fd94ddc8b150f5b0c4f184c
+  data_url: https://services.arcgis.com/yeXpdyjk3azbqItW/arcgis/rest/services/Transport/FeatureServer/7
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=52c43d335fd94ddc8b150f5b0c4f184c
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Launceston
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 License." (license field of the item, with the address of that version)'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: not stated
+    said: The city's own layer, published without a description; the columns are those of its asset register (AssetNumber).
+    url: https://www.arcgis.com/home/item.html?id=52c43d335fd94ddc8b150f5b0c4f184c
+    read_on: '2026-12-24'
+  geometry: line
+  fields: SealedUnsealed
+  size:
+    rows: 3619
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 970
+    road_km_how: length of the converted lines on the ellipsoid; 929 km with each stretch of road once (areas/new_km.py)
+  populated_pct: 100
+  updated: None
+  cadence: not stated
+  coverage_notes: Launceston, 732 km sealed and 237 km unsealed.
+  quality_notes: WidthDimension is the width of the road reserve (15, 20 and 20.12 m are the commonest) and is not taken.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: the national map has the same surface already; useful as its open twin'
+- id: nz_auckland_traffic_counts
+  name: Auckland Transport TrafficService, Average Daily Traffic Counts
+  publisher: Auckland Transport
+  region: New Zealand, Auckland
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=a204ffd92f7546e898402e064bda6609
+  data_url: https://services2.arcgis.com/JkPEgZJGxhSjYOo0/arcgis/rest/services/TrafficService/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=a204ffd92f7546e898402e064bda6609
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Auckland Transport, TrafficService, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License" (license field of the item of this service). The page of another file of the same agency, the table
+      of counts since 2012 (https://at.govt.nz/about-us/reports-publications/traffic-counts/), says under "Traffic count data terms of use": "The data is for individual use and can''t be republished without
+      our approval."'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+    hold: 'Two texts of the same agency: the item of this service gives CC BY 4.0, the page of its table of counts says "can''t be republished without our approval". The owner decides whether the license
+      of the service is enough.'
+  origin_of_values:
+    verdict: own
+    said: '"This data is obtained from Auckland Transport Asset Inventory Database." The columns are those of its road register (RAMM): counts of 7 days or 24 hours, and values without a duration in the
+      middle of a carriageway, which are estimates by our reading; the publisher does not say so.'
+    url: https://www.arcgis.com/home/item.html?id=a204ffd92f7546e898402e064bda6609
+    read_on: '2026-12-24'
+  geometry: line
+  fields: adt, count_date, count_duration, location, pcheavy, carr_way_no
+  size:
+    rows: 49320
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 7994
+    road_km_how: length of the converted lines on the ellipsoid; 7,932 km with each stretch of road once (areas/new_km.py)
+  populated_pct: 100
+  updated: '2026-12-20'
+  cadence: kept up all the time
+  coverage_notes: 'All of Auckland, which nz_rca_carriageway_volumes does not have: 11,834 counts at their places, 8,199 of them of 2020 or later, and a value without a place on 35,258 carriageways, most likely an estimate.'
+  quality_notes: The counts are not adjusted to the year. The values without a place lie at 1.07 times the count beside them in the median, half of them between 1.02 and 1.14; that they are estimates is most likely, but not said, so the basis is unknown.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: the largest city of New Zealand, with dates'
+- id: au_tas_hobart_road_centre_lines
+  name: 'City of Hobart Road Centre Lines: speed limits other than 50'
+  publisher: City of Hobart
+  region: Australia, Hobart (Tasmania)
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=22ff6fa713bb452c975e4c78202ce1cf
+  data_url: https://services1.arcgis.com/NHqdsnvwfSTg42I8/arcgis/rest/services/Road_Centre_Lines/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=22ff6fa713bb452c975e4c78202ce1cf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Hobart, Road Centre Lines, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License" (license field of the item), with a disclaimer of warranty and no indemnity.'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"City of Hobart: Road Centre Lines. Data includes Road Centre Line, Road Name and Speed Limit." Where the limits come from is not said.'
+    url: https://www.arcgis.com/home/item.html?id=22ff6fa713bb452c975e4c78202ce1cf
+    read_on: '2026-12-24'
+  geometry: line
+  fields: Speed_Limit
+  size:
+    rows: 231
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 52
+    road_km_how: length of the converted lines on the ellipsoid; 52 km with each stretch of road once (areas/new_km.py)
+  populated_pct: 10
+  updated: '2020-12-18'
+  cadence: none seen
+  coverage_notes: Hobart, the 231 stretches whose limit is not 50.
+  quality_notes: 50 stands on the other 2,112 rows, footways included, and is left out as the general limit filled in. The set "is not definitive".
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: 52 km'
+- id: au_qld_moreton_bay_speed_signs
+  name: 'CMB Council Assets, layer 0: speed signs'
+  publisher: City of Moreton Bay
+  region: Australia, City of Moreton Bay (Queensland)
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=3480f37df39d4b4782196b1664ad723e
+  data_url: https://services-ap1.arcgis.com/152ojN3Ts9H3cdtl/arcgis/rest/services/CMB_Council_Assets/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=3480f37df39d4b4782196b1664ad723e
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Moreton Bay, CMB Council Assets, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License" (license field of the item)'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"This service contains all of the City of Moreton Bay commisioned asset''s": the signs in its register.'
+    url: https://www.arcgis.com/home/item.html?id=3480f37df39d4b4782196b1664ad723e
+    read_on: '2026-12-24'
+  geometry: point
+  fields: MUTCD_SIGN_CODE, SIGN_TEXT
+  size:
+    rows: 201
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: null
+    road_km_how: null
+  populated_pct: 55
+  updated: '2026-12-23'
+  cadence: daily
+  coverage_notes: 201 signs with a number, a small part of the signs of the city.
+  quality_notes: The number is read from free text. The side that a sign looks to is not recorded. Some stand on the drives of sports grounds.
+  match_notes: 'Points: they need a road name and a place to find their segment.'
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: 201 points'
+- id: au_qld_gold_coast_road_segments
+  name: 'City of Gold Coast Road Segment view: width and surface'
+  publisher: City of Gold Coast
+  region: Australia, Gold Coast (Queensland)
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=03db09b692a946468594ab676f32fc73
+  data_url: https://services-ap1.arcgis.com/lnVW0dLI3fvST2hd/arcgis/rest/services/Road_Segment_view/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=03db09b692a946468594ab676f32fc73
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'City of Gold Coast, Road Segment, CC BY 4.0; lines: State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development), Queensland Roads
+      and Tracks, CC BY 4.0'
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: The lines are those of Queensland Roads and Tracks, State of Queensland, CC BY 4.0.
+    evidence: '"This data is licensed under CC BY 4.0" (license field of the item). The lines: "License Creative Commons Attribution 4.0" on https://www.data.qld.gov.au/dataset/queensland-roads-and-tracks
+      .'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"This layer shows the location and associated details of road segments within the City of Gold Coast." The columns (SAPOBJECTID, FUNCTIONAL_LOC) are those of the council''s asset register. The
+      line is not the city''s: it is cut from the center lines of the state with the city''s area.'
+    url: https://www.arcgis.com/home/item.html?id=03db09b692a946468594ab676f32fc73
+    read_on: '2026-12-24'
+  geometry: line
+  fields: WIDTH_M, SURFACE_TYPE, LENGTH_M, CARRIAGEWAY_CODE
+  size:
+    rows: 19719
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 3304
+    road_km_how: length of the converted lines on the ellipsoid; 3,092 km with each stretch of road once (areas/new_km.py)
+  populated_pct: 98
+  updated: '2026-12-20'
+  cadence: kept up all the time
+  coverage_notes: Gold Coast, all council roads, and some of the state and of owners of land.
+  quality_notes: 'The city publishes areas, without a street name. Id and name of the state''s road whose line is drawn stand in extra (line_of_road_id, line_of_road_name). 1,460 of 21,179 areas have no state line that runs along them and are left out. Counted a second time with shapely: the same 19,719 rows.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: width of a city of 650,000'
+- id: au_wa_perth_road_seal
+  name: 'City of Perth Road Seal: width'
+  publisher: City of Perth
+  region: Australia, Perth, inner city (Western Australia)
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=c7d23a59564448ffaf0962772f945639
+  data_url: https://services7.arcgis.com/v8XBa2naYNQGOjlG/arcgis/rest/services/INF_RD_ROADSEAL_PV/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=c7d23a59564448ffaf0962772f945639
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'City of Perth, Road Seal, CC BY 4.0; lines: The Commissioner of Main Roads is the creator and owner of the data and licensed material, which is accessed under a Creative Commons Attribution
+      Licence. This licence includes a disclaimer of warranties and a limitation of liability. The data may not be current or accurate. The only enforceable source of speed limits is the road sign at the
+      relevant physical location.'
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: The lines are those of Main Roads Western Australia, CC BY 4.0.
+    evidence: '"Licence Attribution 4.0 International (CC BY 4.0)" (license field of the item, linked). The lines: record mrwa-legal-speed-limits in the catalogue of the state, "cc-by" with the address
+      of version 4.0.'
+    read_on: '2026-12-24'
+    how: item of the layer read on 2026-12-24 before the rows; `rst evidence` keeps a dated copy and checks the words
+  origin_of_values:
+    verdict: own
+    said: 'The city''s own asset register of the seal, by its columns (SEAL_ID, SEAL_LENGTH_M, SEAL_WIDTH_M); the item has no further word. The line is not the city''s: it is cut from the center lines of
+      the state with the city''s area.'
+    url: https://www.arcgis.com/home/item.html?id=c7d23a59564448ffaf0962772f945639
+    read_on: '2026-12-24'
+  geometry: line
+  fields: SEAL_WIDTH_M, SEAL_LENGTH_M
+  size:
+    rows: 644
+    rows_how: rows converted; counted a second time in Python in the pages of the service
+    road_km: 57
+    road_km_how: length of the converted lines on the ellipsoid; 48 km with each stretch of road once (areas/new_km.py)
+  populated_pct: 100
+  updated: '2026-12-22'
+  cadence: kept up all the time
+  coverage_notes: The inner city of Perth.
+  quality_notes: The city publishes areas, without a direction. Id and name of the state's road whose line is drawn stand in extra (line_of_road_id, line_of_road_name). The areas without a line of the state that runs along them are left out.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: small'

@@ -1,0 +1,114 @@
+# France, lanes, carriageway width and "paved or stabilised" of every road section of the BD TOPO of 15 September 2026, one row per section. The columns were kept by the project road-attributes from the publisher's
+# file of 3.9 GB, without tracks, footpaths and steps; the reading rules are its own too (ra/lanes.py, ra/surface.py).
+id: fr_ign_bdtopo_attributes
+
+fetch:
+  method: held
+  commit: 688975d
+  tables: {roads.parquet: raw/fr_ign_bdtopo_roads/FR/roads.parquet}
+  files_of: [fr_ign_bdtopo_roads/FR]
+  source_modified: "2026-09-15"
+  # by the first digits of the commune; pieces without one that lie on Saint-Martin go there (42 of 15 September 2026, along the border with Sint Maarten)
+  where: "coalesce(case when left(insee_commune_gauche, 2) in ('97', '98') then left(insee_commune_gauche, 3) when left(insee_commune_gauche, 2) = '99' then null else nullif(left(insee_commune_gauche, 2), '') end, case when ST_XMax(geom) between -63.2 and -62.95 and ST_YMin(geom) between 18 and 18.2 then '978' end, '-') in ({in})"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://www.data.gouv.fr/api/1/datasets/bd-topo-r/", says: ['"license": "lov2"', "https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf"]}
+
+# usual_share: of the km of a département, importance and number of lanes, the part that has this width; usual_km: those km in all. No area holds only a part of a département.
+read: >-
+  with used as (select *, nullif(nombre_de_voies, 0) as n, case when left(insee_commune_gauche, 2) in ('97', '98') then left(insee_commune_gauche, 3) when left(insee_commune_gauche, 2) <> '99' then nullif(left(insee_commune_gauche, 2), '') end as departement
+  from '{dir}/roads.parquet' where not fictif and etat_de_l_objet = 'En service' and nature <> 'Bac ou liaison maritime'),
+  widths as (select departement, importance, n, largeur_de_chaussee, sum(ST_Length_Spheroid(ST_Force2D(geom))) / 1000 as km from used where largeur_de_chaussee > 0 and departement is not null and n is not null group by all),
+  usual as (select * exclude km, km / sum(km) over (partition by departement, importance, n) as usual_share, sum(km) over (partition by departement, importance, n) as usual_km from widths)
+  select used.*, usual_share, usual_km, sens_de_circulation = 'Sens direct' as ahead, sens_de_circulation = 'Sens inverse' as back, ST_Force2D(geom) as line
+  from used left join usual using (departement, importance, n, largeur_de_chaussee)
+
+columns:
+  source_record_id: cleabs
+  county: insee_commune_gauche            # commune on the left side
+  road_name: nullif(nom_voie_ban_gauche, '')
+  road_ref: nullif(cpx_numero, '')
+  direction: case when ahead then 'forward' when back then 'backward' when sens_de_circulation = 'Double sens' then 'both' else 'unknown' end
+  road_type: case when nature = 'Bretelle' then 'ramp' when ahead or back then 'one_way' when sens_de_circulation = 'Double sens' then 'two_way' end
+  functional_class: "'importance_' || importance"        # 1 the main links between cities ... 5 serving a hamlet or a street, 6 others
+  functional_class_original: importance
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      # Manual 3.5 of July 2026, page 370: all lanes for cars, marked or in use; 1 where two cars cannot pass each other (3.5 m or less). So 2 does not mean a marked centre line. The publisher aims for a value on importance 1 to 4 only.
+      lanes: {value: n, valid_range: [1, 12]}
+      lanes_forward: {value: "case when ahead then n when back then if(n > 0, 0, null) end", valid_range: [0, 12]}     # one-way sections only
+      lanes_backward: {value: "case when back then n when ahead then if(n > 0, 0, null) end", valid_range: [0, 12]}
+      # "Route empierrée": no surface layer or a very worn one, but passable for cars in all weather. "Route à 1 chaussée": surfaced, the material is not given. The other kinds (dual carriageways, motorways, slip roads and roundabouts) say nothing of the surface,
+      # so there is none; surface_original keeps the kind. They are most likely paved.
+      surface:
+        value: nature
+        codes: {Route empierrée: compacted, Route à 1 chaussée: paved, Route à 2 chaussées: null, Type autoroutier: null, Bretelle: null, Rond-point: null}
+        one_value: false                  # a whole class of roads can really be paved
+      # From verge to verge, in towns from kerb to kerb; "indicative": "measured or estimated in the field or on aerial photos in part of the cases, and calculated from the number of lanes in the others" (manual 3.5,
+      # page 372). The file does not say which. The usual value of an importance and number of lanes is taken for calculated, though some of these were surely measured.
+      # Some départements have a usual value of their own, and it stops at their border: 5.0 m on two lanes is 97% of the km of importance 5 in Cher and Nièvre, where Loiret and Yonne have 4.0 m on 92% and more; the A75 has 7.0 m
+      # on all its km in Aveyron and Hérault, 10.0 m in Lozère and 10.5 m in Haute-Loire. So a width on half or more of the km of a département, importance and number of lanes (over 50 km) is suspected too. Half: from there up, 5.0 m on two lanes
+      # and 3.5 m on one are 3.6 times or more as frequent as on the other side of the border, below it 1.7 to 3 times. In Loire-Atlantique, where 5.0 m is 61% of importance 3, Nantes' own register has a middle of 6.5 m on these roads, and 7% within half a metre of 5.0.
+      # On importance 1 the proof is the roads that change their width at the border (A75, A71, A10, A6). Not taken in, for want of such proof: 7.0 m on importance 3 (it may be a real standard; Ille-et-Vilaine, Paris, Val-de-Marne), one lane on importance 2, and importance 6.
+      carriageway_width_m:
+        value: nullif(largeur_de_chaussee, 0)
+        unit: m
+        valid_range: [1.5, 40]
+        suspected_default: >-
+          largeur_de_chaussee = case when n = 1 then if(importance in ('1', '2'), 3.5, 3) when n = 2 then case importance when '1' then 10 when '2' then 7 when '3' then 5.5 else 4 end
+          when n = 3 then case importance when '1' then 13.5 when '2' then 10.5 else 9 end when n = 4 then case importance when '1' then 17.5 when '2' then 14 else 12 end end
+          or coalesce(usual_share >= 0.5 and usual_km > 50 and importance in ('1', '2', '3', '4', '5') and not (importance = '3' and largeur_de_chaussee = 7) and not (importance = '2' and n = 1), false)
+    extra:
+      administrative_class: nullif(cpx_classement_administratif, '')     # of the numbered road, such as "Départementale"
+      private: case when prive then true end
+      bus_only: nullif(reserve_aux_bus, '')
+      light_vehicle_access: nullif(acces_vehicule_leger, '')
+      changed_on: modified::varchar
+      confirmed_on: date_de_confirmation::varchar
+
+areas:                                    # regions, by the first digits of the commune; FR: rows without a commune, or with one abroad (99)
+  FR: {in: "'-'"}
+  FR-ARA: {in: "'01', '03', '07', '15', '26', '38', '42', '43', '63', '69', '73', '74'"}
+  FR-BFC: {in: "'21', '25', '39', '58', '70', '71', '89', '90'"}
+  FR-BRE: {in: "'22', '29', '35', '56'"}
+  FR-CVL: {in: "'18', '28', '36', '37', '41', '45'"}
+  FR-20R: {in: "'2A', '2B'"}
+  FR-GES: {in: "'08', '10', '51', '52', '54', '55', '57', '67', '68', '88'"}
+  FR-HDF: {in: "'02', '59', '60', '62', '80'"}
+  FR-IDF: {in: "'75', '77', '78', '91', '92', '93', '94', '95'"}
+  FR-NOR: {in: "'14', '27', '50', '61', '76'"}
+  FR-NAQ: {in: "'16', '17', '19', '23', '24', '33', '40', '47', '64', '79', '86', '87'"}
+  FR-OCC: {in: "'09', '11', '12', '30', '31', '32', '34', '46', '48', '65', '66', '81', '82'"}
+  FR-PDL: {in: "'44', '49', '53', '72', '85'"}
+  FR-PAC: {in: "'04', '05', '06', '13', '83', '84'"}
+  FR-971: {in: "'971'"}
+  FR-972: {in: "'972'"}
+  FR-973: {in: "'973'"}
+  FR-974: {in: "'974'"}
+  FR-976: {in: "'976'"}
+  FR-BL: {in: "'977'"}                       # Saint-Barthélemy, Saint-Martin, Saint-Pierre-et-Miquelon
+  FR-MF: {in: "'978'"}
+  FR-PM: {in: "'975'"}
+
+whole:                                    # a commune's code that no area lists would show here
+  rows: "select count(*) from '$RST_HELD/raw/fr_ign_bdtopo_roads/FR/roads.parquet'"
+  left_out:
+    fictitious, not in use, or a ferry: "select count(*) from '$RST_HELD/raw/fr_ign_bdtopo_roads/FR/roads.parquet' where not (not fictif and etat_de_l_objet = 'En service' and nature <> 'Bac ou liaison maritime')"
+
+expected:
+  road_attributes:
+    rows: "select count(*) from '{dir}/roads.parquet' where not fictif and etat_de_l_objet = 'En service' and nature <> 'Bac ou liaison maritime'"
+    values:
+      lanes: "select count(*) from '{dir}/roads.parquet' where not fictif and etat_de_l_objet = 'En service' and nature <> 'Bac ou liaison maritime' and nombre_de_voies > 0"
+      carriageway_width_m: "select count(*) from '{dir}/roads.parquet' where not fictif and etat_de_l_objet = 'En service' and nature <> 'Bac ou liaison maritime' and largeur_de_chaussee > 0"
+
+sample:
+  against: the columns kept from the publisher's file (there is no second copy)
+  max_offset_m: 0.01
+  sql: >-
+    select cleabs, concat_ws('; ', 'lanes=' || nullif(nombre_de_voies, 0), 'lanes_forward=' || case sens_de_circulation when 'Sens direct' then nullif(nombre_de_voies, 0) when 'Sens inverse' then nombre_de_voies - nullif(nombre_de_voies, 0) end,
+    'lanes_backward=' || case sens_de_circulation when 'Sens inverse' then nullif(nombre_de_voies, 0) when 'Sens direct' then nombre_de_voies - nullif(nombre_de_voies, 0) end, 'surface=' || nature, 'carriageway_width=' || nullif(largeur_de_chaussee, 0)),
+    ST_Force2D(geom) from '$RST_HELD/raw/fr_ign_bdtopo_roads/FR/roads.parquet' where cleabs in ({ids})

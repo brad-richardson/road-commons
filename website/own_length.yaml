@@ -1,0 +1,33 @@
+# The sources that the coverage map cannot match to the roads. The figures of the site are the map's count (one_count() in figures.py). Where more than half of a place's length for a kind of data comes from these sources
+# and the map finds less than 90% of it, the place keeps the length in the agencies' files, up to all its roads. The page of the place says "This is the length in the agency's file: " and the reason in these words, so they are for the public. Proper matching will replace this list.
+# Measured on 2026-12-24 at up to 1,500 random spots of each source with lines: has the map a road of the same direction within 40 m? In brackets below. For most others it is 60 to 99%; where it is less, the file has tracks and paths that are not in our total, or its lines are about as near as elsewhere (Nicaragua, 51%).
+- reason: "it has no road lines for the map to match"
+  sources:
+    - jp_mlit_road_census_2021
+    - pe_mtc_national_road_attributes
+    - es_cyl_anchura_carreteras
+    - es_cyl_imd
+    - hr_hc_brojenje_prometa
+    - si_dri_pldp
+    - br_der_rj_road_surface
+    - mx_sict_capacity_sections           # the place of a counter, with the length of its section
+    - mx_sict_capacity_sections_attributes
+    - th_drr_aadt
+    - th_chaiyaphum_doh_aadt
+    - th_pattani_highway_surface
+    - th_pattani_rural_road_surface
+    - th_samut_prakan_highway_lanes
+    - tw_freeway_daily_volume_reference
+    - lk_gazette_1763_26_speed_limits     # road numbers and kilometers
+- reason: "it has only the two ends of each road section, so the map misses most of its roads"
+  sources: [nz_rca_carriageway_attributes, nz_rca_carriageway_volumes, uk_dft_aadf]  # 34%, 35%, 25%
+- reason: "most of its lines lie too far from the roads for the map to match"
+  sources:
+    - africa_wb_aicd_roads                # 26%
+    - africa_wb_aicd_road_attributes      # 15%
+    - mz_wb_roads_traffic_1994            # 13%
+    - za_wb_roads_surface                 # 34%, a datum shift of 35 to 85 m that the publisher made twice (its pipeline says more)
+    - gt_ign_roads_surface                # 26%, and 42% have the road at 40 to 200 m
+    - ar_provincial_roads_surface         # 39%, long straight pieces
+- reason: "it has no road lines, only distances along each road, so the map misses many of its roads"
+  sources: [lv_lvc_satiksmes_intensitate]  # 46%, our lines follow the kilometer posts

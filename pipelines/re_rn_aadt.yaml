@@ -1,0 +1,56 @@
+# Réunion, average daily traffic of 2025 on the national roads (the file has 20 years between 1992 and 2025, drawn on different sections; only the last is used).
+# robots.txt closes the address to scripts, so a person downloaded the file at the `by_hand` page into raw/re_rn_aadt/by_hand/ (2026-12-24).
+id: re_rn_aadt
+
+fetch:
+  method: file
+  by_hand: https://data.regionreunion.com/explore/dataset/trafic-mja-rn-lareunion/
+  files:
+    aadt.geojson: "file://$RST_DATA/raw/re_rn_aadt/by_hand/*.geojson"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://data.regionreunion.com/explore/dataset/trafic-mja-rn-lareunion/", says: ['"license": "https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf"', 'octobre 2026']}
+
+read: >-
+  select * exclude geom, case when len(ST_Dump(geom::geometry)) = 1 then (ST_Dump(geom::geometry))[1].geom else geom::geometry end as line from ST_Read('{dir}/aadt.geojson') where annee::int = 2025
+
+columns:
+  source_record_id: objectid
+  county: commune
+  road_ref: route
+  route_id: axe
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  length_source_m: abs(cumulf - cumuld)
+  year: annee
+  geometry: line
+
+extra:
+  site: nullif(lieudit, 'NR')
+  from: nullif(lieudit_d, 'NR')
+  to: nullif(lieudit_f, 'NR')
+
+tables:
+  traffic:
+    where: tmja::int > 0
+    unit: vehicles/day
+    value: tmja::int::varchar
+    basis: "case type_compt when 'Permanent' then 'counted' when 'Ponctuel' then 'counted' else 'unknown' end"    # NR: not said
+    valid_range: [1, 200000]
+    extra:
+      count_type: nullif(type_compt, 'NR')
+
+areas: {RE: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  traffic:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/aadt.geojson')) where (p->>'annee')::int = 2025 and (p->>'tmja')::int > 0"
+
+sample:
+  against: the same file read as JSON, not with GDAL (one download by hand; the portal has no second copy open to scripts)
+  max_offset_m: 0.05
+  sql: >-
+    select (f->'properties'->>'objectid') as id, (f->'properties'->>'tmja'), ST_GeomFromGeoJSON(f->'geometry')
+    from (select unnest(json_extract(content, '$.features[*]')) as f from read_text('{dir}/aadt.geojson')) where id in ({ids})

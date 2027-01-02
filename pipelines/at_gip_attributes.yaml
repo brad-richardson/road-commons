@@ -1,0 +1,107 @@
+# Austria, lanes, surface and carriageway width from the GIP. The reading rules are those of the project road-attributes (ra/lanes.py, ra/surface.py), whose tables are taken over;
+# here they get our columns. Three kinds of rows: `link:` has the lanes of a link, `use:` the surface of a part of its carriageway, `strip:` the width of a carriageway. Do not add up their km.
+#
+# Widths: WIDTH_AVERAGE of every carriageway (layer LINEAR_USE of the network file, BASE_TYPE 1, "Fahrbahn"). Standard of the GIP 2.3.4, 2.4.1.2: "Mittlere Breite des Nutzungsstreifens (kann u. a. für Kartographie verwendet werden) ... sinnvolle
+# Werte eintragen!", and 2.4.1: "mit einem sinnvollen Wert zu befüllen". So it is the mean width of the carriageway in metres, without sidewalks, cycle paths and parking lanes that are drawn apart; it has to be filled in, sensibly, and nothing says that
+# it was measured (https://www.gip.gv.at/assets/downloads/GIP_Datenstandard_2.3.4.pdf; 2.3.2.14 has the width of all that is paved, which the open files do not have). 4.3 (parking): the least width is what parked cars leave.
+# Many partners filled in one value by class: motorways 9 m and their ramps 6 m, classes 1 to 4 in Tyrol 6.5 m, in Styria 8 m. A width counts as suspected where one value stands on at least 90% of the km, 20 km or more, of a class in a state (motorway
+# carriageways, ramps and the rest apart) or of a class in a municipality: the test of README for limits by county. 286,055 strips,
+# 84,191 of 334,258 km. Just under the line stay values that look alike, such as 6 m on 89% of class 3 and 4 in Upper Austria: handback/quality-G7-austria-widths.csv has the shares.
+id: at_gip_attributes
+
+fetch:
+  method: held
+  commit: 688975d
+  tables: {lanes.parquet: out/lanes/at_gip_lanes.parquet, surface.parquet: out/surface/at_gip_surface.parquet}
+  files_of: [at_gip_lanes/AT, at_gip_surface/AT]
+  url_of: {at_gip_lanes/AT: "https://open.gip.gv.at/ogd/B_gip_network_ogd.zip"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_description.pdf: {url: "https://www.gip.gv.at/assets/downloads/datensatz_beschreibung2604.pdf", sha256: 4316bda1ca32ff31c7abe0a5f54d53dae1d4c17a9e508a184b5e5b97c76ea459}   # section 1: CC BY 4.0, "Datenquelle: gip.gv.at"
+  national_portal.json: {url: "https://www.data.gv.at/api/hub/search/datasets/3fefc838-791d-4dde-975b-a4131a54e7c5", says: ['creativecommons.org/licenses/by/4.0', 'GIP']}
+
+unpack: [../../at_gip_ogd/AT/network.zip]  # 7.7 GB; the file of at_gip_ogd, layers LINEAR_USE, EDGE and LINK
+read: >-
+  select *, (extra->>'functional_class')::int as fc, (extra->>'form_of_way')::int as form, (extra->>'construction_state')::int as state, nullif((extra->>'width_m')::double, -1) as width
+  from (select record_id, area as district, direction as way, road_name as name, route_id as route, lanes_total, lanes_forward as ahead, lanes_backward as back, lanes_original as given, flags as marks, extra, geometry as line from '{dir}/lanes.parquet'
+  union all by name select record_id, area as district, direction as way, road_name as name, route_id as route, code_original as code, surface_original as word, flags as marks, extra, geometry as line from '{dir}/surface.parquet')
+  union all by name (with strips as (select s.*, e.functional_class::int as fc, e.form_of_way::int as form, e.construction_state::int as state, nullif(nullif(trim(e.mainname_text), ''), '(No nameText)') as name, e.regional_code as district,
+    case when form in (10, 12) then 'ramp' when form in (1, 2) then 'dual' else 'other' end as kind
+    from st_read('{unpacked}/gip_network_ogd.gpkg', layer='LINEAR_USE') s join st_read('{unpacked}/gip_network_ogd.gpkg', layer='EDGE') e on e.short_id = s.edge_short_id
+    where s.base_type::int = 1 and s.width_average > 0 and e.regional_code like 'AT%'),
+  links as (select edge_short_id, case when count(*) = 1 then min(short_id) end as link, if(min(access_tow::int & 4) = max(access_tow::int & 4), min(access_tow::int & 4), null) as ahead, if(min(access_bkw::int & 4) = max(access_bkw::int & 4), min(access_bkw::int & 4), null) as back from st_read('{unpacked}/gip_network_ogd.gpkg', layer='LINK') group by 1),
+  by_state as (select left(district, 3) as land, fc, kind, width_average, sum(length_m) as m, sum(m) over (partition by land, fc, kind) as whole from strips group by 1, 2, 3, 4),
+  by_place as (select district, fc, width_average, sum(length_m) as m, sum(m) over (partition by district, fc) as whole from strips group by 1, 2, 3)
+  select 'strip:' || s.short_id as record_id, s.district, case when ahead = 4 and back = 4 then 'both' when ahead = 4 and back = 0 then 'forward' when ahead = 0 and back = 4 then 'backward' else 'unknown' end as way,
+    s.name, link::varchar as route, s.fc, s.form, s.state, s.width_average as strip_width, case when s.width_minimal > 0 and s.width_minimal < s.width_average then s.width_minimal end as least_width, s.edge_short_id as section,
+    nullif(s.edge_percentage_from, 0) as strip_from, nullif(s.edge_percentage_to, 100) as strip_to, a.m >= 0.9 * a.whole and a.whole >= 20000 or b.m >= 0.9 * b.whole and b.whole >= 20000 as one_width, s.geom as line
+  from strips s join by_state a on a.land = left(s.district, 3) and a.fc = s.fc and a.kind = s.kind and a.width_average = s.width_average
+  join by_place b on b.district = s.district and b.fc = s.fc and b.width_average = s.width_average left join links using (edge_short_id))
+
+columns:
+  source_record_id: record_id             # link:<short id of the link>, use:<short id of the part>, strip:<short id of the carriageway>
+  county: district
+  road_name: name
+  route_id: "case when not starts_with(record_id, 'link:') then route end"      # the link, so a surface can be put on its lanes; for a width only if its section is one link
+  direction: way                          # open to cars
+  road_type: case when state in (1, 2, 3, 4) then 'unbuilt' when form in (10, 12) then 'ramp' when way in ('forward', 'backward') then 'one_way' when way = 'both' then 'two_way' end
+  functional_class: >-
+    case fc when 0 then 'transnational' when 1 then 'transregional' when 2 then 'supralocal' when 3 then 'regional' when 4 then 'between_municipalities'
+    when 5 then 'main_local' when 6 then 'collector' when 7 then 'local_access' when 8 then 'other_road' when 10 then 'cycle_or_footpath' when 11 then 'farm_track'
+    when 12 then 'other_track' when -1 then null else 'other' end
+  functional_class_original: fc::varchar
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      # Lanes away from junctions for moving motor traffic; 0 on a side closed to cars. The standard asks for correct counts on classes 0 to 4 and allows a filled-in lane per direction on the others.
+      lanes: {value: lanes_total, valid_range: [1, 12], suspected_default: "list_contains(marks, 'suspected_default')"}
+      lanes_forward: {value: ahead, valid_range: [0, 9], suspected_default: "list_contains(marks, 'suspected_default')"}
+      lanes_backward: {value: back, valid_range: [0, 9], suspected_default: "list_contains(marks, 'suspected_default')"}
+      # Codes of the publisher's table lut_surface. 3 "Schotter" also stands for anything unpaved in older data. 9, 10, 17, 19: strips of asphalt or concrete, or mixed with gravel. 8, 25, 26: open ground, meadow.
+      surface:
+        value: code
+        codes: {'1': gravel, '2': gravel, '3': gravel, '14': gravel, '4': asphalt, '41': asphalt, '5': concrete, '6': paving_stones, '7': wood, '8': unpaved, '9': other, '10': other, '17': other, '19': other,
+          '11': paved, '13': metal, '15': unpaved, '18': dirt, '20': chipseal, '21': other, '22': other, '25': unpaved, '26': unpaved}
+        one_value: false                  # a whole class of roads can really be paved
+      carriageway_width_m: {value: strip_width, unit: m, valid_range: [1.5, 40], suspected_default: one_width}      # WIDTH_AVERAGE of the carriageway
+    extra:
+      lanes_as_given: given               # most/least along the line + most/least against it
+      surface_name: word
+      form_of_way: form::varchar
+      percent_from: "extra->>'percent_from'"        # place on the link
+      percent_to: "extra->>'percent_to'"
+      carriageway_width_here: "case when starts_with(record_id, 'use:') then nullif(width, 0) end"      # m; the same field at the part with this surface. The width that counts is in the row strip:
+      section: section                    # of the reference network, as route_id in at_gip_ogd
+      least_width_m: least_width          # WIDTH_MINIMAL, where it is less than the mean
+      section_percent_from: strip_from    # place on the section, if it is not the whole
+      section_percent_to: strip_to
+
+flags:
+  unbuilt: coalesce(state in (1, 2, 3, 4), false)
+  lanes_change_along_stretch: list_contains(marks, 'changes_along_stretch')          # the smaller number is given
+  lanes_doubtful: list_contains(marks, 'value_doubtful')
+
+areas: {AT: }
+
+expected:                                 # counted in the columns kept from the publisher's files, not in the tables
+  # 1,602,603: carriageways with a width in Austria, counted in the layers LINEAR_USE and EDGE without the config
+  road_attributes:
+    rows: >-
+      select (select count(*) from '$RST_HELD/raw/at_gip_lanes/AT/links.parquet' where regional_code like 'AT%' and greatest(case when access_tow & 4 = 0 then 0 when lanes_tow_max > 0 then lanes_tow_min end,
+      case when access_bkw & 4 = 0 then 0 when lanes_bkw_max > 0 then lanes_bkw_min end) > 0) + (select count(*) from '$RST_HELD/raw/at_gip_surface/AT/uses.parquet' where regional_code like 'AT%' and b > a)
+      + 1602603
+    values:
+      surface: "select count(*) from '$RST_HELD/raw/at_gip_surface/AT/uses.parquet' where regional_code like 'AT%' and b > a"
+      carriageway_width_m: select 1602603
+
+sample:
+  against: the columns kept from the publisher's files (there is no second copy)
+  max_offset_m: 0.01
+  sql: >-
+    select 'link:' || short_id, concat_ws('; ', 'lanes=' || (f + b), 'lanes_forward=' || f, 'lanes_backward=' || b), geom from (select *, case when access_tow & 4 = 0 then 0 when lanes_tow_max > 0 then lanes_tow_min end as f,
+    case when access_bkw & 4 = 0 then 0 when lanes_bkw_max > 0 then lanes_bkw_min end as b from '$RST_HELD/raw/at_gip_lanes/AT/links.parquet') where 'link:' || short_id in ({ids})
+    union all select 'use:' || use_id, 'surface=' || surface, case when a <= 0.01 and b >= 99.99 then geom else ST_LineSubstring(geom, a / 100, b / 100) end
+    from '$RST_HELD/raw/at_gip_surface/AT/uses.parquet' where 'use:' || use_id in ({ids})
+    union all select 'strip:' || short_id, 'carriageway_width=' || width_average, geom from st_read('{unpacked}/gip_network_ogd.gpkg', layer='LINEAR_USE') where 'strip:' || short_id in ({ids})

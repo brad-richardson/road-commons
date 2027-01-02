@@ -1,0 +1,59 @@
+# Toulouse Métropole, streets in a zone 30, with the order that made it where the city gives one. A zone 30 is signed at its ends and holds for all its streets.
+id: fr_toulouse_zones_30
+
+# data.gouv.fr's own exports, linked in its record: of the publisher's csv, and of its GeoJSON as map tiles. The city's portal closes /api/ to scripts.
+fetch:
+  method: file
+  files:
+    zones.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/09b3fb14-564c-4ba3-9c19-6a5929d04283.parquet
+    second.pmtiles: https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/73c8a242-a7d7-4cc2-b3ed-b58dbb4e2922.pmtiles
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/zones-30-toulouse-metropole/", says: ['"license": "lov2"', '09b3fb14-564c-4ba3-9c19-6a5929d04283', '73c8a242-a7d7-4cc2-b3ed-b58dbb4e2922']}
+  publisher_page.html: {url: "https://data.toulouse-metropole.fr/explore/dataset/zones-30/", says: ['Licence Ouverte v2.0 (Etalab)', 'zones-30']}
+
+# Seven pieces are there twice, with and without the order: the one with it is kept. Five pieces lie in the sea off Spain (41.0868 N, 3.0 E) and are left out.
+read: >-
+  select *, "Arrêté de circulation" as order_no, "Date de mise en service de la réglementation" as since, "Voie en sens unique" as oneway, ST_GeomFromGeoJSON("Geo Shape") as shape,
+  case when len(ST_Dump(shape)) = 1 then (ST_Dump(shape))[1].geom else shape end as line from '{dir}/zones.parquet'
+  qualify row_number() over (partition by codsti, "Rue", "Geo Point" order by order_no nulls last, since, "Geo Shape") = 1
+
+columns:
+  source_record_id: "concat_ws('@', codsti, \"Rue\", \"Geo Point\")"   # the file has no id
+  road_name: "\"Rue\""
+  route_id: codsti                        # the street's code
+  direction: "case when oneway then 'one_way' when not oneway then 'both' else 'unknown' end"
+  length_source_m: "nullif(\"Longueur\", 0)"
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  zone_type: "'Zone 30'"
+  order_number: order_no
+  valid_from: left(since, 10)
+  municipality: "\"Commune\""
+  municipality_code: "\"Code INSEE\""
+
+tables:
+  speed_limits:
+    where: ST_YMin(line) > 42
+    unit: km/h
+    value: "\"Type de réglementation\""
+    value_sql: "case \"Type de réglementation\" when 'Zone 30' then '30' end"
+    basis: "'posted'"                     # "Les entrées et sorties de cette zone sont annoncées par une signalisation"
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {FR-31: }
+
+expected:                                 # the same export, each piece once, counted by its middle
+  speed_limits: {rows: "select count(distinct (codsti, \"Rue\", \"Geo Point\")) from '{dir}/zones.parquet' where split_part(\"Geo Point\", ',', 1)::double > 42"}
+
+sample:                                   # map tiles cut the lines at their edges and round them; nine new pieces were not in them yet
+  against: the map tiles made from the publisher's GeoJSON file
+  max_offset_m: 5
+  by_shape: true
+  sql: >-
+    select m.id, any_value(p.type), ST_Transform(ST_Collect(flatten(list(list_transform(ST_Dump(p.geom::geometry), lambda d: d.geom)))), 'EPSG:3857', 'EPSG:4326') from mine m join ST_Read('{dir}/second.pmtiles') p
+    on p.codsti = m.route_id and p.street = m.road_name and abs((p.geo_point_2d->>'lat')::double - split_part(split_part(m.id, '@', 3), ',', 1)::double) < 1e-7
+    and abs((p.geo_point_2d->>'lon')::double - split_part(split_part(m.id, '@', 3), ',', 2)::double) < 1e-7 group by m.id

@@ -1,0 +1,67 @@
+# Vitoria-Gasteiz, all streets and roads of the municipality at 1:500: highest speed "permitida por señalización o por normativa" and number of lanes, by the city's centre for environmental studies (CEA).
+# The letter behind the speed says who set it: O by the city's bylaw (ordenanza; no sign), S by a sign, S28 by the sign of a shared street. Numbers without a letter (20, 50, 90) are not explained and stay `unknown`.
+# 0 is a pedestrian street (Sentido 0), no limit. `Vel_2030` is a proposal, not a limit, and is left out.
+# The description in the file (redviaria26.txt) says of Carriles only "Número de carriles de circulación". On one-way streets that is `lanes`. On two-way streets it is not said whether of both directions, so the number
+# stands in `lanes` with the flag `lanes_directions_not_stated`. It is most likely that of one direction: 1 stands on 120 km of two-way streets with 30 by the bylaw and 2 or 3 on nearly all with 50, as the law sets them by the lanes in each direction.
+# 0 stands on pedestrian streets and on one short street of two ways, and is no number of lanes. A street with a middle strip has a line on each side.
+# The file has no number of its own for a row: the id is the row's place in the file of 2026, so it holds for this edition only.
+id: es_vitoria_red_viaria
+
+fetch:
+  method: file
+  by_hand: https://www.vitoria-gasteiz.org/wb021/was/contenidoAction.do?uid=app_j34_0250&idioma=es
+  files:
+    red.zip: "file://$RST_DATA/raw/es_vitoria_red_viaria/by_hand/redviaria26.zip"
+
+licence_evidence:
+  dataset_page.html: {url: "https://www.vitoria-gasteiz.org/wb021/was/contenidoAction.do?uid=app_j34_0250&idioma=es", says: ['CC BY 4.0', 'Se permite cualquier explotación de la obra']}
+
+read: "select * exclude geom, geom as line from ST_Read('/vsizip/{dir}/red.zip/redviaria26.shp') where geom is not null"
+
+columns:
+  source_record_id: OGC_FID
+  direction: "case Sentido when '1' then 'one_way' when '2' then 'both' else 'unknown' end"      # one way, but not said whether as drawn
+  road_type: "case Sentido when '1' then 'one_way' when '2' then 'two_way' end"
+  functional_class: "case when Sentido = '0' then 'walking_and_cycling' end"
+  length_source_m: Longitud
+  year: "'2026'"                         # "Año de realización: 2026": redviaria26.txt in the zip
+  geometry: ST_Transform(ST_Force2D(line), 'EPSG:25830', 'EPSG:4326')
+
+extra:                                   # for the limits; the table of road attributes takes only what stands under it
+  city_centre: Centro = 'Si'
+  planned_class: Jerar_prop               # "propuesta": the class in the city's plan
+
+tables:
+  speed_limits:
+    where: Veloc <> '0'
+    unit: km/h
+    value: Veloc
+    value_sql: "regexp_extract(Veloc, '^[0-9]+')"
+    basis: "case when Veloc like '%O' then 'statutory_default' when Veloc like '%S%' then 'posted' else 'unknown' end"
+    valid_range: [10, 120]
+    other_limits: true
+    extra:
+      set_by: "case when Veloc like '%O' then 'bylaw' when Veloc like '%S28' then 'sign S-28 (shared street)' when Veloc like '%S' then 'sign' end"
+  road_attributes:
+    extra:
+      city_centre: Centro = 'Si'
+      planned_class: Jerar_prop
+    attributes:
+      lanes: {value: "case when Carriles::int > 0 and Sentido <> '0' then Carriles end", valid_range: [1, 10]}
+    flags:
+      lanes_directions_not_stated: Sentido = '2' and Carriles::int > 0      # two-way streets: of one direction or of both, the file does not say
+
+areas: {ES-VI: }
+
+expected:
+  speed_limits: {rows: "select count(*) from ST_Read('/vsizip/{dir}/red.zip/redviaria26.shp') where Veloc <> '0' and geom is not null"}
+  road_attributes:
+    rows: "select count(*) from ST_Read('/vsizip/{dir}/red.zip/redviaria26.shp') where Carriles::int > 0 and geom is not null and Sentido <> '0'"
+    values: {lanes: "select count(*) from ST_Read('/vsizip/{dir}/red.zip/redviaria26.shp') where Carriles::int > 0 and geom is not null and Sentido <> '0'"}
+
+sample:
+  against: the same file (one download by hand); a second reading without GDAL is in handback/byhand3.md
+  max_offset_m: 0.05
+  sql:
+    speed_limits: "select OGC_FID, Veloc, ST_Transform(ST_Force2D(geom), 'EPSG:25830', 'EPSG:4326') from ST_Read('/vsizip/{dir}/red.zip/redviaria26.shp') where OGC_FID in ({ids})"
+    road_attributes: "select OGC_FID, 'lanes=' || Carriles, ST_Transform(ST_Force2D(geom), 'EPSG:25830', 'EPSG:4326') from ST_Read('/vsizip/{dir}/red.zip/redviaria26.shp') where OGC_FID in ({ids})"

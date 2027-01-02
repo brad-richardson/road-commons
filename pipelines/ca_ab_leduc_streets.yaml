@@ -1,0 +1,65 @@
+# Streets of the City of Leduc, Alberta, with a limit in km/h. The city does not say what SPEED is or whether it is signed; the field SECONDS beside it is the time to drive the street, so the basis is unknown.
+id: ca_ab_leduc_streets
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    rows:
+      url: https://services2.arcgis.com/vtWYB5FnXRIsEqCM/arcgis/rest/services/Streets/FeatureServer/0
+      where: SPEED > 0
+      columns: OBJECTID,GISID,LABEL,SPEED,JURISDICTION,RENDERCLASS
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/100e82c285c04acb911af68c03bd673f?f=json", says: ['Copy, change, publish, translate, adapt, distribute, or otherwise use the Information in any medium, method, or format for any lawful purpose']}
+
+# `one_value` marks the most common limit of the file, or of a road class in it (20 km or more), when it stands on at least 90% of the km that have a limit: probably filled in, not read from signs.
+read: >-
+  with r as (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "GISID":"VARCHAR", "LABEL":"VARCHAR", "SPEED":"INTEGER", "JURISDICTION":"VARCHAR", "RENDERCLASS":"VARCHAR"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+  select *, (all_m >= 20000 and value_m >= 0.9 * all_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from
+  (select *, sum(m) over () as all_m, sum(m) over (partition by SPEED) as value_m, sum(m) over (partition by RENDERCLASS) as class_m, sum(m) over (partition by RENDERCLASS, SPEED) as class_value_m
+  from (select *, coalesce(ST_Length_Spheroid(line), 0) as m from r where true))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(LABEL), '')
+  route_id: GISID
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(RENDERCLASS), '')
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  jurisdiction: nullif(trim(JURISDICTION), '')
+
+flags:
+  # 40 km/h stands on 86% of the km of the class Local, 20 on 94% of the lanes and private ways (Access)
+  suspected_class_default: one_value or (RENDERCLASS = 'Local' and SPEED = 40)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: SPEED::varchar
+    basis: "'unknown'"
+    valid_range: [10, 110]
+
+areas: {CA-AB: }
+
+expected:                                 # the server's count on 2026-12-23
+  speed_limits: {rows: select 2168}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services2.arcgis.com/vtWYB5FnXRIsEqCM/arcgis/rest/services/Streets/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SPEED", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'SPEED')::int::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

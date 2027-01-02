@@ -1,0 +1,604 @@
+record_id,number,second_number,vehicles,bus,heavy,result
+32,60,60,,,,agreed
+54,40,40,,,,agreed
+61,60,60,,,,agreed
+80,60,60,,,,agreed
+93,40,40,,,,agreed
+99,40,40,,,,agreed
+102,40,40,,,,agreed
+112,60,60,,,,agreed
+137,60,60,,,,agreed
+143,60,60,,,,agreed
+148,40,40,,,,agreed
+182,60,60,,,,agreed
+195,60,60,,,,agreed
+201,30,30,,,,agreed
+221,40,40,,,,agreed
+242,30,30,,,,agreed
+280,30,30,,,,agreed
+287,60,60,,,,agreed
+293,60,60,,,,agreed
+296,60,60,,,,agreed
+314,40,40,,,,agreed
+317,40,40,,,,agreed
+321,40,40,,,,agreed
+364,60,60,,,,agreed
+385,60,60,,,,agreed
+422,60,60,,,,agreed
+458,60,60,,,,agreed
+481,60,60,,,,agreed
+501,30,30,,,,agreed
+547,50,50,,,,agreed
+556,50,50,,,,agreed
+558,50,50,,,,agreed
+560,50,50,,,,agreed
+576,50,50,,,,agreed
+584,50,50,,,,agreed
+588,30,30,,,,agreed
+626,30,30,,,,agreed
+632,60,60,,,,agreed
+650,,,,,,no photograph is published
+653,,,,,,no photograph is published
+668,60,60,,,,agreed
+674,60,60,,,,agreed
+679,,,,,,the front is not on the photograph
+685,60,60,,,,agreed
+688,60,60,,,,agreed
+694,60,60,,,,agreed
+698,60,60,,,,agreed
+704,50,50,,,,agreed
+706,,,,,,the front is not on the photograph
+717,,,,,,no photograph is published
+721,60,60,,,,agreed
+726,,,,,,the front is not on the photograph
+741,60,60,,,,agreed
+743,,,,,,no photograph is published
+754,60,60,,,,agreed
+760,60,60,,,,agreed
+763,60,60,,,,agreed
+770,50,50,,,,agreed
+772,30,30,,,,agreed
+781,60,60,,,,agreed
+793,,,,,,the front is not on the photograph
+808,,,,,,no photograph is published
+812,,,,,,no photograph is published
+816,,,,,,no photograph is published
+821,,,,,,no photograph is published
+831,,,,,,the front is not on the photograph
+840,,,,,,no photograph is published
+848,,,,,,the front is not on the photograph
+852,,,,,,the front is not on the photograph
+859,,,,,,no photograph is published
+899,,,,,,the front is not on the photograph
+922,30,30,,,,agreed
+943,50,50,,,,agreed
+948,30,30,,,,agreed
+975,30,30,,,,agreed
+1010,60,60,,,,agreed
+1020,60,60,,,,agreed
+1028,60,60,,,,agreed
+1046,60,60,,,,agreed
+1051,60,60,,,,agreed
+1055,60,60,,,,agreed
+1059,60,60,,,,agreed
+1074,60,60,,,,agreed
+1087,60,60,,,,agreed
+1096,50,50,,,,agreed
+1099,30,30,,,,agreed
+1107,60,60,,,,agreed
+1109,60,60,,,,agreed
+1123,60,60,,,,agreed
+1125,60,60,,,,agreed
+1138,60,60,,,,agreed
+1144,60,60,,,,agreed
+1148,60,60,,,,agreed
+1151,60,60,,,,agreed
+1161,50,50,,,,agreed
+1163,30,30,,,,agreed
+1167,60,60,,,,agreed
+1173,60,60,,,,agreed
+1178,60,60,,,,agreed
+1180,60,60,,,,agreed
+1182,60,60,,,,agreed
+1185,60,60,,,,agreed
+1188,60,60,,,,agreed
+1191,60,60,,,,agreed
+1194,60,60,,,,agreed
+1203,60,60,,,,agreed
+1207,60,60,,,,agreed
+1210,60,60,,,,agreed
+1218,60,60,,,,agreed
+1221,60,60,,,,agreed
+1224,60,60,,,,agreed
+1227,60,60,,,,agreed
+1234,60,60,,,,agreed
+1238,60,60,,,,agreed
+1248,50,50,,,,agreed
+1309,30,30,,,,agreed
+1328,60,60,,,,agreed
+1389,60,60,,,,agreed
+1469,30,30,,,,agreed
+1494,60,60,,,,agreed
+1518,60,60,,,,agreed
+1537,60,60,,,,agreed
+1609,60,60,,,,agreed
+1620,60,60,,,,agreed
+1671,,,,,,the front is not on the photograph
+1680,60,60,,,,agreed
+1682,,,,,,a digit is missing on the sign
+1683,50,50,,,,agreed
+1688,30,30,,,,agreed
+1691,30,30,,,,agreed
+1695,30,30,,,,agreed
+1698,30,30,,,,agreed
+1700,,,,,,a digit is missing on the sign
+1749,60,60,,,,agreed
+1846,60,60,,,,agreed
+1859,60,60,,,,agreed
+1877,,,,,,the front is not on the photograph
+1882,,,,,,a digit is missing on the sign
+1888,30,30,,,,agreed
+1892,30,30,,,,agreed
+1896,,,,,,a digit is missing on the sign
+2011,30,30,,,,agreed
+2014,30,30,,,,agreed
+2017,50,50,,,,agreed
+2045,60,60,,,,agreed
+2049,,,,,,the front is not on the photograph
+2057,30,30,,,,agreed
+2059,,,,,,a digit is missing on the sign
+2061,,,,,,a digit is missing on the sign
+2063,30,30,,,,agreed
+2070,30,30,,,,agreed
+2089,60,60,,,,agreed
+2099,60,60,,,,agreed
+2119,60,60,,,,agreed
+2127,60,60,,,,agreed
+2155,50,50,,,,agreed
+2156,50,50,,,,agreed
+2158,30,30,,,,agreed
+2174,60,60,,,,agreed
+2191,60,60,,,,agreed
+2198,30,30,,,,agreed
+2200,50,50,,,,agreed
+2202,50,50,,,,agreed
+2207,30,30,,,,agreed
+2213,30,30,,,,agreed
+2218,50,50,,,,agreed
+2222,60,60,,,,agreed
+2227,50,50,,,,agreed
+2231,50,50,,,,agreed
+2232,50,50,,,,agreed
+2236,30,30,,,,agreed
+2238,30,30,,,,agreed
+2241,50,50,,,,agreed
+2248,60,60,,,,agreed
+2253,60,60,,,,agreed
+2258,60,60,,,,agreed
+2270,60,60,,,,agreed
+2282,60,60,,,,agreed
+2286,60,60,,,,agreed
+2298,60,60,,,,agreed
+2307,60,60,,,,agreed
+2313,60,60,,,,agreed
+2320,50,50,,,,agreed
+2323,50,50,,,,agreed
+2329,50,50,,,,agreed
+2337,30,30,,,,agreed
+2342,30,30,,,,agreed
+2344,30,30,,,,agreed
+2350,50,50,,,,agreed
+2357,60,60,,,,agreed
+2362,60,60,,,,agreed
+2372,50,50,,,,agreed
+2375,50,50,,,,agreed
+2379,30,30,,,,agreed
+2383,30,30,,,,agreed
+2390,50,50,,,,agreed
+2393,30,30,,,,agreed
+2400,30,30,,,,agreed
+2404,30,30,,,,agreed
+2407,30,30,,,,agreed
+2411,,,,,,the front is not on the photograph
+2464,60,60,,,,agreed
+2519,30,30,,,,agreed
+2528,,,,,,a digit is missing on the sign
+2561,60,60,,,,agreed
+2579,60,60,,,,agreed
+2587,30,30,,,,agreed
+2590,30,30,,,,agreed
+2594,30,30,,,,agreed
+2598,30,30,,,,agreed
+2603,,,,,,a digit is missing on the sign
+2604,60,60,,,,agreed
+2623,50,50,,,,agreed
+2627,50,50,,,,agreed
+2632,30,30,,,,agreed
+2636,30,30,,,,agreed
+2640,50,50,,,,agreed
+2648,60,60,,,,agreed
+2662,50,50,,,,agreed
+2664,50,50,,,,agreed
+2666,30,30,,,,agreed
+2668,50,50,,,,agreed
+2671,30,30,,,,agreed
+2677,30,30,,,,agreed
+2681,30,30,,,,agreed
+2685,50,50,,,,agreed
+2693,60,60,,,,agreed
+2702,60,60,,,,agreed
+2707,60,60,,,,agreed
+2715,60,60,,,,agreed
+2719,60,60,,,,agreed
+2738,60,60,,,,agreed
+2744,60,60,,,,agreed
+2749,60,60,,,,agreed
+2756,60,60,,,,agreed
+2761,50,50,,,,agreed
+2767,50,50,,,,agreed
+2770,30,30,,,,agreed
+2774,30,30,,,,agreed
+2779,60,60,,,,agreed
+2789,50,50,,,,agreed
+2791,50,50,,,,agreed
+2800,30,30,,,,agreed
+2805,50,50,,,,agreed
+2822,60,60,,,,agreed
+2835,50,50,,,,agreed
+2836,50,50,,,,agreed
+2841,30,30,,,,agreed
+2846,30,30,,,,agreed
+2850,50,50,,,,agreed
+2858,,,,,,the front is not on the photograph
+2862,,,,,,the front is not on the photograph
+2872,60,60,,,,agreed
+2899,60,60,,,,agreed
+2919,60,60,,,,agreed
+2920,60,60,,,,agreed
+2927,50,50,,,,agreed
+2929,50,50,,,,agreed
+2931,30,30,,,,agreed
+2935,30,30,,,,agreed
+2940,30,30,,,,agreed
+2951,60,60,,,,agreed
+2956,,,,,,the front is not on the photograph
+2961,60,60,,,,agreed
+2973,60,60,,,,agreed
+2981,60,60,,,,agreed
+3003,50,50,,,,agreed
+3005,50,50,,,,agreed
+3009,30,30,,,,agreed
+3015,50,50,,,,agreed
+3016,50,50,,,,agreed
+3020,50,50,,,,agreed
+3021,50,50,,,,agreed
+3041,50,50,only: light vehicles,40,40,agreed
+3070,50,50,only: light vehicles,40,40,agreed
+3144,60,60,,,,agreed
+3163,60,60,,,,agreed
+3173,,,,,,the front is not on the photograph
+3187,60,60,,,,agreed
+3201,60,60,,,,agreed
+3217,,,,,,the front is not on the photograph
+3219,,,,,,the front is not on the photograph
+3240,,,,,,the front is not on the photograph
+3279,,,,,,the front is not on the photograph
+3319,,,,,,no photograph is published
+3340,40,40,,,,agreed
+3357,60,60,,,,agreed
+3375,,,,,,the front is not on the photograph
+3396,30,30,,,,agreed
+3416,60,60,,,,agreed
+3433,60,60,,,,agreed
+3438,60,60,,,,agreed
+3463,50,50,only: light vehicles,,,agreed
+3471,30,30,,,,agreed
+3477,,,,,,the front is not on the photograph
+3503,30,30,,,,agreed
+3509,50,50,only: light vehicles,,,agreed
+3531,60,60,,,,agreed
+3576,60,60,,,,agreed
+3599,40,40,,,,agreed
+3619,60,60,,,,agreed
+3632,60,60,,,,agreed
+3653,60,60,,,,agreed
+3668,60,60,,,,agreed
+3697,60,60,,,,agreed
+3710,60,60,,,,agreed
+3726,30,30,,,,agreed
+3731,60,60,,,,agreed
+3741,60,60,,,,agreed
+3763,60,60,,,,agreed
+3773,60,60,,,,agreed
+3802,30,30,,,,agreed
+3821,60,60,,,,agreed
+3887,60,60,,,,agreed
+3893,60,60,,,,agreed
+3950,60,60,,,,agreed
+3960,50,50,,,,agreed
+4016,60,60,,,,agreed
+4019,60,60,,,,agreed
+4032,60,60,,,,agreed
+4040,60,60,,,,agreed
+4047,60,60,,,,agreed
+4062,60,60,,,,agreed
+4070,60,60,,,,agreed
+4078,60,60,,,,agreed
+4094,60,60,,,,agreed
+4107,60,60,,,,agreed
+4163,60,60,,,,agreed
+4173,30,30,,,,agreed
+4200,70,70,,,,agreed
+4210,60,60,,,,agreed
+4223,80,80,,,,agreed
+4227,80,80,,,,agreed
+4237,80,80,,,,agreed
+4242,70,70,,,,agreed
+4303,80,80,,,,agreed
+4311,70,70,,,,agreed
+4322,80,80,,,,agreed
+4372,50,50,,,,agreed
+4438,80,80,,,,agreed
+4476,70,70,only: heavy vehicles,,,agreed
+4479,80,80,,,,agreed
+4509,70,70,,,,agreed
+4512,80,80,,,,agreed
+4519,80,80,,,,agreed
+4522,80,80,,,,agreed
+4534,70,70,,,,agreed
+4543,80,80,,,,agreed
+4560,80,80,,,,agreed
+4567,80,80,,,,agreed
+4592,80,80,,,,agreed
+4619,50,50,,,,agreed
+4623,40,40,,,,agreed
+4626,50,50,,,,agreed
+4629,80,80,,,,agreed
+4654,40,40,,,,agreed
+4659,70,70,,,,agreed
+4676,80,80,,,,agreed
+4679,80,80,,,,agreed
+4711,50,50,,,,agreed
+4722,50,50,,,,agreed
+4729,60,60,,,,agreed
+4738,50,50,,,,agreed
+4763,60,60,only: heavy vehicles,,,agreed
+4772,50,50,,,,agreed
+4792,60,60,,,,agreed
+4852,60,60,,,,agreed
+4860,60,60,,,,agreed
+4872,80,80,,,,agreed
+5061,80,80,,,,agreed
+5106,60,60,,,,agreed
+5181,60,60,,,,agreed
+5246,70,70,,,,agreed
+5282,70,70,,,,agreed
+5316,90,90,,,,agreed
+5321,70,70,,,,agreed
+5354,70,70,,,,agreed
+5392,70,70,,,,agreed
+5450,60,60,,,,agreed
+5539,60,60,,,,agreed
+5693,30,30,,,,agreed
+5695,30,30,,,,agreed
+5711,30,30,,,,agreed
+5812,40,40,,,,agreed
+5931,30,30,,,,agreed
+5936,30,30,,,,agreed
+5944,30,30,,,,agreed
+6053,60,60,,,,agreed
+6145,30,30,,,,agreed
+6146,50,50,,,,agreed
+6148,50,50,,,,agreed
+6181,50,50,,,,agreed
+6305,60,60,,,,agreed
+6313,60,60,,,,agreed
+6316,60,60,,,,agreed
+6352,50,50,,,,agreed
+6354,60,60,,,,agreed
+6369,100,100,only: light vehicles,90,70,agreed
+6370,60,60,,,,agreed
+6382,50,50,,,,agreed
+6383,50,50,,,,agreed
+6386,50,50,,,,agreed
+6391,50,50,,,,agreed
+6393,50,50,,,,agreed
+6428,,,,,,the front is not on the photograph
+6429,,,,,,the front is not on the photograph
+6491,60,60,,,,agreed
+6494,60,60,,,,agreed
+6736,100,100,only: light vehicles,90,,agreed
+6868,50,50,,,,agreed
+6910,,,,,,a digit is missing on the sign
+6935,60,60,,,,agreed
+6945,60,60,,,,agreed
+6946,,,,,,a digit is missing on the sign
+7127,60,60,,,,agreed
+7134,,,,,,the front is not on the photograph
+7149,30,30,,,,agreed
+7156,30,30,,,,agreed
+7246,60,60,,,,agreed
+7275,60,60,,,,agreed
+7306,,,,,,a digit is missing on the sign
+7323,60,60,,,,agreed
+7333,60,60,,,,agreed
+7344,60,60,,,,agreed
+7349,60,60,,,,agreed
+7360,,,,,,a digit is missing on the sign
+7362,30,30,,,,agreed
+7365,50,50,,,,agreed
+7397,,,,,,a digit is missing on the sign
+7413,60,60,,,,agreed
+7417,60,60,,,,agreed
+7440,,,,,,a digit is missing on the sign
+7514,60,60,,,,agreed
+7521,30,30,,,,agreed
+7522,30,30,,,,agreed
+7540,60,60,,,,agreed
+7541,60,60,,,,agreed
+7542,60,60,,,,agreed
+7581,30,30,,,,agreed
+7705,30,30,,,,agreed
+7717,50,50,,,,agreed
+7722,50,50,,,,agreed
+7731,50,50,,,,agreed
+7739,50,50,,,,agreed
+7773,90,90,,,,agreed
+7779,90,90,,,,agreed
+7782,90,90,,,,agreed
+7806,50,50,,,,agreed
+7817,50,50,,,,agreed
+7826,50,50,,,,agreed
+7842,90,90,,,,agreed
+7849,90,90,,,,agreed
+7856,90,90,,,,agreed
+9156,,,,,,no photograph is published
+9165,,,,,,no photograph is published
+9221,,,,,,no photograph is published
+9232,,,,,,no photograph is published
+9251,,,,,,no photograph is published
+9309,,,,,,no photograph is published
+9347,50,50,,,,agreed
+9541,40,40,,,,agreed
+9593,50,50,,,,agreed
+9596,60,60,,,,agreed
+9622,,,,,,no photograph is published
+9682,,,,,,no photograph is published
+9692,50,50,,,,agreed
+9730,50,50,,,,agreed
+9742,,,,,,no photograph is published
+9765,60,60,,,,agreed
+9781,60,60,,,,agreed
+9802,50,50,,,,agreed
+9834,50,50,,,,agreed
+9848,50,50,,,,agreed
+9861,,,,,,no photograph is published
+9870,50,50,,,,agreed
+9876,50,50,,,,agreed
+9889,50,50,,,,agreed
+9901,50,50,,,,agreed
+9937,60,60,,,,agreed
+9965,,,,,,no photograph is published
+10029,60,60,,,,agreed
+10307,,,,,,no photograph is published
+10338,,,,,,no photograph is published
+10413,100,100,,,,agreed
+10464,,,,,,the front is not on the photograph
+10506,100,100,,,,agreed
+10539,100,100,,,,agreed
+10543,,,,,,the front is not on the photograph
+10556,,,,,,no photograph is published
+10603,100,100,,,,agreed
+10625,100,100,,,,agreed
+10632,,,,,,the front is not on the photograph
+10657,80,80,,,,agreed
+10691,,,,,,the front is not on the photograph
+10700,50,50,,,,agreed
+10707,,,,,,the front is not on the photograph
+10713,100,100,,,,agreed
+10722,100,100,,,,agreed
+10761,100,100,,,,agreed
+10794,,,,,,the front is not on the photograph
+10797,100,100,,,,agreed
+10804,100,100,,,,agreed
+10841,100,100,,,,agreed
+10849,,,,,,the front is not on the photograph
+10863,60,60,,,,agreed
+10901,,,,,,no photograph is published
+10902,,,,,,the front is not on the photograph
+10903,90,90,only: buses,,,agreed
+10904,70,70,only: heavy vehicles,,,agreed
+10905,70,70,only: heavy vehicles,,,agreed
+11018,100,100,,,,agreed
+11043,100,100,,,,agreed
+11052,100,100,,,,agreed
+11078,100,100,,,,agreed
+11087,100,100,,,,agreed
+11106,,,,,,the front is not on the photograph
+11111,,,,,,the front is not on the photograph
+11121,100,100,,,,agreed
+11122,,,,,,the front is not on the photograph
+11130,60,60,,,,agreed
+11142,60,60,,,,agreed
+11145,50,50,,,,agreed
+11157,60,60,,,,agreed
+11255,100,100,only: light vehicles,,,agreed
+11256,100,100,only: light vehicles,,,agreed
+11257,90,90,only: buses,,,agreed
+11258,90,90,only: buses,,,agreed
+11259,70,70,only: heavy vehicles,,,agreed
+11260,70,70,only: heavy vehicles,,,agreed
+11321,100,100,only: light vehicles,,,agreed
+11322,,,,,,the front is not on the photograph
+11326,90,90,only: buses,,,agreed
+11327,90,90,only: buses,,,agreed
+11330,70,70,only: heavy vehicles,,,agreed
+11331,70,70,only: heavy vehicles,,,agreed
+11492,50,50,only: light vehicles,,,agreed
+11493,50,50,only: light vehicles,,,agreed
+11497,40,40,only: buses,,,agreed
+11498,40,40,only: buses,,,agreed
+11502,40,40,only: heavy vehicles,,,agreed
+11503,40,40,only: heavy vehicles,,,agreed
+11542,100,100,only: light vehicles,,,agreed
+11543,100,100,only: light vehicles,,,agreed
+11546,90,90,only: buses,,,agreed
+11547,90,90,only: buses,,,agreed
+11550,70,70,only: heavy vehicles,,,agreed
+11551,70,70,only: heavy vehicles,,,agreed
+11657,50,50,only: light vehicles,,,agreed
+11658,50,50,only: light vehicles,,,agreed
+11661,40,40,only: buses,,,agreed
+11662,40,40,only: buses,,,agreed
+11665,40,40,only: heavy vehicles,,,agreed
+11666,40,40,only: heavy vehicles,,,agreed
+11706,100,100,only: light vehicles,,,agreed
+11707,100,100,only: light vehicles,,,agreed
+11710,90,90,only: buses,,,agreed
+11711,90,90,only: buses,,,agreed
+11714,70,70,only: heavy vehicles,,,agreed
+11780,50,50,only: light vehicles,,,agreed
+11781,,,,,,the front is not on the photograph
+11784,,,,,,the front is not on the photograph
+11785,,,,,,the front is not on the photograph
+11788,40,40,only: heavy vehicles,,,agreed
+11789,,,,,,the front is not on the photograph
+11852,50,50,only: light vehicles,,,agreed
+11853,50,50,only: light vehicles,,,agreed
+11858,40,40,only: buses,,,agreed
+11860,40,40,only: buses,,,agreed
+11864,40,40,only: heavy vehicles,,,agreed
+11915,,,,,,the front is not on the photograph
+11917,100,100,only: light vehicles,,,agreed
+11918,,,,,,the front is not on the photograph
+11920,40,40,only: buses,,,agreed
+11922,70,70,only: heavy vehicles,,,agreed
+11924,70,70,only: heavy vehicles,,,agreed
+11976,,,,,,the front is not on the photograph
+12045,80,80,,,,agreed
+12067,25,25,only: heavy vehicles,,,agreed
+12072,40,40,only: heavy vehicles,,,agreed
+12078,40,40,only: heavy vehicles,,,agreed
+12088,40,40,only: heavy vehicles,,,agreed
+12095,40,40,only: heavy vehicles,,,agreed
+12102,40,40,only: heavy vehicles,,,agreed
+12157,40,40,only: heavy vehicles,,,agreed
+12164,40,40,only: heavy vehicles,,,agreed
+12169,40,40,only: heavy vehicles,,,agreed
+12195,40,40,only: heavy vehicles,,,agreed
+12197,25,25,only: heavy vehicles,,,agreed
+12238,60,60,,,,agreed
+12246,,,,,,a digit is missing on the sign
+12257,30,30,,,,agreed
+12265,30,30,,,,agreed
+12268,30,30,,,,agreed
+12272,30,30,,,,agreed
+12282,60,60,,,,agreed
+12328,60,60,,,,agreed
+12403,,,,,,a digit is missing on the sign
+12408,,,,,,a digit is missing on the sign
+12420,30,30,,,,agreed
+12422,30,30,,,,agreed
+12470,60,60,,,,agreed
+12538,30,30,,,,agreed
+12542,30,30,,,,agreed

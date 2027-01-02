@@ -1,0 +1,75 @@
+# County of Grande Prairie, Alberta: the roads the county maintains, and those of the province, the towns and private owners.
+id: ca_ab_grande_prairie_county
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    rows_county:
+      url: https://opendataservices.countygp.ab.ca/arcgis/rest/services/RoadNetwork/FeatureServer/1
+      where: SPEED > 0
+      columns: OBJECTID,ASSET_ID,ROADCLASS,STATUS,MAINTAINEDBY,OWNEDBY,ROADSURFACE,SPEED,FULLNAME,TRAFFICDIR,SOURCE,LASTUPDATE,Shape__Length
+    rows_other:
+      url: https://opendataservices.countygp.ab.ca/arcgis/rest/services/RoadNetwork/FeatureServer/2
+      where: SPEED > 0
+      columns: OBJECTID,ASSET_ID,ROADCLASS,STATUS,MAINTAINEDBY,OWNEDBY,ROADSURFACE,SPEED,FULLNAME,TRAFFICDIR,SOURCE,LASTUPDATE,Shape__Length
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  licence.html: {url: "https://www.countygp.ab.ca/business-building-development/maps/open-data/open-data-licence/", says: ['distribute or otherwise use the Information in any medium, mode or format for any lawful purpose']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "ASSET_ID":"VARCHAR", "ROADCLASS":"VARCHAR", "STATUS":"VARCHAR", "MAINTAINEDBY":"VARCHAR", "ROADSURFACE":"VARCHAR", "SPEED":"INTEGER", "FULLNAME":"VARCHAR", "TRAFFICDIR":"VARCHAR", "SOURCE":"VARCHAR", "LASTUPDATE":"BIGINT", "Shape__Length":"DOUBLE"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows_*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: OBJECTID::varchar     # one series of numbers over both layers
+  road_name: nullif(trim(FULLNAME), '')
+  route_id: ASSET_ID
+  direction: "case TRAFFICDIR when 'Both' then 'both' when 'From-To' then 'forward' when 'To-From' then 'backward' else 'unknown' end"
+  road_type: "case when ROADCLASS = 'Ramp' then 'ramp' when TRAFFICDIR = 'Both' then 'two_way' when TRAFFICDIR in ('From-To', 'To-From') then 'one_way' end"
+  functional_class_original: ROADCLASS
+  length_source_m: Shape__Length
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  maintained_by: MAINTAINEDBY
+  surface: lower(nullif(ROADSURFACE, 'Unknown'))
+  source_of_line: nullif(SOURCE, 'Unknown')
+  changed_on: strftime(epoch_ms(LASTUPDATE), '%Y-%m-%d')
+
+flags:
+  # Alberta's general limits, 50 in towns and 80 outside, stand on most of these classes; the file does not say where they are signed
+  suspected_class_default: ROADCLASS in ('Local', 'Collector', 'Alleyway') and SPEED in (50, 80)
+  private_road: MAINTAINEDBY = 'Private' or ROADCLASS = 'Private'
+
+tables:
+  speed_limits:
+    where: STATUS = 'Active'
+    unit: km/h
+    value: SPEED::varchar
+    basis: "'unknown'"                     # the field is called Speed, no more
+    valid_range: [10, 110]
+
+areas: {CA-AB: }
+
+expected:                                 # the server's counts of the two layers on 2026-12-22
+  speed_limits: {rows: select 8030}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    county:
+      key: source_record_id
+      url: https://opendataservices.countygp.ab.ca/arcgis/rest/services/RoadNetwork/FeatureServer/1/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SPEED", outSR: 3857, f: geojson}
+    other:
+      key: source_record_id
+      url: https://opendataservices.countygp.ab.ca/arcgis/rest/services/RoadNetwork/FeatureServer/2/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SPEED", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'SPEED', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json(['{county}', '{other}'], columns={features: 'JSON[]'}))

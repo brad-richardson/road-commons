@@ -1,0 +1,54 @@
+# South Tyrol, all roads, forest roads and paths: what the surface is, from the province's transport network (built on its own GIP graph). Railways, cable cars and what lies outside the province are left out.
+id: it_suedtirol_verkehrsnetz
+fetch:
+  method: wfs
+  url: https://geoservices1.civis.bz.it/geoserver/p_bz-TransportNetwork/ows
+  page_rows: 10000
+  layers:
+    links: {type: "p_bz-TransportNetwork:LinksSequences-Rendering", key: ID, columns: "ID, NETWORK_TYPE, IS_MAIN_ROAD, CLASS, CLASS_CODE, CLASS_I, CATEGORY, CATEGORY_D, CATEGORY_I, SUBCATEGORY, SUBCATEGORY_I, SUBNET_I, ACRONYM, NAME_D, NAME_I, LENGTH_2D, Z_LEVEL, ONEWAY, ONEWAY_I, LINE_COUNT, LOCATION, LOCATION_I, FORM, FORM_I, SURFACE, SURFACE_I, STATUS, STATUS_I, IS_OUT_OF_PAB, ISTAT_CODE, FOREST_CATEGORY, FOREST_CATEGORY_I, SHAPE"}
+licence_evidence:                         # the layer's own record (CC BY), and the portal, which says CC0 of the whole service; the stricter one is followed
+  record.xml: {url: "https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:TransportNetwork:LinksSequences-Rendering/formatters/xml", says: ['https://creativecommons.org/licenses/by/4.0/deed.it', "nessuna limitazione all'accesso del pubblico"]}
+  dataset.html: {url: "https://data.civis.bz.it/it/dataset/servizi-ogc-p_bz-rete-di-trasporto", says: ['Creative Commons CCZero']}
+read: select *, SHAPE as line from read_csv('{dir}/links.*.csv.gz', header=true, all_varchar=true, max_line_size=20000000, buffer_size=40000000) where NETWORK_TYPE = 'RoadNetwork' and IS_OUT_OF_PAB = '0'
+
+columns:
+  source_record_id: ID
+  road_name: "case when NAME_D <> '' and NAME_I <> '' and NAME_D <> NAME_I then NAME_D || ' / ' || NAME_I else coalesce(nullif(NAME_D, ''), nullif(NAME_I, '')) end"
+  road_ref: nullif(ACRONYM, '')
+  # ONEWAY_I is the word: "si" (4,629 rows) or "no". Which way along the line is not said.
+  direction: "case ONEWAY_I when 'si' then 'one_way' when 'no' then 'both' else 'unknown' end"
+  road_type: "case when FORM = '10' then 'ramp' when ONEWAY_I = 'si' then 'one_way' when ONEWAY_I = 'no' then 'two_way' end"
+  functional_class: >-
+    case CATEGORY when 'A' then 'motorway' when 'SS' then 'state' when 'LS' then 'provincial' when 'GI' then 'municipal' when 'G' then 'municipal' when 'FS' then 'forest' when 'LW' then 'rural' when 'WW' then 'rural' when 'KW' then 'rural'
+    when 'PS' then 'private' when 'R' then 'access' when 'F' then 'access' when 'SG' then 'walking_and_cycling' when 'WA' then 'walking_and_cycling' when 'FW' then 'walking_and_cycling' when 'RW' then 'walking_and_cycling' when 'M' then 'walking_and_cycling' end
+  functional_class_original: CATEGORY_I
+  length_source_m: LENGTH_2D::double
+  geometry: ST_Transform(ST_GeomFromText(line), 'EPSG:25832', 'EPSG:4326')
+
+tables:
+  road_attributes:
+    attributes:
+      surface:                            # SURFACE_I. -1 "non rilevata" (not surveyed) and -2 "non applicabile" are no value
+        value: "case when SURFACE not in ('-1', '-2') then SURFACE end"
+        codes: {4: asphalt, 3: gravel, 26: dirt, 22: paving_stones, 6: sett, 29: gravel, 27: unpaved, 7: wood, 5: concrete, 21: other, 24: other, 31: other, 25: unpaved, 33: metal, 30: other, 16: unpaved, 23: other, 28: metal}
+    extra:
+      surface_text: "case when SURFACE not in ('-1', '-2') then SURFACE_I end"
+      class_code: CATEGORY
+      structure: "case LOCATION_I when 'galleria' then 'tunnel' when 'ponte' then 'bridge' end"
+      form: FORM_I
+      line_count: "case when LINE_COUNT <> '1' then LINE_COUNT::int end"       # 1 or 2, explained nowhere
+
+areas: {IT-32: }
+
+expected:                                 # rows of the reply with a surface that was surveyed
+  road_attributes:
+    rows: &n "select count(*) from read_csv('{dir}/links.*.csv.gz', header=true, all_varchar=true, max_line_size=20000000, buffer_size=40000000) where NETWORK_TYPE not in ('RailNetwork', 'CableNetwork') and IS_OUT_OF_PAB = '0' and SURFACE_I not in ('non rilevata', 'non applicabile')"
+    values: {surface: *n}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://geoservices1.civis.bz.it/geoserver/p_bz-TransportNetwork/ows", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "p_bz-TransportNetwork:LinksSequences-Rendering", outputFormat: application/json, srsName: "EPSG:3857", cql_filter: "ID in ({ids})"}, key: source_record_id}
+  sql: >-
+    select (f.properties.ID::bigint)::varchar, 'surface=' || f.properties.SURFACE::int, ST_Transform(ST_GeomFromGeoJSON(f.geometry), 'EPSG:3857', 'EPSG:4326') from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

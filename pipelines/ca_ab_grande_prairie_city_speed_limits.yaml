@@ -1,0 +1,46 @@
+# City of Grande Prairie, Alberta, the speed limits that its traffic bylaw sets apart from the general limit: roads "Other than 50 km/hr", areas of 30, and school and playground zones of 30 km/h, whose hours the layer does not give (`applies_when`).
+# What is not in the layer has the general limit, which the layer does not draw.
+id: ca_ab_grande_prairie_city_speed_limits
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services7.arcgis.com/2IF4itZw5lplW9PO/arcgis/rest/services/Transportation_Bylaws/FeatureServer/3
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/9038bedc4c2a4fa389c9345729e4072c?f=json", says: ['Copy, modify, publish, translate, adapt, distribute', 'This is version 1.0 of the Open Data License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'SDE_ID'
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(p->>'SPEED_LIMIT_TYPE'), '')
+  geometry: line
+
+tables:
+  speed_limits:
+    where: p->>'MAX_POSTED_SPEED' is not null
+    unit: km/h
+    valid_range: [5, 130]
+    basis: "'posted'"
+    applies_when: "case p->>'SPEED_LIMIT_TYPE' when 'School Zone' then 'school zone times; not given' when 'Playground Zone' then 'playground zone times; not given' end"
+    value: "regexp_extract(p->>'MAX_POSTED_SPEED', '^[0-9]+')"
+
+areas: {CA-AB: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  speed_limits: {rows: select 329}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services7.arcgis.com/2IF4itZw5lplW9PO/arcgis/rest/services/Transportation_Bylaws/FeatureServer/3/query", params: {objectIds: "{ids}", outFields: "SDE_ID,MAX_POSTED_SPEED", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'SDE_ID', (regexp_extract(p->>'MAX_POSTED_SPEED', '^[0-9]+'))::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

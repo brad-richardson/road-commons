@@ -1,0 +1,51 @@
+# Mulhouse and Habsheim, streets in a zone 30, in Mulhouse with the date of the order and mostly its number; three streets have 10 or 20 km/h.
+id: fr_mulhouse_zones_30
+
+# data.gouv.fr's own exports, linked in its record: of the publisher's csv, and of its GeoJSON as map tiles. The city's portal closes /api/ to scripts.
+fetch:
+  method: file
+  files:
+    zones.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/43b5dd61-d4bb-488d-84ac-587583858d4a.parquet
+    second.pmtiles: https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/e3501be5-0d6e-43b8-b545-aa517283682d.pmtiles
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/5be560ec9ce2e72d66831009/", says: ["\"license\": \"fr-lo\"", "43b5dd61-d4bb-488d-84ac-587583858d4a", "e3501be5-0d6e-43b8-b545-aa517283682d"]}
+  publisher_page.html: {url: "https://data.mulhouse-alsace.fr/explore/dataset/68224_zones30_mulhouse/", says: ["\"license\": \"https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf\"", "68224_zones30_mulhouse"]}
+
+read: >-
+  select *, ST_GeomFromGeoJSON("Geo Shape") as line from '{dir}/zones.parquet'
+
+columns:
+  source_record_id: "concat_ws('@', \"NOM_RUE\", \"Geo Point\")"   # the file has no id
+  road_name: "\"NOM_RUE\""
+  length_source_m: "\"LONGUEUR\""
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  stretch: "\"DELIMITATION\""
+  order_number: "\"NUM_ARRETE\""
+  order_date: "\"DATE_ARRETE\"::varchar"
+  municipality_code: "\"CODE_INSEE\""
+
+tables:
+  speed_limits:
+    where: "\"DATE_FIN_ARRETE_TEMP\" is null"   # five stretches had an order for some months of 2021 only
+    unit: km/h
+    value: "\"VITESSE_LIMITE\"::varchar"
+    basis: "case when \"DATE_ARRETE\" is not null then 'posted' else 'unknown' end"   # none of the 93 streets of Habsheim has an order in the file
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {FR-68: }
+
+expected:
+  speed_limits: {rows: "select count(distinct (nom_rue, geo_point_2d::varchar)) from ST_Read('{dir}/second.pmtiles') where date_fin_a is null"}
+
+sample:                                   # map tiles cut the lines at their edges and round them to several metres
+  against: the map tiles made from the publisher's GeoJSON file
+  max_offset_m: 10
+  by_shape: true
+  sql: >-
+    select concat_ws('@', nom_rue, concat_ws(', ', geo_point_2d->>'lat', geo_point_2d->>'lon')) as id, any_value(vitesse_li)::varchar, ST_Transform(ST_Collect(flatten(list(list_transform(ST_Dump(geom::geometry), lambda d: d.geom)))), 'EPSG:3857', 'EPSG:4326')
+    from ST_Read('{dir}/second.pmtiles') where id in ({ids}) group by 1

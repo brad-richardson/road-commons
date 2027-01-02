@@ -1,0 +1,89 @@
+# Germany, national road traffic count 2021 (SVZ): motorways and federal roads, a point and a length per count section.
+# Columns and codes: "Datensatzbeschreibung", 9 November 2026, linked from the dataset page.
+id: de_bast_svz_2021
+extensions: [excel]
+
+fetch:
+  method: file
+  files:
+    autobahnen.csv: https://www.bast.de/DE/Publikationen/Statistik/Verkehrsdaten/2021/Autobahnen-2021-Zeilenformat.csv?__blob=publicationFile
+    bundesstrassen.csv: https://www.bast.de/DE/Publikationen/Statistik/Verkehrsdaten/2021/Bundesstrassen-2021-Zeilenformat.csv?__blob=publicationFile
+    autobahnen.xlsx: https://www.bast.de/DE/Publikationen/Statistik/Verkehrsdaten/2021/Autobahnen-2021.xlsx?__blob=publicationFile
+    bundesstrassen.xlsx: https://www.bast.de/DE/Publikationen/Statistik/Verkehrsdaten/2021/Bundesstrassen-2021.xlsx?__blob=publicationFile
+    datensatzbeschreibung.pdf: https://www.bast.de/DE/Publikationen/Statistik/Verkehrsdaten/2021/Datensatzbeschreibung.pdf?__blob=publicationFile
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.html: {url: "https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahmen/verkehrszaehlung/Nutzungsbedingungen.html", says: ['CC BY 4.0']}
+  dataset_page.html: {url: "https://www.bast.de/DE/Publikationen/Statistik/Verkehrsdaten/Manuelle-Zaehlung.html", says: ['2021']}
+
+read: >-
+  select *, replace("Länge", ',', '.')::double as section_km,
+  case when regexp_matches("Zählart", '^TMt?\d\d$') then 2000 + right("Zählart", 2)::int when "Zählart" not in ('FZ', 'FZe', 'S') then 2021 end as counted_in,
+  ST_Transform(ST_Point(replace(X_Koordinate, ',', '.')::double, replace(Y_Koordinate, ',', '.')::double), 'EPSG:25832', 'EPSG:4326') as point
+  from (select *, 'autobahn' as class from read_csv('{dir}/autobahnen.csv', delim=';', header=true, all_varchar=true, nullstr=['', '-'])
+  union all by name select *, 'bundesstrasse' as class from read_csv('{dir}/bundesstrassen.csv', delim=';', header=true, all_varchar=true, nullstr=['', '-']))
+
+columns:
+  source_record_id: TKZST                 # number of the count section
+  county: Land                            # number of the state, 1 to 16
+  road_ref: Str
+  route_id: concat_ws('-', VonNK, NachNK) # network nodes the counter lies between; the section can be longer
+  route_from: replace(Station, ',', '.')::double     # km of the counter from the first node
+  route_to: replace(Station, ',', '.')::double
+  direction: "'both'"                     # DTV is the "Gesamtquerschnitt", all lanes both ways
+  functional_class: class
+  functional_class_original: left(Str, 1)
+  length_source_m: section_km * 1000
+  year: Jahr
+  geometry: point                         # of the counter; 589 sections with a volume have none
+
+extra:
+  from: Anfang
+  to: Ende
+  e_road: EStr
+  lanes: nullif(FStr, '0')::int           # both ways together
+  through_town: "case FSOD when 'OD' then true when 'FS' then false end"
+  count_method: '"Zählart"'               # DZ all-year counter, TM some weeks, MZ by hand; e: less data than planned
+  count_year: counted_in
+  note: Hinweis                           # diversions, road works, floods
+  region: Region
+
+tables:
+  traffic:
+    where: DTV is not null                # the other 502 sections are marked KW, no values
+    unit: vehicles/day                    # Kfz/24h, every day of the year, motorcycles included, bicycles not
+    value: DTV
+    # TM16 to TM20 are counts of those years and FZ older values, brought forward to 2021 by the publisher
+    basis: "case when counted_in = 2021 then 'counted' else 'estimated' end"
+    valid_range: [1, 500000]
+    flags:
+      estimate_from_count: "counted_in is distinct from 2021"
+    columns:
+      aadt_single_unit: DTVBus::double + DTVLoA::double     # buses, lorries over 3.5 t without a trailer
+      aadt_combination: DTVLZ::double                       # lorries with a trailer, articulated lorries
+    extra:
+      aadt_light: DTVLV::int
+      aadt_heavy: DTVSV::int
+      aadt_motorcycles: DTVKrad::int
+      aadt_bicycles: DTVRad::int
+      aadt_direction_1: DTVRi1::int       # towards `to`
+      aadt_direction_2: DTVRi2::int
+      aadt_weekday_school_term: DTVw::int       # Monday to Saturday outside school holidays
+      aadt_weekday_holidays: DTVu::int
+      aadt_sunday: DTVs::int
+      aadt_2019: DTV19::int
+      aadt_2015: DTV15::int
+      aadt_2010: DTV10::int
+
+areas: {DE: }
+
+expected:                                 # rows with a DTV in the publisher's workbooks, counted with openpyxl: 2,610 + 9,479
+  traffic: {rows: select 12089}
+
+sample:
+  against: the publisher's workbooks with the same tables
+  max_offset_m: 0.5
+  sql: >-
+    select TKZST, DTV, ST_Transform(ST_Point(try_cast(replace(X_Koordinate, ',', '.') as double), try_cast(replace(Y_Koordinate, ',', '.') as double)), 'EPSG:25832', 'EPSG:4326')
+    from (select TKZST, DTV, X_Koordinate, Y_Koordinate from read_xlsx('{dir}/autobahnen.xlsx', sheet='Zeilenformat', all_varchar=true) union all
+    select TKZST, DTV, X_Koordinate, Y_Koordinate from read_xlsx('{dir}/bundesstrassen.xlsx', sheet='Zeilenformat', all_varchar=true)) where TKZST in ({ids})

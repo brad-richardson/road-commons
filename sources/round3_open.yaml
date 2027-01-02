@@ -1,0 +1,808 @@
+# First finds of the third round of the matrix, converted on 2026-12-23. What each lacks is in handback/round3-open.md.
+- id: us_tn_tdot_road_description
+  name: Road Description (TRIMS road inventory), width of the pavement, shoulders and medians
+  publisher: Tennessee Department of Transportation, Roadway Inventory Office
+  region: Tennessee
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=500e65397304406dbc6cc6a8e4b89af8
+  data_url: https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Description/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Public domain statement of the state's data portal
+    spdx: LicenseRef-Tennessee-public-domain
+    url: https://geodata.tn.gov/pages/98c9d6e3333f4f05a68dba3a47b501ff
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=500e65397304406dbc6cc6a8e4b89af8
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Tennessee Department of Transportation, Long Range Planning Division, Roadway Inventory Office
+    share_alike: 'no'
+    other_conditions: The item has a disclaimer of warranty and liability. It asks for nothing and says nothing on copying.
+    third_party: null
+    evidence: >-
+      "Are there restrictions on how I can use Open Data? There are no restrictions on the data use. The data is in the public domain." On the "How To" page of geodata.tn.gov, the state's portal, whose own catalogue lists this
+      item. The item says of itself: "Classified for Public use, Open Data".
+    read_on: '2026-12-23'
+    how: 'read twice on 2026-12-23: by the audit of the search and again before the download, on the page of the portal and on the item'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The department's own road inventory: "derived from visual surveys by field crew driving along the road".
+    url: https://www.arcgis.com/home/item.html?id=500e65397304406dbc6cc6a8e4b89af8
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'Road Description: TYP_FEAT (part of the cross-section), NBR_FEAT_SEQ (its place from left to right), FEAT_WIDTH (feet); Road Geometrics: THRU_LANES, NBR_LANES, ACCESS_CTRL; both by county, route and log mile'
+  size:
+    rows: 1085938
+    rows_how: count query; 246,387 are pavement, 461,265 drainage, which was not fetched
+    road_km: 155310
+    road_km_how: sum of LOG_MLE_LENGTH of Road Geometrics, divided roads once
+  populated_pct: 100
+  updated: '2026-04-23'
+  cadence: none any more; the item calls the service deprecated, with last updates in 2024 or 2025
+  coverage_notes: All public roads, local streets too. 154,020 km have a width (147,875 km as one roadway, 6,144 km as the two sides of a divided road), 154,190 km a number of lanes.
+  quality_notes: >-
+    A survey by eye from a car, in whole feet. The commonest widths, 18 and 20 feet, have 20% and 19% of the km, and no width stands on more than 91% of a road class: that is 24 feet on rural interstates, which is two
+    lanes of 12. Lanes are 2 on 82% of the km. The rows of the publisher cannot be added up: on 9,700 km there are two rows for the pavement, one for each side of a median or of a turn lane. 192 km where three or more
+    lanes would be under 7.5 feet each are not believed. The kind of shoulder and median is not in the layers. A median of 999 ft (50 rows) is no measure and is left empty.
+  match_notes: Own lines, one for both sides of a divided road, so it needs a spatial match to Overture segments; route and log mile join it to the other layers of the inventory.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: first widths of Tennessee, on all public roads, and a service that can go away'
+- id: sk_ssc_road_attributes
+  name: Centrálna technická evidencia pozemných komunikácií k 1.1.2026 (jazdný pás a jazdné pruhy, šírkové usporiadanie priečneho rezu, dĺžky a plochy vozoviek)
+  publisher: Slovenská správa ciest, Cestná databanka
+  region: Slovakia, motorways and roads of class I to III
+  kind:
+  - road_attribute
+  landing_url: https://www.cdb.sk/sk/statisticke-vystupy/2026.alej
+  data_url: https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/sr_ontp_jazdnepruhypasy_2026-01-01.csv
+  format: csv with places along the sections of a shapefile
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://data.slovensko.sk/datasety/2a00e90d-0bbb-4d64-8689-944aa45fa99e
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Slovenská správa ciest, www.cdb.sk
+    share_alike: 'no'
+    other_conditions: Link the license and say what was changed; its own site asks to name www.cdb.sk as the source
+    third_party: null
+    evidence: >-
+      The page of the lines says "Licenčné podmienky Autor: Slovenská správa ciest, Licencia: CC-BY 4.0". In the national catalogue the three tables have records of their own (sets 2a00e90d lanes, 4f0ebefa widths, 64dbc84d areas and
+      surface, all "k 1.1.2026") whose terms are three times licence/CC_BY_4_0. The page of the tables says "Licencia pre všetky datasety Creative Commons Attribution", and the copyright page that the data may be passed on
+      if www.cdb.sk is named.
+    read_on: '2026-12-23'
+    how: 'read twice on 2026-12-23: by the audit of the search and again before the download, on three pages of the publisher and in the national catalogue (SPARQL)'
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the state's own register of roads, which the Slovak Road Administration records in the field, from a survey vehicle with an odometer and a laser rangefinder, and by mobile mapping.
+    url: https://www.cdb.sk/sk/cdb-cestna-databanka/Zber-udajov/zber-udajov-RS-a-NTP.alej
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'počet pruhov, šírka pruhu, šírka jazdného pásu, šírka vozovky, krajnica spevnená and nespevnená, pasportizačná šírka, Typ krytu vozovky; place: úsek ID with first and last meter'
+  size:
+    rows: 239335
+    rows_how: rows of the three tables that have a value, counted with Python; 72,688 with lanes, 89,155 with widths, 77,492 with the surface
+    road_km: 19582
+    road_km_how: sum of last minus first meter in the widths table, divided roads as two lines; the lanes table and the surface table give the same 19,582 km on these roads. With one side of divided roads and without ramps it is 18,185 km, the publisher's own total
+  populated_pct: 100
+  updated: '2026-01-01'
+  cadence: yearly
+  coverage_notes: All motorways, expressways and roads of class I, II and III, ramps included. Streets of towns are not in it, but for 33 km of lanes.
+  quality_notes: >-
+    Widths are to 0.1 or 0.25 m and add up without an exception (lanes, paved shoulders, unpaved shoulders). Paved shoulders of 0.25 m, the most common, are little more than the edge line. The surface is bituminous on 99% of the
+    km; concrete 125, gravel 26, stones 7. "Bitúmenová" does not say whether it is asphalt or a thin layer rolled with chippings.
+  match_notes: Own lines, one for each side of a divided road, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: first lanes, widths, shoulders and surface of Slovakia, whole network'
+- id: sk_ssc_speed_limits
+  name: Platnosť dopravnej značky k 1.1.2026
+  publisher: Slovenská správa ciest, Cestná databanka
+  region: Slovakia, motorways and roads of class I to III
+  kind:
+  - speed_limit
+  landing_url: https://www.cdb.sk/sk/statisticke-vystupy/2026.alej
+  data_url: https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/sr_ontp_platnost_dz_2026-01-01.csv
+  format: csv with places along the sections of a shapefile
+  license:
+    name: Creative Commons Attribution, version not given
+    spdx: LicenseRef-CC-BY-unversioned
+    url: https://www.cdb.sk/sk/statisticke-vystupy/2026.alej
+    dataset_terms_url: https://www.cdb.sk/sk/statisticke-vystupy/2026.alej
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Slovenská správa ciest, www.cdb.sk
+    share_alike: 'no'
+    other_conditions: Link the license and say what was changed; its own site asks to name www.cdb.sk as the source
+    third_party: null
+    evidence: >-
+      "Licencia pre všetky datasety Creative Commons Attribution", on the page that has the file, without a version. In the national catalogue the same page of the years 2024 and 2025 is CC BY 4.0 (sets d990b85d and 852888e9), and so are the
+      12 files of 2026 that have a record there; this one has none. The page of the lines it is joined to says "Licencia: CC-BY 4.0" and names these csv files as further data of the same register.
+    read_on: '2026-12-23'
+    how: 'read twice on 2026-12-23: by the audit of the search and again before the download, on three pages of the publisher and in the national catalogue (SPARQL)'
+    hold: the page of this file names Creative Commons Attribution without a version; the owner has to decide whether that is enough
+  origin_of_values:
+    verdict: own
+    said: >-
+      Worked out by the Slovak Road Administration from the signs in its own register: a limit holds from its sign to the sign that ends it or to a junction, and elsewhere the general limit holds, 50 in towns, 90 outside and 130 on motorways.
+    url: https://www.cdb.sk/sk/metadata/nepremenne-technicke-parametre/odvodene-nepremenne-technicke-parametre/platnost-dopravnej-znacky.alej
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'Typ platnosti DZ (kind), Údaj na značke (km/h), Umiestnenie (right or left side of the section); place: úsek ID with first and last meter'
+  size:
+    rows: 116011
+    rows_how: rows of the kind "maximálna povolená rýchlosť", counted with Python; 176,218 rows in all
+    road_km: 19585
+    road_km_how: sum of last minus first meter on the right side, divided roads as two lines
+  populated_pct: 100
+  updated: '2026-01-01'
+  cadence: yearly
+  coverage_notes: Every motorway, expressway and road of class I to III, a row for each direction. Streets of towns are not in it.
+  quality_notes: >-
+    Every stretch has a number, so most are the general limits: 90, 50 in towns and 130 on motorways stand on 34,244 of the 36,838 km of both directions, with basis statutory_default. 2,326 km have a limit that the
+    publisher's own list of signed stretches has too: posted. 268 km have another number without a sign in that list: unknown. On 257 km a sign says something else than the row: flag signed_limit_differs. A row belongs to one side of the road (extra.side); which way that is along the line is not said, so direction is `unknown`.
+  match_notes: Own lines, one for each side of a divided road, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: first limits of Slovakia, whole network of the state and the regions'
+- id: it_sicilia_ctr_arco_viario
+  name: Carta Tecnica Regionale 1:10.000, edition 2012-2013, Arco viario (road centre lines of the regional map)
+  publisher: Regione Siciliana, Dipartimento dell'Urbanistica, S.I.T.R.
+  region: Sicily, Italy
+  kind:
+  - road_attribute
+  landing_url: https://www.sitr.regione.sicilia.it/download/download-carta-tecnica-regionale-10000/ata1213-shape/
+  data_url: https://www.sitr.regione.sicilia.it/wp-content/uploads/CTR_ATA_2012_2013_A_Comunicazioni.zip
+  format: shapefile (zip); also an ArcGIS service
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.sitr.regione.sicilia.it/download/download-carta-tecnica-regionale-10000/ata1213-shape/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Regione Siciliana, S.I.T.R.
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'On the download page of this edition: "Salvo diversamente specificato i dataset e qualunque file scaricabile da questa sezione sono distribuiti secondo la Licenza Pubblica Creative Commons Attribuzione 4.0 Internazionale" [unless stated otherwise the datasets and any file that can be downloaded from this section are distributed under CC BY 4.0]. Nothing else is stated beside the file.'
+    read_on: '2026-12-23'
+    how: read on the download page
+  origin_of_values:
+    verdict: own
+    said: >-
+      The region's own technical map, drawn from its own flights: the code book tells the makers to give each road arc the mean width of the road in one of three classes.
+    url: https://www.sitr.regione.sicilia.it/wp-content/uploads/2024/11/Codici_CTR_10000.pdf
+    read_on: '2026-12-23'
+  geometry: line
+  fields: CLASSLARGH (width in three classes), TIPOSTRADA (class by owner), STATO, SEDE, TRATTO, ANNORILEV (year of survey), TOPONIMO
+  size:
+    rows: 59391
+    rows_how: rows of the shapefile, as the map service has
+    road_km: 25530
+    road_km_how: lengths of the lines in EPSG:25833, each carriageway of a divided road by itself
+  populated_pct: 100
+  updated: '2013-12-31'
+  cadence: none
+  coverage_notes: 'Motorways, state and provincial roads, and municipal roads that link settlements of more than 4 hectares; not all streets.'
+  quality_notes: >-
+    Survey of 2003 on 97% of the km. The classes are over 8 m on 5,232 km, 6 to 8 m on 10,617 and 3.5 to 6 m on 9,681, and differ inside every class of road. On 19,760 km the drawn edges of the road give a second measure: it lies in
+    the class, or within half a metre, on 80, 72 and 79% of the km. In sheet 624 roads without a name are called state roads, most likely wrongly.
+  match_notes: Own lines, from a 1:10,000 map; needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: first widths of Sicily, but classes of 2003'
+- id: us_tampa_fl_pavement_type
+  name: Pavement Type
+  publisher: "City of Tampa, Florida"
+  region: Tampa, Florida
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=edc63cbf66274a059c3067a540a7cef8
+  data_url: https://arcgis.tampagov.net/arcgis/rest/services/OpenData/Transportation/MapServer/17
+  format: arcgis_rest
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=edc63cbf66274a059c3067a540a7cef8
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of Tampa
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"CC0", the whole licence text of the item. The site record of the city''s open data portal says CC BY-SA for the portal as such; the layer''s own item decides, as for us_tampa_fl_streets.'
+    read_on: '2026-12-23'
+    how: read on the publisher's item of this layer
+  origin_of_values:
+    verdict: own
+    said: >-
+      The city's pavement management: kind and width of the surface stand beside the condition index and the repair that each section needs.
+    url: https://www.arcgis.com/home/item.html?id=edc63cbf66274a059c3067a540a7cef8
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'PAVETYPE, SURFACEWIDTH (feet), ROADCLASS, LENGTHMILES, CENTERLINEID'
+  size:
+    rows: 16053
+    rows_how: rows of the layer
+    road_km: 2016
+    road_km_how: sum of LENGTHMILES
+  populated_pct: 100
+  updated: '2026-12-21'
+  cadence: the whole layer is written anew now and then
+  coverage_notes: 'Streets that the city looks after; hardly any arterial.'
+  quality_notes: >-
+    69 widths, 20 feet on 26% of the km. Asphalt on 95% of the km, which is what a city in Florida has; brick on 91 km.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: first widths of a large city in Florida'
+- id: us_asheville_nc_street_width
+  name: Asheville Streets Master PCI View
+  publisher: City of Asheville
+  region: Asheville, North Carolina
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=b5f4194ef79b446fb610287eca0a79b8
+  data_url: https://gis.ashevillenc.gov/server/rest/services/PublicWorks/StreetMasterPCIView/FeatureServer/1
+  format: arcgis_rest
+  license:
+    name: PDDL 1.0
+    spdx: PDDL-1.0
+    url: https://opendatacommons.org/licenses/pddl/1-0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=b5f4194ef79b446fb610287eca0a79b8
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of Asheville
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"PPDL Please visit this link for Licensing Information: http://opendatacommons.org/licenses/pddl/1.0/". The name is misspelt, the link is that of the PDDL.'
+    read_on: '2026-12-23'
+    how: read on the publisher's item of this layer
+  origin_of_values:
+    verdict: own
+    said: >-
+      The city's own rating of the streets it maintains, brought up to date every year after the paving season.
+    url: https://www.arcgis.com/home/item.html?id=b5f4194ef79b446fb610287eca0a79b8
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'pvmtavgwidth (feet), length, lane_count'
+  size:
+    rows: 4489
+    rows_how: rows of the layer
+    road_km: 664
+    road_km_how: sum of the field length, in feet
+  populated_pct: 99
+  updated: '2024-08-28'
+  cadence: every year
+  coverage_notes: 'Streets maintained by the city; not the state roads in it.'
+  quality_notes: >-
+    44 widths, 20 feet on 16% of the km, so no default.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: one town'
+- id: us_minneapolis_mn_street_pavement
+  name: Public Works Street Pavement Mgmt
+  publisher: City of Minneapolis
+  region: Minneapolis, Minnesota
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=02bfab32c2ff40c1b5692f9ab816820f
+  data_url: https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/PWStreetPavementMgmt/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=02bfab32c2ff40c1b5692f9ab816820f
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of Minneapolis
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"To the extent possible under law, City of Minneapolis has waived all copyright and related or neighboring rights to Open Data", on the item of this layer.'
+    read_on: '2026-12-23'
+    how: read on the publisher's item of this layer
+  origin_of_values:
+    verdict: own
+    said: >-
+      The pavement management of the city's Public Works department.
+    url: https://www.arcgis.com/home/item.html?id=02bfab32c2ff40c1b5692f9ab816820f
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'PAVEMENT, BASE, CONST_YR, LENGTH (feet)'
+  size:
+    rows: 12184
+    rows_how: rows of the layer
+    road_km: 1748
+    road_km_how: sum of the field LENGTH, in feet
+  populated_pct: 99
+  updated: '2015-12-02'
+  cadence: none; not changed since 2015
+  coverage_notes: 'All streets of the city, county, park and state roads in it included.'
+  quality_notes: >-
+    State of 2015. Asphalt, or asphalt over concrete, on 84% of the km, concrete on 15%.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: one city, and old'
+- id: us_johns_creek_streets_attributes
+  name: Street Centerlines
+  publisher: City of Johns Creek
+  region: Johns Creek, Georgia
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=fba81fd855da406fbcae13f159df7b54
+  data_url: https://services1.arcgis.com/bqfNVPUK3HOnCFmA/arcgis/rest/services/Street_Centerlines/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=fba81fd855da406fbcae13f159df7b54
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "City of Johns Creek, GA"
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License", on the item of this layer.'
+    read_on: '2026-12-23'
+    how: read on the publisher's item of this layer
+  origin_of_values:
+    verdict: own with bought parts
+    said: >-
+      The city says that the lines were digitised from aerial pictures (a firm's, of 2010) and corrected since, later ones taken from plats and plans of developers. How the width was measured is not said.
+    url: https://www.arcgis.com/home/item.html?id=fba81fd855da406fbcae13f159df7b54
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'Width (feet), FuncClass, Miles'
+  size:
+    rows: 6527
+    rows_how: rows of the layer
+    road_km: 703
+    road_km_how: sum of the field Miles, private roads and car parks included
+  populated_pct: 99
+  updated: '2026-12-22'
+  cadence: continuous
+  coverage_notes: 'Local streets of the town; widths of its larger roads are left out.'
+  quality_notes: >-
+    25 and 20 feet on a third of the km each. On collectors and arterials 24 feet stands on 93% of the km whatever the lanes, so these are left out as filled in.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: one town'
+- id: us_dc_ddot_roadway_block_attributes
+  name: Roadway Block
+  publisher: District DOT
+  region: District of Columbia
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=6fcba8618ae744949630da3ea12d90eb
+  data_url: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/163
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=6fcba8618ae744949630da3ea12d90eb
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: District Department of Transportation
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License.", on the item of this layer.'
+    read_on: '2026-12-23'
+    how: read on the publisher's item of this layer
+  origin_of_values:
+    verdict: own
+    said: >-
+      The District's inventory of the cross-section of its street blocks.
+    url: https://www.arcgis.com/home/item.html?id=6fcba8618ae744949630da3ea12d90eb
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'TOTALTRAVELLANES, _INBOUND, _OUTBOUND, TOTALTRAVELLANEWIDTH, TOTALCROSSSECTIONWIDTH (feet)'
+  size:
+    rows: 13833
+    rows_how: rows of the layer
+    road_km: 1899
+    road_km_how: sum of LENGTH, in metres
+  populated_pct: 98
+  updated: '2026-12-19'
+  cadence: continuous
+  coverage_notes: 'All street blocks, service roads and ramps.'
+  quality_notes: >-
+    Two lanes on 77% of the local streets and one on 22%; 32 feet from kerb to kerb on 46% of them and 16 feet of travel lanes on 51%, so nothing is filled in. Width by lane: 8 to 16 feet, 10 in the median. 24 blocks with a cross-section of less than 6 feet or more than 300 feet have no road width.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: lanes and widths on every street of the capital'
+- id: cz_khk_road_surface
+  name: Stav povrchu silnic (condition of the road surface)
+  publisher: "Královéhradecký kraj, Data KHK"
+  region: "Hradec Králové Region, Czechia, roads of class II and III"
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=311df195461541069a5690e9491eb092
+  data_url: https://services6.arcgis.com/ogJAiK65nXL1mXAW/arcgis/rest/services/Stav_povrchu_silnic/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=311df195461541069a5690e9491eb092
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Královéhradecký kraj
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"CC0", the whole licence text of the item, which belongs to the region''s data portal.'
+    read_on: '2026-12-23'
+    how: read on the publisher's item of this layer
+  origin_of_values:
+    verdict: own
+    said: >-
+      The item says that the source is the road maintenance company of the region ("Zdrojem dat je ÚDRŽBA SILNIC Královéhradeckého kraje a. s."), which records the surface of its own roads.
+    url: https://www.arcgis.com/home/item.html?id=311df195461541069a5690e9491eb092
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'typ_povrchu, stav_sil, rok, ozn_sil, delka (metres)'
+  size:
+    rows: 4888
+    rows_how: rows of the layer
+    road_km: 3310
+    road_km_how: sum of the field delka
+  populated_pct: 100
+  updated: '2025-03-13'
+  cadence: null
+  coverage_notes: 'All roads of class II and III of the region; no motorways, roads of class I or streets.'
+  quality_notes: >-
+    Asphalt concrete 87% of the km, penetration macadam 12%, paving 1%. Values are for the year in the field rok.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: kind of surface on a whole class of roads'
+- id: de_he_strassen_fahrstreifen
+  name: WFS Strassendaten Hessen, Anzahl Fahrstreifen (lanes by section of road)
+  publisher: Hessen Mobil - Straßen- und Verkehrsmanagement
+  region: Hesse, Germany, motorways, federal, state and county roads
+  kind:
+  - road_attribute
+  landing_url: https://www.geoportal.hessen.de/mapbender/php/mod_showMetadata.php?resource=wfs&id=1016
+  data_url: https://sibhessen.de/services/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities
+  format: WFS (GML, CSV, GeoJSON)
+  license:
+    name: Datenlizenz Deutschland Zero 2.0
+    spdx: DL-DE-ZERO-2.0
+    url: https://www.govdata.de/dl-de/zero-2-0
+    dataset_terms_url: https://www.geoportal.hessen.de/mapbender/php/mod_showMetadata.php?resource=wfs&id=1016
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Hessen Mobil
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'The page of the state''s geoportal about this service: "Angaben zu Kosten/Gebühren/Lizenzen: Lizenz: Datenlizenz Deutschland – Zero – Version 2.0". The service itself has NONE for fees and for access constraints.'
+    read_on: '2026-12-23'
+    how: read on the state's geoportal, and the capabilities of the service
+  origin_of_values:
+    verdict: own
+    said: >-
+      From SIB Online Hessen, the road information system in which the state's road administration keeps its own roads.
+    url: https://www.geoportal.hessen.de/mapbender/php/mod_showMetadata.php?resource=wfs&id=1016
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'Fahrstreifen_Richtung, Fahrstreifen_Gegenrichtung (lanes with and against the numbering of the section), Station_von, Station_bis, Abschnitt_oder_Ast'
+  size:
+    rows: 14902
+    rows_how: rows of the layer, as many as the service counts
+    road_km: 17589
+    road_km_how: sum of Station_bis less Station_von, metres
+  populated_pct: 99
+  updated: '2026-11-03'
+  cadence: kept up to date; the portal's date of the service is given here
+  coverage_notes: All motorways, federal, state and county roads with their ramps; no streets of towns.
+  quality_notes: >-
+    One lane each way stands on 98% of the km of state and county roads and 81% of federal roads, as it does on the ground; 2, 3 and 4 lanes a direction, climbing lanes and widenings at junctions are rows of their own.
+    How the lanes were recorded is not said. No row overlaps another on the same section.
+  match_notes: Own lines, along the sections of the road network; needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: real lanes on 12,000 km of state and county roads, where we hold filled-in twos'
+- id: de_sl_svz_2021
+  name: Verkehr_WFS - SVZ_Zaehlstellen (count stations of the road traffic census)
+  publisher: GDI-Saarland / Landesbetrieb für Straßenbau
+  region: Saarland, Germany, federal and state roads
+  kind:
+  - traffic_volume
+  landing_url: https://geoportal.saarland.de/spatial-objects/242/collections/Verkehr_WFS:SVZ_Zaehlstellen
+  data_url: https://geoportal.saarland.de/spatial-objects/242/collections/Verkehr_WFS:SVZ_Zaehlstellen/items?f=json&limit=1000
+  format: OGC API Features (GeoJSON); also WFS 1.1.0
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://gdk.gdi-de.org/gdi-de/srv/ger/csw?service=CSW&version=2.0.2&request=GetRecordById&elementSetName=full&outputSchema=http://www.isotc211.org/2005/gmd&id=7673af77-9151-8cd4-5ec6-6f1632941399
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © GDI-SL
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'The record of this layer in the national catalogue: "Lizenz: cc-by-4.0 - Namensnennung 4.0 International". It gives no source note ("Source note required by license, but not given!"); the state''s record of the map of the same count says "© GDI-SL (Jahr)", so that is used.'
+    read_on: '2026-12-23'
+    how: read in the publisher's record of the layer
+  origin_of_values:
+    verdict: own
+    said: >-
+      Counted in the national road traffic census, at the state's own count stations, and worked up to a daily volume.
+    url: https://gdk.gdi-de.org/gdi-de/srv/ger/csw?service=CSW&version=2.0.2&request=GetRecordById&elementSetName=full&outputSchema=http://www.isotc211.org/2005/gmd&id=7673af77-9151-8cd4-5ec6-6f1632941399
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'Str, TKZST (station), DTV, DTVSV (heavy vehicles), DTVDiMiDo, Zählart (method), VonNKA/NachNKA/StationA to VonNKE/NachNKE/StationE (the count section), Hinweis'
+  size:
+    rows: 757
+    rows_how: stations; 743 have a volume
+    road_km: 1690
+    road_km_how: length of the 728 count sections that got a line
+  populated_pct: 98
+  updated: '2021'
+  cadence: every five years
+  coverage_notes: 'All count sections of the state''s federal roads and of its state roads of both orders; no motorways.'
+  quality_notes: >-
+    The year is not in the layer, so `year` is empty (flag year_missing); 142 of the 142 converted federal sections have the volume, the method and the length of the federal file of 2021 (de_bast_svz_2021). 416 volumes are older counts of 2016 to 2020, brought forward
+    by the publisher (estimated); 16 were changed by roadworks. A volume holds for its whole count section.
+  match_notes: Lines cut from the state's own road network by network node and kilometre; needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: volumes on the state roads of a whole state'
+- id: de_be_fahrbahn_2014
+  name: Straßenbefahrung 2014, Fahrbahn (survey of the public streets, carriageways)
+  publisher: Senatsverwaltung für Mobilität, Verkehr, Klimaschutz und Umwelt Berlin
+  region: Berlin, Germany
+  kind:
+  - road_attribute
+  landing_url: https://gdi.berlin.de/services/wfs/strassenbefahrung?request=GetCapabilities&service=WFS
+  data_url: https://gdi.berlin.de/services/wfs/strassenbefahrung?service=WFS&version=2.0.0&request=GetFeature&typeNames=strassenbefahrung:cm_fahrbahn&outputFormat=application/json
+  format: WFS (GeoJSON, GML, GeoPackage)
+  license:
+    name: Datenlizenz Deutschland Zero 2.0
+    spdx: DL-DE-ZERO-2.0
+    url: https://www.govdata.de/dl-de/zero-2-0
+    dataset_terms_url: https://gdi.berlin.de/services/wfs/strassenbefahrung?request=GetCapabilities&service=WFS
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Geoportal Berlin
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Both services, the survey and the network whose lines are used, say: "Für die Nutzung der Daten ist die Datenlizenz Deutschland - Zero - Version 2.0 anzuwenden" [the Data licence Germany Zero 2.0 applies to the use of the data], and no limits on access.'
+    read_on: '2026-12-23'
+    how: read in the capabilities of both services
+  origin_of_values:
+    verdict: own
+    said: >-
+      The whole public street space of Berlin was recorded and digitised in 2014 and 2015 by a survey with measuring vehicles, for the city.
+    url: https://gdi.berlin.de/services/wfs/strassenbefahrung?request=GetCapabilities&service=WFS
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'material (17 codes), flaeche (square metres), elem_nr (element of the Detailnetz)'
+  size:
+    rows: 63175
+    rows_how: areas; the city network has 43,508 elements
+    road_km: 6691
+    road_km_how: sum of the lengths of the network's elements, footways and motorways included
+  populated_pct: 100
+  updated: '2015-12-31'
+  cadence: none
+  coverage_notes: Streets of all districts, main and side streets, and a part of the ways in public parks.
+  quality_notes: >-
+    State of 2014 and 2015: streets rebuilt since have an old value. The survey's own areas run from kerb to kerb. 89% of the square metres can be joined to today's network.
+  match_notes: The lines are those of the city's network; needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: surface of the streets of the capital, of which we had none, but ten years old'
+- id: us_sacramento_county_ca_posted_limits
+  name: Posted Speed Limits (table of the county's Department of Transportation), on its street centre lines
+  publisher: County of Sacramento
+  region: Sacramento County, California
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=667c0b354b2e4d42b34b93970ce9a6cf
+  data_url: https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Posted_Speed_Limits/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=667c0b354b2e4d42b34b93970ce9a6cf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: County of Sacramento
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Public Domain Dedication License", on the item of the table and on that of the centre lines (4a89ce207dc94682bbbfd61f86137dd8).'
+    read_on: '2026-12-23'
+    how: read on both items
+  origin_of_values:
+    verdict: own
+    said: >-
+      "The Department of Transportation establishes speed limits for every section of roadway based on certain criteria." The table lists what it posted.
+    url: https://www.arcgis.com/home/item.html?id=667c0b354b2e4d42b34b93970ce9a6cf
+    read_on: '2026-12-23'
+  geometry: line
+  updated: '2026-10-06'
+  fields: Street, Section (from one cross street to another), Posted_Speed_Limit (mph)
+  size:
+    rows: 396
+    rows_how: rows of the table; 296 could be laid on the centre lines
+    road_km_with_speed: 468
+    road_km_how: length of the 296 sections on the centre lines
+  populated_pct: 100
+  cadence: null
+  coverage_notes: Streets that the county looks after, outside the cities.
+  quality_notes: >-
+    Seven limits, none on more than 29% of the km. The county's centre lines have the same limit on 97% of the km. 100 sections are not placed: they end at a freeway or a city limit, or the names differ.
+    The publisher does not say whether a limit holds for one or both directions.
+  match_notes: The county's own centre lines; needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low by km; a proof for us_sacramento_county_ca_centerlines'
+- id: us_sacramento_county_ca_centerlines
+  name: Centerlines (street centre lines of the county and its cities)
+  publisher: County of Sacramento
+  region: Sacramento County, California
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=4a89ce207dc94682bbbfd61f86137dd8
+  data_url: https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Centerlines/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=4a89ce207dc94682bbbfd61f86137dd8
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: County of Sacramento and Regional Partners
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Public Domain Dedication License", on the item of this layer.'
+    read_on: '2026-12-23'
+    how: read on the item
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The county calls it its official street centerline dataset. What SAFETY_LIM is and where it comes from is not said.
+    url: https://www.arcgis.com/home/item.html?id=4a89ce207dc94682bbbfd61f86137dd8
+    read_on: '2026-12-23'
+  geometry: line
+  updated: '2026-12-23'
+  fields: SAFETY_LIM (mph), CLASS, ONEWAY, FULLSTREET, CITYLEFT, CITYRIGHT
+  size:
+    rows: 72640
+    rows_how: rows of the layer
+    rows_with_speed: 68569
+    road_km: 10915
+    road_km_with_speed: 9847
+    road_km_how: sum of Shape__Length in feet; with a limit, without freeways, ramps, alleys, foot and bicycle ways and trails
+  populated_pct: 94
+  cadence: edited continuously
+  coverage_notes: The whole county with its cities, private streets included.
+  quality_notes: >-
+    SAFETY_LIM is not defined. It has the number of the county's table of posted limits on 97% of 468 km, nearly all arterials and collectors outside the cities. Next to HPMS 2025, arterials are the same on 81% of the km outside the cities and 66% inside them. Local streets are 25 mph on 92% of their km and flagged as filled in.
+  match_notes: Own lines; needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: arterials and collectors of a county of 1.6 million people'
+- id: fr_signalisation_vma_2024
+  name: Données de signalisation routière déterminant la vitesse maximale autorisée (signs that set the limit), edition of April 2024
+  publisher: Ministère de l'Intérieur, Délégation à la sécurité routière
+  region: France, 8 regions; Auvergne-Rhône-Alpes, Occitanie, Provence-Alpes-Côte d'Azur, Île-de-France and Corsica are not among the files
+  kind:
+  - speed_limit
+  landing_url: https://www.data.gouv.fr/datasets/donnees-de-signalisation-routiere-determinant-la-vitesse-maximale-autorisee
+  data_url: https://static.data.gouv.fr/resources/donnees-de-signalisation-routiere-determinant-la-vitesse-maximale-autorisee/20240710-143454/signalisation-vma-042024.zip
+  format: csv (8 regional files, 4.2 MB zipped)
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/api/1/datasets/donnees-de-signalisation-routiere-determinant-la-vitesse-maximale-autorisee/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ministère de l'Intérieur - DSR, mise à jour du <date>
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: 'data.gouv.fr dataset record: licence id ''lov2''. Licence text read: the re-user is free ''de la diffuser, la redistribuer, la publier et la transmettre, de l''exploiter
+      à titre commercial'' (to redistribute, publish, exploit commercially), ''Sous réserve de : mentionner la paternité'' (provided the source is named). Independent check 2026-12-21:
+      "lov2".'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The road safety office of the Ministry of the Interior is named as the producer. Its description says neither how the signs were found nor names another source; it calls the places estimated. In 2021 the ministry told parliament that its radar cars
+      photograph signs and compare them with a base of limits made beforehand; that these signs are from there is our guess.
+    url: https://www.data.gouv.fr/datasets/donnees-de-signalisation-routiere-determinant-la-vitesse-maximale-autorisee
+    read_on: '2026-12-23'
+  geometry: point
+  fields: 'code: sign code with value (B14 = limit, B33 = end of limit, EB10/EB20 = town entry/exit, C207/C208 = motorway start/end, M9z and other plates), coordinates'
+  size:
+    rows: 404548
+    rows_how: all 8 files read
+    km: null
+    km_how: null
+  populated_pct: null
+  updated: '2024-04'
+  cadence: yearly
+  coverage_notes: 215,881 signs of a limit (B14), 33,087 of an end of one, 78,795 town entries and 63,929 town exits.
+  quality_notes: 'Signs, not limits: positions are estimated and no facing direction is given.'
+  match_notes: 'Hard: snap points to roads, infer direction, then propagate from sign to sign. Better as evidence against OSM values than as a layer on its own.'
+  checked:
+    'on': '2026-12-23'
+    how: downloaded by hand and read whole
+  priority: 'low: the edition before; it shows which signs changed'
+  superseded_by:
+    id: fr_signalisation_vma
+    why: the same signs in the edition of November 2025, and three more regions

@@ -1,0 +1,74 @@
+# Odessa, Texas, all public and private roads of the city and the country around it. SpeedLimit is only named "Speed Limit", so the basis is unknown.
+# The county is left empty: the roads lie in Ector, Midland and five other counties.
+id: us_odessa_tx_roads
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services6.arcgis.com/96XBo0KviQ3nV6zg/arcgis/rest/services/Road_Centerline_(Public_view)/FeatureServer/0
+      columns: OBJECTID,CENTERLINEID,FULLNAME,FEDROUTE,STROUTE,ONEWAYDIR,ROADCLASS,OWNEDBY,MAINTBY,MUNILEFT,MUNIRIGHT,SpeedLimit,NUM_LANES
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/bcb58c613986473eba97a9769cb4028a?f=json", says: ['is available for free use, reproduction, and redistribution with attribution']}
+
+# `one_value` marks the most common limit of the county, or of a road class in it (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, CENTERLINEID VARCHAR, FULLNAME VARCHAR, FEDROUTE VARCHAR, STROUTE VARCHAR, ONEWAYDIR VARCHAR, ROADCLASS VARCHAR, OWNEDBY INTEGER, MAINTBY INTEGER, MUNILEFT VARCHAR, MUNIRIGHT VARCHAR, SpeedLimit INTEGER, NUM_LANES INTEGER))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(ROADCLASS), '') as class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where SpeedLimit > 0 and line is not null),
+  shares as (select *, sum(m) over () as county_m, sum(m) over (partition by SpeedLimit) as county_value_m,
+  sum(m) over (partition by class) as class_m, sum(m) over (partition by class, SpeedLimit) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(FULLNAME), '')
+  direction: "case ONEWAYDIR when 'Both' then 'both' when 'From-To' then 'forward' when 'To-From' then 'backward' else 'unknown' end"
+  road_type: "case when ROADCLASS = 'Ramp' then 'ramp' when ONEWAYDIR in ('From-To', 'To-From') then 'one_way' when ONEWAYDIR = 'Both' then 'two_way' end"
+  functional_class: "case ROADCLASS when 'Interstate' then 'interstate' when 'Major Arterial' then 'other_principal_arterial' when 'Minor Arterial' then 'minor_arterial' when 'Local' then 'local' end"
+  functional_class_original: class
+  year: "null"                            # the publisher names none: edited continuously; last edit December 2026
+  geometry: line
+
+extra:
+  section_id: nullif(trim(CENTERLINEID), '')
+  owner: "case OWNEDBY when -1 then 'private' when 1 then 'city' when 2 then 'state' when -2 then 'Ector County' when 3 then 'Midland County' when 4 then 'Andrews County' when 5 then 'Crane County' when 6 then 'Ward County' when 7 then 'Upton County' end"
+  federal_route: nullif(trim(FEDROUTE), '')
+  state_route: nullif(trim(STROUTE), '')
+  town_left: nullif(trim(MUNILEFT), '')
+  town_right: nullif(trim(MUNIRIGHT), '')
+  lanes: nullif(NUM_LANES, 0)
+
+flags:
+  # 30 mph too: it is what Texas law gives for a street in a town without a sign, and it stands on 71% of the 3,018 km beyond HPMS, while only 34% of the 466 shared km agree with HPMS.
+  suspected_class_default: one_value or SpeedLimit = 30
+  differs_from_hpms: "true"              # 34% of 466 shared km have the limit HPMS 2025 gives; I-20 is 65 here and 75 there
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: (SpeedLimit::int)::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-TX: }
+
+expected:                                 # the live service, counted on 2026-12-22 with the same condition
+  speed_limits: {rows: select 13857}
+
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services6.arcgis.com/96XBo0KviQ3nV6zg/arcgis/rest/services/Road_Centerline_(Public_view)/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SpeedLimit", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'SpeedLimit')::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

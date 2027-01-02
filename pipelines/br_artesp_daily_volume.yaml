@@ -1,0 +1,69 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the agency gives counts by day; the mean of the days is ours, with a rule of ours for which days count. Whether the publisher has a mean of its own was not looked up: the files were not at hand on that day, and our notes know of none.
+# The config stays, so that the raw counts can be collected.
+# Sao Paulo state, automatic counters on the highways run by concessionaires, by day. A row is one site, direction and carriageway: the mean
+# of the days of 2025 with a plausible count. The source gives road and km, no coordinates.
+id: br_artesp_daily_volume
+geometry: none
+
+fetch:
+  method: file
+  files:
+    days_2025.csv: https://dadosabertos.artesp.sp.gov.br/dataset/63017848-7c66-4a35-9c9a-ad4ef855b9c2/resource/447bb970-64df-4bdd-b9fd-b131bd404e00/download/contagem_dia_2025.csv
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://dadosabertos.artesp.sp.gov.br/dataset/volume-de-trafego", says: ['Creative Commons Attribution', 'http://www.opendefinition.org/licenses/cc-by']}
+
+# Left out: days without a vehicle; days with more motorcycles than all other vehicles, up to 5 million a day, a sensor fault; days on which a
+# site is listed twice with different counts.
+read: >-
+  with d as (select *, QTD_MOTO + QTD_PASSEIO + QTD_COMERCIAL as v, count(*) over (partition by DATA, RODOVIA, KM, COMPLEMENTO, SENTIDO, MARGINAL) as copies
+  from read_csv('{dir}/days_2025.csv')),
+  g as (select *, v > 0 and copies = 1 and QTD_MOTO <= QTD_PASSEIO + QTD_COMERCIAL as good from d)
+  select RODOVIA as road, KM + COMPLEMENTO / 1000.0 as km, SENTIDO as way, MARGINAL as marginal, arg_max(CONCESSIONARIA, (DATA, CONCESSIONARIA)) as con, count(distinct DATA) as listed,
+  count(*) filter (good) as days, avg(v) filter (good) as aadt, median(v) filter (good) as mid, avg(QTD_COMERCIAL) filter (good) as heavy, avg(QTD_MOTO) filter (good) as moto
+  from g group by RODOVIA, KM, COMPLEMENTO, SENTIDO, MARGINAL having days > 0
+
+columns:
+  source_record_id: concat_ws(':', road, round(km, 3), way, if(marginal = 'SIM', 'marginal', 'main'))
+  road_ref: road
+  route_from: km
+  route_to: km
+  direction: "'one_way'"
+  year: "2025"
+
+extra:
+  concessionaire: con
+  bound: "case way when 'NORTE' then 'N' when 'SUL' then 'S' when 'LESTE' then 'E' when 'OESTE' then 'W' when 'INTERNO' then 'inner ring' when 'EXTERNO' then 'outer ring' end"
+  carriageway: "if(marginal = 'SIM', 'service road', 'main')"
+  days_counted: days
+  days_left_out: listed - days
+  median_day: mid::int
+  commercial_vehicles_per_day: heavy::int
+  motorcycles_per_day: moto::int
+
+flags:
+  few_days: days < 90
+  uneven_days: aadt > 1.5 * mid or aadt < 0.67 * mid
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: round(aadt)::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 300000]
+
+areas: {BR-SP: }
+
+expected:                                 # sites and directions with a usable day, counted in the file with Python
+  traffic: {rows: select 1350}
+
+# The portal's own table of the data is closed to scripts (/api/). On 2026-12-22, before its robots.txt was read, 30 of 30 rows matched it.
+sample:
+  against: the publisher's file, read as text and averaged again (there is no second open copy)
+  sql: >-
+    with d as (select RODOVIA as road, KM::int + COMPLEMENTO::int / 1000.0 as km, SENTIDO as way, MARGINAL as marginal, DATA as day,
+    QTD_MOTO::int as moto, QTD_PASSEIO::int + QTD_COMERCIAL::int as rest from read_csv('{dir}/days_2025.csv', all_varchar=true)),
+    g as (select *, count(*) over (partition by road, km, way, marginal, day) as copies from d)
+    select concat_ws(':', road, round(km, 3), way, if(marginal = 'SIM', 'marginal', 'main')), round(avg(moto + rest))::int::varchar, null from g
+    where copies = 1 and moto + rest > 0 and moto <= rest group by road, km, way, marginal

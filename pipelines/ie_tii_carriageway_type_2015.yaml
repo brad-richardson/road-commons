@@ -1,0 +1,41 @@
+# Ireland, lanes of the single carriageway national roads at the end of 2015, from the kind of carriageway that TII names: "2 Lane Road" and "3 Lane Road" (two lanes one way and one the other).
+# The number is in the name of the kind, so that one kind has one number is no sign of filling in (`one_value: false`). Taken is the centre line, one line for both directions. Motorways and dual carriageways are left out, as their kind does not say how many lanes there are.
+id: ie_tii_carriageway_type_2015
+
+fetch:
+  method: file
+  files:
+    roads.zip: "https://www.arcgis.com/sharing/rest/content/items/481e3b5f627d43b39781b0426a95092d/data"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/481e3b5f627d43b39781b0426a95092d?f=json", says: ['Creative Commons']}
+
+read: >-
+  select * exclude geom, ST_Transform(ST_Force2D(geom::geometry), 'EPSG:2157', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/roads.zip/CwayType_2015.shp') where CWAYTYPE_D ~ '^[23] Lane Road' and REPRESENTA = 'Centreline'
+
+columns:
+  source_record_id: ROUTE_ID || ':' || OGC_FID
+  road_ref: ROUTE
+  route_id: ROUTE_ID
+  direction: "'both'"
+  functional_class_original: CWAYTYPE_D
+  length_source_m: LENGTH_km * 1000
+  year: "'2015'"
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "left(CWAYTYPE_D, 1)", valid_range: [1, 4], one_value: false}
+
+areas: {IE: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  road_attributes: {rows: select 157, values: {lanes: select 157}}
+
+sample:
+  against: the same file, read again with its own record numbers (the publisher has no second copy open to scripts)
+  max_offset_m: 0.05
+  by_shape: true
+  sql: >-
+    select ROUTE_ID || ':' || OGC_FID, concat_ws('; ', 'lanes=' || (left(CWAYTYPE_D, 1))), ST_Transform(ST_Force2D(geom::geometry), 'EPSG:2157', 'EPSG:4326') from ST_Read('/vsizip/{dir}/roads.zip/CwayType_2015.shp')

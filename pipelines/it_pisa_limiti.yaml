@@ -1,0 +1,60 @@
+# Province of Pisa, permanent limits on the provincial roads, with the number of the order that set each one.
+id: it_pisa_limiti
+
+fetch:
+  method: file
+  files:
+    limits.zip: https://maps.provincia.pisa.it/metarepo2/api/datasets/limiti_velocita/download
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  metadata.xml: {url: "https://maps.provincia.pisa.it/metarepo2/api/datasets/limiti_velocita/download-metadata", says: ['CC BY 4.0']}
+
+# The files say WGS 84 but hold metres of Gauss-Boaga, west zone (EPSG:3003): read so, the roads fall in the province of Pisa.
+read: >-
+  select * exclude geom, "da (km)" as km_from, "a (km)" as km_to, "id strada" as road, ST_Transform(geom::geometry, 'EPSG:3003', 'EPSG:4326') as line,
+  list_transform(regexp_extract_all(coalesce(name, ''), '(?i)(?:^|[^+0-9])([0-9]+) ?km/h|km/h ([0-9]+)'), lambda x: regexp_extract(x, '[0-9]+')::int) as said,
+  row_number() over (partition by id_ila order by "da (km)", n_ord) as nth from ST_Read('/vsizip/{dir}/limits.zip/limiti_velocita_r1/RISORSE/SHP/limiti_velocita_r1.shp')
+
+columns:
+  source_record_id: "concat_ws('.', id_ila, nullif(nth, 1))"          # two numbers are used twice
+  road_name: name
+  road_ref: road
+  route_id: road
+  route_from: try_cast(replace(km_from, '+', '') as int)         # metres; written 1+300
+  route_to: try_cast(replace(km_to, '+', '') as int)
+  direction: "'unknown'"
+  year: "null"                            # the publisher names none: the record was last changed in December 2023
+  geometry: line
+
+extra:
+  order: n_ord                            # year_number of the order
+  note: note
+
+flags:
+  # general limits: areas/general_limits.csv
+  # Many names are texts of orders. On eight stretches the text has a limit and not the one of the row, for the same stretch (ids 10, 220, 221, 264) or for a longer or another one (66, 204, 243, 247.2). Which one holds is not said.
+  # Not where the text was cut off at 254 characters.
+  name_has_another_limit: "len(said) > 0 and not list_contains(said, limite::int) and length(name) < 250"
+  differs_from_general_limit: coalesce(limite::int not in (50, 90, 110, 130), false)
+
+tables:
+  speed_limits:
+    where: limite::int > 0
+    unit: km/h
+    value: limite::int::varchar
+    # Posted where the number of an order is given; 3 rows say MANCA, missing.
+    basis: "case when regexp_matches(n_ord, '^\\d') then 'posted' else 'unknown' end"
+    valid_range: [20, 90]
+    applies_when: "case when note = 'in caso di visibilità limitata' then 'poor visibility' end"
+    other_limits: true
+
+areas: {IT-PI: }
+
+expected:                                 # 188 rows, four without a limit, counted with Python's json module in the zip's GeoJSON
+  speed_limits: {rows: select 184}
+
+sample:
+  against: the publisher's GeoJSON of the same table, in the same zip
+  max_offset_m: 0.5
+  sql: >-
+    select concat_ws('.', id_ila, nullif(row_number() over (partition by id_ila order by "da (km)", n_ord), 1)), limite::int::varchar, ST_Transform(geom::geometry, 'EPSG:3003', 'EPSG:4326') from ST_Read('/vsizip/{dir}/limits.zip/limiti_velocita_r1/RISORSE/GeoJSON/limiti_velocita_r1.geojson')

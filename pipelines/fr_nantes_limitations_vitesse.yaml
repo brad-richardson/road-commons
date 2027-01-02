@@ -1,0 +1,55 @@
+# Nantes Métropole, limits on the streets and roads of the 24 municipalities, a line per segment.
+id: fr_nantes_limitations_vitesse
+
+# From the map service of Nantes Métropole's own ArcGIS account. The open data portal has the same 36,107 rows, but its robots.txt closes /api/ to scripts.
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    limits: {url: "https://services6.arcgis.com/YDMPvjgKQZcAUkPG/arcgis/rest/services/Circulation/FeatureServer/68"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/limitations-de-vitesse-a-nantes-metropole/", says: ['"license": "lov2"', '244400404_limitations-vitesse-nantes-metropole', 'limitations de vitesse r\u00e9glementaires']}
+  service.json: {url: "https://services6.arcgis.com/YDMPvjgKQZcAUkPG/arcgis/rest/services/Circulation/FeatureServer/68?f=json", says: ['Vitesse autorisée à Nantes Métropole']}
+
+read: >-
+  select unnest(f.properties), ST_GeomFromGeoJSON(f.geometry) as line from (select unnest(features) as f from read_json('{dir}/limits.*.json.gz', maximum_object_size=100000000))
+
+columns:
+  source_record_id: objectid
+  county: commune
+  road_name: trim(replace(libelle, chr(160), ' '))
+  direction: "'unknown'"
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  street_code: code_rivoli
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(vitesse::int not in (20, 30, 50, 80, 90, 110, 130), false)
+
+tables:
+  speed_limits:
+    # Left out: 2,104 segments without a value and 848 closed to traffic (0 or 6 here; the portal has "Circulation interdite" for both)
+    where: vitesse not in (0, 6)
+    unit: km/h
+    value: vitesse::varchar
+    # The source does not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "'unknown'"
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {FR-44: }
+
+expected:                                 # the server's own count of all rows on 2026-12-22, less those without a number
+  speed_limits: {rows: select 33155}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://services6.arcgis.com/YDMPvjgKQZcAUkPG/arcgis/rest/services/Circulation/FeatureServer/68/query", params: {where: "objectid in ({ids})", outFields: "*", outSR: 4326, f: geojson}}
+  sql: >-
+    select f.properties.objectid::varchar, f.properties.vitesse::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

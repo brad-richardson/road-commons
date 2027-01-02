@@ -1,0 +1,59 @@
+# Thailand, province of Pattani: surface of the Department of Highways' roads, by control section, from the district office's survey of road surfaces. One row per section with the km of each kind; where in the section each kind lies is not said, so only
+# a section all of one kind has a surface; the km of the five mixed ones stay in `extra`. No lines: the section's code (road number and control section) and kilometer posts. The table is not dated; the record was registered on 2025-03-31.
+id: th_pattani_highway_surface
+geometry: none
+
+fetch:
+  method: file
+  files:
+    surface.csv: https://pattani.gdcatalog.go.th/dataset/8717f2e1-37ae-4ecc-952f-9a287bba6943/resource/c18e491d-ba81-46dc-b015-31ef2cb87e9e/download/untitled.csv
+    surface.xlsx: https://pattani.gdcatalog.go.th/dataset/8717f2e1-37ae-4ecc-952f-9a287bba6943/resource/2fc86116-f292-4184-8226-71f2f12c407c/download/untitled.xlsx      # the publisher's other format, only to compare with
+
+licence_evidence:
+  dataset.html: {url: "https://pattani.gdcatalog.go.th/dataset/doh_pt_01", says: ['Open Data Common', 'สำรวจลักษณะผิวทาง (กรมทางหลวง)']}
+  standard_1_2566.pdf: {url: "https://standard.dga.or.th/wp-content/uploads/2023/11/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8-%E0%B8%A1%E0%B8%AA%E0%B8%9E%E0%B8%A3.-1-2566.pdf", sha256: d318234c2bdba5faa3b0c0f6369463b82ef8043fac3d0dc5693a7dbd542bf0d7}   # printed p. 25-26: what G0 Open Data Common allows
+
+extensions: [excel]
+
+read: >-
+  select *, split_part(posts, ' - ', 1) as p, split_part(posts, ' - ', 2) as q, coalesce(a::double, 0) as asphalt, coalesce(g::double, 0) as gravel, coalesce(c::double, 0) as concrete
+  from read_csv('{dir}/surface.csv', skip=1, header=false, null_padding=true, columns={'code': 'VARCHAR', 'name': 'VARCHAR', 'posts': 'VARCHAR', 'a': 'VARCHAR', 'g': 'VARCHAR', 'c': 'VARCHAR'}) where code is not null and name is not null
+
+columns:
+  source_record_id: code || ':' || trim(p)
+  road_name: name
+  road_ref: left(code, len(code) - 4)     # 420201 = road 42, control section 0201
+  route_id: code
+  route_from: split_part(p, '+', 1)::double + split_part(p, '+', 2)::double / 1000
+  route_to: split_part(q, '+', 1)::double + trim(split_part(q, '+', 2))::double / 1000
+  direction: "'unknown'"
+  functional_class: "'national'"
+  length_source_m: (asphalt + gravel + concrete) * 1000
+
+tables:
+  road_attributes:
+    also: [mixed]
+    attributes:
+      surface:
+        value: case when asphalt > 0 and gravel + concrete = 0 then 'ลาดยาง' when concrete > 0 and gravel + asphalt = 0 then 'คอนกรีต' when gravel > 0 and asphalt + concrete = 0 then 'ลูกรัง' end
+        codes: {ลาดยาง: asphalt, คอนกรีต: concrete, ลูกรัง: gravel}    # a bituminous cover of any kind; concrete; laterite gravel
+        one_value: false                  # nearly all is asphalt, but the table gives the km of each kind from a survey, so it is not filled in
+    extra:
+      mixed: case when (asphalt > 0)::int + (gravel > 0)::int + (concrete > 0)::int > 1 then 'parts of several kinds; their place is not said' end
+      asphalt_km: nullif(asphalt, 0)
+      gravel_km: nullif(gravel, 0)
+      concrete_km: nullif(concrete, 0)
+
+flags:
+  geometry_missing: "true"
+
+areas: {TH: }
+
+expected:                                 # counted in the file with Python's csv
+  road_attributes: {rows: select 39, values: {surface: select 34}}
+
+sample:
+  against: the publisher's XLSX of the same table
+  sql: >-
+    select id, coalesce('surface=' || case when a > 0 and g + c = 0 then 'ลาดยาง' when c > 0 and g + a = 0 then 'คอนกรีต' when g > 0 and a + c = 0 then 'ลูกรัง' end, ''), null::geometry from (select ltrim("A1", '0') || ':' || trim(split_part("C1", ' - ', 1)) as id, coalesce(try_cast("D1" as double), 0) as a, coalesce(try_cast("E1" as double), 0) as g, coalesce(try_cast("F1" as double), 0) as c
+    from read_xlsx('{dir}/surface.xlsx', header=false, all_varchar=true)) where id in ({ids})

@@ -1,0 +1,2168 @@
+{
+ "ar_provincial_roads_surface": {
+  "url": "https://datacatalogfiles.worldbank.org/ddh-published/0038248/1/DR0046598/rutas_provinciales.zip",
+  "answers": true,
+  "said": "206 application/octet-stream, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "at_gip_attributes": {
+  "url": "https://open.gip.gv.at/ogd/B_gip_network_ogd.zip",
+  "answers": true,
+  "said": "206 application/x-zip-compressed, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "at_gip_ogd": {
+  "url": "https://open.gip.gv.at/ogd/C_gip_reference_ogd.zip",
+  "answers": true,
+  "said": "206 application/x-zip-compressed, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "at_umgebungslaerm_strassen_2025": {
+  "url": "https://inspire.lfrz.gv.at/000804/ds/MajorRoadSource.gpkg",
+  "answers": false,
+  "said": "robots: robots.txt of inspire.lfrz.gv.at, read on 2026-12-24, closes the address to scripts: https://inspire.lfrz.gv.at/000804/ds/MajorRoadSource.gpkg",
+  "tested_on": "2026-12-24"
+ },
+ "at_wien_dauerzaehlstellen": {
+  "url": "https://www.wien.gv.at/gogv/l9ogddauerzaehlstellen",
+  "answers": true,
+  "said": "206 text/csv",
+  "tested_on": "2026-12-22"
+ },
+ "at_wien_strassenverkehrszaehlung_2010": {
+  "url": "https://www.wien.gv.at/stadtentwicklung/ogd/strassenverkehrszaehlung-2010.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "au_act_speed_zones_2020": {
+  "url": "https://www.data.act.gov.au/resource/hy95-2hum.geojson",
+  "answers": true,
+  "said": "200 application/vnd.geo+json, b'{ \"t'",
+  "tested_on": "2026-12-22"
+ },
+ "au_ga_national_roads": {
+  "url": "https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services/National_Roads/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "au_ga_national_roads_attributes": {
+  "url": "https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services/National_Roads/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-23"
+ },
+ "au_nsw_speed_zones": {
+  "url": "https://opendata.transport.nsw.gov.au/data/dataset/4253a054-b377-4b5b-83d1-71385bb6ff33/resource/72cd0f29-f231-4c8c-a885-595946f3f202/download/speedzones.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "au_nsw_transport_theme_roads": {
+  "url": "https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Transport_Theme_multiCRS/FeatureServer/5",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-25"
+ },
+ "au_nt_palmerston_road_segments": {
+  "url": "https://services-ap1.arcgis.com/PjwIgmNDvkMlgeWY/arcgis/rest/services/Roads/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_qld_gold_coast_road_segments": {
+  "url": "https://services-ap1.arcgis.com/lnVW0dLI3fvST2hd/arcgis/rest/services/Road_Segment_view/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_qld_gold_coast_traffic_counts": {
+  "url": "https://services.arcgis.com/3vStCH7NDoBOZ5zn/arcgis/rest/services/Traffic_Count/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_qld_logan_road_blocks": {
+  "url": "https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services/Logan_City_Council_Road_Blocks/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_qld_logan_road_blocks_attributes": {
+  "url": "https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services/Logan_City_Council_Road_Blocks/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_qld_logan_traffic_counts": {
+  "url": "https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services/Logan_City_Council_Traffic_Counts/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_qld_moreton_bay_road_pavements": {
+  "url": "https://services-ap1.arcgis.com/152ojN3Ts9H3cdtl/arcgis/rest/services/CMB_Council_Assets/FeatureServer/29",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_qld_moreton_bay_speed_signs": {
+  "url": "https://services-ap1.arcgis.com/152ojN3Ts9H3cdtl/arcgis/rest/services/CMB_Council_Assets/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_qld_roads_and_tracks": {
+  "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/RoadsAndTracks/MapServer/10",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-25"
+ },
+ "au_qld_rockhampton_road_segments": {
+  "url": "https://services-ap1.arcgis.com/hx2J5p82likyGt5G/arcgis/rest/services/Road_Segments/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_qld_traffic_census": {
+  "url": "https://www.data.qld.gov.au/dataset/5d74e022-a302-4f40-a594-f1840c92f671/resource/dd96f1cd-f7ee-4c00-b5bc-2eb4f0b16952/download/aadt_2025.xlsx",
+  "answers": false,
+  "said": "robots: robots.txt of www.data.qld.gov.au, read on 2026-12-23, closes the address to scripts: https://www.data.qld.gov.au/ckan-opendata-attachments-prod/resources/dd96f1cd-f7ee-4c00-b5bc-2eb4f0b16952/aadt_2025.xlsx?ETag=9ff9dd597621d06c4f",
+  "tested_on": "2026-12-22"
+ },
+ "au_sa_traffic_volumes": {
+  "url": "https://data.sa.gov.au/data/dataset/e5d6588a-f163-4f6a-bc57-25e95c87b5bd/resource/0f8ace99-aa5e-4869-99eb-72d42992f86a/download/trafficvolumeestimates2026_shp.zip",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "au_tas_hobart_road_centre_lines": {
+  "url": "https://services1.arcgis.com/NHqdsnvwfSTg42I8/arcgis/rest/services/Road_Centre_Lines/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_tas_launceston_speed_limits": {
+  "url": "https://services.arcgis.com/yeXpdyjk3azbqItW/arcgis/rest/services/Transport/FeatureServer/7",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "au_tas_launceston_speed_limits_attributes": {
+  "url": "https://services.arcgis.com/yeXpdyjk3azbqItW/arcgis/rest/services/Transport/FeatureServer/7",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_vic_ausrap_attributes": {
+  "url": "https://opendata.transport.vic.gov.au/dataset/da201a82-372b-4f23-8e88-9819a6672bd0/resource/4148542e-6e7b-476f-bcb2-de94114bc40a/download/ausrap.csv",
+  "answers": true,
+  "said": "206 text/csv",
+  "tested_on": "2026-12-22"
+ },
+ "au_vic_historical_aadt": {
+  "url": "https://opendata.transport.vic.gov.au/dataset/26fafd1a-8d59-4da0-93cd-29f371147d8f/resource/425799c9-658c-41cf-b9b0-6c9a145856cf/download/yearly_aadt_volume_2019.geojson",
+  "answers": true,
+  "said": "206 application/geo+json, b'{\"ty'",
+  "tested_on": "2026-12-22"
+ },
+ "au_vic_speed_zones": {
+  "url": "https://opendata.transport.vic.gov.au/dataset/975b80b9-e530-46e2-80a5-54002765e81a/resource/1c3de5e6-f131-407a-974a-94a8ee45dcfd/download/speed_zones_november_2026.geojson",
+  "answers": true,
+  "said": "206 application/geo+json, b'{\"ty'",
+  "tested_on": "2026-12-22"
+ },
+ "au_vic_vicmap_road_line": {
+  "url": "https://opendata.maps.vic.gov.au/geoserver/wfs",
+  "answers": false,
+  "said": "400",
+  "tested_on": "2026-12-25"
+ },
+ "au_vic_wodonga_road_segments": {
+  "url": "https://services-ap1.arcgis.com/w6r4LlwgJu8O0neQ/arcgis/rest/services/Council_managed_roads/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_wa_legal_speed_limits": {
+  "url": "https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/RIVN_Legal_Speed_Limit_RIMS/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "au_wa_legal_speed_zones": {
+  "url": "https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/RIVN_Legal_Speed_Zones_RIMS/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_wa_perth_road_seal": {
+  "url": "https://services7.arcgis.com/v8XBa2naYNQGOjlG/arcgis/rest/services/INF_RD_ROADSEAL_PV/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "au_wa_perth_traffic_counts": {
+  "url": "https://services7.arcgis.com/v8XBa2naYNQGOjlG/arcgis/rest/services/TRN_RD_TRAFFICCOUNT_TVW_PV/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "be_bru_ville30": {
+  "url": "https://data.mobility.brussels/geoserver/bm_network/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=bm_network:ville30_detailed",
+  "answers": true,
+  "said": "200 application/gml+xml, b'<?xm'",
+  "tested_on": "2026-12-22"
+ },
+ "be_liege_vitesses": {
+  "url": "https://www.odwb.be/api/explore/v2.1/catalog/datasets/axes-de-rues-vitesses-maximales/exports/geojson",
+  "answers": false,
+  "said": "robots: robots.txt of www.odwb.be, read on 2026-12-24, closes the address to scripts: https://www.odwb.be/api/explore/v2.1/catalog/datasets/axes-de-rues-vitesses-maximales/exports/geojson",
+  "tested_on": "2026-12-24"
+ },
+ "be_vlg_afgeleide_snelheidsregimes": {
+  "url": "https://opendata.apps.mow.vlaanderen.be/opendata-geoserver/awv/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=awv:Afgeleide_snelheidsregimes",
+  "answers": true,
+  "said": "200 application/gml+xml, b'<?xm'",
+  "tested_on": "2026-12-22"
+ },
+ "be_vlg_hoofdwegen_geluid_2021": {
+  "url": "https://dataplatform.omgeving.vlaanderen.be/public/mercatornet/hh_belangrijke_wegen_2021",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "be_vlg_wegenregister": {
+  "url": "https://download.vlaanderen.be/product/9449",
+  "answers": false,
+  "said": "206 text/html, a web page, not the data",
+  "tested_on": "2026-12-24"
+ },
+ "br_der_rj_road_surface": {
+  "url": "https://dadosabertos.rj.gov.br/dataset/e35f554c-14fd-48fc-906c-bb461ef9355d/resource/092d6929-9b0f-4eed-b466-fefd8cf4ee23/download/situacao-da-rede-estadual.pdf",
+  "answers": true,
+  "said": "206 application/pdf, b'%PDF'",
+  "tested_on": "2026-12-24"
+ },
+ "br_dersp_road_surface": {
+  "url": "https://dersp.der.sp.gov.br/WebSite/Arquivos/DadosAbertos/MalhaRodoviariaEstadual/MalhaRodoviariaEstadual/Sistema%20Rodovi%C3%A1rio%20Estadual.zip",
+  "answers": true,
+  "said": "206 application/x-zip-compressed, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "br_dersp_vdm": {
+  "url": "https://dersp.der.sp.gov.br/WebSite/Arquivos/DadosAbertos/VDM/VDM/Shapefiles%20-%20VDM%202024.zip",
+  "answers": true,
+  "said": "206 application/x-zip-compressed, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "br_pr_decreto_9774_road_surface": {
+  "url": "https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=abrirAnexo&codArquivoAnexado=75972",
+  "answers": true,
+  "said": "200 application/octet-stream, b'%PDF'",
+  "tested_on": "2026-12-25"
+ },
+ "br_rio_logradouros": {
+  "url": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/CadLog/Trechos_Logradouros/MapServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "ca_ab_calgary_speed_limits": {
+  "url": "https://data.calgary.ca/resource/2bwu-t32v.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"b'",
+  "tested_on": "2026-12-22"
+ },
+ "ca_ab_edmonton_aawdt": {
+  "url": "https://data.edmonton.ca/resource/b58q-nxjr.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"s'",
+  "tested_on": "2026-12-22"
+ },
+ "ca_ab_edmonton_road_surface": {
+  "url": "https://data.edmonton.ca/resource/9j8t-zm52.geojson",
+  "answers": true,
+  "said": "200 application/vnd.geo+json, b'{ \"t'",
+  "tested_on": "2026-12-24"
+ },
+ "ca_ab_edmonton_speed_zones": {
+  "url": "https://data.edmonton.ca/resource/6vjs-shqe.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"o'",
+  "tested_on": "2026-12-22"
+ },
+ "ca_ab_grande_prairie_city_roads": {
+  "url": "https://services7.arcgis.com/2IF4itZw5lplW9PO/arcgis/rest/services/Transportation_Road_Network/FeatureServer/2",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "ca_ab_grande_prairie_city_speed_limits": {
+  "url": "https://services7.arcgis.com/2IF4itZw5lplW9PO/arcgis/rest/services/Transportation_Bylaws/FeatureServer/3",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "ca_ab_grande_prairie_county": {
+  "url": "https://opendataservices.countygp.ab.ca/arcgis/rest/services/RoadNetwork/FeatureServer",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "ca_ab_strathcona_county_roads": {
+  "url": "https://utility.arcgis.com/usrsvcs/servers/7e0581bdf92f4ac49d37887a918fabc6/rest/services/Hosted/Street_Network/FeatureServer/0",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-22"
+ },
+ "ca_ab_traffic_volumes": {
+  "url": "https://open.alberta.ca/dataset/06a254aa-4cec-4d89-9d93-34845b4873f1/resource/777c6e10-ce41-40c5-a3de-bf8af81626eb/download/tec-traffic-volume-highway-network-2025.xlsx",
+  "answers": true,
+  "said": "206 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "ca_bc_abbotsford_road_width": {
+  "url": "https://services8.arcgis.com/ZYlQy38aWlfDG1Qh/arcgis/rest/services/Transportation_Layers_External_Feature/FeatureServer/229",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "ca_bc_burnaby_street_width": {
+  "url": "https://gis.burnaby.ca/arcgis/rest/services/OpenData/OpenData5/MapServer/8",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "ca_bc_kamloops_streets_attributes": {
+  "url": "https://maps.kamloops.ca/arcgis/rest/services/OpenData/OpenDataPlanimetric/MapServer/28",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "ca_bc_mot_surface_type": {
+  "url": "https://delivery.maps.gov.bc.ca/arcgis/rest/services/mpcm/bcgwpub/MapServer/339",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "ca_mb_winnipeg_speed_limits": {
+  "url": "https://data.winnipeg.ca/resource/j5wn-5wz7.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"i'",
+  "tested_on": "2026-12-22"
+ },
+ "ca_mb_winnipeg_street_surface": {
+  "url": "https://data.winnipeg.ca/resource/enpg-8cug.geojson",
+  "answers": true,
+  "said": "200 application/vnd.geo+json, b'{ \"t'",
+  "tested_on": "2026-12-24"
+ },
+ "ca_nb_nbrn": {
+  "url": "https://geonb.snb.ca/arcgis/rest/services/GeoNB_Basemap_NBRN/MapServer/1",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "ca_nb_traffic_counts": {
+  "url": "https://gnb.socrata.com/resource/gdx2-xdus.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"t'",
+  "tested_on": "2026-12-22"
+ },
+ "ca_ns_halifax_traffic_studies": {
+  "url": "https://services2.arcgis.com/11XBiaBYA9Ep0yNJ/arcgis/rest/services/HRM_Traffic_Studies/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "ca_ns_traffic_volumes": {
+  "url": "https://data.novascotia.ca/resource/8524-ec3n.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"s'",
+  "tested_on": "2026-12-22"
+ },
+ "ca_on_barrie_road_segment_aadt": {
+  "url": "https://gispublic.barrie.ca/arcgis/rest/services/Open_Data/FacilitiesStreets/MapServer/10",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-24"
+ },
+ "ca_on_barrie_traffic": {
+  "url": "https://gispublic.barrie.ca/arcgis/rest/services/Open_Data/FacilitiesStreets/MapServer/5",
+  "answers": false,
+  "said": "not asked, the host answered 403",
+  "tested_on": "2026-12-24"
+ },
+ "ca_on_durham_region_aadt": {
+  "url": "https://maps.durham.ca/arcgis/rest/services/Open_Data/Durham_OpenData/MapServer/33",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "ca_on_kitchener_road_width": {
+  "url": "https://services1.arcgis.com/qAo1OsXi67t7XgmS/arcgis/rest/services/Roads/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "ca_on_orn_attributes": {
+  "url": "https://ws.gisetl.lrc.gov.on.ca/fmedatadownload/Packages/ORNELEM.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "ca_on_orn_speed_limit": {
+  "url": "https://ws.gisetl.lrc.gov.on.ca/fmedatadownload/Packages/ORNELEM.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "ca_on_oshawa_aadt": {
+  "url": "https://map.oshawa.ca/arcgis/rest/services/Operational/OpenData/MapServer/20",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-24"
+ },
+ "ca_on_oxford_county_traffic": {
+  "url": "https://public.oxfordcounty.ca/gis/rest/services/OpenData/OXFORD_OpenData/MapServer/18",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "ca_on_peel_traffic_count_stations": {
+  "url": "https://services6.arcgis.com/ONZht79c8QWuX759/arcgis/rest/services/Traffic_Count_Stations/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "ca_on_sudbury_traffic_counts": {
+  "url": "https://services.arcgis.com/q3mIlR87lZlZsds3/arcgis/rest/services/Traffic_Counts_view/FeatureServer/3",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "ca_on_toronto_midblock": {
+  "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/datastore/dump/e90038e7-ccb9-4bd2-af3e-696adc904c18",
+  "answers": true,
+  "said": "200 application/octet-stream, b'_id,'",
+  "tested_on": "2026-12-22"
+ },
+ "ca_on_waterloo_region_aadt": {
+  "url": "https://utility.arcgis.com/usrsvcs/servers/ab85e142e5de445aa75a678b049048dd/rest/services/OpenData/OpenData/MapServer/2",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-24"
+ },
+ "ca_qc_montreal_speed_limits": {
+  "url": "https://donnees.montreal.ca/fr/dataset/1ef0211f-8101-410c-9266-b1f2db360669/resource/579f1179-c7db-4453-adbb-0729db8d4764/download/limites_de_vitesses_20260226.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "ca_qc_mtmd_aadt": {
+  "url": "https://ws.mapserver.transports.gouv.qc.ca/swtq?service=wfs&version=2.0.0&request=getfeature&typename=ms:circulation_routier&outfile=DebitCirculation&srsname=EPSG:4326&outputformat=geopackage",
+  "answers": false,
+  "said": "robots: robots.txt of ws.mapserver.transports.gouv.qc.ca, read on 2026-12-23, closes the address to scripts (it names ClaudeBot):",
+  "tested_on": "2026-12-23"
+ },
+ "ca_qc_rqrr": {
+  "url": "https://diffusion.mern.gouv.qc.ca/diffusion/RGQ/Vectoriel/Theme/Local/RQRR/GPKG/RQRR_GPKG.zip",
+  "answers": false,
+  "said": "robots: robots.txt of diffusion.mern.gouv.qc.ca, read on 2026-12-23, closes the address to scripts: https://diffusion.mern.gouv.qc",
+  "tested_on": "2026-12-23"
+ },
+ "ca_statcan_nrn_attributes": {
+  "url": "https://geo.statcan.gc.ca/nrn_rrn/sk/nrn_rrn_sk_GPKG.zip",
+  "answers": true,
+  "said": "206 application/x-zip-compressed, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "ch_fr_limitations_vitesse": {
+  "url": "https://maps.fr.ch/ags/rest/services/OpenData/Limitations_de_vitesse__routes_cantonales_/MapServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "ch_swisstopo_tlm3d_roads": {
+  "url": "https://data.geo.admin.ch/ch.swisstopo.swisstlm3d/swisstlm3d_2026-02/swisstlm3d_2026-02_2056_5728.gpkg.zip",
+  "answers": true,
+  "said": "206 application/x.geopackage+zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "ch_ur_geschwindigkeit": {
+  "url": "https://geo.ur.ch/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=strassen:ur041_kantonsstrassen_geschwindigkeit",
+  "answers": true,
+  "said": "200 application/gml+xml, b'<?xm'",
+  "tested_on": "2026-12-22"
+ },
+ "ch_zh_signalisierte_geschwindigkeit": {
+  "url": "https://maps.zh.ch/wfs/OGDZHWFS?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:ogd-0450_giszhpub_tba_str_vkm_sign_l",
+  "answers": true,
+  "said": "206 text/xml",
+  "tested_on": "2026-12-22"
+ },
+ "ch_zh_strassenlaerm_emission": {
+  "url": "https://maps.zh.ch/wfs/TBAStrassenlaermZHWFS?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ms:linien-emissionen-ist",
+  "answers": true,
+  "said": "200 text/xml",
+  "tested_on": "2026-12-22"
+ },
+ "ch_zh_verkehrsmessstellen": {
+  "url": "https://maps.zh.ch/wfs/OGDZHWFS?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ms:ogd-0223_giszhpub_tba_verkehrsmessstellen_p&OUTPUTFORMAT=application/json;%20subtype=geojson&SRSNAME=EPSG:2056",
+  "answers": true,
+  "said": "206 application/json, b'{\\n\"t'",
+  "tested_on": "2026-12-24"
+ },
+ "cn_speed_limit_orders": {
+  "url": "http://gaj.liaocheng.gov.cn/channel_lc_sgajjtglzck7137/doc_6448ed27391004f8b9edf934.html",
+  "answers": false,
+  "said": "200 text/html, a web page, not the data",
+  "tested_on": "2026-12-25"
+ },
+ "cz_brno_pentlogram_2024": {
+  "url": "https://services6.arcgis.com/fUWVlHWZNxUvTUh8/arcgis/rest/services/intenzita_dopravy_pentlogram_2024/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "cz_cuzk_zabaged_roads": {
+  "url": "https://ags.cuzk.gov.cz/arcgis/rest/services/ZABAGED_POLOHOPIS/MapServer/83",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "cz_khk_road_surface": {
+  "url": "https://services6.arcgis.com/ogJAiK65nXL1mXAW/arcgis/rest/services/Stav_povrchu_silnic/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "de_bast_dauerzaehlstellen": {
+  "url": "https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahmen/verkehrszaehlung/Daten/2025_1/Jawe2025.csv?view=renderTcDataExportCSV",
+  "answers": false,
+  "said": "robots: www.bast.de sent /dauerzaehlstellen to a bot check (fortiadc_captcha) on 2026-12-24, so the whole host is closed for the day; leave it alone until tomorrow (2026-12-25 11:04): https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahme",
+  "tested_on": "2026-12-25"
+ },
+ "de_bb_verkehrsstaerke": {
+  "url": "https://ogc-api.geobasis-bb.de/datasets/zaehlstellen/collections/verkehrsstaerke_2021/items",
+  "answers": true,
+  "said": "200 application/geo+json, b'{\\n  '",
+  "tested_on": "2026-12-22"
+ },
+ "de_be_basis_dlm": {
+  "url": "https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_BE_EPSG4326_2026-12-23.gpkg",
+  "answers": false,
+  "said": "404",
+  "tested_on": "2026-12-24"
+ },
+ "de_be_dtvw_2023": {
+  "url": "https://gdi.berlin.de/services/wfs/verkehrsmengen_2023?service=WFS&version=2.0.0&request=GetFeature&typeNames=verkehrsmengen_2023:dtvw2023kfz",
+  "answers": true,
+  "said": "200 text/xml",
+  "tested_on": "2026-12-22"
+ },
+ "de_be_fahrbahn_2014": {
+  "url": "https://gdi.berlin.de/services/wfs/strassenbefahrung?service=WFS&version=2.0.0&request=GetFeature&typeNames=strassenbefahrung:cm_fahrbahn&outputFormat=application/json",
+  "answers": true,
+  "said": "200 application/json, b'{\"ty'",
+  "tested_on": "2026-12-24"
+ },
+ "de_be_tempolimits": {
+  "url": "https://gdi.berlin.de/services/wfs/tempolimits?service=WFS&version=2.0.0&request=GetFeature&typeNames=tempolimits:hoechstgeschwindigkeit",
+  "answers": true,
+  "said": "200 text/xml",
+  "tested_on": "2026-12-22"
+ },
+ "de_bw_basis_dlm": {
+  "url": "https://opengeodata.lgl-bw.de/data/bdlm/bdlm_bw_shp.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "de_bw_svz_2024": {
+  "url": "https://mobidata-bw.de/vm/Endergebnisse_Strassenverkehrszaehlung_BW/Ergebnisse_2024_Excel.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "de_by_basis_dlm": {
+  "url": "https://geodaten.bayern.de/odd/m/2/basisdlm/plus/by_basisdlm_plus.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "de_by_baysis_attributes": {
+  "url": "https://gisportal-stmb.bayern.de/server/rest/services/WFS/BAYSIS_Strassenbestand/MapServer",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-24"
+ },
+ "de_by_svz_2021": {
+  "url": "https://gisportal-stmb.bayern.de/server/rest/services/WFS/BAYSIS_Verkehrsdaten/MapServer/1",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-22"
+ },
+ "de_by_ways_basis_dlm": {
+  "url": "https://geodaten.bayern.de/odd/m/2/basisdlm/plus/by_basisdlm_plus.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "de_hb_basis_dlm": {
+  "url": "https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_HB_EPSG4326_2026-12-23.gpkg",
+  "answers": false,
+  "said": "404",
+  "tested_on": "2026-12-24"
+ },
+ "de_he_basis_dlm": {
+  "url": "https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_HE_EPSG4326_2026-12-23.gpkg",
+  "answers": false,
+  "said": "404",
+  "tested_on": "2026-12-24"
+ },
+ "de_he_strassen_fahrstreifen": {
+  "url": "https://sibhessen.de/services/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities",
+  "answers": true,
+  "said": "200 application/xml, b'<?xm'",
+  "tested_on": "2026-12-24"
+ },
+ "de_hh_basis_dlm": {
+  "url": "https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_HH_EPSG4326_2026-12-23.gpkg",
+  "answers": false,
+  "said": "404",
+  "tested_on": "2026-12-24"
+ },
+ "de_ka_geschwindigkeiten": {
+  "url": "https://mobil.trk.de/geoserver/TBA/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=TBA:geschwindigkeiten",
+  "answers": true,
+  "said": "200 application/gml+xml, b'<?xm'",
+  "tested_on": "2026-12-22"
+ },
+ "de_ka_tempozonen": {
+  "url": "https://mobil.trk.de/geoserver/TBA/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=TBA:tempozonen",
+  "answers": true,
+  "said": "200 application/gml+xml, b'<?xm'",
+  "tested_on": "2026-12-23"
+ },
+ "de_mv_basis_dlm": {
+  "url": "https://www.geodaten-mv.de/dienste/basisdlm_download?index=0&dataset=24ace62b-2ea6-44df-a72b-0e24f9f076de&file=MV_BasisDLM_25833.zip",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "de_ni_laermstrassen_2023_plus": {
+  "url": "https://www.umweltkarten-niedersachsen.de/arcgis/rest/services/GAV_wms/MapServer/70",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-22"
+ },
+ "de_ni_svz_2021": {
+  "url": "https://map.strassenbau.niedersachsen.de/zip/DE-NI-SBV_Downloadservice_SVZ_Zaehlstellenbereiche_2021.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "de_nw_basis_dlm": {
+  "url": "https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_NW_EPSG4326_2026-12-23.gpkg",
+  "answers": false,
+  "said": "404",
+  "tested_on": "2026-12-24"
+ },
+ "de_nw_duesseldorf_verkehrszaehlung": {
+  "url": "https://maps.duesseldorf.de/services/verkehrszaehlung/wfs?service=WFS&request=GetCapabilities",
+  "answers": true,
+  "said": "200 application/xml, b'<?xm'",
+  "tested_on": "2026-12-22"
+ },
+ "de_nw_verkehrswerte": {
+  "url": "https://www.opengeodata.nrw.de/produkte/transport_verkehr/strassennetz/Verkehrswerte_EPSG25832_Shape.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "de_rp_basis_dlm": {
+  "url": "https://geobasis-rlp.de/data/basisdlm/current/shp/BasisDLM_SHP_RP.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "de_sh_basis_dlm": {
+  "url": "https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_SH_EPSG4326_2026-12-23.gpkg",
+  "answers": false,
+  "said": "404",
+  "tested_on": "2026-12-24"
+ },
+ "de_sl_basis_dlm": {
+  "url": "https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_SL_EPSG4326_2026-12-23.gpkg",
+  "answers": false,
+  "said": "404",
+  "tested_on": "2026-12-24"
+ },
+ "de_sl_svz_2021": {
+  "url": "https://geoportal.saarland.de/spatial-objects/242/collections/Verkehr_WFS:SVZ_Zaehlstellen/items?f=json&limit=1000",
+  "answers": true,
+  "said": "200 application/vnd.geo+json, b'{\"se'",
+  "tested_on": "2026-12-24"
+ },
+ "de_sn_basis_dlm": {
+  "url": "https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_SN_EPSG4326_2026-12-23.gpkg",
+  "answers": false,
+  "said": "404",
+  "tested_on": "2026-12-24"
+ },
+ "de_sn_svz_2021": {
+  "url": "https://www.list.smwa.sachsen.de/gdi/download/DE-SN-SBV-SVZ2021.zip",
+  "answers": true,
+  "said": "206 application/x-zip-compressed, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "de_st_basis_dlm": {
+  "url": "https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_ST_EPSG4326_2026-12-23.gpkg",
+  "answers": false,
+  "said": "404",
+  "tested_on": "2026-12-24"
+ },
+ "de_th_basis_dlm": {
+  "url": "https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_TH_EPSG4326_2026-12-23.gpkg",
+  "answers": false,
+  "said": "404",
+  "tested_on": "2026-12-24"
+ },
+ "de_th_svz_2015": {
+  "url": "https://www.geoproxy.geoportal-th.de/geoproxy/services/STRNETZ_SVZ_wfs?SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=tlbv:SVZ2015_VMenge",
+  "answers": true,
+  "said": "200 text/xml",
+  "tested_on": "2026-12-22"
+ },
+ "de_uba_hauptverkehrsstrassen_2022": {
+  "url": "https://haleconnect.com/ows/services/org.1123.e059b78e-459c-49aa-91d0-2bc4808520bc_wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=gpkg:MajorRoadSource",
+  "answers": true,
+  "said": "200 application/gml+xml, b'<?xm'",
+  "tested_on": "2026-12-22"
+ },
+ "dk_kobenhavn_trafiktal": {
+  "url": "https://wfs-kbhkort.kk.dk/k101/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=k101:trafiktaelling&outputFormat=json&SRSNAME=EPSG:4326",
+  "answers": true,
+  "said": "200 application/json, b'{\"ty'",
+  "tested_on": "2026-12-22"
+ },
+ "dk_vd_mastra_noegletal": {
+  "url": "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=application/json",
+  "answers": true,
+  "said": "200 application/json, b'{\"ty'",
+  "tested_on": "2026-12-22"
+ },
+ "dk_vd_state_road_limits": {
+  "url": "https://geocloud.vd.dk/VM/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=VM:hastighedsgraenser&cql_filter=BESTYRER%3D0",
+  "answers": true,
+  "said": "200 application/gml+xml, b'<?xm'",
+  "tested_on": "2026-12-24"
+ },
+ "ee_etak_roads": {
+  "url": "https://geoportaal.maaruum.ee/index.php?lang_id=2&plugin_act=otsing&andmetyyp=ETAK&dl=1&f=ETAK_Eesti_SHP_transport.zip&page_id=618",
+  "answers": true,
+  "said": "206 application/x-zip-compressed, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-25"
+ },
+ "es_bizkaia_imd_2019": {
+  "url": "https://geo.bizkaia.eus/arcgisserverinspire/rest/services/Garraioa_Transporte/RuidoCarreteras/MapServer/9",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "es_bizkaia_red_foral_carreteras": {
+  "url": "https://geo.bizkaia.eus/arcgisserverinspire/rest/services/Garraioa_Transporte/Errepideak_Carreteras/MapServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "es_cyl_imd": {
+  "url": "https://datosabiertos.jcyl.es/web/jcyl/risp/es/transporte/intensidad_circulacion/1284733182199.csv",
+  "answers": false,
+  "said": "robots: robots.txt of analisis.datosabiertos.jcyl.es, read on 2026-12-23, closes the address to scripts: https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets/intensidades-medias-de-trafico-y-velocidades-red-regional-de",
+  "tested_on": "2026-12-22"
+ },
+ "es_md_eiel_tramo_carretera_2023": {
+  "url": "https://idem.comunidad.madrid/geoidem/RedesTransporte/ows",
+  "answers": false,
+  "said": "200 application/xml, reads ExceptionReport",
+  "tested_on": "2026-12-24"
+ },
+ "es_mitma_mapa_trafico_2022": {
+  "url": "https://mapatrafico.transportes.gob.es/2022/Visor/datos/GIS/tramos.js",
+  "answers": true,
+  "said": "206 application/javascript, b'\\xcf\\xff\\xff\\x7f'",
+  "tested_on": "2026-12-22"
+ },
+ "es_navarra_imd": {
+  "url": "https://idena.navarra.es/descargas/INFRAE_Lin_AforoTrafico_DT.zip",
+  "answers": true,
+  "said": "206 application/x-zip-compressed, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "es_vc_aforos": {
+  "url": "https://terramapas.icv.gva.es/0902_Aforos?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:Aforos2025",
+  "answers": true,
+  "said": "200 text/xml",
+  "tested_on": "2026-12-22"
+ },
+ "es_vc_catalogo_viario": {
+  "url": "https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0",
+  "answers": false,
+  "said": "400",
+  "tested_on": "2026-12-24"
+ },
+ "es_vc_red_caminos": {
+  "url": "https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0",
+  "answers": false,
+  "said": "400",
+  "tested_on": "2026-12-24"
+ },
+ "fi_digiroad_attributes": {
+  "url": "https://tie.digitraffic.fi/roadnetwork/digiroad/2026_02/Maakuntajako_digiroad_R/KAINUU.zip",
+  "answers": false,
+  "said": "robots: tie.digitraffic.fi answered 429, too many requests; leave it alone until tomorrow (2026-12-24 03:15): https://tie.digitraf",
+  "tested_on": "2026-12-23"
+ },
+ "fi_vayla_attributes": {
+  "url": "https://aineistot.vayla.fi/api/download/ava/Tie/Paikkatieto/kaistat.gpkg",
+  "answers": true,
+  "said": "206 application/octet-stream, b'SQLi'",
+  "tested_on": "2026-12-23"
+ },
+ "fi_vayla_liikennemaarat": {
+  "url": "https://aineistot.vayla.fi/api/download/ava/Tie/Paikkatieto/liikennemaarat.gpkg",
+  "answers": true,
+  "said": "206 application/octet-stream, b'SQLi'",
+  "tested_on": "2026-12-22"
+ },
+ "fr_ain_trafics": {
+  "url": "https://geodata.ain.fr/server/rest/services/Hosted/externe_BDR_RD_AXE/FeatureServer/11",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-23"
+ },
+ "fr_aix_marseille_trafic_2020": {
+  "url": "https://data.ampmetropole.fr/",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "fr_alpes_haute_provence_vitesse": {
+  "url": "https://www.datasud.fr/fr/dataset/datasets/803/resource/956/download/",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "fr_alpes_maritimes_comptages_temporaires": {
+  "url": "https://www.datasud.fr/fr/dataset/datasets/3894/resource/6729/download/",
+  "answers": true,
+  "said": "200 application/geopackage+sqlite3, b'SQLi'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_alpes_maritimes_vitesse": {
+  "url": "https://www.datasud.fr/fr/dataset/datasets/3904/resource/6742/download/",
+  "answers": true,
+  "said": "200 application/geopackage+sqlite3, b'SQLi'",
+  "tested_on": "2026-12-22"
+ },
+ "fr_aveyron_vitesse": {
+  "url": "https://data.opendatasoft.com/api/explore/v2.1/catalog/datasets/limitations-de-vitesse-du-departement-aveyron@data-aveyron-occitanie/exports/geojson",
+  "answers": false,
+  "said": "robots: robots.txt of data.opendatasoft.com, read on 2026-12-24, closes the address to scripts: https://data.opendatasoft.com/api/explore/v2.1/catalog/datasets/limitations-de-vitesse-du-departement-aveyron@data-aveyron-occitanie/exports/g",
+  "tested_on": "2026-12-24"
+ },
+ "fr_brest_trafics": {
+  "url": "https://geo.brest-metropole.fr/arcgis/rest/services/public/GPB_DEP/MapServer/1717006",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "fr_brest_vitemax": {
+  "url": "https://geo.brest-metropole.fr/arcgis/rest/services/public/GPB_DEP/MapServer/1718005",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "fr_brest_voies_comptees": {
+  "url": "https://geo.brest-metropole.fr/arcgis/rest/services/public/GPB_DEP/MapServer/1717006",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "fr_cantal_comptages_2015": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=a0273e08-67d8-4c01-aecc-89b278d4b905&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_cotes_d_armor_trafics": {
+  "url": "https://datarmor.cotesdarmor.fr/data-fair/api/v1/datasets/trafic-routier-par-section-sur-le-reseau-departemental-costarmoricain-de-2025/convert",
+  "answers": true,
+  "said": "206 application/octet-stream, b'{\\n\"t'",
+  "tested_on": "2026-12-22"
+ },
+ "fr_cotes_d_armor_trafics_2022": {
+  "url": "https://datarmor.cotesdarmor.fr/data-fair/api/v1/datasets/trafic-routier-sur-le-reseau-departemental-costarmoricain-de-2022/raw",
+  "answers": true,
+  "said": "206 application/octet-stream, b'{\\n\"t'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_dialog_limitations": {
+  "url": "https://dialog.beta.gouv.fr/api/regulations/datex",
+  "answers": true,
+  "said": "200 text/xml",
+  "tested_on": "2026-12-22"
+ },
+ "fr_dordogne_restriction_vitesse": {
+  "url": "https://services3.arcgis.com/UKtII1EgVcU9HY68/arcgis/rest/services/OPENDATA_DPRPM/FeatureServer/3",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "fr_eure_classement_sonore": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-residentifier-caee9ef4-fc91-4843-8c0a-e47ff85263c6&dataType=datasetAggregate",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "fr_finistere_trafics": {
+  "url": "https://geobretagne.fr/geoserver/cd29/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=cd29:trafic_routier_29",
+  "answers": false,
+  "said": "robots: robots.txt of geobretagne.fr, read on 2026-12-24, closes the address to scripts: https://geobretagne.fr/geoserver/cd29/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=cd29:trafic_routier_29&count=1&maxFeatures=1",
+  "tested_on": "2026-12-24"
+ },
+ "fr_finistere_vitesse": {
+  "url": "https://geobretagne.fr/geoserver/cd29/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=cd29:reseau_routier_vitesse_29",
+  "answers": false,
+  "said": "robots: robots.txt of geobretagne.fr, read on 2026-12-24, closes the address to scripts: https://geobretagne.fr/geoserver/cd29/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=cd29:reseau_routier_vitesse_29&count=1&maxFeatures=1",
+  "tested_on": "2026-12-24"
+ },
+ "fr_gard_trafics": {
+  "url": "https://hydra.s3.rbx.io.cloud.ovh.net/parquet/69584212-8ff0-40d3-b82d-2d5d2890bff7.parquet",
+  "answers": true,
+  "said": "206 application/vnd.apache.parquet, b'PAR1'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_grand_est_trafics": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=e15d7316-86e5-4dea-9b27-e05551fd8457&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "fr_haute_garonne_trafics": {
+  "url": "https://hydra.s3.rbx.io.cloud.ovh.net/parquet/19883358-47b3-4cc2-a96a-52454b61b685.parquet",
+  "answers": true,
+  "said": "206 application/vnd.apache.parquet, b'PAR1'",
+  "tested_on": "2026-12-22"
+ },
+ "fr_haute_savoie_trafics": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=7bc62133-b9b6-407a-b937-a75b120540ef&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "fr_hautes_pyrenees_trafics": {
+  "url": "https://hydra.s3.rbx.io.cloud.ovh.net/parquet/0e152077-d2dd-4b78-a9da-5c75c38dd6c9.parquet",
+  "answers": true,
+  "said": "206 application/octet-stream, b'PAR1'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_hauts_de_seine_trafics": {
+  "url": "https://hydra.s3.rbx.io.cloud.ovh.net/parquet/7c234bd8-e15e-4b68-8114-ba401fafd2bf.parquet",
+  "answers": true,
+  "said": "206 application/vnd.apache.parquet, b'PAR1'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_ign_bdtopo_attributes": {
+  "url": "https://data.geopf.fr/telechargement/download/BDTOPO/BDTOPO_TOUSTHEMES_3-5_GEOPARQUET_WGS84G_FRA_2026-09-15/troncon_de_route.parquet",
+  "answers": true,
+  "said": "206 application/vnd.apache.parquet, b'PAR1'",
+  "tested_on": "2026-12-23"
+ },
+ "fr_ile_de_france_trafics": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=bbaa9a88-7aac-4ff4-aa76-b73160ac9e71&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "fr_indre_classement_sonore": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=8e251245-e870-44b8-a375-f5459430f0b9&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_indre_et_loire_classement_sonore": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=bfde1db3-5a15-4f87-8033-b52732db3bdd&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "fr_indre_et_loire_trafics": {
+  "url": "https://services-eu1.arcgis.com/pN4r55LW9lt5IhRc/arcgis/rest/services/OD_Routes/FeatureServer/33",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "fr_limoges_limitation_vitesse": {
+  "url": "https://geo.limoges.fr/services2/rest/services/OpenData/WS_publication_limitation_vitesse/FeatureServer/2",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "fr_loir_et_cher_classement_sonore": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=afdd9adc-c05c-4019-b7c2-016e0955e268&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "fr_loir_et_cher_vitesse": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=bdecc82f-25d3-4771-aeca-578e0bf307cb&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "fr_loire_atlantique_trafics": {
+  "url": "https://hydra.s3.rbx.io.cloud.ovh.net/parquet/9675b072-d805-4a88-a0b7-6322a9e5bddc.parquet",
+  "answers": true,
+  "said": "206 application/octet-stream, b'PAR1'",
+  "tested_on": "2026-12-22"
+ },
+ "fr_loiret_classement_sonore": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=a4f55de7-bbe6-45a4-a435-4217038ae2dd&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_lorient_voirie": {
+  "url": "https://carto.lorient-agglo.bzh/LA/ref_adresse/gpkg/Voirie%20Lorient%20Agglom%C3%A9ration.gpkg",
+  "answers": true,
+  "said": "206 , b'SQLi'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_lyon_chaussees": {
+  "url": "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvochausseetrottoir&outputFormat=application/json&SRSNAME=EPSG:4326",
+  "answers": true,
+  "said": "200 application/json, b'{\"ty'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_lyon_comptages": {
+  "url": "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvocomptagecriter&outputFormat=application/json&SRSNAME=EPSG:4326",
+  "answers": true,
+  "said": "200 application/json, b'{\"ty'",
+  "tested_on": "2026-12-22"
+ },
+ "fr_lyon_vitesse": {
+  "url": "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvochausseetrottoir&outputFormat=application/json&SRSNAME=EPSG:4326",
+  "answers": true,
+  "said": "200 application/json, b'{\"ty'",
+  "tested_on": "2026-12-22"
+ },
+ "fr_marne_classement_sonore": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=6b1c708b-373d-46f1-adfe-9cce9f4c1307&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_meuse_classement_sonore": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=4eabb101-7ff3-4c89-b371-4343450a88f7&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_meuse_trafics": {
+  "url": "https://services2.arcgis.com/Ev6XuwCs54vc4bxa/arcgis/rest/services/V_ARCGIS_GL_COMPTAGES/FeatureServer/1",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "fr_mulhouse_zones_30": {
+  "url": "https://hydra.s3.rbx.io.cloud.ovh.net/parquet/43b5dd61-d4bb-488d-84ac-587583858d4a.parquet",
+  "answers": true,
+  "said": "206 application/octet-stream, b'PAR1'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_nantes_limitations_vitesse": {
+  "url": "https://services6.arcgis.com/YDMPvjgKQZcAUkPG/arcgis/rest/services/Circulation/FeatureServer/68",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "fr_orne_classement_sonore": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=19f40315-d3d6-4af6-8cef-a96123395d09&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "fr_pas_de_calais_classement_sonore": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=33591ca0-afda-4e16-ba95-57d06476c4ec&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "fr_sarthe_trafics": {
+  "url": "https://hydra.s3.rbx.io.cloud.ovh.net/parquet/59cf45eb-3394-45b1-8123-01d05d3a31e5.parquet",
+  "answers": true,
+  "said": "206 application/vnd.apache.parquet, b'PAR1'",
+  "tested_on": "2026-12-22"
+ },
+ "fr_seine_maritime_largeur_chaussee": {
+  "url": "https://services-eu1.arcgis.com/Nt9PzCzX9tz2k5Lq/arcgis/rest/services/sir_gl_largeur_chaussee/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "fr_seine_maritime_trafics": {
+  "url": "https://services-eu1.arcgis.com/Nt9PzCzX9tz2k5Lq/arcgis/rest/services/Comptage_2022/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "fr_seine_maritime_vitesse_2026": {
+  "url": "https://services-eu1.arcgis.com/Nt9PzCzX9tz2k5Lq/arcgis/rest/services/Limitation_de_vitesse_Routes_2026/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "fr_signalisation_vma": {
+  "url": "https://static.data.gouv.fr/resources/donnees-de-signalisation-routiere-determinant-la-vitesse-maximale-autorisee/20260311-162358/signalisation-vma-112025.zip",
+  "answers": false,
+  "said": "robots: robots.txt of static.data.gouv.fr, read on 2026-12-24, closes the address to scripts: https://static.data.gouv.fr/resources/donnees-de-signalisation-routiere-determinant-la-vitesse-maximale-autorisee/20260311-162358/signalisation-",
+  "tested_on": "2026-12-24"
+ },
+ "fr_tarn_classement_sonore": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-residentifier-bf6bb643-75b9-4655-a6c2-6d581e08ae60&dataType=datasetAggregate",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_tmja_rrn": {
+  "url": "https://static.data.gouv.fr/resources/trafic-moyen-journalier-annuel-sur-le-reseau-routier-national/20250818-100154/tmja-rrnc-2024.csv",
+  "answers": false,
+  "said": "robots: robots.txt of static.data.gouv.fr, read on 2026-12-23, closes the address to scripts: https://static.data.gouv.fr/resource",
+  "tested_on": "2026-12-23"
+ },
+ "fr_tours_limitation_vitesse": {
+  "url": "https://data.tours-metropole.fr/api/explore/v2.1/catalog/datasets/limitation-vitesse-tours-metropole-val-de-loire/exports/geojson",
+  "answers": false,
+  "said": "robots: robots.txt of data.tours-metropole.fr, read on 2026-12-24, closes the address to scripts: https://data.tours-metropole.fr/api/explore/v2.1/catalog/datasets/limitation-vitesse-tours-metropole-val-de-loire/exports/geojson",
+  "tested_on": "2026-12-24"
+ },
+ "fr_vaucluse_trafics": {
+  "url": "https://www.datasud.fr/fr/dataset/datasets/1353/resource/4981/download/",
+  "answers": true,
+  "said": "200 application/geo+json, b'{\\n\"t'",
+  "tested_on": "2026-12-24"
+ },
+ "fr_versailles_grand_parc_zone_30": {
+  "url": "https://services.arcgis.com/d3voDfTFbHOCRwVR/arcgis/rest/services/Zone_30/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "fr_vienne_classement_sonore": {
+  "url": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=af380f57-1fc1-4cd4-9e85-92fdb33fe94a&dataType=dataset",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "gt_ign_roads_surface": {
+  "url": "https://datacatalogfiles.worldbank.org/ddh-published/0040452/1/DR0050434/caminos_gtm.zip",
+  "answers": true,
+  "said": "206 application/octet-stream, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "hr_hc_brojenje_prometa": {
+  "url": "https://data.gov.hr/ckan/dataset/77fe88a7-5566-48b1-9062-b6061aec3c5c/resource/6a36cb35-329c-4408-ac4a-1d61b2e93e94/download/brojenje-promenta-2025.zip",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "ie_dlr_special_limits_2024": {
+  "url": "https://data.smartdublin.ie/dataset/05da7841-8cc0-4b15-80ee-099c076add64/resource/2f4f8674-d0b1-4c2e-8caf-25b930196fe8/download/dlr-speed-limit-bye-laws-2024.geojson",
+  "answers": true,
+  "said": "200 application/geo+json, b'{\"ty'",
+  "tested_on": "2026-12-22"
+ },
+ "ie_tii_carriageway_type_2015": {
+  "url": "https://www.arcgis.com/sharing/rest/content/items/481e3b5f627d43b39781b0426a95092d/data",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "ie_westmeath_road_width": {
+  "url": "https://services-eu1.arcgis.com/DsXSaNAVVnwb89Pt/arcgis/rest/services/Road_Schedule/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "is_natt_is50v_roads": {
+  "url": "https://www.natt.is/is/midlun/opin-gogn/nidurhal-gagna",
+  "answers": false,
+  "said": "206 text/html, a web page, not the data",
+  "tested_on": "2026-12-24"
+ },
+ "is_vegagerdin_slitlag": {
+  "url": "https://gagnaveita.vegagerdin.is/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=gis:vegakerfi_ist120_2024_1&outputFormat=application/json&srsName=EPSG:4326",
+  "answers": true,
+  "said": "200 application/json, b'{\"ty'",
+  "tested_on": "2026-12-24"
+ },
+ "is_vegagerdin_umferd": {
+  "url": "https://gagnaveita.vegagerdin.is/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=gis:test_umferd",
+  "answers": true,
+  "said": "200 application/gml+xml, b'<?xm'",
+  "tested_on": "2026-12-22"
+ },
+ "it_basilicata_dbgt_strade": {
+  "url": "https://rsdi.regione.basilicata.it/webGis/shape-zip/el_stradale_grafo.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "it_bologna_citta30": {
+  "url": "https://opendata.comune.bologna.it/api/explore/v2.1/catalog/datasets/velocitacitta-30-2026-inferiore-30/exports/geojson",
+  "answers": false,
+  "said": "robots: robots.txt of opendata.comune.bologna.it, read on 2026-12-24, closes the address to scripts: https://opendata.comune.bologna.it/api/explore/v2.1/catalog/datasets/velocitacitta-30-2026-inferiore-30/exports/geojson",
+  "tested_on": "2026-12-24"
+ },
+ "it_lodi_rete_viaria": {
+  "url": "https://www.dati.lombardia.it/resource/c5yt-6udw.geojson",
+  "answers": true,
+  "said": "200 application/vnd.geo+json, b'{ \"t'",
+  "tested_on": "2026-12-24"
+ },
+ "it_piemonte_svr_2024": {
+  "url": "https://www.datigeo-piem-download.it/direct/Geoportale/RegionePiemonte/TRASPORTI/DatiSVR2024_su_ElementoStradaleBDTRE.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "it_pisa_limiti": {
+  "url": "https://maps.provincia.pisa.it/metarepo2/api/datasets/limiti_velocita/download",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "it_sardegna_dbgt_strade": {
+  "url": "https://webgis.regione.sardegna.it/scaricocartografiaETL/DBGT10K_2022/strati_vettoriali_semplificati/DBGT_10K_22_V05_01_ELEMENTO_STRADALE.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "it_sicilia_ctr_arco_viario": {
+  "url": "https://www.sitr.regione.sicilia.it/wp-content/uploads/CTR_ATA_2012_2013_A_Comunicazioni.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "it_suedtirol_verkehrsnetz": {
+  "url": "https://geoservices1.civis.bz.it/geoserver/p_bz-TransportNetwork/ows",
+  "answers": false,
+  "said": "200 application/xml, reads ExceptionReport",
+  "tested_on": "2026-12-24"
+ },
+ "jp_aioi_city_roads": {
+  "url": "https://www.geospatial.jp/ckan/dataset/3a966563-fcb6-40de-bd03-0ed0707fa57d/resource/f8076b3d-7056-49fe-9f23-524b91f3be21/download/municipalroad.geojson",
+  "answers": false,
+  "said": "robots: www.geospatial.jp sends us on to another host, gsic-opendata.s3.amazonaws.com. Its robots.txt was read just now and allows the address, but nothing was fetched there: https://gsic-opendata.s3.amazonaws.com/ckan/resources/f8076b3d-",
+  "tested_on": "2026-12-24"
+ },
+ "jp_atsugi_city_roads": {
+  "url": "https://data.bodik.jp/dataset/930cdd8a-ce7e-4f87-a437-8a7a09901ece/resource/31565c5c-d17f-456b-8e1c-db12122887ff/download/2025-rosen.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "ke_wb_roads": {
+  "url": "https://datacatalogfiles.worldbank.org/ddh-published/0041430/1/DR0051698/kenya_roads.zip",
+  "answers": true,
+  "said": "206 application/octet-stream, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "lk_gazette_1763_26_speed_limits": {
+  "url": "https://documents.gov.lk/api/content-file-proxy?file=/extra-gazette-content/1763-26_E_1784556771.pdf",
+  "answers": true,
+  "said": "200 application/pdf, b'%PDF'",
+  "tested_on": "2026-12-25"
+ },
+ "lt_grpk_roads": {
+  "url": "https://www.geoportal.lt/download/opendata/GRPK/GRPK_Open_GDB.zip",
+  "answers": true,
+  "said": "200 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "lt_vialietuva_attributes": {
+  "url": "https://gis.ktvis.lt/arcgis/rest/services/PUB/PUB_KELIO_PARAMETRAI/MapServer/0",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-23"
+ },
+ "lt_vialietuva_vmpei_pub": {
+  "url": "https://gis.ktvis.lt/arcgis/rest/services/PUB/PUB_KELIO_PARAMETRAI/MapServer/10",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-22"
+ },
+ "lu_act_geobase_roads": {
+  "url": "https://download.data.public.lu/resources/bd-l-geobase/20261001-010737/transportnetwork-20261001.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "lu_major_roads_noise_2020": {
+  "url": "https://download.data.public.lu/resources/environmental-noise-report-on-all-major-roads-railways-airports-and-agglomerations-df1-and-df5/20250724-134628/majorroadsource-2020-lu.gpkg",
+  "answers": true,
+  "said": "206 application/octet-stream, b'SQLi'",
+  "tested_on": "2026-12-22"
+ },
+ "lv_lvc_satiksmes_intensitate": {
+  "url": "https://data.gov.lv/dati/eng/dataset/0a2da21d-9cb2-41a8-b003-83e3ec4017dc/resource/c8a4729e-1811-49b2-b649-452a35fae803/download/satiksmes-dati-2014_2023.xlsx",
+  "answers": true,
+  "said": "206 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "mx_inegi_entorno_urbano_2020": {
+  "url": "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/microdatos/ceu/Censo2020_CEU_eum_csv.zip",
+  "answers": true,
+  "said": "206 application/x-zip-compressed, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "mx_inegi_rnc_2026": {
+  "url": "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/caminos/2026/794551207567_gpk.zip",
+  "answers": true,
+  "said": "206 application/x-zip-compressed, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "mx_sict_capacity_sections": {
+  "url": "https://repodatos.atdt.gob.mx/api_update/secretaria_comunicaciones/capacidad_niveles_servicio_red_carretera_federal/capacidad_niveles_servicio_red_carretera_federal.csv",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-23"
+ },
+ "mx_sict_capacity_sections_attributes": {
+  "url": "https://repodatos.atdt.gob.mx/api_update/secretaria_comunicaciones/capacidad_niveles_servicio_red_carretera_federal/capacidad_niveles_servicio_red_carretera_federal.csv",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-23"
+ },
+ "mz_wb_roads_traffic_1994": {
+  "url": "https://datacatalogfiles.worldbank.org/ddh-published/0041724/1/DR0052139/mozambique_roads.zip",
+  "answers": true,
+  "said": "206 application/octet-stream, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "nc_bdroute": {
+  "url": "https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Nom_ReseauRoutier/FeatureServer/6",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "nc_dittt_speed_limits": {
+  "url": "https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Limitations_de_vitesses__vue_Publique/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "nc_dittt_traffic_counts": {
+  "url": "https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Comptage_trafic_routier_public/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-25"
+ },
+ "ni_mti_road_inventory_surface": {
+  "url": "https://datacatalogfiles.worldbank.org/ddh-published/0040449/1/DR0050429/baseroads.zip",
+  "answers": true,
+  "said": "206 application/octet-stream, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-23"
+ },
+ "nl_brt_top10nl_roads": {
+  "url": "https://api.pdok.nl/kadaster/brt-top10nl/ogc/v1/collections/wegdeel_hartlijn/items",
+  "answers": true,
+  "said": "200 application/geo+json, b'{\"ty'",
+  "tested_on": "2026-12-24"
+ },
+ "nl_ienw_hoofdwegen_geluid_2022": {
+  "url": "https://service.pdok.nl/ienw/hoofdwegen-omgevingslawaai-geharmoniseerd/atom/downloads/DF1_5_major_road_source.gpkg",
+  "answers": true,
+  "said": "206 application/geopackage+sqlite3, b'SQLi'",
+  "tested_on": "2026-12-23"
+ },
+ "nl_ov_verkeersintensiteit": {
+  "url": "https://download.geoportaaloverijssel.nl/download/vector/fa245d5c-1da4-4086-aa16-f8d847567dc3",
+  "answers": false,
+  "said": "206 text/html, a web page, not the data",
+  "tested_on": "2026-12-24"
+ },
+ "nl_rws_inweva_2025": {
+  "url": "https://downloads.rijkswaterstaatdata.nl/inweva/INWEVA_2025.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-22"
+ },
+ "nl_rws_weggeg_attributes": {
+  "url": "https://downloads.rijkswaterstaatdata.nl/weggeg/geogegevens/shapefile/weggeg_wegvakniveau/01-12-2026.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "nl_wkd_attributes": {
+  "url": "https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Rijstroken/01-01-2026.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "nl_wkd_maximumsnelheden": {
+  "url": "https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Maximum%20Snelheden/01-12-2026/",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "nl_wkd_road_width": {
+  "url": "https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Wegbreedte/01-01-2026.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "nl_zh_verkeersintensiteit": {
+  "url": "https://geodata.zuid-holland.nl/geoserver/verkeer/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=verkeer:VERKEERSINTENSITEIT_MEETVAKKEN_PZH_WEEKDAG&outputFormat=application/json",
+  "answers": true,
+  "said": "200 application/json, b'{\"ty'",
+  "tested_on": "2026-12-24"
+ },
+ "no_nvdb_attributes": {
+  "url": "https://nvdbapiles.atlas.vegvesen.no/vegnett/api/v4/veglenkesekvenser/segmentert",
+  "answers": false,
+  "said": "400",
+  "tested_on": "2026-12-24"
+ },
+ "no_nvdb_fartsgrense": {
+  "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/105",
+  "answers": false,
+  "said": "400",
+  "tested_on": "2026-12-22"
+ },
+ "no_nvdb_trafikkmengde": {
+  "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/540",
+  "answers": false,
+  "said": "400",
+  "tested_on": "2026-12-22"
+ },
+ "nz_auckland_carriageway_width": {
+  "url": "https://services2.arcgis.com/JkPEgZJGxhSjYOo0/arcgis/rest/services/TrafficService/FeatureServer/1",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "nz_hamilton_traffic_counts": {
+  "url": "https://services1.arcgis.com/R6s0QqCMQdwKY6yp/arcgis/rest/services/Hamilton%20City%20Traffic%20Counts%20QA/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "nz_rca_carriageway_attributes": {
+  "url": "https://services.arcgis.com/CXBb7LAjgIIdcsPt/arcgis/rest/services/National_Road_Centreline_Road_Controlling_Authority_data/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "nz_rca_carriageway_volumes": {
+  "url": "https://services.arcgis.com/CXBb7LAjgIIdcsPt/arcgis/rest/services/National_Road_Centreline_Road_Controlling_Authority_data/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "pe_mtc_national_road_attributes": {
+  "url": "https://www.datosabiertos.gob.pe/sites/default/files/1_Red_vial_nacional_2022-2026_I.csv",
+  "answers": true,
+  "said": "206 application/octet-stream, b'ID_R'",
+  "tested_on": "2026-12-24"
+ },
+ "pf_daf_bdtopo_roads": {
+  "url": "https://services.arcgis.com/L4H4rU26VyhEF588/arcgis/rest/services/Route_BD_TOPO_Voirie/FeatureServer/8",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "pl_gddkia_sdrr_2025": {
+  "url": "https://api.dane.gov.pl/media/resources/20260930/Tab02_25_dk_KRAJ_20260926.csv",
+  "answers": true,
+  "said": "206 application/octet-stream, b'\\xef\\xbb\\xbfn'",
+  "tested_on": "2026-12-22"
+ },
+ "pl_kielce_osie_jezdni": {
+  "url": "https://dane.kielce.eu/api/public/infrastruktura-drogowa/axes?version=v1",
+  "answers": true,
+  "said": "200 application/geo+json, b'{\"ty'",
+  "tested_on": "2026-12-24"
+ },
+ "pl_mkis_noise_major_roads_2020": {
+  "url": "https://iip.ekoportal.gov.pl/geoserver/DF1_5_MRoad2020/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=DF1_5_MRoad2020:PL_a_DF1_5_Mroad_2020&outputFormat=application/json",
+  "answers": true,
+  "said": "206 application/json, b'\\x1f\\x8b\\x08\\x00'",
+  "tested_on": "2026-12-22"
+ },
+ "re_rn_aadt": {
+  "url": "https://data.regionreunion.com/api/explore/v2.1/catalog/datasets/trafic-mja-rn-lareunion/exports/geojson",
+  "answers": false,
+  "said": "robots: robots.txt of data.regionreunion.com, read on 2026-12-24, closes the address to scripts: https://data.regionreunion.com/api/explore/v2.1/catalog/datasets/trafic-mja-rn-lareunion/exports/geojson",
+  "tested_on": "2026-12-24"
+ },
+ "re_rn_speed_limits": {
+  "url": "https://data.regionreunion.com/api/explore/v2.1/catalog/datasets/limitations-vitesse-rn-lareunion/exports/geojson",
+  "answers": false,
+  "said": "robots: robots.txt of data.regionreunion.com, read on 2026-12-24, closes the address to scripts: https://data.regionreunion.com/api/explore/v2.1/catalog/datasets/limitations-vitesse-rn-lareunion/exports/geojson",
+  "tested_on": "2026-12-24"
+ },
+ "se_nvdb_hastighetsgrans": {
+  "url": "https://lastkajen.trafikverket.se/productpackages/10180",
+  "answers": false,
+  "said": "206 text/html, a web page, not the data",
+  "tested_on": "2026-12-24"
+ },
+ "se_nvdb_vagbredd": {
+  "url": "https://lastkajen.trafikverket.se/orderdata/vag",
+  "answers": false,
+  "said": "206 text/html, a web page, not the data",
+  "tested_on": "2026-12-25"
+ },
+ "si_dri_pldp": {
+  "url": "https://podatki.gov.si/dataset/86c39f5b-4a57-4976-a6ac-987df32c84b1/resource/6352f0dd-a980-47a7-a345-cc778c29b923/download/pldp2024noo.xlsx",
+  "answers": false,
+  "said": "robots: robots.txt of podatki.gov.si, read on 2026-12-24, closes the address to scripts: https://podatki.gov.si/dataset/86c39f5b-4a57-4976-a6ac-987df32c84b1/resource/6352f0dd-a980-47a7-a345-cc778c29b923/download/pldp2024noo.xlsx",
+  "tested_on": "2026-12-24"
+ },
+ "sk_ssc_road_attributes": {
+  "url": "https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/sr_ontp_jazdnepruhypasy_2026-01-01.csv",
+  "answers": true,
+  "said": "206 application/octet-stream, b'Trie'",
+  "tested_on": "2026-12-24"
+ },
+ "sk_ttsk_scitanie_2022_2023": {
+  "url": "https://services-eu1.arcgis.com/WhQc2QZAmyA40edq/arcgis/rest/services/Celoštátne_sčítanie_dopravy_v_roku_2022_a_2023/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "th_chaiyaphum_doh_aadt": {
+  "url": "https://chaiyaphum.gdcatalog.go.th/dataset/65a01015-c490-40ff-acb2-373784ab93a5/resource/182e5774-cf7f-456c-a638-17353b7b3c27/download/pcu-traffic-update.csv",
+  "answers": true,
+  "said": "206 text/csv",
+  "tested_on": "2026-12-24"
+ },
+ "th_pattani_highway_surface": {
+  "url": "https://pattani.gdcatalog.go.th/dataset/8717f2e1-37ae-4ecc-952f-9a287bba6943/resource/c18e491d-ba81-46dc-b015-31ef2cb87e9e/download/untitled.csv",
+  "answers": true,
+  "said": "206 text/csv",
+  "tested_on": "2026-12-24"
+ },
+ "th_pattani_rural_road_surface": {
+  "url": "https://pattani.gdcatalog.go.th/dataset/866e620d-e48e-49d0-81b0-91ba34400af1/resource/ef9c380c-2be8-44e2-b78a-a6f79a0301ea/download/.csv",
+  "answers": true,
+  "said": "206 application/octet-stream, b'\\xef\\xbb\\xbf\"'",
+  "tested_on": "2026-12-24"
+ },
+ "th_samut_prakan_highway_lanes": {
+  "url": "https://samutprakan.gdcatalog.go.th/dataset/8dbe95b2-38bc-4238-968d-c7185697422c/resource/8e20b89e-a41a-45ad-8d4f-c639d8445ce1/download/-2.csv",
+  "answers": true,
+  "said": "206 text/csv",
+  "tested_on": "2026-12-24"
+ },
+ "tw_freeway_daily_volume_reference": {
+  "url": "https://www.freeway.gov.tw/Download_File.ashx?id=23650&FileConditionsID=1",
+  "answers": true,
+  "said": "206 application/octet-stream, b'\\xb8\\xf4\\xbdu'",
+  "tested_on": "2026-12-22"
+ },
+ "uk_dft_aadf": {
+  "url": "https://roadtraffic.dft.gov.uk/api/average-annual-daily-flow",
+  "answers": true,
+  "said": "200 application/json, b'{\"cu'",
+  "tested_on": "2026-12-22"
+ },
+ "uk_edinburgh_speed_limits": {
+  "url": "https://services-eu1.arcgis.com/FgpikkYuSUOuITxp/arcgis/rest/services/Speed_Limits/FeatureServer/178",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "uk_nh_pams_network_lanes": {
+  "url": "https://s3.eu-west-2.amazonaws.com/data.nationalhighways.co.uk/HAPMS-geometry/network_20261201.zip",
+  "answers": true,
+  "said": "206 application/zip, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "uk_nh_srn_speed_limits_2017": {
+  "url": "https://datamillnorth.org/download/em7xp/07964c91-2d1f-42ea-9a45-b44d164ae9de/Speed_LRPs.csv",
+  "answers": true,
+  "said": "206 text/csv",
+  "tested_on": "2026-12-24"
+ },
+ "uk_nh_srn_speed_limits_2025": {
+  "url": "https://services-eu1.arcgis.com/mZXeBXkkZpekxjXT/arcgis/rest/services/TTRT_V_2_5_6/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "uk_ni_traffic_counts": {
+  "url": "https://admin.opendatani.gov.uk/dataset/be060ba2-19b1-426c-9736-94897e290bb4/resource/8ab1cb75-1e79-417e-9646-530aeaef8ebc/download/northern-ireland-traffic-count-data-2023-summary.csv",
+  "answers": true,
+  "said": "206 application/octet-stream, b'CP N'",
+  "tested_on": "2026-12-22"
+ },
+ "us_ada_county_roads": {
+  "url": "https://services2.arcgis.com/dgGjZc6xAH5m5JyP/arcgis/rest/services/Road_Centerline/FeatureServer/19",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_asheville_nc_street_width": {
+  "url": "https://gis.ashevillenc.gov/server/rest/services/PublicWorks/StreetMasterPCIView/FeatureServer/1",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_az_navajo_county_maintained_roads": {
+  "url": "https://services.arcgis.com/cghC2lEIpJ2TRrs5/arcgis/rest/services/MaintainedRoadsGeneral/FeatureServer/1",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_blm_public_roads_attributes": {
+  "url": "https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Motorized_Roads/FeatureServer/3",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-23"
+ },
+ "us_bloomington_counts": {
+  "url": "https://data.bloomington.in.gov/resource/dcr5-fg4c.csv",
+  "answers": true,
+  "said": "200 text/csv",
+  "tested_on": "2026-12-24"
+ },
+ "us_bloomington_in_roads": {
+  "url": "https://data.bloomington.in.gov/resource/8yia-fgp6.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"i'",
+  "tested_on": "2026-12-24"
+ },
+ "us_boulder_county_co_streets": {
+  "url": "https://maps.bouldercounty.org/arcgis/rest/services/Transportation/STREETS/MapServer/0",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-22"
+ },
+ "us_brookhaven_ga_streets": {
+  "url": "https://maps.brookhavenga.gov/arcgis/rest/services/BaseLayers/MapServer/1",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_ca_nevada_county_road_centerlines": {
+  "url": "https://maps.nevadacountyca.gov/arcgis/rest/services/web_public/Open_Data_Layers_Nevada_County/FeatureServer/1200",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_citrus_county_fl_streets": {
+  "url": "https://services7.arcgis.com/G6NDVglwRcrz6l7N/arcgis/rest/services/STREET_CENTERLINES/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_clay_county_mn_roads": {
+  "url": "https://gis23.claycountymn.gov/arcgis/rest/services/OpenData/Road_Centerlines/MapServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_clay_county_mn_roads_attributes": {
+  "url": "https://gis23.claycountymn.gov/arcgis/rest/services/OpenData/Road_Centerlines/MapServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_co_adams_county_traffic_counts": {
+  "url": "https://services3.arcgis.com/4PNQOtAivErR7nbT/arcgis/rest/services/Traffic_Counts/FeatureServer/4",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_co_jefferson_county_traffic_counts": {
+  "url": "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2023_Static/FeatureServer/58",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_college_station_tx_streets": {
+  "url": "https://gis.cstx.gov/csgis/rest/services/_OpenData/OpenData_PWS/FeatureServer/1",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_college_station_tx_streets_attributes": {
+  "url": "https://gis.cstx.gov/csgis/rest/services/_OpenData/OpenData_PWS/FeatureServer/1",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-25"
+ },
+ "us_columbia_county_wi_roads": {
+  "url": "https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer/92",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_columbia_county_wi_roads_attributes": {
+  "url": "https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer/92",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_columbus_regional_centerlines": {
+  "url": "https://maps2.columbus.gov/arcgis/rest/services/Schemas/RegionalLayers/MapServer/1",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_columbus_regional_centerlines_attributes": {
+  "url": "https://maps2.columbus.gov/arcgis/rest/services/Schemas/RegionalLayers/MapServer/1",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_dc_ddot_roadway_block": {
+  "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/163",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_douglas_county_ga_roads": {
+  "url": "https://services.arcgis.com/S5A11uZvQ48OH97O/arcgis/rest/services/Road_Centerlines/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_douglas_county_ga_roads_attributes": {
+  "url": "https://services.arcgis.com/S5A11uZvQ48OH97O/arcgis/rest/services/Road_Centerlines/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_draper_ut_streets": {
+  "url": "https://services2.arcgis.com/nAPVXppTJAHM40Se/arcgis/rest/services/Centerlines_Public/FeatureServer/15",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_draper_ut_streets_attributes": {
+  "url": "https://services2.arcgis.com/nAPVXppTJAHM40Se/arcgis/rest/services/Centerlines_Public/FeatureServer/15",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-25"
+ },
+ "us_dunwoody_ga_streets": {
+  "url": "https://dungisapp.dunwoodyga.gov/arcgis/rest/services/OpenData/MapServer/4",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_dunwoody_ga_streets_attributes": {
+  "url": "https://dungisapp.dunwoodyga.gov/arcgis/rest/services/OpenData/MapServer/4",
+  "answers": false,
+  "said": "522",
+  "tested_on": "2026-12-25"
+ },
+ "us_fhwa_hpms_2016_attributes": {
+  "url": "https://data.transportation.gov/resource/buwj-ggyf.json",
+  "answers": false,
+  "said": "503",
+  "tested_on": "2026-12-24"
+ },
+ "us_fhwa_hpms_2022": {
+  "url": "https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_OK_2022/FeatureServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_fhwa_hpms_2022_attributes": {
+  "url": "https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_OK_2022/FeatureServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_fhwa_hpms_2024": {
+  "url": "https://data.transportation.gov/resource/42um-tgh5.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"a'",
+  "tested_on": "2026-12-22"
+ },
+ "us_fhwa_hpms_2024_attributes": {
+  "url": "https://data.transportation.gov/resource/42um-tgh5.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"a'",
+  "tested_on": "2026-12-24"
+ },
+ "us_fhwa_hpms_2024_traffic": {
+  "url": "https://data.transportation.gov/resource/42um-tgh5.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"a'",
+  "tested_on": "2026-12-22"
+ },
+ "us_fhwa_hpms_2025": {
+  "url": "https://data.transportation.gov/resource/6uzi-vq42.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"a'",
+  "tested_on": "2026-12-22"
+ },
+ "us_fhwa_hpms_2025_attributes": {
+  "url": "https://data.transportation.gov/resource/6uzi-vq42.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"a'",
+  "tested_on": "2026-12-24"
+ },
+ "us_fhwa_nbi_2025": {
+  "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-25"
+ },
+ "us_fhwa_nbi_2025_attributes": {
+  "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-25"
+ },
+ "us_in_bloomington_street_width": {
+  "url": "https://data.bloomington.in.gov/resource/bb3b-6hg6.geojson",
+  "answers": true,
+  "said": "200 application/vnd.geo+json, b'{ \"t'",
+  "tested_on": "2026-12-24"
+ },
+ "us_jefferson_county_wa_roads": {
+  "url": "https://gisweb.jeffcowa.us/server/rest/services/OpenData/OpenData/MapServer/17",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-22"
+ },
+ "us_johns_creek_streets": {
+  "url": "https://services1.arcgis.com/bqfNVPUK3HOnCFmA/arcgis/rest/services/Street_Centerlines/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_ky_911_centerlines": {
+  "url": "https://services3.arcgis.com/ghsX9CKghMvyYjBU/arcgis/rest/services/Ky_911_Road_Centerlines_gdb/FeatureServer/2",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_ky_aadt": {
+  "url": "https://transportation.ky.gov/Planning/Highway%20Information%20System%20Extracts/TF.zip",
+  "answers": true,
+  "said": "206 application/x-zip-compressed, b'PK\\x03\\x04'",
+  "tested_on": "2026-12-24"
+ },
+ "us_ky_kytc_all_roads": {
+  "url": "https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KY_All_Roads_Assets_Flattened/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_ky_kytc_all_roads_attributes": {
+  "url": "https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KY_All_Roads_Assets_Flattened/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_longview_tx_streets": {
+  "url": "https://cloud.longviewtexas.gov/arcgis/rest/services/Hosted/ArcGISHub_OpenData2/FeatureServer/19",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_ma_massdot_road_inventory_2025": {
+  "url": "https://hub.arcgis.com/datasets/8229299cfba240b89fdbbca333db0a00_11/about",
+  "answers": false,
+  "said": "200 text/html, a web page, not the data",
+  "tested_on": "2026-12-24"
+ },
+ "us_ma_massdot_road_inventory_2025_attributes": {
+  "url": "https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventoryYearEndFiles/FeatureServer/11",
+  "answers": false,
+  "said": "robots: robots.txt of gis.massdot.state.ma.us, read on 2026-12-24, closes the address to scripts: https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventoryYearEndFiles/FeatureServer/11",
+  "tested_on": "2026-12-24"
+ },
+ "us_mclean_county_il_streets": {
+  "url": "https://www.mcgisweb.org/mcgc/rest/services/OpenData/OpenData/FeatureServer/1",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_mclean_county_il_streets_attributes": {
+  "url": "https://www.mcgisweb.org/mcgc/rest/services/OpenData/OpenData/FeatureServer/1",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_md_aadt": {
+  "url": "https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_AnnualAverageDailyTraffic/FeatureServer/1",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_md_aadt_attributes": {
+  "url": "https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_AnnualAverageDailyTraffic/FeatureServer/1",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_medford_or_roads": {
+  "url": "https://maps.medfordmaps.org/arcgis/rest/services/Public/Transportation_Service/MapServer/5",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_medford_or_roads_attributes": {
+  "url": "https://maps.medfordmaps.org/arcgis/rest/services/Public/Transportation_Service/MapServer/5",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_minneapolis_mn_street_pavement": {
+  "url": "https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/PWStreetPavementMgmt/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_mn_metro_road_centerlines": {
+  "url": "https://arcgis.metc.state.mn.us/data2/rest/services/transportation/Road_Centerlines/FeatureServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_mn_metro_road_centerlines_attributes": {
+  "url": "https://arcgis.metc.state.mn.us/data2/rest/services/transportation/Road_Centerlines/FeatureServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_mn_open_centerlines": {
+  "url": "https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/trans_road_centerlines_open/FeatureServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-25"
+ },
+ "us_mn_open_centerlines_attributes": {
+  "url": "https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/trans_road_centerlines_open/FeatureServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-25"
+ },
+ "us_napa_county_ca_roads": {
+  "url": "https://services1.arcgis.com/Ko5rxt00spOfjMqj/arcgis/rest/services/Road_Centerlines1/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_napa_county_ca_roads_attributes": {
+  "url": "https://services1.arcgis.com/Ko5rxt00spOfjMqj/arcgis/rest/services/Road_Centerlines1/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-25"
+ },
+ "us_nd_williams_county_surface": {
+  "url": "https://services1.arcgis.com/D85sDZoJyameepNh/arcgis/rest/services/County_State_Roads/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_nps_great_smoky_mountains_roads": {
+  "url": "https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/GRSM_ROADS/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_nyc_atvc": {
+  "url": "https://data.cityofnewyork.us/resource/7ym2-wayt.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"r'",
+  "tested_on": "2026-12-24"
+ },
+ "us_nyc_vzv_speed_limits": {
+  "url": "https://data.cityofnewyork.us/resource/5mad-ntua.json",
+  "answers": true,
+  "said": "200 application/json, b'[{\"t'",
+  "tested_on": "2026-12-22"
+ },
+ "us_odessa_tx_roads": {
+  "url": "https://services6.arcgis.com/96XBo0KviQ3nV6zg/arcgis/rest/services/Road_Centerline_(Public_view)/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_ottawa_county_mi_streets": {
+  "url": "https://gis.miottawa.org/arcgis/rest/services/HostedServices/StreetCenterlines/FeatureServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_renville_county_mn_roads": {
+  "url": "https://gis.renvillecountymn.gov/arcgis/rest/services/Sheriff/911DataLayers/FeatureServer/1",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_sacramento_county_ca_centerlines": {
+  "url": "https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Centerlines/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_sacramento_county_ca_posted_limits": {
+  "url": "https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Posted_Speed_Limits/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_sandy_springs_streets": {
+  "url": "https://gis2.sandyspringsga.gov/arcgis/rest/services/OpenData/General_Reference/MapServer/101",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_sandy_springs_streets_attributes": {
+  "url": "https://gis2.sandyspringsga.gov/arcgis/rest/services/OpenData/General_Reference/MapServer/101",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-25"
+ },
+ "us_santa_ana_ca_streets": {
+  "url": "https://gis.santa-ana.org/server/rest/services/Public/PWA_ROWCenterlines/FeatureServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_santa_monica_ca_streets": {
+  "url": "https://gis.santamonica.gov/server/rest/services/Speed_Limits/MapServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_sarpy_county_ne_roads": {
+  "url": "https://geodata.sarpy.gov/arcgis/rest/services/Cadastral/LandRecordsDynamic/MapServer/3",
+  "answers": false,
+  "said": "robots: geodata.sarpy.gov answered 403 on 2026-12-23 to https://geodata.sarpy.gov/arcgis/rest/services/PublicWorks/PublicWorks/FeatureServer/29/metadata, so the whole host is closed for the day; leave it alone until tomorrow (2026-12-24 2",
+  "tested_on": "2026-12-24"
+ },
+ "us_sd_aadt": {
+  "url": "https://sdgis.sd.gov/dot/rest/services/TIM/HR49_GisADT/FeatureServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_sd_local_roads_attributes": {
+  "url": "https://sdgis.sd.gov/dot/rest/services/TIM/DOT_Local_Roads_viewer/FeatureServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-23"
+ },
+ "us_sd_sioux_falls_streets": {
+  "url": "https://gis.siouxfalls.gov/arcgis/rest/services/Data/Transportation/MapServer/6",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-24"
+ },
+ "us_sd_sioux_falls_streets_attributes": {
+  "url": "https://gis.siouxfalls.gov/arcgis/rest/services/Data/Transportation/MapServer/6",
+  "answers": false,
+  "said": "403",
+  "tested_on": "2026-12-24"
+ },
+ "us_sd_sioux_falls_traffic_counts": {
+  "url": "https://gis.siouxfalls.gov/arcgis/rest/services/Data/Traffic/MapServer/40",
+  "answers": false,
+  "said": "not asked, the host answered 403",
+  "tested_on": "2026-12-24"
+ },
+ "us_seattle_streets": {
+  "url": "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_Streets_1/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_seattle_streets_attributes": {
+  "url": "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_Streets_1/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_shelby_county_911_roads": {
+  "url": "https://services6.arcgis.com/FStub7HlCSCdqoXK/arcgis/rest/services/OpenDataRoad/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_shelby_county_911_roads_attributes": {
+  "url": "https://services6.arcgis.com/FStub7HlCSCdqoXK/arcgis/rest/services/OpenDataRoad/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-23"
+ },
+ "us_stonecrest_ga_posted_limits": {
+  "url": "https://services8.arcgis.com/2Oj4p0oK7rnTYNHA/arcgis/rest/services/Posted_Speed_Limits/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_tampa_fl_pavement_type": {
+  "url": "https://arcgis.tampagov.net/arcgis/rest/services/OpenData/Transportation/MapServer/17",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_tampa_fl_streets": {
+  "url": "https://arcgis.tampagov.net/arcgis/rest/services/OpenData/StreetsandAddresses/MapServer/2",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_tn_tdot_road_description": {
+  "url": "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Description/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_tn_tdot_road_geometrics": {
+  "url": "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Geometrics/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ },
+ "us_usfs_national_forest_roads_attributes": {
+  "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-25"
+ },
+ "us_wake_county_nc_streets": {
+  "url": "https://data.wake.gov/datasets/3d28e04feaa34079bfb8fc1efc88a0e0/explore",
+  "answers": false,
+  "said": "200 text/html, a web page, not the data",
+  "tested_on": "2026-12-24"
+ },
+ "us_waupaca_county_wi_roads": {
+  "url": "https://public1.co.waupaca.wi.us/arcgis/rest/services/Public/OpenData/MapServer/26",
+  "answers": true,
+  "said": "200 text/html",
+  "tested_on": "2026-12-22"
+ },
+ "us_wood_county_wi_roads": {
+  "url": "https://services2.arcgis.com/kTzzDJBaecBOZCjk/arcgis/rest/services/Roads/FeatureServer/0",
+  "answers": true,
+  "said": "206 text/html",
+  "tested_on": "2026-12-24"
+ }
+}

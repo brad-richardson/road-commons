@@ -1,0 +1,61 @@
+# City of Moreton Bay, Queensland, surface and width of each stretch of pavement in the council's asset register, renewed every day. Layer 29 also holds kerbs and pipes; the rows with a surface width are the pavements.
+# Accesses of parks and housing complexes, of drainage basins and of the waste stations are left out (112 km). Both sides of a divided road have a row (WAY_CODE L and R). WAY_CODE 1 is explained nowhere (its description is "1" again), so its direction is left unknown.
+# Surfaces: the council's materials. "1 Coat" and "2 Coat Prime and Seal" are chip seals; "Graded Road" and "Track" say no more than unpaved; GR21 and GR23 are classes of gravel; GCELL (cells filled with gravel or grass) is `other`. SURFACE_WIDTH_M is the width of the surface.
+id: au_qld_moreton_bay_road_pavements
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services-ap1.arcgis.com/152ojN3Ts9H3cdtl/arcgis/rest/services/CMB_Council_Assets/FeatureServer/29
+      where: SURFACE_WIDTH_M > 0
+      columns: OBJECTID,ASSETNUMBER,DESCR,LONG_DESCR,ASSET_STATUS,OWNER,MAINT_RESPONSIBILITYDESCRIPTION,CUSTODIANDESCRIPTION,SPATIAL_INTEGRITYDESCRIPTION,TYPETYPE,TYPEDESCRIPTION,LENGTH_M,SURFACE_MATERIALTYPE,SURFACE_MATERIAL,SURFACE_MATERIALDESCRIPTION,URBAN_RURALDESCRIPTION,WAY_CODE,WAY_CODEDESCRIPTION,HIERARCHYDESCRIPTION,ROAD_CENTRELINE_ID,ORIGIN_ROAD,SURFACE_DATE,SURFACE_WIDTH_M,WIDTH_M,CHAINAGE_FROM_M,CHAINAGE_TO_M,TYPE_,USE_,SUBURB,ASSETOPERATIONSTATUS
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/3480f37df39d4b4782196b1664ad723e?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where coalesce(p->>'HIERARCHYDESCRIPTION', '') not in ('ACCESS (PARK/CMPLEX)', 'ACCESS (BASIN)') and coalesce(p->>'CUSTODIANDESCRIPTION', '') <> 'Waste'
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: "nullif(trim(p->>'DESCR'), '')"
+  route_id: nullif(trim(p->>'ROAD_CENTRELINE_ID'), '')
+  route_from: (p->>'CHAINAGE_FROM_M')::double
+  route_to: (p->>'CHAINAGE_TO_M')::double
+  direction: "case p->>'WAY_CODE' when '2' then 'both' when 'L' then 'one_way' when 'R' then 'one_way' else 'unknown' end"
+  road_type: "case p->>'WAY_CODE' when '2' then 'two_way' when 'L' then 'one_way' when 'R' then 'one_way' end"
+  functional_class_original: nullif(trim(p->>'HIERARCHYDESCRIPTION'), '')
+  length_source_m: (p->>'LENGTH_M')::double
+  geometry: line
+
+flags:
+  private_road: "p->>'OWNER' = 'PRIV'"
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(p->>'SURFACE_MATERIAL', 'TBC')", codes: {AC: asphalt, ACMG: asphalt, ACPM: asphalt, SMA: asphalt, 2CBS: chipseal, 1CBS: chipseal, PMB: paved, DUST: chipseal, CONCRETE: concrete, CPAV: paving_stones, BPAV: paving_stones, GRVL: gravel, GR21: gravel, GR23: gravel, GRRD: unpaved, TRCK: unpaved, EARTH: dirt, SAND: dirt, GCELL: other}}
+      paved_width_m: {value: "(p->>'SURFACE_WIDTH_M')::double", unit: m, valid_range: [2, 60]}
+    extra:
+      origin_road: nullif(trim(p->>'ORIGIN_ROAD'), '')
+      owner: nullif(trim(p->>'OWNER'), '')
+      surface_words: nullif(trim(p->>'SURFACE_MATERIALDESCRIPTION'), '')
+      surface_laid_on: nullif(trim(p->>'SURFACE_DATE'), '')
+      place_known_from: nullif(trim(p->>'SPATIAL_INTEGRITYDESCRIPTION'), '')
+
+areas: {AU-QLD: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 24106, values: {surface: select 24106, paved_width_m: select 24106}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services-ap1.arcgis.com/152ojN3Ts9H3cdtl/arcgis/rest/services/CMB_Council_Assets/FeatureServer/29/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SURFACE_MATERIAL,SURFACE_WIDTH_M", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (nullif(p->>'SURFACE_MATERIAL', 'TBC')), 'paved_width=' || ((p->>'SURFACE_WIDTH_M')::double)), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

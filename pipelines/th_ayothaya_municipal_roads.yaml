@@ -1,0 +1,50 @@
+# Thailand, town of Ayothaya (province of Phra Nakhon Si Ayutthaya): number of lanes of the 90 streets and lanes that the municipality keeps, 27.78 km. No lines: the name in words, which often repeats for several pieces of one side street, and
+# for five of them the number in the register of local roads (อย.ถ4-0002). 66 have 2 lanes, 20 have 1, 4 have 4. The table has no year; it was put on the province's portal on 4 September 2569 (2026).
+id: th_ayothaya_municipal_roads
+geometry: none
+
+fetch:
+  method: file
+  files:
+    roads.csv: https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/209ed6aa-1d90-4ca9-a9db-7e9e16245be4/resource/f7c6ab09-56f7-471a-92a5-86ddc9034ad4/download/untitled.csv
+    roads.xls: https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/209ed6aa-1d90-4ca9-a9db-7e9e16245be4/resource/51e4e728-0ced-4ba5-b5e1-747ffc11f8f2/download/untitled.xls
+
+
+licence_evidence:
+  dataset.html: {url: "https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/roads", says: ['Open Data Common', 'ถนนที่อยู่ในความรับผิดชอบของเทศบาลเมืองอโยธยา']}
+  standard_1_2566.pdf: {url: "https://standard.dga.or.th/wp-content/uploads/2023/11/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8-%E0%B8%A1%E0%B8%AA%E0%B8%9E%E0%B8%A3.-1-2566.pdf", sha256: d318234c2bdba5faa3b0c0f6369463b82ef8043fac3d0dc5693a7dbd542bf0d7}   # printed p. 25-26: what G0 Open Data Common allows
+
+read: >-
+  select *, row_number() over () as n from read_csv('{dir}/roads.csv', header=true, all_varchar=true, parallel=false, names=['province', 'district', 'office', 'name', 'registered', 'code', 'kind', 'lanes', 'km'])
+  where province is not null
+
+columns:
+  source_record_id: n::varchar            # the line in the file: names repeat
+  road_name: trim(name)
+  road_ref: &code nullif(trim(code), '-')
+  route_id: *code
+  county: province
+  direction: "'unknown'"
+  functional_class: "'municipal'"
+  length_source_m: nullif(round(km::double * 1000), 0)
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "split_part(lanes, '.', 1)", valid_range: [1, 16]}
+    extra:
+      kind: kind                          # หลัก main, รอง second
+      registered: registered              # มี yes, ไม่มี no: in the register of local roads
+
+flags:
+  geometry_missing: "true"
+
+areas: {TH: }
+
+expected:                                 # counted in the file with Python's csv
+  road_attributes: {rows: select 90, values: {lanes: select 90}}
+
+sample:
+  against: the same file split at the commas as text (the publisher's other format is an old .xls)
+  sql: >-
+    select n::varchar, 'lanes=' || split_part(split_part(l, ',', 8), '.', 1), null::geometry from (select row_number() over () as n, l from read_csv('{dir}/roads.csv', skip=1, header=false, auto_detect=false, delim='\x01', quote='', escape='', parallel=false, columns={'l': 'VARCHAR'})) where n::varchar in ({ids})

@@ -1,0 +1,45 @@
+# Basilicata, all roads: paved or not, from the region's topographic database 1:5000 ("Elemento stradale", drawn from aerial photographs). The width is given in three classes only, so it goes to `extra`.
+id: it_basilicata_dbgt_strade
+
+fetch:
+  method: file
+  files:
+    el_stradale_grafo.zip: https://rsdi.regione.basilicata.it/webGis/shape-zip/el_stradale_grafo.zip
+
+licence_evidence:                         # the publisher's own record; the national catalogue says CC BY 4.0 of its copy
+  record.xml: {url: "https://rsdi.regione.basilicata.it/geonetwork/srv/api/records/r_basili:6EB10ACD-977E-8D7B-FEB9-F57913816597/formatters/xml", says: ['Licenza IODL 2.0 - link: https://www.dati.gov.it/content/italian-open-data-license-v20', 'Nessuna Limitazione']}
+
+# Five lines are in the file twice; the first is taken. 49 lines of under a millimetre are left out. `classref` is the number of the feature the line was cut from, so several rows have the same.
+read: select * exclude (geom), geom as line from st_read('/vsizip/{dir}/el_stradale_grafo.zip/el_stradale_grafo.shp') where ST_Length(geom) > 0.001 qualify row_number() over (partition by ST_AsWKB(geom) order by OGC_FID) = 1
+
+columns:
+  source_record_id: OGC_FID::varchar      # place in the file of 2015
+  route_id: classref
+  direction: "'unknown'"
+  functional_class: "case when el_str_ty like '03%' then 'access' else case el_str_cf when '01' then 'motorway' when '02' then 'main' when '03' then 'secondary' when '04' then 'other_principal_arterial' when '05' then 'collector' when '06' then 'local' end end"
+  functional_class_original: class_tecn
+  year: "2015"
+  geometry: ST_Transform(line, 'EPSG:25833', 'EPSG:4326')
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: el_str_fon, codes: {'01': paved, '02': unpaved}}        # "pavimentato", "non pavimentato"
+    extra:
+      # el_str_cl. Kinds 0205 ("di rotatoria", 174,832 rows) and 0206 ("di incrocio", 3,003) stay empty: the lines say the contrary. 0205 are mostly three short lines that meet in a point (43,034 of 51,359 groups; 1,122 have a ring),
+      # 0206 are rings (231 of 254 groups). So the publisher's two labels seem to have changed places, and we do not decide it for the publisher.
+      width_class: "case el_str_cl when '01' then 'under 3.5 m' when '02' then '3.5 to 7 m' when '03' then 'over 7 m' end"
+      kind: "case el_str_ty when '01' then 'road' when '0104' then 'level crossing' when '0204' then 'square' when '0301' then 'car park' when '0307' then 'on premises' end"
+      structure: "case el_str_sed when '02' then 'bridge' when '03' then 'tunnel' end"
+      underpass: "case when el_str_liv = '01' then true end"
+
+areas: {IT-77: }
+
+expected:                                 # rows of the file, less the five that repeat a line and 49 of under a millimetre
+  road_attributes: {rows: "select count(distinct ST_AsWKB(geom)) from st_read('/vsizip/{dir}/el_stradale_grafo.zip/el_stradale_grafo.shp') where ST_Length(geom) > 0.001", values: {surface: "select 355776 - 5 - 49"}}
+
+sample:
+  against: the file itself, read again
+  max_offset_m: 0.01
+  sql: >-
+    select OGC_FID::varchar, 'surface=' || el_str_fon, ST_Transform(geom, 'EPSG:25833', 'EPSG:4326') from st_read('/vsizip/{dir}/el_stradale_grafo.zip/el_stradale_grafo.shp') where OGC_FID::varchar in ({ids})

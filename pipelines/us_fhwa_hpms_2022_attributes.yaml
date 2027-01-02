@@ -1,0 +1,150 @@
+# HPMS 2022 for the road itself, from FHWA's own layer for each state, in the states that then reported far more than in HPMS 2024 and 2025: surface in Oklahoma (192,068 km against 7,976 in 2025) Michigan (115,623 against 14,339), Arizona (39,588 against 10,911),
+# and North Dakota (15,045 against 8,293). Louisiana had 36,130 against 29,265, but only 208 km of it are new, so it is left out.
+# All states and the years 2015 to 2025 are compared in handback/us-attributes-2.md. Use 2025, then 2024, where they have a value; this table for the rest.
+# data.transportation.gov has the same values without lines (HPMS Roadway Events Data 2022, fsfq-kawt), and there the license stands.
+id: us_fhwa_hpms_2022_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_{code}_2022/FeatureServer/0
+      where: surface_type > 0 or through_lanes > 0
+      columns: objectid,stateid,year_record,routeid,beginpoint,endpoint,f_system,facility_type,is_restricted,county_id,ownership,urban_id,nhs,nn,structure_type,through_lanes,dir_through_lanes,surface_type,iri,iri_d,access_control,lane_width,median_type,median_width,shoulder_type,shoulder_width_r,shoulder_width_l,route_signing,route_number,turn_lanes_l,turn_lanes_r,peak_parking,terrain_type,rutting,cracking_percent,faulting,year_last_improvement,year_last_construction,sample_id
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://data.transportation.gov/api/views/fsfq-kawt.json", says: ['HPMS Roadway Events Data 2022', 'USGOV_WORKS', 'Public Domain U.S. Government']}
+  readme.md: {url: "https://raw.githubusercontent.com/FHWA/HPMS/main/README.md", says: ['HPMS related Python script and dataset metadata', 'Public Domain U.S. Government']}
+
+read: >-
+  select cast(columns(* exclude (line)) as varchar), line from (
+  select unnest(from_json(f->'properties', '{"objectid": "BIGINT", "stateid": "BIGINT", "year_record": "BIGINT", "routeid": "VARCHAR", "beginpoint": "VARCHAR", "endpoint": "VARCHAR", "f_system": "BIGINT", "facility_type": "BIGINT", "is_restricted": "BIGINT", "county_id": "BIGINT", "ownership": "BIGINT", "urban_id": "BIGINT", "nhs": "BIGINT", "nn": "BIGINT", "structure_type": "BIGINT", "through_lanes": "BIGINT", "dir_through_lanes": "BIGINT", "surface_type": "BIGINT", "iri": "VARCHAR", "iri_d": "BIGINT", "access_control": "BIGINT", "lane_width": "VARCHAR", "median_type": "BIGINT", "median_width": "VARCHAR", "shoulder_type": "BIGINT", "shoulder_width_r": "BIGINT", "shoulder_width_l": "BIGINT", "route_signing": "BIGINT", "route_number": "BIGINT", "turn_lanes_l": "BIGINT", "turn_lanes_r": "BIGINT", "peak_parking": "BIGINT", "terrain_type": "BIGINT", "rutting": "VARCHAR", "cracking_percent": "VARCHAR", "faulting": "VARCHAR", "year_last_improvement": "BIGINT", "year_last_construction": "BIGINT", "sample_id": "VARCHAR"}')), ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) as line
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))
+  where (f->'geometry'->'coordinates'->0) is not null)
+
+# SQL expressions over the raw text columns. Anything left out becomes null.
+columns:
+  source_record_id: "right(area, 2) || '-' || objectid"
+  county: "case when county_id is not null then lpad(stateid, 2, '0') || lpad(county_id, 3, '0') end"
+  road_ref: >-
+    case route_signing when '2' then 'I-' || route_number when '3' then 'US-' || route_number
+    when '4' then right(area, 2) || '-' || route_number else route_number end
+  route_id: routeid
+  route_from: beginpoint::double
+  route_to: endpoint::double
+  # From facility type: 2 = two-way roadway, 1 = one-way. Type 6 (the other side of a divided road) stays unknown: 58% of
+  # Wisconsin's repeat the two-way row's AADT and the rest differ, so what the value covers is not clear.
+  direction: "case facility_type when '2' then 'both' when '1' then 'one_way' else 'unknown' end"
+  road_type: >-
+    case facility_type when '1' then 'one_way' when '2' then 'two_way' when '4' then 'ramp' when '5' then 'non_mainline'
+    when '6' then 'non_inventory_direction' when '7' then 'unbuilt' end
+  functional_class: >-
+    case f_system when '1' then 'interstate' when '2' then 'other_freeway_expressway'
+    when '3' then 'other_principal_arterial' when '4' then 'minor_arterial' when '5' then 'major_collector'
+    when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: f_system
+  length_source_m: (endpoint::double - beginpoint::double) * 1609.344
+  year: year_record::int
+  geometry: line
+
+flags:                      # apply to both tables
+  non_inventory_direction: facility_type = '6'     # may repeat the value already on the inventory side
+  unbuilt: facility_type = '7'
+  restricted: is_restricted = '1'
+  # One side of a divided road, a one-way road or a ramp has more lanes than its own side: the number is of both sides together. Where the state gives no number for the side: lanes_doubtful.
+  lane_count_total_of_both_sides: facility_type in ('1', '4', '6') and try_cast(dir_through_lanes as double) >= 1 and try_cast(through_lanes as double) > try_cast(dir_through_lanes as double)
+  # The other side of a divided road in every state but Iowa and Indiana. Beside the nearest inventory line it repeats the total of both sides (eleven states), says 2 whatever the total is
+  # (Puerto Rico, Alabama), or too few rows can be compared. Decided by state, so that 2 and 3 are marked too: handback/opposite-lanes.md.
+  lanes_doubtful: facility_type = '6' and through_lanes is not null and area not in ('US-IA', 'US-IN')
+  # 17 to 24 ft is not one lane, but half of a street with its parking, or a whole one: a fifth to a quarter of the km of New York's and Nebraska's city streets, 1 to 4% of their state and county roads.
+  # A ramp of one lane can be that wide.
+  lane_width_doubtful: try_cast(lane_width as double) between 17 and 24 and coalesce(facility_type, '') <> '4'
+  # Michigan's `unpaved` is doubted in 2025, not here: of the 3,192 km of it with a volume 33 km have 5,000 vehicles a day or more, and 2 of all 15,489 km have four lanes (counted at the service on 2026-12-23).
+
+  # `none` beside four lanes or more on an Interstate, or on another road with full control of access, does not fit. Oklahoma has it on 755 km of other roads, Michigan on 80 km.
+  median_doubtful: >-
+    median_type = '1' and facility_type = '2' and try_cast(through_lanes as double) >= 4 and (f_system = '1' and area not in ('US-OK') or f_system <> '1' and access_control = '1')
+
+tables:
+  road_attributes:
+    # Code numbers: HPMS Field Manual of December 2016, chapter 4. The publisher's number stays in <name>_original; the finer kinds of
+    # asphalt, concrete and barrier are only there.
+    attributes:
+      # Lanes for through traffic, both directions together, on one-way sections those of the section.
+      lanes: {value: through_lanes, valid_range: [1, 16]}
+      # Only for the inventory direction of a divided road.
+      # On a two-way road one direction cannot have all the lanes there are, if there are two or more. Oklahoma has the total there on 180,380 km, nearly every two-way road, mostly 2 and 2; Arizona on 18.
+      lanes_one_direction: {value: dir_through_lanes, valid_range: [1, 12], not_believed: facility_type = '2' and try_cast(through_lanes as double) >= 2 and try_cast(dir_through_lanes as double) = try_cast(through_lanes as double)}
+      surface:
+        value: surface_type
+        # Arizona's 2,263 rows of code 1 (572 km) are paved: half of their km has four lanes or 5,000 vehicles a day, and aerial pictures show a paved road at all 18 places that could be seen.
+        # Illinois's code 1 (134 km) too: paved at all 26 places that OpenStreetMap knows and at 20 of 22 in aerial pictures.
+        not_believed: surface_type = '1' and area in ('US-AZ', 'US-IL')
+        codes: {1: unpaved, 2: asphalt, 3: concrete, 4: concrete, 5: concrete, 6: asphalt, 7: asphalt, 8: asphalt, 9: concrete, 10: concrete, 11: other}
+      iri_m_per_km: {value: iri, unit: in/mi, valid_range: [20, 1000]}     # 1 in 10,000 lies outside on each side; the lowest is 0.1, the highest 4,486
+      # Full control on all Interstates and none on small roads is what the word means, so one value says nothing about how it was made.
+      access_control: {value: access_control, codes: {1: full, 2: partial, 3: none}, one_value: false}
+      lane_width_m: {value: lane_width, unit: ft, valid_range: [7, 24]}
+      median:
+        value: median_type
+        codes: {1: none, 2: unprotected, 3: curbed, 4: barrier, 5: barrier, 6: barrier, 7: barrier}     # 1: none, or under 4 ft
+        # No Interstate of four lanes is without a median. Oklahoma says so of 1,166 of 1,501 km, and of 1,502 km for the other side of the road. Michigan, 45 km: flag median_doubtful. As in us_fhwa_hpms_2025_attributes.
+        not_believed: median_type = '1' and f_system = '1' and area = 'US-OK' and (facility_type = '6' or facility_type = '2' and try_cast(through_lanes as double) >= 4)
+      median_width_m: {value: median_width, unit: ft, valid_range: [0, 99]}      # 99 stands for 100 ft or more
+      shoulder: {value: shoulder_type, codes: {1: none, 2: asphalt, 3: concrete, 4: stabilized, 5: combination, 6: earth, 7: curb}}
+      shoulder_width_right_m: {value: shoulder_width_r, unit: ft, valid_range: [0, 30]}
+      shoulder_width_left_m: {value: shoulder_width_l, unit: ft, valid_range: [0, 30]}
+    dates: {iri_date: epoch_ms(try_cast(iri_d as bigint))::date}
+    extra:                  # as published, code numbers included
+      ownership: ownership
+      urban_id: urban_id
+      nhs: nhs
+      nn: nn
+      structure_type: structure_type
+      turn_lanes_l: turn_lanes_l
+      turn_lanes_r: turn_lanes_r
+      peak_parking: peak_parking
+      terrain_type: terrain_type
+      rutting: rutting
+      cracking_percent: cracking_percent
+      faulting: faulting
+      year_last_improvement: year(epoch_ms(try_cast(year_last_improvement as bigint)))
+      year_last_construction: year(epoch_ms(try_cast(year_last_construction as bigint)))
+      sample_id: sample_id
+
+areas: {US-AZ: AZ, US-MI: MI, US-ND: ND, US-OK: OK}
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where (g->'coordinates'->0) is not null
+    values:
+      lanes: >-
+        select count(*) from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where (g->'coordinates'->0) is not null and (p->>'through_lanes')::double > 0
+      surface: >-
+        select count(*) from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where (g->'coordinates'->0) is not null and (p->>'surface_type')::double > 0
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    az:
+      key: "case when area = 'US-AZ' then split_part(source_record_id, '-', 2) else '0' end"
+      url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_AZ_2022/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,through_lanes,dir_through_lanes,surface_type,iri,access_control,lane_width,median_type,median_width,shoulder_type,shoulder_width_r,shoulder_width_l", outSR: 3857, f: geojson}
+    mi:
+      key: "case when area = 'US-MI' then split_part(source_record_id, '-', 2) else '0' end"
+      url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_MI_2022/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,through_lanes,dir_through_lanes,surface_type,iri,access_control,lane_width,median_type,median_width,shoulder_type,shoulder_width_r,shoulder_width_l", outSR: 3857, f: geojson}
+    nd:
+      key: "case when area = 'US-ND' then split_part(source_record_id, '-', 2) else '0' end"
+      url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_ND_2022/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,through_lanes,dir_through_lanes,surface_type,iri,access_control,lane_width,median_type,median_width,shoulder_type,shoulder_width_r,shoulder_width_l", outSR: 3857, f: geojson}
+    ok:
+      key: "case when area = 'US-OK' then split_part(source_record_id, '-', 2) else '0' end"
+      url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_OK_2022/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,through_lanes,dir_through_lanes,surface_type,iri,access_control,lane_width,median_type,median_width,shoulder_type,shoulder_width_r,shoulder_width_l", outSR: 3857, f: geojson}
+  sql: >-
+    select st || (p->>'objectid'), concat_ws('; ', 'lanes=' || (p->>'through_lanes')::double::bigint, 'lanes_one_direction=' || (p->>'dir_through_lanes')::double::bigint, 'surface=' || (p->>'surface_type')::double::bigint, 'iri=' || (p->>'iri'), 'access_control=' || (p->>'access_control')::double::bigint, 'lane_width=' || (p->>'lane_width'), 'median=' || (p->>'median_type')::double::bigint, 'median_width=' || (p->>'median_width')::double::bigint, 'shoulder=' || (p->>'shoulder_type')::double::bigint, 'shoulder_width_right=' || (p->>'shoulder_width_r')::double::bigint, 'shoulder_width_left=' || (p->>'shoulder_width_l')::double::bigint), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select st, f->'properties' as p, f->'geometry' as g from (select 'AZ-' as st, unnest(features) as f from read_json('{az}', columns={features: 'JSON[]'}) union all select 'MI-' as st, unnest(features) as f from read_json('{mi}', columns={features: 'JSON[]'}) union all select 'ND-' as st, unnest(features) as f from read_json('{nd}', columns={features: 'JSON[]'}) union all select 'OK-' as st, unnest(features) as f from read_json('{ok}', columns={features: 'JSON[]'})))

@@ -1,0 +1,107 @@
+# Vietnam, road sections with the width of the carriageway, lanes and surface, from nine decisions of 2025 and 2026: eight provinces and one regional office of the road administration. Circular 12/2025/TT-BXD
+# has the road authorities publish what their roads can carry; the road administration collects the papers at drvn.gov.vn. There is no license: Article 15(2) of the Law on Intellectual Property leaves
+# administrative documents out of copyright. Letters with the same tables are in vn_road_letters.yaml, marked as letters; notices stay out (SCHEMA.md, rule 4).
+# No lines: road number and kilometer posts are the key for a later join. Each table was read twice, Cao Bằng's scan by eye, the others
+# from the letters in the PDF with two programs; rst/orders.py explains how.
+#
+# Lanes: the column head of six decisions says "by each direction of travel" (theo từng chiều đường), so they are lanes_one_direction. Sơn La's says nothing about it and Hải Phòng's rows contradict their own head
+# ("2-4" on 12 m), so for these two the number stays in extra.lanes_as_printed. Gia Lai gives none.
+id: vn_road_decisions
+geometry: none
+converter: rst.orders
+
+collection:                               # what describes the nine files together
+  name: Vietnam, road sections with width, lanes and surface from nine official decisions, 2025 and 2026
+  region: Vietnam, eight provinces and the national roads of Highway Area II
+  landing_url: https://drvn.gov.vn/
+
+fetch:
+  method: file
+  files:
+    decision.pdf: https://drvn.gov.vn/upload/2006538/{path}
+
+licence_evidence:                         # the law, not a license: consolidated text of 2026, Article 15(2), and its decree, Article 8(2)
+  law.pdf: {url: "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf", sha256: 839e0991f12273e3414b0a5f9f373d5e701953f0a5113c2b642e88e9a125e06c}
+  decree.pdf: {url: "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/6154-vbhn-bvhttdl.signed.pdf", sha256: abbf2f46f55f8194783ff9d1880fd6da829c142b3a1ee55c45b76cac9306ceee}
+
+orders: {of: sections}                    # the rest stands with each area
+not_a_length: {VN-SG: ["2678"]}           # Nguyễn Thanh Đằng, a street within one ward of Bà Rịa, with 27.00 km
+
+read: select 1 as nothing                 # the converter puts the rows here
+
+columns:
+  source_record_id: id
+  road_name: road
+  road_ref: road_ref
+  route_id: road_ref
+  route_from: km_from
+  route_to: km_to
+  direction: "'unknown'"                  # not said
+  functional_class: "case when road_ref like 'QL.%' or road_ref like 'CT.%' then 'national' when road_ref like 'ĐT.%' then 'provincial_road' end"
+  functional_class_original: class        # technical class, đồng bằng (plain) or miền núi (mountains)
+  length_source_m: "coalesce(length_km, case when area = 'VN-30' then km_to - km_from end) * 1000"    # Gia Lai prints no lengths: the difference of the posts
+  year: left(order_date, 4)
+
+flags:
+  geometry_missing: "true"
+  length_not_read: length_printed is not null and length_km is null
+
+tables:
+  road_attributes:
+    also: [text]                          # Highway Area II: long sections whose text names other widths on parts of them
+    attributes:
+      surface:
+        value: surface
+        # bê tông nhựa, BTN: asphalt concrete. bê tông xi măng, BTXM: cement concrete. láng nhựa: bitumen sprayed on and covered with chippings. cấp phối: graded aggregate. đất: earth. "láng nhự" is printed so on nine rows
+        codes: {bê tông nhựa: asphalt, BTN: asphalt, bê tông xi măng: concrete, BTXM: concrete, láng nhựa: chipseal, Láng nhựa: chipseal, láng nhự: chipseal, cấp phối: gravel, đất: dirt}
+      lanes:
+        value: lanes_total                # Ho Chi Minh City: "1 (cho cả hai chiều)", one for both directions
+        valid_range: [1, 12]
+      lanes_one_direction:
+        value: lanes_per_direction        # 0, "Đư" and "1l" (Ho Chi Minh City) are kept as they are and give no number
+        valid_range: [1, 8]
+      carriageway_width_m:
+        value: width                      # a range or "7,0*2" is kept as it is and gives no number
+        unit: m
+        valid_range: [1, 60]
+    extra:
+      order: '"order"'
+      order_date: order_date
+      order_kind: order_kind              # decision
+      page: page
+      number: number
+      section: section
+      branch: branch
+      place: place
+      note: note
+      text: text
+      width_from_m: width_from
+      width_to_m: width_to
+      lanes_as_printed: "case when lanes_total is null and lanes_per_direction is null then lanes_printed end"
+      length_as_printed: case when length_km is null then length_printed end
+      km_between_posts: "case when abs(abs(km_to - km_from) - length_km) > greatest(0.15, 0.2 * length_km) then round(abs(km_to - km_from), 3) end"    # where it does not fit the printed length
+
+areas:
+  VN: {record: vn_road_area_ii_road_attributes, table: vn_khu2_278_2026, path: 20260311/QD_278_11_3_26_ab797.pdf, order: 278/QĐ-CĐBVN, date: '2026-03-11', lanes: one_direction, sha256: 63439d4609ff9090ef226d6fcd8a6f7c641fe5aa6f6c57be564c0b05a46e9091}
+  VN-01: {record: vn_lai_chau_road_attributes, table: vn_01_93_2026, path: 20260408/QD_93_in_9092d.pdf, order: 93/QĐ-SXD, date: '2026-04-03', lanes: one_direction, sha256: ba1a3c82aa884bc32fee9af9acb7dd21a333e4fd84177f83e26f48efd846de4c}
+  VN-04: {record: vn_cao_bang_road_attributes, table: vn_04_781_2026, path: 20260519/QD_781_fb79a.pdf, order: 781/QĐ-UBND, date: '2026-05-11', lanes: one_direction, sha256: 72bc2f4e5b829735cb9b4e127387c66f7782a8003d78650d7b650e6c88642816}
+  VN-05: {record: vn_son_la_road_attributes, table: vn_05_573_2026, path: 20260227/QD_573_26226_in_bf932.pdf, order: 573/QĐ-UBND, date: '2026-02-26', lanes: not_said, sha256: 7d20d334950108623a3737ee145de897b71c6c89db4b24acd574cad64ea91383}
+  VN-23: {record: vn_ha_tinh_road_attributes, table: vn_23_726_2026, path: 20260409/QD_726_in_1dc52.pdf, order: 726/QĐ-UBND, date: '2026-03-31', lanes: one_direction, sha256: 79d69668d73d1b13328bfa6935753309ac40c7a22ef8f300a6cf2aecd3abbd04}
+  VN-30: {record: vn_gia_lai_road_attributes, table: vn_30_851_2026, path: 20260311/QD_851_in_c852b.pdf, order: 851/QĐ-UBND, date: '2026-03-09', lanes: not_said, sha256: c04f2c1f8a4250ca2f2fe3e1e4833466b324f5b2e157939d2e685d6d83a575e5}
+  VN-56: {record: vn_bac_ninh_road_attributes, table: vn_56_410_2025, path: 20260320/QD_410_Bac_Ninh_ea46f.pdf, order: 410/QĐ-UBND, date: '2025-11-10', lanes: one_direction, sha256: bb09082d84aad30bd58f990524c3e36c5d2fdd2130875e17217923dcd424fa1b}
+  VN-HP: {record: vn_hai_phong_road_attributes, table: vn_hp_1424_2025, path: 20251202/QD_1424_TP_Hai_Phong_59502.pdf, order: 1424/QĐ-UBND, date: '2025-11-20', lanes: not_said, sha256: 0579557a53cc4d4bc7f7e4641c3e50ed82bef748d0483c29855f04c04d8c7781}
+  VN-SG: {record: vn_ho_chi_minh_city_road_attributes, table: vn_sg_597_2026, path: 20260209/QD_597-QD-SXD_f5087.pdf, order: 597/QĐ-SXD-BTKT, date: '2026-02-05', lanes: one_direction, sha256: 56cf4638499ed98fae7e74f82d671ad867627ca5c997ccc57e72a53ffa6aea86}
+
+expected:                                 # the second reading, turned into our values by the same rules
+  road_attributes:
+    rows: select count(*) from second_reading where value is not null or text is not null
+    values:
+      surface: select count(surface) from second_reading
+      lanes: select count(lanes) from second_reading
+      lanes_one_direction: select count(lanes_one_direction) from second_reading
+      carriageway_width_m: select count(carriageway_width) from second_reading
+
+sample:
+  against: the second reading of the same page, made without seeing the first
+  max_offset_m: 0
+  sql: select id, value, null::geometry from second_reading where id in ({ids})

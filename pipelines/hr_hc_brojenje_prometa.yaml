@@ -1,0 +1,90 @@
+# Croatia, traffic counts of 2025 on motorways, state, county and local roads: per count site the average annual (PGDP) and summer (PLDP) daily traffic and
+# the section it stands for, from one junction to another. No coordinates.
+# Volumes by kind of vehicle stand in three more tables of the same file, by the kind of count; its list "Objasnjenja kratica i oznaka" says what the letters mean:
+#   continuous counters: A1 motorcycles, A2 cars, A3 vans, B1 small, B2 medium and B3 heavy lorries, B4 heavy lorries with a trailer, B5 tractors with semi-trailers, C1 buses. From which weight a lorry is B1 is not said.
+#   toll stations: the toll groups; III and IV are the vehicles over 3,500 kg, buses included, and in III also vans with a trailer.
+#   periodic counters: only by length of the vehicle, so without a number of heavy vehicles.
+# 820 of the 912 sites are in these tables, 4,379 of 4,838 km, all with the same total.
+id: hr_hc_brojenje_prometa
+geometry: none
+
+fetch:
+  method: file
+  files:
+    counts2025.zip: https://data.gov.hr/ckan/dataset/77fe88a7-5566-48b1-9062-b6061aec3c5c/resource/6a36cb35-329c-4408-ac4a-1d61b2e93e94/download/brojenje-promenta-2025.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://data.gov.hr/ckan/api/3/action/package_show?id=brojenje-prometa-na-cestama-republike-hrvatske-godine-2025", says: ['"license_id": "open-license"', 'brojenje-promenta-2025.zip', 'Hrvatske ceste']}
+
+converter: rst.members
+members:                                  # Windows encoding, in a zip in the zip
+  sites: {path: [counts2025.zip, csv 2025.zip, Promet na cestama Republike Hrvatske 2025.csv], encoding: cp1250}
+  automatic: {path: [counts2025.zip, csv 2025.zip, Struktura prometa 2025 NAB.csv], encoding: cp1250}
+  periodic: {path: [counts2025.zip, csv 2025.zip, Struktura prometa 2025 PAB.csv], encoding: cp1250}
+  toll: {path: [counts2025.zip, csv 2025.zip, Struktura prometa 2025 NB.csv], encoding: cp1250}
+read: select 1
+from_members: >-
+  select "Oznaka ceste" as road, "Brojačko mjesto/Oznaka" as site, "Brojačko mjesto/Ime" as site_name, "Promet/PGDP" as aadt, try_cast("Promet/PLDP" as int) as summer,
+  "Način brojenja" as method, "Brojački odsječak/Početak" as begins, "Brojački odsječak/Kraj" as ends, replace("Brojački odsječak/Duljina (km)", ',', '.')::double as km, a.*, t.* exclude (Oznaka), p.* exclude (Oznaka)
+  from sites left join (select Oznaka, A1_PGDP::int as motorcycles, A2_PGDP::int as cars, A3_PGDP::int as vans, B1_PGDP::int as lorries_small, B2_PGDP::int as lorries_medium, B3_PGDP::int as lorries_heavy,
+    B4_PGDP::int as lorries_with_trailer, B5_PGDP::int as articulated, C1_PGDP::int as buses from automatic) a on a.Oznaka = "Brojačko mjesto/Oznaka"
+  left join (select Oznaka, IA_PGDP::int as toll_1a, I_PGDP::int as toll_1, II_PGDP::int as toll_2, III_PGDP::int as toll_3, IV_PGDP::int as toll_4 from toll) t on t.Oznaka = "Brojačko mjesto/Oznaka"
+  left join (select Oznaka, "<5,5_PGDP"::int as to_5m5, "5,5-9,1_PGDP"::int as to_9m1, "9,1-12,2_PGDP"::int as to_12m2, "12,2-16,5_PGDP"::int as to_16m5, ">16,5_PGDP"::int as over_16m5 from periodic) p on p.Oznaka = "Brojačko mjesto/Oznaka"
+
+columns:
+  source_record_id: site
+  road_ref: nullif(road, 'ner.')          # ner.: unclassified road
+  route_id: nullif(road, 'ner.')
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  length_source_m: km * 1000
+  year: "2025"
+
+extra:
+  site_name: site_name
+  from_junction: begins                   # the crossing road: Ž county road, L local road, D state road, or a place
+  to_junction: ends
+  count_method: "case method when 'NAB' then 'continuous automatic' when 'PAB' then 'periodic automatic' when 'NB' then 'toll' end"
+
+tables:
+  traffic:
+    where: regexp_matches(aadt, '^\d+$')  # ". . .": no data, two sites
+    unit: vehicles/day
+    value: aadt
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    columns:
+      aadt_single_unit: lorries_small + lorries_medium + lorries_heavy + buses       # continuous counters only
+      aadt_combination: lorries_with_trailer + articulated
+    extra:
+      aadt_summer: summer                 # PLDP, average daily traffic in summer
+      aadt_heavy: coalesce(lorries_small + lorries_medium + lorries_heavy + buses + lorries_with_trailer + articulated, toll_3 + toll_4)
+      aadt_motorcycles: motorcycles
+      aadt_cars: cars
+      aadt_vans: vans
+      aadt_lorries_small: lorries_small
+      aadt_lorries_medium: lorries_medium
+      aadt_lorries_heavy: lorries_heavy
+      aadt_buses: buses
+      aadt_toll_group_1a: toll_1a         # motorcycles, tricycles, quadricycles
+      aadt_toll_group_1: toll_1           # two axles, up to 1.90 m high
+      aadt_toll_group_2: toll_2           # two axles, higher, up to 3,500 kg; or up to 1.90 m with a trailer
+      aadt_toll_group_3: toll_3           # two or three axles, over 3,500 kg; and the vans of group 2 with a trailer
+      aadt_toll_group_4: toll_4           # over 3,500 kg with four or more axles, also counted with those of the trailer
+      aadt_up_to_5m5: to_5m5
+      aadt_5m5_to_9m1: to_9m1
+      aadt_9m1_to_12m2: to_12m2
+      aadt_12m2_to_16m5: to_16m5
+      aadt_over_16m5: over_16m5
+
+areas: {HR: }
+
+expected:                                 # sites with a number, counted with Python's csv module
+  traffic: {rows: select 912}
+
+sample:
+  against: the publisher's three tables of volumes by kind of vehicle, by site (they have no lines, and 92 sites, mostly periodic ones, are not in them)
+  where: extra->>'count_method' = 'continuous automatic'
+  max_offset_m: 0
+  sql: >-
+    select Oznaka, PGDP, null::geometry from (select Oznaka, PGDP from automatic union all select Oznaka, PGDP from periodic union all select Oznaka, PGDP from toll)

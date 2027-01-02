@@ -1,0 +1,70 @@
+# Alaska, posted speed limits of the roads in the state's road inventory, as events along its routes. Codes: the service's own coded values.
+id: us_ak_akdot_speed_limit
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    limits: {url: "https://services.arcgis.com/r4A0V7UzH9fcLVvv/arcgis/rest/services/Speed_Limit_AKDOT/FeatureServer/0"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json:
+    url: https://www.arcgis.com/sharing/rest/content/items/be2eb373f6e54dd4abf2d40661a9789e?f=json
+    says: ['permits users to access, download, copy, analyze, modify, and redistribute the data associated with this item', 'including commercial use']
+
+# 90 rows whose editor's comment says "Google Maps" are left out. Other comments name staff, so only their sense is kept (`note`).
+# In the files of five boroughs and cities one value stands on 94 to 99% of the length, which looks like a default of the area (`filled`): a flag, the basis stays the publisher's.
+read: >-
+  select r.*, g as line, case when c ilike '%statue%' or c ilike '%business district%' then 'statute'
+  when c ilike '%GIS%' then 'local GIS'
+  when regexp_matches(c, '(?i)no signs?\b|no actual|no posted|carr(y|ied)|neighbou?ring|surrounding|previous route|based on|taken from|discussion|per region|side of') then 'inferred' when c ilike '%sign%' then 'sign' end as note,
+  (c, Speed) in (('Mat-Su Borough GIS', '25'), ('Kenai Peninsula Borough GIS', '30'), ('Fairbanks GIS', '25'), ('Valdez GIS', '20'), ('Juneau GIS', '20')) as filled
+  from (select *, coalesce(Edit_Comment, '') as c from (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","From_MPT":"DOUBLE","To_MPT":"DOUBLE","Edit_Comment":"VARCHAR",
+  "Speed":"VARCHAR","Collection_Source":"INTEGER","Collection_Year":"INTEGER","Route_ID":"VARCHAR","Route_Name":"VARCHAR","Seg_Length_Miles":"DOUBLE"}')), ST_GeomFromGeoJSON(f->'geometry') as g
+  from (select unnest(features) as f from read_json('{dir}/limits.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000)))) r where c not ilike '%google%'
+
+columns:
+  source_record_id: OBJECTID::varchar     # the service's row number; the publisher's event id changes with every load as well
+  road_name: Route_Name
+  route_id: Route_ID
+  route_from: From_MPT                    # miles
+  route_to: To_MPT
+  direction: "'unknown'"
+  length_source_m: Seg_Length_Miles * 1609.344
+  year: Collection_Year
+  geometry: line
+
+extra:
+  collected_by: >-
+    case Collection_Source when 1 then 'ADOT&PF GPS' when 2 then 'ADOT&PF Design File' when 3 then 'Navstar' when 4 then 'Mandli' when 5 then 'Digitized From Imagery'
+    when 6 then 'Pavement Management' when 7 then 'City' when 8 then 'Borough' when 9 then 'Native Corporation' when 10 then 'Change Order' when 11 then 'Other'
+    when 12 then 'HPMS Collector' when 13 then 'Fugro' end
+  value_from: note                        # sense of the editor's comment: a sign, the GIS of a borough or city, the statute, or a neighbouring road
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: Speed
+    basis: "case note when 'statute' then 'statutory_default' when 'inferred' then 'unknown' else 'posted' end"   # alias of the column: "Posted Speed Limit"; `inferred`: the editor's own comment says that there is no sign, or takes the limit from elsewhere
+    valid_range: [5, 75]
+    flags:
+      suspected_class_default: filled
+    no_value_codes: {'999': value_missing}   # ramps and boardwalks, say most comments
+
+areas: {US-AK: }
+
+expected:                                 # the server's count on 2026-12-22, less the 90 rows with "Google" in the comment
+  speed_limits: {rows: select 20410 - 90}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services.arcgis.com/r4A0V7UzH9fcLVvv/arcgis/rest/services/Speed_Limit_AKDOT/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,Speed", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'Speed', ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

@@ -1,0 +1,160 @@
+# Ontario Road Network, road net elements with their event tables. The package holds everything in one folder named after
+# its date and is replaced every week, so the folder name below changes with it.
+# Fields: "ORN Road Net Element - User Guide", https://www.publicdocs.mnr.gov.on.ca/mirb/ORN%20Road%20Net%20Element%20-%20User%20Guide-EN.docx
+# In Cambridge the Region of Waterloo's own layer of roads (the one of ca_on_waterloo_region_aadt, field SpeedZone) has 40 km/h on 382 km where this file has 50. Which is right is not known; nothing is changed.
+id: ca_on_orn_speed_limit
+
+fetch:
+  method: file
+  files:
+    ORNELEM.zip: https://ws.gisetl.lrc.gov.on.ca/fmedatadownload/Packages/ORNELEM.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.arcgis.com/sharing/rest/content/items/2fd52bccdb77479da0133c86545503f8?f=json", says: ['Open Government Licence', 'including for commercial purposes']}
+  licence.html: {url: "https://www.ontario.ca/page/open-government-licence-ontario", says: ['Copy, modify, publish, translate, adapt, distribute']}
+  licensed_sources.docx: {url: "https://www.publicdocs.mnr.gov.on.ca/mirb/Ontario%20Road%20Network-Licensed%20Sources.docx", says: []}
+
+# One row per speed limit event, on its stretch of the element's line. 9% of events run against the line (from > to); the
+# measures are still metres from the line's start. NAD83 is taken as WGS84, as the publisher's own service does.
+read: >-
+  select s.*, s.element as route, ST_Force2D(case when lo <= 0 and hi >= LENGTH - 0.002 then geom
+  else ST_LocateBetween(geom, lo, hi) end) as line, DIRECTION, ELEM_TYPE, TOLL_ROAD, EXIT_NUM, NID, ACCURACY, ACQTECH
+  from (select EVENT_ID event_id, ORN_ROAD_NET_ELEMENT_ID element, FROM_MEASURE::double f, TO_MEASURE::double t,
+  least(f, t) lo, greatest(f, t) hi, SPEED_LIMIT, AGENCY_NAME, EFFECTIVE_DATETIME
+  from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_SPEED_LIMIT.csv')) s
+  left join ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_NET_ELEMENT.shp') e
+  on s.element = e.OGF_ID::bigint::varchar
+
+converter: rst.events
+events:
+  road_class: &event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_CLASS.csv')
+    element: ORN_ROAD_NET_ELEMENT_ID
+    from: FROM_MEASURE
+    to: TO_MEASURE
+    value: ROAD_CLASS
+  lanes:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_NUMBER_OF_LANES.csv')
+    value: NUMBER_OF_LANES::int
+  pavement:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_SURFACE.csv')
+    value: PAVEMENT_STATUS
+  surface_type:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_SURFACE.csv')
+    value: nullif(SURFACE_TYPE, '')
+  street_name:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_OFFICIAL_STREET_NAME.csv')
+    value: FULL_STREET_NAME
+  alternate_names:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ALTERNATE_STREET_NAME.csv')
+    value: FULL_STREET_NAME
+    keep: all
+  jurisdiction_left:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_JURISDICTION.csv')
+    where: STREET_SIDE in ('Both', 'Left')
+    value: JURISDICTION
+  jurisdiction_right:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_JURISDICTION.csv')
+    where: STREET_SIDE in ('Both', 'Right')
+    value: JURISDICTION
+  routes:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROUTE_NUMBER.csv')
+    value: "{'number': ROUTE_NUMBER, 'shield': lower(nullif(SHIELD_TYPE, ''))}"
+    keep: all
+  route_names:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROUTE_NAME.csv')
+    value: nullif(ROUTE_NAME_ENGLISH, '')
+    keep: all
+  structures:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_STRUCTURE.csv')
+    value: "case when STRUCTURE_NAME_ENGLISH <> '' then STRUCTURE_TYPE || ': ' || STRUCTURE_NAME_ENGLISH else STRUCTURE_TYPE end"
+    keep: parts
+
+columns:
+  source_record_id: event_id
+  road_name: street_name
+  road_ref: "array_to_string(list_sort(list_distinct(list_transform(routes, lambda r: r.number))), ';')"
+  route_id: route                         # the road net element
+  route_from: f                           # metres from the start of the element
+  route_to: t
+  # Positive: "Traffic is in the same direction as the geometry". A two-way road has one limit for both ways.
+  direction: "case DIRECTION when 'Both' then 'both' when 'Positive' then 'forward' when 'Negative' then 'backward' else 'unknown' end"
+  road_type: "case when road_class = 'Ramp' then 'ramp' when DIRECTION = 'Both' then 'two_way' when DIRECTION is not null then 'one_way' end"
+  functional_class: "trim(regexp_replace(lower(road_class), '[^a-z]+', '_', 'g'), '_')"
+  functional_class_original: road_class
+  length_source_m: hi - lo
+  year: "null"                            # the publisher names none: the package is an export of the current network
+  geometry: line
+
+extra:
+  lanes: lanes
+  lanes_parts: lanes_parts
+  pavement: lower(pavement)
+  pavement_parts: pavement_parts
+  surface_type: lower(surface_type)
+  toll_road: "case when TOLL_ROAD = 'Yes' then true end"
+  exit_number: nullif(EXIT_NUM, '')
+  jurisdiction: jurisdiction_left
+  jurisdiction_right: "case when jurisdiction_right is distinct from jurisdiction_left then jurisdiction_right end"
+  alternate_names: alternate_names
+  road_name_parts: street_name_parts
+  functional_class_parts: road_class_parts
+  routes: routes
+  route_names: route_names
+  structures: structures
+  speed_agency: nullif(AGENCY_NAME, '')   # who supplied the limit; empty on 52% of rows
+  speed_effective_date: "EFFECTIVE_DATETIME[:4] || '-' || EFFECTIVE_DATETIME[5:6] || '-' || EFFECTIVE_DATETIME[7:8]"
+  national_id: NID                        # the key of the same element in Statistics Canada's National Road Network
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: SPEED_LIMIT
+    # "The maximum speed limit assigned to a road element ... in accordance with Municipal By-Laws or Provincial Law": signed
+    # limits and the statutory 50 (built-up) and 80 (elsewhere) are not told apart.
+    basis: "'unknown'"
+    valid_range: [5, 130]
+    class_default:
+      network: rows                       # every road element has a limit, so the rows are the network
+      classes: [Collector, Local / Street, Local / Strata, Local / Unknown, Resource / Recreation, Winter, Alleyway / Laneway, Service]
+      min_coverage: 0.9
+      top_values: 2
+      min_share: 0.9
+
+areas: {CA-ON: }
+
+expected:
+  speed_limits:                           # count of the live service's table on 2026-12-21
+    rows: select 587615
+
+sample:
+  against: the publisher's live map service, which gives measures in whole metres
+  max_offset_m: 1
+  by_shape: true                          # those measures can put a cut on the other side of a point of the line
+  requests:
+    events:
+      key: source_record_id
+      url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open09/MapServer/13/query
+      params: {where: "EVENT_ID in ({ids})", outFields: "EVENT_ID,ORN_ROAD_NET_ELEMENT_ID,FROM_MEASURE,TO_MEASURE,SPEED_LIMIT", f: json}
+    elements:
+      key: route_id
+      url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open09/MapServer/0/query
+      params: {where: "OGF_ID in ({ids})", outFields: "OGF_ID,LENGTH", returnGeometry: "true", returnM: "true", outSR: 4326, f: json}
+  sql: >-
+    select EVENT_ID::bigint::varchar, SPEED_LIMIT::varchar, ST_Force2D(case when least(FROM_MEASURE, TO_MEASURE) <= 0 and
+    greatest(FROM_MEASURE, TO_MEASURE) >= LENGTH - 0.002 then geom else ST_LocateBetween(geom, least(FROM_MEASURE,
+    TO_MEASURE), greatest(FROM_MEASURE, TO_MEASURE)) end) from (select unnest(a, recursive := true) from (select
+    unnest(features).attributes a from read_json('{events}', columns={features: 'STRUCT(attributes STRUCT(EVENT_ID DOUBLE,
+    ORN_ROAD_NET_ELEMENT_ID DOUBLE, FROM_MEASURE DOUBLE, TO_MEASURE DOUBLE, SPEED_LIMIT INT))[]'})))
+    join ST_Read('{elements}') on OGF_ID = ORN_ROAD_NET_ELEMENT_ID

@@ -1,0 +1,70 @@
+# Austria, reference network GIP, open export 26.04 of 8 July 2026: greatest height, width, weight and length of a link, and bans of lorries. Where the two files have different numbers there is no value; both numbers are in `limit_original`. How the files are read, and what the three kinds of bans are: rst/gip_limits.py.
+# Units: "Höhenbeschränkung in Metern", "Tonnagebeschränkung in Tonnen" (https://www.gip.gv.at/assets/downloads/2509_dokumentation_gipat_ogd.pdf); fields: table 18 of the format description (GIP_2.0_OGD_2604.pdf).
+# The publisher writes that anybody who uses the data has to check with knowledge of the matter whether they are plausible ("erfordert eine fachliche Plausibilitätskontrolle").
+id: at_gip_limits
+
+fetch:
+  method: file
+  files:
+    truck.txt.gz: https://open.gip.gv.at/ogd/A_routingexport_ogd_split.zip#idf_LINK_2_TRUCK.txt                  # one table of a zip of 5.5 GB
+    zone_bans.txt.gz: https://open.gip.gv.at/ogd/A_routingexport_ogd_split.zip#idf_TRUCK_RESTRICTION.txt
+    zone_links.txt.gz: https://open.gip.gv.at/ogd/A_routingexport_ogd_split.zip#idf_LINK_2_TRUCK_RESTRICTION.txt
+    network.zip: https://open.gip.gv.at/ogd/B_gip_network_ogd.zip                                                  # the same file as in at_gip_ogd (4 GB); copy it from there with its line of state.json
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_description.pdf: {url: "https://www.gip.gv.at/assets/downloads/datensatz_beschreibung2604.pdf", sha256: 4316bda1ca32ff31c7abe0a5f54d53dae1d4c17a9e508a184b5e5b97c76ea459}   # section 1: CC BY 4.0, "Datenquelle: gip.gv.at"
+  national_portal.json: {url: "https://www.data.gv.at/api/hub/search/datasets/3fefc838-791d-4dde-975b-a4131a54e7c5", says: ['creativecommons.org/licenses/by/4.0', 'GIP']}
+
+unpack: [network.zip]                     # 7.7 GB; read inside the zip it does not end
+converter: rst.gip_limits
+read: >-
+  select short_id::int as short_id, object_id, edge_short_id, name_text_hr as name, access_tow::int as access_tow, access_bkw::int as access_bkw, abutter_car, functional_class::int as fc, form_of_way::int as form, construction_state::int as state, edge_category as category,
+  regional_code, max_width, max_height, max_weight, length, geom::geometry as geom from st_read('{unpacked}/gip_network_ogd.gpkg', layer='LINK')
+
+columns:
+  source_record_id: rid                   # kind of row and SHORT_ID of the link, or of the link's row in the zone table
+  county: regional_code                   # AT and digits: 1 Burgenland, 2 Carinthia, 3 Lower Austria, 4 Upper Austria, 5 Salzburg, 6 Styria, 7 Tyrol, 8 Vorarlberg, 9 Vienna
+  road_name: nullif(trim(name), '')
+  route_id: edge_short_id::varchar        # section of the reference network, as in at_gip_ogd
+  direction: way                          # a size has none
+  road_type: case when state in (1, 2, 3, 4) then 'unbuilt' when form in (10, 12) then 'ramp' end
+  functional_class: >-
+    case fc when 0 then 'transnational' when 1 then 'transregional' when 2 then 'supralocal' when 3 then 'regional' when 4 then 'between_municipalities'
+    when 5 then 'main_local' when 6 then 'collector' when 7 then 'local_access' when 8 then 'other_road' when 10 then 'cycle_or_footpath' when 11 then 'farm_track'
+    when 12 then 'other_track' when -1 then null else 'other' end
+  functional_class_original: fc::varchar
+  length_source_m: length
+  year: "2026"                           # "Datenstand GIP 26.04", "Stand: April 2026": the data set description, page 1
+  geometry: geom
+
+tables:
+  restrictions:
+    signs_compared: {places: 4, equal: 4}
+    where: "true"
+    columns:
+      kind: kind
+      limit_original: "case when in_truck_table <> in_network_file then concat_ws(' / ', in_truck_table::varchar, in_network_file::varchar) else value::varchar end"      # the truck table's first
+      limit_unit: unit
+      limit_value: case when in_truck_table is null or in_network_file is null or in_truck_table = in_network_file then value end      # null where the two files have different numbers: the publisher does not say which holds
+      weight_meaning: case when kind = 'weight' then 'unknown' end    # the standard says "über 5,5 t Gesamtgewicht" and not whether the papers' or the real weight counts
+      vehicles: case when kind = 'ban' then 'truck' end               # limit_value of a ban: lorries with a total weight from this up
+      vehicles_original: vehicles_word
+      applies_when: words                 # of a zone the name, which mostly says who may pass: "ausgenommen Zielverkehr", "LKW Ausnahme Gemeinde …"
+      basis: "'registered'"
+      drawn_at: "'stretch'"               # the whole link; the place on it is not given
+    extra: {ban_origin: case when kind = 'ban' then what end, zone: zone, truck_table: in_truck_table, network_file: in_network_file, link: object_id, category: category, form_of_way: form}
+
+flags:
+  unbuilt: coalesce(state in (1, 2, 3, 4), false)
+  publisher_files_differ: coalesce(differ, false)               # one of the two files has the limit and the other none, or they have different numbers
+  stands_for_no_trucks: kind = 'weight' and value = 3.5       # often a ban of lorries and no weak bridge
+  destination_decides: what in ('through', 'zone')
+  class_and_name_differ: coalesce(what = 'zone' and vehicles_word = 'TRUCK_TYPE 2' and value is null, false)       # the name says 26 t, the class 7.5 t: no number is given
+  vehicle_class_not_described: coalesce(what = 'zone' and vehicles_word not in ('TRUCK_TYPE 1', 'TRUCK_TYPE 2'), false)   # classes 4 and 5
+
+areas: {AT: }
+
+expected: {restrictions: {rows: select 89614}}   # counted with Python alone: 2,731 heights, 500 widths, 29,742 weights, 788 lengths; bans: 23,323 of access, 5,316 of through traffic, 27,214 of zones
+
+# No second copy at the publisher, so no `sample`. On 2026-12-23, 44 random rows (heights 8, widths 4, weights 10, lengths 4, bans 6 of each kind) were read again from the same files with Python's zipfile, sqlite3 and csv:
+# number, direction, words, section, both ends and the number of points were equal, but for one zone ban flagged class_and_name_differ, which has no number here on purpose.

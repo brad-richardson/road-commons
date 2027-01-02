@@ -1,0 +1,70 @@
+# Thailand, province of Chaiyaphum: average daily traffic of 2025 (BE 2568) at the 31 survey points of the Department of Highways, with the counts by kind of vehicle and the totals of 2021 to 2024. No lines and no coordinates: the road number, the
+# control section and the kilometer of the point. The road's code is the key.
+#
+# TOTAL is the sum of the twelve classes (on all 154 rows), so it is a number of vehicles, although the file is called pcu-traffic-update; motorcycles (MC) and bicycles and tricycles (BD) are in it. The classes are the department's own abbreviations,
+# which the page does not explain. HV_Count is the publisher's sum of heavy vehicles, for which it takes HV_Base = TOTAL without motorcycles; both stand in `extra`. Some points jump: 21,139, 48,919, 27,165 and 17,397 on road 201 in four years.
+# The page calls it "ปริมาณจราจรโดยเฉลี่ยต่อวันตลอดปี" (average daily traffic over the year), not how many days were counted.
+id: th_chaiyaphum_doh_aadt
+geometry: none
+
+fetch:
+  method: file
+  files:
+    traffic.csv: https://chaiyaphum.gdcatalog.go.th/dataset/65a01015-c490-40ff-acb2-373784ab93a5/resource/182e5774-cf7f-456c-a638-17353b7b3c27/download/pcu-traffic-update.csv
+    traffic.xlsx: https://chaiyaphum.gdcatalog.go.th/dataset/65a01015-c490-40ff-acb2-373784ab93a5/resource/23dbbbd8-2265-4c44-833b-d9e83f300c10/download/pcu-traffic-update.xlsx      # the publisher's other format, only to compare with
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://chaiyaphum.gdcatalog.go.th/dataset/nso_traffic", says: ['Open Data Common', 'ปริมาณจราจรโดยเฉลี่ยต่อวันตลอดปี']}
+  standard_1_2566.pdf: {url: "https://standard.dga.or.th/wp-content/uploads/2023/11/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8-%E0%B8%A1%E0%B8%AA%E0%B8%9E%E0%B8%A3.-1-2566.pdf", sha256: d318234c2bdba5faa3b0c0f6369463b82ef8043fac3d0dc5693a7dbd542bf0d7}   # printed p. 25-26: what G0 Open Data Common allows
+
+extensions: [excel]
+
+read: >-
+  with t as (select * from read_csv('{dir}/traffic.csv', header=true, all_varchar=true)),
+  y as (select Point_ID as id, max(TOTAL) filter (Year_BE = '2564') as y2021, max(TOTAL) filter (Year_BE = '2565') as y2022, max(TOTAL) filter (Year_BE = '2566') as y2023, max(TOTAL) filter (Year_BE = '2567') as y2024 from t group by 1)
+  select * from t join y on id = Point_ID where Year_BE = '2568'
+
+columns:
+  source_record_id: Point_ID
+  road_name: Road_Name
+  road_ref: Road_Code
+  route_id: concat_ws('-', Road_Code, Control_Section)
+  route_from: split_part(Survey_Point, '+', 1)::double + split_part(Survey_Point, '+', 2)::double / 1000      # the kilometer of the survey point
+  direction: "'unknown'"                  # the page does not say whether both directions are counted together
+  year: "2025"
+
+extra:
+  budget_or_calendar_year_be: Year_BE
+  district_office: District
+  motorcycles: MC
+  bicycles_and_tricycles: BD
+  heavy_vehicles: HV_Count
+  heavy_vehicles_base: HV_Base
+  aadt_2021: y2021
+  aadt_2022: y2022
+  aadt_2023: y2023
+  aadt_2024: y2024
+
+flags:
+  geometry_missing: "true"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: TOTAL
+    basis: "'unknown'"                    # survey points, but not how many days were counted
+    valid_range: [1, 200000]
+    flags:
+      unit_unclear: "true"                # the file is called pcu-traffic-update, but TOTAL is the sum of the vehicles
+
+areas: {TH: }
+
+expected:                                 # counted in the file with Python's csv
+  traffic: {rows: select 31}
+
+sample:
+  against: the publisher's XLSX of the same table
+  max_offset_m: 0
+  sql: >-
+    select "Point_ID", "TOTAL"::double::bigint::varchar, null::geometry from read_xlsx('{dir}/traffic.xlsx', header=true, all_varchar=true) where "Year_BE"::double = 2568 and "Point_ID" in ({ids})

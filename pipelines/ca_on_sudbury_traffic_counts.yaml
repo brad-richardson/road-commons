@@ -1,0 +1,62 @@
+# Greater Sudbury, Ontario, a volume for every street. Up to 2017 the volume is that of the year before plus 1.5% on nearly all streets (2017 on 6,173 of 6,201 sections), so
+# those are most likely projections; the city does not say so, and the basis is unknown. From 2018 on only a few hundred sections have a new value. One row per section: the newest year.
+id: ca_on_sudbury_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    rows:
+      url: https://services.arcgis.com/q3mIlR87lZlZsds3/arcgis/rest/services/Traffic_Counts_view/FeatureServer/3
+      where: TES_VOLUME > 0
+      columns: OBJECTID,ASSETID,FULLSTREETNAME,FROMSTREETNAME,TOSTREETNAME,TES_AADT_YEAR,TES_DESCRIPTION,TES_VOLUME,Shape__Length
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/b081bb5fda664ff89ba3b57f064b6c94?f=json", says: ['open-data']}
+  licence_page.html: {url: "https://www.greatersudbury.ca/city-hall/open-government/open-data/licence/", says: ['distribute or otherwise use the information in any medium, mode or format for any lawful purpose']}
+
+read: >-
+  select * from (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "ASSETID":"VARCHAR", "FULLSTREETNAME":"VARCHAR", "FROMSTREETNAME":"VARCHAR", "TOSTREETNAME":"VARCHAR", "TES_AADT_YEAR":"DOUBLE", "TES_DESCRIPTION":"VARCHAR", "TES_VOLUME":"DOUBLE", "Shape__Length":"DOUBLE"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) qualify TES_AADT_YEAR = max(TES_AADT_YEAR) over (partition by ASSETID)
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(FULLSTREETNAME), '')
+  route_id: ASSETID
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  functional_class_original: TES_DESCRIPTION
+  length_source_m: Shape__Length
+  year: TES_AADT_YEAR::int::varchar
+  geometry: line
+
+extra:
+  from: nullif(trim(FROMSTREETNAME), '')
+  to: nullif(trim(TOSTREETNAME), '')
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: TES_VOLUME::int::varchar
+    basis: "'unknown'"
+    valid_range: [1, 200000]
+
+areas: {CA-ON: }
+
+expected:                                 # the server's counts on 2026-12-22
+  traffic: {rows: select 6211}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services.arcgis.com/q3mIlR87lZlZsds3/arcgis/rest/services/Traffic_Counts_view/FeatureServer/3/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,TES_VOLUME", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'TES_VOLUME', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

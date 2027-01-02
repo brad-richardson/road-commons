@@ -1,0 +1,61 @@
+# Mozambique, primary roads: traffic of 1994, from the road file that the World Bank publishes (dataset 0041724). The same download as MZ of africa_wb_aicd_road_attributes, which has the surface; source_record_id is the same.
+#
+# The volume stands in the column TR94, which nobody explains. The dataset's page says "Data on road type, condition and traffic volume", and no other column of the file can be a volume: MANUT96 is a kind of maintenance, T_VELHO the
+# number of the section before a renumbering, SADC the number of a regional route. So TR94 is read as the traffic of 1994, vehicles a day.
+#
+# NOT COUNTED, NOT ESTIMATED, BUT NOT STATED. The road agency counted at some posts and filled the sections between them in; papers of the agency describe that for 1995 to 2003. The file does not say which section is which. Of 229 sections
+# with a neighbour on both sides, 77 have the value exactly between the two (handback/matrix/round2/deep/G09-dig2.json). So `basis` is unknown on all rows. That both directions are in it is inferred too: 403 to 521 on Vanduzi - Changara,
+# where the agency's totals of 1996 are 361 to 567.
+#
+# The section code TROÇO (T1001 ...) is the route_id: it is the key to later traffic tables of the agency. 22 sections are cut into two or more rows, and the publisher's length DIST1 is that of the whole section on each, so it stays in `extra`.
+id: mz_wb_roads_traffic_1994
+
+raw_of: africa_wb_aicd_road_attributes    # the same file, downloaded once
+
+read: >-
+  select 'MZ-' || (j->>'OGC_FID') as row_id, j->>'TROçO' as section, j->>'TR94' as volume, j->>'PAVEDTYPE' as surface_word, j, line
+  from (select json_merge_patch(to_json(t), '{"geom": null}') as j, ST_Force2D(geom) as line from ST_Read('/vsizip/{dir}/roads.zip/Mozambique_Roads.shp') t)
+  where try_cast(j->>'TR94' as double) > 0
+
+columns:
+  source_record_id: row_id
+  road_name: nullif(j->>'ROAD_NAME', '')
+  road_ref: nullif(j->>'NEWNO', '')       # N1; the older number, EN1, is in extra
+  route_id: section
+  direction: "'unknown'"
+  functional_class: "'primary'"
+  functional_class_original: j->>'TYPE'
+  year: "1994"
+  geometry: line
+
+extra:
+  how_made: "'not stated: counted values and values filled in between two counts are not told apart'"
+  road_number_before: nullif(j->>'ROADNO', '')
+  from: nullif(j->>'LOCAL_I', '')
+  to: nullif(j->>'LOCAL_F', '')
+  province: nullif(j->>'PROVINCIA', '')
+  section_km: try_cast(j->>'DIST1' as double)      # of the whole section, also where it is cut into several rows: do not add up
+  surface: nullif(surface_word, '')
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: volume
+    basis: "'unknown'"
+    valid_range: [1, 500000]
+    flags:
+      unit_unclear: "true"                # TR94 has no unit; what it is stands above
+      ferry: surface_word = 'Ferry'       # the crossing of a river on the N1, a row in each of two provinces
+
+areas: {MZ: }
+
+expected:                                 # counted from the bytes of the .dbf with Python's struct: 316 rows, 4 of them with 0
+  traffic: {rows: select 312}
+
+sample:
+  against: the publisher's second copy of the file, read live from its other address
+  max_offset_m: 0.01
+  sql: >-
+    select 'MZ-' || (j->>'OGC_FID'), j->>'TR94', line
+    from (select json_merge_patch(to_json(t), '{"geom": null}') as j, ST_Force2D(geom) as line from ST_Read('/vsizip//vsicurl/https://datacatalogfiles.worldbank.org/ddh-published-v2/0041724/1/DR0052139/mozambique_roads.zip/Mozambique_Roads.shp') t)

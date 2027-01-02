@@ -1,0 +1,201 @@
+# What the papers of a release say in place of the catalog's own notes (`quality_notes`, `coverage_notes`), by id of the source. The notes in sources/ are written for us; a reader of the release needs to know
+# what is wrong or not known in the rows that they have, not how we worked. release.py puts these in `known_faults` and `coverage` of metadata.json, and `release check` refuses words of a working note.
+#
+# sentences: {a piece of the catalog's text: what stands there instead, or nothing}. A piece that is no longer in the text stops the build.
+# whole: the text in full, `areas` with a part for one state only. `of` has a mark of the notes that it was written from (release.mark); if they change, the build stops until somebody has read them and mended this.
+sentences:
+  at_gip_ogd: {"the pipeline leaves them out.": "they are left out here."}
+  at_umgebungslaerm_strassen_2025: {"robots.txt closes both file servers to scripts, so each new edition needs a download by hand.": ""}
+  au_vic_speed_zones: {"(670 MB against 476 MB); not looked into.": "(670 MB against 476 MB); why is not known."}
+  au_wa_legal_speed_limits: {"The portal's own service, https://gisservices.mainroads.wa.gov.au/arcgis/rest/services/OpenData/RoadAssets_DataPortal/MapServer/8, rejects scripts.": ""}
+  be_bru_ville30: {"probably paths and squares (the codes were not looked up).": "probably paths and squares."}
+  br_rio_logradouros: {"28 rows without a section number are not converted; none has a limit.": "28 rows without a section number are left out; none has a limit."}
+  ca_ab_grande_prairie_county: {"Probably the same roads (not compared) as": "Probably the same roads as"}
+  ca_ab_traffic_volumes: {" (read twice, 2026-12-22)": ""}
+  ca_ns_halifax_speed_limits: {"whether it covers every road was not checked.": "whether it covers every road is not known."}
+  ca_qc_mtmd_aadt: {"The file is the GeoPackage that a person downloaded on the dataset's page on 2026-12-22; the server is closed to our scripts.": ""}
+  ca_qc_rqrr: {"so the pipeline sets basis unknown and flags": "so `basis` is `unknown`, and a flag marks"}
+  fi_digiroad_attributes: {"What exactly the width covers was not read in the publisher's manual.": "What exactly the width covers, with or without shoulders, is not known."}
+  fr_aude_trafics: {"The mean of each month is in the file and not converted.": "The publisher's file also has the mean of each month."}
+  jp_jartic_traffic_regulations: {" (the change of 2026 was seen as search excerpts of government pages)": ""}
+  lk_gazette_1763_26_speed_limits: {"What the signs say was not checked.": "Whether the signs on the road say the same is not known."}
+  nl_rws_weggeg_attributes: {"The same zip has hard shoulders (Kantstroken), entry, exit and weaving lanes, not converted yet.": "Hard shoulders and entry, exit and weaving lanes are in the publisher's file and not here."}
+  se_nvdb_hastighetsgrans: {"so it is not converted and serves as a check.": "so it is not here."}
+  se_trafikverket_adt: {"A public copy, not used:": "Another public copy:"}
+  si_dri_pldp: {"Our first copy came by script on 2026-12-22, from file addresses that the portal's robots.txt closes to scripts; the files in use were downloaded by a person from the portal's page on 2026-12-22 and are byte for byte the same.": ""}
+  uk_nh_srn_speed_limits_2025: {"averagedailyflow and averagedailytraffic are not converted:": "The publisher's fields averagedailyflow and averagedailytraffic are left out:", "The observed speeds are NEVER to be converted: they are bought from Inrix": "The publisher's observed speeds are left out: they are bought from Inrix"}
+  us_co_cdot_local_roads_attributes: {"larger local roads are in another layer (Major Roads), which was not looked at.": "larger local roads are in another layer of the publisher (Major Roads) and not here."}
+whole:
+  us_fhwa_hpms_2025:
+    of: {us_fhwa_hpms_2025: "e95bba2c1516", us_fhwa_hpms_2025_traffic: "ff8592c3b371"}
+    known_faults: >-
+      Limits: the file does not say whether a limit is on a sign or follows from a general rule. Where one limit stands on nearly all roads of a kind, the rows have the flag suspected_class_default.
+      Volumes: the file does not say which are counted. Where one volume stands on many roads of a class in a county, it was most likely given to the whole group; that is inferred from the values, and such rows have the flag
+      given_to_group. Many volumes are older than the file: see measured_date and the flag measured_over_5_years_old. A few dates, such as 1900, only hold a place.
+      The other side of a divided road can have a row of its own, with the flag non_inventory_direction.
+      Business, alternate and truck routes stand in `routes` with the number of the main road, such as US-64 for US 64 Alternate; `names` often tells them apart.
+    coverage: >-
+      In the whole country 14% of the road has a limit: 72% of the National Highway System and 7% of the local roads, in most states none of them. 33% has a volume: 62% of the Interstates, 94% of the major collectors and 14% of the local roads.
+      States differ much. A road without a row has no value in the federal file, which does not mean that it has no limit or no traffic.
+    areas:
+      US-CA: >-
+        75 km of rows on Interstates are given 25 to 40 mph between stretches of 55 to 70; they have the flag source_error_likely. Of the 6,981 km of Interstates and other freeways 1,086 km have 55 mph, 580 km of them Interstates. Where OpenStreetMap
+        differs there, it mostly has 65 or 70. 55 mph is California's limit for trucks and for cars with trailers; whether the state gave that one is not known. These rows are unchanged and have no flag.
+        The volume of road 8 at Winterhaven (39,000, the value of I-8 beside it) cannot be right and has the flag source_error_likely.
+      US-IA: "On local roads and collectors one limit stands on nearly every road of a class. Many volumes are equal because the state rounds its counts to 5 or 10."
+      US-IN: "The publisher's code 999, no limit given, stands on 75,298 rows, most of them local roads and collectors; they have no limit here. The volume of N 675 W (5,452, where 2024 has 1,351) cannot be right and has the flag source_error_likely."
+      US-KY: "Limits of minor collectors look filled in. On 98% of the length or more the limits equal the state's own road inventory."
+      US-MA: "The publisher's number of trucks with trailers is a copy of the trucks in one piece on nearly every road, so it is empty here (flag aadt_combination_trucks_not_believed) and there is no share of heavy vehicles; the copy is in `extra`. The state's own table `us_ma_aadt` has its own numbers of both."
+      US-ME: "The limits of 2025 are not here, because a fifth of them differ from 2024 and the state's own posted limits agree with 2024 there; take `us_fhwa_hpms_2024`."
+      US-MO: "The limits of 2025 are not here, because the values do not seem to belong to their roads, for example one value on all of I-70; take `us_fhwa_hpms_2024`."
+      US-NC: "39 km of rows on Interstates are given 25 to 40 mph between stretches of 55 to 70; they have the flag source_error_likely. The two numbers of trucks are the same on many roads with very different traffic, such as 1,086 and 1,319 on 134 collectors with 250 to 31,500 vehicles. They were probably taken from a count elsewhere (1,252 km); on 411 km they are more than all vehicles."
+      US-ND: "The federal agency says that this state's part lacks substantial data."
+      US-NH: "Trucks are 5.5% and 1.4% of the volume on nearly every road, Interstates too, so they are a share for the whole state and no counts."
+      US-NJ: "The federal agency says that this state's part lacks substantial data. The volume of NJ-440 at the Bayonne Bridge (127,066, between 39,653 and 33,870) cannot be right and has the flag source_error_likely."
+      US-NY: "The volume in the Lincoln Tunnel (10,893) is a tenth of New Jersey's for the same tunnel (107,868); the next piece and the year before have it too, so it has no flag."
+      US-PA: >-
+        The share of road with a limit rose from 3% in 2024 to 93% in 2025, and most local roads have 25 mph. The state's guide for this file (August 2025) says to give the limit of the vehicle code where none is posted (35 mph in urban districts,
+        25 in residential ones, 55 elsewhere), so limits on other classes can be general rules too, without a flag.
+      US-TN: "On 478 km of Interstates the publisher's sign code says US route, while its road class and its route id both say Interstate; `routes` has `I-` there. On 7,785 km of roads signed as US highways the file gives the number of the state route, and not that of the sign; `routes` is empty there."
+      US-TX: "Off the state system 97% of the 6,070 km with a limit have 35 mph, whatever the class."
+      US-VA: "On 98% of the length or more the limits equal the posted limits of the state's transportation department. The volume at the Virginia end of the Key Bridge (365, where 16,477 come in from one side) cannot be right and has the flag source_error_likely."
+      US-WI: "The limits of principal arterials and of freeways other than Interstates are not here, because they mostly do not agree with the state's own 911 road data; take `us_fhwa_hpms_2024`."
+  us_fhwa_hpms_2025_attributes:
+    of: {us_fhwa_hpms_2025_attributes: "1347fdc666e6"}
+    known_faults: >-
+      Where one number of lanes stands on 99% or more of a road class in the state, mostly 2 on local roads and collectors, the rows have the flag lanes_one_value. Many of these roads do have two lanes, but the value cannot be told from one that was filled in.
+      Medians, widths and the other columns have flags of the same kind; these also fall on values that are plainly true, such as lanes of 12 ft on motorways. The number of lanes is that of both directions together, also on a divided road, whose line lies on one side of it. On the other side `lane_count` is empty (flag lanes_doubtful) where the state repeats the total there, always says 2, or has too few rows to tell; only Indiana and Iowa give that side's own number. A lane width of 17 to 24 ft is more than one lane, probably half a street with its parking (flag lane_width_doubtful).
+      Where the publisher only says that a road is unpaved, `surface` cannot say of what it is made. A median of 30.175 m stands for 100 ft or more.
+      Business, alternate and truck routes stand in `routes` with the number of the main road, such as US-64 for US 64 Alternate; `names` often tells them apart.
+      A row without a flag can still be wrong.
+    coverage: >-
+      States have to report lanes on all federal-aid roads, surface and roughness only on the National Highway System, and widths, medians and shoulders only on sample sections; some report more. An empty cell therefore means that nothing is known,
+      not that the road is unpaved or has no shoulder. In the whole country 56% of the road has a number of lanes, 17% a surface and 11% a roughness; the shares of this state are in `attributes.csv`.
+    areas:
+      US-AK: &doubtful "A good part of the roads that the publisher calls unpaved is probably paved; they have the flag surface_doubtful."
+      US-AZ: &no_belief "Nearly all roads that the publisher calls unpaved and that could be compared with other maps are paved, so `surface` is empty there (flag surface_not_believed); the publisher's code is in `surface_original`."
+      US-CO: "`partial` control of access stands on 95% of the principal arterials, mostly roads of two lanes, so it seems to be given by class (flag access_control_suspected_default)."
+      US-IA: "The state says that 86% of its Interstates of four lanes or more have no median, which cannot be, so `median` is empty there (flag median_not_believed). On 1,168 km of principal arterials with full control of access it says the same; these rows have the flag median_doubtful."
+      US-IL: *no_belief
+      US-IN: >-
+        The state reports no unpaved road, but `other` on about 14,000 km, which is probably gravel. `access_control` is empty (flag access_control_not_believed), because the publisher's codes for `full` and `none` have most likely changed places: they say `none` on Interstates and `full` on local roads.
+        The shoulders have most likely changed sides: the wide one stands on the left. Where the right one is 0 beside a real shoulder it is empty (6,132 km, flag shoulder_width_right_not_believed); where the two differ, the rows have the flag shoulder_sides_exchanged_likely.
+      US-KY: "A good part of the roads that the publisher calls unpaved is probably paved; they have the flag surface_doubtful. Small roads are nearly all asphalt here, while the state's own file calls a fifth of the county roads unpaved. In pictures of 178 places 88% of the numbers of lanes were right."
+      US-MD: "On 12,764 km that could be compared with the state's own file of 2019, 76.5% have the same number of lanes; that file mostly has more, and may count turning lanes."
+      US-ME: "On main roads the number of lanes is known for 79%; every other state has 90% or more."
+      US-MI: *doubtful
+      US-MO: "The number of lanes is even on every row. On ramps and one-way roads (805 km) it is probably twice the true one (flag lanes_doubled_likely)."
+      US-MT: "`partial` control of access stands on nearly all principal and minor arterials, mostly roads of two lanes, so it seems to be given by class (flag access_control_suspected_default)."
+      US-NC: *doubtful
+      US-NE: "Lane widths of 17 or 18 ft stand on 3,711 km, among them a quarter of the city streets."
+      US-NY: "Lane widths of 17 to 24 ft stand on 8,564 km, nearly all in towns. One section is drawn as a point."
+      US-RI: *doubtful
+      US-SD: "`access_control` is empty (flag access_control_not_believed): the state uses the codes in another sense and gives no road full control, not even an Interstate."
+      US-TN: "On 478 km of Interstates the publisher's sign code says US route, while its road class and its route id both say Interstate; `routes` has `I-` there. On 7,785 km of roads signed as US highways the file gives the number of the state route, and not that of the sign; `routes` is empty there."
+      US-TX: "A good part of the roads that the publisher calls unpaved is probably paved; they have the flag surface_doubtful. On city and county roads `access_control` is empty (6,520 km, flag access_control_not_believed), because the publisher has full control on every one that has a value."
+      US-VT: "The state says that its Interstates have no median, which cannot be, so `median` is empty there (flag median_not_believed)."
+  us_fhwa_hpms_2024:
+    of: {us_fhwa_hpms_2024: "cf64ce1437c9"}
+    known_faults: >-
+      The file does not say whether a limit is on a sign or follows from a general rule. Where one limit stands on at least 90% of the km of a road class in a county, the rows have the flag suspected_class_default. That is a suspicion only: the common limit can be the true one. Business and alternate routes stand in `routes` with the number of the main road.
+    coverage: "This year is here only for the ten states where the file of 2025 lacks many limits or has wrong ones. `hpms_years.csv` says for each state and road class which year to take."
+    areas:
+      US-AL: "Where both years have a limit, it is the same."
+      US-AR: "Where both years have a limit, it is the same on 75% of the km."
+      US-AZ: "Where both years have a limit, it is the same on 97% of the km."
+      US-ID: "Where both years have a limit, it is the same."
+      US-ME: "The years differ on 22% of the km; there the state's own posted limits agree with 2024 at 65 of 70 places and with 2025 at one. Take 2024."
+      US-MI: "Where both years have a limit, it is the same."
+      US-MO: "On 87% of the km that both years have, 2025 has another limit, which does not seem to belong to its road. On 53 routes (6,272 km) the limits of 2024 are spread as in the state's own table on 95% of the km, those of 2025 on 17%. Take 2024."
+      US-SD: "Where both years have a limit, it is the same on 97% of the km. 65 mph on minor arterials has the flag suspected_class_default and may be true all the same."
+      US-WI: "The years differ on 24% of the km. On principal arterials the state's 911 roads agree with 2024 at 58 places and with 2025 at 15, on freeways other than Interstates at 157 against 48. Take 2024 for these two classes and 2025 for the others."
+      US-WY: "Where both years have a limit, it is the same on 86% of the km."
+  us_fhwa_hpms_2022:
+    of: {us_fhwa_hpms_2022: "5afc678c99b7"}
+    known_faults: >-
+      These are the limits of 2022; some have changed since. The file does not say whether a limit is on a sign or follows from a general rule. Business and alternate routes stand in `routes` with the number of the main road.
+    coverage: "This year is here only for five states that gave far more limits in 2022 than later, and only with the roads for which no later year has a limit; `hpms_years.csv` has the order of the years. The other side of divided roads is left out."
+    areas:
+      US-AZ: "The flag may_be_general_limit marks 25 mph, which the law gives business and residence districts, and 65, which it gives other roads: a third of the km."
+      US-LA: "The flag may_be_general_limit marks 55, 65 and 70 mph, which the law gives where nobody set another limit: 95% of the km. 55 mph stands on nearly all ramps, also beside Interstates with 70, and looks filled in (flag suspected_class_default)."
+      US-NC: "The flag may_be_general_limit marks 35 and 55 mph, 82% of the km. The state says of the same limits that they come from ordinances, and that the limit is 35 in towns and 55 outside where there is none; it does not say which rows are which."
+      US-OK: "65 mph stands on most state highways of the smaller classes. The law names no number for them; the state sets each limit. 55 mph on roads that are no state highways has the flag may_be_general_limit, for it is the law's limit on county roads."
+      US-WV: "The flag may_be_general_limit marks 55 mph, which the law gives open country roads, and 25, which it gives business and residence districts: half of the km."
+  us_fhwa_hpms_2022_attributes:
+    of: {us_fhwa_hpms_2022_attributes: "33fbb3f79c1a"}
+    known_faults: >-
+      As in `us_fhwa_hpms_2025_attributes`: where one value stands on 99% or more of a road class in the state, the rows have a flag such as lanes_one_value, and the value cannot be told from one that was filled in. The number of lanes is that of both directions together, also on a divided road.
+      A value can be out of date, and the surface most of all: gravel roads may have been paved since. Business and alternate routes stand in `routes` with the number of the main road.
+    coverage: "This year is here only for four states that gave far more surfaces in 2022 than later, and only with what no later year has for a road; `hpms_years.csv` has the order of the years. The other side of divided roads is left out."
+    areas:
+      US-MI: "On 80 km of Interstates and freeways of four lanes or more the publisher says that there is no median, which is probably wrong (flag median_doubtful)."
+      US-OK: "The publisher's lanes of one direction are the total of both on nearly every two-way road, so `lane_count_one_direction` is empty there. It says that 78% of the Interstates of four lanes or more have no median, which cannot be, so `median` is empty there (flag median_not_believed); on 755 km of other roads with full control of access the rows have the flag median_doubtful."
+  us_fhwa_hpms_2016_attributes:
+    of: {us_fhwa_hpms_2016_attributes: "0b0887fcc80c"}
+    known_faults: >-
+      Ten years old: gravel roads may have been paved since, and lanes added. Every row has the flag older_than_five_years and the year. Where one value stands on 99% or more of a road class in the state, the rows also have a flag such as lanes_one_value, and the value cannot be told from one that was filled in.
+      The number of lanes is that of both directions together, also on a divided road. Business and alternate routes stand in `routes` with the number of the main road.
+    coverage: "Surface and lanes only, for five states that gave far more of them in 2016 than later, and only where 2025 has none for a road; `hpms_years.csv` has the order of the years. The other side of divided roads is left out."
+    areas: {}
+  us_fhwa_hpms_2024_attributes:
+    of: {us_fhwa_hpms_2024_attributes: "6a0cdd469202"}
+    known_faults: >-
+      As in `us_fhwa_hpms_2025_attributes`: where one value stands on 99% or more of a road class in the state, the rows have a flag such as lanes_one_value, and the value cannot be told from one that was filled in. The number of lanes is that of both directions together, also on a divided road.
+      A value can be out of date, and the surface most of all: gravel roads may have been paved since. Business and alternate routes stand in `routes` with the number of the main road.
+    coverage: "This year is here only for six states where the file of 2025 lacks the surface or the lanes of many roads, and only with what 2025 does not have for a road; `hpms_years.csv` has the order of the years. The other side of divided roads is left out."
+    areas: {}
+  us_fhwa_hpms_2024_traffic:
+    of: {us_fhwa_hpms_2024_traffic: "3e4678d23bba"}
+    known_faults: >-
+      The file does not say which volumes are counted. Where one volume stands on many roads of a class in a county, it was most likely given to the whole group; that is inferred from the values, and such rows have the flag given_to_group.
+      The other rows have a value of their own or one that few roads share, which does not prove that they were counted. On roads that both years have, 63 to 92% of the km agree within 10%. Business and alternate routes stand in `routes` with the number of the main road.
+    coverage: "This year is here only for the six states where the file of 2025 lacks the volumes of many small roads. `hpms_years.csv` says which year to take."
+    areas:
+      US-GA: "Five values, 140, 320, 2250, 1750 and 360 vehicles, stand on 75% of the local roads; they also have the flag suspected_class_default. The state says that it counts a small sample of its local roads."
+      US-MI: "Some of the counts are older than 2024: see measured_date."
+      US-NY: "Some of the counts are older than 2024: see measured_date."
+
+# Why a source is not here, for readers: goes into changes.csv and the release notes if an edition before had it. The `reason` of a batch list is a note among ourselves and never gets there;
+# a source that leaves and is not named here has no reason, and the check fails. Say what we could not find out, not what an office did.
+left_out:
+  - reason: "the city's own map of its carriageways of 2026, `co_bogota_calzada`, has taken its place"
+    sources: [co_bogota_carriageway_width]
+  - reason: "part of the data may come from a company, not from the publisher; it can come back when that is clear"
+    sources: [ca_ab_grande_prairie_county, uk_nh_srn_speed_limits_2025, us_johns_creek_streets, us_johns_creek_streets_attributes]
+  - reason: "we could not tell which version of its license applies"
+    sources: [br_antt_sat_volume_speed, br_antt_speed_limit_signs, br_artesp_daily_volume, es_cyl_imd, fr_cotes_d_armor_trafics, fr_nantes_limitations_vitesse, fr_tmja_rrn, ie_dlr_special_limits_2024, kr_seoul_link_speeds_monthly, us_mesa_county_co_roads, us_san_jose_ca_streets]
+  - reason: "we found more than one statement about its license and could not tell which one applies"
+    sources: [ca_mb_winnipeg_speed_limits, de_uba_hauptverkehrsstrassen_2022, es_bizkaia_imd_2019, us_md_aadt, us_md_aadt_attributes]
+  - reason: "we found the license on another page of the publisher, but not with the data itself, and could not confirm that it covers them"
+    sources: [ca_bc_prince_george_roads, ch_fr_limitations_vitesse, co_bogota_street_regulated_speed, us_clay_county_mn_roads, us_clay_county_mn_roads_attributes, us_longview_tx_streets, us_pittsburgh_pa_streets]
+  - reason: "we could not read its terms at the publisher, or not a second time, to confirm them"
+    sources: [ca_ns_traffic_volumes, de_bast_svz_2021, de_bw_svz_2024, de_ka_geschwindigkeiten, es_mitma_mapa_trafico_2022, fr_alpes_haute_provence_trafics, lt_vialietuva_vmpei_pub, us_nyc_vzv_speed_limits, us_nyc_atvc, us_or_medford_traffic_volumes]
+  - reason: "we could not confirm that programs may fetch it from the publisher's server"
+    sources: [de_hh_hoechstgeschwindigkeiten, es_diba_imd, es_valencia_velocidad_calles, es_zaragoza_jerarquia_viaria, us_anaheim_ca_streets]
+  - reason: "its terms are the publisher's own and not a standard license, and it is not clear to us whether they allow changed copies for every use"
+    sources: [be_vlg_hoofdwegen_geluid_2021, ca_on_kitchener_traffic_volumes, ca_on_peel_traffic_count_stations, ca_on_sudbury_traffic_counts, mx_puebla_permitted_speed, th_drr_aadt, us_columbia_county_wi_roads, us_columbia_county_wi_roads_attributes, us_ma_massdot_road_inventory_2025, us_ma_massdot_road_inventory_2025_attributes, us_odessa_tx_roads, us_ottawa_county_mi_streets, us_renville_county_mn_roads, us_sd_local_roads_attributes, us_shelby_county_911_roads, us_shelby_county_911_roads_attributes]
+  - reason: "we could not find a sentence of the publisher that names a license or the public domain for these data"
+    sources: [pl_mkis_noise_major_roads_2020, us_usfs_national_forest_roads_attributes]
+  - reason: "its terms have a condition that we do not know how to pass on to you, such as a duty to cover claims against the publisher"
+    sources: [ca_on_durham_region_aadt, tw_freeway_daily_volume_reference, us_mn_metro_road_centerlines, us_mn_metro_road_centerlines_attributes, us_santa_clara_city_ca_streets, us_springfield_mo_streets, us_tn_ng911_centerlines, us_ut_ugrc_roads, us_ut_ugrc_roads_attributes]
+  - reason: "its license is an open one that this release does not take yet, because its duties differ from those of the others here"
+    sources: [nl_ienw_hoofdwegen_geluid_2022, nl_zh_verkeersintensiteit, pe_sutran_speed_cameras, us_santa_monica_ca_streets]
+  - reason: "we could not find out whether the license also covers the part that comes from others"
+    sources: [au_ga_national_roads, au_ga_national_roads_attributes, be_vlg_afgeleide_snelheidsregimes, fr_isere_trafics, it_piemonte_svr_2024, nz_rca_carriageway_attributes, nz_rca_carriageway_volumes, sk_ttsk_scitanie_2022_2023, uk_edinburgh_speed_limits, us_ak_akdot_speed_limit, us_boulder_county_co_streets, us_ky_911_centerlines, us_medford_or_roads, us_medford_or_roads_attributes]
+  - reason: "we could not find out where all of its limits come from, and so whether the license covers them"
+    sources: [us_bend_or_streets, us_chesterfield_county_va_roads, us_newport_news_va_streets]
+  - reason: "we could not confirm that its values are limits as they stand on the road"
+    sources: [ch_zh_strassenlaerm_emission, nc_bdroute, us_citrus_county_fl_streets, us_dc_ddot_roadway_block, us_mclean_county_il_streets, us_mclean_county_il_streets_attributes, us_stonecrest_ga_posted_limits]
+  - reason: "the same roads are in another source, and we do not know which of the two is better"
+    sources: [nc_dittt_speed_limits]
+  - {reason: "its volumes are given by class of road, and we could not find out for which year", sources: [africa_wb_aicd_roads]}
+  - {reason: "it is the edition of 2020; there is a newer one, whose terms are not clear to us", sources: [au_act_speed_zones_2020]}
+  - {reason: "take `fi_digiroad_nopeusrajoitus`, which has the same roads and limits and the class of each limit", sources: [fi_vayla_nopeusrajoitukset]}
+  - {reason: "its column of remarks is not ready for publication", sources: [fr_ain_bdr_axe]}
+  - {reason: "it has classes of volume and no number for a road", sources: [fr_maine_et_loire_trafics]}
+  - {reason: "the publisher calls it a test, and we could not find out whether it is meant to be used", sources: [is_vegagerdin_umferd]}
+  - {reason: "we could not tell for each line whether its volume is for one direction or both", sources: [lu_major_roads_noise_2020]}
+  - {reason: "`sk_ttsk_scitanie_2022_2023` has a newer count of the same roads", sources: [sk_ttsk_scitanie_2015]}
+  - {reason: "`uk_nh_srn_speed_limits_2025` has newer limits of the same roads", sources: [uk_nh_srn_speed_limits_2017]}
+  - {reason: "we could not find out where six of its 67 counters stand", sources: [uk_ni_traffic_counts]}
+  - {reason: "limits of height, width, length and weight are not part of this release, because a wrong one is dangerous", sources: [be_vl_limit_signs, fi_digiroad_limits, fr_dialog_limits, nl_ndw_limit_signs, no_nvdb_height_limits, no_nvdb_limit_signs]}

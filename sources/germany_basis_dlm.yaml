@@ -1,0 +1,683 @@
+# ATKIS Basis-DLM
+- id: de_nw_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Bezirksregierung Köln, Geobasis NRW
+  region: North Rhine-Westphalia, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://www.bezreg-koeln.nrw.de/geobasis-nrw/produkte-und-dienste/landschaftsmodelle
+  data_url: https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_NW_EPSG4326_2026-12-23.gpkg
+  format: GeoPackage in the data model of basemap.de, made by the survey offices together (AdV) from the state's own Basis-DLM
+  license:
+    name: Datenlizenz Deutschland – Zero – Version 2.0
+    spdx: DL-DE-ZERO-2.0
+    url: https://www.govdata.de/dl-de/zero-2-0
+    dataset_terms_url: https://www.bezreg-koeln.nrw.de/system/files/media/document/file/lizenzbedingungen_geobasis_nrw.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Geobasis NRW
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Terms of Geobasis NRW, as of 3/2020: "Es gelten die … einheitlichen Lizenzbedingungen „Datenlizenz Deutschland – Zero“ … Jede Nutzung ist ohne Einschränkungen oder Bedingungen zulässig" [any use is allowed without restrictions or conditions]. The office''s own hosts stopped answering later that day, so the file is taken from basemap.de. The page of the file: "sind die entsprechenden Lizenzverweise verlinkt" [the licences of the states are linked].'
+    read_on: '2026-12-23'
+    how: read in the office's terms (PDF) on 2026-12-23, before its hosts stopped answering
+  geometry: line
+  updated: '2026-12-20'
+  size:
+    rows: 847736
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 102740
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 1,756 km, roads that are not public 736 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state (of those that are not public only a quarter has a value). Lanes on 102,734 km, width on 36,472 km: all classified roads and 2% of municipal streets. No surface. Farm and forest ways have no value in this state and are not in the table.'
+  quality_notes: 'The widths look real: on federal, state and county roads the commonest width of a class with the same number of lanes stands on 19 to 26% of the km. The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. But of the undivided roads 3.5 to under 4.5 m wide (1,055 km), too narrow for two lanes, 96.1% have two. So every two on an undivided road is flagged as filled in (lanes_suspected_default, 89,903 km); this is our judgment from the figures, not the publisher''s word, and many of these roads will have two lanes. 1,128 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 5,214 km and three or more on 2,354 km.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_by_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Bayerische Vermessungsverwaltung (LDBV)
+  region: Bavaria, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=atkis_basis_dlm
+  data_url: https://geodaten.bayern.de/odd/m/2/basisdlm/plus/by_basisdlm_plus.zip
+  format: GeoPackage (zip), the flat edition "plus"; also NAS, shapefile and WFS
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.geodaten.bayern.de/odd/m/3/html/nutzungsbedingungen.html
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'The entry of this product in the open data portal: "CC BY 4.0". Terms page: "Eine Anfrage oder der Abschluss einer Nutzungsvereinbarung zur Nutzung dieser Daten ist nicht erforderlich" [no request or agreement is needed to use these data].'
+    read_on: '2026-12-23'
+    how: read in the product list and on the terms page
+  geometry: line
+  updated: '2026-12-20'
+  size:
+    rows: 1537097
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 169089
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads and the lanes through rest areas 1,962 km, roads that are not public 2,020 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 168,967 km, width on 116,494 km: all classified roads, 57% of the km of municipal streets and half of those that are not public. Surface on 162,377 km of roads.'
+  quality_notes: 'The widths look real: on federal, state and county roads the commonest width of a class with the same number of lanes stands on 28 to 39% of the km. Beside the widths of the road administration (de_by_baysis_attributes, 22,832 km of undivided roads with a value in both) the median difference is 0.05 m; 74% of the km agree within 0.5 m and 87% within 1 m. The model is narrower where a road widens for turning lanes, as it gives the mean of long stretches. The lanes through rest and service areas (519 km, 306 of them on motorways) have the class of their road in the model and count as slip roads here. Without them the motorways are 2,579 km long, 1% more than in the federal statistics. The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. But of the undivided roads 3.5 to under 4.5 m wide (12,026 km), too narrow for two lanes, 98.8% have two. So every two on an undivided road is flagged as filled in (lanes_suspected_default, 135,931 km); this is our judgment from the figures, not the publisher''s word, and many of these roads will have two lanes. In Bavaria the number follows the width: on 99.9% of the undivided km with a width it is one below 3.5 m and two or more from there on. So a two says that the road is at least 3.5 m wide. 19,308 km are in classes where 99% have two (lanes_one_value). 11,908 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 24,915 km and three or more on 2,244 km. The surface of roads is given as paved ("Beton, Asphalt, Pflaster") or gravel ("Geschottert, gekiest"), on all but the carriageways of divided roads; motorways, federal, state and county roads are all paved. 7,474 km of roads, nearly all municipal, are gravel.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon. Bavaria's farm ways and paths are in de_by_ways_basis_dlm.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_bw_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Landesamt für Geoinformation und Landentwicklung Baden-Württemberg (LGL)
+  region: Baden-Württemberg, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://www.lgl-bw.de/Produkte/Open-Data/
+  data_url: https://opengeodata.lgl-bw.de/data/bdlm/bdlm_bw_shp.zip
+  format: shapefile (zip); also NAS
+  license:
+    name: Datenlizenz Deutschland – Namensnennung – Version 2.0
+    spdx: DL-DE-BY-2.0
+    url: https://www.govdata.de/dl-de/by-2-0
+    dataset_terms_url: https://opengeodata.lgl-bw.de/assets/config/local/odp-disclaimer-desktop.html
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Datenquelle: LGL, www.lgl-bw.de, dl-de/by-2-0'
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'Opening text of the portal: "Für die Geobasisdaten, die im Open GeoData Portal angeboten werden, ist jedwede kommerzielle und nicht-kommerzielle Nutzung zulässig. Für jeden im Open GeoData Portal verfügbaren Datensatz gilt - soweit nicht anders gekennzeichnet - die Lizenz: Datenlizenz Deutschland - Namensnennung - Version 2.0" [any commercial and other use is allowed; the licence of every data set unless marked otherwise].'
+    read_on: '2026-12-23'
+    how: read in the portal, on the office's open data page and in its general terms (No. 11)
+  geometry: line
+  updated: '2026-10-02'
+  size:
+    rows: 2535020
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 94602
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 841 km, roads that are not public 2,176 km; besides, farm and forest ways 211,179 km and paths, cycle and foot ways 29,323 km, which are no roads. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 94,435 km, width on 32,027 km: all classified roads and 1% of municipal streets. Surface on 0 km of roads and 240,502 km of ways and paths.'
+  quality_notes: 'The widths look real: on federal, state and county roads the commonest width of a class with the same number of lanes stands on 22 to 24% of the km. The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. But of the undivided roads 3.5 to under 4.5 m wide (1,504 km), too narrow for two lanes, 84.5% have two. So every two on an undivided road is flagged as filled in (lanes_suspected_default, 75,713 km); this is our judgment from the figures, not the publisher''s word, and many of these roads will have two lanes. 1,375 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 14,444 km and three or more on 1,305 km. No surface of roads; the ways have "leicht befestigt" [lightly surfaced] or "unbefestigt" [unsurfaced], the main farm ways (61,859 km) nothing.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_mv_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Landesamt für innere Verwaltung Mecklenburg-Vorpommern (LAiV)
+  region: Mecklenburg-Vorpommern, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://www.geodaten-mv.de/dienste/basisdlm_atom
+  data_url: https://www.geodaten-mv.de/dienste/basisdlm_download?index=0&dataset=24ace62b-2ea6-44df-a72b-0e24f9f076de&file=MV_BasisDLM_25833.zip
+  format: shapefile (zip); also WFS
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.geodaten-mv.de/dienste/basisdlm_atom
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © GeoBasis-DE/M-V 2026
+    share_alike: 'no'
+    other_conditions: 'indicate if changes were made; link to the licence. AGNB 10.3: the user is liable to the office for damage from its own breaches of the terms'
+    third_party: null
+    evidence: 'The Atom feed of this file: "Es gelten keine Zugriffsbeschränkungen. Der Datensatz/Dienst steht unter der Datenlizenz „Creative Commons Namensnennung – 4.0 International (CC BY 4.0)“" [no limits on access].'
+    read_on: '2026-12-23'
+    how: read in the feed and in the office's fact sheet
+  geometry: line
+  updated: '2026-10-01'
+  size:
+    rows: 147853
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 26042
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 139 km, roads that are not public 1,081 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 26,040 km, width on 17,115 km: all classified roads and 43% of municipal streets. No surface. Farm and forest ways have no value in this state and are not in the table.'
+  quality_notes: 'The widths look real: on federal, state and county roads the commonest width of a class with the same number of lanes stands on 40 to 47% of the km. It is more on motorways (83% of 1,159 km). The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. But of the undivided roads 3.5 to under 4.5 m wide (2,312 km), too narrow for two lanes, 99.8% have two. So every two on an undivided road is flagged as filled in (lanes_suspected_default, 24,301 km); this is our judgment from the figures, not the publisher''s word, and many of these roads will have two lanes. 23,707 km are in classes where 99% have two (lanes_one_value). 5,904 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 260 km and three or more on 56 km.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_ni_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Landesamt für Geoinformation und Landesvermessung Niedersachsen (LGLN)
+  region: Lower Saxony, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://ni-lgln-opengeodata.hub.arcgis.com/
+  data_url: https://single-datasets.s3.eu-de.cloud-object-storage.appdomain.cloud/bdlm/nba_bkg_bdlm_ni.zip
+  format: shapefile (zip); also a file geodatabase
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.lgln.niedersachsen.de/startseite/wir_uber_uns_amp_organisation/allgemeine_geschafts_und_nutzungsbedingungen_agnb/allgemeine-geschafts-und-nutzungsbedingungen-agnb-97401.html
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © GeoBasis-DE/LGLN 2026, Daten geändert
+    share_alike: 'no'
+    other_conditions: 'indicate if changes were made; link to the licence. The credit has to stand beside the display; if it cannot, it may stand elsewhere, and then "Steht der Quellenvermerk nicht in unmittelbarem Zusammenhang zur Darstellung, ist die Nutzung der Geodaten dem LGLN anzuzeigen" [if the credit does not stand directly beside the display, the office has to be told of the use] (AGNB 7.2; 8.3: the user is liable to the office for damage from its own breaches)'
+    third_party: null
+    evidence: 'Terms of the LGLN, 7.1: the data of the open data page "können unter den Bedingungen der Lizenz „Creative Commons“ (CC-BY 4.0) kostenfrei intern und extern genutzt werden" [may be used free of charge under CC BY 4.0].'
+    read_on: '2026-12-23'
+    how: read in the office's terms, to which the entry of this file refers
+    hold: the terms ask the user to tell the office of the use where the credit does not stand beside the map; the owner has to decide
+  geometry: line
+  updated: '2026-12-19'
+  size:
+    rows: 784240
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 100780
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 720 km, roads that are not public 1,472 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 100,780 km, width on 31,181 km: all classified roads, no municipal streets. No surface. Farm and forest ways have no value in this state and are not in the table.'
+  quality_notes: 'The width follows from the class and the number of lanes on 99.6 to 100% of the km (motorways 7.5 m, federal roads 7 m, state roads 6 m, county roads 5.5 m with two lanes), so it is filled in and not measured; all these widths carry the flag paved_width_suspected_default. The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. Two lanes on undivided roads have no flag as filled in here: the widths follow from the lanes and cannot test them, and 21% of the undivided km have one lane. 13,686 km are in classes where 99% have two (lanes_one_value). 1 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 20,884 km and three or more on 1,538 km.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: one-lane streets; the widths are filled in'
+- id: de_rp_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Landesamt für Vermessung und Geobasisinformation Rheinland-Pfalz (LVermGeo)
+  region: Rhineland-Palatinate, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://lvermgeo.rlp.de/geodaten-geoshop/open-data
+  data_url: https://geobasis-rlp.de/data/basisdlm/current/shp/BasisDLM_SHP_RP.zip
+  format: shapefile (zip); also NAS
+  license:
+    name: Datenlizenz Deutschland – Namensnennung – Version 2.0
+    spdx: DL-DE-BY-2.0
+    url: https://www.govdata.de/dl-de/by-2-0
+    dataset_terms_url: https://lvermgeo.rlp.de/opendata
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'Open data page of the office: the data "stehen unter der Datenlizenz Deutschland – Namensnennung – Version 2.0 geldleistungsfrei zum Download und zur Online-Nutzung zur Verfügung" [free of charge, for download and online use].'
+    read_on: '2026-12-23'
+    how: read on the office's open data page
+  geometry: line
+  updated: '2026-03-30'
+  size:
+    rows: 741656
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 41571
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 474 km, roads that are not public 1,110 km; besides, farm and forest ways 86,582 km and paths, cycle and foot ways 0 km, which are no roads. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 41,499 km, width on 20,967 km: all classified roads and 2.5% of municipal streets. Surface on 0 km of roads and 86,582 km of ways and paths.'
+  quality_notes: 'The widths look real: on federal, state and county roads the commonest width of a class with the same number of lanes stands on 25 to 31% of the km. It is more on motorways (70% of 1,690 km). The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. But of the undivided roads 3.5 to under 4.5 m wide (1,305 km), too narrow for two lanes, 97.8% have two. So every two on an undivided road is flagged as filled in (lanes_suspected_default, 37,027 km); this is our judgment from the figures, not the publisher''s word, and many of these roads will have two lanes. 7,411 km are in classes where 99% have two (lanes_one_value). 1,430 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 1,757 km and three or more on 525 km. No surface of roads; the ways have "leicht befestigt" [lightly surfaced] or "unbefestigt" [unsurfaced], the main farm ways (26,686 km) and 23,094 km of others nothing.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_he_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG)
+  region: Hesse, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://opendata.hessen.de/dataset/atkis-basis-dlm
+  data_url: https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_HE_EPSG4326_2026-12-23.gpkg
+  format: GeoPackage in the data model of basemap.de, made by the survey offices together (AdV) from the state's own Basis-DLM
+  license:
+    name: Datenlizenz Deutschland – Zero – Version 2.0
+    spdx: DL-DE-ZERO-2.0
+    url: https://www.govdata.de/dl-de/zero-2-0
+    dataset_terms_url: https://opendata.hessen.de/dataset/atkis-basis-dlm
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Hessische Verwaltung für Bodenmanagement und Geoinformation
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'The state''s record: "Datenlizenz Deutschland – Zero – Version 2.0"; its service: "Jede Nutzung der Geobasisdaten und zugehörigen Metadaten ist ohne Einschränkung oder Bedingung erlaubt" [any use is allowed without restrictions or conditions]. The page of the file: "sind die entsprechenden Lizenzverweise verlinkt" [the licences of the states are linked].'
+    read_on: '2026-12-23'
+    how: read in the state's open data portal and in the capabilities of its service
+  geometry: line
+  updated: '2026-12-17'
+  size:
+    rows: 456195
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 47535
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 537 km, roads that are not public 2,047 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 47,535 km, width on 19,818 km: all classified roads and 5% of municipal streets. No surface. Farm and forest ways have no value in this state and are not in the table.'
+  quality_notes: 'The widths look real: on federal, state and county roads the commonest width of a class with the same number of lanes stands on 25 to 31% of the km. It is more on motorways (62% of 2,133 km), roads that are not public (64% of 26 km). The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. But of the undivided roads 3.5 to under 4.5 m wide (650 km), too narrow for two lanes, 94.4% have two. So every two on an undivided road is flagged as filled in (lanes_suspected_default, 40,515 km); this is our judgment from the figures, not the publisher''s word, and many of these roads will have two lanes. 4,939 km are in classes where 99% have two (lanes_one_value). 630 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 3,581 km and three or more on 946 km.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_be_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Senatsverwaltung für Stadtentwicklung, Bauen und Wohnen Berlin
+  region: Berlin, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://gdi.berlin.de/geonetwork/srv/api/records/7f44a07d-36f3-3d4c-940d-5748c15932e5
+  data_url: https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_BE_EPSG4326_2026-12-23.gpkg
+  format: GeoPackage in the data model of basemap.de, made by the survey offices together (AdV) from the state's own Basis-DLM
+  license:
+    name: Datenlizenz Deutschland – Zero – Version 2.0
+    spdx: DL-DE-ZERO-2.0
+    url: https://www.govdata.de/dl-de/zero-2-0
+    dataset_terms_url: https://www.berlin.de/sen/stadt/stadtdaten/geoinformation/liegenschaftskataster/geobasisdaten-online/nutzungsbedingungen/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Geoportal Berlin / ATKIS Basis-DLM
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Terms of the Senate department, which name ATKIS: "Für die Nutzung der Daten ist die Datenlizenz Deutschland - Zero - Version 2.0 anzuwenden" [this licence applies to the use of the data]. The page of the file: "sind die entsprechenden Lizenzverweise verlinkt" [the licences of the states are linked].'
+    read_on: '2026-12-23'
+    how: read in the record and in the terms of the department
+  geometry: line
+  updated: '2026-12-21'
+  size:
+    rows: 68670
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 7335
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 72 km, roads that are not public 801 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 7,322 km, width on 7,335 km: nearly all streets. No surface. Farm and forest ways have no value in this state and are not in the table.'
+  quality_notes: 'The widths look real: on federal roads the commonest width of a class with the same number of lanes stands on 36% of the km. The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. But of the undivided roads 3.5 to under 4.5 m wide (594 km), too narrow for two lanes, 98.9% have two. So every two on an undivided road is flagged as filled in (lanes_suspected_default, 5,906 km); this is our judgment from the figures, not the publisher''s word, and many of these roads will have two lanes. 1,027 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 415 km and three or more on 582 km.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_bb_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Landesvermessung und Geobasisinformation Brandenburg (LGB)
+  region: Brandenburg, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://geobasis-bb.de/lgb/de/agnb/
+  data_url: https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_BB_EPSG4326_2026-12-23.gpkg
+  format: GeoPackage in the data model of basemap.de, made by the survey offices together (AdV) from the state's own Basis-DLM
+  license:
+    name: Datenlizenz Deutschland – Namensnennung – Version 2.0
+    spdx: DL-DE-BY-2.0
+    url: https://www.govdata.de/dl-de/by-2-0
+    dataset_terms_url: https://geobasis-bb.de/lgb/de/agnb/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © GeoBasis-DE/LGB 2026, dl-de/by-2-0, Daten geändert
+    share_alike: 'no'
+    other_conditions: 'indicate if changes were made; link to the licence. The credit has to stand beside the display; if it cannot, it may stand elsewhere, and then "Steht der Quellenvermerk nicht in unmittelbarem Zusammenhang zur Darstellung, ist die Nutzung der Geobasisdaten der LGB anzuzeigen" [if the credit does not stand directly beside the display, the office has to be told of the use] (AGNB 6.1; 10.3: the user is liable to the office for damage from its own breaches)'
+    third_party: null
+    evidence: 'Terms of the LGB, 6.1: use "für alle derzeit bekannten sowie für alle zukünftig bekannten Zwecke kommerzieller und nicht kommerzieller Nutzung entgeltfrei unter der „Datenlizenz Deutschland – Namensnennung - Version 2.0“ erlaubt" [free of charge for any purpose under this licence]. The page of the file: "sind die entsprechenden Lizenzverweise verlinkt" [the licences of the states are linked].'
+    read_on: '2026-12-23'
+    how: read in the office's terms, to which the page of the file links
+    hold: the terms ask the user to tell the office of the use where the credit does not stand beside the map; the owner has to decide
+  geometry: line
+  updated: '2026-12-22'
+  size:
+    rows: 231735
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 40279
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 345 km, roads that are not public 4,381 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 40,272 km, width on 13,632 km: all classified roads, hardly any others. Surface on 1,000 km of roads. Farm and forest ways have no value in this state and are not in the table.'
+  quality_notes: 'The widths look real: on federal, state and county roads the commonest width of a class with the same number of lanes stands on 37 to 59% of the km. The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. But of the undivided roads 3.5 to under 4.5 m wide (457 km), too narrow for two lanes, 95.6% have two. So every two on an undivided road is flagged as filled in (lanes_suspected_default, 32,354 km); this is our judgment from the figures, not the publisher''s word, and many of these roads will have two lanes. 8,542 km are in classes where 99% have two (lanes_one_value). 455 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 5,574 km and three or more on 719 km. The surface is named only where a road is of crushed stone (1,000 km).'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_sn_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Landesamt für Geobasisinformation Sachsen (GeoSN)
+  region: Saxony, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://www.geodaten.sachsen.de/downloadbereich-basis-dlm-4168.html
+  data_url: https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_SN_EPSG4326_2026-12-23.gpkg
+  format: GeoPackage in the data model of basemap.de, made by the survey offices together (AdV) from the state's own Basis-DLM
+  license:
+    name: Datenlizenz Deutschland – Namensnennung – Version 2.0
+    spdx: DL-DE-BY-2.0
+    url: https://www.govdata.de/dl-de/by-2-0
+    dataset_terms_url: https://www.landesvermessung.sachsen.de/allgemeine-nutzungsbedingungen-8954.html
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Quelle: GeoSN, dl-de/by-2-0'
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'General terms of the GeoSN: "Die Erlaubnis entspricht dem Lizenzmuster der Datenlizenz Deutschland – Namensnennung – Version 2.0" [the permission follows this licence]. The page of the file: "sind die entsprechenden Lizenzverweise verlinkt" [the licences of the states are linked].'
+    read_on: '2026-12-23'
+    how: read in the office's terms, to which the page of the file links
+  geometry: line
+  updated: '2026-12-07'
+  size:
+    rows: 364848
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 43143
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 357 km, roads that are not public 797 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 43,133 km, width on 14,719 km: all classified roads, hardly any others. No surface. Farm and forest ways have no value in this state and are not in the table.'
+  quality_notes: 'The widths look real: on federal, state and county roads the commonest width of a class with the same number of lanes stands on 44 to 47% of the km. It is more on motorways (69% of 1,166 km), slip roads (76% of 357 km). The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. But of the undivided roads 3.5 to under 4.5 m wide (806 km), too narrow for two lanes, 75.2% have two. So every two on an undivided road is flagged as filled in (lanes_suspected_default, 34,666 km); this is our judgment from the figures, not the publisher''s word, and many of these roads will have two lanes. 616 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 6,495 km and three or more on 615 km.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_hb_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Landesamt GeoInformation Bremen
+  region: Bremen, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://www.geo.bremen.de/open-data-landingpage-15613
+  data_url: https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_HB_EPSG4326_2026-12-23.gpkg
+  format: GeoPackage in the data model of basemap.de, made by the survey offices together (AdV) from the state's own Basis-DLM
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.geo.bremen.de/open-data-landingpage-15613
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © GeoBasis-DE / Landesamt GeoInformation Bremen 2026
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'Open data page of the office: "Die offenen Daten stehen unter einer freien Lizenz (CC BY 4.0) zur Verfügung", and its page on landscape models: "Als OPEN DATA wird das Digitale Landschaftsmodell (ATKIS® Basis-DLM) bereitgestellt" [the Basis-DLM is open data]. The page of the file: "sind die entsprechenden Lizenzverweise verlinkt" [the licences of the states are linked].'
+    read_on: '2026-12-23'
+    how: read on two pages of the office; the page of the file links CC BY 4.0 for Bremen
+  geometry: line
+  updated: '2026-04-15'
+  size:
+    rows: 31806
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 2579
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 56 km, roads that are not public 134 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 2,579 km, width on 258 km: motorways and federal roads only. No surface. Farm and forest ways have no value in this state and are not in the table.'
+  quality_notes: 'The width follows from the class and the number of lanes on 99.6 to 100% of the km (motorways 7.5 m, federal roads 7 m), so it is filled in and not measured; all these widths carry the flag paved_width_suspected_default. The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. Two lanes on undivided roads have no flag as filled in here: there are no widths of narrow roads to test it with, and 16% of the undivided km have one lane. One lane is given on 433 km and three or more on 58 km.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: one-lane streets; the widths are filled in'
+- id: de_sh_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Landesamt für Vermessung und Geoinformation Schleswig-Holstein (LVermGeo SH)
+  region: Schleswig-Holstein, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://opendata.schleswig-holstein.de/dataset/atkis-digitales-basis-landschaftsmodell-basis-dlm-schleswig-holstein
+  data_url: https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_SH_EPSG4326_2026-12-23.gpkg
+  format: GeoPackage in the data model of basemap.de, made by the survey offices together (AdV) from the state's own Basis-DLM
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://opendata.schleswig-holstein.de/dataset/atkis-digitales-basis-landschaftsmodell-basis-dlm-schleswig-holstein
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © GeoBasis-DE/LVermGeo SH/CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'Record in the state''s open data portal: "Creative Commons Namensnennung – 4.0 International (CC BY 4.0)". The page of the file: "sind die entsprechenden Lizenzverweise verlinkt" [the licences of the states are linked].'
+    read_on: '2026-12-23'
+    how: read in the state's open data portal
+  geometry: line
+  updated: '2025-11-03'
+  size:
+    rows: 201235
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 34790
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 194 km, roads that are not public 519 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 34,777 km, width on 11,244 km: all classified roads and 1% of municipal streets. Surface on 2 km of roads. Farm and forest ways have no value in this state and are not in the table.'
+  quality_notes: 'The widths look real: on federal, state and county roads the commonest width of a class with the same number of lanes stands on 24 to 26% of the km. The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. But of the undivided roads 3.5 to under 4.5 m wide (388 km), too narrow for two lanes, 88.4% have two. So every two on an undivided road is flagged as filled in (lanes_suspected_default, 26,135 km); this is our judgment from the figures, not the publisher''s word, and many of these roads will have two lanes. 355 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 7,114 km and three or more on 326 km. The surface is named on 2 km only.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_hh_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Landesbetrieb Geoinformation und Vermessung Hamburg (LGV)
+  region: Hamburg, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://basemap.de/open-data/
+  data_url: https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_HH_EPSG4326_2026-12-23.gpkg
+  format: GeoPackage in the data model of basemap.de, made by the survey offices together (AdV) from the state's own Basis-DLM
+  license:
+    name: Datenlizenz Deutschland – Namensnennung – Version 2.0
+    spdx: DL-DE-BY-2.0
+    url: https://www.govdata.de/dl-de/by-2-0
+    dataset_terms_url: https://basemap.de/open-data/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung (LGV), dl-de/by-2-0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'The page of the file links Datenlizenz Deutschland – Namensnennung – Version 2.0 for Hamburg. The page of the file: "sind die entsprechenden Lizenzverweise verlinkt" [the licences of the states are linked].'
+    read_on: '2026-12-23'
+    how: read on the page of the file; Hamburg's own pages did not answer
+  geometry: line
+  updated: '2026-12-19'
+  size:
+    rows: 33950
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 4297
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 78 km, roads that are not public 203 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 4,297 km, width on 1,218 km: motorways, federal roads and 22% of the other streets. No surface. Farm and forest ways have no value in this state and are not in the table.'
+  quality_notes: 'The widths look real: on federal roads the commonest width of a class with the same number of lanes stands on 34% of the km. The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. Two lanes on undivided roads have no flag as filled in here: there are no widths of narrow roads to test it with, and 22% of the undivided km have one lane, 6% three or more. One lane is given on 911 km and three or more on 357 km.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_sl_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Landesamt für Vermessung, Geoinformation und Landentwicklung Saarland (LVGL)
+  region: Saarland, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://basemap.de/open-data/
+  data_url: https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_SL_EPSG4326_2026-12-23.gpkg
+  format: GeoPackage in the data model of basemap.de, made by the survey offices together (AdV) from the state's own Basis-DLM
+  license:
+    name: Datenlizenz Deutschland – Namensnennung – Version 2.0
+    spdx: DL-DE-BY-2.0
+    url: https://www.govdata.de/dl-de/by-2-0
+    dataset_terms_url: https://basemap.de/open-data/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © GeoBasis DE/LVGL-SL 2026, dl-de/by-2-0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'The state''s feeds and catalogue records: "Datenlizenz Deutschland Namensnennung 2.0 ... Es gelten keine Zugriffsbeschränkungen" [no limits on access]; the page of the file links the same licence. The page of the file: "sind die entsprechenden Lizenzverweise verlinkt" [the licences of the states are linked].'
+    read_on: '2026-12-23'
+    how: read on the page of the file and in the state's record; the state's own terms page did not answer
+  geometry: line
+  updated: '2026-11-27'
+  size:
+    rows: 145588
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 8294
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 210 km, roads that are not public 100 km; besides, farm and forest ways 7,920 km and paths, cycle and foot ways 3,885 km, which are no roads. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 8,293 km, width on 3,399 km: all classified roads and 16% of municipal streets. Surface on 3,368 km of roads and 11,805 km of ways and paths.'
+  quality_notes: 'The widths look real: on federal, state and county roads the commonest width of a class with the same number of lanes stands on 24 to 29% of the km. It is more on motorways (83% of 470 km), slip roads (61% of 210 km). The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. Two lanes on undivided roads have no flag as filled in here: of the undivided roads 3.5 to under 4.5 m wide (158 km) 45% have two and the others one, so the state does tell them apart. 87 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 921 km and three or more on 74 km. Asphalt is named on the classified roads and 16% of municipal streets, where the width is given too; the ways have "leicht befestigt" [lightly surfaced] or "unbefestigt" [unsurfaced].'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_th_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Thüringer Landesamt für Bodenmanagement und Geoinformation (TLBG)
+  region: Thuringia, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://basemap.de/open-data/
+  data_url: https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_TH_EPSG4326_2026-12-23.gpkg
+  format: GeoPackage in the data model of basemap.de, made by the survey offices together (AdV) from the state's own Basis-DLM
+  license:
+    name: Datenlizenz Deutschland – Namensnennung – Version 2.0
+    spdx: DL-DE-BY-2.0
+    url: https://www.govdata.de/dl-de/by-2-0
+    dataset_terms_url: https://basemap.de/open-data/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © GDI-Th, dl-de/by-2-0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'The page of the file links Datenlizenz Deutschland – Namensnennung – Version 2.0 for Thuringia; the state''s record in the national catalogue says CC BY 4.0 with "keine Zugriffsbeschränkungen". Both ask for the credit only; the first is followed. The page of the file: "sind die entsprechenden Lizenzverweise verlinkt" [the licences of the states are linked].'
+    read_on: '2026-12-23'
+    how: read on the page of the file and in the state's record; the state's own terms page did not answer
+  geometry: line
+  updated: '2026-12-22'
+  size:
+    rows: 230148
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 26294
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 157 km, roads that are not public 556 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 26,221 km, width on 26,293 km: all roads, municipal streets too. No surface. Farm and forest ways have no value in this state and are not in the table.'
+  quality_notes: 'The widths look real: on federal, state and county roads the commonest width of a class with the same number of lanes stands on 35 to 39% of the km. The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. But of the undivided roads 3.5 to under 4.5 m wide (5,367 km), too narrow for two lanes, 99.8% have two. So every two on an undivided road is flagged as filled in (lanes_suspected_default, 23,589 km); this is our judgment from the figures, not the publisher''s word, and many of these roads will have two lanes. 3,281 km are in classes where 99% have two (lanes_one_value). 8,648 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 1,029 km and three or more on 616 km.'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_st_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Straßen und Wege
+  publisher: Landesamt für Vermessung und Geoinformation Sachsen-Anhalt (LVermGeo ST)
+  region: Saxony-Anhalt, Germany, all roads and farm roads
+  kind:
+  - road_attribute
+  landing_url: https://basemap.de/open-data/
+  data_url: https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_ST_EPSG4326_2026-12-23.gpkg
+  format: GeoPackage in the data model of basemap.de, made by the survey offices together (AdV) from the state's own Basis-DLM
+  license:
+    name: Datenlizenz Deutschland – Namensnennung – Version 2.0
+    spdx: DL-DE-BY-2.0
+    url: https://www.govdata.de/dl-de/by-2-0
+    dataset_terms_url: https://basemap.de/open-data/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © GeoBasis-DE / LVermGeo ST, dl-de/by-2-0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'The state''s record in the national catalogue: "Datenlizenz Deutschland Namensnennung 2.0 ... Es gelten keine Zugriffsbeschränkungen" [no limits on access]. The page of the file: "sind die entsprechenden Lizenzverweise verlinkt" [the licences of the states are linked].'
+    read_on: '2026-12-23'
+    how: read on the page of the file and in the state's record; the state's own terms page did not answer
+  geometry: line
+  updated: '2026-12-22'
+  size:
+    rows: 196695
+    rows_how: one for each line with a width, a number of lanes or a surface; the middle line of divided roads, which has none, is left out
+    road_km: 28013
+    road_km_how: length of the drawn lines, a divided road as two carriageways; slip roads of motorways 209 km, roads that are not public 923 km. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: 'All roads and streets of the state. Lanes on 28,008 km, width on 28,012 km: all roads, municipal streets too. Surface on 53 km of roads. Farm and forest ways have no value in this state and are not in the table.'
+  quality_notes: 'The widths look real: on federal, state and county roads the commonest width of a class with the same number of lanes stands on 35 to 58% of the km. It is more on motorways (75% of 1,067 km). The width is of all that is paved, shoulders included, to 0.5 m, as the mean of a stretch of at least 500 m. Lanes: the object catalogue of the model (GeoInfoDok 7.1.2, attribute FSZ) says "die tatsächliche Anzahl der Fahrstreifen" [the actual number of lanes] and names no default. But of the undivided roads 3.5 to under 4.5 m wide (6,085 km), too narrow for two lanes, 99.7% have two. So every two on an undivided road is flagged as filled in (lanes_suspected_default, 26,138 km); this is our judgment from the figures, not the publisher''s word, and many of these roads will have two lanes. 23,488 km are in classes where 99% have two (lanes_one_value). 8,063 km with two lanes are under 4.5 m wide (lanes_doubtful). One lane is given on 290 km and three or more on 443 km. The surface is named only where a road is of crushed stone (53 km).'
+  match_notes: The road number is in road_ref; a road with two numbers has both, with a semicolon.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: widths of the classified roads'
+- id: de_by_ways_basis_dlm
+  name: Digitales Basis-Landschaftsmodell (ATKIS Basis-DLM), Wege
+  publisher: Bayerische Vermessungsverwaltung (LDBV)
+  region: Bavaria, Germany, farm and forest ways, tracks and paths
+  kind:
+  - road_attribute
+  landing_url: https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=atkis_basis_dlm
+  data_url: https://geodaten.bayern.de/odd/m/2/basisdlm/plus/by_basisdlm_plus.zip
+  format: GeoPackage (zip), the flat edition "plus"; also NAS, shapefile and WFS
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.geodaten.bayern.de/odd/m/3/html/nutzungsbedingungen.html
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'The entry of this product in the open data portal: "CC BY 4.0". Terms page: "Eine Anfrage oder der Abschluss einer Nutzungsvereinbarung zur Nutzung dieser Daten ist nicht erforderlich" [no request or agreement is needed to use these data].'
+    read_on: '2026-12-23'
+    how: read in the product list and on the terms page
+  geometry: line
+  updated: '2026-12-20'
+  size:
+    rows: 1728219
+    rows_how: one for each line of the two layers of ways, all with a surface
+    road_km: 335189
+    road_km_how: 'length of the drawn lines, none of them roads: farm and forest ways 290,720 km, paths, cycle and foot ways 44,469 km. Measured 2026-12-23'
+  populated_pct: 100
+  coverage_notes: 'All ways and paths of the state. No width and no lanes: the model has only the class "<= 2m" or "> 2m" for paths, kept in `extra`.'
+  quality_notes: 'The publisher has two words for a surface: OFM/ABZ (paved, gravel, grown) on main farm ways, cycle and foot ways, and BEF ("leicht befestigt" [lightly surfaced], "unbefestigt" [unsurfaced]) on the others. On main farm ways the surface is a real statement: of 119,635 km, 77% are gravel, though the catalogue calls this class a way "mit fester Fahrbahndecke" [with a firm surface]. All Wirtschaftswege are lightly surfaced and all Fahrwegspuren unsurfaced, by the definition of these classes; they carry the flag surface_one_value.'
+  match_notes: The roads of the same file are in de_by_basis_dlm.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: ways, not roads'

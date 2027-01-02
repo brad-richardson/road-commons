@@ -1,0 +1,79 @@
+# Clay County, Minnesota, the road itself: surface and lanes of every road, with a few rows of the counties around it. The files are those of us_clay_county_mn_roads (limits), copied;
+# source_record_id is the same there.
+id: us_clay_county_mn_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://gis23.claycountymn.gov/arcgis/rest/services/OpenData/Road_Centerlines/MapServer/0
+      columns: ST_CONCAT,CARTOCLASS,ONEWAY,ROUTESPEED,CO_NAME_L,FUNCTIONAL_CLASS,NUM_LANES,SURF_TYPE,ROUTE_SYS
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/713f9b639b2449f29f5abd2fa3e218e2/data?f=json", says: ['GIS information is in the public domain and may be copied without permission']}
+
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, ST_CONCAT VARCHAR, CARTOCLASS VARCHAR, ONEWAY VARCHAR, ROUTESPEED DOUBLE, CO_NAME_L VARCHAR, FUNCTIONAL_CLASS VARCHAR, NUM_LANES VARCHAR, SURF_TYPE VARCHAR, ROUTE_SYS VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages)
+  select *, nullif(trim(CO_NAME_L), '') as county_name, nullif(trim(CARTOCLASS), '') as class from roads
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(ST_CONCAT), '')
+  # "T (To Point Against Arc), F (From Point With Arc), B (Both)": "the direction of traffic movement in relation to the FROM and TO nodes (i.e. direction of digitization)" (the state standard that the county follows, element 5.3, page 17,
+  # https://mn.gov/mngeo/assets/MN_GAC_Road_Centerline_Data_Standard_tcm1235-753547.pdf; the county's own schema: https://www.claycountymn.gov/DocumentCenter/View/18686/Clay-County-Road-Centerline-Schema)
+  direction: "case trim(ONEWAY) when 'F' then 'forward' when 'T' then 'backward' when 'B' then 'both' else 'unknown' end"
+  road_type: "case when trim(ONEWAY) in ('F', 'T') then 'one_way' when trim(ONEWAY) = 'B' then 'two_way' end"
+  functional_class_original: class
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes:
+        value: "case when trim(ONEWAY) = 'B' then nullif(nullif(trim(NUM_LANES), ''), '0') end"
+        valid_range: [1, 16]
+      # A one-way line, such as each side of a divided road or a ramp, has its own lanes.
+      lanes_forward:
+        value: "case when trim(ONEWAY) = 'F' then nullif(nullif(trim(NUM_LANES), ''), '0') end"
+        valid_range: [1, 12]
+      lanes_backward:
+        value: "case when trim(ONEWAY) = 'T' then nullif(nullif(trim(NUM_LANES), ''), '0') end"
+        valid_range: [1, 12]
+      surface:
+        value: "nullif(trim(SURF_TYPE), '')"
+        codes: {Bituminous: asphalt, Concrete: concrete, Paved: paved, Other Paved: paved, Gravel/Aggregate: gravel, Dirt/Unimproved: dirt, Dirt: dirt, Unimproved: dirt}
+    extra:
+      functional_class: nullif(trim(FUNCTIONAL_CLASS), '')
+      route_system: nullif(trim(ROUTE_SYS), '')
+
+areas: {US-MN: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where ((case when trim((p->>'ONEWAY')) = 'B' then nullif(nullif(trim((p->>'NUM_LANES')), ''), '0') end) is not null or (case when trim((p->>'ONEWAY')) = 'F' then nullif(nullif(trim((p->>'NUM_LANES')), ''), '0') end) is not null or (case when trim((p->>'ONEWAY')) = 'T' then nullif(nullif(trim((p->>'NUM_LANES')), ''), '0') end) is not null or (nullif(trim((p->>'SURF_TYPE')), '')) is not null)
+    values:
+      lanes: >-
+        select count(case when trim((p->>'ONEWAY')) = 'B' then nullif(nullif(trim((p->>'NUM_LANES')), ''), '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+      lanes_forward: >-
+        select count(case when trim((p->>'ONEWAY')) = 'F' then nullif(nullif(trim((p->>'NUM_LANES')), ''), '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+      lanes_backward: >-
+        select count(case when trim((p->>'ONEWAY')) = 'T' then nullif(nullif(trim((p->>'NUM_LANES')), ''), '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+      surface: >-
+        select count(nullif(trim((p->>'SURF_TYPE')), '')) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://gis23.claycountymn.gov/arcgis/rest/services/OpenData/Road_Centerlines/MapServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,NUM_LANES,ONEWAY,SURF_TYPE", outSR: 3857, f: geojson}
+  sql: >-
+    select (p->>'OBJECTID')::double::bigint::varchar, concat_ws('; ', 'lanes=' || case when trim((p->>'ONEWAY')) = 'B' then nullif(nullif(trim((p->>'NUM_LANES')), ''), '0') end, 'lanes_forward=' || case when trim((p->>'ONEWAY')) = 'F' then nullif(nullif(trim((p->>'NUM_LANES')), ''), '0') end, 'lanes_backward=' || case when trim((p->>'ONEWAY')) = 'T' then nullif(nullif(trim((p->>'NUM_LANES')), ''), '0') end, 'surface=' || nullif(trim((p->>'SURF_TYPE')), '')), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

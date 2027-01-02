@@ -1,0 +1,62 @@
+# Japan, Aioi (Hyogo): the recognized city roads (市道) with the smallest and the largest width of each route, from the city's road register, November 2026 (相生市道路台帳図, layer 市道).
+#
+# One row per route, so the two widths are those of the whole route (最小幅員, 最大幅員), and they differ on 98% of the routes. The register does not say what the width takes in, so the
+# column is width_unspecified_m, with a number only where the two are the same (17 routes); both stand in `extra` as width_from_m and width_to_m, as in jp_atsugi_city_roads, with the register's area (面積). The area divided by the length lies between the two on 1,116 of 1,179 routes. A smallest width of 0 is no width and is left empty.
+# It is most likely the width of the road's land and not of the roadway: that mean is wider than the class of the survey office's map (jp_mlit_n13_roads) on 56% of the km and narrower on 1%.
+#
+# Left out: the footbridge 鶴亀歩道橋線. The file has a field for the class of the road: 1級 and 2級 (first and second grade) and その他 (other). Its points carry a height that is no number (-1.8e99), which is dropped.
+id: jp_aioi_city_roads
+
+fetch:
+  method: file
+  files:
+    municipalroad.geojson: https://www.geospatial.jp/ckan/dataset/3a966563-fcb6-40de-bd03-0ed0707fa57d/resource/f8076b3d-7056-49fe-9f23-524b91f3be21/download/municipalroad.geojson
+
+licence_evidence:
+  dataset.html: {url: "https://www.geospatial.jp/ckan/dataset/road-register", says: ['https://www.digital.go.jp/resources/open_data/public_data_license_v1.0', '公共データ利用規約（第1.0版)']}
+  license.html: {url: "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0", says: ['複製、公衆送信、翻訳・変形等の翻案等、自由に利用できます', '商用利用も可能です']}
+
+read: >-
+  select p->>'路線番号' as number, p->>'路線名' as name, p->>'道路種別' as class, replace(p->>'延長', ',', '')::double as long, replace(p->>'面積', ',', '')::double as area,
+    replace(p->>'最小幅員', ',', '')::double as low, replace(p->>'最大幅員', ',', '')::double as high, ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) as line
+  from (select f, f->'properties' as p from (select unnest(features) as f from read_json('{dir}/municipalroad.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+  where p->>'路線名' not like '%歩道橋%'
+
+columns:
+  source_record_id: number
+  road_name: nullif(name, '')
+  route_id: number
+  direction: "'unknown'"
+  functional_class: "'municipal'"
+  functional_class_original: class
+  length_source_m: long
+  year: "null"                           # the publisher names none: the page has only the day of the last update, 25 November 2026
+  geometry: line
+
+tables:
+  road_attributes:
+    also: [width_from_m, width_to_m]
+    attributes:
+      width_unspecified_m: {value: case when low = high then low end, unit: m, valid_range: [0.5, 100]}
+    extra:
+      width_from_m: nullif(low, 0)
+      width_to_m: high
+      area_m2: area
+
+areas: {JP-28: }
+
+expected:                                 # counted in the file with Python's json
+  road_attributes: {rows: select 1182, values: {width_unspecified_m: select 17}}
+
+sample:
+  against: the city's map service, asked for the routes by their number in Web Mercator
+  max_offset_m: 1
+  by_shape: true
+  requests:
+    routes:
+      key: source_record_id
+      url: https://services1.arcgis.com/D9CxnXrcZqC7rGai/arcgis/rest/services/%E9%81%93%E8%B7%AF%E5%8F%B0%E5%B8%B3_%E8%AA%8D%E5%AE%9A%E8%B7%AF%E7%B7%9A%E7%B6%B2%E5%9B%B3/FeatureServer/5/query
+      params: {where: "路線番号 in ({ids})", outFields: "*", outSR: 3857, f: geojson}
+  sql: >-
+    select p->>'路線番号', concat_ws('; ', 'width_unspecified=' || case when replace(p->>'最小幅員', ',', '')::double = replace(p->>'最大幅員', ',', '')::double then replace(p->>'最小幅員', ',', '')::double end), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select f, f->'properties' as p from (select unnest(features) as f from read_json('{routes}', columns={features: 'JSON[]'})))

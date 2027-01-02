@@ -1,0 +1,68 @@
+# France, mean daily traffic of the year (TMJA) on national roads and motorways, all directions together: the toll (concession) network in the 2024 edition, and
+# the rest of the national network, which the state runs itself, in the 2019 edition, the last one that has it.
+# Downloaded by hand: robots.txt closes the files' address to scripts. For a new edition a person downloads the four files at the `by_hand` page into raw/fr_tmja_rrn/by_hand/ (last on 2026-12-22, in a browser).
+id: fr_tmja_rrn
+
+fetch:
+  method: file
+  by_hand: https://www.data.gouv.fr/datasets/trafic-moyen-journalier-annuel-sur-le-reseau-routier-national
+  files:
+    tmja2024.zip: "file://$RST_DATA/raw/fr_tmja_rrn/by_hand/tmja-rrnc-2024-shp*.zip"
+    tmja2019.zip: "file://$RST_DATA/raw/fr_tmja_rrn/by_hand/tmja2019-shp*.zip"
+    tmja2024.csv: "file://$RST_DATA/raw/fr_tmja_rrn/by_hand/tmja-rrnc-2024*.csv"
+    tmja2019.csv: "file://$RST_DATA/raw/fr_tmja_rrn/by_hand/tmja-2019*.csv"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/trafic-moyen-journalier-annuel-sur-le-reseau-routier-national/", says: ['"license": "fr-lo"', 'tmja-rrnc-2024-shp.zip', 'tmja2019-shp.zip']}
+
+# 2019: only sections that begin on the part without a concession, and that do not lie on (within 25 m of) the concession network of 2024: 45 sections,
+# 103 km, among them the N79, which became the toll road A79, and the A6 south of Paris.
+read: >-
+  with new as (select ST_Buffer(ST_Union_Agg(geom::geometry order by ST_AsWKB(geom::geometry)), 25) as near from ST_Read('/vsizip/{dir}/tmja2024.zip/TMJA_RRNc_2024.shp'))
+  select 2024 as edition, route, longueur, cumulD, cumulF, depPrD, concession, anneeMesur as measured, typeComp_1 as method, tmja::int as tmja, pctPL as heavy,
+  ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/tmja2024.zip/TMJA_RRNc_2024.shp')
+  union all by name select 2019 as edition, route, longueur, cumulD, cumulF, depPrD, concession, anneeMesur as measured, typeComp_1 as method, TMJA::int as tmja, null::double as heavy,
+  ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/tmja2019.zip/TMJA2019.shp'), new where concession = 'N' and not ST_Within(geom::geometry, near)
+
+columns:
+  source_record_id: "concat_ws(':', edition, route, depPrD, cumulD::int, cumulF::int)"
+  county: depPrD                          # département where the section begins
+  road_ref: "regexp_replace(route, '^([A-Z]+)0*', '\\1')"
+  route_id: route
+  route_from: cumulD                      # metres from the start of the road
+  route_to: cumulF
+  direction: "'both'"
+  length_source_m: longueur
+  year: measured
+  geometry: line
+
+extra:
+  edition: edition
+  toll_road: concession = 'C'
+  count_method: "case method when 'Permanent horaire' then 'permanent counter' when 'Temporaire journalier' then 'temporary counter' end"
+
+tables:
+  traffic:
+    where: tmja > 0
+    unit: vehicles/day
+    value: tmja::int::varchar
+    basis: "case when method is not null then 'counted' else 'unknown' end"
+    valid_range: [1, 400000]
+    extra:
+      heavy_share_pct: nullif(round(heavy, 2), 0)
+
+areas: {FR: }
+
+expected:                                 # the publisher's csv files, less the 45 sections of 2019 that are now under concession
+  traffic:
+    rows: >-
+      select (select count(*) from read_csv('{dir}/tmja2024.csv', delim=';', header=true, all_varchar=true) where TMJA::int > 0)
+      + (select count(*) from read_csv('{dir}/tmja2019.csv', delim=';', header=true, all_varchar=true) where TMJA::int > 0 and concessionPrD = 'N') - 45
+
+sample:                                   # the csv has the two end points, not the line
+  against: the publisher's csv files of the same editions (value and length; they have no lines)
+  max_offset_m: 0
+  sql: >-
+    select m.id, TMJA, m.geometry from mine m join (select 2024 as edition, * from read_csv('{dir}/tmja2024.csv', delim=';', header=true, all_varchar=true)
+    union all by name select 2019 as edition, * from read_csv('{dir}/tmja2019.csv', delim=';', header=true, all_varchar=true)) c on split_part(m.id, ':', 1) = edition::varchar and c.route = m.route_id
+    and lpad(c.depPrD, 2, '0') = m.county and abs(replace(cumulD, ',', '.')::double - m.route_from::double) < 1 and abs(replace(cumulF, ',', '.')::double - m.route_to::double) < 1

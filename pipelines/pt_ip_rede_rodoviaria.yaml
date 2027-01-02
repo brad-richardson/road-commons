@@ -1,0 +1,49 @@
+# Portugal, the national road network by Infraestruturas de Portugal: number of lanes, with road class and operator.
+# n_vias: "2+2" is two lanes on each of two carriageways, "2" two lanes on one road for both directions. The publisher does not explain the field; the numbers fit the classes: 2+2 on 5,074 of 6,320 km of motorway rows, 2 on 97% of the other national roads.
+# A divided road is one row with the lines of both carriageways, so the drawn km of those rows are about twice the road's.
+# `lanes` adds the two sides up; `lanes_original` keeps the publisher's text. 1 stands on ramps and short access roads.
+# So the direction is `unknown`, and `road_type` names the ramps only: that a road with "2" is one for both directions is what the numbers show, not what the publisher says.
+# Roads in planning or under construction are left out. There is no number for a row: the id is the row's place in the file, for this edition only.
+id: pt_ip_rede_rodoviaria
+
+fetch:
+  method: file
+  by_hand: https://dados.gov.pt/pt/datasets/rede-rodoviaria-nacional
+  files:
+    roads.zip: "file://$RST_DATA/raw/pt_ip_rede_rodoviaria/by_hand/rede-rodoviaria.zip"
+
+licence_evidence:
+  dataset_page.html: {url: "https://dados.gov.pt/pt/datasets/rede-rodoviaria-nacional", says: ['CC BY 4.0']}
+
+read: "select * exclude geom, geom::geometry as line from ST_Read('/vsizip/{dir}/roads.zip/Rede_Rodoviaria.shp') where coalesce(estado, '') not in ('Em Projeto', 'Em Construção')"
+
+columns:
+  source_record_id: OGC_FID
+  road_ref: "case when regexp_matches(roadnumber, '^(A|IP|IC|EN|ER|N|R)[ -]?[0-9]') then roadnumber end"
+  road_name: roadnumber
+  direction: "'unknown'"
+  road_type: "case when categoria = 'Ramos de Ligação' then 'ramp' end"
+  functional_class: "case categoria when 'Auto-estrada' then 'motorway' when 'Itinerário Principal' then 'main' when 'Itinerário Complementar' then 'main' when 'Estrada Nacional' then 'national' when 'Estrada Regional' then 'regional' when 'Ramos de Ligação' then 'ramp' when 'Estrada Desclassificada' then 'declassified' when 'Caminho Paralelo' then 'frontage' end"
+  functional_class_original: categoria
+  geometry: "ST_Transform(line, 'EPSG:3763', 'EPSG:4326')"
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "case when n_vias like '%+%' then (split_part(n_vias, '+', 1)::int + split_part(n_vias, '+', 2)::int)::varchar else n_vias end", valid_range: [1, 12]}
+    extra:
+      lanes_as_published: n_vias
+      divided: n_vias like '%+%'
+      operator: gestao
+      district: distrito
+      other_numbers: "nullif(concat_ws(' ', road1, road2, road3, road4), '')"
+
+areas: {PT: }
+
+expected:
+  road_attributes: {rows: &n "select count(*) from ST_Read('/vsizip/{dir}/roads.zip/Rede_Rodoviaria.shp') where n_vias is not null and (estado is null or estado = 'Construído')", values: {lanes: *n}}
+
+sample:
+  against: the same file (one download by hand); a second reading without GDAL is in handback/byhand3.md
+  max_offset_m: 0.05
+  sql: "select OGC_FID, 'lanes=' || case when n_vias like '%+%' then left(n_vias, 1)::int + right(n_vias, 1)::int else n_vias::int end, ST_Transform(geom::geometry, 'EPSG:3763', 'EPSG:4326') from ST_Read('/vsizip/{dir}/roads.zip/Rede_Rodoviaria.shp') where OGC_FID in ({ids})"

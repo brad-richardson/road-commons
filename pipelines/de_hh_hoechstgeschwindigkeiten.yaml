@@ -1,0 +1,75 @@
+# Hamburg, limits on all streets, paths included, for both directions, from the city's road database (HH-SIB).
+id: de_hh_hoechstgeschwindigkeiten
+
+fetch:
+  method: file
+  files:
+    limits.geojson: "https://geodienste.hamburg.de/HH_WFS_Zulaessige_Hoechstgeschwindigkeiten?service=WFS&version=2.0.0&request=GetFeature&typeNames=de.hh.up:zulaessige_hoechstgeschwindigkeiten&outputFormat=application/geo%2Bjson"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  wfs_capabilities.xml: {url: "https://geodienste.hamburg.de/HH_WFS_Zulaessige_Hoechstgeschwindigkeiten?service=WFS&request=GetCapabilities", says: ['Datenlizenz Deutschland Namensnennung 2.0', 'Freie und Hansestadt Hamburg']}
+
+# One row when both directions have the same limit and rule, else one for each. Rows without a limit in either direction are left out.
+read: >-
+  select * exclude geom, ST_Transform(geom::geometry, 'EPSG:25832', 'EPSG:4326') as line, unnest(case
+  when geschwindigkeit_in is not distinct from geschwindigkeit_gegen and sonderregelung_in is not distinct from sonderregelung_gegen then [{'dir': 'both', 'v': geschwindigkeit_in, 'rule': sonderregelung_in}]
+  else [{'dir': 'forward', 'v': geschwindigkeit_in, 'rule': sonderregelung_in}, {'dir': 'backward', 'v': geschwindigkeit_gegen, 'rule': sonderregelung_gegen}] end) as l
+  from ST_Read('{dir}/limits.geojson')
+
+columns:
+  source_record_id: "id || case l.dir when 'both' then '' else ':' || l.dir end"
+  county: "lpad(kreisschluessel::varchar, 2, '0')"
+  road_name: strassenname
+  road_ref: "case when klasse = 'A' then regexp_extract(strassenname, '^BAB (A\\d+)', 1) end"
+  route_id: "concat_ws(':', von_netzknoten, nach_netzknoten)"
+  route_from: von_station                 # metres from the first node
+  route_to: bis_station
+  direction: l.dir                        # forward: with the stations
+  functional_class_original: klasse       # A motorway, B federal road, G city street
+  length_source_m: bis_station - von_station   # abschnittslaenge is the whole section, repeated on each of its parts
+  year: "null"                           # the publisher names none: a live service
+  geometry: line
+
+extra:
+  kind_of_way: wegeart
+  zone_type: nullif(zone_bereich, '')
+  other_limit: "case when l.rule <> 'keine Sonderregelung' and l.rule not like '%sonst 50km/h' then l.rule end"
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(try_cast(regexp_extract(l.v, '^(\d+) km/h$', 1) as int) not in (30, 50, 100), false)
+
+tables:
+  speed_limits:
+    where: l.v is not null
+    unit: km/h
+    value: l.v
+    value_sql: "regexp_replace(l.v, ' km/h$', '')"   # "5-7 km/h", walking pace, is not one number: no value and the flag `not_a_number`
+    no_value_codes: {ohne Geschwindigkeitsbegrenzung: code_no_legal_limit, 'Verkehrsbeeinflussungsanlage (variable Geschwindigkeitsbeg.)': code_variable_limit, 'Autobahn-Auffahrt ohne explizite Geschwindigkeitsbegrenzung': code_no_legal_limit}
+    # Posted where the city names a zone of 20 or 30 km/h (sign 274.1) or the hours of a limit: both exist only by sign (StVO, annex 2). Otherwise
+    # the source does not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "case when zone_bereich in ('Tempo 20 Zonen', 'Tempo 30 Zonen') and l.v in ('20 km/h', '30 km/h') or l.v = '30 km/h' and l.rule like '%sonst 50km/h' then 'posted' else 'unknown' end"
+    valid_range: [5, 130]
+    usual_values: [15, 25]
+    applies_when: "case when l.v = '30 km/h' and l.rule like '%sonst 50km/h' then l.rule end"
+    other_limits: true
+
+areas: {DE-HH: }
+
+expected:                                 # the same file read as JSON, not with GDAL: one row, or two where the directions differ
+  speed_limits:
+    rows: >-
+      select sum(case when a is not distinct from b and ra is not distinct from rb then (a is not null)::int else (a is not null)::int + (b is not null)::int end) from
+      (select p->>'geschwindigkeit_in' as a, p->>'geschwindigkeit_gegen' as b, p->>'sonderregelung_in' as ra, p->>'sonderregelung_gegen' as rb
+      from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/limits.geojson')))
+
+sample:
+  against: the same rows as GML from the same service
+  max_offset_m: 0.5
+  requests:
+    gml:
+      url: https://geodienste.hamburg.de/HH_WFS_Zulaessige_Hoechstgeschwindigkeiten
+      params: {service: WFS, version: 1.1.0, request: GetFeature, featureId: "{ids}"}
+  sql: >-
+    select m.id, case when m.id like '%:backward' then geschwindigkeit_gegen else geschwindigkeit_in end, ST_Transform(geom::geometry, 'EPSG:25832', 'EPSG:4326')
+    from ST_Read('{gml}') g join mine m on split_part(m.id, ':', 1) = g.gml_id

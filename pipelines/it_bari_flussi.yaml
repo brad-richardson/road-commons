@@ -1,0 +1,80 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the city gives counts by day; the mean of the days is ours, with a rule of ours for which days count. No mean of the publisher's own was found in the file or on its saved page.
+# The config stays, so that the raw counts can be collected.
+# Bari, vehicles a day at the traffic lights, August 2025 to June 2026: the mean of the whole days of each detector.
+# A DETECTOR IS NOT A STREET: a loop sees one arm of a junction, a camera one lane or one turn ("Viale Europa - SW" is from south to west), so all have `part_of_the_lanes`. Which of them make up a street is not said, so they are not added up.
+# The point is that of the junction's controller, the same for all its detectors.
+# 24 of 334 days are left out for all, as the whole city had less than 60% of the month's median day: breaks of the system around 31 October, 4 to 10 December, 26 February, 26 May and 25 June, some with nothing, some with half a day. Of the rest a detector's day counts if it has vehicles. 109 of 529 detectors never counted any; 33 more with fewer than 7 days are left out.
+id: it_bari_flussi
+
+fetch:
+  method: file
+  by_hand: https://opendata.comune.bari.it/dataset/flussi-di-traffico-giornalieri
+  files:
+    day_202508.csv: "file://$RST_DATA/raw/it_bari_flussi/by_hand/vehiclesdaily_202508.csv"
+    day_202509.csv: "file://$RST_DATA/raw/it_bari_flussi/by_hand/vehiclesdaily_202509.csv"
+    day_202510.csv: "file://$RST_DATA/raw/it_bari_flussi/by_hand/vehiclesdaily_202510.csv"
+    day_202511.csv: "file://$RST_DATA/raw/it_bari_flussi/by_hand/vehiclesdaily_202511.csv"
+    day_202512.csv: "file://$RST_DATA/raw/it_bari_flussi/by_hand/vehiclesdaily_202512.csv"
+    day_202601.csv: "file://$RST_DATA/raw/it_bari_flussi/by_hand/vehiclesdaily_202601.csv"
+    day_202602.csv: "file://$RST_DATA/raw/it_bari_flussi/by_hand/vehiclesdaily_202602.csv"
+    day_202603.csv: "file://$RST_DATA/raw/it_bari_flussi/by_hand/vehiclesdaily_202603.csv"
+    day_202604.csv: "file://$RST_DATA/raw/it_bari_flussi/by_hand/vehiclesdaily_202604.csv"
+    day_202605.csv: "file://$RST_DATA/raw/it_bari_flussi/by_hand/vehiclesdaily_202605.csv"
+    day_202606.csv: "file://$RST_DATA/raw/it_bari_flussi/by_hand/vehiclesdaily_202606.csv"
+    lights_202508.json: "file://$RST_DATA/raw/it_bari_flussi/by_hand/centraline_semaforiche_202508.json"
+    lights_202606.json: "file://$RST_DATA/raw/it_bari_flussi/by_hand/centraline_semaforiche_202606.json"
+
+read: >-
+  with r as (unpivot (select concat_ws(':', device_db, device_type, device_id) as box, concat_ws(':', device_db, device_type, device_id, detector_id) as id, columns('/') from read_csv('{dir}/day_*.csv', union_by_name=true, header=true, all_varchar=true, null_padding=true)) on columns('/') into name day value v),
+  d as (select box, id, strptime(day, '%-d/%-m/%Y')::date as day, try_cast(v as int) as v from r where try_cast(v as int) is not null),
+  c as (select day, sum(v) as city from d group by day), k as (select day from c qualify city >= 0.6 * median(city) over (partition by date_trunc('month', day))),
+  j as (select unnest(from_json(json_extract(content, '$.traffic_controllers_info'), '["json"]')) as b, filename from read_text('{dir}/lights_*.json')),
+  p as (select concat_ws(':', b->>'device_db', b->>'device_type', b->>'device_id') as box, b->'properties'->>'name' as place, (b->'properties'->>'latitude')::double as lat, (b->'properties'->>'longitude')::double as lon, unnest(from_json(json_extract(b, '$.detectors'), '["json"]')) as det, filename from j),
+  q as (select *, box || ':' || (det->>'detector_id') as id from p qualify row_number() over (partition by box || ':' || (det->>'detector_id') order by filename desc) = 1),
+  m as (select box, id, count(*) as days, count(distinct date_trunc('month', day)) as months, min(day) as first_day, max(day) as last_day, round(avg(v))::int as aadt, round(median(v))::int as middle from d join k using (day) where v > 0 group by all having count(*) >= 7)
+  select m.*, place, nullif(trim(det->>'detector_description'), '') as arm, det->>'detector_code' as code, lat, lon from m join q using (id)
+
+columns:
+  source_record_id: id
+  road_name: "case when arm is not null and not regexp_matches(arm, '(?i)^(loop|traficam|ingresso|entrata|uscita|spira [0-9]|dir)') then trim(regexp_replace(regexp_replace(arm, '^Spira ', ''), '\\s+-?\\s*([NSEW-]{1,2}( (sx|dx))?|DR/DX|SX|DX)$', '')) end"
+  # The publisher does not say which way the traffic of a detector goes, or whether it is one direction; its words for the detector are in `extra`.
+  direction: "'unknown'"
+  year: "'2026'"
+  geometry: "ST_Point(lon, lat)"
+
+flags:
+  part_of_the_lanes: "true"
+  few_days: days < 90
+  uneven_days: abs(aadt - middle) > greatest(20, 0.5 * middle)
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: aadt::varchar
+    basis: "'counted'"
+    valid_range: [1, 60000]
+    extra:
+      junction: place
+      detector: arm
+      detector_code: code
+      days: days
+      months: months
+      first_day: first_day
+      last_day: last_day
+      median_day: middle
+
+areas: {IT-75: }
+
+expected:                                 # counted with Python's csv and json and the same rule for days
+  traffic: {rows: select 387}
+
+sample:
+  against: the same files read as plain lines, the days left out given as a list (one download by hand)
+  max_offset_m: 0.05
+  sql: >-
+    with l as (select filename, string_split(replace(line, '"', ''), ',') as f from (select filename, unnest(string_split(replace(content, chr(13), ''), chr(10))) as line from read_text('{dir}/day_*.csv')) where line <> ''),
+    h as (select filename, f as head from l where f[1] like '%device_db'), v as (select f[1] || ':' || f[2] || ':' || f[3] || ':' || f[4] as id, unnest(f[5:35]) as v, unnest(head[5:35]) as day from l join h using (filename) where f[1] not like '%device_db'),
+    p as (select unnest(regexp_extract_all(content, '"device_id": [0-9]+,\s+"device_type": [0-9]+,\s+"device_db": [0-9]+,\s+"properties": \{[^}]*\}')) as t from read_text('{dir}/lights_202606.json'))
+    select v.id, round(avg(v::int))::int::varchar, ST_Point(min(regexp_extract(t, '"longitude": ([0-9.]+)', 1)::double), min(regexp_extract(t, '"latitude": ([0-9.]+)', 1)::double)) from v join p on regexp_extract(t, '"device_db": ([0-9]+)', 1) || ':50:' || regexp_extract(t, '"device_id": ([0-9]+)', 1) = regexp_extract(v.id, '^[0-9]+:[0-9]+:[0-9]+')
+    where v.id in ({ids}) and try_cast(v as int) > 0 and day not in ('31/10/2025', '1/11/2025', '4/12/2025', '5/12/2025', '6/12/2025', '7/12/2025', '8/12/2025', '9/12/2025', '10/12/2025', '26/2/2026', '27/2/2026', '28/2/2026', '26/5/2026', '27/5/2026', '28/5/2026', '29/5/2026', '30/5/2026', '31/5/2026', '25/6/2026', '26/6/2026', '27/6/2026', '28/6/2026', '29/6/2026', '30/6/2026') group by v.id having count(*) >= 7

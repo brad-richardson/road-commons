@@ -1,0 +1,55 @@
+# Berlin, ordered limits "als Ausnahmen vom generellen Tempo 50": the exceptions to the general 50 km/h, on motorways every limit.
+# A street without a row has 50.
+id: de_be_tempolimits
+
+fetch:
+  method: file
+  files:
+    limits.geojson: "https://gdi.berlin.de/services/wfs/tempolimits?service=WFS&version=2.0.0&request=GetFeature&typeNames=tempolimits:hoechstgeschwindigkeit&outputFormat=application/json"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  wfs_capabilities.xml: {url: "https://gdi.berlin.de/services/wfs/tempolimits?request=GetCapabilities&service=WFS", says: ['Datenlizenz Deutschland - Zero - Version 2.0', 'Ausnahmen vom generellen Tempo 50']}
+
+# Most limits are drawn twice, as two lines 5 m apart on either side of the road; only the first is kept, so its km count once.
+read: >-
+  select * exclude geom, ST_Transform(case when len(ST_Dump(geom)) = 1 or ST_Distance(ST_StartPoint((ST_Dump(geom))[1].geom), ST_StartPoint((ST_Dump(geom))[2].geom)) < 25
+  and ST_Distance(ST_EndPoint((ST_Dump(geom))[1].geom), ST_EndPoint((ST_Dump(geom))[2].geom)) < 25 then (ST_Dump(geom))[1].geom else geom end, 'EPSG:25833', 'EPSG:4326') as line
+  from ST_Read('{dir}/limits.geojson')
+
+columns:
+  source_record_id: gisid
+  route_id: elem_nr                       # element of the city's detailed network, "Detailnetz Berlin"
+  direction: "'unknown'"
+  year: "null"                           # the publisher names none: a live service
+  geometry: line
+
+extra:
+  reason: durch_t
+  decided_on: "try_strptime(dat_t, '%d.%m.%Y')::date"
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: wert_ves::varchar
+    basis: "'posted'"                     # "angeordnete": set by an order
+    valid_range: [3, 130]
+    usual_values: [3, 5, 7]               # walking pace, in home zones
+    # Times without days hold every day. "Zeitangabe" without a time: one row
+    applies_when: "nullif(concat_ws(', ', zeit_t, tag_t, case when dann_t = 'Zeitangabe' and zeit_t is null then 'at certain times' when dann_t <> 'Zeitangabe' then dann_t end), '')"
+    other_limits: true
+
+areas: {DE-BE: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits:
+    rows: "select len(json_extract(content, '$.features[*].properties.wert_ves')) from read_text('{dir}/limits.geojson')"
+
+sample:
+  against: the same layer as GML from the same service
+  max_offset_m: 0.5
+  requests:
+    gml:
+      url: https://gdi.berlin.de/services/wfs/tempolimits
+      params: {service: WFS, version: 1.0.0, request: GetFeature, typeName: "tempolimits:hoechstgeschwindigkeit", outputFormat: GML2, CQL_FILTER: "gisid in ({ids})"}
+  sql: select gisid::varchar, wert_ves::int::varchar, ST_Transform(case when len(ST_Dump(geom::geometry)) = 1 or ST_Distance(ST_StartPoint((ST_Dump(geom::geometry))[1].geom::geometry), ST_StartPoint((ST_Dump(geom::geometry))[2].geom::geometry)) < 25 and ST_Distance(ST_EndPoint((ST_Dump(geom::geometry))[1].geom::geometry), ST_EndPoint((ST_Dump(geom::geometry))[2].geom::geometry)) < 25 then (ST_Dump(geom::geometry))[1].geom else geom::geometry end, 'EPSG:25833', 'EPSG:4326') from ST_Read('{gml}')

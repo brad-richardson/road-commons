@@ -1,0 +1,107 @@
+page,number,road,road_ref,branch,section,place,class_plain,class_mountain,class_other,length_km,width_m,roadbed_m,lanes,surface,note,text,second
+21,I.1,ĐT.326,,,Km0+00 - Km3+000,TP. Hạ Long,,IV,,,8,9,,,,,|8|||9
+21,I.2,ĐT.326,,,Km3+000 - Km28+300,TP. Hạ Long,,IV,,,8,9,,,,,|8|||9
+22,I.3,ĐT.326,,,Km28+300 - Km41+870,TP. Hạ Long,,IV,,,8,9,,,,,|8|||9
+22,II.1,ĐT.329,,,Km0+00 - Km14+300,TP. Cẩm Phả,,IV,,,"6,5","7,5",,,,,"|6,5|||7,5"
+22,II.2,ĐT.329,,,Km14+300 - Km29+510,Huyện Ba Chẽ,,IV,,,"6,5","7,5",,,,,"|6,5|||7,5"
+22,II.3,ĐT.329,,,Km29+510 - Km30+204,Huyện Ba Chẽ,,III,,,8,9,,,,,|8|||9
+22,III.1,ĐT.330,,,Km0+00 - Km0+783,Huyện Tiên Yên,,V,,,"3,5","6,5",,,,,"|3,5|||6,5"
+22,III.2,ĐT.330,,,Km0+783 - Km1+620,Huyện Tiên Yên,,IV,,,"6,5","8,5",,,,,"|6,5|||8,5"
+22,III.3,ĐT.330,,,Km1+620 - Km3+400,Huyện Tiên Yên,,V,,,"3,5","6,5",,,,,"|3,5|||6,5"
+22,III.4,ĐT.330,,,Km3+400 - Km8+950,Huyện Ba Chẽ,,V,,,"3,5","6,5",,,,,"|3,5|||6,5"
+23,III.5,ĐT.330,,,Km8+950 - Km10+900,Huyện Ba Chẽ,,III,,,8,9,,,,,|8|||9
+23,III.6,ĐT.330,,,Km10+900 - Km12+750,Huyện Ba Chẽ,,V,,,"3,5","6,5",,,,,"|3,5|||6,5"
+23,III.7,ĐT.330,,,Km12+750 - Km13+130,Huyện Ba Chẽ,,IV,,,"6,5","7,5",,,,,"|6,5|||7,5"
+23,III.8,ĐT.330,,,Km13+130 - Km13+930,Huyện Ba Chẽ,,V,,,"3,5","6,5",,,,,"|3,5|||6,5"
+23,III.9,ĐT.330,,,Km13+930 - Km14+340,Huyện Ba Chẽ,,III,,,8,9,,,,,|8|||9
+23,III.10,ĐT.330,,,Km14+340 - Km16+110,Huyện Ba Chẽ,,V,,,"3,5","6,5",,,,,"|3,5|||6,5"
+23,III.11,ĐT.330,,,Km16+110 - Km16+500,Huyện Ba Chẽ,,III,,,6,9,,,,,|6|||9
+23,III.12,ĐT.330,,,Km16+500 - Km31+520,Huyện Ba Chẽ,,V,,,"3,5","6,5",,,,,"|3,5|||6,5"
+23,III.13,ĐT.330,,,Km31+520 - Km31+870,Huyện Ba Chẽ,,III,,,6,9,,,,,|6|||9
+23,III.14,ĐT.330,,,Km31+870 - Km33+180,Huyện Ba Chẽ,,III,,,6,9,,,,,|6|||9
+23,III.15,ĐT.330,,,Km33+180 - Km63+100,Huyện Ba Chẽ,,V,,,"3,5","6,5",,,,,"|3,5|||6,5"
+24,IV.1,ĐT.330B,,,Km0+00 - Km9+250,Huyện Ba Chẽ,,III,,,6,9,,,,,|6|||9
+24,IV.2,ĐT.330B,,,Km9+250 - Km10+00,Huyện Ba Chẽ,,,Đường đô thị 2 làn xe,,7,8,,,,,|7|||8
+24,V.1,ĐT.331,,,Km0+00 - Km10+200,TX. Quảng Yên,III,,,,11,12,,,,,|11|||12
+24,V.2,ĐT.331,,,Km10+200 - Km11+700,TX. Quảng Yên,III,,,,9,10,,,,,|9|||10
+24,V.3,ĐT.331,,,Km11+700 - Km15+00,TX. Quảng Yên,III,,,,11,12,,,,,|11|||12
+24,VI.1,ĐT.331B,,,Km0+00 - Km0+172,TX. Quảng Yên,III,,,,15,18,,,4 làn xe,,|15|||18
+24,VI.2,ĐT.331B,,,Km0+172 - Km0+600,TX. Quảng Yên,III,,,,11,12,,,2 làn xe,,|11|||12
+25,VI.3,ĐT.331B,,,Km0+600 - Km7+250,TX. Quảng Yên,III,,,,11,12,,,2 làn xe,,|11|||12
+25,VI.4,ĐT.331B,,,Km7+250 - Km8+700,TX. Quảng Yên,,,Đường chưa vào cấp,,7,9,,BTXM,,"B nền từ 5m - 9m; B mặt từ 3,5m - 7m; Kết cấu mặt đường BTXM rạn nứt nhỏ, giao thông êm thuận",|7||BTXM|9
+25,VI.5,ĐT.331B,,,Km8+700 - Km10+200,TX. Quảng Yên,,,Đường chưa vào cấp,,4,6,,thấm nhập nhựa,,"B nền từ 6m - 9m; B mặt từ 4m - 7m; Kết cấu mặt đường thấm nhập nhựa rạn nứt nhỏ, giao thông êm thuận",|4||thấm nhập nhựa|6
+25,VII.1,ĐT.332,,Tuyến chính,Km0+00 - Km4+00,TX. Đông Triều,V,,,,"5,5","6,5",,,,,"|5,5|||6,5"
+26,VII.2,ĐT.332,,Tuyến nhánh 01,Km0+00 - Km3+00,TX. Đông Triều,III,,,,11,12,,,,,|11|||12
+26,VII.3,ĐT.332,,Tuyến nhánh 02,Km0+00 - Km0+530,TX. Đông Triều,V,,,,"5,5","7,5",,,,,"|5,5|||7,5"
+26,VIII.1,ĐT.333,,Tuyến chính,Km1+200 - Km4+00,TX. Đông Triều,V,,,,"6,5","7,5",,,,,"|6,5|||7,5"
+26,VIII.2,ĐT.333,,Tuyến nhánh,Km0+00 - Km1+00,TX. Đông Triều,V,,,,"6,5","7,5",,,,,"|6,5|||7,5"
+26,IX.1,ĐT.334,,,Km0+00 - Km0+550,TP. Cẩm Phả,III,,,,11,12,,,,,|11|||12
+26,IX.2,ĐT.334,,,Km0+550 - Km3+280,Huyện Vân Đồn,III,,,,11,12,,,,,|11|||12
+26,IX.3,ĐT.334,,,Km3+280 - Km7+950,Huyện Vân Đồn,,IV,,,7,9,,,,,|7|||9
+26,IX.4,ĐT.334,,,Km7+950 - Km9+500,Huyện Vân Đồn,,,"Đường đô thị Bm=10,5m",,"10,5",11,,,,,"|10,5|||11"
+27,IX.5,ĐT.334,,,Km9+500 - Km19+500,Huyện Vân Đồn,,IV,,,7,9,,,,,|7|||9
+27,IX.6,ĐT.334,,,Km19+500 - Km20+764,Huyện Vân Đồn,,V,,,"5,5","6,5",,,,,"|5,5|||6,5"
+27,IX.7,ĐT.334,,,Km20+764 - Km20+981,Huyện Vân Đồn,,V,,,6,7,,,,,|6|||7
+27,IX.8,ĐT.334,,,Km20+981 - Km30+358,Huyện Vân Đồn,IV,,,,8,9,,,,,|8|||9
+27,IX.9,ĐT.334,,,Km30+358 - Km30+838,Huyện Vân Đồn,,V,,,"5,5","6,5",,,,,"|5,5|||6,5"
+27,IX.9,ĐT.334,,,Km30+838 - Km30+990,Huyện Vân Đồn,,V,,,"5,5","6,5",,,,,"|5,5|||6,5"
+28,IX.10,ĐT.334,,,Km30+990 - Km31+445,Huyện Vân Đồn,,V,,,"5,5","6,5",,,,,"|5,5|||6,5"
+28,IX.11,ĐT.334,,,Km31+445 - Km33+500,Huyện Vân Đồn,IV,,,,8,9,,,,,|8|||9
+28,X.1,ĐT.335,,,Km0+00 - Km15+00,TP. Móng Cái,III,,,,11,12,,,,,|11|||12
+28,XI.1,ĐT.337,,,Km9+000 - Km14+00,TP. Hạ Long,III,,,,11,12,,,"The start is printed ""9,000""; Annex 4 says Km9+00",,|11|||12
+28,XII.1,ĐT.338,,,Km0+00 - Km1+200,TP. Uông Bí,III,,,,11,12,,,,,|11|||12
+28,XII.2,ĐT.338,,,Km1+200 - Km10+280,TX. Quảng Yên,III,,,,11,12,,,,,|11|||12
+29,XII.3,ĐT.338,,,Km10+280 - Km10+800,TX. Quảng Yên,V,,,,6,"6,5",,,Cầu Chanh,,"|6|||6,5"
+29,XII.4,ĐT.338,,,Km10+800 - Km14+410,TX. Quảng Yên,IV,,,,7,"7,5",,,,,"|7|||7,5"
+29,XII.5,ĐT.338,,,Km14+410 - Km17+700,TX. Quảng Yên,V,,,,6,"6,5",,,,,"|6|||6,5"
+29,XII.6,ĐT.338,,,Km17+950 - Km18+145,TX. Quảng Yên,III,,,,22,23,,,Nút giao Phong Hải,,|22|||23
+29,XII.7,ĐT.338,,,Km18+145 - Km26+437,TX. Quảng Yên,III,,,,11,12,,,,,|11|||12
+29,XIII.1,ĐT.342,,,Km0+00 - Km0+337,TP. Hạ Long,,IV,,,"6,5","7,5",,BTN,"BTN, cầu vượt BOT hoàn trả",,"|6,5||BTN|7,5"
+29,XIII.2,ĐT.342,,,Km0+337 - Km9+457,TP. Hạ Long,,,Cấp B nông thôn,,"3,5",5,,,,,"|3,5|||5"
+29,XIII.3,ĐT.342,,,Km9+457 - Km9+677,TP. Hạ Long,,IV,,,"5,5","7,5",,,,,"|5,5|||7,5"
+30,XIII.4,ĐT.342,,,Km9+677 - Km12+239,TP. Hạ Long,,,Cấp A nông thôn,,"3,5",5,,,,,"|3,5|||5"
+30,XIII.5,ĐT.342,,,Km12+239 - Km12+264,TP. Hạ Long,,,Cấp A nông thôn,,5,5,,,,,|5|||5
+30,XIII.6,ĐT.342,,,Km12+264 - Km12+518,TP. Hạ Long,,,Cấp A nông thôn,,"3,5",5,,,,,"|3,5|||5"
+30,XIII.7,ĐT.342,,,Km12+518 - Km12+577,TP. Hạ Long,,,Cấp A nông thôn,,5,5,,,,,|5|||5
+30,XIII.8,ĐT.342,,,Km12+577 - Km13+517,TP. Hạ Long,,,Cấp A nông thôn,,"3,5",5,,,,,"|3,5|||5"
+30,XIII.9,ĐT.342,,,Km13+517 - Km13+568,TP. Hạ Long,,,Cấp A nông thôn,,5,5,,,,,|5|||5
+30,XIII.10,ĐT.342,,,Km13+568 - Km31+101,TP. Hạ Long,,,Cấp A nông thôn,,"3,5",5,,,,,"|3,5|||5"
+30,XIII.11,ĐT.342,,,Km31+101 - Km31+247,TP. Hạ Long,,IV,,,"6,5","7,5",,,,,"|6,5|||7,5"
+30,XIII.12,ĐT.342,,,Km31+247 - Km31+315,TP. Hạ Long,,IV,,,"7,5","8,5",,,,,"|7,5|||8,5"
+30,XIII.13,ĐT.342,,,Km31+315 - Km31+539,TP. Hạ Long,,IV,,,7,8,,,,,|7|||8
+30,XIII.14,ĐT.342,,,Km31+539 - Km35+327,TP. Hạ Long,,VI,,,"3,5",5,,,,,"|3,5|||5"
+30,XIII.15,ĐT.342,,,Km35+327 - Km35+412,TP. Hạ Long,,IV,,,7,7,,,,,|7|||7
+30,XIII.16,ĐT.342,,,Km35+412 - Km37+660,TP. Hạ Long,,VI,,,"3,5",6,,,,,"|3,5|||6"
+31,XIII.17,ĐT.342,,,Km37+660 - Km46+251,Huyện Ba Chẽ,,VI,,,"3,5",6,,,,,"|3,5|||6"
+31,XIII.18,ĐT.342,,,Km46+251 - Km47+331,Huyện Ba Chẽ,,,Cấp A nông thôn,,"3,5",5,,,,,"|3,5|||5"
+31,XIII.19,ĐT.342,,,Km47+331 - Km52+217,Huyện Ba Chẽ,,VI,,,"3,5",6,,,,,"|3,5|||6"
+31,XIII.20,ĐT.342,,,Km52+217 - Km53+970,Huyện Ba Chẽ,,,Cấp A nông thôn,,"3,5",5,,,,,"|3,5|||5"
+31,XIII.21,ĐT.342,,,Km53+970 - Km60+300,Huyện Ba Chẽ,,,Cấp A nông thôn,,"3,5","6,5",,,,,"|3,5|||6,5"
+31,XIV.1,ĐT.345,,,Km0+00 - Km3+500,TX. Đông Triều,,V,,,"6,5","8,5",,láng nhựa,Kết cấu mặt đường láng nhựa,,"|6,5||láng nhựa|8,5"
+31,XIV.2,ĐT.345,,,Km3+500 - Km15+100,TX. Đông Triều,,V,,,"5,5","6,5",,BTXM,Kết cấu mặt đường BTXM,,"|5,5||BTXM|6,5"
+32,XV.1,Đường nối QL.18 - Yên Tử - Ngọa Vân,,,Km0+00 - Km3+155,TP. Uông Bí,IV,,,,"7,5","8,5",,,,,"|7,5|||8,5"
+32,XV.2,Đường nối QL.18 - Yên Tử - Ngọa Vân,,,Km3+155 - Km7+00,TP. Uông Bí,,III,,,11,12,,,Riêng phần mặt đường theo tiêu chuẩn cấp III đồng bằng,,|11|||12
+32,XV.3,Đường nối QL.18 - Yên Tử - Ngọa Vân,,,Km7+00 - Km8+00,TP. Uông Bí,,V,,,"5,5","6,5",,,Ban QLDA CTXD DD đang thi công nâng cấp dự kiến xong trước 30/8/2020,,"|5,5|||6,5"
+32,XV.4,Đường nối QL.18 - Yên Tử - Ngọa Vân,,,Km8+00 - Km12+00,TP. Uông Bí,,III,,,8,9,,,,,|8|||9
+32,XV.5,Đường nối QL.18 - Yên Tử - Ngọa Vân,,,Km12+00 - Km26+500,TX. Đông Triều,,III,,,8,9,,,,,|8|||9
+32,XV.6,Đường nối QL.18 - Yên Tử - Ngọa Vân,,,Km26+500 - Km33+065,TX. Đông Triều,,III,,,"6,5",9,,,,,"|6,5|||9"
+33,XV.7,Đường nối QL.18 - Yên Tử - Ngọa Vân,,,Km33+065 - Km35+204,TX. Đông Triều,,III,,,8,9,,,,,|8|||9
+33,XVI.1,Đường liên huyện Uông Bí - Hoành Bồ,,,Km0+00 - Km1+068,TP. Uông Bí,,V,,,7,8,,,,,|7|||8
+33,XVI.2,Đường liên huyện Uông Bí - Hoành Bồ,,,Km1+068 - Km4+060,TP. Uông Bí,,V,,,"5,5","6,5",,,,,"|5,5|||6,5"
+33,XVI.3,Đường liên huyện Uông Bí - Hoành Bồ,,,Km4+060 - Km9+059,TP. Hạ Long,,V,,,"5,5","6,5",,,,,"|5,5|||6,5"
+33,XVII.1,Đường nhánh QL.18 vào cảng Cái Lân,,Tuyến chính,Km0+00 - Km2+160,TP. Hạ Long,II,,,,21,22,,,4 làn xe; Điểm đầu Km0 giao cắt QL.18 tại Km112+540; Điểm cuối giao cắt Đường vào khu CN Cái Lân,,|21|||22
+34,XVII.2a,Đường nhánh QL.18 vào cảng Cái Lân,,Tuyến nhánh CV1,Km0+00 - Km0+300,TP. Hạ Long,,,Tốc độ thiết kế 40km/h,,9,10,,,Điểm đầu Km0 giao cắt QL.18 tại Km112+420; Điểm cuối giao cắt với cầu chính tại Km0+620,,|9|||10
+34,XVII.2b,Đường nhánh QL.18 vào cảng Cái Lân,,Tuyến nhánh CV2,Km0+00 - Km0+300,TP. Hạ Long,,,Tốc độ thiết kế 40km/h,,9,10,,,Điểm đầu Km0 giao cắt QL.18 tại Km112+967; Điểm cuối giao cắt với cầu chính tại Km0+269,,|9|||10
+34,XVIII.1.1,Đường trục chính nối các khu chức năng chính Khu kinh tế Vân Đồn,,Nhánh 1,Km0+00 - Km2+900,Huyện Vân Đồn,,,Đường trục chính đô thị,,24,32,,,,,|24|||32
+35,XVIII.1.2,Đường trục chính nối các khu chức năng chính Khu kinh tế Vân Đồn,,Nhánh 1,Km2+900 - Km7+00,Huyện Vân Đồn,,,Đường trục chính đô thị,,24,32,,,Đang thi công nâng cấp theo tiêu chuẩn đường cao tốc,,|24|||32
+35,XVIII.2.1,Đường trục chính nối các khu chức năng chính Khu kinh tế Vân Đồn,,Nhánh 2,Km0+00 - Km0+835,Huyện Vân Đồn,,,Đường trục chính đô thị,,26,40,,,,,|26|||40
+35,XIX.1,Đường từ QL.18 vào khu công nghiệp cảng biển Hải Hà,,,Km0+00 - Km6+00,Huyện Hải Hà,,,Đường đô thị,,30,52,,,,,|30|||52
+35,XX.1a,Đường từ Mốc 61 đến Mốc 68,,Nhánh 1,Km0+00 - Km0+271,Huyện Bình Liêu,,,Đường đô thị,,"10,5",12,,,,,"|10,5|||12"
+36,XX.1b,Đường từ Mốc 61 đến Mốc 68,,Nhánh 1,Km0+271 - Km0+426,Huyện Bình Liêu,,,Đường đô thị,,"7,5",12,,,,,"|7,5|||12"
+36,XX.1c,Đường từ Mốc 61 đến Mốc 68,,Nhánh 1,Km0+426 - Km0+800,Huyện Bình Liêu,,,Đường đô thị,,"7,5","8,5",,,,,"|7,5|||8,5"
+36,XX.1d,Đường từ Mốc 61 đến Mốc 68,,Nhánh 1,Km0+800 - Km36+423,Huyện Bình Liêu,,VI,,,"3,5","6,5",,,,,"|3,5|||6,5"
+36,XX.2a,Đường từ Mốc 61 đến Mốc 68,,Nhánh 2,Km0+00 - Km9+755,Huyện Bình Liêu,,VI,,,"3,5","5,5",,,,,"|3,5|||5,5"
+36,XX.2b,Đường từ Mốc 61 đến Mốc 68,,Nhánh 2,Km9+755 - Km10+900,Huyện Bình Liêu,,VI,,,"3,5","6,5",,,,,"|3,5|||6,5"
+37,XXI.1,Cầu và đường dẫn cầu Nam Sơn,,,Km0+00 - Km0+520,Huyện Ba Chẽ,,III,,,8,9,,,,,|8|||9
+37,XXII.1,Cầu và đường dẫn cầu Bắc Luân II,,,"Km3+810,315 - Km4+765",TP. Móng Cái,,,Đường phố đô thị chủ yếu loại 1,,"22,5","27,5",,,"Đường dẫn phía Trung Quốc (Km0+00 - Km3+350); Phần cầu phía Trung Quốc (Km3+350 - Km3+810,3); Phần cầu phía Việt Nam (Km3+810,3 - Km3+965); Phần đường dẫn phía Việt Nam (Km3+965 - Km 7+465). Tổng chiều dài phần đường dẫn 0,8km+2,7km=3,5km",,"|22,5|||27,5"
+37,XXII.2,Cầu và đường dẫn cầu Bắc Luân II,,,Km4+765 - Km7+465,TP. Móng Cái,,,Đường phố đô thị chủ yếu loại 1,,"22,5","27,5",,,Đoạn Công ty An Đắc đầu tư,,"|22,5|||27,5"

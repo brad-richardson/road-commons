@@ -1,0 +1,50 @@
+# Vaucluse, mean daily traffic of the year at the permanent counters on the département's roads, the newest count of each counter; the file goes back to 1996.
+id: fr_vaucluse_trafics
+
+fetch:                                    # the file of the regional portal DataSud, linked in the record on data.gouv.fr
+  method: file
+  files:
+    counts.geojson: https://www.datasud.fr/fr/dataset/datasets/1353/resource/4981/download/
+
+licence_evidence:                         # DataSud's own page is built by JavaScript and shows a script nothing
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/6604055954e02689088c8f69/", says: ['"license": "lov2"', 'https://www.datasud.fr/fr/dataset/datasets/1353/resource/4981/download/']}
+
+read: >-
+  select * exclude geom, geom::geometry as place, coalesce(section_co, concat_ws('@', nom_route_, latitude)) as site, count(distinct annee) over (partition by site) as counts from ST_Read('{dir}/counts.geojson') where mja_tv > 0 qualify row_number() over (partition by site order by annee desc) = 1
+
+columns:
+  source_record_id: "concat_ws(':', site, annee)"         # two counters have no number: their road and latitude stand for it
+  road_ref: nom_route_
+  route_id: identifian
+  direction: "'unknown'"                  # the record does not say whether both ways are together
+  year: annee
+  geometry: ST_Transform(place, 'EPSG:2154', 'EPSG:4326')
+
+extra:
+  count_method: "'permanent counter'"
+  counts_at_this_site: counts
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: mja_tv::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      heavy_vehicles_per_day: debit_pl
+      heavy_share_pct: taux_pl
+
+areas: {FR-84: }
+
+expected:
+  traffic: {rows: "select count(distinct regexp_extract(line, '\"section_co\": (null|\"[^\"]+\")', 1) || case when contains(line, '\"section_co\": null') then regexp_extract(line, '\"latitude\": ([0-9.]+)', 1) else '' end) from (select unnest(string_split(content, chr(10))) as line from read_text('{dir}/counts.geojson')) where regexp_matches(line, '\"mja_tv\": [1-9]')"}
+
+sample:
+  against: the portal's map service (WFS)
+  url: https://www.datasud.fr/geoserver/conseil-departemental-de-vaucluse/ows
+  params: {service: WFS, version: 1.0.0, request: GetFeature, typeName: "conseil-departemental-de-vaucluse:comptages-permanents-sur-le-reseau-routier-du-departement-de-vaucluse-depuis-1996", outputFormat: application/json, maxFeatures: "5000"}
+  max_offset_m: 1
+  sql: >-
+    select concat_ws(':', coalesce(f.properties.section_co, concat_ws('@', f.properties.nom_route_, f.properties.latitude)), f.properties.annee) as id, any_value(f.properties.mja_tv)::varchar, any_value(ST_Point(f.properties.longitude, f.properties.latitude))
+    from (select unnest(features) as f from read_json('{file}')) where id in ({ids}) and f.properties.mja_tv > 0 group by 1

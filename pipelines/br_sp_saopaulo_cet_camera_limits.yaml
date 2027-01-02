@@ -1,0 +1,49 @@
+# City of São Paulo, limits enforced by the fixed cameras of its traffic company (CET), list of November 2026: 879 sites that work, one row a site. Sites with an end date are left out.
+# Points, not stretches: the limit holds at the camera. The way the camera watches is in the address only, such as "(CENTRO/BAIRRO)".
+# Some sites have several numbers, such as "90/60 km/h": the publisher's dictionary does not explain them. They may be for cars and heavy vehicles, or by lane, so there is no limit in the table (`several_limits`) and the text stays in speed_limit_original.
+# ON HOLD: the page says "Creative Commons Atribuição" without a version, see the record. A person downloaded the file at the `by_hand` page into raw/br_sp_saopaulo_cet_camera_limits/by_hand/ (2026-12-23); robots.txt keeps scripts from that portal,
+# so there is no saved copy of the license page.
+id: br_sp_saopaulo_cet_camera_limits
+
+fetch:
+  method: file
+  by_hand: https://dados.prefeitura.sp.gov.br/dataset/fiscalizacao-eletronica-do-transito
+  files:
+    sites.csv: "file://$RST_DATA/raw/br_sp_saopaulo_cet_camera_limits/by_hand/fiscalizacao-eletronica-locais-fiscalizados-2026-11.csv"
+
+read: >-
+  select *, replace("VELOCIDADE", ' km/h', '') as kmh, ST_Point("LONGITUDE"::double, "LATITUDE"::double) as place from read_csv('{dir}/sites.csv', header=true, all_varchar=true)
+
+columns:
+  source_record_id: '"CÓDIGO LOCAL"'
+  road_name: nullif(trim("DESCRIÇÃO DO LOCAL"), '')
+  # one_way where the address names the way itself, from/to, such as "(CENTRO/BAIRRO)": 869 of 879 sites. The others do not say.
+  direction: "case when regexp_matches(\"DESCRIÇÃO DO LOCAL\", '\\([^()/]+/[^()/]+\\)') then 'one_way' else 'unknown' end"
+  geometry: place
+
+flags:
+  several_limits: contains(kmh, '/')
+
+tables:
+  speed_limits:
+    where: nullif(trim("DESATIVAÇÃO"), '') is null
+    unit: km/h
+    value: kmh
+    basis: "'posted'"
+    valid_range: [20, 120]
+    extra:
+      lanes_watched: try_cast("FAIXAS" as int)
+      working_since: '"ATIVAÇÃO"'
+
+areas: {BR: }
+
+expected:                                 # counted with Python's csv
+  speed_limits: {rows: select 879}
+
+sample:
+  against: the same file read as plain lines, not as a table (one download by hand)
+  max_offset_m: 0.05
+  sql: >-
+    with l as (select unnest(string_split(replace(content, chr(13), ''), chr(10))) as line from read_text('{dir}/sites.csv')),
+    f as (select split_part(line, ',', 1) as id, split_part(line, ',', 3) = '' as still, regexp_extract(line, ',(-?[0-9.]+),(-?[0-9.]+),([0-9]*),FIXO,[^,]*,([^,]*),', ['lat', 'lon', 'lanes', 'v']) as r from l)
+    select id, replace(r.v, ' km/h', ''), ST_Point(r.lon::double, r.lat::double) from f where id in ({ids}) and r.lat <> '' and still

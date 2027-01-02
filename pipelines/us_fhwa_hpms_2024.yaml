@@ -1,0 +1,88 @@
+# HPMS 2024, speed limits of ten states, to put beside HPMS 2025. Traffic is not taken: 2025 has it.
+# Compared for all states on 2026-12-22, by route and milepoint. Which table to use:
+#   Missouri: this one, not 2025, whose limits are wrong at the source (one value on most routes, 35 mph on all of I-70).
+#   Maine: this one, not 2025. The two differ on 22% of the km, and there MaineDOT's posted limits have the 2024 value at 65 of 70 spots, that of 2025 at 1.
+#   Wisconsin: this one for other_principal_arterial and other_freeway_expressway, where 2025 has 55 mph on 92% and 65 mph on 71% (the state's 911 roads: 58 spots for 2024, 15 for 2025, and 157 to 48); else 2025 first.
+#   Alabama, Arkansas, Arizona, Idaho, Michigan, South Dakota, Wyoming: 2025 where it has a value, this one for the 59,000 km it leaves empty.
+# In the other states 2025 has as much or more. California also lost 4,300 km, but its 2024 limits are the worse ones and are left out.
+id: us_fhwa_hpms_2024
+
+fetch:
+  method: socrata
+  url: https://data.transportation.gov/resource/42um-tgh5
+  key: shapeid
+  area_column: stateid
+  where: speed_limit is not null
+  page_rows: 50000
+  columns: >-
+    shapeid stateid county_id route_id begin_point end_point routename route_number route_signing route_qualifier
+    f_system facility_type is_restricted year_record sectionlength speed_limit line
+  totals:
+    class_column: f_system
+    select:
+      rows: count(*)
+      length: sum(sectionlength)
+      speed_limits_rows: count(speed_limit)
+      speed_limits_ok_rows: sum(case(speed_limit::number between 5 and 85, 1, true, 0))
+      speed_limits_ok_length: sum(case(speed_limit::number between 5 and 85, sectionlength, true, 0))
+    length_unit_m: 1609.344
+
+licence_evidence:
+  dataset_record.json: {url: "https://data.transportation.gov/api/views/42um-tgh5.json", says: ['USGOV_WORKS', 'Public Domain U.S. Government']}
+  readme.md: {url: "https://raw.githubusercontent.com/FHWA/HPMS/main/HPMS_Metadata/2024/README_2024_HPMS_All.md", says: ['All data contained in the described file are in the public domain', 'citation as to source is required']}
+
+general_flag: {facts_from: us_fhwa_hpms_2024_attributes}   # as in us_fhwa_hpms_2025. That download has AR, AZ and ID of these states; for the others only class, sign and county are known
+
+columns:                    # as in us_fhwa_hpms_2025
+  source_record_id: shapeid
+  county: "case when county_id is not null then lpad(stateid, 2, '0') || lpad(county_id, 3, '0') end"
+  # Placeholders are no names. Georgia's names of 2024 end in a semicolon.
+  road_name: >-
+    case when not regexp_matches(routename, '^[\s;]*(unknown|unk|unnamed( road)?|no ?name|none|n/?a|[?]+)?[\s;]*$', 'i') then regexp_replace(routename, '\s*;[\s;]*$', '') end
+  # route_qualifier (Field Manual, item 19) tells US-64 Alternate from US-64. Asked for since 2026-12-24; pages from before do not have it, and there the number stands alone. Only behind a real number, not behind 0 or an identifier.
+  road_ref: >-
+    case route_signing when '2' then 'I-' || route_number when '3' then 'US-' || route_number
+    when '4' then right(area, 2) || '-' || route_number else route_number end
+    || case when regexp_full_match(route_number, '0*[1-9][0-9]{0,3}') then case route_qualifier when '2' then ' Alternate' when '3' then ' Business' when '4' then ' Bypass Business'
+    when '5' then ' Spur' when '6' then ' Loop' when '7' then ' Proposed' when '8' then ' Temporary' when '9' then ' Truck' else '' end else '' end
+  route_id: route_id
+  route_from: begin_point::double
+  route_to: end_point::double
+  direction: "case facility_type when '2' then 'both' when '1' then 'one_way' else 'unknown' end"
+  road_type: >-
+    case facility_type when '1' then 'one_way' when '2' then 'two_way' when '4' then 'ramp' when '5' then 'non_mainline'
+    when '6' then 'non_inventory_direction' when '7' then 'unbuilt' end
+  functional_class: >-
+    case f_system when '1' then 'interstate' when '2' then 'other_freeway_expressway'
+    when '3' then 'other_principal_arterial' when '4' then 'minor_arterial' when '5' then 'major_collector'
+    when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: f_system
+  length_source_m: sectionlength::double * 1609.344
+  year: year_record::int
+  geometry: ST_GeomFromText(line)
+
+flags:
+  non_inventory_direction: facility_type = '6'
+  unbuilt: facility_type = '7'
+  restricted: is_restricted = '1'
+  # A limit that stands on at least 90% of the km of a road class in a county, 20 km or more, Interstates left out: probably filled in, not read from signs.
+  # Km of one side of the road; its other side gets the flag too. The test of HPMS 2025, by state and class, finds nothing here.
+  # Not in Missouri: its 1,562 km are most likely true, mostly 65 mph on expressways and 55 or 60 on main roads, and the mix of limits is that of the
+  # state's own table on 95% of the km. Nor on Wisconsin's principal arterials, 898 km with 55 or 65 mph: the state's 911 roads have the 2024 value at 58
+  # places and that of 2025 at 15. South Dakota's minor arterials with 65 mph have the flag, 1,741 km that 2025 lacks; they may be true all the same.
+  suspected_class_default: >-
+    area <> 'US-MO' and not (area = 'US-WI' and f_system = '3') and f_system <> '1' and county_id is not null
+    and sum(sectionlength::double) filter (coalesce(facility_type, '') not in ('6', '7')) over (partition by county_id, f_system) * 1.609344 >= 20
+    and sum(sectionlength::double) filter (coalesce(facility_type, '') not in ('6', '7')) over (partition by county_id, f_system, speed_limit::double)
+      >= 0.9 * sum(sectionlength::double) filter (coalesce(facility_type, '') not in ('6', '7')) over (partition by county_id, f_system)
+
+tables:
+  speed_limits:
+    where: speed_limit is not null
+    unit: mph
+    value: speed_limit
+    basis: "'unknown'"      # README: "The posted speed limit."; why that is not taken at its word: us_fhwa_hpms_2025
+    no_value_codes: {'999': code_no_legal_limit}
+    valid_range: [5, 85]
+
+areas: {US-MO: 29, US-AL: 1, US-AR: 5, US-SD: 46, US-ME: 23, US-MI: 26, US-WI: 55, US-WY: 56, US-ID: 16, US-AZ: 4}

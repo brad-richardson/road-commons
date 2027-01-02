@@ -1,0 +1,64 @@
+# Strathcona County, Alberta, every road with a limit.
+id: ca_ab_strathcona_county_roads
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    rows:
+      url: https://utility.arcgis.com/usrsvcs/servers/7e0581bdf92f4ac49d37887a918fabc6/rest/services/Hosted/Street_Network/FeatureServer/0
+      where: speed > 0
+      columns: objectid,streets_id,street_nam,street_typ,label,speed,one_way,municipality,lifecycle,road_class,SHAPE__Length
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/7e0581bdf92f4ac49d37887a918fabc6?f=json", says: ['opendata-strathconacounty.hub.arcgis.com/pages/licence']}
+  licence_page.json: {url: "https://www.arcgis.com/sharing/rest/content/items/b2ec8d3a8b224cbeb7497e69305b6342/data?f=json", says: ['adapt, distribute or otherwise use the Information in any medium, mode or format for any lawful purpose']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"objectid":"BIGINT", "streets_id":"BIGINT", "street_nam":"VARCHAR", "street_typ":"VARCHAR", "label":"VARCHAR", "speed":"INTEGER", "one_way":"VARCHAR", "municipality":"VARCHAR", "lifecycle":"VARCHAR", "road_class":"VARCHAR", "SHAPE__Length":"DOUBLE"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: objectid::varchar
+  road_name: nullif(trim(label), '')
+  route_id: streets_id::varchar
+  direction: "case one_way when 'BO' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  road_type: "case when road_class = 'Ramp' then 'ramp' when one_way = 'BO' then 'two_way' when one_way in ('FT', 'TF') then 'one_way' end"
+  functional_class_original: road_class
+  length_source_m: SHAPE__Length
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  municipality: municipality
+
+flags:
+  # Alberta's general limits, 50 in towns and 80 outside, stand on more than 90% of these two classes; the file does not say where they are signed
+  suspected_class_default: road_class in ('Local', 'Collector') and speed in (50, 80)
+
+tables:
+  speed_limits:
+    where: lifecycle is distinct from 'Decommissioned'
+    unit: km/h
+    value: speed::varchar
+    basis: "'unknown'"                     # the publisher does not say where its limits come from
+    valid_range: [10, 110]
+
+areas: {CA-AB: }
+
+expected:                                 # the server's counts on 2026-12-22
+  speed_limits: {rows: select 7714}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://utility.arcgis.com/usrsvcs/servers/7e0581bdf92f4ac49d37887a918fabc6/rest/services/Hosted/Street_Network/FeatureServer/0/query
+      params: {where: "objectid in ({ids})", outFields: "objectid,speed", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'objectid', f->'properties'->>'speed', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

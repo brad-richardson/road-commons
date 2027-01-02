@@ -1,0 +1,48 @@
+# Faroe Islands, speed limits in the map authority's road layer, almost all in the municipality of Tórshavn, which keeps those rows; elsewhere the field is mostly empty. Only roads in use for cars, without parking places.
+id: fo_us_vegir
+
+fetch:
+  method: arcgis
+  page_rows: 5000
+  layers:
+    roads:
+      url: https://gis.us.fo/arcgis/rest/services/vegir/us_vegir/MapServer/13
+      columns: OBJECTID,feature_id,road_status,road_type,road_surface,road_width,speed_limit,route_no,street_name,travel_direction,oneway,tunnel,road_owner,data_owner,municipality_no,collection_type,modified_date,shape.STLength()
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.html: {url: "https://www.foroyakort.fo/um-foeroyakort/bruksraettur-og-treytir", says: ['nýtast bæði vinnuligt og ikki-vinnuligt', 'broytast og samansetast'], pass_on: true}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where (p->>'road_status')::int = 1 and (p->>'road_type')::int between 20 and 100 and (p->>'road_type')::int <> 93
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'street_name'), '')
+  road_ref: nullif(p->>'route_no', '0')
+  route_id: p->>'feature_id'
+  direction: "case p->>'travel_direction' when 'B' then 'both' when 'F' then 'forward' when 'R' then 'backward' else 'unknown' end"
+  functional_class_original: "case (p->>'road_type')::int when 20 then 'main road, 2 lanes' when 30 then 'main road, 1½ lanes' when 40 then 'main road, 1 lane' when 60 then 'ring road' when 70 then 'connecting road' when 80 then 'town road' when 90 then 'village road' when 97 then 'access road' when 100 then 'other road' end"
+  geometry: line
+
+tables:
+  speed_limits:
+    where: (p->>'speed_limit')::int > 0
+    unit: km/h
+    valid_range: [5, 130]
+    basis: "'unknown'"
+    value: "p->>'speed_limit'"
+
+areas: {FO: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  speed_limits: {rows: select 2573}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://gis.us.fo/arcgis/rest/services/vegir/us_vegir/MapServer/13/query", params: {objectIds: "{ids}", outFields: "OBJECTID,speed_limit", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (p->>'speed_limit')::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

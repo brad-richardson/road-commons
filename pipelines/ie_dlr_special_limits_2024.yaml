@@ -1,0 +1,50 @@
+# Dún Laoghaire-Rathdown (south of Dublin), limits on all roads under the county's bye-laws of 2024, in force since 11 November 2024.
+id: ie_dlr_special_limits_2024
+
+fetch:
+  method: file
+  files:
+    limits.geojson: https://data.smartdublin.ie/dataset/05da7841-8cc0-4b15-80ee-099c076add64/resource/2f4f8674-d0b1-4c2e-8caf-25b930196fe8/download/dlr-speed-limit-bye-laws-2024.geojson
+    limits.zip: https://data.smartdublin.ie/dataset/05da7841-8cc0-4b15-80ee-099c076add64/resource/ab85c0ac-7ad5-46a0-8def-d8a3629b2d3a/download/dlr-special-speed-limit-bye-laws-2024.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://data.smartdublin.ie/dataset/05da7841-8cc0-4b15-80ee-099c076add64", says: ['Creative Commons Attribution', 'came into effect']}
+
+read: >-
+  select * exclude geom, case when len(ST_Dump(geom::geometry)) = 1 then (ST_Dump(geom::geometry))[1].geom else geom::geometry end as line from ST_Read('{dir}/limits.geojson')
+
+columns:
+  source_record_id: OBJECTID
+  road_name: nullif(trim(ENG_NAME_2), '')
+  road_ref: "case when regexp_matches(ENG_NAMED1, '^[MNRL]\\d+$') then ENG_NAMED1 end"
+  direction: "'unknown'"
+  year: "2024"
+  geometry: line
+
+extra:
+  limit_kind: label
+
+tables:
+  speed_limits:
+    where: PRO_SPEED > 0
+    unit: km/h
+    value: PRO_SPEED::int::varchar
+    # 49 rows have a code here that the county does not explain. No reading of ours: the value is empty, the code stays in speed_limit_original.
+    no_value_codes: {'6080': code_undocumented, '3050': code_undocumented, '809': code_undocumented}
+    # "Special speed limit": set by the bye-laws. The motorway limit and the limit of regional and local roads are the general ones.
+    basis: "case when label ilike '%special%' or label ilike 'periodic%' then 'posted' else 'statutory_default' end"
+    applies_when: "case when label ilike 'periodic%' then 'periodic; times not given' end"
+    valid_range: [20, 120]
+    other_limits: true
+
+areas: {IE-DLR: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/limits.geojson')) where (p->>'PRO_SPEED')::int > 0"
+
+sample:                                   # its rows are in the same order, without numbers
+  against: the publisher's shapefile of the same table
+  max_offset_m: 0.5
+  sql: >-
+    select OGC_FID + 1, PRO_SPEED::int::varchar, ST_Transform(geom::geometry, 'EPSG:2157', 'EPSG:4326') from ST_Read('/vsizip/{dir}/limits.zip/DLR Special Speed Limit Bye Laws 2024/Proposed_Speed_Limit_at_Adoption_Design_Freeze.shp')

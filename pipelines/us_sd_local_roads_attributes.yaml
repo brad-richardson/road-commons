@@ -1,0 +1,110 @@
+# South Dakota, public roads (counties, townships, towns, and 14,245 km of state highways although the layer is called Local Roads), the road itself: surface, width, lanes, shoulders and median. The state's Department of Transportation keeps the
+# inventory with the local planning districts. Code lists: the service's own domains. Two volume fields without a year stay in `extra`.
+id: us_sd_local_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://sdgis.sd.gov/dot/rest/services/TIM/DOT_Local_Roads_viewer/FeatureServer/0
+      columns: SURFACE_WIDTH,SURFACE_TYPE,TOTAL_LANES,THROUGH_LANES,CURB_SHLDR_DESIG,SHOULDER_TYPE,SHOULDER_WIDTH,DATA_CLASS,COUNTY_CODE,LOCAL_SYSTEM,CURRENT_ADT,FEDAID_RT_ADT,STATE_ADMIN,FED_DOMAIN,FUNC_CLASS,MEDIAN_TYPE,ONE_WAY_TWO_WAY,OBJECTID,ROADNAME,CITY_CODE,ROADNAME_ALIAS,GlobalID
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/ed3b489797754aa0a60ce3896bea4681?f=json", says: ['The user may utilize and redistribute the data or maps for commercial use']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"SURFACE_WIDTH":"INTEGER","SURFACE_TYPE":"INTEGER","TOTAL_LANES":"INTEGER","THROUGH_LANES":"INTEGER","CURB_SHLDR_DESIG":"INTEGER","SHOULDER_TYPE":"INTEGER","SHOULDER_WIDTH":"INTEGER","DATA_CLASS":"INTEGER","COUNTY_CODE":"INTEGER","LOCAL_SYSTEM":"INTEGER","CURRENT_ADT":"INTEGER","FEDAID_RT_ADT":"INTEGER","STATE_ADMIN":"INTEGER","FED_DOMAIN":"INTEGER","FUNC_CLASS":"INTEGER","MEDIAN_TYPE":"INTEGER","ONE_WAY_TWO_WAY":"INTEGER","OBJECTID":"BIGINT","ROADNAME":"VARCHAR","CITY_CODE":"VARCHAR","ROADNAME_ALIAS":"VARCHAR","GlobalID":"VARCHAR"}')), ST_GeomFromGeoJSON(f->'geometry') as line
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+  where (f->'geometry'->'coordinates'->0) is not null
+
+columns:
+  source_record_id: "trim(GlobalID, '{}')"
+  county: "'46' || lpad((2 * COUNTY_CODE - 1)::varchar, 3, '0')"
+  road_name: nullif(trim(ROADNAME), '')
+  direction: "case ONE_WAY_TWO_WAY when 1 then 'both' else 'unknown' end"
+  road_type: "case when DATA_CLASS = 6 then 'ramp' when ONE_WAY_TWO_WAY in (0, 2) then 'one_way' when ONE_WAY_TWO_WAY = 1 then 'two_way' end"
+  functional_class: >-
+    case when FUNC_CLASS in (1, 11) then 'interstate' when FUNC_CLASS in (2, 12) then 'other_freeway_expressway' when FUNC_CLASS in (4, 14) then 'other_principal_arterial' when FUNC_CLASS in (6, 16) then 'minor_arterial'
+    when FUNC_CLASS in (7, 17) then 'major_collector' when FUNC_CLASS = 8 then 'minor_collector' when FUNC_CLASS in (9, 19) then 'local' end
+  functional_class_original: nullif(FUNC_CLASS, 0)::varchar
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes:
+        value: "case when ONE_WAY_TWO_WAY = 1 then nullif(THROUGH_LANES, 0) end"
+        valid_range: [1, 16]
+      lanes_one_direction:
+        value: "case when ONE_WAY_TWO_WAY in (0, 2) then nullif(THROUGH_LANES, 0) end"
+        valid_range: [1, 12]
+      surface:
+        value: "nullif(SURFACE_TYPE, 0)"
+        codes: {1: unpaved, 2: unpaved, 3: dirt, 4: paving_stones, 5: gravel, 8: asphalt, 9: concrete}   # 1 primitive, 2 unimproved, 3 graded and drained earth, 8 bituminous
+      carriageway_width_m:
+        value: "nullif(SURFACE_WIDTH, 0)"
+        unit: ft
+        valid_range: [6, 150]
+      median:
+        value: "nullif(MEDIAN_TYPE, 9)"
+        codes: {0: none, 1: unprotected, 2: curbed, 3: unprotected, 4: none, 6: unprotected, 7: barrier}   # 4 is a turning lane in the middle; 5 railway and 8 other are not said more
+        one_value: false
+      shoulder:
+        value: "nullif(SHOULDER_TYPE, 9)"
+        codes: {0: none, 1: earth, 2: stabilized, 4: asphalt, 5: concrete}   # 2 is gravel or crushed stone
+        one_value: false
+      shoulder_width_right_m:
+        value: "case when CURB_SHLDR_DESIG in (2, 5, 8) then nullif(SHOULDER_WIDTH, 0) end"
+        unit: ft
+        valid_range: [0.5, 40]
+      shoulder_width_left_m:
+        value: "case when CURB_SHLDR_DESIG in (4, 5, 6) then nullif(SHOULDER_WIDTH, 0) end"
+        unit: ft
+        valid_range: [0.5, 40]
+    extra:
+      object_id: OBJECTID                 # row number in the service
+      total_lanes: nullif(TOTAL_LANES, 0)
+      curb_shoulder_code: nullif(CURB_SHLDR_DESIG, 0)
+      road_system_code: nullif(LOCAL_SYSTEM, 99)   # 3 county secondary, 4 county, 6 township, 7 city street, 8 road district
+      federal_domain_code: nullif(nullif(FED_DOMAIN, 99), 0)
+      city_code: nullif(CITY_CODE, '999')
+      name_alias: nullif(trim(ROADNAME_ALIAS), '')
+      current_adt: nullif(CURRENT_ADT, 0)          # no year given
+      federal_aid_route_adt: nullif(FEDAID_RT_ADT, 0)
+
+areas: {US-SD: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null) where ((case when (p->>'ONE_WAY_TWO_WAY')::integer = 1 then nullif((p->>'THROUGH_LANES')::integer, 0) end) is not null or (case when (p->>'ONE_WAY_TWO_WAY')::integer in (0, 2) then nullif((p->>'THROUGH_LANES')::integer, 0) end) is not null or (nullif((p->>'SURFACE_TYPE')::integer, 0)) is not null or (nullif((p->>'SURFACE_WIDTH')::integer, 0)) is not null or (nullif((p->>'MEDIAN_TYPE')::integer, 9)) is not null or (nullif((p->>'SHOULDER_TYPE')::integer, 9)) is not null or (case when (p->>'CURB_SHLDR_DESIG')::integer in (2, 5, 8) then nullif((p->>'SHOULDER_WIDTH')::integer, 0) end) is not null or (case when (p->>'CURB_SHLDR_DESIG')::integer in (4, 5, 6) then nullif((p->>'SHOULDER_WIDTH')::integer, 0) end) is not null)
+    values:
+      lanes: >-
+        select count(case when (p->>'ONE_WAY_TWO_WAY')::integer = 1 then nullif((p->>'THROUGH_LANES')::integer, 0) end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      lanes_one_direction: >-
+        select count(case when (p->>'ONE_WAY_TWO_WAY')::integer in (0, 2) then nullif((p->>'THROUGH_LANES')::integer, 0) end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      surface: >-
+        select count(nullif((p->>'SURFACE_TYPE')::integer, 0)) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      carriageway_width_m: >-
+        select count(nullif((p->>'SURFACE_WIDTH')::integer, 0)) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      median: >-
+        select count(nullif((p->>'MEDIAN_TYPE')::integer, 9)) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      shoulder: >-
+        select count(nullif((p->>'SHOULDER_TYPE')::integer, 9)) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      shoulder_width_right_m: >-
+        select count(case when (p->>'CURB_SHLDR_DESIG')::integer in (2, 5, 8) then nullif((p->>'SHOULDER_WIDTH')::integer, 0) end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      shoulder_width_left_m: >-
+        select count(case when (p->>'CURB_SHLDR_DESIG')::integer in (4, 5, 6) then nullif((p->>'SHOULDER_WIDTH')::integer, 0) end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    roads:
+      key: extra->>'object_id'
+      url: https://sdgis.sd.gov/dot/rest/services/TIM/DOT_Local_Roads_viewer/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,GlobalID,CURB_SHLDR_DESIG,MEDIAN_TYPE,ONE_WAY_TWO_WAY,SHOULDER_TYPE,SHOULDER_WIDTH,SURFACE_TYPE,SURFACE_WIDTH,THROUGH_LANES", outSR: 3857, f: geojson}
+  sql: >-
+    select trim(p->>'GlobalID', '{}'), concat_ws('; ', 'lanes=' || case when (p->>'ONE_WAY_TWO_WAY')::integer = 1 then nullif((p->>'THROUGH_LANES')::integer, 0) end, 'lanes_one_direction=' || case when (p->>'ONE_WAY_TWO_WAY')::integer in (0, 2) then nullif((p->>'THROUGH_LANES')::integer, 0) end, 'surface=' || nullif((p->>'SURFACE_TYPE')::integer, 0), 'carriageway_width=' || nullif((p->>'SURFACE_WIDTH')::integer, 0), 'median=' || nullif((p->>'MEDIAN_TYPE')::integer, 9), 'shoulder=' || nullif((p->>'SHOULDER_TYPE')::integer, 9), 'shoulder_width_right=' || case when (p->>'CURB_SHLDR_DESIG')::integer in (2, 5, 8) then nullif((p->>'SHOULDER_WIDTH')::integer, 0) end, 'shoulder_width_left=' || case when (p->>'CURB_SHLDR_DESIG')::integer in (4, 5, 6) then nullif((p->>'SHOULDER_WIDTH')::integer, 0) end), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{roads}', columns={features: 'JSON[]'})))

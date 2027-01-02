@@ -1,0 +1,73 @@
+# Street centerlines of Boulder County, Colorado, kept by its 911 authority (BRETSA), with parts of the counties around it.
+# SPEEDLIMIT has no definition, so the basis is unknown. Rows of type ROW are left out: 927 of the 936 lie exactly on another row.
+id: us_boulder_county_co_streets
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://maps.bouldercounty.org/arcgis/rest/services/Transportation/STREETS/MapServer/0
+      columns: LABELNAME,PRETYPE,NAME,ONEWAYCODE,FEATURETYPECODE,LEFTCOUNTYCODE,LEFTCITYCODE,EXTERNALSTREETKEY,SPEEDLIMIT
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/775ce17cc6ba47fea649e8bdd7d27781?f=json", says: ['creativecommons.org/licenses/by/4.0/']}
+  site.json: {url: "https://www.arcgis.com/sharing/rest/content/items/86bdfd2ee529413aa6a107a43b4f6e3a/data?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, LABELNAME VARCHAR, PRETYPE VARCHAR, NAME VARCHAR, ONEWAYCODE VARCHAR,
+  FEATURETYPECODE VARCHAR, LEFTCOUNTYCODE VARCHAR, LEFTCITYCODE VARCHAR, EXTERNALSTREETKEY VARCHAR, SPEEDLIMIT INT))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, case trim(LEFTCOUNTYCODE) when 'BOCO' then 'BOULDER' when 'WELD' then 'WELD' when 'BRMCO' then 'BROOMFIELD' when 'LARIM' then 'LARIMER'
+  when 'GILPN' then 'GILPIN' when 'JEFFR' then 'JEFFERSON' when 'ADAMS' then 'ADAMS' end as county_name, nullif(trim(FEATURETYPECODE), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where SPEEDLIMIT > 0 and trim(coalesce(FEATURETYPECODE, '')) <> 'ROW'),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, SPEEDLIMIT) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, SPEEDLIMIT) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(LABELNAME), '')
+  direction: "case trim(ONEWAYCODE) when 'B' then 'both' when 'F' then 'forward' when 'T' then 'backward' else 'unknown' end"
+  road_type: "case when trim(ONEWAYCODE) in ('F', 'T') then 'one_way' when trim(ONEWAYCODE) = 'B' then 'two_way' end"
+  functional_class_original: class          # census feature class codes, A10 to A73
+  geometry: line
+
+extra:
+  street_key: nullif(trim(EXTERNALSTREETKEY), '')
+  city_code: nullif(trim(LEFTCITYCODE), '')
+
+flags:
+  suspected_class_default: one_value
+  # Counties where at least 20 km could be compared with HPMS 2025 and less than 60% of it has the same limit (measured 2026-12-22).
+  differs_from_hpms: >-
+    county_name in ('BROOMFIELD', 'LARIMER')
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: SPEEDLIMIT::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-CO: }
+
+expected:                                 # count of the live service on 2026-12-22, without ROW
+  speed_limits: {rows: select 37923}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://maps.bouldercounty.org/arcgis/rest/services/Transportation/STREETS/MapServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPEEDLIMIT", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SPEEDLIMIT::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SPEEDLIMIT INT))[]'}))

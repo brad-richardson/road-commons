@@ -1,0 +1,112 @@
+# Slovakia, motorways and roads of class I to III: lanes, widths, shoulders and surface, from the central register of roads (CTEPK), state of 1 January 2026.
+# Every table gives a section of the reference network and the first and last meter on it, and each covers the whole network without gap or overlap (19,582 km, a divided road as two lines; 18,185 km with one
+# side of them, which is the publisher's own total). Each table keeps its rows, so a stretch has one row with lanes, one with widths and one with the surface.
+# Lanes: "počet pruhov" counts turning, slip, bus and cycle lanes too. We take the lanes that the lane table does not call additional ("prídavný"); the two add up to the publisher's number on all 72,688 rows, and that number is in `extra`.
+# Widths, by the publisher's definitions: jazdný pás is the sum of the lanes, šírka vozovky that and the paved shoulders, pasportizačná šírka that and the unpaved shoulders. The sums are right on 100% of the km.
+# Left out: 1,973 rows of streets with a width and no lanes (250 km, 6.5 m on most of them, so probably filled in), and the areas of junctions in the surface table, which have no length.
+# "bitúmenová" is asphalt and rolled bituminous layers together.
+id: sk_ssc_road_attributes
+
+fetch:
+  method: file
+  files:
+    useky.zip: https://www.cdb.sk/files/documents/cestna-databanka/na-stiahnutie/20260101/shp_rs_usek.zip
+    pruhy.csv: https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/sr_ontp_jazdnepruhypasy_2026-01-01.csv
+    plochy.csv: https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/sr_pasportplochy_2026-01-01.csv
+    priecne.csv: https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/sr_ontp_priecneusporiadaniepk_2026-01-01.csv
+    pas_2.csv: https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/sr_ontp_jazdnypas_2026-01-01.csv              # four more tables of the same register, for the comparison only
+    vozovka_2.csv: https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/sr_ontp_sirkavozovky_2026-01-01.csv
+    cela_2.csv: https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/sr_ontp_sirkapasportizacna_2026-01-01.csv
+    kryt_2.csv: https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/sr_ntp_krytvozovky_2026-01-01.csv
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  outputs_2026.html: {url: "https://www.cdb.sk/sk/statisticke-vystupy/2026.alej", says: ['Licencia pre všetky datasety', 'Creative Commons Attribution']}
+  vectors_2026.html: {url: "https://www.cdb.sk/sk/poskytovanie-udajov/poskytovanie-vektorovych-udajov-CTEPK/na-stiahnutie/2026-01-01.alej", says: ['CC-BY 4.0', 'vo formáte csv']}
+  copyright.html: {url: "https://www.cdb.sk/sk/Autorske-prava.alej", says: ['môžu byť ďalej šírené a distribuované']}
+
+extensions: [encodings]                   # the tables are in Windows-1250
+
+read: >-
+  with
+  sections as (select usekId, evDlzka, nullif(trim(ulica), '') as street, cisloPK, triedaPK, typ, doprSmer, smer, Kraj, Okres, Obec, vlSkratka, geom
+  from ST_Read('/vsizip/{dir}/useky.zip/RS_Usek.shp')),
+  lane_table as (select "Úsek ID"::int as id, "úsekové staničenie začiatku / m"::int as a, "úsekové staničenie konca / m"::int as b, replace("šírka jazdného pásu / m", ',', '.')::double as w, "počet pruhov"::int as n, replace("šírka pruhu / m", ',', '.')::double as one,
+  "je prídavny pruh ?" as more, "typ prídavneho pruhu" as kind from read_csv('{dir}/pruhy.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false)),
+  lanes as (select h.id, h.a, h.b, h.n, h.w, count(*) filter (x.more = 'nie') as main, case when min(x.one) filter (x.more = 'nie') = max(x.one) filter (x.more = 'nie') then min(x.one) filter (x.more = 'nie') end as lane_w,
+  string_agg(distinct x.kind, ', ' order by x.kind) filter (x.more = 'áno') as kinds from lane_table h join lane_table x on x.id = h.id and x.n is null and x.a <= h.a and x.b >= h.b where h.n is not null group by all),
+  facts as (select id || ':lanes:' || a || '-' || b as row_id, id, a, b, main as lanes, n as all_lanes, w as pas, lane_w, kinds from lanes
+  union all by name select id || ':widths:' || a || '-' || b as row_id, * from (select "úsek ID"::int as id, "úsekové staničenie začiatku /m"::int as a, "úsekové staničenie konca /m"::int as b, replace("šírka vozovky /m", ',', '.')::double as vozovka,
+  replace("pasportizačná šírka / m", ',', '.')::double as whole, replace("krajnica spevnená vľavo /m", ',', '.')::double as pl, replace("krajnica spevnená - vpravo /m", ',', '.')::double as pr, replace("krajnica nespevnená - vľavo /m", ',', '.')::double as ul, replace("krajnica nespevnená - vpravo /m", ',', '.')::double as ur
+  from read_csv('{dir}/priecne.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false))
+  union all by name select id || ':surface:' || a || '-' || b as row_id, * from (select "úsek ID"::int as id, "úsekove stanic. zac. javu )m)"::int as a, "úsekove stanic. konc. javu (m)"::int as b, "Typ krytu vozovky" as kryt
+  from read_csv('{dir}/plochy.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false) where "Korekcia - príčina" is null and "Typ krytu vozovky" <> 'neaplikovateľný, nepoužiteľný'))
+  select *, ST_Transform(case when a = 0 and b = evDlzka then geom else ST_LineSubstring(geom, a / evDlzka, b / evDlzka) end, 'EPSG:25834', 'EPSG:4326') as line from facts join sections on usekId = id
+
+columns:
+  source_record_id: row_id                # section, table, first and last meter
+  county: Okres
+  road_name: street
+  road_ref: "case when triedaPK in ('diaľnica', 'cesta I. triedy', 'cesta II. triedy', 'cesta III. triedy') then cisloPK end"
+  route_id: usekId::varchar               # section of the reference network
+  route_from: a                           # meters from the start of the section
+  route_to: b
+  direction: "case when doprSmer like 'oba %' then 'both' when doprSmer like 'smer dopravy súhlasný%' then 'forward' when doprSmer like 'smer dopravy nesúhlasný%' then 'backward' else 'unknown' end"
+  road_type: "case when typ = 'vetva' then 'ramp' when doprSmer like 'oba %' then 'two_way' when doprSmer like 'smer dopravy %' then 'one_way' end"
+  functional_class: "case triedaPK when 'diaľnica' then 'motorway' when 'cesta I. triedy' then 'primary' when 'cesta II. triedy' then 'secondary' when 'cesta III. triedy' then 'tertiary' end"
+  functional_class_original: triedaPK
+  length_source_m: b - a
+  year: "2026"                            # the register as it stood on 1 January 2026
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: lanes, valid_range: [1, 8]}                          # of the section: both directions, on a one-way section its own
+      lane_width_m: {value: lane_w, unit: m, valid_range: [1.5, 7]}       # where all lanes but the additional ones are equally wide
+      carriageway_width_m: {value: pas, unit: m, valid_range: [2, 40]}
+      paved_width_m: {value: vozovka, unit: m, valid_range: [2, 45]}
+      road_width_m: {value: whole, unit: m, valid_range: [2, 50]}
+      shoulder_width_right_m: {value: "round(pr + ur, 2)", unit: m, valid_range: [0, 10]}
+      shoulder_width_left_m: {value: "round(pl + ul, 2)", unit: m, valid_range: [0, 10]}
+      surface: {value: kryt, codes: {bitúmenová: asphalt, betónová: concrete, dláždená: paving_stones, štrková: gravel, drevená: wood, iný: other}}
+    extra:
+      lanes_with_additional: "case when all_lanes <> lanes then all_lanes end"
+      additional_lanes: kinds             # zrýchľovací and spomaľovací are for entering and leaving, stred. in the middle, pre pomalé vozidlá for slow vehicles
+      shoulder_paved_width_right_m: pr
+      shoulder_paved_width_left_m: pl
+      region: Kraj
+      section_kind: typ                   # medzikrižovatkový between junctions, lúč in a junction, vetva ramp, privádzač feeder
+      along_road_number: "case smer when 'v smere trasy CK' then 'with' when 'proti smeru trasy CK' then 'against' end"     # sections of divided roads: is this the side that runs with the kilometers of the road
+
+areas: {SK: }
+
+expected:
+  road_attributes:
+    rows: >-
+      select (select count("počet pruhov") + 0 from read_csv('{dir}/pruhy.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false)) + (select count(*) from read_csv('{dir}/priecne.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false))
+      + (select count(*) from read_csv('{dir}/plochy.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false) where "šírka vozovky" is not null and "Typ krytu vozovky" not like 'neapl%')
+    values:
+      lanes: select count("počet pruhov") from read_csv('{dir}/pruhy.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false)
+      carriageway_width_m: select count("šírka jazdného pásu / m") from read_csv('{dir}/pruhy.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false) where "počet pruhov" is not null
+      paved_width_m: select count("šírka vozovky /m") from read_csv('{dir}/priecne.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false)
+      road_width_m: select count("pasportizačná šírka / m") from read_csv('{dir}/priecne.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false)
+      surface: select count(*) from read_csv('{dir}/plochy.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false) where "šírka vozovky" is not null and "Typ krytu vozovky" not like 'neapl%'
+
+sample:                                   # the lines from the live service, the values from four other tables of the register, which are cut in other places; only shoulders and the kind of lane come from the same table
+  against: "the publisher's live map service for the lines, and its separate tables of carriageway, roadway width, whole width and surface for the values"
+  max_offset_m: 0.5
+  by_shape: true
+  requests:
+    live: {url: "https://ismcs.cdb.sk/inspire/rest/services/FREE/WFS_ReferencnaSiet/MapServer/2/query", key: source_record_id, params: {where: "usekId in ({ids})", outFields: "usekId,evidencnaDlzka", outSR: 25834, f: geojson}}
+  sql: >-
+    with wanted as (select unnest([{ids}]) as id), w as (select id, split_part(id, ':', 1) as s, split_part(id, ':', 2) as t, split_part(split_part(id, ':', 3), '-', 1)::int as a, split_part(id, '-', 2)::int as b from wanted),
+    live as (select f->'properties'->>'usekId' as s, (f->'properties'->>'evidencnaDlzka')::double as len, ST_GeomFromGeoJSON(f->'geometry') as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+    second as (select w.*, case t when 'lanes' then (select concat_ws('; ', 'lanes=' || (p."Počet pruhov"::int - l.extra), 'lane_width=' || l.lane_w, 'carriageway_width=' || replace("Šírka jazdného pásu (m)", ',', '.')::double) from read_csv('{dir}/pas_2.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false, escape='"', strict_mode=false) p,
+    (select count(distinct x."poradie pruhov") filter (x."je prídavny pruh ?" = 'áno') as extra, case when min(replace("šírka pruhu / m", ',', '.')::double) filter (x."je prídavny pruh ?" = 'nie') = max(replace("šírka pruhu / m", ',', '.')::double) filter (x."je prídavny pruh ?" = 'nie') then min(replace("šírka pruhu / m", ',', '.')::double) filter (x."je prídavny pruh ?" = 'nie') end as lane_w
+    from read_csv('{dir}/pruhy.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false) x where x."Úsek ID" = w.s and x."počet pruhov" is null and x."úsekové staničenie začiatku / m"::int <= w.a and x."úsekové staničenie konca / m"::int >= w.b) l
+    where p."Úsek ID" = w.s and p."Úsekové staničenie začiatku javu (m)"::int <= w.a and p."Úsekové staničenie konca javu (m)"::int >= w.b)
+    when 'surface' then (select 'surface=' || k."Typ krytu vozovky" from read_csv('{dir}/kryt_2.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false, escape='"', strict_mode=false) k where k."Úsek ID" = w.s and k."Úsekové staničenie začiatku javu (m)"::int <= w.a and k."Úsekové staničenie konca javu (m)"::int >= w.b)
+    else (select concat_ws('; ', 'paved_width=' || replace("Šírka vozovky (m)", ',', '.')::double, 'road_width=' || (select replace("Pasportizačná šírka (m)", ',', '.')::double from read_csv('{dir}/cela_2.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false, escape='"', strict_mode=false) c where c."Úsek ID" = w.s and c."Úsekové staničenie začiatku javu (m)"::int <= w.a and c."Úsekové staničenie konca javu (m)"::int >= w.b),
+    (select 'shoulder_width_right=' || round(replace("krajnica spevnená - vpravo /m", ',', '.')::double + replace("krajnica nespevnená - vpravo /m", ',', '.')::double, 2) || '; shoulder_width_left=' || round(replace("krajnica spevnená vľavo /m", ',', '.')::double + replace("krajnica nespevnená - vľavo /m", ',', '.')::double, 2) from read_csv('{dir}/priecne.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false) s
+    where s."úsek ID" = w.s and s."úsekové staničenie začiatku /m"::int = w.a)) from read_csv('{dir}/vozovka_2.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false, escape='"', strict_mode=false) v where v."Úsek ID" = w.s and v."Úsekové staničenie začiatku javu (m)"::int <= w.a and v."Úsekové staničenie konca javu (m)"::int >= w.b) end as original from w)
+    select id, original, ST_Transform(ST_LineSubstring(g, a / len, b / len), 'EPSG:25834', 'EPSG:4326') from second join live using (s)

@@ -1,0 +1,49 @@
+# Versailles and the towns around it, streets in a zone 30, state of 2017. The layer has no field for the limit: a street that is in it is in a zone 30. The towns have made more zones since.
+# The numbers of the lines (TRONROUT...) are those of IGN's BD TOPO.
+id: fr_versailles_grand_parc_zone_30
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services.arcgis.com/d3voDfTFbHOCRwVR/arcgis/rest/services/Zone_30/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/ed32759f12f74d04886190fba7cc1383?f=json", says: ['sous licence ouverte ou Open Licence V2.0', 'Voies en zone 30']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+
+columns:
+  source_record_id: p->>'FID'
+  road_name: coalesce(nullif(trim(p->>'nom_voie_g'), ''), nullif(trim(p->>'nom_voie_d'), ''))
+  road_ref: nullif(p->>'numero', 'NC')
+  route_id: p->>'id'
+  direction: "'unknown'"
+  year: "'2017'"
+  geometry: line
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    valid_range: [5, 130]
+    value: "'30'"
+    basis: "'posted'"
+    extra:
+      municipality: p->>'commune_1'
+
+areas: {FR-78: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  speed_limits: {rows: select 2214}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84; the limit is that of the layer
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services.arcgis.com/d3voDfTFbHOCRwVR/arcgis/rest/services/Zone_30/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "FID", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'FID', '30', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

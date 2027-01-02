@@ -1,0 +1,56 @@
+# Mayenne, mean daily traffic of the year on the sections of the département's roads, all vehicles. Each section has its newest count,
+# and `year` is the year of that count: the main roads are counted every year or two, the others every 3 to 6 years.
+id: fr_mayenne_trafics
+
+# data.gouv.fr's own exports, linked in its record: of the publisher's csv, and of its GeoJSON as map tiles. The département's portal closes /api/ to scripts.
+fetch:
+  method: file
+  files:
+    sections.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/c384f291-671a-4b68-98ab-6da79f7ee8a1.parquet
+    second.pmtiles: https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/ba63f6ca-72fa-44e5-9d6b-f9f260473221.pmtiles
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/sections-de-routes-departementales-selon-le-trafic/", says: ['"license": "lov2"', 'c384f291-671a-4b68-98ab-6da79f7ee8a1', 'ba63f6ca-72fa-44e5-9d6b-f9f260473221']}
+  publisher_page.html: {url: "https://data.lamayenne.fr/explore/dataset/225300011_sections-routes-departementales-selon-trafic/", says: ['Licence Ouverte v2.0 (Etalab)', 'sections-routes-departementales-selon-trafic']}
+
+read: select *, ST_GeomFromGeoJSON(geo_shape) as line from '{dir}/sections.parquet'
+
+columns:
+  source_record_id: objectid
+  road_ref: "regexp_replace(axe, '^53_', '')"
+  route_id: axe
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  length_source_m: cumulf - cumuld
+  year: nullif(traf_an::int, 0)
+  geometry: line
+
+extra:
+  count_method: "case lower(traf_type) when 'permanent' then 'permanent counter' when 'temporaire' then 'temporary counter' when 'tournant' then 'temporary counter, in turn' when 'tournant be' then 'temporary counter, in turn' when 'a la demande' then 'on request' end"
+  section: sect_sect
+  counted_at: traf_comp                   # distance mark and metres
+
+tables:
+  traffic:
+    where: traf_majtv > 0
+    unit: vehicles/day
+    value: traf_majtv::int::varchar
+    basis: "case when traf_an > 0 then 'counted' else 'unknown' end"   # 13 sections have a volume, but 0 as its year
+    valid_range: [1, 200000]
+    extra:
+      heavy_vehicles_per_day: nullif(traf_nbrepl::int, 0)
+      heavy_share_pct: nullif(traf_pl, 0)
+
+areas: {FR-53: }
+
+expected:
+  traffic: {rows: "select count(distinct objectid) from ST_Read('{dir}/second.pmtiles') where traf_majtv > 0"}
+
+sample:                                   # map tiles cut the lines at their edges and round them to about 2 m
+  against: the map tiles made from the publisher's GeoJSON file
+  max_offset_m: 5
+  by_shape: true
+  sql: >-
+    select objectid::varchar as id, any_value(traf_majtv)::varchar, ST_Transform(ST_Collect(flatten(list(list_transform(ST_Dump(geom::geometry), lambda d: d.geom)))), 'EPSG:3857', 'EPSG:4326') from ST_Read('{dir}/second.pmtiles') where objectid::varchar in ({ids}) group by 1

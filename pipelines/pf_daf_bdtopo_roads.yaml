@@ -1,0 +1,66 @@
+# French Polynesia, roads and 4x4 tracks: paved or not, from the topographic database (BD TOPO) of the land office, layer "VOI Tronçon route", one row per drawn section.
+#
+# The surface is REVETU or NON_REVETU; INDETERMINE (not determined, 632 km by the publisher) is no value, so a filled-in value is not needed anywhere. The share of unpaved roads differs from island to island and within every
+# class. A 4x4 track is by the publisher's definition "Chemin non revetu, sans revêtement", so its NON_REVETU says no more than its class; 62 of them are REVETU all the same and stay as they are.
+# Tracks are kept, as in the other topographic databases. Left out: paths for walking (SENTIER, PIETON, RUE_PIETONNE) and cycling (CYCLABLE), and sections that are abandoned (DELAISSE) or being built (EN_CONSTR).
+#
+# `longueur`, the publisher's length, is not used: on 1,377 lines it was not brought up to date after the line changed (904 m for a line of 30.9 km around Bora Bora), so its sum of 5,159 km is 739 km short of the drawn lines.
+# `year` is that of date_acq, the day the line was mapped: 2010 to 2017 for nearly all. The coordinates are RGPF, taken as WGS 84 by the service.
+id: pf_daf_bdtopo_roads
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services.arcgis.com/L4H4rU26VyhEF588/arcgis/rest/services/Route_BD_TOPO_Voirie/FeatureServer/8
+      columns: objectid,date_acq,mode_acq,org_acq,nom,autre_nom,classement,position_sol,nature,condition,revetement,sens,longueur,gestionnaire,globalid
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/dbe0c5c924e348bc8af063c98e42c7a0?f=json", says: ['Licence Ouverte / Open Licence', 'ETALAB-Licence-Ouverte-v2.0.pdf']}
+
+read: >-
+  select *, nullif(trim(nom), '') as name, case when year(make_timestamp(date_acq * 1000)) >= 1990 then make_timestamp(date_acq * 1000)::date end as mapped
+  from (select unnest(from_json(f->'properties', '{"objectid":"BIGINT","date_acq":"BIGINT","mode_acq":"VARCHAR","org_acq":"VARCHAR","nom":"VARCHAR","classement":"VARCHAR","position_sol":"VARCHAR","nature":"VARCHAR",
+  "condition":"VARCHAR","revetement":"VARCHAR","sens":"VARCHAR","gestionnaire":"VARCHAR","globalid":"VARCHAR"}')),
+  case when f->'geometry'->>'type' is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+  where classement not in ('SENTIER', 'PIETON', 'RUE_PIETONNE', 'CYCLABLE') and condition not in ('DELAISSE', 'EN_CONSTR', 'EN_PROJ')
+
+columns:
+  source_record_id: globalid
+  road_name: case when name not in ('<Null>', '<Nul>') and not regexp_full_match(name, '(?i)rt ?\d+ ?[a-z]*') then name end
+  road_ref: case when regexp_full_match(name, '(?i)rt ?\d+ ?[a-z]*') then name end
+  direction: "case sens when 'DOUBLE' then 'both' when 'UNIQUE_NUM' then 'forward' when 'UNIQUE_INVNUM' then 'backward' else 'unknown' end"
+  road_type: "case when sens = 'DOUBLE' then 'two_way' when sens like 'UNIQUE%' then 'one_way' end"
+  functional_class: "case classement when 'EXPRESS' then 'expressway' when 'PRIMAIRE' then 'primary' when 'SECONDAIRE' then 'secondary' when 'TERTIAIRE' then 'tertiary' when 'RESIDENTIEL' then 'residential' when 'SERVICE' then 'service' when 'PISTE4-4' then 'track' end"
+  functional_class_original: classement
+  year: year(mapped)
+  geometry: line
+
+flags:
+  older_than_five_years: year(mapped) <= 2020
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(revetement, 'INDETERMINE')", codes: {REVETU: paved, NON_REVETU: unpaved}}
+    extra:
+      mapped_on: mapped::varchar
+      mapped_from: nullif(mode_acq, 'inconnu')       # PVA aerial photos, PVS satellite pictures, ORTHO orthophoto, TERRAIN_GPS and TERRAIN_TOPO surveys in the field, AUTRE other
+      run_by: nullif(gestionnaire, 'INDETERMINE')    # COMMUNE, PAYS (the territory), PRIVE
+      position: "case when position_sol not in ('AU_SOL', 'INDETERMINE') then position_sol end"     # PASS_SUP bridge, PASS_INF under another road, TUNNEL, PASSAGE_GUE ford
+      object_id: objectid                            # row number in the service
+
+areas: {PF: }
+
+expected:                                 # counted by the service on 2026-12-23, with the same classes and conditions left out
+  road_attributes: {rows: select 26084, values: {surface: select 26084}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS 84
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://services.arcgis.com/L4H4rU26VyhEF588/arcgis/rest/services/Route_BD_TOPO_Voirie/FeatureServer/8/query", key: "extra->>'object_id'", params: {objectIds: "{ids}", outFields: "globalid,revetement", outSR: 3857, f: geojson}}
+  sql: >-
+    select f->'properties'->>'globalid', 'surface=' || (f->'properties'->>'revetement'), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326') from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=100000000))

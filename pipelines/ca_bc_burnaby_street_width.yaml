@@ -1,0 +1,46 @@
+# Burnaby, British Columbia, width of the surface in metres and lanes of the streets in service, from the city's list of streets.
+id: ca_bc_burnaby_street_width
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://gis.burnaby.ca/arcgis/rest/services/OpenData/OpenData5/MapServer/8
+      columns: OBJECTID,COMPKEY,JURISDICTION_desc,NOLANES,OWN,SERVSTAT,STREETCLASS_desc,STREETNAME,SURFWID,UNITTYPE,STATUS
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/18cb9099908640c68910b76033309d75?f=json", says: ['https://data.burnaby.ca/pages/open-government-licence']}
+  licence.json: {url: "https://www.arcgis.com/sharing/rest/content/items/5651cd6a185c42288dfc19d102f40bc5/data?f=json", says: ['This is version 1.0 of the Open Government Licence', 'distribute or otherwise use the Information in any medium, mode or format for any lawful purpose']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'SERVSTAT' = 'I' and ((p->>'NOLANES')::int > 0 or (p->>'SURFWID')::double > 0)
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'STREETNAME'), '')
+  route_id: p->>'COMPKEY'
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(p->>'STREETCLASS_desc'), '')
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "nullif((p->>'NOLANES')::int, 0)::varchar", valid_range: [1, 10]}
+      paved_width_m: {value: "nullif((p->>'SURFWID')::double, 0)", unit: m, valid_range: [2, 60]}
+
+areas: {CA-BC: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 4477, values: {lanes: select 4441, paved_width_m: select 4472}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://gis.burnaby.ca/arcgis/rest/services/OpenData/OpenData5/MapServer/8/query", params: {objectIds: "{ids}", outFields: "OBJECTID,NOLANES,SURFWID", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'lanes=' || (nullif((p->>'NOLANES')::int, 0)::varchar), 'paved_width=' || (nullif((p->>'SURFWID')::double, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

@@ -1,0 +1,63 @@
+# Tasmania, the state's own map of its roads (theLIST): sealed or unsealed. The original of the Tasmanian part of au_ga_national_roads_attributes; UFI is its `contributor_id`.
+# Only TRANS_TYPE = Road is fetched: no walking tracks, railways or ferries. Left out: arcades and malls, roads that are proposed or closed, and road connectors, which are no roads ("pseudo features that create artificial continuity through roundabouts").
+# "4WD required" is a value of the field for the surface; it stands on vehicle tracks and counts as unpaved, as in the national table. "Alternating" traffic is a road of one lane used both ways; "One" is one way; the national table has it along the line, the state does not say so. Every track
+# for vehicles is unsealed, in two words, so that says there what the class means: suspected default, which the automatic test does not see. `private_road` is USER_TYPE "Private"; "Authorised" is in extra.
+id: au_tas_transport_segments
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services.thelist.tas.gov.au/arcgis/rest/services/Public/OpenDataWFS/MapServer/42
+      where: TRANS_TYPE = 'Road'
+      columns: OBJECTID,TRANSEG_ID,TRANS_TYPE,TSEG_FEAT,STATUS,TRAFF_DIR,TRAN_CLASS,USER_TYPE,SURFACE_TY,PRI_NAME,SEC_NAME,AUTHORITY,COMP_LEN,UFI,FMP,CREATED_ON
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  layer.json: {url: "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/OpenDataWFS/MapServer/42?f=json", says: ['creativecommons.org/licenses/by/3.0/au/', 'Creative common Attribution 3.0 Australia']}
+  terms.pdf: {url: "http://listdata.thelist.tas.gov.au/public/LISTWebServicesTermsConditions.pdf", says: ['Copyright Text', 'do not accept liability']}
+  attribution.pdf: {url: "http://listdata.thelist.tas.gov.au/public/LandTasmaniaDataAttributionGuidelines.pdf", says: ['Creative Commons Attribution 3.0 Australia', 'from theLIST']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where coalesce(p->>'TRAN_CLASS', '') not in ('Mall', 'Arcade', 'Not Applicable') and coalesce(p->>'STATUS', '') not in ('Proposed', 'Closed')
+
+columns:
+  source_record_id: p->>'UFI'
+  road_name: nullif(trim(p->>'PRI_NAME'), '')
+  # The words of TRAFF_DIR. Whether "One" is along or against the line is not said.
+  direction: "case p->>'TRAFF_DIR' when 'Both' then 'both' when 'Alternating' then 'both' when 'One' then 'one_way' else 'unknown' end"
+  road_type: "case when p->>'TRAFF_DIR' = 'One' then 'one_way' when p->>'TRAFF_DIR' in ('Both', 'Alternating') then 'two_way' end"
+  functional_class: "case p->>'TRAN_CLASS' when 'National/State Highway' then 'highway' when 'Arterial Road' then 'arterial' when 'Sub Arterial Road' then 'sub_arterial' when 'Collector Road' then 'collector' when 'Local Road' then 'local' when 'Access Road' then 'access' when 'Vehicular Track' then 'track' end"
+  functional_class_original: p->>'TRAN_CLASS'
+  length_source_m: (p->>'COMP_LEN')::double
+  geometry: line
+
+flags:
+  private_road: coalesce(p->>'USER_TYPE' = 'Private', false)
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(p->>'SURFACE_TY', 'Not Applicable')", codes: {Sealed: paved, Unsealed: unpaved, 4WD required: unpaved}, suspected_default: "p->>'TRAN_CLASS' = 'Vehicular Track'"}
+    extra:
+      object_id: p->>'OBJECTID'           # row number in the service
+      second_name: nullif(trim(p->>'SEC_NAME'), '')
+      user_type: p->>'USER_TYPE'
+      status: nullif(p->>'STATUS', 'Open')
+      authority: nullif(trim(p->>'AUTHORITY'), '')
+      record_date: left(p->>'CREATED_ON', 10)
+
+areas: {AU-TAS: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 272876, values: {surface: select 272876}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: "extra->>'object_id'", url: "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/OpenDataWFS/MapServer/42/query", params: {objectIds: "{ids}", outFields: "UFI,SURFACE_TY", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'UFI', 'surface=' || nullif(p->>'SURFACE_TY', 'Not Applicable'), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

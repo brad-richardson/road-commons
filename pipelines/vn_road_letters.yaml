@@ -1,0 +1,99 @@
+# Vietnam, road sections with the width of the carriageway, lanes and surface, from five LETTERS (công văn), not decisions, of 2025 and 2026: Road Management Area I (national roads and motorways of the north),
+# Thanh Hóa, Đắk Lắk, Cần Thơ and Quảng Ngãi. They have the same annex as the decisions in vn_road_decisions.yaml and vn_road_decisions_2.yaml (Circular 12/2025/TT-BXD), sent to the road administration, which
+# shows them at drvn.gov.vn. The law leaves administrative documents (văn bản hành chính) out of copyright, and a letter of a state agency is one; the owner decided on 2026-12-24 that letters count
+# (SCHEMA.md, rule 4). Every row says `order_kind: letter` in its extra, so that whoever wants decisions only can leave them out.
+# No lines: road number and kilometer posts are the key for a later join. rst/orders.py explains the two readings.
+#
+# Where a newer decision has the same stretch, the letter gives it up: QL.25 Km69-Km70 (Đắk Lắk, 1.000 km) stands in Gia Lai's decision 851. Three stretches of Thanh Hóa (37.02 km) and one of Đắk Lắk (1.31 km)
+# are printed twice in their own letter and are here once.
+# Lanes: the column head says "by each direction of travel" (theo từng chiều đường). Thanh Hóa's rows contradict it ("5,5m; 2 làn"), so there the number stays in extra.lanes_as_printed. Quảng Ngãi gives none.
+id: vn_road_letters
+geometry: none
+converter: rst.orders
+
+collection:                               # what describes the five files together
+  name: Vietnam, road sections with width, lanes, surface and roadbed from five official letters (not decisions), 2025 and 2026
+  region: Vietnam, the national roads of Road Management Area I and roads of Thanh Hóa, Đắk Lắk, Cần Thơ and Quảng Ngãi
+  landing_url: https://drvn.gov.vn/
+
+fetch:
+  method: file
+  files:
+    letter.pdf: https://drvn.gov.vn/upload/2006538/{path}
+
+licence_evidence:                         # the law, not a license: consolidated text of 2026, Article 15(2), and its decree, Article 8(2)
+  law.pdf: {url: "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf", sha256: 839e0991f12273e3414b0a5f9f373d5e701953f0a5113c2b642e88e9a125e06c}
+  decree.pdf: {url: "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/6154-vbhn-bvhttdl.signed.pdf", sha256: abbf2f46f55f8194783ff9d1880fd6da829c142b3a1ee55c45b76cac9306ceee}
+
+orders: {of: sections, kind: letter}      # the rest stands with each area
+
+read: select 1 as nothing                 # the converter puts the rows here
+
+columns:
+  source_record_id: id
+  road_name: road
+  road_ref: road_ref
+  route_id: road_ref
+  route_from: km_from
+  route_to: km_to
+  direction: "'unknown'"                  # not said
+  functional_class: "case when road_ref like 'QL.%' or road_ref like 'CT.%' then 'national' when road_ref like 'ĐT.%' then 'provincial_road' end"
+  functional_class_original: class        # technical class, đồng bằng (plain) or miền núi (mountains), or GTNT (rural)
+  length_source_m: length_km * 1000
+  year: left(order_date, 4)
+
+flags:
+  geometry_missing: "true"
+  length_not_read: length_printed is not null and length_km is null
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: surface
+        # bê tông nhựa, BTN: asphalt concrete. BTXM: cement concrete. láng nhựa: bitumen sprayed on and covered with chippings; ĐDLN (đá dăm láng nhựa): the same on broken stone. CPTN (cấp phối thiên nhiên): natural gravel
+        codes: {bê tông nhựa: asphalt, BTN: asphalt, BTXM: concrete, láng nhựa: chipseal, ĐDLN: chipseal, CPTN: gravel}
+      lanes_one_direction:
+        value: lanes_per_direction        # "01-02" (Cần Thơ) is kept as it is and gives no number
+        valid_range: [1, 8]
+      carriageway_width_m:
+        value: width                      # a range, "9x2" and "2x7,5" (two carriageways) are kept as they are and give no number
+        unit: m
+        valid_range: [1, 60]
+    extra:
+      order: '"order"'
+      order_date: order_date
+      order_kind: order_kind              # letter
+      page: page
+      number: number
+      section: section
+      branch: branch
+      place: place
+      note: note
+      text: text
+      lanes_as_printed: "case when lanes_per_direction is null then lanes_printed end"
+      roadbed_width_m: roadbed            # nền đường: carriageway and shoulders
+      width_from_m: width_from
+      width_to_m: width_to
+      length_as_printed: case when length_km is null then length_printed end
+      km_between_posts: "case when abs(abs(km_to - km_from) - length_km) > greatest(0.15, 0.2 * length_km) then round(abs(km_to - km_from), 3) end"    # where it does not fit the printed length
+
+areas:
+  VN: {record: vn_road_area_i_letter_road_attributes, table: vn_khu1_1298_2025, path: 20250905/1__VB_1298_doan_tuyen_da_vao_cap_Khu_I_e213a.pdf, order: "1298/KQLĐBI-QL,BT", date: '2025-08-15', lanes: one_direction, sha256: 5fcccfd7c66cd9439ce3753261cbab0ccf6ce1b140bb41ccb6424d54e5cb07bf}
+  VN-21: {record: vn_thanh_hoa_letter_road_attributes, table: vn_21_15427_2025, path: 20250916/Thanh_Hoa__dia_phuong_d641a.pdf, order: 15427/UBND-CNXDKH, date: '2025-09-11', lanes: not_said, sha256: 0450b98c7a87c655727c799d2d395f4bcbc699f6404f5826eef1d3808770569b}
+  VN-29: {record: vn_quang_ngai_letter_road_attributes, table: vn_29_2988_2025, path: 20251001/VB_2988_UBND_tinh_QN_8d15d.pdf, order: 2988/UBND-CNXD, date: '2025', lanes: not_said, sha256: 967660083678ce701d55ea6bb1b7e39ada9d66dc98a8682b6b5ae109068d6b63}    # the day is not legible in the file: after 2025-09-22, on the site by 2025-10-01
+  VN-33: {record: vn_dak_lak_letter_road_attributes, table: vn_33_1051_2026, path: 20260210/VB_1051_SXD-PTHT_68b09.pdf, order: 1051/SXD-PTHT, date: '2026-02-06', lanes: one_direction, sha256: d4071330efd3d01e59bcf71a438debdb9e392866444b7b658fef099b48c28bd4}
+  VN-CT: {record: vn_can_tho_letter_road_attributes, table: vn_ct_946_2025, path: 20251211/3__VB_946_TP_Can_Tho_1a07e.pdf, order: 946/SXD-KCHT, date: '2025-08-26', lanes: one_direction, sha256: c2cfff61cd365b3190e6453696be505e12fe50fbc041b5048aaa6d5af09ffc30}
+
+expected:                                 # the second reading, turned into our values by the same rules
+  road_attributes:
+    rows: select count(*) from second_reading where value is not null
+    values:
+      surface: select count(surface) from second_reading
+      lanes_one_direction: select count(lanes_one_direction) from second_reading
+      carriageway_width_m: select count(carriageway_width) from second_reading
+
+sample:
+  against: the second reading of the same page, made without seeing the first
+  max_offset_m: 0
+  sql: select id, value, null::geometry from second_reading where id in ({ids})

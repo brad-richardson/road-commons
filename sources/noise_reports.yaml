@@ -1,0 +1,43 @@
+# Volumes of the major roads that countries report for the noise directive (2002/49/EC, table DF1_5), found on 2026-12-23. The table of all countries is handback/noise-reports.csv.
+- id: mt_era_major_roads_noise_2016
+  name: "Major Roads Assessed for 2016 Noise Assessment"
+  publisher: "Environment and Resources Authority (ERA), Malta"
+  region: "Malta, roads reported for the noise maps of round 3"
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=871a33b070ea4a4e82aaab273c187560
+  data_url: https://services8.arcgis.com/6znIRJ9wheumL1II/arcgis/rest/services/DF1_5_MAJOR_ROADS_2016_32633/FeatureServer/0
+  format: "ArcGIS REST"
+  license:
+    name: CC BY (no version named)
+    spdx: LicenseRef-CC-BY-unversioned
+    url: https://www.arcgis.com/home/item.html?id=871a33b070ea4a4e82aaab273c187560
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=871a33b070ea4a4e82aaab273c187560
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Environment and Resources Authority (ERA), 2019"
+    share_alike: 'no'
+    other_conditions: "Say what was changed"
+    third_party: null
+    evidence: "The authority's item of the layer: \"CC BY\"; \"This dataset is owned and maintained by the Environment and Resources Authority (ERA). Users are required to acknowledge the source in any use, reproduction, analysis, or dissemination of the data by citing: Environment and Resources Authority (ERA), 2019\". No version of the license is named."
+    read_on: '2026-12-23'
+    how: "publisher's item, read twice"
+  geometry: line
+  fields: "ANUALTFLOW (vehicles a year), UNROADID, LENGTH; road names are empty (-2)"
+  size:
+    rows: 1050
+    rows_how: count of the service
+    km: 293.4
+    km_how: "sum of the line lengths by the service"
+  populated_pct: 100.0
+  updated: "2026-06-19 (item)"
+  cadence: "every five years"
+  coverage_notes: "293.5 km of lines; each road once 287 km by areas/new_km.py. 1,342 of 2,874 points along the lines have a second line within 40 m, mostly the other side of a divided road"
+  quality_notes: "Not said how the flows were made. All 321 different values are whole multiples of 14.6, that is 365 times a daily value in steps of 0.04, and one value (11,384 a day) stands on 114 rows: worked out, not single counts. The authority's page on its next round names a national transport model or counts as origin, without telling them apart (seen in a web search only, as its site turns scripts away). On divided roads both lines mostly have the same value; whether it is that of one direction or of both is not said. 321 rows, 38 km, are below 3 million a year."
+  match_notes: "No road names or numbers: matching by the line only"
+  checked:
+    'on': '2026-12-23'
+    how: downloaded and read
+  priority: "low: small, ten years old, but the only volumes on lines for Malta"

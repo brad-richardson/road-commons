@@ -1,0 +1,62 @@
+# Whitehorse, Yukon: highest speed on the street lines of the emergency number system (NG911), kept by the city and published by the territory.
+# The file holds four deliveries on top of one another: 7,480 rows for 1,905 streets by their NG911 number. Only the last one is read, the 1,863 rows with EFFECTIVE 2025-01-06; 42 numbers are in the first delivery only and are taken for streets that the city has removed.
+# The last delivery has 0 on the Alaska Highway, the Klondike Highway and most ramps, where the first one had 40: the territory's roads, so the 40 was wrong and 0 is no limit.
+# Its coordinates are UTM zone 8 north (NAD83), although the file says Yukon Albers for all rows: read that way they lie on the lines of the older deliveries (handback/byhand3.md).
+# 50 is the general limit in Yukon's towns and stands also on trails, alleys and trailer parks, so there it is flagged as filled in; whether a sign stands anywhere is not said.
+id: ca_yt_whitehorse_ng911_roads
+
+fetch:
+  method: file
+  by_hand: https://open.canada.ca/data/en/dataset/cabf605c-b87d-40da-858f-6147a86916bd
+  files:
+    roads.zip: "file://$RST_DATA/raw/ca_yt_whitehorse_ng911_roads/by_hand/NG911_Roads_Whitehorse.shp.zip"
+
+licence_evidence:
+  licence.pdf: {by_hand: "https://yukon.ca/en/your-government/open-government/open-government-licence-yukon", file: "file://$RST_DATA/raw/ca_yt_whitehorse_ng911_roads/by_hand/licence_ogl_yukon_2.0_20261224.pdf", read_on: 2026-12-24, sha256: 5dcb1807e2c9cee91e8ca3a21dc3963f77bcfe4b57fbae6510f98bb714a6e83a}
+  dataset_page.html: {url: "https://open.canada.ca/data/en/dataset/cabf605c-b87d-40da-858f-6147a86916bd", says: ['Open Government Licence - Yukon']}
+
+read: "select * exclude geom, geom::geometry as line from ST_Read('/vsizip/{dir}/roads.zip/NG911_Roads_Whitehorse.shp') where EFFECTIVE = date '2025-01-06'"
+
+columns:
+  source_record_id: RCL_NGUID
+  road_name: "nullif(concat_ws(' ', ST_PREDIR, ST_PRETYP, ST_NAME, ST_POSTYP, ST_POSDIR), '')"
+  direction: "case ONEWAY when 'B' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  road_type: "case when ROADCLASS = 'Ramp' then 'ramp' when ONEWAY in ('FT', 'TF') then 'one_way' when ONEWAY = 'B' then 'two_way' end"
+  functional_class: "case ROADCLASS when 'Secondary' then 'regional' when 'Local' then 'municipal' when 'Private' then 'private' when 'Walkway' then 'walking_and_cycling' when 'Trail' then 'walking_and_cycling' else trim(regexp_replace(lower(ROADCLASS), '[^a-z]+', '_', 'g'), '_') end"
+  functional_class_original: ROADCLASS
+  year: year(EFFECTIVE)                   # the publisher's date of the delivery that is read, 2025-01-06
+  geometry: "ST_Transform(line, 'EPSG:26908', 'EPSG:4326')"
+
+extra:
+  changed_on: DATEUPDATE
+
+flags:
+  private_road: "coalesce(ROADCLASS in ('Private', 'Trailer Park'), false)"
+
+tables:
+  speed_limits:
+    where: SPEEDLIMIT > 0
+    unit: km/h
+    value: SPEEDLIMIT::varchar
+    basis: "'unknown'"
+    valid_range: [10, 100]
+    other_limits: true
+    flags:
+      suspected_class_default: "coalesce(ROADCLASS in ('Trail', 'Vehicular Trail', 'Walkway', 'Alley', 'Private', 'Trailer Park') and SPEEDLIMIT in (40, 50), false)"
+      general_limit_likely: "coalesce(ROADCLASS = 'Local' and SPEEDLIMIT = 50, false)"
+
+areas: {CA-YT: }
+
+whole:
+  rows: "select count(*) from ST_Read('/vsizip/{dir}/CA-YT/roads.zip/NG911_Roads_Whitehorse.shp')"
+  left_out:
+    earlier deliveries of the same streets: "select count(*) from ST_Read('/vsizip/{dir}/CA-YT/roads.zip/NG911_Roads_Whitehorse.shp') where EFFECTIVE is distinct from date '2025-01-06'"
+
+expected:
+  speed_limits: {rows: "select count(distinct RCL_NGUID) from ST_Read('/vsizip/{dir}/roads.zip/NG911_Roads_Whitehorse.shp') where year(EFFECTIVE) = 2025 and SPEEDLIMIT <> 0"}
+
+sample:
+  against: the rows of the delivery before (June 2024 or earlier) in the same file, whose lines are in Yukon Albers
+  max_offset_m: 1.5
+  sql: >-
+    select RCL_NGUID, the_one(SPEEDLIMIT)::varchar, ST_Transform(arg_max(geom::geometry, DATEUPDATE), 'EPSG:3578', 'EPSG:4326') from ST_Read('/vsizip/{dir}/roads.zip/NG911_Roads_Whitehorse.shp') where EFFECTIVE is null and INCMUNI_L = 'Whitehorse' and RCL_NGUID in ({ids}) group by 1

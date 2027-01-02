@@ -1,0 +1,809 @@
+# Collection plan, Latin America. primary: broadest usable source; fill: in order, sources that add roads the primary lacks.
+# status is for the primary; each fill has its own. ready = redistribution allowed, checked twice; share_alike = the same, but the license is share-alike, so the data is not republished (DECISIONS.md, 3);
+# check_licence = the terms are not clear; blocked = see blocked_by.
+# New km is a source's km minus the primary's, so it assumes the primary's roads are inside the source.
+- area: MX
+  name: Mexico
+  themes:
+    speed_limit:
+      primary:
+        id: mx_cdmx_primary_road_speed
+        coverage: 1,162 km of primary roads in Mexico City, 2019, set by road class
+        coverage_from: measured on a mirrored file
+      status: check_licence
+      fill:
+      - id: mx_puebla_permitted_speed
+        adds: 752 km with a value in Puebla, 2021
+        why: another city, values vary within a class
+        status: ready
+      skipped:
+      - id: mx_inegi_rnc_routing_speed
+        reason: 954,850 km of routing speeds that INEGI itself says are not the limits; a labelled fallback at most
+      note: No national set of posted limits. datos.gob.mx searched in Spanish; the city portal was unreachable.
+    traffic_volume:
+      primary:
+        id: mx_sict_datos_viales
+        coverage: 9,138 counts for 2024, as points, on roads whose counted chainage spans 55,857 km, and 1,501 of 2023 on roads missing there; 67,340 km together
+        coverage_from: 'measured: distance between the first and last count on each road, not line length'
+      status: ready
+      fill:
+      - id: mx_capufe_toll_counts
+        adds: 136 toll plazas and sections by month
+        why: monthly, to 2026
+        status: ready
+      - id: mx_puebla_intersection_counts
+        adds: 108 junctions, 2017 to 2019
+        why: city streets
+        status: ready
+      - id: mx_capufe_section_counts
+        adds: 73 toll sections and bridges by month
+        why: the tolls of mx_capufe_toll_counts by section
+        status: ready
+      - id: mx_juarez_simatra_tdpa
+        adds: 86 places in Ciudad Juárez
+        why: city streets, to 2026
+        status: check_licence
+      - id: mx_guanajuato_datos_viales
+        adds: 325 places on state roads in Guanajuato
+        why: state roads
+        status: blocked
+        blocked_by: the state refuses reuse without written permission
+      - id: mx_sict_capacity_sections
+        adds: no new counts, 0 km more; the counts of mx_sict_datos_viales by section, with length, lanes and level of service
+        why: it alone says where each volume starts and ends. The two are never added up; this road counts once, under mx_sict_datos_viales
+        status: ready
+    observed_speed:
+      primary:
+        id: mx_sict_spot_speeds
+        coverage: mean, 85th and 98th percentile at federal road stations, one PDF a year; stations not counted
+        coverage_from: catalogue
+      status: check_licence
+      note: INFOVIAL detector data for Mexico City seen in search results, not opened.
+- area: BR
+  name: Brazil
+  themes:
+    speed_limit:
+      primary:
+        id: br_rio_logradouros
+        coverage: 4,138 km in Rio de Janeiro, and 6,106 km at 30 that look like defaults
+        coverage_from: measured on the converted lines
+      status: ready
+      fill:
+      - id: br_antt_speed_limit_signs
+        adds: 22,079 posted signs on concession highways in 14 states, spanning 16,324 km
+        why: the only multi-state limits
+        status: ready
+      - id: br_antt_radars
+        adds: 1,254 cameras
+        why: checks the signs
+        status: ready
+      - id: br_fortaleza_regulated_roads
+        adds: about 180 roads
+        why: another city
+        status: check_licence
+      - id: br_pr_curitiba_speed_limits
+        adds: 5,005 km in Curitiba, 3,969 km of them at 40
+        why: another city, on lines
+        status: check_licence
+      - id: br_df_der_tmd_ctb_limits
+        adds: 1,304 km in the Distrito Federal, set by class of road
+        why: lines of a whole district
+        status: blocked
+        blocked_by: the terms ban the sale of the data as such
+      - id: br_rs_caxias_speed_signs
+        adds: 2,710 sign points in Caxias do Sul
+        why: signs
+        status: check_licence
+      - id: br_sp_saopaulo_cet_camera_limits
+        adds: 879 camera places in São Paulo
+        why: the largest city, posted limits; the page names Creative Commons Attribution without a version
+        status: check_licence
+      - id: br_go_goinfra_cameras
+        adds: 543 cameras and 440 planned ones in Goiás
+        why: another state
+        status: check_licence
+      - id: br_mg_der_radar_limits
+        adds: 537 cameras in Minas Gerais
+        why: another state
+        status: check_licence
+      note: Rio leads on measured km. The ANTT signs reach more road but are points. No national layer found on dados.antt.gov.br,
+        INDE or the SP, MG, RS, ES, SC and BH portals.
+    traffic_volume:
+      primary:
+        id: br_dnit_vmda_modelled
+        coverage: 162,751 km, federal and state highways, modelled
+        coverage_from: measured, 2026-12-21
+      status: blocked
+      blocked_by: 'the permission is a law, not a licence on the data: the owner decides'
+      fill:
+      - id: br_antt_sat_volume_speed
+        adds: 624 places on concession highways, by direction
+        why: counted, open licence
+        status: ready
+      - id: br_artesp_daily_volume
+        adds: 694 places on 176 Sao Paulo concession roads, by road and km
+        why: counted daily
+        status: ready
+      - id: br_dersp_vdm
+        adds: 546 km
+        why: state roads in Sao Paulo
+        status: ready
+      - id: br_fortaleza_monthly_volume
+        adds: camera sites in Fortaleza
+        why: city streets
+        status: check_licence
+      - id: br_mg_der_vmdat
+        adds: 37,605 km of state roads in Minas Gerais, 26,826 of them counted
+        why: the largest counted set found in the region
+        status: blocked
+        blocked_by: 'the app says "Informação de uso restrito DER-MG"'
+      - id: br_sp_der_vdm_sections
+        adds: 262 sections of state roads in São Paulo, 3,954 km, 2024
+        why: the state roads without a concession
+        status: blocked
+        blocked_by: robots.txt of the server with the table answers 500, so no script may ask it; a person can save the page (ASKS.md)
+      - id: br_antt_toll_plaza_volume
+        adds: 284 toll plazas on concession highways, by month
+        why: counted, open licence
+        status: ready
+      - id: br_sp_santoandre_counts
+        adds: 510 places in Santo André
+        why: city streets
+        status: check_licence
+      - id: br_sc_sie_bridge_vmda
+        adds: 482 bridges in Santa Catarina
+        why: another state
+        status: check_licence
+      skipped:
+      - id: br_dnit_pnct
+        reason: Replaced by br_dnit_vmda_modelled, which is the same VMDa through a server that answers
+    observed_speed:
+      primary:
+        id: br_antt_sat_volume_speed
+        coverage: 624 places on concession highways, volume by speed band
+        coverage_from: measured, 2026-12-22
+      status: ready
+      fill:
+      - id: br_recife_speed_and_flow
+        adds: about 46 sites in Recife
+        why: city streets
+        status: share_alike
+      - id: br_belo_horizonte_radar_counts
+        adds: radar sites, not measured
+        why: another city
+        status: ready
+      note: ODbL, share-alike.
+- area: AR
+  name: Argentina
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: datos.gob.ar, the transport and IGN map servers, Buenos Aires city and province, Mendoza. Rosario, Santa
+        Fe and Vialidad Nacional did not answer.'
+    traffic_volume:
+      primary:
+        id: ar_tmda_2016
+        coverage: 38,126 km of national routes
+        coverage_from: measured, 2026-12-21
+      status: check_licence
+      fill:
+      - id: ar_buenos_aires_vehicle_flow
+        adds: hourly counts in Buenos Aires
+        why: city streets, open licence
+        status: ready
+      - id: ar_tmda_2013_2010_2001
+        adds: 38,945 km of the same routes in 2013; also 2010 and 2001
+        why: older years
+        status: check_licence
+      - id: ar_buenos_aires_ausa_tolls
+        adds: 11 motorway tolls in Buenos Aires, 2008 to 2026
+        why: open, licence read once, small
+        status: check_licence
+      skipped:
+      - id: ar_freight_assignment_2018
+        reason: 46,625 km of modelled freight flows, unit not documented; not total traffic
+      - id: ar_ondat_tmda_tables
+        reason: second-hand copy of the national tables without a licence
+      - id: ar_tmda_national_routes
+        reason: One year newer, but its lines repeat (151,750 km of geometry). Use it to update values by route
+    observed_speed:
+      primary: null
+      status: none
+      note: Buenos Aires motorway radar set (AUSA) gives flows; no speeds seen.
+- area: CL
+  name: Chile
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: datos.gob.cl, the MOP map server (72,961 catalogued signs, no speed value) and ArcGIS Online. A Valparaiso
+        network with vel_max looks HERE- or TomTom-derived and was left out.'
+    traffic_volume:
+      primary:
+        id: cl_mop_censo_vial
+        coverage: 863 control points and 2,364 road branches, all regions, 2024-2025
+        coverage_from: measured, 2026-12-21
+      status: check_licence
+      fill:
+      - id: cl_atacama_tmda
+        adds: 2,941 km already on lines
+        why: ready-made geometry
+        status: check_licence
+      - id: cl_magallanes_tmda
+        adds: 269 lines in Magallanes
+        why: ready-made geometry
+        status: check_licence
+      skipped:
+      - id: cl_mop_permanent_counters
+        reason: 131 counters, last values of 2012; no licence
+    observed_speed:
+      primary: null
+      status: none
+- area: UY
+  name: Uruguay
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: MTOP map server (122 speed cameras, no limit given) and catalogodatos.gub.uy.'
+    traffic_volume:
+      primary:
+        id: uy_mtop_national_routes_tpda
+        coverage: 8,622 km of national routes, 2023
+        coverage_from: measured, 2026-12-21
+      status: blocked
+      blocked_by: the ministry prohibits commercial use
+      fill:
+      - id: uy_montevideo_vehicle_counts
+        adds: 414 places in Montevideo, one direction each, December 2025 to November 2026
+        why: city streets
+        status: blocked
+        blocked_by: the mean of the days would be ours, and we pass on no means of our own (2026-12-24)
+    observed_speed:
+      primary:
+        id: uy_montevideo_vehicle_speeds
+        coverage: 459 places on main avenues of Montevideo
+        coverage_from: existing record
+      status: ready
+- area: CO
+  name: Colombia
+  themes:
+    speed_limit:
+      primary:
+        id: co_bogota_street_regulated_speed
+        coverage: 5,062 km in Bogota, 59.5% of segments; 30 or 50 by class of street
+        coverage_from: measured, 2026-12-21
+      status: share_alike
+      fill:
+      - id: co_santa_marta_signs
+        adds: about 648 speed signs
+        why: another city
+        status: check_licence
+      - id: co_bogota_vertical_signs
+        adds: 7,185 speed signs in Bogota, 7,089 of them saying 30
+        why: posted limits in place of the class rule
+        status: check_licence
+      - id: co_bogota_camaras_salvavidas
+        adds: 102 speed cameras in Bogota
+        why: posted limits; open, licence read once, small
+        status: check_licence
+      - id: co_ansv_photo_enforcement
+        adds: 455 speed cameras in the whole country
+        why: the only national posted limits
+        status: check_licence
+      - id: co_cali_vertical_signs
+        adds: 165 speed signs in Cali
+        why: another city
+        status: blocked
+        blocked_by: the city forbids commercial use
+      note: No national limit layer on datos.gov.co, INVIAS or ArcGIS Online. ANSV has a spot-speed survey with posted limits,
+        but the service refuses queries.
+    traffic_volume:
+      primary:
+        id: co_invias_tpds
+        coverage: 16,770 km of national primary roads, up to 2017
+        coverage_from: measured, 2026-12-21
+      status: check_licence
+      fill:
+      - id: co_ani_toll_traffic
+        adds: toll plazas on concession roads
+        why: recent counts
+        status: share_alike
+      - id: co_medellin_turning_counts
+        adds: junctions in Medellin
+        why: city streets
+        status: share_alike
+      - id: co_ansv_psi_corridor_tpda
+        adds: 15,579 km of national corridors, one mean for each, year not stated
+        why: coarse
+        status: check_licence
+      - id: co_invias_tpd_tables
+        adds: tables of the national roads for 2019 to 2025, not opened
+        why: up to eight years newer than the primary
+        status: blocked
+        blocked_by: the download refuses scripts and the site asks for written consent
+      - id: co_ani_toll_points
+        adds: 183 toll plazas with a position, 108 with a volume
+        why: the positions co_ani_toll_traffic lacks
+        status: check_licence
+      - id: co_medellin_carriageway_tpd
+        adds: 2,131 km in Medellin, by the look estimated, no year
+        why: city streets
+        status: check_licence
+      - id: co_medellin_simm_counts
+        adds: sensor counts in Medellin since 2021, 855 MB, not opened
+        why: city streets
+        status: share_alike
+      - id: co_cali_peak_volumes_2015
+        adds: 539 km in Cali, peak hour only
+        why: another city
+        status: blocked
+        blocked_by: the city forbids commercial use
+    observed_speed:
+      primary:
+        id: co_bogota_bitcarrier_speeds
+        coverage: main corridors of Bogota, km not measured
+        coverage_from: catalogue
+      status: ready
+      fill:
+      - id: co_medellin_speed_intensity
+        adds: sensors in Medellin since 2020, 79 MB, not opened
+        why: another city
+        status: share_alike
+- area: PE
+  name: Peru
+  themes:
+    speed_limit:
+      primary:
+        id: pe_sutran_speed_cameras
+        coverage: 508 camera positions on national highways, posted limit at each
+        coverage_from: measured, 2026-12-22
+      status: ready
+      fill:
+      - id: pe_lima_speed_cameras
+        adds: camera streets in Lima, no coordinates
+        why: city streets
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: pe_ositran_toll_traffic
+        coverage: 53 concession plazas with a mean day of 2025
+        coverage_from: measured on the converted table, 2026-12-24
+      status: ready
+      fill:
+      - id: pe_mtc_toll_flow
+        adds: 82 plazas including state-run ones, monthly mean daily volume since 2014
+        why: wider, but no licence stated
+        status: check_licence
+    observed_speed:
+      primary: null
+      status: none
+      note: SUTRAN speeds are offences only, so they are not usable as observed speed.
+- area: EC
+  name: Ecuador
+  themes:
+    speed_limit:
+      primary:
+        id: ec_mtop_speed_limit_signs_2016
+        coverage: 508 signs on state roads of three provinces, 2016; points, so no km
+        coverage_from: measured, read twice from the survey's photographs, 2026-12-23
+      status: blocked
+      blocked_by: the numbers were read off photographs by us, and that is no value of the publisher
+      fill:
+      - id: ec_guayaquil_cantonal_speed
+        adds: 715 km in Guayaquil by class of road, from an ordinance of 2015
+        why: may be a planning speed
+        status: check_licence
+      note: datosabiertos.gob.ec refuses scripts (403); the map servers of Quito and Cuenca did not answer.
+    traffic_volume:
+      primary:
+        id: ec_mtop_tpda_2012
+        coverage: 8,758 km of state roads, surveyed 2011
+        coverage_from: measured, 2026-12-21
+      status: check_licence
+    observed_speed:
+      primary:
+        id: ec_provincial_roads_velprom
+        coverage: 72,193 km of provincial roads with a mean speed; how it was obtained is not stated
+        coverage_from: measured, in the catalogue
+      status: check_licence
+- area: CR
+  name: Costa Rica
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: The road inventory has a speed column (7,706 km), but it does not look like a limit. A person should find its
+        definition.
+    traffic_volume:
+      primary:
+        id: cr_red_vial_nacional_inventory
+        coverage: 4,816 km of national roads
+        coverage_from: measured, 2026-12-21
+      status: blocked
+      blocked_by: the ministry does not permit redistribution
+      fill:
+      - id: global_idb_mesoamerica_tpda
+        adds: newer values on 1,243 km
+        why: 2018 and 2021 counts
+        status: blocked
+        blocked_by: the bank's terms allow non-commercial use only
+      - id: cr_conavi_toll_counts
+        adds: 4 toll plazas, 2016 to 2020
+        why: monthly by class
+        status: check_licence
+    observed_speed:
+      primary: null
+      status: none
+- area: HN
+  name: Honduras
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: ArcGIS Online and web search in Spanish. National portal timed out. The IDB road layer with maxspeed
+        is an OpenStreetMap copy.'
+    traffic_volume:
+      primary:
+        id: global_idb_mesoamerica_tpda
+        coverage: 1,580 km of main corridors
+        coverage_from: measured, 2026-12-21
+      status: blocked
+      blocked_by: the bank's terms allow non-commercial use only
+    observed_speed:
+      primary: null
+      status: none
+- area: SV
+  name: El Salvador
+  themes:
+    speed_limit:
+      primary:
+        id: sv_mop_vmt_speed_corridors
+        coverage: two roads with speed cameras, about 30 km
+        coverage_from: estimate, in the catalogue
+      status: check_licence
+      note: Other map services of the ministry searched, in part. The IDB road layer with maxspeed is an OpenStreetMap copy.
+    traffic_volume:
+      primary:
+        id: global_idb_mesoamerica_tpda
+        coverage: 1,303 km of main corridors
+        coverage_from: measured, 2026-12-21
+      status: blocked
+      blocked_by: the bank's terms allow non-commercial use only
+    observed_speed:
+      primary: null
+      status: none
+- area: GT
+  name: Guatemala
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: ArcGIS Online and web search in Spanish. National portal refuses scripts (403). The IDB road layer with
+        maxspeed is an OpenStreetMap copy.'
+    traffic_volume:
+      primary:
+        id: global_idb_mesoamerica_tpda
+        coverage: 1,103 km of main corridors
+        coverage_from: measured, 2026-12-21
+      status: blocked
+      blocked_by: the bank's terms allow non-commercial use only
+    observed_speed:
+      primary: null
+      status: none
+- area: NI
+  name: Nicaragua
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: ArcGIS Online and web search in Spanish. No national portal was tried.'
+    traffic_volume:
+      primary:
+        id: global_idb_mesoamerica_tpda
+        coverage: 1,013 km of main corridors
+        coverage_from: measured, 2026-12-21
+      status: blocked
+      blocked_by: the bank's terms allow non-commercial use only
+    observed_speed:
+      primary: null
+      status: none
+- area: PA
+  name: Panama
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online, the national portal and web search in Spanish.
+    traffic_volume:
+      primary:
+        id: global_idb_mesoamerica_tpda
+        coverage: 996 km of main corridors
+        coverage_from: measured, 2026-12-21
+      status: blocked
+      blocked_by: the bank's terms allow non-commercial use only
+      fill:
+      - id: pa_ena_corridor_volume
+        adds: 3 toll motorways by month, 2018 to 2026, without lines
+        why: counted, open licence
+        status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: DO
+  name: Dominican Republic
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'datos.gob.do searched for velocidad, semaforos and MOPC: nothing on limits.'
+    traffic_volume:
+      primary:
+        id: do_mopc_toll_traffic
+        coverage: fewer than 22 toll plazas, monthly to 2026-11
+        coverage_from: measured, 2026-12-21
+      status: share_alike
+      note: ODbL, share-alike.
+    observed_speed:
+      primary: null
+      status: none
+- area: BO
+  name: Bolivia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online, the La Paz map server and the road agency; the national portal refuses scripts and the other servers have no address.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: PY
+  name: Paraguay
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online, the ministry site and web search; the national data API returns a web page.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: VE
+  name: Venezuela
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search in Spanish; the ministry sites have no data or no address.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: GY
+  name: Guyana
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online only; guessed portal addresses did not resolve.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: SR
+  name: Suriname
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online only; guessed portal address did not resolve.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: GF
+  name: French Guiana
+  themes:
+    speed_limit:
+      primary:
+        id: gp_mq_gf_fixed_speed_cameras
+        coverage: 79 fixed cameras in Guadeloupe, Martinique and French Guiana together
+        coverage_from: catalogue
+      status: ready
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: GP
+  name: Guadeloupe
+  themes:
+    speed_limit:
+      primary:
+        id: gp_mq_gf_fixed_speed_cameras
+        coverage: 79 fixed cameras in Guadeloupe, Martinique and French Guiana together
+        coverage_from: catalogue
+      status: ready
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: MQ
+  name: Martinique
+  themes:
+    speed_limit:
+      primary:
+        id: gp_mq_gf_fixed_speed_cameras
+        coverage: 79 fixed cameras in Guadeloupe, Martinique and French Guiana together
+        coverage_from: catalogue
+      status: ready
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: BZ
+  name: Belize
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online only; guessed portal addresses did not resolve.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: JM
+  name: Jamaica
+  themes:
+    speed_limit:
+      primary:
+        id: jm_nwa_main_road_speed_limit
+        coverage: 4,356 km of 4,917 km of main roads; 50 on 3,993 km, 80 on 363 km
+        coverage_from: measured, in the catalogue
+      status: check_licence
+      note: The item foresees redistribution with credit, but limits the purpose and names no licence. Ask the National Works Agency.
+    traffic_volume:
+      primary:
+        id: jm_mtm_main_road_aadt
+        coverage: 4,575 km of main roads, year of the counts not stated
+        coverage_from: measured, in the catalogue
+      status: check_licence
+    observed_speed:
+      primary: null
+      status: none
+- area: TT
+  name: Trinidad and Tobago
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: National portal has no usable search; ArcGIS Online and one web search.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: BB
+  name: Barbados
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online (road centrelines, no limit seen; layer not opened) and one web search.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: BS
+  name: Bahamas
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online only.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: KY
+  name: Cayman Islands
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online and one web search; the lands map server root returned 404.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: BM
+  name: Bermuda
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online and one web search.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: CU
+  name: Cuba
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online only; guessed portal address did not resolve.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: HT
+  name: Haiti
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online only.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: AW
+  name: Aruba
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'ArcGIS Online: a street network with maxspeed is an OpenStreetMap copy, and a pavement survey has no limits.'
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: CW
+  name: Curacao
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online and a portal address that did not resolve.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none

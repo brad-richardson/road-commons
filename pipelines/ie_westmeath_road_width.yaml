@@ -1,0 +1,46 @@
+# County Westmeath, mean width in metres of each length of road in the council's pavement management system. 0 is "not known"; values under 2 m or over 25 m (mistakes such as a length in the wrong field) are left out.
+# Cycleways, footways and greenways are left out as well: 56 rows, 53.9 km, by their name, as the schedule has no other field for them.
+id: ie_westmeath_road_width
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services-eu1.arcgis.com/DsXSaNAVVnwb89Pt/arcgis/rest/services/Road_Schedule/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/4fd3d25b8f784da88ac3e5c53441a6a9?f=json", says: ['Creative Commons']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where try_cast(p->>'AverageWidth' as double) between 2 and 25
+  and not coalesce(regexp_matches(p->>'RoadName', '(?i)cycle|foot ?(path|way)|greenway'), false)
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'RoadName'), '')
+  road_ref: nullif(trim(p->>'RouteNumber'), '')
+  route_id: nullif(trim(p->>'SegmentCode'), '')
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(p->>'RoadCategory'), '')
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      paved_width_m: {value: "p->>'AverageWidth'", unit: m, valid_range: [2, 25]}
+
+areas: {IE: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 2540, values: {paved_width_m: select 2540}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services-eu1.arcgis.com/DsXSaNAVVnwb89Pt/arcgis/rest/services/Road_Schedule/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,AverageWidth", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'paved_width=' || (p->>'AverageWidth')), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

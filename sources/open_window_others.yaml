@@ -1,0 +1,53 @@
+# Sources behind hosts outside Russia and China that did not answer before 24 December 2026 (branch win-others).
+- id: be_bru_street_axes_lanes
+  name: 'Axes de rues: lanes per street segment'
+  publisher: Bruxelles Mobilité
+  region: Brussels-Capital Region
+  kind:
+  - road_attribute
+  landing_url: https://data-mobility.irisnet.be/info/017bb0f5-7c19-437c-9830-df4e12f897b2/
+  data_url: https://data.mobility.brussels/geoserver/bm_network/wfs?service=wfs&version=1.1.0&request=GetFeature&typeName=bm_network:brr_segments_direction&outputFormat=json&srsName=EPSG:3812
+  format: GeoJSON (also GeoPackage, CSV, shapefile, WFS), one file, Belgian Lambert 2008
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://data-mobility.irisnet.be/info/017bb0f5-7c19-437c-9830-df4e12f897b2/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Bruxelles Mobilité (not required)
+    share_alike: 'no'
+    other_conditions: 'The page also says: "Ce jeux de données est (partiellement) limité. Si vous souhaitez utiliser ces données en tant que service, vous devez ajouter un bearer token comme authentification dans vos requêtes." That is about
+      the service; the download links on the same page answer without a token, and only one of them was used.'
+    third_party: null
+    evidence: 'Dataset page: "Licence CC0", linked to creativecommons.org/publicdomain/zero/1.0; "Source Bruxelles Mobilité".'
+    read_on: '2026-12-24'
+    how: read twice on the publisher's page by one reader; also read in an earlier round (handback/matrix/round3)
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The page names only "Source Bruxelles Mobilité", the region's mobility office, and says that its street classes follow the rules of the road register of Flanders. How the lanes were counted is not said.
+    url: https://data-mobility.irisnet.be/info/017bb0f5-7c19-437c-9830-df4e12f897b2/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: bm_lanes (lanes along + against the line, own lanes of bus or tram in brackets), left_lanes, right_lanes, one_way, morphology, typology, admin, urbis_id; average_width and min_width are 0 on every row
+  size:
+    rows: 21991
+    rows_how: segments with a number of lanes, counted in the converted table and in the file read as JSON; 25,304 segments in the file
+    km: 1932
+    km_how: length of the converted lines, each segment once, 2026-12-24
+  populated_pct: 86.9
+  updated: data created 2022-01-01, metadata updated 2024-11-19; the date of the lanes is not given
+  cadence: null
+  coverage_notes: 'Two lanes and more in total on 1,045 km, one on 888 km. Paths, tram tracks, segments with lanes for bus or tram only, and segments without a number are left out.'
+  quality_notes: >-
+    The publisher does not say how or when the lanes were counted. 1+1 stands on nearly all streets with two directions, where it may only mean that. Codes 2 and 3 of one_way are "sens unique" in the code list, which does not say which is along the line (extra.direction_code). They seem to be along and against it: on 1,545 of 1,562 bent
+    one-way pieces of roundabouts traffic then goes round to the left. Where the national map (be_ngi_top10vector_roads) has lanes within 25 m, 425 km, the nearest line there has the same number on 279 km. Why the others differ was not looked into;
+    a divided road counted once there and by side here is one likely cause. No field for width is filled.
+  match_notes: On UrbIS street segments; route_id is urbis_id, as in be_bru_ville30.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: lanes of a whole region, CC0, one request'

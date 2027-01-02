@@ -1,0 +1,75 @@
+# Street blocks of Washington DC, from its transport department, with a limit for each direction. Blocks without any limit are left out.
+# Outbound runs with the line and inbound against it, as the layer's own codes for parking say ("Outbound (with centerline geometry)").
+# 20 mph on a local street is the legal default since 2020-06-01: "If there is no other posted speed, then the speed limit is 20 MPH"
+# (https://ddot.dc.gov/page/twenty-mph-20-mph-default-speed-limit-frequently-asked-questions). The layer does not say of any limit where it comes from, so the basis is unknown; 20 on a local street has the flag general_limit_likely.
+# Every row has differs_from_hpms: 51% of 351 shared km has the limit HPMS 2025 gives. The lower limits of 2020 explain only the clash on
+# collectors (20 here, 25 there on 37 km); HPMS has next to no local streets here, and the clash on freeways is not explained.
+id: us_dc_ddot_roadway_block
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/163
+      columns: ROUTEID,ROUTENAME,FROMMEASURE,TOMEASURE,BLOCK_NAME,SUMMARYDIRECTION,DCFUNCTIONALCLASS,SPEEDLIMITS_IB,SPEEDLIMITS_OB,SPEEDLIMITS_IB_ALT,SPEEDLIMITS_OB_ALT,WARD_ID
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/6fcba8618ae744949630da3ea12d90eb?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+# One row where both directions have the same limit, else one for each direction that has one.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, ROUTEID VARCHAR, ROUTENAME VARCHAR, FROMMEASURE DOUBLE, TOMEASURE DOUBLE,
+  BLOCK_NAME VARCHAR, SUMMARYDIRECTION VARCHAR, DCFUNCTIONALCLASS INT, SPEEDLIMITS_IB INT, SPEEDLIMITS_OB INT, SPEEDLIMITS_IB_ALT INT, SPEEDLIMITS_OB_ALT INT,
+  WARD_ID VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages)
+  select *, unnest(case when SPEEDLIMITS_IB > 0 and SPEEDLIMITS_IB = SPEEDLIMITS_OB then [{'dir': 'both', 'v': SPEEDLIMITS_IB, 'school': SPEEDLIMITS_IB_ALT}]
+  else list_filter([{'dir': 'forward', 'v': SPEEDLIMITS_OB, 'school': SPEEDLIMITS_OB_ALT}, {'dir': 'backward', 'v': SPEEDLIMITS_IB, 'school': SPEEDLIMITS_IB_ALT}], lambda x: x.v > 0) end) as l
+  from roads where SPEEDLIMITS_IB > 0 or SPEEDLIMITS_OB > 0
+
+columns:
+  source_record_id: "OBJECTID || case l.dir when 'both' then '' else ':' || l.dir end"
+  road_name: nullif(trim(ROUTENAME), '')
+  route_id: ROUTEID
+  route_from: FROMMEASURE                 # metres
+  route_to: TOMEASURE
+  direction: l.dir
+  road_type: "case SUMMARYDIRECTION when 'BD' then 'two_way' when 'IB' then 'one_way' when 'OB' then 'one_way' end"
+  functional_class_original: DCFUNCTIONALCLASS::varchar    # 11 Interstate, 12 other freeway, 14 principal arterial, 16 minor arterial, 17 major collector, 18 minor collector, 19 local
+  geometry: line
+
+extra:
+  block: nullif(trim(BLOCK_NAME), '')
+  school_limit_mph: l.school::varchar
+  ward: WARD_ID
+
+flags:
+  differs_from_hpms: "true"
+  general_limit_likely: l.v = 20 and DCFUNCTIONALCLASS = 19
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: l.v::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-DC: }
+
+expected:                                 # counts of the live service on 2026-12-22: blocks with one limit for both directions, and values elsewhere
+  speed_limits: {rows: select 4413 + 2954 + 3064}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  where: "source_record_id not like '%:%'"
+  requests:
+    lines:
+      key: source_record_id
+      url: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/163/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPEEDLIMITS_IB", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SPEEDLIMITS_IB::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SPEEDLIMITS_IB DOUBLE))[]'}))

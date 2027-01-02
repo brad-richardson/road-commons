@@ -1,0 +1,53 @@
+# Aix-Marseille-Provence, mean daily traffic from the road managers, as gathered for the noise map of 2020: only the rows whose `source` is GESTIONNAIRE (24,939 of 163,998).
+# Left out: 119,528 rows FORFAITAIRE, "donnée modélisée", one of five flat numbers by kind of street, and 19,531 rows ATMOSUD, from the regional air agency, whose making is not said.
+# A manager's number stands on all pieces of its road section, so the 24,871 rows have 1,190 numbers. Of what year each is is not said; `year` is that of the base. The file names the road managers as the source, not how they came to the numbers, so the basis is `unknown`.
+# On a road with two lines each line has the traffic of its own direction: on motorways the numbers are 0.49 of the state's total for both directions (fr_tmja_rrn, median of 20).
+# The rows with 0 (68, on the A8) have no value. The state's roads (709 km) are also in fr_tmja_rrn. `vitesse`, `nb_voies` and `largeur` are the noise model's inputs and are not used.
+id: fr_aix_marseille_trafic_2020
+
+fetch:
+  method: file
+  by_hand: https://www.data.gouv.fr/datasets/63db7fc2f06a1952a27304ba/
+  files:
+    base.geojson: "file://$RST_DATA/raw/fr_aix_marseille_trafic_2020/by_hand/comptage-routier-base-routiere-metropole-2020.geojson"
+
+licence_evidence:
+  dataset.json: {url: "https://www.data.gouv.fr/api/1/datasets/63db7fc2f06a1952a27304ba/", says: ['"license": "lov2"']}
+
+read: "select * exclude geom, geom::geometry as line from ST_Read('{dir}/base.geojson') where source = 'GESTIONNAIRE'"
+
+columns:
+  source_record_id: OGC_FID
+  road_ref: "case when regexp_matches(axe, '^[AND]0*[1-9]') then regexp_replace(axe, '^([AND])0*', '\\1') end"
+  route_id: axe
+  direction: "case sens when 'Double sens' then 'both' when 'Sens direct' then 'forward' when 'Sens inverse' then 'backward' else 'unknown' end"
+  road_type: "case sens when 'Double sens' then 'two_way' else 'one_way' end"
+  functional_class: "case type_rout when 'Autoroute' then 'motorway' when 'Nationale' then 'state' when 'Départementale' then 'departmental' end"
+  functional_class_original: type_rout
+  length_source_m: shape_length
+  year: "'2020'"
+  geometry: line
+
+tables:
+  traffic:
+    where: tmja_tv > 0
+    unit: vehicles/day
+    value: tmja_tv::varchar
+    basis: "'unknown'"
+    valid_range: [1, 200000]
+    extra:
+      heavy_vehicles: nullif(tmja_pl, 0)
+      motorcycles: nullif(tmja_2r, 0)
+      municipality_code: codeinsee
+
+areas: {FR-13: }
+
+expected:                                 # the same file read as a stream of JSON in Python (ijson): 24,939 rows of GESTIONNAIRE, 68 with 0
+  traffic: {rows: select 24871}
+
+sample:
+  against: the same file read as text, not with GDAL (one download by hand)
+  max_offset_m: 0.05
+  sql: >-
+    select id, f->'properties'->>'tmja_tv', ST_GeomFromGeoJSON(f->'geometry') from (select id, ('{"type":"Feature",' || case when right(part, 1) = ',' then left(part, -1) when right(part, 2) = ']}' then left(part, -2) else part end)::json as f
+    from (select unnest(parts) as part, generate_subscripts(parts, 1) - 2 as id from (select string_split(trim(content), '{"type":"Feature",') as parts from read_text('{dir}/base.geojson'))) where id in ({ids}))

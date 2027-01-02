@@ -1,0 +1,68 @@
+# Written for the conversion of us_mn_open_centerlines (sources/us_speed_limits.yaml) on 2026-12-24
+- id: us_mn_open_centerlines_attributes
+  name: 'Road Centerlines, Compiled from Opt-In Open Data Counties: surface and lanes'
+  publisher: MnGeo, State of Minnesota
+  region: 53 of Minnesota's 87 counties; 59 opted in, and Anoka, Carver, Dakota, Olmsted, Scott and Sherburne are left out here
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=515028a0cb3a42e0b6470b2af035121c
+  data_url: https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/trans_road_centerlines_open/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: MnGeo data disclaimer, "the right to use it for any purpose"
+    spdx: LicenseRef-MnGeo-Any-Purpose
+    url: https://mn.gov/mngeo/gis-data-and-maps/disclaimer.jsp
+    dataset_terms_url: https://operations.gis.data.mn.gov/api/publicdownload/download/516/metadata.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Minnesota Geospatial Information Office (MnGeo) and the counties of Minnesota
+    share_alike: 'no'
+    other_conditions: 'No duty, but asked for: "If you modify it, you are encouraged to apply responsible best practices by documenting those changes in a metadata record. If you transmit or provide the data to another user, it is your
+      responsibility to provide appropriate content, limitation, warranty, and liability information as you see fit." No warranty: "THE USER ACCEPTS THE DATA AS IS AND ASSUMES ALL RISKS ASSOCIATED WITH ITS USE."'
+    third_party: 'Files of the counties and, for the Twin Cities, of MetroGIS, which "have opted in to share their data openly". Left out here are the rows of six of the 59 counties (92,676 of 465,046): Anoka, Carver, Olmsted, Scott and
+      Sherburne ask for an indemnity without a cap on their own copies, and Dakota''s own copy names ODbL.'
+    evidence: '"In obtaining this data from MnGeo, it is understood that you and/or your organization have the right to use it for any purpose." The metadata of the data set (published 2026-12-15) says "Access Constraints: None", "Use
+      Constraints: None" and "Distribution Liability: MnGeo''s data disclaimer", with the link to that page. The license field of the ArcGIS item says "None".'
+    read_on: '2026-12-24'
+    how: 'read twice: the disclaimer by a person on the state''s own page, which shows programs a bot check (picture kept), with the same words as an archive copy of 2025-10-01 read on 2026-12-22; the metadata and the item by a program'
+  geometry: line
+  fields: surf_type, num_lanes, oneway
+  origin_of_values:
+    verdict: own
+    said: >-
+      The road files that the counties keep for their 911 centers, and that of MetroGIS for the Twin Cities, joined by the state. How the surface and the lanes were found is not said.
+    url: https://operations.gis.data.mn.gov/api/publicdownload/download/516/metadata.pdf
+    read_on: '2026-12-24'
+  size:
+    rows: 136326
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      lanes: 25608
+      surface: 71741
+    road_km_without_one_value:
+      lanes: 23079
+      surface: 71741
+    road_km_how: measured on the lines, each stretch once; a divided road has a line for each side
+  populated_pct: 36.6
+  updated: '2026-12-15'
+  cadence: quarterly
+  coverage_notes: 'Surface on 71,741 km, more than 500 km each in 29 counties, of which 56,432 km lie beyond HPMS and the other sources held here. Lanes on 25,608 km, of which only 381 km are new. Hennepin, Ramsey, Washington, Stearns, Becker and others give no surface.'
+  quality_notes: 'The state does not check these fields. 95% of 7,580 km shared with HPMS 2025 have the same kind of surface, paved or not. Marshall County calls 1,000 km AGGREGATE, among them all 301 km that HPMS has as paved: flagged as doubtful. Rice County gives 1 lane on nearly every road, probably that of one direction: flagged as doubtful. Minimum Maintenance is a class of upkeep, so it is converted as other.'
+  match_notes: source_record_id is the same as in us_mn_open_centerlines, from the same download. The state numbers the rows again with every edition; extra.segment_id is the county's own, and not unique across counties.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority:
+    level: medium
+    reason: Local roads, where HPMS has no surface.
+  superseded_by:
+  - id: us_mn_metro_road_centerlines_attributes
+    why: the state copies these counties from MetroGIS's file, which is renewed every night and not every quarter
+    keep: county not in ('Chisago', 'Isanti')
+    kept: the counties that are not in the file of the Twin Cities
+  - id: us_clay_county_mn_roads_attributes
+    why: the county's own file has the same roads with the same values
+    keep: county <> 'Clay'
+    kept: the counties other than Clay

@@ -1,0 +1,172 @@
+# Three more Vietnamese decisions with road sections, converted by pipelines/vn_road_decisions_2.yaml. The law and the form of the record are those of sources/official_orders.yaml; the search behind them is in
+# handback/p-vietnam.md.
+- id: vn_ca_mau_road_attributes
+  name: 'Cà Mau (with the former Bạc Liêu), width of the carriageway, surface and lanes by road section, decision 827/QĐ-UBND'
+  publisher: 'Ủy ban nhân dân tỉnh Cà Mau (People''s Committee of Cà Mau Province)'
+  region: 'Vietnam, Cà Mau, merged with Bạc Liêu in 2025'
+  kind:
+  - road_attribute
+  landing_url: https://vbdh.camau.gov.vn/?pageid=31271&p_steering=26950
+  data_url: https://files-vnportalcmu.camau.gov.vn/cmu-chinhquyen/2696/FileVanBanChiDao/PL%20I%20827.639106292931089479.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 15(2) of Vietnam''s Law on Intellectual Property (50/2005/QH11) leaves administrative documents out of copyright'
+    spdx: LicenseRef-VN-Law-50-2005-QH11-Art-15
+    url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    dataset_terms_url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Ủy ban nhân dân tỉnh Cà Mau, Quyết định số 827/QĐ-UBND, 26 March 2026'
+    share_alike: 'no'
+    other_conditions: 'Name the decision and its date. The page of the decision states no terms, only who is responsible for it'
+    third_party: null
+    evidence: >-
+      Consolidated text 160/VBHN-VPQH of 2026, page 14, Article 15, among what is not protected: "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của
+      văn bản đó" [EN: legal documents, administrative documents, other documents in the judicial field and their official translations]. Decree 17/2023/NĐ-CP, Article 8(2), says that administrative documents include
+      those of state agencies. The paper is headed "QUYẾT ĐỊNH" (decision) and carries its number and date. A collection with a creative selection can be protected (Article 22(2)), which does not reach the data in it.
+    read_on: '2026-12-24'
+    how: 'the law read at the government''s own copy on 2026-12-23 and again, from a new download with the same SHA-256, on 2026-12-24; the head of the decision read in its text and on its page'
+    hold: >-
+      the law, not a license, allows this. Stays out of every edition until the robots.txt of the file's host (files-vnportalcmu.camau.gov.vn) has been read and `rst fetch` has got the file in the regular way; the host
+      answered 403 on its bare address on 2026-12-24 and is not to be asked again before 2026-12-25
+  origin_of_values:
+    verdict: own
+    said: >-
+      The province announces the roads on its territory, from the lists of the authorities and companies that keep them; the paper names no other source.
+    url: https://vbdh.camau.gov.vn/?pageid=31271&p_steering=26950
+    read_on: '2026-12-24'
+  geometry: linear_ref
+  fields: 'Annex I: road or street, class (plain or mountains), Chiều dài (Km), Thông tin cơ bản (chiều rộng mặt đường, số làn đường theo từng chiều đường, at times surface and roadbed), Ghi chú'
+  size:
+    rows: 702
+    rows_how: rows with a value, recounted in the CSV without the converter
+    road_km_by_attribute:
+      surface: 749.7
+      lanes_one_direction: 402.7
+      carriageway_width_m: 1473.9
+    road_km_how: sum of the printed lengths of the rows with a number or a kind of surface, 2026-12-24; two rows with a value have no length
+  populated_pct: null
+  updated: '2026-03-26'
+  cadence: null
+  coverage_notes: >-
+    National, provincial, urban and commune roads down to village paths, by the 2026 wards and communes; 19 wards and communes, some housing estates and industrial zones have lists of their own, the others only their main roads. Annexes II and III, places and bridges with limits on load and size, are not here, nor are the bridges in Annex I.
+  quality_notes: >-
+    Read twice, with two programs (PyMuPDF, pdfplumber) and two sets of rules; every cell has the same letters, 13 rows where the rules or a lost line at the foot of a page made a difference were settled at the page, and eight random pages were compared with the picture. Only the parts of a road are taken where it has parts; four roads of Trần Văn Thời and three half streets that are printed twice are taken once. ĐT.984 repeats 2.55 km of ĐT.985C, as the paper says itself. A range (9,0-11,0) and two carriageways (8x2) have no number, the ends of a range are in `extra`. Lanes only where the cell says by direction. Four streets of the industrial zone give 15.5 to 29 m for one or two lanes each way, which is the street and not the carriageway: left in the text. On provincial roads of 5.5 m the paper says that 3.5 m were built and the verges paved later. Whole communes have one width (3.0 m), which may be the kind of road and not a measurement. Names of residents used as landmarks are left out.
+  match_notes: Road number and kilometer posts for the national and provincial roads, name and ward for the rest. No line was guessed.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: official width and surface where we had nothing, but without lines'
+- id: vn_ha_tinh_added_roads_road_attributes
+  name: 'Hà Tĩnh, width of carriageway and roadbed on the provincial roads added in October 2026, decision 2611/QĐ-UBND'
+  publisher: 'Ủy ban nhân dân tỉnh Hà Tĩnh (People''s Committee of Hà Tĩnh Province)'
+  region: 'Vietnam, Hà Tĩnh'
+  kind:
+  - road_attribute
+  landing_url: https://hatinh.gov.vn/vi/bai-viet/ha-tinh-phe-duyet-he-thong-17-tuyen-duong-tinh-tren-dia-ban
+  data_url: https://cdn.hatinh.gov.vn/Files/Others/f063c1fc-ecf1-4fcd-a2cd-17c573fd0c64/QDpheduyetdieuchinhbosunghethongduongtinhV1_tranxuanhung27102026_09h23p5127.10.2026_15h19p22_signed.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 15(2) of Vietnam''s Law on Intellectual Property (50/2005/QH11) leaves administrative documents out of copyright'
+    spdx: LicenseRef-VN-Law-50-2005-QH11-Art-15
+    url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    dataset_terms_url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Ủy ban nhân dân tỉnh Hà Tĩnh, Quyết định số 2611/QĐ-UBND, 27 October 2026'
+    share_alike: 'no'
+    other_conditions: 'Name the decision and its date. The article that links the file states no terms'
+    third_party: null
+    evidence: >-
+      Consolidated text 160/VBHN-VPQH of 2026, page 14, Article 15, among what is not protected: "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của
+      văn bản đó" [EN: legal documents, administrative documents, other documents in the judicial field and their official translations]. Decree 17/2023/NĐ-CP, Article 8(2), says that administrative documents include
+      those of state agencies. The paper is headed "QUYẾT ĐỊNH" (decision) and carries its number and date. A collection with a creative selection can be protected (Article 22(2)), which does not reach the data in it.
+    read_on: '2026-12-24'
+    how: 'the law read at the government''s own copy on 2026-12-23 and again, from a new download with the same SHA-256, on 2026-12-24; the head of the decision read in its text'
+    hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order
+  origin_of_values:
+    verdict: own
+    said: >-
+      The province approves its own system of provincial roads and their technical state; the paper names no other source for it.
+    url: https://hatinh.gov.vn/vi/bai-viet/ha-tinh-phe-duyet-he-thong-17-tuyen-duong-tinh-tren-dia-ban
+    read_on: '2026-12-24'
+  geometry: linear_ref
+  fields: 'Annex: road number, Từ Km, Đến Km, start and end, Chiều dài (Km), Cấp đường, Bề rộng nền (m), Bề rộng mặt (m), Ghi chú'
+  size:
+    rows: 15
+    rows_how: rows with a value, recounted in the CSV without the converter
+    road_km_by_attribute:
+      carriageway_width_m: 81.4
+    road_km_how: sum of the printed lengths, 2026-12-24
+  populated_pct: null
+  updated: '2026-10-27'
+  cadence: null
+  coverage_notes: >-
+    Five roads (ĐT.548B, 551B, 552B, 554B, 556) and the new branch of ĐT.550, which decision 726/QĐ-UBND of March 2026 does not have. The paper lists 17 roads, 521.84 km; the other nine are in vn_ha_tinh_road_attributes with finer sections, lanes and surface, and 57.4 km of the added roads that are not open yet or run on a national road are left out.
+  quality_notes: >-
+    Read twice, by hand from the cells and with a second program; every number agrees. No surface and no lanes. The width of the roadbed (nền) is in `extra`.
+  match_notes: Road number and kilometer posts. No line was guessed.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: 81 km'
+- id: vn_quang_ninh_road_attributes
+  name: 'Quảng Ninh, width of carriageway and roadbed by section of the provincial roads, decision 2770/QĐ-SGTVT of 2020'
+  publisher: 'Sở Giao thông vận tải tỉnh Quảng Ninh (Department of Transport of Quảng Ninh Province)'
+  region: 'Vietnam, Quảng Ninh'
+  kind:
+  - road_attribute
+  landing_url: https://drvn.gov.vn/cong-bo-kho-gioi-han-2015-
+  data_url: https://drvn.gov.vn/upload/2006538/20240110/Quang_Ninh_DT_6a503.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 15(2) of Vietnam''s Law on Intellectual Property (50/2005/QH11) leaves administrative documents out of copyright'
+    spdx: LicenseRef-VN-Law-50-2005-QH11-Art-15
+    url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    dataset_terms_url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Sở Giao thông vận tải tỉnh Quảng Ninh, Quyết định số 2770/QĐ-SGTVT, 15 June 2020. Source: https://www.drvn.gov.vn'
+    share_alike: 'no'
+    other_conditions: 'Name the decision and its date. The website that carries the file asks: "Ghi rõ nguồn https://www.drvn.gov.vn khi sử dụng lại" [name the source when reusing]; its footer also says "All Rights Reserved"'
+    third_party: null
+    evidence: >-
+      Consolidated text 160/VBHN-VPQH of 2026, page 14, Article 15, among what is not protected: "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của
+      văn bản đó" [EN: legal documents, administrative documents, other documents in the judicial field and their official translations]. Decree 17/2023/NĐ-CP, Article 8(2), says that administrative documents include
+      those of state agencies. The paper is headed "QUYẾT ĐỊNH" (decision) and carries its number and date. A collection with a creative selection can be protected (Article 22(2)), which does not reach the data in it.
+    read_on: '2026-12-24'
+    how: 'the law read at the government''s own copy on 2026-12-23 and again, from a new download with the same SHA-256, on 2026-12-24; the head of the decision read in the picture of its first page'
+    hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order
+  origin_of_values:
+    verdict: own
+    said: >-
+      The department announces the provincial roads under its own care, after the reports of its maintenance companies; the paper names no other source.
+    url: https://drvn.gov.vn/upload/2006538/20240110/Quang_Ninh_DT_6a503.pdf
+    read_on: '2026-12-24'
+  geometry: linear_ref
+  fields: 'Annex 3: road, Từ (Km), Đến (Km), district, class, Chiều rộng nền đường (m), Chiều rộng mặt đường (m), places with limits, Ghi chú'
+  size:
+    rows: 106
+    rows_how: rows with a value, recounted in the CSV without the converter
+    road_km_by_attribute:
+      surface: 18.4
+      carriageway_width_m: 446.2
+    road_km_how: difference of the kilometer posts, 2026-12-24; the paper prints no lengths by section
+  populated_pct: null
+  updated: '2020-06-15'
+  cadence: null
+  coverage_notes: >-
+    The 14 numbered provincial roads and eight other roads of the province as of June 2020, with the districts of that time. The road administration lists a newer paper of 2026 without a file.
+  quality_notes: >-
+    A scan, read by eye and a second time by text recognition (Vision, and for single digits the letters stored in the PDF); every post and width agrees. Six years old: the paper itself names works under way on ĐT.334 and on the roads to Yên Tử and in Vân Đồn. The head of the annex says 2270 for 2770. The start of ĐT.337 is printed "9,000", Annex 4 says Km9+00. On two sections of ĐT.331B the note gives other widths than the column, so there is no number. ĐT.338 has no row for Km17+700 to Km17+950. Annex 1 and 2, bridges with loads, are not here. Surface only where the note names it.
+  match_notes: Road number and kilometer posts. No line was guessed.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: 446 km, of 2020'

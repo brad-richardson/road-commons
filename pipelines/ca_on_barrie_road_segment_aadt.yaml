@@ -1,0 +1,64 @@
+# Barrie, Ontario, the volume that the city keeps for each street segment (AADT). It gives no year and does not say how the volumes were made. Two of three are round (100, 300, 200, 500), and local streets have them too,
+# so most are probably estimates; as the city does not say so, the basis is unknown. The counts themselves are in ca_on_barrie_traffic. The limits of the same layer are those of the provincial table (ca_on_orn_speed_limit) and not taken.
+id: ca_on_barrie_road_segment_aadt
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    rows:
+      url: https://gispublic.barrie.ca/arcgis/rest/services/Open_Data/FacilitiesStreets/MapServer/10
+      where: AADT > 0
+      columns: OBJECTID,ASSETID,LABEL,ONEWAYDIR,ROADFROM,ROADTO,ROADCLASS,OWNEDBY,STATUS,AADT,LASTUPDATE
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  licence.pdf: {url: "https://www.barrie.ca/Online%20Services/PublishingImages/OpenData_Images/COB_DataLicense.pdf", sha256: d23050c0c893d2d08328d63c7ed21cb8964e4deeae18a96ae960f231fa991bbd}   # Open Government Licence - Barrie, sections 2 to 4
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/1bc1a28dee2e493d9a4eb245277a128b?f=json", says: ['COB_DataLicense.pdf']}
+
+read: >-
+  with r as (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "ASSETID":"VARCHAR", "LABEL":"VARCHAR", "ONEWAYDIR":"VARCHAR", "ROADFROM":"VARCHAR", "ROADTO":"VARCHAR", "ROADCLASS":"VARCHAR", "OWNEDBY":"INTEGER", "STATUS":"VARCHAR", "AADT":"INTEGER", "LASTUPDATE":"BIGINT"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+  select * from r where STATUS = 'ACTIVE' and line is not null
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(LABEL), '')
+  route_id: ASSETID
+  direction: case when ONEWAYDIR = 'B' then 'both' else 'unknown' end
+  road_type: case when ONEWAYDIR = 'B' then 'two_way' end
+  functional_class_original: ROADCLASS
+  geometry: line
+
+extra:
+  section: concat_ws(' - ', nullif(trim(ROADFROM), ''), nullif(trim(ROADTO), ''))
+  row_changed_on: strftime(epoch_ms(LASTUPDATE), '%Y-%m-%d')   # any field of the row, not the volume
+
+flags:
+  repeated_value: "count(*) over (partition by AADT) >= 100"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: AADT::varchar
+    basis: "'unknown'"
+    valid_range: [1, 200000]
+
+areas: {CA-ON: }
+
+expected:                                 # the server's count on 2026-12-23
+  traffic: {rows: select 3043}   # 3,044 on the server, one of them has no line or is not active
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 5                          # the layer has true curves, which the server cuts into other points for each reference system
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://gispublic.barrie.ca/arcgis/rest/services/Open_Data/FacilitiesStreets/MapServer/10/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,AADT", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'AADT')::int::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

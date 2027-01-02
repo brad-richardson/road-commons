@@ -1,0 +1,102 @@
+# Finland, Digiroad 2/2026: lanes, carriageway width and surface, from the same zips as fi_digiroad_nopeusrajoitus (copied, not fetched again). A row per record of the publisher, on its stretch of a road link; the
+# three kinds, `lanes:`, `width:` and `surface:`, lie on each other, so do not add up their km. Lanes and surface are read by the rules of the project road-attributes (ra/lanes.py, ra/surface.py).
+id: fi_digiroad_attributes
+
+fetch:                                    # Fintraffic's own file page; the read-me of the release names it as the place of publication
+  method: file
+  files:
+    "{code}.zip": https://tie.digitraffic.fi/roadnetwork/digiroad/2026_02/Maakuntajako_digiroad_R/{code}.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.html: {url: "https://www.digitraffic.fi/en/terms-of-service/", says: ['open data is licensed under the Creative Commons 4.0 By', 'even commercially, as long as you credit the source']}
+
+# Direction codes: of the row (VAIK_SUUNT) 1 both, 2 along the link, 3 against it; of the link (AJOSUUNTA) 2 both, 3 against, 4 along. A number of lanes holds for each direction.
+read: >-
+  with links as (select * exclude (geom, KUNTAKOODI, MUOKKAUSPV) from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_LINKKI.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_LINKKI.shp'')')),
+  rows_ as (select 'lanes:' || ID as record_id, LINK_ID, ALKU_M, LOPPU_M, VAIK_SUUNT, KUNTAKOODI, MUOKKAUSPV, ARVO::int as lane_count, geom from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_KAISTOJEN_LUKUMAARA.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_KAISTOJEN_LUKUMAARA.shp'')')
+  union all by name select 'width:' || ID as record_id, LINK_ID, ALKU_M, LOPPU_M, KUNTAKOODI, MUOKKAUSPV, ARVO::int as cm, geom from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_LEVEYS.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_LEVEYS.shp'')')
+  union all by name select 'surface:' || ID as record_id, LINK_ID, ALKU_M, LOPPU_M, KUNTAKOODI, MUOKKAUSPV, ARVO::int as top, geom from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_PAALLYSTETTY_TIE.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_PAALLYSTETTY_TIE.shp'')'))
+  select *, ST_Transform(ST_Force2D(geom), 'EPSG:3067', 'EPSG:4326') as line, case when AJOSUUNTA = 3 and lane_count > 0 then 0 when VAIK_SUUNT in (1, 2) then lane_count end as ahead,
+  case when AJOSUUNTA = 4 and lane_count > 0 then 0 when VAIK_SUUNT in (1, 3) then lane_count end as back from rows_ left join links using (LINK_ID)
+
+columns:
+  source_record_id: record_id
+  county: KUNTAKOODI::varchar             # municipality
+  road_name: coalesce(TIENIMI_SU, TIENIMI_RU)
+  road_ref: TIENUMERO::varchar            # state roads
+  route_id: LINK_ID::varchar              # road link
+  route_from: ALKU_M                      # metres from the start of the link
+  route_to: LOPPU_M
+  direction: case when lane_count is null or VAIK_SUUNT = 1 then case AJOSUUNTA when 2 then 'both' when 3 then 'backward' when 4 then 'forward' else 'unknown' end when VAIK_SUUNT = 2 then 'forward' when VAIK_SUUNT = 3 then 'backward' else 'unknown' end
+  road_type: >-
+    case when LINK_TILA in (1, 2) then 'unbuilt' when LINKKITYYP = 6 then 'ramp' when AJOSUUNTA = 2 then 'two_way'
+    when AJOSUUNTA in (3, 4) then 'one_way' end
+  # Main road or regional main street (1, 2), regional road or area main street (3), connecting road or collector street (4),
+  # access street or important private road (5), other private road (6).
+  functional_class: >-
+    case TOIMINN_LK when 1 then 'main_1' when 2 then 'main_2' when 3 then 'regional' when 4 then 'collector' when 5 then 'access'
+    when 6 then 'other_private' when 7 then 'track' when 8 then 'walking_and_cycling' when 9 then 'service_opening' end
+  functional_class_original: TOIMINN_LK::varchar
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      # A place without a row has, by the publisher's rule, 1 lane per direction, 2 on dual carriageways. The rule says that 1 is not stored, but most rows say 1: they add nothing to it.
+      lanes: {value: "case when ahead is not null and back is not null then nullif(ahead + back, 0) end", valid_range: [1, 12], suspected_default: lane_count = 1}
+      lanes_forward: {value: ahead, valid_range: [0, 9], suspected_default: lane_count = 1}
+      lanes_backward: {value: back, valid_range: [0, 9], suspected_default: lane_count = 1}
+      # 1 asphalt, 2 stone, 3 unbound wearing course, 4 other, 99 paved, kind not known
+      surface: {value: top, codes: {'1': asphalt, '2': sett, '3': unpaved, '4': other, '99': paved}, one_value: false}       # a whole class of roads can really be paved
+      # On streets and private roads four values have nearly all km, 2.5, 4, 6.5 and 11 m: one for each class of width on the topographic map, not a width that was measured.
+      carriageway_width_m: {value: "nullif(cm, 0)", unit: cm, valid_range: [150, 4000], suspected_default: "coalesce(HALLINN_LK, 0) <> 1 and cm in (250, 400, 650, 1100)"}
+    extra:
+      lanes_per_direction: lane_count
+      road_authority: case HALLINN_LK when 1 then 'state' when 2 then 'municipality' when 3 then 'private' end
+      link_type: >-
+        case LINKKITYYP when 1 then 'motorway' when 2 then 'dual carriageway' when 3 then 'single carriageway' when 4 then 'motor traffic road'
+        when 5 then 'roundabout' when 6 then 'ramp' when 7 then 'rest area' when 8 then 'cycle and foot path' when 9 then 'pedestrian area'
+        when 10 then 'service or emergency road' when 11 then 'traffic area beside a road' when 12 then 'track' when 13 then 'service opening'
+        when 14 then 'special transports, no gate' when 15 then 'special transports, gate' when 21 then 'ferry' when 22 then 'single lane, both ways' end
+      revised: "strftime(strptime(MUOKKAUSPV, '%d.%m.%Y %H:%M:%S'), '%Y-%m-%d')"
+
+flags:
+  unbuilt: coalesce(LINK_TILA in (1, 2), false)
+  ferry: coalesce(LINKKITYYP = 21, false)
+
+areas:                                    # regions, the larger ones in two or three parts
+  FI-01: {code: AHVENANMAA, parts: AHVENANMAA}
+  FI-02: {code: ETELA-KARJALA, parts: ETELA-KARJALA}
+  FI-03: {code: ETELA-POHJANMAA, parts: ETELA-POHJANMAA_1 ETELA-POHJANMAA_2}
+  FI-04: {code: ETELA-SAVO, parts: ETELA-SAVO_1 ETELA-SAVO_2}
+  FI-05: {code: KAINUU, parts: KAINUU}
+  FI-06: {code: KANTA-HAME, parts: KANTA-HAME}
+  FI-07: {code: KESKI-POHJANMAA, parts: KESKI-POHJANMAA}
+  FI-08: {code: KESKI-SUOMI, parts: KESKI-SUOMI_1 KESKI-SUOMI_2}
+  FI-09: {code: KYMENLAAKSO, parts: KYMENLAAKSO}
+  FI-10: {code: LAPPI, parts: LAPPI_1 LAPPI_2 LAPPI_3}
+  FI-11: {code: PIRKANMAA, parts: PIRKANMAA_1 PIRKANMAA_2}
+  FI-12: {code: POHJANMAA, parts: POHJANMAA}
+  FI-13: {code: POHJOIS-KARJALA, parts: POHJOIS-KARJALA_1 POHJOIS-KARJALA_2}
+  FI-14: {code: POHJOIS-POHJANMAA, parts: POHJOIS-POHJANMAA_1 POHJOIS-POHJANMAA_2}
+  FI-15: {code: POHJOIS-SAVO, parts: POHJOIS-SAVO_1 POHJOIS-SAVO_2}
+  FI-16: {code: PAIJAT-HAME, parts: PAIJAT-HAME}
+  FI-17: {code: SATAKUNTA, parts: SATAKUNTA_1 SATAKUNTA_2}
+  FI-18: {code: UUSIMAA, parts: ITA-UUSIMAA UUSIMAA_1 UUSIMAA_2}
+  FI-19: {code: VARSINAIS-SUOMI, parts: VARSINAIS-SUOMI_1 VARSINAIS-SUOMI_2}
+
+expected:                                 # counted in the attribute tables (.dbf) alone
+  road_attributes:
+    rows: "select (select count(*) from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_KAISTOJEN_LUKUMAARA.dbf'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_KAISTOJEN_LUKUMAARA.dbf'')')) + (select count(*) from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_LEVEYS.dbf'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_LEVEYS.dbf'')') where ARVO <> 0) + (select count(*) from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_PAALLYSTETTY_TIE.dbf'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_PAALLYSTETTY_TIE.dbf'')'))"
+    values:
+      lanes_forward: "select count(*) from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_KAISTOJEN_LUKUMAARA.dbf'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_KAISTOJEN_LUKUMAARA.dbf'')') l where VAIK_SUUNT in (1, 2) or LINK_ID in (select LINK_ID from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_LINKKI.dbf'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_LINKKI.dbf'')') where AJOSUUNTA = 3)"
+      surface: "select count(*) from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_PAALLYSTETTY_TIE.dbf'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_PAALLYSTETTY_TIE.dbf'')')"
+      carriageway_width_m: "select count(*) from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_LEVEYS.dbf'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_LEVEYS.dbf'')') where ARVO <> 0"
+
+sample:                                   # widths and surfaces; the lanes put together two tables
+  against: the same zips, read again (there is no second copy of the widths)
+  where: not starts_with(source_record_id, 'lanes:')
+  max_offset_m: 0.01
+  sql: >-
+    select 'width:' || ID, 'carriageway_width=' || ARVO::int, ST_Transform(ST_Force2D(geom), 'EPSG:3067', 'EPSG:4326') from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_LEVEYS.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_LEVEYS.shp'')') where 'width:' || ID in ({ids})
+    union all select 'surface:' || ID, 'surface=' || ARVO::int, ST_Transform(ST_Force2D(geom), 'EPSG:3067', 'EPSG:4326') from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_PAALLYSTETTY_TIE.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_PAALLYSTETTY_TIE.shp'')') where 'surface:' || ID in ({ids})

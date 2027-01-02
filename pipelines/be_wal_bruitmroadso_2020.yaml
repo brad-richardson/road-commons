@@ -1,0 +1,56 @@
+# Wallonia, roads with more than 3 million vehicles a year, with that number, as reported to the European Commission for the noise maps of 2022 (table DF1_5).
+# The publisher labels its download files "[Brouillon]" (draft). Read here is its map service, which has no such label and which the record recommends for the newest state.
+# Each road is one line, also where it is divided, and the publisher does not say of which directions the value is, so `direction` is `unknown`. It looks like both: at the border with Germany it is 0.98 to 1.15 times the German value for both on three of four roads (1.66 on the N68),
+# and on the A4 it is 2.02 times the Luxembourg value for one carriageway (2026-12-23, rst/border_check.py).
+id: be_wal_bruitmroadso_2020
+
+fetch:
+  method: arcgis
+  page_rows: 500
+  layers:
+    roads: {url: "https://geoservices.wallonie.be/arcgis/rest/services/INDUSTRIES_SERVICES/BRUITMROADSO_2020/MapServer/0"}
+
+licence_evidence:                         # the publisher's record of the data set, which names the map service
+  record.xml: {url: "https://metawal.wallonie.be/geonetwork/srv/api/records/17eefd8f-3ae9-4216-bf3b-96b8e7d7c42b/formatters/xml", says: ['Licence CC-BY 4.0', 'Il peut publier les données et l’œuvre dérivée à condition de citer les sources', 'INDUSTRIES_SERVICES/BRUITMROADSO_2020/MapServer']}
+
+converter: rst.noise_report
+
+read: >-
+  select f->'properties' as properties, ST_GeomFromGeoJSON(f->'geometry') as line from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000, columns={features: 'JSON[]'}))
+
+columns:
+  source_record_id: report_id
+  road_ref: local_name
+  route_id: national_code
+  direction: "'unknown'"
+  length_source_m: reported_length_m
+  year: "2021"
+  geometry: line
+
+tables:
+  traffic:
+    where: vehicles_per_year > 0 and not at_threshold      # 3,000,001 or 3,000,008 a year stand for "more than 3 million"
+    unit: vehicles/day
+    value: vehicles_per_year::bigint::varchar
+    value_sql: "round(vehicles_per_year / 365.0)::bigint::varchar"      # given as vehicles a year ("Traffic annuel")
+    basis: "'unknown'"                    # traffic data of the road administration; not said how each value was made
+    valid_range: [1, 300000]
+    flags:                                # one value on three roads or more, far from each other (14,080 a day on 26 roads): most likely given to them, not counted on each
+      repeated_value: count(distinct local_name) over (partition by vehicles_per_year) >= 3
+
+areas: {BE-WAL: }
+
+expected:                                 # counted from the service's plain JSON without the lines: 813 rows less 81 at the threshold (65 with 3,000,008, 16 with 3,000,001)
+  traffic: {rows: select 813 - 81}
+
+sample:
+  against: the publisher's live service, asked for the lines in Belgian Lambert 2008 instead of WGS84
+  max_offset_m: 0.5
+  requests:
+    lines:
+      key: "'''' || source_record_id || ''''"
+      url: https://geoservices.wallonie.be/arcgis/rest/services/INDUSTRIES_SERVICES/BRUITMROADSO_2020/MapServer/0/query
+      params: {where: "ROADID_IDENTIFIER in ({ids})", outFields: "ROADID_IDENTIFIER,ANNUALTRAFFICFLOW", outSR: 3812, f: json}
+  sql: >-
+    select f->'attributes'->>'ROADID_IDENTIFIER', (f->'attributes'->>'ANNUALTRAFFICFLOW')::bigint::varchar, ST_Transform(ST_GeomFromGeoJSON(json_object('type', 'MultiLineString', 'coordinates', f->'geometry'->'paths')), 'EPSG:3812', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

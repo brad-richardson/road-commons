@@ -1,0 +1,126 @@
+{
+ "https://creativecommons.org/chooser/": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://creativecommons.org/licenses/by/4.0/": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://creativecommons.org/licenses/by/4.0/legalcode.en#s2a1": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://creativecommons.org/licenses/by/4.0/legalcode.en#s3a2": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://creativecommons.org/licenses/by/4.0/legalcode.en#s5": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://creativecommons.org/licenses/by/4.0/legalcode.en#s6c": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://creativecommons.org/publicdomain/zero/1.0/": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://creativecommons.org/publicdomain/zero/1.0/legalcode.en#limitations": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://creativecommons.org/publicdomain/zero/1.0/legalcode.en#waiver": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://doc.esri.com/en/arcgis-hub/latest/build/manage-content-items.html": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://doc.esri.com/en/arcgis-online/latest/manage-data/configure-item-details.html": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://docs.ckan.org/en/2.12/user-guide.html": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://github.com/brad-richardson/road-commons": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://github.com/brad-richardson/road-commons/issues": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://opendatacommons.org/licenses/odbl/1-0/": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://osmfoundation.org/wiki/Licence/Community_Guidelines/Collective_Database_Guideline_Guideline": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://osmfoundation.org/wiki/Licence/Licence_Compatibility": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://resources.data.gov/open-licenses/": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://support.socrata.com/hc/en-us/articles/115016067067-Using-the-Data-Insights-Data-Management-Experience": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://support.socrata.com/hc/en-us/articles/202949888-Edit-dataset-metadata": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://wiki.openstreetmap.org/wiki/Import/Guidelines": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://www.arcgis.com/home/item.html?id=14f7a543d5ff427cb92c4042a7b2ec48": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://www.arcgis.com/home/item.html?id=6e5a095d5be94db2890af19df0d039c1": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://www.arcgis.com/home/item.html?id=8d005d885ab749b9a90a185c1e4d303c": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://www.arcgis.com/home/item.html?id=96ba82997d0c4de199c6c18995bf7cb5": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://www.arcgis.com/home/item.html?id=b169d6ec2d8947f9a18f8a7977cf8d28": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://www.arcgis.com/home/item.html?id=bfb0c69b7e6d4a3e9efb6ad1a9441212": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://www.data.gov.uk/dataset/64df0f9e-cb98-4413-a88c-31dc55dd75f0/hapms": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://www.data.qld.gov.au/dataset/5d74e022-a302-4f40-a594-f1840c92f671": {
+  "said": "200, now at https://www.data.qld.gov.au/dataset/traffic-census-for-the-queensland-state-declared-road-network",
+  "asked_on": "2026-12-27"
+ },
+ "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ },
+ "https://www.ontario.ca/page/open-government-licence-ontario": {
+  "said": "200",
+  "asked_on": "2026-12-27"
+ }
+}

@@ -1,0 +1,97 @@
+# National Road Network, the three provinces whose files hold speed limits and that have no fuller source of their own.
+# Ontario's file has them too, but the province's own network (ca_on_orn_speed_limit) is newer and splits roads by limit.
+# Fields: chapter 5 of the reference guide, https://geo.statcan.gc.ca/nrn_rrn/doc/nrn-rrn_documentation.zip
+id: ca_statcan_nrn
+
+fetch:
+  method: file
+  files:
+    "nrn_rrn_{code}_GPKG.zip": https://geo.statcan.gc.ca/nrn_rrn/{code}/nrn_rrn_{code}_GPKG.zip
+    "nrn_rrn_{code}_SHAPE.zip": https://geo.statcan.gc.ca/nrn_rrn/{code}/nrn_rrn_{code}_SHAPE.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://open.canada.ca/data/api/3/action/package_show?id=3d282116-e556-400c-9306-ca1a3cada77f", says: ['ca-ogl-lgo']}
+  licence.html: {url: "https://open.canada.ca/en/open-government-licence-canada", says: ['Copy, modify, publish, translate, adapt, distribute', 'including for commercial purposes']}
+
+# Saskatchewan: "Both directions" stands there on 4,360 rows (1,925 km), and not on ordinary two-way roads, which are "Unknown"; no row says "Opposite direction". On 2,882 of them (1,629 km) the lines
+# show the second carriageway of a divided road, beside a "Same direction" line of the same class and road; the same in all of the publisher's files. So the word is not believed: the direction of
+# all 4,360 is unknown, the publisher's word is in `extra`, and `lanes` may be the lanes of one side.
+# NAD83(CSRS) is taken as WGS84, about 1 to 2 m apart. "Unknown" and "None" are the publisher's words for no value.
+read: >-
+  select * replace (case when '{code}' = 'sk' and TRAFFICDIR = 'Both directions' then 'Unknown' else TRAFFICDIR end as TRAFFICDIR), TRAFFICDIR as said from ST_Read('/vsizip/{dir}/nrn_rrn_{code}_GPKG.zip/{folder}NRN_{file}_GPKG_en.gpkg', layer='NRN_{file}_ROADSEG')
+
+columns:
+  source_record_id: "lower(right(area, 2)) || ':' || ROADSEGID"    # numbered from 1 in each province's release
+  road_name: coalesce(nullif(R_STNAME_C, 'Unknown'), nullif(L_STNAME_C, 'Unknown'))
+  road_ref: >-
+    nullif(array_to_string(list_filter([RTNUMBER1, RTNUMBER2, RTNUMBER3, RTNUMBER4, RTNUMBER5],
+    lambda r: r not in ('Unknown', 'None')), ';'), '')
+  route_id: NID                           # permanent id of the road element; a segment is the part with one address range
+  # "Same direction": one way, the way the line is drawn. Unknown on 97% of Saskatchewan. One limit per segment.
+  direction: >-
+    case TRAFFICDIR when 'Both directions' then 'both' when 'Same direction' then 'forward'
+    when 'Opposite direction' then 'backward' else 'unknown' end
+  road_type: >-
+    case when ROADCLASS = 'Ramp' then 'ramp' when TRAFFICDIR = 'Both directions' then 'two_way'
+    when TRAFFICDIR <> 'Unknown' then 'one_way' end
+  functional_class: "trim(regexp_replace(lower(ROADCLASS), '[^a-z]+', '_', 'g'), '_')"
+  functional_class_original: ROADCLASS
+  year: "case area when 'CA-PE' then 2024 else 2025 end"    # release notes: valid 2024-09 (PE), 2025-01 (NB), 2025-02 (SK)
+  geometry: geom
+
+extra:
+  direction_published: "case when area = 'CA-SK' and said = 'Both directions' then said end"    # not believed, see above
+  lanes: nullif(NBRLANES, -1)
+  pavement: lower(nullif(PAVSTATUS, 'Unknown'))
+  paved_surface: "case when PAVSURF not in ('Unknown', 'None') then lower(PAVSURF) end"
+  unpaved_surface: "case when UNPAVSURF not in ('Unknown', 'None') then lower(UNPAVSURF) end"
+  closed_in: "case when CLOSING not in ('Unknown', 'None') then lower(CLOSING) end"    # season without maintained access
+  jurisdiction: nullif(ROADJURIS, 'Unknown')
+  provider: lower(nullif(PROVIDER, 'Unknown'))
+  structure: "case when STRUCTTYPE not in ('Unknown', 'None') then lower(STRUCTTYPE) end"
+  structure_name: "case when STRUNAMEEN not in ('Unknown', 'None') then STRUNAMEEN end"
+  exit_number: "case when EXITNBR not in ('Unknown', 'None') then EXITNBR end"
+  route_names: >-
+    nullif(list_filter([RTENAME1EN, RTENAME2EN, RTENAME3EN, RTENAME4EN], lambda r: r not in ('Unknown', 'None')), [])
+  route_names_fr: >-
+    nullif(list_filter([RTENAME1FR, RTENAME2FR, RTENAME3FR, RTENAME4FR], lambda r: r not in ('Unknown', 'None')), [])
+  road_name_left: "case when L_STNAME_C not in ('Unknown', R_STNAME_C) and R_STNAME_C <> 'Unknown' then L_STNAME_C end"
+  place: coalesce(nullif(R_PLACENAM, 'Unknown'), nullif(L_PLACENAM, 'Unknown'))
+  house_numbers_left: "case when L_HNUMF > 0 then [L_HNUMF, L_HNUML] end"
+  house_numbers_right: "case when R_HNUMF > 0 then [R_HNUMF, R_HNUML] end"
+  accuracy_m: nullif(ACCURACY, -1)
+  created: "case when CREDATE > 0 then CREDATE::varchar end"     # YYYYMMDD, or shorter; of the segment, not of the limit
+  revised: "case when REVDATE > 0 then REVDATE::varchar end"
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: SPEED::varchar
+    # "The maximum speed allowed on the road": signed limits and defaults are not told apart.
+    basis: "'unknown'"
+    no_value_codes: {'-1': code_unknown}
+    valid_range: [5, 130]
+    class_default:
+      network: rows                       # every road segment is a row
+      classes: [Collector, Local / Street, Local / Strata, Local / Unknown, Resource / Recreation, Winter, Alleyway / Lane, Service Lane]
+      min_coverage: 0.9
+      top_values: 2
+      min_share: 0.9
+
+areas:                                    # the names inside the zips hold the release number, so they change with it
+  CA-SK: {code: sk, file: SK_15_0, folder: "", shape_folder: ""}
+  CA-NB: {code: nb, file: NB_15_0, folder: NRN_RRN_NB_GPKG/, shape_folder: NRN_RRN_NB_SHAPE/}
+  CA-PE: {code: pe, file: PE_22_1, folder: NRN_RRN_PE_GPKG/, shape_folder: NRN_RRN_PE_SHAPE/}
+
+expected:
+  speed_limits:                           # rows of the separately published shapefile
+    rows: select count(*) from ST_Read('/vsizip/{dir}/nrn_rrn_{code}_SHAPE.zip/{shape_folder}NRN_{file}_SHAPE_en/NRN_{file}_ROADSEG.shp')
+
+sample:
+  against: the publisher's shapefile of the same release (its map service has no speed limits)
+  max_offset_m: 0.05
+  sql: >-
+    select '{code}:' || ROADSEGID, SPEED::varchar, geom from
+    ST_Read('/vsizip/{dir}/nrn_rrn_{code}_SHAPE.zip/{shape_folder}NRN_{file}_SHAPE_en/NRN_{file}_ROADSEG.shp')
+    where '{code}:' || ROADSEGID in ({ids})

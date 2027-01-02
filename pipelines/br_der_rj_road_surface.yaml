@@ -1,0 +1,56 @@
+# Brazil, state roads of Rio de Janeiro: paved or not, by whole road, from the road department's table "Situação da Rede Estadual" of 2024-11-30. One row per road or access road with the km of each kind; where on the road each kind lies
+# is not printed. So only a road whose built km are all of one kind has a surface: 75 paved and 2 unpaved roads. On the 46 mixed ones (2,858 km) the km of each kind stay in `extra`. Four roads are only planned and left out.
+#
+# The heads of the table: Duplicada (two carriageways) and Pavimentada are paved; Implantada is built without pavement, and Leito Natural ("natutal" in the print) is the bare ground, both unpaved. "Planejada" is not built.
+# No lines. Where two roads share a stretch, its km are counted on the road with the lower number (note at the foot of the table).
+id: br_der_rj_road_surface
+geometry: none
+converter: rst.pdf_lines
+
+fetch:
+  method: file
+  files:
+    network.pdf: https://dadosabertos.rj.gov.br/dataset/e35f554c-14fd-48fc-906c-bb461ef9355d/resource/092d6929-9b0f-4eed-b466-fefd8cf4ee23/download/situacao-da-rede-estadual.pdf
+
+licence_evidence:
+  dataset.html: {url: "https://dadosabertos.rj.gov.br/dataset/situacao-da-rede-estadual", says: ['Domínio Público do Open Data Commons (PDDL)', 'SITUAÇÃO DA REDE ESTADUAL']}
+
+pdf_lines:
+  file: network.pdf
+  row: '(?P<road>(?:ACESSO )?RJ ?\s*-\s*\d+|TOTAL) (?P<places>.*?) ?(?P<dual>----|[\d.]+,\d\d) (?P<paved>----|[\d.]+,\d\d) (?P<implanted>----|[\d.]+,\d\d) (?P<natural>----|[\d.]+,\d\d) (?P<planned>----|[\d.]+,\d\d) (?P<total>----|[\d.]+,\d\d)'
+  every: '\d,\d\d'
+
+read: select 1 as nothing                 # the converter puts the rows here
+
+columns:
+  source_record_id: "regexp_replace(road, '[ -]+', '', 'g') || ':' || line"      # an access road has the number of its road, and some roads have several
+  road_ref: "'RJ-' || regexp_extract(road, '\\d+')"
+  road_name: case when road like 'ACESSO%' then 'Acesso' end
+  direction: "'unknown'"                  # not said
+  functional_class: "'state_road'"
+  length_source_m: "(replace(replace(total, '.', ''), ',', '.')::decimal(9, 2) - coalesce(try_cast(replace(replace(planned, '.', ''), ',', '.') as decimal(9, 2)), 0)) * 1000"       # what is built
+  year: "2024"
+
+tables:
+  road_attributes:
+    also: [mixed]
+    attributes:
+      surface:
+        value: "case when road = 'TOTAL' or dual || paved || implanted || \"natural\" = '----------------' then null when implanted = '----' and \"natural\" = '----' then 'paved' when dual = '----' and paved = '----' then 'unpaved' end"
+        codes: {paved: paved, unpaved: unpaved}
+    extra:
+      mixed: "case when road <> 'TOTAL' and (implanted <> '----' or \"natural\" <> '----') and (dual <> '----' or paved <> '----') then 'paved and unpaved parts, their place not printed' end"
+      from_to: places                     # the beginning and the end run together in the print
+      dual_carriageway_km: "try_cast(replace(replace(dual, '.', ''), ',', '.') as double)"
+      paved_single_carriageway_km: "try_cast(replace(replace(paved, '.', ''), ',', '.') as double)"
+      built_unpaved_km: "try_cast(replace(replace(implanted, '.', ''), ',', '.') as double)"
+      natural_ground_km: "try_cast(replace(replace(\"natural\", '.', ''), ',', '.') as double)"
+      planned_km: "try_cast(replace(replace(planned, '.', ''), ',', '.') as double)"
+
+flags:
+  geometry_missing: "true"
+
+areas: {BR-RJ: }
+
+expected:                                 # counted in a second program's reading of the PDF (pdfplumber); its sums are the six totals printed on the last page
+  road_attributes: {rows: select 123, values: {surface: select 77}}

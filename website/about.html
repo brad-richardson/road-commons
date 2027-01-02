@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="What {{name}} does, who runs it, what the site records about visitors, and that the data comes without warranty.">
+<title>About | {{name}}</title>
+<link rel="canonical" href="{{site}}about.html">
+<link rel="icon" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:title" content="About">
+<meta property="og:description" content="What {{name}} does, who runs it, what the site records about visitors, and that the data comes without warranty.">
+<meta property="og:url" content="{{site}}about.html">
+<meta property="og:image" content="{{site}}preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{preview_alt}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ask">
+<a class="skip" href="#main">Skip to the text</a>
+<header>
+  <a class="name" href="index.html">{{logo}}{{name}}</a>
+  {{nav}}
+  <form class="search" action="index.html" role="search"><label for="q">Find a place or source</label><input id="q" name="q" type="search" placeholder="Country, state, town or agency"></form>
+</header>
+<script src="header.js"></script>
+
+<main id="main" tabindex="-1">
+<section id="about">
+  <h1>About</h1>
+  <p class="wide">{{name}} collects and converts road data that others publish. It doesn't estimate, survey or create values of its own. Software, including AI, helps read the terms of the sources.</p>
+  <p class="wide">Brad Richardson runs it as an independent project. No agency runs or endorses it. Questions, corrections, ideas: <a href="{{repo}}/issues">file an issue on GitHub</a>.</p>
+</section>
+
+<section id="privacy">
+  <h2>Privacy</h2>
+  <p class="wide">No accounts, no ads, no cookies. GitHub hosts the pages, and Cloudflare the maps, the downloads and the place search. Both see your IP address (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>, <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>).</p>
+  <p class="wide">Cloudflare counts page views: the page, the site you came from, your country, and the kind of device and browser. We see only the counts, for up to six months.</p>
+  <p class="wide">What you type in the search goes to our place search from the third letter on, or the second character of a Chinese, Japanese or Korean name. It doesn't use your location and is set up not to store your text.</p>
+  <p class="wide">Where European data protection law applies, the legal basis is a legitimate interest: keeping the site running and knowing whether it is used. You can object, ask what is held about you, or complain to your data protection authority.</p>
+</section>
+
+<section id="no-warranty">
+  <h2>No warranty</h2>
+  <p class="wide">The data comes as is, without warranty of any kind. It can be wrong, incomplete or out of date. Do not rely on it for driving, navigation or safety decisions: the signs on the road apply.</p>
+  <p class="wide">As far as the law allows, {{name}} and the people who work on it are not liable for any loss or damage from using the data or this site. Each source keeps its own license and its own disclaimer.</p>
+</section>
+</main>
+
+<footer>
+  <p>An independent project, provided as is. <a href="how-we-count.html">How we count</a> · <a href="about.html">About and privacy</a> · <a href="{{repo}}/issues">Report a problem</a></p>
+</footer>
+</body>
+</html>

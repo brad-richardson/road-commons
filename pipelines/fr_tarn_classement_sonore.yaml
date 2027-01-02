@@ -1,0 +1,61 @@
+# France, Tarn: volumes from the state's list of noisy roads (classement sonore): motorways, state and département roads and streets of Albi, Castres, Graulhet, Lavaur and Gaillac above 5,000 vehicles a day, 2001 to 2011, mostly 2010.
+# Origine_TMJA says of each section where its volume is from, in the words of the office ("2010 cptge permanent PR16+810", "Estim 2011 coef pas clst 1999"): half of the km were counted, half estimated. 5,000, the number from which roads
+# are listed, stands on 45 rows (`at_threshold`), one of them "4930V/J (5000 pour class". The volumes are 0.76 times those of 2019 in fr_tmja_rrn (A68 and N88), so they are old. The six railways are left out.
+# The speeds in the file are those of the noise calculation, not limits. From `columns` on, this config is the same as those of the other lists of 2026-12-23 (fr_*_classement_sonore with `network` and `origin`).
+id: fr_tarn_classement_sonore
+
+fetch:
+  method: file
+  files:
+    roads.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-residentifier-bf6bb643-75b9-4655-a6c2-6d581e08ae60&dataType=datasetAggregate"
+
+licence_evidence:                         # the publisher's record on the national portal, with the licence and the address of the file
+  record.json: {url: "https://www.data.gouv.fr/api/1/datasets/6737833b26e2b8d9a4c40a8b/", says: ['"lov2"', 'fr-120066022-orphan-residentifier-bf6bb643-75b9-4655-a6c2-6d581e08ae60']}
+
+read: >-
+  with rows as (
+  select Nom_troncon as id, Nom_Infra as number_text, Nom_Rue as name_text, TMJA_TV as volume, Pourcentage_PL as heavy, "Année_TMJA" as year, regexp_replace(trim(Origine_TMJA), ' J\. [A-Z]+', '') as origin, null as manager, Type_d_infra as network, Commune as town, 'unknown' as direction,
+  case when regexp_matches(Origine_TMJA, '^\s*(E$|E[ _]|estil|esim)|estim|extrapol|coef (de )?pas|coef circul|croissance|hyp |5000 pour class|contribution|evolution|-20%', 'i') then 'estimated'
+    when regexp_matches(Origine_TMJA, 'compt|comt|cptge|cmptge|ctge|castres/|temp\.|tournant', 'i') then 'counted' else 'unknown' end as basis, geom::geometry as shape from ST_Read('/vsizip/{dir}/roads.zip/cb7bd052-b450-451b-988e-f05a3e3cd3cd/N_TRANS_T_CLASS_SON_L_081.TAB') where Type_d_infra <> 'Fer'
+  )
+  select id, min(number_text) as number_text, min(name_text) as name_text, the_one(volume) as volume, max(heavy) as heavy, the_one(year) as year, the_one(origin) as origin, the_one(manager) as manager, string_agg(distinct network, ' and ' order by network) as network, the_one(town) as town, the_one(direction) as direction, the_one(basis) as basis,
+  ST_Transform(case when count(*) = 1 then min_by(shape, ST_AsWKB(shape)) else ST_Union_Agg(shape order by ST_AsWKB(shape)) end, 'EPSG:2154', 'EPSG:4326') as line
+  from rows group by id
+
+columns:
+  source_record_id: id
+  road_name: "case when not regexp_matches(name_text, '^(R?[ADMN] ?[0-9]|PR )') then name_text end"
+  road_ref: "upper(nullif(regexp_replace(regexp_extract(number_text, '^R?([ADMN] ?[0-9]+[A-Za-z]?[0-9]*)([^0-9A-Za-z]|$)', 1), '^([ADMN]) ?0*', '\\1'), ''))"
+  road_type: "case when name_text ilike '%bretelle%' then 'ramp' end"
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  year: "year::int"
+  geometry: line
+
+tables:
+  traffic:
+    where: "volume > 0"
+    unit: vehicles/day
+    value: "case when volume = floor(volume) then volume::int::varchar else volume::varchar end"
+    basis: "basis"  # from the words of the office about each section; "ville avril 2010" and the like stay unknown
+    valid_range: [1, 300000]
+    extra:
+      network: "network"
+      manager: "manager"
+      town: "town"
+      origin: "origin"
+      heavy_share_pct: "nullif(round(heavy, 2), 0)"
+      at_threshold: "case when volume in (4750, 5000) then true end"  # exactly a number from which roads are listed: probably no count
+
+areas: {FR-81: }
+
+expected:                                 # rows of the table (690) less six railways, counted without GDAL
+  traffic: {rows: select 684}
+
+sample:
+  against: the same layer from the publisher's map service, a second copy; it answers in degrees
+  max_offset_m: 1
+  requests:
+    live: {url: "https://ogc.geo-ide.developpement-durable.gouv.fr/wxs", params: {map: "/opt/data/stack/mapfiles/1.4/org_38102/fr-120066022-orphan-residentifier-bf6bb643-75b9-4655-a6c2-6d581e08ae60.internet.map", SERVICE: WFS, VERSION: 1.0.0, REQUEST: GetFeature, TYPENAME: N_TRANS_T_CLASS_SON_L_081}}
+  sql: >-
+    select id, case when v = floor(v) then v::int::varchar else v::varchar end, case when count(*) = 1 then any_value(g) else ST_Union_Agg(g) end from (select Nom_troncon as id, TMJA_TV::double as v, geometry::geometry as g from ST_Read('{live}')) where v > 0 group by id, v

@@ -1,0 +1,71 @@
+# Roads of Clay County, Minnesota, with a few rows of the counties around it.
+# ROUTESPEED is "The posted or estimated speed limit" in the state standard, so the basis is unknown. SPEED_IMP, a travel speed, is not fetched.
+id: us_clay_county_mn_roads
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://gis23.claycountymn.gov/arcgis/rest/services/OpenData/Road_Centerlines/MapServer/0
+      columns: ST_CONCAT,CARTOCLASS,ONEWAY,ROUTESPEED,CO_NAME_L,FUNCTIONAL_CLASS,NUM_LANES,SURF_TYPE,ROUTE_SYS
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/713f9b639b2449f29f5abd2fa3e218e2/data?f=json", says: ['GIS information is in the public domain and may be copied without permission']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, ST_CONCAT VARCHAR, CARTOCLASS VARCHAR, ONEWAY VARCHAR, ROUTESPEED DOUBLE, CO_NAME_L VARCHAR, FUNCTIONAL_CLASS VARCHAR, NUM_LANES VARCHAR, SURF_TYPE VARCHAR, ROUTE_SYS VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(CO_NAME_L), '') as county_name, nullif(trim(CARTOCLASS), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where ROUTESPEED > 0),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, ROUTESPEED) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, ROUTESPEED) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(ST_CONCAT), '')
+  # "T (To Point Against Arc), F (From Point With Arc), B (Both)": "the direction of traffic movement in relation to the FROM and TO nodes (i.e. direction of digitization)" (the state standard that the county follows, element 5.3, page 17,
+  # https://mn.gov/mngeo/assets/MN_GAC_Road_Centerline_Data_Standard_tcm1235-753547.pdf; the county's own schema: https://www.claycountymn.gov/DocumentCenter/View/18686/Clay-County-Road-Centerline-Schema)
+  direction: "case trim(ONEWAY) when 'F' then 'forward' when 'T' then 'backward' when 'B' then 'both' else 'unknown' end"
+  road_type: "case when trim(ONEWAY) in ('F', 'T') then 'one_way' when trim(ONEWAY) = 'B' then 'two_way' end"
+  functional_class_original: class
+  geometry: line
+
+extra:
+  functional_class: nullif(trim(FUNCTIONAL_CLASS), '')
+  lanes: nullif(trim(NUM_LANES), '')
+  surface: nullif(trim(SURF_TYPE), '')
+  route_system: nullif(trim(ROUTE_SYS), '')
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when ROUTESPEED = floor(ROUTESPEED) then ROUTESPEED::int::varchar else ROUTESPEED::varchar end"
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-MN: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 7117}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://gis23.claycountymn.gov/arcgis/rest/services/OpenData/Road_Centerlines/MapServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,ROUTESPEED", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.ROUTESPEED::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, ROUTESPEED DOUBLE))[]'}))

@@ -1,0 +1,60 @@
+# China. Values from official orders without a license (the decision of 2026-12-23 in ASKS.md, "Official orders without a licence"); the portals of open data are in handback/win-china.md, none of their sets can be used.
+- id: cn_speed_limit_orders
+  name: 'China, speed limits by order (通告) on expressways of Inner Mongolia, Shandong and Hubei, streets of Wuhan and a tunnel in Beijing'
+  publisher: 'Traffic police and transport departments: 内蒙古自治区公安厅交通管理局; 山东省公安厅 and 山东省交通运输厅; 湖北省交通运输厅 and 湖北省公安厅; 武汉市公安局交通管理局; 北京市公安局公安交通管理局'
+  region: 'China: parts of Inner Mongolia, Shandong, Hubei and Beijing'
+  kind:
+  - speed_limit
+  landing_url: http://gat.hubei.gov.cn/bmdt/tzgg/202304/t20230411_4620019.shtml
+  data_url: http://gaj.liaocheng.gov.cn/channel_lc_sgajjtglzck7137/doc_6448ed27391004f8b9edf934.html
+  format: html
+  license:
+    name: 'No license, but a law: Article 5(1) of the Copyright Law of the People''s Republic of China leaves orders and other administrative documents of state organs out of copyright'
+    spdx: LicenseRef-CN-Copyright-Law-Art-5
+    url: https://fgw.sh.gov.cn/ys-zscq-1.3.10-h5/20241223/265389bfb11044e7997b1d2ef10d3b3c.html
+    dataset_terms_url: https://fgw.sh.gov.cn/ys-zscq-1.3.10-h5/20241223/265389bfb11044e7997b1d2ef10d3b3c.html
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: >-
+      Orders (通告) of the Traffic Management Bureau of the Public Security Department of Inner Mongolia (12 and 20 April 2024), the Public Security and Transport Departments of Shandong (30 September 2022), the Transport and Public Security
+      Departments of Hubei (3 April 2023), and the traffic police of Wuhan (February 2021) and Beijing (15 March 2021)
+    share_alike: 'no'
+    other_conditions: Name the order and its date
+    third_party: None. The text is that of the orders. Three pages (both of Inner Mongolia, and Shandong) are copies on the websites of lower offices.
+    evidence: >-
+      Copyright Law as amended in 2020, Article 5: "本法不适用于：（一）法律、法规，国家机关的决议、决定、命令和其他具有立法、行政、司法性质的文件，及其官方正式译文" [EN: this law does not apply to (1) laws and regulations, resolutions, decisions and orders of
+      state organs, other documents of a legislative, administrative or judicial nature, and their official translations]. All six texts are 通告, public orders of police and transport departments that set limits and the day they come into force.
+      That a 通告 is a document "of an administrative nature" is our reading; no court or commentary was looked up.
+    read_on: '2026-12-24'
+    how: 'the law read on 2026-12-24 at a copy of the government of Shanghai, by hand and again by the evidence step, the same page both times; the copyright office''s own page (ncac.gov.cn) did not answer'
+  origin_of_values:
+    verdict: own
+    said: The offices that set the limits signed the orders.
+    url: http://gat.hubei.gov.cn/bmdt/tzgg/202304/t20230411_4620019.shtml
+    read_on: '2026-12-24'
+  geometry: none; road number, names of the ends and, for Inner Mongolia, Shandong and two sections of Hubei, kilometer posts
+  fields: road number and name, section, kilometer posts, length (km), limit (km/h) by kind of vehicle, limit before, day in force
+  size:
+    rows: 108
+    rows_how: counted in the table, 2026-12-24; one row for each section and kind of vehicle
+    road_km: 2123.4
+    road_km_how: >-
+      each section once: 1,232 km in Inner Mongolia and 848.092 km in Shandong by the printed lengths, 43.3 km in Hubei by the posts of two sections. The other 15 sections of Hubei, the streets of Wuhan and the tunnel in Beijing have no length
+  populated_pct: 100
+  updated: '2024-04-20'
+  cadence: null
+  coverage_notes: >-
+    Only sections whose limit an order changed. Inner Mongolia: batches 1 and 5 of 2024; batch 2 and the others were found in a search or not at all, their pages did not answer. A report of the region's transport department of August 2025
+    speaks of 7,316 km changed since 2024. Shandong: 16 expressways. Hubei: 17 sections; its order of December 2019 for 68 expressways was not found on a page that answers.
+  quality_notes: >-
+    Written down by hand and read a second time by a program over the same pages; all 108 rows agree, and Shandong's sections add up to the 848.092 km that the order names. Later orders for the same sections were searched for on the web and not found,
+    which proves little: the orders are of 2021 to 2024. Inner Mongolia's limit for cars is for small passenger cars; signs prevail at interchanges, tunnels and dangerous stretches. In Shandong the G2 has a limit for its two inner lanes only.
+    Hubei's table also prints limits that stay as they were; these are not taken.
+    The publisher does not say whether a limit holds for one or both directions.
+  match_notes: Road number and kilometer posts, or names of interchanges in Chinese. No line and no coordinate was added, because of China's law on surveying and mapping.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: the first official limits for China, 2,123 km with posts or lengths, but no lines'

@@ -1,0 +1,60 @@
+# Western Australia, school zones and zones of children's crossings on state and local roads: 40 km/h at certain hours, with the hours. Beside au_wa_legal_speed_limits, which has the limit of the same roads at all other times. The same register (IRIS) of the same agency.
+# The hours stand in the kind of the sign (`sign`, codes MR-RS-7B and others). Five of the six kinds of row name school hours; for MR-RS-28 and MR-RS-32 the text has no days, so `applies_when` says so.
+# The layer follows the register by the next business day. The agency advises against its use for navigation.
+id: au_wa_legal_speed_zones
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/RIVN_Legal_Speed_Zones_RIMS/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/8d005d885ab749b9a90a185c1e4d303c?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  county: p->>'LG_NO'
+  road_name: "coalesce(nullif(trim(p->>'COMMON_USAGE_NAME'), ''), p->>'ROAD_NAME')"
+  route_id: p->>'ROAD'
+  route_from: (p->>'START_SLK')::double
+  route_to: (p->>'END_SLK')::double
+  direction: "case p->>'CWY' when 'Single' then 'both' when 'Left' then 'one_way' when 'Right' then 'one_way' else 'unknown' end"
+  length_source_m: ((p->>'END_SLK')::double - (p->>'START_SLK')::double) * 1000
+  year: "null"                            # the publisher names none
+  geometry: line
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    basis: "'posted'"
+    valid_range: [5, 130]
+    other_limits: true
+    applies_when: "case p->>'SPEED_ZONE_SIGN_VALUE' when 'MR-RS-7B' then '07:30-09:00 and 14:30-16:00 on school days' when 'MR-RS-15B' then '07:30-09:00 and 14:30-16:00 on school days' when 'MR-RS-8B' then '07:30-09:00 and 14:00-15:30 on school days' when 'MR-RS-14B' then '07:30-09:00 and 14:00-16:00 on school days' when 'MR-RS-28' then '07:00-08:30 and 14:00-15:30; days not given' when 'MR-RS-32' then '07:30-09:00 and 14:30-16:00, children crossing; days not given' else 'school zone times; not given' end"
+    value: "regexp_extract(p->>'SPEED_ZONE_SIGN_TYPE', ': *([0-9]+)km/h', 1)"
+    extra:
+      sign: p->>'SPEED_ZONE_SIGN_VALUE'
+      sign_words: p->>'SPEED_ZONE_SIGN_TYPE'
+      carriageway: nullif(lower(p->>'CWY'), 'single')
+      network: lower(p->>'NETWORK_TYPE')
+      local_government: p->>'LG_NAME'
+
+areas: {AU-WA: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  speed_limits: {rows: select 6638}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/RIVN_Legal_Speed_Zones_RIMS/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SPEED_ZONE_SIGN_TYPE", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (regexp_extract(p->>'SPEED_ZONE_SIGN_TYPE', ': *([0-9]+)km/h', 1))::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

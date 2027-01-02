@@ -1,0 +1,63 @@
+# Thailand, average daily traffic of the budget year BE 2565 (October 2021 to September 2022) on the roads of the Department of Rural Roads, one
+# value per road. No lines, no lengths, no kilometres: the road code is the key. The department's own server cannot be reached from here, so this is
+# the Internet Archive's copy of August 2022 of the department's file, which it made on 14 June 2022.
+#
+# The file also has rows for BE 2566. That year began in October 2022, after the file was made, so they cannot be counts and are left out. The
+# dataset page gives 2565 as the last year published. Files for BE 2566 to 2569 are on the page and have to be downloaded from Thailand.
+id: th_drr_aadt
+geometry: none
+
+fetch:
+  method: file
+  files:
+    v_aadt_2565.csv: https://web.archive.org/web/20220806212108id_/http://dataportal.drr.go.th/dataset/3833590c-a0f4-4c99-baf1-8c540aadebb5/resource/5ffa69e6-7967-49c0-b962-57f796fb5aa5/download/v_aadt_2565.csv
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  aadt1.html: {url: "https://datagov.mot.go.th/dataset/aadt1", says: ['สัญญาอนุญาตให้ใช้ข้อมูล Open Data Common', 'ไม่มีการจำกัดการเข้าถึงข้อมูล', 'โดยสำรวจเป็นระยะเวลา 7 วัน']}
+  standard_1_2566.pdf: {url: "https://standard.dga.or.th/wp-content/uploads/2023/11/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8-%E0%B8%A1%E0%B8%AA%E0%B8%9E%E0%B8%A3.-1-2566.pdf", sha256: d318234c2bdba5faa3b0c0f6369463b82ef8043fac3d0dc5693a7dbd542bf0d7}   # printed p. 25-26: what G0 Open Data Common allows
+
+# Some road names contain a line break or a comma, which cuts a row in two: a line that does not begin with a number and a year belongs to the row before, and both parts end in stray commas.
+read: >-
+  with l as (select rtrim(l, chr(13)) as l, row_number() over () as n from read_csv('{dir}/v_aadt_2565.csv', columns={'l': 'VARCHAR'}, header=false, auto_detect=false, delim='\x01', quote='', escape='', parallel=false)),
+  g as (select l, n, sum(regexp_matches(l, '^\d+,25\d\d,')::int) over (order by n) as g from l),
+  j as (select replace(if(count(*) = 1, the_one(l), string_agg(rtrim(l, ','), ' ' order by n)), '"', '') as l from g where g > 0 group by g),
+  p as (select regexp_extract(l, '^(\d+),(\d{4}),([^,]*),(.*),([^,]*),([^,]*),([^,]*)$', ['link', 'year', 'code', 'name', 'v', 'province', 'office']) as r from j),
+  t as (select r.link as link, r.year::int as year, replace(r.code, ' ', '') as code, trim(regexp_replace(r.name, '[\s,]+', ' ', 'g')) as name, trim(r.v) as v, r.province as province, r.office as office from p)
+  select t.*, b.v as v_before from t left join t b on b.link = t.link and b.year = t.year - 1 where t.year = 2565
+
+columns:
+  source_record_id: "concat_ws(':', link, year)"
+  road_name: name
+  road_ref: code                          # two letters for the province, then the number; a road through two provinces has one code and two links
+  route_id: link
+  direction: "'unknown'"                  # the page does not say whether the volume is for both directions
+  year: "2022"
+
+extra:
+  budget_year_be: year
+  province_code: province
+  maintenance_office: office
+
+flags:
+  carried_over_from_last_year: "try_cast(v as double) > 0 and try_cast(v as double) = try_cast(v_before as double)"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: v
+    no_value_codes: {'NULL': value_missing}
+    basis: "'unknown'"                    # the page's method is a count of 7 days x 1.07; which roads were counted in the year is not stated
+    valid_range: [1, 200000]
+
+areas: {TH: }
+
+expected:                                 # rows of BE 2565, read with Python's re and not with this query
+  traffic: {rows: select 3363}
+
+sample:
+  against: the same file read by another route, DuckDB's own CSV reader (no second copy can be reached from here)
+  max_offset_m: 0
+  sql: >-
+    select concat_ws(':', a, b), e, null::geometry from read_csv('{dir}/v_aadt_2565.csv', skip=1, header=false, auto_detect=false, delim=',', quote='"', null_padding=true, ignore_errors=true, parallel=false,
+    columns={'a': 'VARCHAR', 'b': 'VARCHAR', 'c': 'VARCHAR', 'd': 'VARCHAR', 'e': 'VARCHAR', 'f': 'VARCHAR', 'g': 'VARCHAR'}) where concat_ws(':', a, b) in ({ids})

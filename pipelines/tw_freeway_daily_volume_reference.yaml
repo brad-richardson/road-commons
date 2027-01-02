@@ -1,0 +1,66 @@
+# Taiwan, all national freeways: reference values of the daily volume in 2025 between each pair of interchanges, by direction. No lines and no lengths.
+# The Freeway Bureau's page (evidence below) says how they are made: averages of the Saturdays, the Sundays and the weekdays (Tuesday to Thursday) of
+# May, from its traffic database, then checked and adjusted so that what enters and leaves at every interchange adds up. So they are not averages of the
+# year. aadt has the weekday value; Saturday and Sunday are in extra. The ramps are in a file of their own and are not roads of the network here.
+id: tw_freeway_daily_volume_reference
+extensions: [encodings]
+geometry: none
+
+fetch:
+  method: file
+  files:
+    main_2025.csv: https://www.freeway.gov.tw/Download_File.ashx?id=23650&FileConditionsID=1
+    ramps_2025.csv: https://www.freeway.gov.tw/Download_File.ashx?id=23649&FileConditionsID=1       # only for the check of the volumes below
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://data.gov.tw/dataset/21115", says: ['政府資料開放授權條款']}
+  licence.html: {url: "https://data.gov.tw/license", says: ['不限目的、時間及地域', '改作']}
+  method.html: {url: "https://www.freeway.gov.tw/Publish.aspx?cnid=1652&p=41804", says: ['採用當年度5月份資料', '流量守恆']}
+
+read: >-
+  select regexp_extract(way, '^(國.+?)([東西南北])向路段$', 1) as road, regexp_extract(way, '([東西南北])向路段$', 1) as bound, way, section, sat, sun, weekday
+  from read_csv('{dir}/main_2025.csv', header=false, skip=1, auto_detect=false, delim=',', encoding='BIG5',
+  columns={'way': 'VARCHAR', 'section': 'VARCHAR', 'a': 'VARCHAR', 'b': 'VARCHAR', 'sat': 'VARCHAR', 'sun': 'VARCHAR', 'weekday': 'VARCHAR'})
+
+columns:
+  source_record_id: "concat_ws(':', way, section)"
+  road_name: section                      # from interchange to interchange, in the direction of travel
+  road_ref: road                          # 國1高架 is the elevated carriageway beside freeway 1, 國3甲 and 國2甲 are branches
+  route_id: way
+  direction: "'one_way'"
+  functional_class_original: "'國道'"     # national freeway
+  year: "2025"
+
+extra:
+  bound: "case bound when '北' then 'N' when '南' then 'S' when '東' then 'E' when '西' then 'W' end"
+  saturday_volume: sat::int
+  sunday_volume: sun::int
+  count_method: "'mean of May, balanced between interchanges'"
+
+flags:
+  weekday_not_annual_average: "true"
+  one_month_not_annual_average: "true"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: weekday
+    basis: "'estimated'"                  # from counts, but adjusted by the publisher, who does not say in which rows
+    valid_range: [1, 300000]
+    flags:
+      estimate_from_count: "true"  # means of May from the bureau's traffic database, then balanced between interchanges
+
+areas: {TW: }
+
+expected:                                 # rows of the main line file, counted with Python's csv
+  traffic: {rows: select 408}
+
+sample:
+  against: a fresh download of the same file (the publisher has no other copy)
+  url: https://www.freeway.gov.tw/Download_File.ashx
+  params: {id: 23650, FileConditionsID: 1}
+  max_offset_m: 0
+  sql: >-
+    select concat_ws(':', a, b), g, null::geometry from read_csv('{file}', header=false, skip=1, auto_detect=false, delim=',', encoding='BIG5',
+    columns={'a': 'VARCHAR', 'b': 'VARCHAR', 'c': 'VARCHAR', 'd': 'VARCHAR', 'e': 'VARCHAR', 'f': 'VARCHAR', 'g': 'VARCHAR'}) where concat_ws(':', a, b) in ({ids})

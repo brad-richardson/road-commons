@@ -1,0 +1,108 @@
+# The road itself (lanes, surface, widths ...), where a source of limits or volumes has it too.
+- id: nz_rca_carriageway_attributes
+  name: National Road Centreline Road Controlling Authority data, road attributes
+  publisher: Waka Kotahi NZ Transport Agency
+  region: New Zealand
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=4b6d67464e6a4dbab432d6c82c0d6d60
+  data_url: https://services.arcgis.com/CXBb7LAjgIIdcsPt/arcgis/rest/services/National_Road_Centreline_Road_Controlling_Authority_data/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=4b6d67464e6a4dbab432d6c82c0d6d60
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Waka Kotahi NZ Transport Agency, National Road Centreline Road Controlling Authority data, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: The values come from the councils and the agency itself ("supplied from individual Road Controlling Authorities (RCA), or councils"). The road lines of the
+      National Road Centreline are partly CoreLogic's, are lent on request for non-commercial use only and are not used here; this file has just the two ends of each carriageway.
+    evidence: 'licenseInfo on the ArcGIS item: "This work is licensed under a Creative Commons Attribution 4.0 International License", and the same in the copyright text of
+      the layer. Read twice on 2026-12-22. The separate item "National Road Centreline data request form" (574bebeafbce4bceac9af3a292120125) has non-commercial terms, but they
+      are for the lines handed out on request.'
+    read_on: '2026-12-22'
+    how: publisher's record or API, read twice
+  geometry: multipoint, the start and end of each carriageway
+  fields: surfaceType, width ("Width of the carriageway in metres."), ONRCClass, fullRoadName, startName, endName, carriagewayStart, carriagewayEnd, TAName
+  size: 'Measured 2026-12-22, by the positions the publisher gives: 88,796 km with a surface or a width; surface 88,650 km, 28,315 of them unsealed; width 85,112 km'
+  populated_pct: null
+  updated: 2026-12
+  cadence: monthly
+  coverage_notes: State highways and the roads of 58 of the 67 districts and cities. Among those missing are Auckland, Christchurch, Dunedin and Lower Hutt. Nearly every carriageway has both values.
+  quality_notes: '"Thin Surfaced Flexible" can be a chip seal or thin asphalt, so it is no more than paved (59,547 km; our reading, not confirmed by the publisher). 1,807 carriageways are given as "Bridge", which says nothing of the surface; they keep their width. 5,144 widths (3,686 km) are
+    under 2 or over 40 m, mostly paths, and are flagged. Whether a width includes the shoulders is not said ("Width of the carriageway in metres."). Only the two ends of a carriageway are given, so lines are straight and 11% shorter than
+    the roads; for 56 the ends are farther apart than the road is long.'
+  match_notes: source_record_id is the ID, the same as in nz_rca_carriageway_volumes. Only the two ends are given.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'medium: surface and width for most of the network, CC BY'
+- id: au_ga_national_roads_attributes
+  name: 'National Roads (Geoscape Roads, Digital Atlas of Australia): sealed or unsealed, and lanes'
+  publisher: Geoscience Australia
+  region: Australia
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=3128b5993f4544b287779afbe76f3d72
+  data_url: https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services/National_Roads/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=3128b5993f4544b287779afbe76f3d72
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Geoscape Roads © Geoscape Australia, Copyright and Disclaimer Notice: https://geoscape.com.au/legal/data-copyright-and-disclaimer/'
+    share_alike: 'no'
+    other_conditions: 'State that changes were made; Keep the Geoscape copyright and disclaimer notice link, which lists the state sources; Tasmanian speed limits inside it are CC BY 3.0 Australia; Main Roads WA speed limits are CC
+      BY 4.0: credit both'
+    third_party: 'Combined product of Geoscape Australia. Its notice names only governments as sources of National Roads: ACT, Commonwealth, NSW, NT, Queensland, SA, Tasmania, Victoria, Landgate, VicRoads and Main Roads WA. No commercial
+      map supplier or OpenStreetMap is named; the list is headed ''a range of source data including''. The source field holds only the eight states and territories.'
+    evidence: 'Item licence: "Creative Commons Attribution 4.0 International"; the description says Geoscience Australia provides it "to the public under a Creative Commons Attribution 4.0 International license" Independent check 2026-12-21:
+      "Geoscience Australia is providing this data to the public under a Creative Commons Attribution 4.0 International license". The grant names the whole dataset, geometry included, and the ArcGIS item, the Geoscience Australia catalogue
+      record and the item description agree. The data.gov.au harvest says ''notspecified'', which is a blank and not a contrary term. I did not find Geoscape itself stating CC BY; its notice only lists copyright, and the CC BY grant
+      comes from Geoscience Australia. December 2026 is the last monthly update.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: own with bought parts
+    said: >-
+      Made by the company Geoscape, mainly from the road data of the states and territories, and published by Geoscience Australia. Who supplied surface and lanes is
+      not said.
+    url: https://geoscape.com.au/legal/data-copyright-and-disclaimer/
+    read_on: '2026-12-22'
+  geometry: line
+  fields: surface (SEALED, UNSEALED), lane_count, lane_description, one_way, hierarchy, trafficability, source (the state)
+  size:
+    rows: 4125418
+    rows_how: rows with a surface or a number of lanes, counted twice in different ways; 4,369,972 in the service, of which 181,454 are footpaths, cycle paths, ferries or not built yet and 63,100 have neither value
+    road_km_by_attribute:
+      lanes: 691159
+      surface: 2201087
+    road_km_without_one_value:
+      lanes: 689150
+      surface: 890546
+    road_km_how: lines as drawn; a divided road has a line for each side (dual carriageways and motorways are 20,100 km of lines)
+  populated_pct: 100
+  updated: '2026-11-30'
+  cadence: 'monthly until now: "December 2026 will be the final monthly update"'
+  coverage_notes: 'All eight states and territories: 2,201,156 km of lines, of which 1,253,116 km are vehicle tracks. Sealed 494,609 km, unsealed 1,706,479. By state - New South Wales 691,122 km, Western Australia 427,633, Victoria 310,862,
+    Queensland 294,881, South Australia 265,370, Northern Territory 126,232, Tasmania 77,984, Australian Capital Territory 7,073.
+    Western Australia includes Christmas Island (314 rows, 187 km) and the Cocos (Keeling) Islands (274 rows, 46 km), as the publisher has them.'
+  quality_notes: 'LANES ARE LOPSIDED. New South Wales (561,461 km) and the Capital Territory (2,648) give a number only where it is one, so their roads without a number mostly have two or more; only the Northern Territory gives all numbers (126,105 km).
+    The other states give almost none. `lane_description` in `extra` says "one" or "two or more" in New South Wales, Western Australia and the two territories. On vehicle tracks the surface is unsealed on nearly all km and flagged as one value.'
+  match_notes: source_record_id is the same as in au_ga_national_roads.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: high
+    reason: Sealed or unsealed for nearly every road of a continent, CC BY 4.0.

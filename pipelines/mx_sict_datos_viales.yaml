@@ -1,0 +1,86 @@
+# Mexico, traffic counts of 2024 on the paved national network ("Datos viales"), a point per counter. Column meanings: the
+# field notes of the portal. robots.txt closes the portal's API to scripts and the file server answers them with 403, so a person presses "Descargar" twice on the page
+# under `by_hand` and puts the two files where `files` says.
+# The 2024 table lacks whole roads that 2023 has, mostly in ten states. The 2023 counts of those roads are added, with their own year and the
+# flag previous_year; a road that is in the 2024 table under any code or name gets none, so no road has both years.
+id: mx_sict_datos_viales
+
+fetch:
+  method: file
+  by_hand: https://www.datos.gob.mx/dataset/datos_viales
+  files:
+    datos_viales_2024.csv: "file://$RST_DATA/raw/mx_sict_datos_viales/by_hand/datos_viales_2024*.csv"
+    datos_viales_2013_2024.csv: "file://$RST_DATA/raw/mx_sict_datos_viales/by_hand/Datos_viales_2013_2024*.csv"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://www.datos.gob.mx/dataset/datos_viales", says: ['Creative Commons Attribution 4.0', 'https://creativecommons.org/licenses/by/4.0/']}
+
+# 146 Tepatitlán-Jaralillo is left out by hand: its counters stand within 10 m of those of Yahualica-Jaralillo, the name of that road in 2024.
+# Both years list a count once for every state the road runs through; all but the first of such equal rows get the flag repeated_count.
+read: >-
+  with rows as (select 2024 as edition, r from (select to_json(t) as r from (select row_number() over () as _id, * from read_csv('{dir}/datos_viales_2024.csv', header=true, all_varchar=true, delim=',', quote='"', parallel=false)) t) union all
+  select 2023, r from (select to_json(t) as r from (select row_number() over () as _id, * from read_csv('{dir}/datos_viales_2013_2024.csv', header=true, all_varchar=true, delim=',', quote='"', parallel=false)) t) where r->>'ejercicio' = '2023'),
+  roads as (select *, split_part(r->>'clave', '.', 1) as code, regexp_replace(lower(strip_accents(r->>'carretera')), '[^a-z0-9]', '', 'g') as name from rows),
+  kept as (select * from roads where edition = 2024 or (code <> '146' and code not in (select code from roads where edition = 2024 and code is not null)
+  and name not in (select name from roads where edition = 2024 and name is not null)))
+  select r, edition, r->>'_id' as row_id, r->>'tdpa' as volume, try_cast(r->>'te' as double)::int as te, try_cast(r->>'sc' as double)::int as sc,
+  row_number() over (partition by edition, code, r->>'km', r->>'te', r->>'sc', r->>'tdpa', r->>'longitud', r->>'latitud' order by (r->>'_id')::int) > 1 as again from kept
+
+columns:
+  source_record_id: row_id                # the row of the file, as in the portal's API; it can change with a new edition
+  road_ref: r->>'ruta'
+  road_name: "if(edition = 2023, replace(r->>'carretera', '_', ' '), r->>'carretera')"     # 2023 has underscores for spaces
+  route_id: split_part(r->>'clave', '.', 1)
+  route_from: try_cast(r->>'km' as double)          # chainage of the town or junction the count belongs to
+  route_to: try_cast(r->>'km' as double)
+  # "1": the direction in which the chainage grows, "2": the other one, "0": both.
+  direction: case sc when 0 then 'both' when 1 then 'forward' when 2 then 'backward' end
+  year: edition::varchar
+  geometry: "ST_Point((r->>'longitud')::double, (r->>'latitud')::double)"   # "sitio de ubicación del equipo de aforo automático"
+
+extra:
+  state: r->>'estado'
+  # Town or junction. 140 names were published as UTF-8 read as Latin-1 ("El LigÃ¼i"); that is undone here.
+  place: >-
+    case when r->>'punto_generador' similar to '.*[ÃÂ].*' then decode(unhex(array_to_string(list_transform(string_split(r->>'punto_generador', ''),
+    lambda c: printf('%02X', unicode(c))), ''))) when edition = 2023 then replace(r->>'punto_generador', '_', ' ') else r->>'punto_generador' end
+  # "1" counted before the place, "2" at it, "3" after it, in the direction of growing chainage
+  counted: "case te when 1 then 'before the place' when 2 then 'at the place' when 3 then 'after the place' end"
+  motorcycles_pct: try_cast(r->>'m' as double)
+  cars_pct: try_cast(r->>'a' as double)
+  buses_pct: try_cast(r->>'b' as double)
+  trucks_2_axles_pct: try_cast(r->>'c2' as double)
+  trucks_3_axles_pct: try_cast(r->>'c3' as double)
+  t3s2_pct: try_cast(r->>'t3s2' as double)
+  t3s3_pct: try_cast(r->>'t3s3' as double)
+  t3s2r4_pct: try_cast(r->>'t3s2r4' as double)
+  other_trucks_pct: try_cast(r->>'otros' as double)
+  k_factor: try_cast(coalesce(r->>'k''', r->>'k') as double)
+  directional_factor: try_cast(r->>'d' as double)
+
+tables:
+  traffic:
+    where: try_cast(volume as double) > 0                     # the others are road ends and landmarks without a count
+    unit: vehicles/day
+    value: volume
+    basis: "'counted'"                    # 8,096 stations for seven days and permanent ones all year, says the introduction to the 2025 book
+    valid_range: [1, 500000]
+    flags:
+      previous_year: edition = 2023       # the road is missing in the 2024 table
+      repeated_count: again
+
+areas: {MX: }
+
+expected:                                 # 2024: counted in the publisher's table of all years; 2023: 1,501 rows by a separate count in Python
+  traffic: {rows: "select count(*) + 1501 from read_csv('{dir}/datos_viales_2013_2024.csv', header=true, all_varchar=true, delim=',', quote='\"') where ejercicio = '2024' and try_cast(tdpa as double) > 0"}
+
+sample:
+  # 2023 has no second copy; its rows are read from the same table of all years again.
+  against: the publisher's table of all years 2013 to 2024, which has the same rows in the same order with names written differently (for 2023, that table itself)
+  max_offset_m: 0.01
+  sql: >-
+    with a as (select to_json(t) as r from (select row_number() over () as _id, * from read_csv('{dir}/datos_viales_2024.csv', header=true, all_varchar=true, delim=',', quote='"', parallel=false)) t),
+    b as (select to_json(t) as r from (select row_number() over () as _id, * from read_csv('{dir}/datos_viales_2013_2024.csv', header=true, all_varchar=true, delim=',', quote='"', parallel=false)) t)
+    select a.r->>'_id', b.r->>'tdpa', ST_Point((b.r->>'longitud')::double, (b.r->>'latitud')::double) from a join b
+    on a.r->>'_id' = b.r->>'_id' and a.r->>'km' = b.r->>'km' and a.r->>'te' = b.r->>'te' and a.r->>'sc' = b.r->>'sc' where a.r->>'_id' in ({ids})
+    union all select r->>'_id', r->>'tdpa', ST_Point((r->>'longitud')::double, (r->>'latitud')::double) from b where r->>'ejercicio' = '2023' and r->>'_id' in ({ids})

@@ -1,0 +1,88 @@
+# Netherlands, release of 1 December 2026. Fields: chapter 4 of "Gebruikersinformatie Wegkenmerkendatabase WKD 1.5"
+# (https://downloads.rijkswaterstaatdata.nl/wkd/Documentatie/). Direction and carriageway codes: "Gebruikershandleiding
+# NWB Wegen v1.1" (https://downloads.rijkswaterstaatdata.nl/nwb-wegen/productinfo/beschrijvende_documentatie/).
+id: nl_wkd_maximumsnelheden
+
+fetch:
+  method: file
+  files:
+    Snelheden.gpkg: https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Maximum%20Snelheden/01-12-2026/Snelheden.gpkg
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  register_record.xml: {url: "https://www.nationaalgeoregister.nl/geonetwork/srv/api/records/5433f0c8-3e2f-4c49-9f52-bb4383347951/formatters/xml", says: ['Geen beperkingen', 'publicdomain/mark/1.0']}
+  own_register.xml: {url: "https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/5433f0c8-3e2f-4c49-9f52-bb4383347951", says: ['Geen beperkingen', 'publicdomain/mark/1.0']}   # the publisher's own register
+
+# One row per limit. A section with BEGINTIJD and EINDTIJD has MAXSHD between those hours and MAXSHD_ALT outside them;
+# MAXSHD_STR is the limit "geldend bij opengestelde spitsstroken of plusstroken" (while the rush-hour lane is open).
+read: >-
+  select * exclude geom, ST_Transform(geom, 'EPSG:28992', 'EPSG:4326') as line, unnest(list_filter([
+  {'kmh': MAXSHD, 'applies': format('{:02d}:00-{:02d}:00', BEGINTIJD, EINDTIJD), 'suffix': ''},
+  {'kmh': MAXSHD_ALT::varchar, 'applies': format('outside {:02d}:00-{:02d}:00', BEGINTIJD, EINDTIJD), 'suffix': ':outside_hours'},
+  {'kmh': MAXSHD_STR::varchar, 'applies': 'rush-hour lane open', 'suffix': ':rush_hour_lane_open'}
+  ], lambda x: x.kmh is not null), recursive := true) from ST_Read('{dir}/Snelheden.gpkg')
+
+columns:
+  source_record_id: "WVK_ID || ':' || VAN || '-' || NAAR || ':' || KENM_RICHT || suffix"
+  county: lpad(GME_ID::varchar, 4, '0')   # municipality code
+  road_name: STT_NAAM
+  road_ref: nullif(trim(WEGNUMMER), '')   # the number only; the file does not say A, N or S for most roads
+  route_id: WVK_ID::varchar               # section of the national road network (NWB)
+  route_from: VAN                         # metres along the section
+  route_to: NAAR
+  # H (heen) is from the section's start to its end, which is how the line is drawn; T (terug) is the other way; B is both.
+  # On a one-way carriageway B only means "no difference by direction": the file has no driving direction.
+  direction: "case KENM_RICHT when 'B' then 'both' when 'H' then 'forward' when 'T' then 'backward' else 'unknown' end"
+  road_type: "case when BST_CODE in ('AFR', 'OPR', 'VBD', 'VBI', 'VBS', 'VBR', 'VBK', 'VBW') then 'ramp' end"
+  # HR main carriageway, RB carriageway, PAR parallel road, FP cycle path, VP footpath, ERF yard: appendix IV of the manual.
+  functional_class_original: BST_CODE
+  length_source_m: NAAR - VAN
+  year: year(NWB_VERSIE at time zone 'Europe/Amsterdam')
+  geometry: line
+
+extra:
+  valid_from: strftime(DAT_MAXSHD at time zone 'Europe/Amsterdam', '%Y-%m-%d')   # date the value counts as valid from
+  reliability_pct: replace(BETRWBHEID, '%', '')::int
+  advisory_speed_kmh: MAXSHD_ADV          # national roads only
+  road_authority_type: >-
+    case WEGBEHSRT when 'G' then 'municipality' when 'P' then 'province' when 'R' then 'state' when 'W' then 'water board'
+    when 'T' then 'private' end
+  road_authority: WEGBEHNAAM
+  municipality: GME_NAAM
+  town: WPSNAAM
+  province: PVE_CODE
+
+flags:
+  # Not where the publisher filled the value by algorithm.   # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(BETRWBHEID <> '50%' and try_cast(kmh as int) not in (15, 50, 80, 100, 130), false)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: kmh
+    # Reliability 50% marks a limit the publisher derived by algorithm: copied from adjoining sections or, for a whole road
+    # without one, filled by type of road authority. The rest comes from road authorities and traffic decisions, and the
+    # file does not say whether a limit is signposted or the statutory default.
+    basis: "case when BETRWBHEID = '50%' then 'estimated' else 'unknown' end"
+    no_value_codes: {NVT: code_not_applicable, NOA: code_undocumented}   # NVT: mostly paths closed to cars
+    valid_range: [5, 130]
+    usual_values: [5, 15]                 # in the manual's list of possible values
+    applies_when: applies
+    other_limits: true
+
+areas: {NL: }
+
+expected:
+  speed_limits:                           # 1,699,920 is in Overzicht_wegvakdelen.txt next to the file; plus the split rows
+    rows: "select 1699920 + count(MAXSHD_ALT) + count(MAXSHD_STR) from ST_Read('{dir}/Snelheden.gpkg')"
+
+sample:
+  against: the publisher's live WFS in EPSG:4326, which held the August 2026 release in December (newer sections are missing)
+  where: "source_record_id not like '%:%:%:%'"
+  max_offset_m: 1
+  url: https://geo.rijkswaterstaat.nl/services/ogc/gdr/maximum_snelheden_wegen/ows
+  params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: application/json, srsName: "EPSG:4326",
+    typeNames: "maximum_snelheden_wegen:maximum_snelheden_per_wegvak", cql_filter: "wvk_id in ({ids})"}
+  sql: >-
+    select rid, maxshd, geom from (select *, wvk_id::bigint || ':' || van || '-' || naar || ':' || kenm_richt as rid
+    from ST_Read('{file}')) qualify row_number() over (partition by rid order by nwb_versie desc) = 1

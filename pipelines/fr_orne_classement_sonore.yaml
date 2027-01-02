@@ -1,0 +1,50 @@
+# France, Orne: volumes from the state's list of noisy roads (classement sonore) of August 2026, made by Cerema: roads above 5,000 vehicles a day today.
+# TMJA_MESUR is the volume of both directions ("tous sens confondus" in Cerema's report): 1.01 times the counts of 2019 in fr_tmja_rrn. The column ANNEE_MESU says 2025 on every row, which is the year of the study: the
+# metadata and the report both say that the volumes are "les données de trafics 2024", collected in 2024. So the year is 2024 here, and empty on the 20 rows that are called old data. The speeds are those of the noise
+# calculation, not limits.
+id: fr_orne_classement_sonore
+
+fetch:
+  method: file
+  files:
+    roads.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=19f40315-d3d6-4af6-8cef-a96123395d09&dataType=dataset"
+
+licence_evidence:                         # the publisher's record on the national portal, with the licence and the address of the file
+  record.json: {url: "https://www.data.gouv.fr/api/1/datasets/6ad2e7f80869270fd5bc7e73/", says: ['"lov2"', '19f40315-d3d6-4af6-8cef-a96123395d09']}
+
+read: >-
+  select *, regexp_replace(trim(regexp_extract(NOM_RUE_S, '^R?[ADN] ?0*[0-9]+[A-Z]*( |$)')), '^R?([ADN]) ?0*', '\1') as number, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as line
+  from ST_Read('/vsizip/{dir}/roads.zip/dataset/l_cls_routier_l_061.shp')
+
+columns:
+  source_record_id: numero
+  road_name: "case when not regexp_matches(NOM_RUE_S, '^R?[ADN] ?[0-9]+[A-Z]*$') then NOM_RUE_S end"
+  road_ref: "nullif(number, '')"
+  direction: "'both'"
+  year: "case when coalesce(origine_tr, '') <> 'ancienne donnée' then 2024 end"
+  geometry: line
+
+tables:
+  traffic:
+    where: "TMJA_MESUR > 0"
+    unit: vehicles/day
+    value: "(TMJA_MESUR::int)::varchar"
+    basis: "'unknown'"  # the column's name says measured, but not said how
+    valid_range: [1, 300000]
+    extra:
+      manager: gestionnai
+      origin: origine_tr
+      heavy_share_pct: "nullif(round(Pourc_PL, 2), 0)"
+
+areas: {FR-61: }
+
+expected:                                 # rows of the table, counted without GDAL
+  traffic: {rows: select 360}
+
+sample:
+  against: the same layer from the publisher's map service, a second copy
+  max_offset_m: 1
+  requests:
+    live: {url: "https://ogc.geo-ide.developpement-durable.gouv.fr/wxs", params: {map: "/opt/data/stack/mapfiles/1.4/org_38064/19f40315-d3d6-4af6-8cef-a96123395d09.internet.map", SERVICE: WFS, VERSION: 1.0.0, REQUEST: GetFeature, TYPENAME: l_cls_routier_l_061}}
+  sql: >-
+    select numero::varchar, TMJA_MESUR::int::varchar, ST_Transform(geometry::geometry, 'EPSG:2154', 'EPSG:4326') from ST_Read('{live}')

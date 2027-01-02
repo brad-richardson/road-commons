@@ -1,0 +1,69 @@
+# Russia, Novgorod region: the speed limits at 79 of 106 bridges on regional roads, by the order of the regional government no. 214-рг of 2024-03-29. The order has the road signs that must stand before each bridge:
+# 3.24 is the speed limit; the signs for weight, axle load and width are in ru_novgorod_bridge_weight_limits. There is no license: Article 1259(6) of the Civil Code leaves official documents of state bodies out of copyright.
+#
+# THE ORDER HAS ENDED: it held from 2024-05-01 to 2026-05-01. By the press an order of 2026-11-06 (no. 1142-рз) limits traffic on bridges again; its text was not found. Every row has the flag order_ended, so
+# these are the limits of those two years and not those of today.
+#
+# No lines and no coordinates: name of the road and kilometer of the bridge. Two programs read the letters in the PDF (PyMuPDF and pdfplumber), and all cells agree. "214-рг" is the number as signed.
+id: ru_novgorod_bridge_speed_limits
+geometry: none
+converter: rst.orders
+
+fetch:
+  method: file
+  files:
+    order_214.pdf: https://mintrans.novreg.ru/upload/iblock/330/hx4tbyleoikvk9v1fpakhyne0axibnd1/29.03.2024%20%E2%84%96%20214-%D1%80%D0%B3.pdf
+
+licence_evidence:                         # the law, not a license
+  civil_code_1259.html: {url: "https://legalacts.ru/kodeks/GK-RF-chast-4/razdel-vii/glava-70/statja-1259/", says: ['Не являются объектами авторских прав', 'официальные документы государственных органов и органов местного самоуправления муниципальных образований, в том числе законы, другие нормативные акты']}
+
+orders:
+  table: ru_novgorod_214_2024
+  of: limits                              # state: what the sign limits (speed, weight, axle_weight, width, distance)
+  pdf:
+    order_214.pdf: 05aa58877c2c87d733650d067ce2e52c8be4e1cd97443f6064ad7565f92bc488
+
+read: select 1 as nothing                 # the converter puts the rows here
+
+columns:
+  source_record_id: id
+  road_name: road
+  route_from: km
+  route_to: km
+  direction: "'unknown'"                  # "before the bridge"; the order names no direction
+  year: "2024"
+
+extra:
+  bridge_number: number                   # in the order; the same in ru_novgorod_bridge_weight_limits
+  bridge_over: obstacle
+  bridge_km: post
+  district: district
+  sign: sign
+  other_signs: other_signs
+  order: '"order"'
+  order_date: order_date
+  order_from: "'2024-05-01'"
+  order_to: "'2026-05-01'"
+  page: page
+
+flags:
+  geometry_missing: "true"
+  order_ended: "true"
+
+tables:
+  speed_limits:
+    where: state = 'speed'
+    unit: km/h
+    value: '"limit"'
+    basis: "'unknown'"                    # the order has the signs put up; whether they stood was not checked
+    valid_range: [5, 60]
+
+areas: {RU-NGR: }
+
+expected:                                 # the second reading
+  speed_limits: {rows: select count(*) from second_reading where state = 'speed'}
+
+sample:
+  against: the second reading of the same pages, by another program
+  max_offset_m: 0
+  sql: select id, value, null::geometry from second_reading where id in ({ids})

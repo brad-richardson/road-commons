@@ -1,0 +1,519 @@
+# Where the released columns `heavy_share_pct` and `count_year` of the volumes come from, one entry per source; rst/common_columns.py reads it when a release writes a table. The tables in out/ keep
+# the publisher's facts under the names in `extra`. Every source with volumes stands here, also where a column stays empty: then with the reason.
+#
+# heavy_share:  percent: SQL of the publisher's own share, or number: SQL of its heavy vehicles a day, divided by `aadt` where `when` holds. extra.name is that key of `extra` as a number.
+#               definition: which vehicles count, in plain words; words: the publisher's own; read_at: where they stand. Without words the paper says "definition not stated", then `note`.
+#               estimated: SQL, the publisher says of these shares that they are estimates; filled_in: shares on so many rows that they were probably filled in.
+#               none: why the column stays empty although `extra` has something like it.
+# count_year:   from: extra.name, `year` (then only for rows of basis `counted`, unless `when` says otherwise) or `measured_date`; none: why it stays empty.
+
+defaults:  # reasons that many share
+  not_said: &not_said "the publisher does not say which rows were counted in the year"
+  no_count: &no_count "the values are estimates or a model"
+
+# ---- the USA
+us_fhwa_hpms_2025: &hpms
+  heavy_share:
+    number: aadt_single_unit + aadt_combination
+    definition: buses, trucks in one piece and trucks with trailers, classes 4 to 13 of the Federal Highway Administration
+    words: "Single-unit vehicles are defined as vehicle classes 4 through 7 (buses through four-or-more axle, single-unit trucks). Combination trucks are defined as vehicle classes 8 through 13 (four-or-less axle, single-trailer trucks through seven-or-more axle, multi-trailer trucks)."
+    read_at: https://deldot.gov/Publications/reports/hpms/pdfs/2012/HPMSFieldManual_032012.pdf
+    note: "The manual, here its edition of March 2012, lets states take the number from a station on a similar route in the same area where a section has no count of its own. The file does not say where they did."
+  count_year:
+    none: "the manual asks for no date with a volume and leaves the field to each state. Several states give one and the same day for all rows, so it cannot be the day of a count there. The day stands in `measured_date`"
+us_fhwa_hpms_2024_traffic: *hpms
+us_ky_aadt:
+  heavy_share:
+    number: aadt_single_unit + aadt_combination
+    when: extra.truck_shares_year = year
+    note: the file has a number for single units and one for combinations
+    estimated: "extra->>'truck_shares_from' = 'Derived from Another Station'"
+  count_year: {from: year}  # LASTCNTYR, year of the last count
+us_ma_aadt:
+  heavy_share:
+    number: aadt_single_unit + aadt_combination
+    words: "Single-Unit Truck and Bus AADT; Combination Truck AADT"
+  count_year: {from: extra.aadt_year}
+us_md_aadt:
+  heavy_share:
+    number: aadt_single_unit + aadt_combination
+    note: the file has a number for single units and one for combinations; it does not say where buses belong
+  count_year: {from: extra.count_year}
+us_co_cdot_highways:
+  heavy_share: {number: aadt_single_unit + aadt_combination, note: the file has a number for single units and one for combinations}
+  count_year: {none: *not_said}
+us_sd_aadt:
+  heavy_share:
+    percent: extra.truck_pct
+    words: Truck Percent
+    note: buses stand in a column of their own and are not in it
+    filled_in: [10.0]
+  count_year: {none: *not_said}
+us_bloomington_counts: {count_year: {from: year}}  # the year of the last count
+us_fhwa_nbi_2025:
+  heavy_share: {none: "the record has a share of trucks, `extra.trucks_pct_as_coded`, but its guide lets the states put in the average of the kind of road, and in many states nearly all local roads have one and the same share"}
+  count_year: {none: "the record gives the year of the volume, which is in `year`, but not whether it was counted or estimated"}
+us_co_adams_county_traffic_counts: {count_year: {from: year}}
+us_co_jefferson_county_traffic_counts: {count_year: {from: year}}
+us_va_vgin_vdot_speed: {count_year: {none: *not_said}}
+us_nyc_atvc: {count_year: {from: measured_date}}
+us_oh_cleveland_traffic_counts: {count_year: {from: measured_date}}
+us_or_medford_traffic_volumes: {count_year: {from: year}}
+us_sd_sioux_falls_traffic_counts: {count_year: {from: year}}
+
+# ---- Canada
+ca_ab_traffic_volumes:
+  heavy_share:
+    percent: extra.buses_pct + extra.single_unit_trucks_pct + extra.tractor_trailers_pct
+    definition: buses, trucks in one piece and tractors with trailers; the publisher gives a share for each, and we add them up
+    words: "%BU; %SU; %TT"
+    read_at: the names of the columns
+  count_year: {none: *no_count}
+ca_ns_traffic_volumes:
+  heavy_share: {percent: extra.heavy_vehicles_pct, words: "%TRK - Truck percentage of AADT", note: the publisher does not say which vehicles are trucks}
+  count_year: {from: measured_date}
+ca_on_toronto_midblock:
+  heavy_share: {percent: 100 * extra.heavy_vehicles_pct, words: heavy vehicle percentage, note: the file has fractions such as 0.069; they are turned into percent}
+  count_year: {from: measured_date}
+ca_qc_mtmd_aadt:
+  heavy_share:
+    percent: extra.heavy_vehicles_pct
+    words: "% de véhicules lourds"
+    note: it can be of an earlier year than the volume, see `extra.heavy_vehicles_year`
+  count_year: {none: *no_count}
+ca_on_barrie_traffic:
+  heavy_share: {none: "`extra.heavy_vehicles` is not a number per day; it seems to be that of the busiest hour"}
+  count_year: {from: year}
+ca_ns_halifax_traffic_studies: {count_year: {from: measured_date}}
+ca_on_durham_region_aadt: {count_year: {from: year}}
+ca_on_peel_traffic_count_stations: {count_year: {from: year}}
+ca_ab_edmonton_aawdt: {count_year: {none: *not_said}}
+ca_nb_traffic_counts: {count_year: {none: *not_said}}
+ca_on_barrie_road_segment_aadt: {count_year: {none: *not_said}}
+ca_on_kitchener_traffic_volumes: {count_year: {none: *not_said}}
+ca_on_sudbury_traffic_counts: {count_year: {none: *not_said}}
+
+# ---- Latin America
+br_antt_sat_volume_speed:
+  heavy_share: {percent: extra.heavy_vehicles_pct, words: Veículo pesado, note: a share of the vehicles whose class the counter could tell}
+  count_year: {from: year}
+br_artesp_daily_volume:
+  heavy_share: {number: extra.commercial_vehicles_per_day, words: QTD_COMERCIAL, note: the publisher counts commercial vehicles}
+  count_year: {from: year}
+br_dersp_vdm:
+  heavy_share: {number: extra.commercial_vehicles_per_day, words: Comercial, note: the publisher counts commercial vehicles}
+  count_year: {from: year}
+mx_sict_capacity_sections:
+  heavy_share: {percent: extra.trucks_pct, words: "C", note: "the share of trucks (camiones); buses have a column of their own and are not in it"}
+  count_year: {none: "`extra.counter_year` is the year of the counter that the place was taken from, not of the volume"}
+mx_sict_datos_viales:
+  heavy_share:
+    percent: extra.buses_pct + extra.trucks_2_axles_pct + extra.trucks_3_axles_pct + extra.t3s2_pct + extra.t3s3_pct + extra.t3s2r4_pct + extra.other_trucks_pct
+    definition: buses, and trucks of two and more axles with and without trailers; the publisher gives a share for each, and we add them up
+    words: "B, C2, C3, T3S2, T3S3, T3S2R4, OTROS"
+    read_at: the names of the columns
+  count_year: {none: the publisher gives the year of the edition; the stations of a road are not all counted every year}
+
+# ---- Germany
+de_bast_dauerzaehlstellen:
+  heavy_share:
+    number: extra.aadt_heavy
+    definition: buses, lorries over 3.5 t gross weight with and without a trailer, and articulated lorries
+    words: "Schwerverkehr (SV: Lkw ohne und mit Anhänger mit einem zul. Gesamtgewicht > 3,5 t sowie Sattelzüge und Busse) bei Zählgeräten mit einer 8+1- bzw. 5+1-Fahrzeugartenklassifizierung"
+    read_at: https://bast.opus.hbz-nrw.de/frontdoor/deliver/index/docId/2311/file/V323_Internet%20PDF.pdf
+    note: "from the publisher's report on the same table for 2016. Empty where the counter tells only two classes apart, because its group of trucks has cars with trailers in it"
+  count_year: {from: year}
+de_bast_svz_2021:
+  heavy_share:
+    number: extra.aadt_heavy
+    definition: buses, lorries over 3.5 t gross weight, and lorries with trailers
+    words: "DTV des Schwerverkehrs (Busse, Lkw > 3,5 t zul. GG und Lastzüge)"
+    read_at: the publisher's description of the data, Datensatzbeschreibung.pdf
+  count_year: {from: extra.count_year}
+de_bb_verkehrsstaerke:
+  heavy_share: {percent: extra.heavy_share_pct, words: SV_KFZ, note: "SV stands for Schwerverkehr, heavy traffic"}
+  count_year: {from: year}
+de_bw_svz_2024:
+  heavy_share: {number: extra.aadt_heavy, words: DTVSV, note: "this is Baden-Württemberg's part of the federal census, and in the federal file heavy traffic means buses, lorries over 3.5 t and lorries with trailers"}
+  count_year: {from: extra.count_year}
+de_by_svz_2021:
+  heavy_share: {number: extra.aadt_heavy, words: DTV_SV, note: "it is the sum of the file's buses, lorries without a trailer and lorries with one; this is Bavaria's part of the federal census, and in the federal file it means those over 3.5 t"}
+  count_year: {from: extra.count_year}
+de_ni_svz_2021:
+  heavy_share:
+    number: extra.aadt_heavy
+    words: DTV Schwerverkehr am Gesamtverkehr alle Tage
+    note: "on 1,279 of the 1,281 stretches that the federal census has too, it is the same number, and there it means buses, lorries over 3.5 t and lorries with trailers"
+  count_year: {none: *not_said}
+de_nw_verkehrswerte:
+  heavy_share:
+    number: extra.aadt_heavy
+    definition: buses, lorries over 3.5 t gross weight, and lorries with trailers
+    words: "DTV-Wert für Schwerverkehr alle Tage (Busse, LKW >3,5t zul. GG und Lastzüge)"
+    read_at: the publisher's description of the data, datenbeschreibung_strassennetz.pdf
+  count_year: {from: extra.count_year}
+de_sn_svz_2021:
+  heavy_share: {percent: extra.heavy_share_pct, words: SV}
+  count_year: {from: year}
+de_sl_svz_2021:
+  heavy_share: {number: extra.aadt_heavy, definition: buses and lorries of more than 3.5 t, words: "Schwerverkehr = Busse, LKW mit mehr als 3,5 t zul. Gesamtgewicht", read_at: the publisher's record of the layer}
+  count_year: {from: extra.count_year}
+de_th_svz_2015:
+  heavy_share: {number: extra.aadt_heavy, words: sv}
+  count_year: {none: *not_said}
+de_nw_duesseldorf_verkehrszaehlung:
+  heavy_share:
+    number: aadt_single_unit + aadt_combination
+    definition: buses, and lorries with and without a trailer; the city gives a number for each, and we add them up
+    words: Busse; Lkw ohne Anhänger; Lkw mit Anhänger
+    read_at: the names of the files
+  count_year: {none: "the city gives the five years in which the count was made, not the year"}
+de_be_dtvw_2023: {count_year: {none: *no_count}}
+de_ni_laermstrassen_2023_plus: {count_year: {none: *not_said}}
+de_uba_hauptverkehrsstrassen_2022: {count_year: {none: *not_said}}
+
+# ---- the rest of Europe
+at_wien_dauerzaehlstellen:
+  heavy_share: {number: extra.heavy_vehicles_per_day, words: "LkwÄ = Lkw-ähnliche Kraftfahrzeuge", note: "that is, vehicles like lorries"}
+  count_year: {from: year}
+cz_brno_pentlogram_2024:
+  heavy_share:
+    percent: extra.heavy_share_pct
+    definition: lorries and buses
+    words: procento nákladních vozidel a autobusu
+    read_at: https://www.arcgis.com/home/item.html?id=f5f0b2cf68c349e1a865b704b686fd9c
+  count_year: {none: *no_count}
+dk_kobenhavn_trafiktal:
+  heavy_share: {percent: extra.heavy_share_pct, words: tung}
+  count_year: {from: measured_date}
+dk_vd_mastra_noegletal:
+  heavy_share: {none: "`extra.aadt_long_vehicles` counts by length; the publisher does not call them heavy"}
+  count_year: {none: *not_said}
+es_cyl_imd:
+  heavy_share: {number: extra.aadt_heavy, words: IMDp}
+  count_year: {from: year}
+es_mitma_mapa_trafico_2022:
+  heavy_share: {number: extra.aadt_heavy, words: imdpes, note: the name of the field; it stands for heavy vehicles (pesados)}
+  count_year: {none: *not_said}
+es_navarra_imd:
+  heavy_share: {number: extra.aadt_heavy, words: Intensidad Media Diaria de Tráfico Pesado}
+  count_year: {from: year}
+es_vc_aforos:
+  heavy_share: {percent: extra.heavy_share_pct, words: vehiculo_pesados}
+  count_year: {none: *not_said}
+fi_vayla_liikennemaarat:
+  heavy_share:
+    number: aadt_single_unit + aadt_combination
+    definition: buses, lorries with and without trailers, and the very long road trains
+    words: "KVLras ja KAVLras (raskaiden ajoneuvojen (La, Kaip, Kapp, Katp, HCT) KVL ja KAVL)"
+    read_at: https://www.fintraffic.fi/sites/default/files/2026-05/Maanteiden%20liikennelaskentaj%C3%A4rjestelm%C3%A4%202026.pdf
+    note: "Heavy vehicles may have been counted in another year than all vehicles, see `extra.heavy_count_year`; both numbers are for 2025."
+  count_year: {from: extra.count_year}
+fr_ain_trafics:
+  heavy_share: {number: extra.aadt_lorries, words: Poids Lourd}
+  count_year: {from: year}
+fr_aude_trafics:
+  heavy_share: {percent: extra.heavy_share_pct, words: Poids lourds}
+  count_year: {from: year}
+fr_cotes_d_armor_trafics:
+  heavy_share: {percent: extra.heavy_share_pct, words: Poids Lourds}
+  count_year: {from: year}
+fr_eure_classement_sonore:
+  heavy_share: {percent: extra.heavy_share_pct, words: PL}
+  count_year: {none: *not_said}
+fr_eure_et_loir_trafics:
+  heavy_share: {percent: extra.heavy_share_pct, words: poids lourds}
+  count_year: {from: year}
+fr_finistere_trafics:
+  heavy_share: {percent: extra.heavy_share_pct, words: PL}
+  count_year: {from: extra.counted_in}
+fr_gard_trafics:
+  heavy_share: {percent: extra.heavy_share_pct, words: Le pourcentage de poids lourds sur l'ensemble des véhicules}
+  count_year: {from: year}
+fr_grand_est_trafics:
+  heavy_share: {number: extra.heavy_vehicles_per_day, words: Poids Lourds en TMJA}
+  count_year: {from: year}
+fr_haute_garonne_trafics:
+  heavy_share:
+    percent: extra.heavy_share_pct
+    words: poids lourds
+    note: "the publisher calls the share an estimate („une estimation, restituée en pourcentage“)"
+    estimated: "true"
+  count_year: {from: year}
+fr_haute_savoie_trafics:
+  heavy_share: {number: extra.heavy_vehicles_per_day, words: TMJA_PL}
+  count_year: {from: year}
+fr_hautes_pyrenees_trafics:
+  heavy_share: {percent: extra.heavy_share_pct, words: Poids Lourds}
+  count_year: {from: year}
+fr_ile_de_france_trafics:
+  heavy_share: {number: extra.heavy_vehicles_per_day, words: poids lourds}
+  count_year: {from: year}
+fr_indre_et_loire_classement_sonore:
+  heavy_share: {percent: extra.heavy_share_pct, words: PL, filled_in: [2.0]}
+  count_year: {none: *not_said}
+fr_isere_trafics:
+  heavy_share: {percent: extra.heavy_share_pct, words: poids lourds, note: "it can be of another year than the volume, see `extra.heavy_share_year`"}
+  count_year: {none: the publisher gives a reference year}
+fr_loir_et_cher_classement_sonore:
+  heavy_share: {percent: extra.heavy_share_pct, words: PL, filled_in: [5.0]}
+  count_year: {none: *not_said}
+fr_loire_atlantique_trafics:
+  heavy_share: {number: extra.heavy_vehicles_per_day, words: Poids-Lourd}
+  count_year: {from: year}
+fr_loiret_trafics:
+  heavy_share: {percent: extra.heavy_share_pct, words: Part des poids-lourds en pourcentage}
+  count_year: {from: year}
+fr_mayenne_trafics:
+  heavy_share: {percent: extra.heavy_share_pct, words: poids lourds}
+  count_year: {from: year}
+fr_orne_classement_sonore:
+  heavy_share: {percent: extra.heavy_share_pct, words: PL}
+  count_year: {none: *not_said}
+fr_pas_de_calais_classement_sonore:
+  heavy_share: {percent: extra.heavy_share_pct, words: PL}
+  count_year: {none: *not_said}
+fr_sarthe_trafics:
+  heavy_share: {number: extra.heavy_vehicles_per_day, words: Poids Lourds}
+  count_year: {from: year}
+fr_tmja_rrn:
+  heavy_share:
+    percent: extra.heavy_share_pct
+    words: "RatioPL = pourcentage de poids-lourds entrant dans la composition du TMJA"
+    note: "the publisher calls it generally an estimate („généralement d'une estimation (en pourcentage)“)"
+    estimated: "true"
+  count_year: {from: year}
+fr_vaucluse_trafics:
+  heavy_share: {percent: extra.heavy_share_pct, words: pourcentage poids lourds}
+  count_year: {from: year}
+fr_vienne_classement_sonore:
+  heavy_share: {percent: extra.heavy_share_pct, words: PL}
+  count_year: {none: *not_said}
+fr_seine_maritime_classement_sonore:
+  heavy_share: {percent: extra.heavy_share_pct, words: part des poids lourds}
+  count_year: {none: *not_said}
+fr_marne_classement_sonore:
+  heavy_share: {percent: extra.heavy_share_pct, words: PL, filled_in: [1.0]}
+  count_year: {none: the publisher names no year for the counted rows}
+fr_tarn_classement_sonore:
+  heavy_share: {percent: extra.heavy_share_pct, words: PL}
+  count_year: {from: year}
+fr_indre_classement_sonore:
+  heavy_share: {percent: extra.heavy_share_pct, words: PL}
+  count_year: {none: *not_said}
+fr_meuse_classement_sonore:
+  heavy_share: {percent: extra.heavy_share_pct, words: PL}
+  count_year: {from: year}
+fr_loiret_classement_sonore:
+  heavy_share: {percent: extra.heavy_share_pct, words: pourcentage de poids lourds (PL)}
+  count_year: {none: *not_said}
+fr_maine_et_loire_trafics:
+  heavy_share: {none: "`extra.heavy_vehicle_class` is a class, not a share"}
+  count_year: {none: *not_said}
+fr_alpes_haute_provence_trafics: {count_year: {from: year}}
+fr_hauts_de_seine_trafics:
+  heavy_share: {none: "the publisher gives a share for each direction and none for both; the two stand in `extra` as heavy_share_forward_pct and heavy_share_backward_pct"}
+  count_year: {from: year}
+fr_lyon_comptages: {count_year: {none: the publisher gives a reference year}}
+it_piemonte_svr_2024: &piedmont
+  heavy_share:
+    number: extra.aadt_heavy
+    definition: vehicles over 3.5 t or with more than nine seats
+    words: "Nella categoria leggeri sono compresi tutti i veicoli fino a 3.5 t e 9 passeggeri, mentre in quella mezzi pesanti i veicoli con massa superiore"
+    read_at: Modello_SVR.pdf in the publisher's zip file
+  count_year: {none: *no_count}
+it_piemonte_svr_2025: *piedmont
+lt_vialietuva_vmpei_pub:
+  heavy_share: {number: extra.aadt_heavy, words: sunkiasvorių vidutinis metinis paros eismo intensyvumas}
+  count_year: {from: extra.count_year}
+lu_pch_comptage:
+  heavy_share: {none: "the file does not explain its letters; C, 5% of all vehicles, looks like lorries (camions)"}
+  count_year: {from: year}
+lv_lvc_satiksmes_intensitate:
+  heavy_share:
+    percent: extra.heavy_share_pct
+    definition: lorries over 3.5 t gross weight
+    words: "vieglie transportlīdzekļi, kuru svars ir līdz 3,5 tonnām un kravas transportlīdzekļi, kuru svars pārsniedz 3,5 tonnas"
+    read_at: https://lvceli.lv/wp-content/uploads/2020/09/Rokasgramata_Satiksmes_intensitates_uzskaites_sistema.pdf
+  count_year: {none: *not_said}
+nl_rws_inweva_2025:
+  heavy_share:
+    percent: extra.truck_share_pct
+    definition: the two classes of trucks (L2 and L3), which the counting loops tell by length, from about 5.6 m
+    words: "Deze voertuigen uit categorie L2 en L3 zijn langer dan 5,6 meter, waarbij moet worden aangegeven dat dit een benadering van de werkelijke lengte betreft."
+    read_at: https://zoek.officielebekendmakingen.nl/blg-943718.pdf
+    note: "The words are from a government report on the truck toll, about these classes in this file."
+  count_year: {from: year}
+no_nvdb_trafikkmengde:
+  heavy_share: {none: "`extra.long_vehicles_pct` counts vehicles from 5.6 m in length; the publisher calls them long, not heavy"}
+  count_year: {none: the publisher gives the year that the value is for}
+pl_gddkia_sdrr_2025:
+  heavy_share:
+    number: aadt_single_unit + aadt_combination
+    definition: buses, and lorries over 3.5 t with and without trailers; the publisher gives a number for each, and we add them up
+    words: "sdrr_p5, sdrr_p6, sdrr_p7"
+    read_at: "the names of the columns; the publisher's report Ruch Drogowy 2025 says what they mean"
+  count_year: {from: year}
+si_dri_pldp:
+  heavy_share:
+    number: aadt_single_unit + aadt_combination
+    definition: buses, lorries over 3.5 t, lorries with trailers and articulated lorries; the publisher gives a number for each, and we add them up
+    words: "Avtobusi; Sr. tov. 3,5-7t; Tež. tov. nad 7t; Tov. s prik.; Vlačilci"
+    read_at: the names of the columns
+  count_year: {from: year}
+sk_ttsk_scitanie_2015:
+  heavy_share:
+    number: extra.aadt_heavy
+    definition: all types of heavy goods vehicles; one with a trailer counts once
+    words: "T is the sum of the number of all tapes [types] of heavy goods vehicles"
+    read_at: https://www.ssc.sk/en/activities/road-network-development/transport-engineering/national-traffic-census-in-2015.ssc
+    note: "These are the words of the national road administration on the census of 2015."
+  count_year: {from: year}
+sk_ttsk_scitanie_2022_2023:
+  heavy_share: {number: extra.aadt_heavy, words: "t", note: in the census of 2015 the letter stood for all types of heavy goods vehicles}
+  count_year: {none: "the census ran over 2022 and 2023, and the file does not say which row is from which"}
+uk_dft_aadf:
+  heavy_share:
+    number: aadt_single_unit + aadt_combination
+    definition: buses and coaches, and heavy goods vehicles in one piece and articulated; the publisher gives a number for each, and we add them up
+    words: "buses_and_coaches; HGVs_2_rigid_axle … HGVs_6_articulated_axle"
+    read_at: the names of the columns
+  count_year: {from: year}
+uk_ni_traffic_counts:
+  heavy_share: {percent: extra.heavy_vehicles_pct, words: "% HGV (7 day flow)"}
+  count_year: {from: year}
+be_vlg_hoofdwegen_geluid_2021: {count_year: {none: *not_said}}
+be_wal_bruitmroadso_2020: {count_year: {none: *not_said}}
+ch_be_ksvd:
+  heavy_share: {percent: extra.heavy_share_pct, words: DSV}
+  count_year: {none: *not_said}
+ch_zh_stadt_verkehrszaehlung_miv: {count_year: {from: year}}
+ch_zh_strassenlaerm_emission: {count_year: {none: *not_said}}
+es_bizkaia_imd_2019: {count_year: {none: *not_said}}
+es_diba_imd: {count_year: {from: year}}
+hr_hc_brojenje_prometa:
+  heavy_share:
+    number: extra.aadt_heavy
+    definition: at continuous counters buses and all lorries, with and without trailers; at toll stations the toll groups III and IV, which are the vehicles over 3,500 kg and vans with a trailer. The publisher gives a number for each, and we add them up
+    words: "B1 manja teretna vozila; B2 srednja teretna vozila; B3 teška teretna vozila; B4 teška teretna vozila s prikolicom; B5 tegljači; C1 autobusi; naplatne skupine III., IV."
+    read_at: the list of abbreviations in the publisher's file
+    note: "It does not say from which weight a small lorry counts. Periodic counters tell vehicles apart only by their length, so these sites have no share."
+  count_year: {from: year}
+is_vegagerdin_umferd: {count_year: {none: *no_count}}
+lu_major_roads_noise_2020: {count_year: {none: *not_said}}
+mt_era_major_roads_noise_2016: {count_year: {none: "the publisher does not say how the values were made; all are multiples of 14.6 vehicles a year, so they were worked out"}}
+nl_fl_verkeersintensiteiten: {count_year: {from: year}}
+nl_ienw_hoofdwegen_geluid_2022: {count_year: {none: *not_said}}
+nl_ze_verkeerstellingen: {count_year: {from: year}}
+nl_zh_verkeersintensiteit: {count_year: {from: year}}
+pl_mkis_noise_major_roads_2020: {count_year: {none: *not_said}}
+se_trafikverket_adt:
+  heavy_share:
+    number: extra.heavy_vehicles_per_day
+    definition: vehicles over 3.5 tonnes
+    words: "ÅDT tunga fordon: Avser trafikflöde för fordonsklassen som omfattar alla tunga fordon med totalvikt över 3.5 ton"
+    read_at: https://bransch.trafikverket.se/TrvSeFiler/Dataproduktspecifikationer/V%C3%A4gdataprodukter/DPS_S-T/1050Trafik.pdf
+  count_year: {from: year}  # Mätårsperiod: "ÅÅÅÅ är alltså mätår eller det år bedömningen avser"
+at_umgebungslaerm_strassen_2025: {count_year: {none: *not_said}}
+nl_ov_verkeersintensiteit:
+  heavy_share: {percent: extra.trucks_pct_working_day, words: vrachtverkeer, note: a share of the traffic on working days}
+  count_year: {from: year}
+nl_ut_verkeersintensiteit_milieu:
+  heavy_share: {none: "the vehicles are counted by length, and the middle class, 5.2 to 11.2 m, has large vans and cars with a trailer beside small lorries"}
+  count_year: {none: "the publisher does not say whether the volumes were counted"}
+fr_lille_comptages:
+  heavy_share: {number: extra.heavy_vehicles, words: Poids Lourds, note: of a mean working day}
+  count_year: {from: year}
+fr_rouen_comptages:
+  heavy_share: {percent: extra.heavy_vehicles_pct, words: pl_pct_tmja, note: the name of the field; it stands for heavy vehicles (poids lourds)}
+  count_year: {from: year}
+fr_bordeaux_comptages: {count_year: {from: year}}
+fr_toulouse_comptages:
+  heavy_share: {number: extra.heavy_vehicles, words: heavy_vehicle_count}
+  count_year: {from: year}
+es_madrid_imd: {count_year: {from: year}}
+es_madrid_imd_2020: {count_year: {from: measured_date}}
+
+# ---- Africa, Asia, Oceania
+africa_wb_aicd_roads: {count_year: {none: *not_said}}
+mz_wb_roads_traffic_1994: {count_year: {none: *not_said}}
+ke_wb_roads: {count_year: {none: *not_said}}
+re_rn_aadt: {count_year: {from: year}}
+jp_mlit_road_census_2021: {count_year: {from: measured_date}}
+th_drr_aadt: {count_year: {none: *not_said}}
+th_chaiyaphum_doh_aadt:
+  heavy_share: {number: extra.heavy_vehicles, words: "HV_Count", note: "the publisher's own sum of heavy vehicles, without saying which classes; motorcycles and bicycles are in the total, so the share is lower than the publisher's (%HV), which leaves motorcycles out"}
+  count_year: {none: *not_said}
+tw_provincial_highway_traffic_survey:
+  heavy_share: {number: aadt_single_unit + aadt_combination, words: "大客車, 大貨車, 全聯結車, 半聯結車", note: "that is, large buses, lorries, and tractors with a full or a semi-trailer; the total has motorcycles in it, 29% of the traffic, so the share is lower than where they are not counted"}
+  count_year: {from: year}
+tw_freeway_daily_volume_reference: {count_year: {none: *no_count}}
+au_qld_traffic_census:
+  heavy_share:
+    percent: extra.heavy_pct
+    definition: trucks and buses, articulated vehicles and road trains, by the classes of Austroads
+    words: "Traffic is categorised as per the Austroads Vehicle Classification scheme. … Heavy Vehicles 0B = 1B + 1C + 1D … 1B Truck or bus, 1C Articulated vehicles, 1D Road train"
+    read_at: https://www.tmr.qld.gov.au/-/media/aboutus/corpinfo/Open-data/aadtsegmentreport/2020/aadtSegAndAnnualVolume-10C-120878.pdf
+  count_year: {from: extra.collection_year}
+au_sa_traffic_volumes:
+  heavy_share:
+    percent: extra.commercial_vehicles_pct
+    words: CV_PERCENT
+    note: "the publisher counts commercial vehicles; where the file has counts by class, the number fits classes 3 and up of Austroads, that is trucks and buses"
+  count_year: {from: extra.base_year}
+au_vic_historical_aadt:
+  heavy_share:
+    percent: extra.heavy_pct
+    definition: trucks of class 3 and above of Austroads
+    words: "Trucks are defined as Class 3 and above as per the AustRoads Vehicle Classification 1994."
+    read_at: https://opendata.transport.vic.gov.au/dataset/historical-annual-average-daily-traffic-volume/resource/425799c9-658c-41cf-b9b0-6c9a145856cf
+  count_year: {from: year}
+nz_rca_carriageway_volumes:
+  heavy_share: {percent: extra.heavy_share_pct, words: hvyVehicleTrafficVolumeP, note: councils count some roads and estimate the rest}
+  count_year: {none: *not_said}
+
+# ---- round 3 of the matrix, second group
+fr_meuse_trafics: {heavy_share: {number: extra.heavy_vehicles_per_day, note: "the field is called NAPL_XX"}, count_year: {from: year}}
+fr_seine_maritime_trafics: {heavy_share: {percent: extra.heavy_share_pct, words: Pourcentage_PL_total}, count_year: {none: *not_said}}
+ca_on_waterloo_region_aadt: {count_year: {none: *not_said}}
+fr_indre_et_loire_trafics: {heavy_share: {number: extra.heavy_vehicles_per_day, words: Poids Lourds}, count_year: {from: year}}
+us_sd_local_traffic_counts: {count_year: {from: year}}
+us_ottawa_county_mi_traffic_counts: {count_year: {from: year}}
+fr_brest_trafics: {heavy_share: {percent: extra.heavy_share_pct, words: TAUX_PL}, count_year: {from: year}}
+fr_cotes_d_armor_trafics_2022: {heavy_share: {percent: extra.heavy_share_pct, words: POURCENTAGE_PL}, count_year: {none: *not_said}}
+at_wien_strassenverkehrszaehlung_2010: {heavy_share: {number: extra.heavy_vehicles_per_day, words: "SV, Schwerverkehr (JDTVSV)"}, count_year: {from: year}}
+fr_cantal_comptages_2015: {heavy_share: {percent: extra.heavy_share_pct, words: PL}, count_year: {from: year}}
+fr_alpes_maritimes_comptages_temporaires: {heavy_share: {number: extra.heavy_vehicles_per_day, words: nb_pl}, count_year: {from: year}}
+ch_zh_verkehrsmessstellen: {heavy_share: {percent: extra.heavy_share_pct, words: dsv}, count_year: {from: year}}
+ca_on_oshawa_aadt: {count_year: {from: year}}
+ch_fr_trafic_journalier_moyen: {heavy_share: {number: extra.heavy_vehicles_per_day, words: TJM_LOURD}, count_year: {none: *not_said}}
+ca_on_oxford_county_traffic: {count_year: {from: year}}
+# ---- downloaded by hand, batch 2
+ch_bs_dtv_geschwindigkeitsmonitoring: {count_year: {from: measured_date}}
+ch_sg_stgallen_miv: {count_year: {from: year}}
+pt_lisboa_trafego: {count_year: {from: year}}
+fr_nievre_trafic:
+  heavy_share: {none: "the publisher does not explain the field trafic_pl; its numbers, 0 to 34, look like a share in per cent"}
+  count_year: {none: "the publisher does not say that the values were counted"}
+fr_pyrenees_orientales_comptages: {heavy_share: {none: "the publisher does not explain the field POURCENTAG; it looks like the share of heavy vehicles"}, count_year: {from: year}}
+fr_lozere_comptages: {heavy_share: {number: extra.heavy_vehicles, words: tmjapl}, count_year: {from: year}}
+fr_aix_marseille_trafic_2020: {heavy_share: {number: extra.heavy_vehicles, words: tmja_pl}, count_year: {none: "the volumes were gathered for the noise map of 2020; of what year each is is not said"}}
+it_firenze_a1_traffico: {heavy_share: {number: extra.heavy_vehicles, words: Totale_mezzi_pesanti}, count_year: {none: "the publisher does not say that the values were counted"}}
+gb_tfwm_survey_counts_2025: {heavy_share: {number: extra.heavy_vehicles, words: HGV, note: "in the surveys of 7 days it is the sum of the axle classes of trucks, which hold buses too"}, count_year: {from: year}}
+it_bologna_traffico_spire: {count_year: {from: year}}
+it_bari_flussi: {count_year: {from: year}}
+bg_toll_traffic_intensity: {heavy_share: {percent: extra.heavy_vehicles_pct, words: "class3_heavy_12t to class9_bus_heavy", note: "the share since 15 April 2026, when the classes begin, of the vehicles that have a class, which is at least half of them; buses are in it"}, count_year: {from: year}}
+fr_doubs_comptages: {heavy_share: {percent: extra.heavy_share_pct, words: Pourcentage poids lourd}, count_year: {from: year}}
+
+# ---- round 4 of the matrix, Australia and New Zealand
+au_qld_logan_road_blocks: {heavy_share: {none: "the publisher gives a share of heavy vehicles by kind of road, 2.8% on 3,715 of 9,590 rows, and not from the count"}, count_year: {none: *not_said}}
+au_qld_logan_traffic_counts: {heavy_share: {none: "the classes stand in columns whose codes (S2, M3_5, L4 ...) the council does not explain"}, count_year: {from: year}}
+au_qld_gold_coast_traffic_counts: {count_year: {from: year}}
+nz_hamilton_traffic_counts: {count_year: {from: year}}
+au_wa_perth_traffic_counts: {heavy_share: {percent: extra.heavy_vehicles_pct, words: Percent Heavy Vehicles}, count_year: {from: year}}
+nz_auckland_traffic_counts: {heavy_share: {percent: extra.heavy_vehicles_pct, words: "HCV Total (%)", note: "only of the counts"}, count_year: {from: year}}
+nz_state_highway_monitoring_sites: {heavy_share: {percent: extra.heavy_vehicles_pct, words: percentheavy, note: "the file does not say of which year"}, count_year: {none: "the layer names no years, only \"1 year ago\" to \"5 years ago\""}}
+nc_dittt_traffic_counts: {heavy_share: {number: extra.heavy_vehicles_per_day, words: "PL, poids lourds"}, count_year: {from: year}}
+at_ooe_punktuelle_verkehrszaehlungen: {heavy_share: {percent: extra.heavy_vehicles_pct, words: SV_GESAMT}, count_year: {from: year}}
+pe_ositran_toll_traffic: {heavy_share: {percent: extra.heavy_vehicles_pct, words: "TIPO_VEHICULO = PESADO", note: "of the vehicles that paid; those exempt and those who did not pay have no kind"}, count_year: {from: year}}
+uy_montevideo_vehicle_counts: {count_year: {from: year}}

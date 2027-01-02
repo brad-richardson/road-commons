@@ -1,0 +1,64 @@
+# Truck routes of Abbotsford, British Columbia, municipal and provincial, with a limit in km/h. The layer is called Road Centre Lines and its item Truck Routes: it holds only streets that are a truck route.
+# It holds each line seven times, once for each time it was written anew; the last copy counts.
+id: ca_bc_abbotsford_road_centre_lines
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    rows:
+      url: https://services8.arcgis.com/ZYlQy38aWlfDG1Qh/arcgis/rest/services/Road_Centre_Lines/FeatureServer/2
+      where: SPEED_LIMIT > 0
+      columns: OBJECTID,STREET_NAME,SPEED_LIMIT,TRUCK_ROUTE,ONE_WAY,STATUS,CREATED_DATE
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  licence.json: {url: "https://www.arcgis.com/sharing/rest/content/items/99aaa7852216494390b9ee06dfb2b743/data?f=json", says: ['distribute or otherwise use the Information in any medium, mode or format for any lawful purpose']}
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/893e37fdd2d2487fb1befe6f61ec9181?f=json", says: ['City of Abbotsford Open Data Licence']}
+
+read: >-
+  with r as (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "STREET_NAME":"VARCHAR", "SPEED_LIMIT":"INTEGER", "TRUCK_ROUTE":"INTEGER", "ONE_WAY":"VARCHAR", "STATUS":"VARCHAR", "CREATED_DATE":"BIGINT"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+  select *, count(*) over (partition by ST_AsWKB(line)) as copies from r where STATUS = 'Existing' and line is not null qualify row_number() over (partition by ST_AsWKB(line) order by CREATED_DATE desc, OBJECTID desc) = 1
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(STREET_NAME), '')
+  direction: case upper(ONE_WAY) when 'NO' then 'both' when 'YES' then 'one_way' else 'unknown' end
+  road_type: case upper(ONE_WAY) when 'NO' then 'two_way' when 'YES' then 'one_way' end
+  functional_class_original: case TRUCK_ROUTE when 1 then 'Municipal truck route' when 2 then 'Provincial truck route' when 3 then 'Temporary truck route' end
+  year: "2025"                            # the day of the last copy
+  geometry: line
+
+extra:
+  copies_in_the_layer: copies
+
+flags:
+  # 50 is the general limit in British Columbia's towns; the city does not say where it is signed
+  suspected_class_default: SPEED_LIMIT = 50
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: SPEED_LIMIT::varchar
+    basis: "'unknown'"                     # the publisher does not say where its limits come from
+    valid_range: [20, 110]
+
+areas: {CA-BC: }
+
+expected:                                 # the server's count on 2026-12-23
+  speed_limits: {rows: select 452}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services8.arcgis.com/ZYlQy38aWlfDG1Qh/arcgis/rest/services/Road_Centre_Lines/FeatureServer/2/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SPEED_LIMIT", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'SPEED_LIMIT')::int::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

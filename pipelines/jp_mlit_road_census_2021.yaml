@@ -1,0 +1,219 @@
+# Road Traffic Census 2021, section table: one row per basic survey section, from expressways down to prefectural roads.
+# The ministry publishes no lines with it. Those of its web map may hold Digital Road Map Association data, so they are not
+# used, and its open road centrelines (N13) do not carry the section numbers. The section number is the key for a later join.
+# Definitions: https://www.mlit.go.jp/road/census/r3/data/pdf/kasyorep.pdf (section 5)
+# The split code (分離区分, table 10) has two meanings, by the kind of section (区間種別): on kinds 1 and 3 it names the carriageway, 1 towards the start and 2 towards the end;
+# on kind 2, a road with two cross-sections side by side (複断面), 2 is the main one and 4 the second, and both run two ways (337 rows, 265 km).
+# 309 one-way sections (223 km) have a volume in both directions, that of the road with its other half: `total_on_both_sides`.
+id: jp_mlit_road_census_2021
+geometry: none
+extensions: [encodings, excel]            # DuckDB's own, for cp932 text and the .xlsx edition
+
+fetch:
+  method: file
+  files:
+    "kasyo{code}.csv": https://www.mlit.go.jp/road/census/r3/data/csv/kasyo{code}.csv
+    "kasyo{code}.xlsx": https://www.mlit.go.jp/road/census/r3/data/xlsx/kasyo{code}.xlsx
+    totals.csv: https://www.mlit.go.jp/road/census/r3/data/csv/syuukei02.csv
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  site_terms.html: {url: "https://www.mlit.go.jp/link.html", says: ['公共データ利用規約（第1.0版）', '編集・加工等を行ったことを記載してください']}
+  licence.html: {url: "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0", says: ['商用利用']}
+  exceptions.html: {url: "https://www.mlit.go.jp/page/kanbo01_hy_003657.html", says: []}
+  definitions.pdf: {url: "https://www.mlit.go.jp/road/census/r3/data/pdf/kasyorep.pdf", sha256: 88c18b15bac402384ca1ce1d78ed2481bc639491f74b57c2917f6771e6076fb1}
+
+read: select * from read_csv('{dir}/kasyo{code}.csv', encoding='CP932', header=true, all_varchar=true, nullstr='')
+
+columns:
+  # Section numbers have 11 digits and municipality codes 5, but the file drops the leading zero of prefectures 01 to 09.
+  source_record_id: "lpad(\"交通調査基本区間番号\", 11, '0') || '-' || \"世代管理番号（十の位）\" || \"世代管理番号（一の位）\""
+  county: lpad(市区町村コード, 5, '0')                  # JIS municipality code, without check digit
+  road_name: 路線名
+  road_ref: 路線番号
+  route_id: "left(lpad(\"交通調査基本区間番号\", 11, '0'), 7)"    # prefecture, road type, route number; the last 4 digits run along the route
+  # 上り runs towards the start of the route. A split section stands for one carriageway, but not one of kind 2.
+  direction: >-
+    case when "一方通行フラグ" = '1' then 'forward' when "一方通行フラグ" = '2' then 'backward'
+    when "区間種別" in ('1', '3') and "分離区間／分離区分" <> '0' then 'one_way' else 'both' end
+  road_type: "case when \"一方通行フラグ\" in ('1', '2') or \"区間種別\" in ('1', '3') and \"分離区間／分離区分\" <> '0' then 'one_way' else 'two_way' end"
+  functional_class: >-
+    case "道路種別" when '1' then 'national_expressway' when '2' then 'urban_expressway' when '3' then 'national_highway'
+    when '4' then 'major_prefectural' when '5' then 'major_municipal' when '6' then 'prefectural' when '7' then 'municipal' end
+  functional_class_original: 道路種別
+  length_source_m: "\"区間延長（ｋｍ）\"::double * 1000"    # given to 0.1 km
+  year: "2021"
+
+extra:
+  lanes: "\"車線数\"::int"                # both directions together, unless one-way
+  motor_vehicles_only: "case \"自動車専用道路の別\" when '1' then true end"
+  access: "case \"アクセスコントロール\" when '1' then 'full_control' when '2' then 'partial_control' when '3' then 'none_by_terrain' when '4' then 'free' end"
+  roadside: "case \"代表沿道状況\" when '1' then 'dense_commercial' when '2' then 'dense' when '3' then 'other_built_up' when '4' then 'flat_rural' when '5' then 'mountain' end"
+  median: "case when \"中央分離帯／中央分離帯の種類\" in ('1', '2', '3', '4', '5') then 'physical' when \"中央分離帯／中央分離帯の種類\" = '6' then 'posts_or_studs' when \"中央分離帯／中央分離帯の種類\" = '7' then 'marking' end"
+  carriageway_width_m: "\"幅員構成／車道幅員（ｍ）\"::double"
+  road_width_m: "\"幅員構成／道路部幅員（ｍ）\"::double"
+  sidewalk_pct: "\"交通安全施設等／歩道設置率（％）\"::double"
+  signals_per_km: "\"交差点密度／信号交差点（箇所／ｋｍ）\"::double"
+  level_crossing: "case \"鉄道との平面交差箇所の有無\" when '1' then true end"
+  closed_in_winter: "case when \"異常気象時等通行規制区分\" in ('5', '6', '7', '8') then true end"
+  not_passable: &not_passable "case \"区間種別\" when '6' then true end"
+  carriageway: &carriageway "case when \"区間種別\" in ('1', '3') then case when \"分離区間／分離区分\" in ('1', '3') then 'towards_start' when \"分離区間／分離区分\" in ('2', '4') then 'towards_end' end end"
+  cross_section: &cross_section "case when \"区間種別\" = '2' then case \"分離区間／分離区分\" when '2' then 'main' when '4' then 'second' end end"    # of a road with two side by side, each two-way
+  old_or_new_road: "case \"現道旧道区分\" when '2' then 'old' when '3' then 'new' when '4' then 'old_combined' end"
+  operator: >-
+    case "管理区分" when '1' then 'national' when '2' then 'prefecture' when '3' then 'designated_city' when '4' then 'nexco'
+    when '5' then 'metropolitan_expressway' when '6' then 'hanshin_expressway' when '7' then 'honshu_shikoku' when '8' then 'local_public_corporation' when '9' then 'other' end
+  starts_at: "coalesce(\"起点側／備考\", \"起点側／路線名等\")"
+  ends_at: "coalesce(\"終点側／備考\", \"終点側／路線名等\")"
+  volume_section: "\"交通量／都道府県指定市コード\" || '-' || \"交通量／調査単位区間番号\""    # sections with the same one share a volume
+  counted_at: 上り／交通量観測地点地名
+  # Mean travel speed, km/h, stops included: [towards start, towards end]. Peak is the slower of 7-9 and 17-19 h, off-peak 9-17 h.
+  # Given only where the ministry measured it in 2021 with its own toll units (ETC2.0): code 1 and a number of records. Where nothing was
+  # measured the file has the speed of the other direction, time of day or next section (code 2) or of the 2015 census (code 3), and
+  # part of the 2015 speeds came from private companies (001617487.pdf, p. 3). Code 1 without records is a test drive, as a rule a single one.
+  # The 12 h mean is worked out by the ministry from the peak and the off-peak speed, so it needs both.
+  speed_peak_kmh: >-
+    nullif([case when "朝夕（混雑時）／上り／旅行速度計測・非計測の別" = '1' and "朝夕（混雑時）／上り／取得件数／合計（件）"::int > 0 then "朝夕（混雑時）／上り／旅行速度／合計（ｋｍ／ｈ）"::double end,
+    case when "朝夕（混雑時）／下り／旅行速度計測・非計測の別" = '1' and "朝夕（混雑時）／下り／取得件数／合計（件）"::int > 0 then "朝夕（混雑時）／下り／旅行速度／合計（ｋｍ／ｈ）"::double end], [null, null])
+  speed_offpeak_kmh: >-
+    nullif([case when "昼間（非混雑時）／上り／旅行速度計測・非計測の別" = '1' and "昼間（非混雑時）／上り／取得件数／合計（件）"::int > 0 then "昼間（非混雑時）／上り／旅行速度／合計（ｋｍ／ｈ）"::double end,
+    case when "昼間（非混雑時）／下り／旅行速度計測・非計測の別" = '1' and "昼間（非混雑時）／下り／取得件数／合計（件）"::int > 0 then "昼間（非混雑時）／下り／旅行速度／合計（ｋｍ／ｈ）"::double end], [null, null])
+  speed_12h_kmh: >-
+    nullif([case when "朝夕（混雑時）／上り／旅行速度計測・非計測の別" = '1' and "朝夕（混雑時）／上り／取得件数／合計（件）"::int > 0 and "昼間（非混雑時）／上り／旅行速度計測・非計測の別" = '1' and "昼間（非混雑時）／上り／取得件数／合計（件）"::int > 0 then "昼間１２時間平均旅行速度（時間帯別交通量加重）／上り（ｋｍ／ｈ）"::double end,
+    case when "朝夕（混雑時）／下り／旅行速度計測・非計測の別" = '1' and "朝夕（混雑時）／下り／取得件数／合計（件）"::int > 0 and "昼間（非混雑時）／下り／旅行速度計測・非計測の別" = '1' and "昼間（非混雑時）／下り／取得件数／合計（件）"::int > 0 then "昼間１２時間平均旅行速度（時間帯別交通量加重）／下り（ｋｍ／ｈ）"::double end], [null, null])
+  # The publisher's codes 1, 2 and 3, for the peak in both directions, then off-peak: they say why a speed is left out.
+  speed_source: "nullif([\"朝夕（混雑時）／上り／旅行速度計測・非計測の別\", \"朝夕（混雑時）／下り／旅行速度計測・非計測の別\", \"昼間（非混雑時）／上り／旅行速度計測・非計測の別\", \"昼間（非混雑時）／下り／旅行速度計測・非計測の別\"], [null, null, null, null])"
+  speed_probes_peak: >-
+    nullif(["朝夕（混雑時）／上り／取得件数／合計（件）"::int, "朝夕（混雑時）／下り／取得件数／合計（件）"::int], [null, null])
+  speed_probes_offpeak: >-
+    nullif(["昼間（非混雑時）／上り／取得件数／合計（件）"::int, "昼間（非混雑時）／下り／取得件数／合計（件）"::int], [null, null])
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: 指定最高速度（ｋｍ／ｈ）
+    # "The maximum speed shown by road signs and the like. Where none is designated, the one of the enforcement order": that is
+    # 60, or 100 on expressways. So a 60 or 100 can be either, and any other value was designated: that follows from the publisher's own definition of the
+    # field and is not inferred from the value alone, so it stays posted and needs no flag differs_from_general_limit. One limit per road survey unit.
+    basis: "case when \"指定最高速度（ｋｍ／ｈ）\" in ('60', '100') then 'unknown' when \"指定最高速度（ｋｍ／ｈ）\"::double > 0 then 'posted' else 'unknown' end"
+    valid_range: [5, 120]
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: ２４時間自動車類交通量（上下合計）／合計（台）
+    valid_range: [0, 400000]
+    flags:
+      total_on_both_sides: "\"一方通行フラグ\" in ('1', '2') and \"上り／２４時間自動車類交通量／合計（台）\"::int > 0 and \"下り／２４時間自動車類交通量／合計（台）\"::int > 0"
+      value_missing: "\"２４時間自動車類交通量（上下合計）／合計（台）\" is null"
+      weekday_not_annual_average: "\"２４時間自動車類交通量（上下合計）／合計（台）\" is not null and '1' not in (coalesce(\"上り／個別調査結果活用の別\", '0'), coalesce(\"下り／個別調査結果活用の別\", '0'))"
+      # as `how` in extra: a count of another year brought to 2021 or 12 hours scaled up to 24; or, on sections that nobody counted, the census of 2015 and counts nearby
+      estimate_from_count: "\"２４時間自動車類交通量（上下合計）／合計（台）\" is not null and ('1' in (coalesce(\"上り／個別調査結果活用の別\", '0'), coalesce(\"下り／個別調査結果活用の別\", '0')) or '1' in (coalesce(\"上り／１２時間・２４時間観測の別\", '2'), coalesce(\"下り／１２時間・２４時間観測の別\", '2')) and not '2' in (coalesce(\"上り／令和３年度調査交通量観測・非観測の別\", '1'), coalesce(\"下り／令和３年度調査交通量観測・非観測の別\", '1')))"
+      estimate_without_count: "\"２４時間自動車類交通量（上下合計）／合計（台）\" is not null and not '1' in (coalesce(\"上り／個別調査結果活用の別\", '0'), coalesce(\"下り／個別調査結果活用の別\", '0')) and '2' in (coalesce(\"上り／令和３年度調査交通量観測・非観測の別\", '1'), coalesce(\"下り／令和３年度調査交通量観測・非観測の別\", '1'))"
+    # Counted only if every direction with a volume was counted for 24 h in the 2021 survey. A 12 h count scaled up to 24 h, a
+    # count of another year brought to 2021 and the ministry's estimate for sections without a count are all estimates.
+    basis: >-
+      case when "２４時間自動車類交通量（上下合計）／合計（台）" is null then 'unknown'
+      when coalesce("上り／令和３年度調査交通量観測・非観測の別", '1') = '1' and coalesce("下り／令和３年度調査交通量観測・非観測の別", '1') = '1'
+      and coalesce("上り／１２時間・２４時間観測の別", '2') = '2' and coalesce("下り／１２時間・２４時間観測の別", '2') = '2' then 'counted' else 'estimated' end
+    columns:                              # the day is 00 where several days of a month were used: then only extra.counted_on is filled
+      measured_date: "try_strptime(coalesce(\"上り／交通量観測年月日\", \"下り／交通量観測年月日\"), '%Y%m%d')::date"
+    extra:
+      how: >-
+        case when "２４時間自動車類交通量（上下合計）／合計（台）" is null then null
+        when '1' in (coalesce("上り／個別調査結果活用の別", '0'), coalesce("下り／個別調査結果活用の別", '0')) then 'count_of_another_year_adjusted_to_2021_average_day'
+        when '2' in (coalesce("上り／令和３年度調査交通量観測・非観測の別", '1'), coalesce("下り／令和３年度調査交通量観測・非観測の別", '1')) then 'estimated_from_2015_and_nearby_counts'
+        when '1' in (coalesce("上り／１２時間・２４時間観測の別", '2'), coalesce("下り／１２時間・２４時間観測の別", '2')) then 'autumn_weekday_12h_count_scaled_to_24h'
+        else 'autumn_weekday_24h_count' end
+      counted_on: "coalesce(\"上り／交通量観測年月日\", \"下り／交通量観測年月日\")"
+      volume_towards_start: "\"上り／２４時間自動車類交通量／合計（台）\"::int"
+      volume_towards_end: "\"下り／２４時間自動車類交通量／合計（台）\"::int"
+      large_vehicles: "\"２４時間自動車類交通量（上下合計）／大型車（台）\"::int"    # trucks and buses
+      volume_7_to_19h: "\"昼間１２時間自動車類交通量（上下合計）／合計（台）\"::int"
+      peak_hour_pct_of_7_to_19h: "\"昼間１２時間ピーク比率（％）\"::double"
+      volume_to_capacity: "\"混雑度\"::double"
+      volume_2015: "\"平成２７年度／２４時間自動車類交通量（台）\"::int"
+  road_attributes:
+    attributes:
+      # both directions together, unless the section is one-way. One lane is a road whose carriageway is narrower than 5.5 m (definitions, 5.)
+      lanes: {value: 車線数, valid_range: [1, 12]}
+      # 車道幅員: the lanes and the parking strips, without shoulders and median, at one place that stands for the section. Under 2 m are paths and slips (307 rows).
+      # Fourteen sections of one or two lanes have 30 to 70 m: that is not a carriageway of two lanes.
+      carriageway_width_m: {value: 幅員構成／車道幅員（ｍ）, unit: m, valid_range: [2, 70], not_believed: "\"車線数\"::int <= 2 and \"幅員構成／車道幅員（ｍ）\"::double >= 30"}
+    extra: {carriageway: *carriageway, cross_section: *cross_section, not_passable: *not_passable}
+
+areas:
+  JP-01: {code: '01', name: 北海道}
+  JP-02: {code: '02', name: 青森県}
+  JP-03: {code: '03', name: 岩手県}
+  JP-04: {code: '04', name: 宮城県}
+  JP-05: {code: '05', name: 秋田県}
+  JP-06: {code: '06', name: 山形県}
+  JP-07: {code: '07', name: 福島県}
+  JP-08: {code: '08', name: 茨城県}
+  JP-09: {code: '09', name: 栃木県}
+  JP-10: {code: '10', name: 群馬県}
+  JP-11: {code: '11', name: 埼玉県}
+  JP-12: {code: '12', name: 千葉県}
+  JP-13: {code: '13', name: 東京都}
+  JP-14: {code: '14', name: 神奈川県}
+  JP-15: {code: '15', name: 新潟県}
+  JP-16: {code: '16', name: 富山県}
+  JP-17: {code: '17', name: 石川県}
+  JP-18: {code: '18', name: 福井県}
+  JP-19: {code: '19', name: 山梨県}
+  JP-20: {code: '20', name: 長野県}
+  JP-21: {code: '21', name: 岐阜県}
+  JP-22: {code: '22', name: 静岡県}
+  JP-23: {code: '23', name: 愛知県}
+  JP-24: {code: '24', name: 三重県}
+  JP-25: {code: '25', name: 滋賀県}
+  JP-26: {code: '26', name: 京都府}
+  JP-27: {code: '27', name: 大阪府}
+  JP-28: {code: '28', name: 兵庫県}
+  JP-29: {code: '29', name: 奈良県}
+  JP-30: {code: '30', name: 和歌山県}
+  JP-31: {code: '31', name: 鳥取県}
+  JP-32: {code: '32', name: 島根県}
+  JP-33: {code: '33', name: 岡山県}
+  JP-34: {code: '34', name: 広島県}
+  JP-35: {code: '35', name: 山口県}
+  JP-36: {code: '36', name: 徳島県}
+  JP-37: {code: '37', name: 香川県}
+  JP-38: {code: '38', name: 愛媛県}
+  JP-39: {code: '39', name: 高知県}
+  JP-40: {code: '40', name: 福岡県}
+  JP-41: {code: '41', name: 佐賀県}
+  JP-42: {code: '42', name: 長崎県}
+  JP-43: {code: '43', name: 熊本県}
+  JP-44: {code: '44', name: 大分県}
+  JP-45: {code: '45', name: 宮崎県}
+  JP-46: {code: '46', name: 鹿児島県}
+  JP-47: {code: '47', name: 沖縄県}
+
+expected:                                 # the ministry's own table of section counts per prefecture and road type
+  speed_limits: &totals
+    rows: >-
+      select sum(try_cast(n as int)) from (select last_value(p ignore nulls) over (order by i) p, kind, n from
+      (select row_number() over () i, "都道府県" p, "道路種別" kind, "交通調査基本区間数／合計" n
+      from read_csv('{dir}/totals.csv', encoding='CP932', header=true, all_varchar=true, nullstr='', parallel=false)))
+      where p in ('{name}', '{name}全域') and kind in ('合計', '指定市の一般市道')
+  traffic: *totals
+  road_attributes:                        # counted in the Excel edition
+    rows: select count(*) from read_xlsx('{dir}/kasyo{code}.xlsx', header=false, all_varchar=true, stop_at_empty=false, range='A10:FC20000') where DS <> '' or DK <> ''
+    values:
+      lanes: select count(*) from read_xlsx('{dir}/kasyo{code}.xlsx', header=false, all_varchar=true, stop_at_empty=false, range='A10:FC20000') where DS <> ''
+      carriageway_width_m: select count(*) from read_xlsx('{dir}/kasyo{code}.xlsx', header=false, all_varchar=true, stop_at_empty=false, range='A10:FC20000') where DK <> ''
+
+sample:
+  against: the ministry's Excel edition
+  max_offset_m: 0
+  sql:
+    speed_limits: >-
+      select lpad(A, 11, '0') || '-' || B || C, EK, null::geometry from read_xlsx('{dir}/kasyo{code}.xlsx', header=false,
+      all_varchar=true, stop_at_empty=false, range='A10:FC20000') where lpad(A, 11, '0') || '-' || B || C in ({ids})
+    traffic: >-
+      select lpad(A, 11, '0') || '-' || B || C, BJ, null::geometry from read_xlsx('{dir}/kasyo{code}.xlsx', header=false,
+      all_varchar=true, stop_at_empty=false, range='A10:FC20000') where lpad(A, 11, '0') || '-' || B || C in ({ids})
+    road_attributes: >-      # widths are compared as numbers: Excel has 17.600000000000001 for 17.6, and 14 for the 14.00 of Okinawa
+      select m.id, concat_ws('; ', 'lanes=' || nullif(DS, ''), 'carriageway_width=' || case when round(DK::double, 3) = m.carriageway_width_original::double then m.carriageway_width_original else nullif(DK, '') end), null::geometry
+      from read_xlsx('{dir}/kasyo{code}.xlsx', header=false, all_varchar=true, stop_at_empty=false, range='A10:FC20000') x join mine m on m.id = lpad(A, 11, '0') || '-' || B || C

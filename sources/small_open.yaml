@@ -1,0 +1,193 @@
+- id: us_douglas_county_ga_roads
+  name: Road Centerlines
+  publisher: Douglas County, Georgia
+  region: Douglas County, Georgia
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=736aa94d179a47248efcae2206db1f95
+  data_url: https://services.arcgis.com/S5A11uZvQ48OH97O/arcgis/rest/services/Road_Centerlines/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=736aa94d179a47248efcae2206db1f95
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Douglas County, Georgia GIS
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'The licence field of the county''s own item holds nothing but a link to https://creativecommons.org/licenses/by/4.0/ with the words "View license details". The account belongs to the organization "Douglas County, Georgia GIS".
+      An earlier search read only the words and noted "disclaimer or notice only". The county''s website says "All content © 2006-2026 Douglas County, GA and its representatives. All rights reserved" for itself; the
+      item has its own licence.'
+    read_on: '2026-12-23'
+    how: read twice on the item and its organization, the second time (the license field of the item, which has only the link to CC BY 4.0) by another reader, both on 2026-12-23
+  origin_of_values:
+    verdict: own
+    said: >-
+      The layer does not say where its limits come from. They are the limits of the county's ordinance (code section 14-74, list of 2018) on 98.6% of the 237 km that could be compared.
+    url: https://www.arcgis.com/home/item.html?id=736aa94d179a47248efcae2206db1f95
+    read_on: '2026-12-23'
+  geometry: line
+  fields: SPEED1 (mph), SPEED (the same with 192 rows fewer), SZSPEED (school zone, mph), PAVSTATUS, TRUCKZN (PROHIBITED on 301 rows, about 100 km; not converted), DC_ROADCLA, JURISDICTI
+  size:
+    rows: 7468
+    rows_with_speed: 1545
+    rows_how: count query on the service, 2026-12-23
+    road_km: 1718
+    road_km_with_speed: 536
+    road_km_how: 'measured on the lines, each stretch once; Interstate 20 has a line for each side (61 km)'
+  populated_pct: 20.7
+  updated: 2023-08
+  cadence: null
+  coverage_notes: '402 km lie beyond HPMS 2025, measured with areas/new_km.py (396 if 50 m count as beside). County roads 320 km with a limit, state routes 177, city streets 38. Local streets have a limit on 30 of 1,041 km.'
+  quality_notes: 'By km: 45 mph 40%, 40 mph 18%, 35 mph 14%, 55 mph 12%. No value stands on 90% of a road class. On county roads that HPMS has too, only 25% of 11 km agree, but the county''s ordinance says the same as this layer
+    there. State routes agree with HPMS on 95% of 16 km. The rows with 0 (64) and one with a word instead of a number are left out.'
+  match_notes: Own line geometry, so it needs a spatial and heading match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: medium
+    reason: Limits of the county's main roads that HPMS lacks.
+- id: us_douglas_county_ga_roads_attributes
+  name: 'Road Centerlines: unpaved roads'
+  publisher: Douglas County, Georgia
+  region: Douglas County, Georgia
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=736aa94d179a47248efcae2206db1f95
+  data_url: https://services.arcgis.com/S5A11uZvQ48OH97O/arcgis/rest/services/Road_Centerlines/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=736aa94d179a47248efcae2206db1f95
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Douglas County, Georgia GIS
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'As us_douglas_county_ga_roads: the licence field of the county''s own item is a link to https://creativecommons.org/licenses/by/4.0/ with the words "View license details".'
+    read_on: '2026-12-23'
+    how: read twice on the item and its organization, the second time (the license field of the item, which has only the link to CC BY 4.0) by another reader, both on 2026-12-23
+  origin_of_values:
+    verdict: own
+    said: >-
+      The county's own road file. How the surface was found is not said.
+    url: https://www.arcgis.com/home/item.html?id=736aa94d179a47248efcae2206db1f95
+    read_on: '2026-12-23'
+  geometry: line
+  fields: PAVSTATUS
+  size:
+    rows: 191
+    rows_how: count query on the service, 2026-12-23
+    road_km_by_attribute:
+      surface: 93
+    road_km_how: measured on the lines, each stretch once
+  populated_pct: 2.6
+  updated: 2023-08
+  cadence: null
+  coverage_notes: 'Unpaved on 188 rows, paved on 3. The federal HPMS may have a surface for some of the same roads. Empty on the other 7,277 rows, which does not mean paved.'
+  quality_notes: The layer is of August 2023, so roads paved since then still count as unpaved.
+  match_notes: source_record_id is the same as in us_douglas_county_ga_roads, from the same download.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: low
+    reason: Few km, but unpaved roads are rare in open files of this state.
+- id: us_ga_local_radar_lists
+  name: 'Lists of Roadways for speed detection permits: nine counties and cities'
+  publisher: 'Forsyth, Fayette, Walton and Augusta-Richmond counties; Valdosta, Snellville, Maysville, Lawrenceville and Columbus'
+  region: Nine places in Georgia
+  kind:
+  - speed_limit
+  landing_url: null
+  data_url: null
+  format: pdf, two of them scans; one list per place, addresses in handback/small-open.md
+  license:
+    name: none; law only (Georgia v. Public.Resource.Org, 2020)
+    spdx: null
+    url: https://www.supremecourt.gov/opinions/19pdf/18-1150_7m58.pdf
+    dataset_terms_url: https://www.forsythco.com/terms-of-use/
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: 'Forsyth and Valdosta ask for an indemnity without a cap'
+    third_party: null
+    evidence: 'No list names a licence. The ruling takes texts that lawmakers adopt out of copyright, but the websites have terms of their own. Forsyth County: materials "may not be reproduced and distributed". Valdosta: use "for
+      commercial or profit making purposes is prohibited". Augusta, Maysville, Walton County, Lawrenceville and Columbus: "All rights reserved". Snellville: "Copyright © 2026 City of Snellville, GA". Fayette County: no terms found on
+      the start page. For Walton County, Columbus and Lawrenceville only the proposal was found, not the vote, so the ruling may not cover them.'
+    read_on: '2026-12-23'
+    how: one reader, on the places' own websites
+    hold: rests on a ruling that takes adopted law out of copyright, not on a licence, and two of the websites forbid copies; the owner has to decide whether that is enough
+  geometry: none; road, from, to and miles in words
+  fields: road, from, to, length in miles, limit in mph, school zones with their days
+  size: '2,901 rows, of which 554 (Fayette, Augusta, Maysville) are not read yet. Beyond HPMS 2025 are 1,503 km, measured in ~/dev/road-law-limits on the six lists that were put on lines, and about 515 km expected for the other three'
+  populated_pct: null
+  updated: 2002 (Augusta) to 2025 (Forsyth)
+  cadence: a new list about every three years
+  coverage_notes: 'Forsyth 428 km beyond HPMS, Walton 525, Columbus 275, Lawrenceville 93, Snellville 92, Valdosta 91; expected Fayette 285, Augusta 228, Maysville 2. The tenth list, Douglas County''s, is not needed any more: its own map layer has the
+    same limits under CC BY 4.0 (us_douglas_county_ga_roads).'
+  quality_notes: The placing on lines did not pass its check for Georgia. The rows are private in ~/dev/road-law-limits.
+  match_notes: Places are named by cross streets and distances from them; needs a road network with an open licence.
+  checked:
+    'on': '2026-12-23'
+    how: read
+  priority: 'medium: one letter to Georgia DOT (EMAILS12.md, 3) would settle all of them'
+- id: mx_sict_paved_network_lanes
+  name: Paved federal network (Red Federal Pavimentada), lanes, 2024
+  publisher: Secretaría de Infraestructura, Comunicaciones y Transportes (SICT), Dirección General de Conservación de Carreteras
+  region: Mexico, federal roads without toll
+  kind:
+  - road_attribute
+  landing_url: https://www.datos.gob.mx/dataset/red_federal_pavimentada
+  data_url: https://repodatos.atdt.gob.mx/api_update/secretaria_comunicaciones/red_federal_pavimentada/red_federal_pavimentada_2024.csv
+  format: csv
+  download: 'by a person, with the button "Descargar" on the page: the file server answers scripts with 403, and robots.txt closes the portal''s API'
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.datos.gob.mx/dataset/red_federal_pavimentada
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Secretaría de Infraestructura, Comunicaciones y Transportes (SICT), datos.gob.mx
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; no suggestion of endorsement
+    third_party: null
+    evidence: 'Page of the dataset on the national portal: "Licencia Creative Commons Attribution 4.0". Read on 2026-12-22 and again on 2026-12-23.'
+    read_on: '2026-12-23'
+    how: read twice on the publisher's own page
+  geometry: none; road, state, kilometres from and to
+  fields: number of lanes, road, state, length (long_efectiva)
+  size:
+    rows: 3216
+    rows_how: counted on 2026-12-22, before the server closed
+    road_km: 40563
+    road_km_how: sum of the publisher's own lengths (long_efectiva), 2026-12-22
+  populated_pct: null
+  updated: 2026-03
+  cadence: twice a year, says the page
+  coverage_notes: 'Not converted, and probably nothing new: mx_sict_capacity_sections_attributes has the lanes of 52,848 km already, 43,416 of them on free federal roads. This list would show whether the two agree.'
+  quality_notes: The page also has the edition of 2022.
+  match_notes: No lines; road names and kilometres.
+  checked:
+    'on': '2026-12-23'
+    how: read
+  priority:
+    level: low
+    reason: Most likely the same roads as a table we have.

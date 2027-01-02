@@ -1,0 +1,48 @@
+# Province of Lodi, surface (paved or not) of all roads in use with the class of the width, from the topographic database of the province in Lombardy's portal, file of 2018. The values are probably older (its field words are those of the topographic database flown in 2008), so no year is given. Car parks, footpaths and roads out of use or being built are left out.
+# The class of the width (under 3.5 m, 3.5 to 7 m, over 7 m) is kept beside the row, as it is no width.
+id: it_lodi_rete_viaria
+
+fetch:
+  method: file
+  files:
+    roads.geojson: "https://www.dati.lombardia.it/resource/c5yt-6udw.geojson?$order=:id&$limit=100000"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://www.dati.lombardia.it/api/views/c5yt-6udw.json", says: ['CC0_10', 'Provincia di Lodi']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=400000000)))
+  where p->>'descrizi_2' = 'In esercizio' and not (p->>'descrizion' like 'Area a%' or p->>'descrizion' = 'Pedonale') qualify row_number() over (partition by p->>'feature_id' order by ST_Length(line) desc) = 1
+
+columns:
+  source_record_id: p->>'feature_id'
+  road_name: nullif(trim(p->>'tp_str_nom'), '')
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(p->>'descrizi_1'), '')
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'descrizi_3'", codes: {Pavimentato: paved, Non pavimentato: unpaved}, one_value: false}
+    extra:
+      width_class: "case when p->>'descrizi_4' like '%tra 3.5%' then '3.5 to 7 m' when p->>'descrizi_4' like '%maggiore%' then 'over 7 m' when p->>'descrizi_4' like '%minore%' then 'under 3.5 m' end"
+      part: nullif(trim(p->>'descrizion'), '')
+      municipality: nullif(trim(p->>'localit'), '')
+
+areas: {IT: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  road_attributes: {rows: select 41866, values: {surface: select 41866}}
+
+sample:
+  against: the portal, asked for the rows by id
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: "'''' || source_record_id || ''''"
+      url: https://www.dati.lombardia.it/resource/c5yt-6udw.geojson
+      params: {$select: "feature_id,descrizi_3,the_geom", $where: "feature_id in ({ids})", $limit: 5000}
+  sql: >-
+    select p->>'feature_id', concat_ws('; ', 'surface=' || (p->>'descrizi_3')), ST_Force2D(ST_GeomFromGeoJSON(g)) from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{rows}', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=400000000)))

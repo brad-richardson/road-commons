@@ -1,0 +1,58 @@
+# Castile and León, width of the asphalt on the region's own roads, by road and kilometre post ("Anchos pavimentados de carreteras"). A TABLE WITHOUT LINES: route_id, route_from and route_to say where a row is, and extra.count_station is the
+# region's counting station on it. We hold no lines of these roads with kilometre posts.
+# Left out: 518 rows without kilometre posts, which are the sums of a whole road over the rows that have them, and 3 rows without a width. The 1,039 others are 11,302 km, each km once.
+# The width is asphalt from edge to edge, shoulders included if they are paved, so it is paved_width_m and not the carriageway. The page names no year; it has been there since 2020 and calls itself yearly.
+# The three motorways A-231, A-601 and A-610 (22 rows, 269 km) have 10.5 to 11 m, too little for four lanes (14 m without shoulders): it can only be one of the two carriageways. The file does not say so; the flag is paved_width_doubtful.
+# A person downloaded the file at the `by_hand` page into raw/es_cyl_anchura_carreteras/by_hand/ (2026-12-23).
+id: es_cyl_anchura_carreteras
+
+fetch:
+  method: file
+  by_hand: https://datosabiertos.jcyl.es/web/jcyl/set/es/urbanismo-infraestructuras/anchura-carreteras/1284967627462
+  files:
+    widths.csv: "file://$RST_DATA/raw/es_cyl_anchura_carreteras/by_hand/anchura-de-carreteras.csv"
+
+licence_evidence:
+  dataset_page.html: {url: "https://datosabiertos.jcyl.es/web/jcyl/set/es/urbanismo-infraestructuras/anchura-carreteras/1284967627462", says: ['Creative Commons Reconocimiento 4.0', 'Anchos pavimentados']}
+
+read: >-
+  select row_number() over () as n, * from read_csv('{dir}/widths.csv', delim=';', quote='"', header=false, skip=0, all_varchar=true, strict_mode=false, parallel=false, names=['prov', 'net', 'road', 'part', 'km', 'from_km', 'to_km', 'width', 'station'])
+  where prov <> 'PR'
+
+geometry: none                            # the publisher has no lines or points
+
+columns:
+  source_record_id: concat_ws(':', road, prov, from_km, to_km)
+  county: "case prov when 'AV' then 'Ávila' when 'BU' then 'Burgos' when 'LE' then 'León' when 'P' then 'Palencia' when 'SA' then 'Salamanca' when 'SG' then 'Segovia' when 'SO' then 'Soria' when 'VA' then 'Valladolid' when 'ZA' then 'Zamora' else prov end"
+  road_name: nullif(trim(part), '')       # from where to where
+  road_ref: nullif(trim(road), '')
+  route_id: nullif(trim(road), '')
+  route_from: from_km
+  route_to: to_km
+  length_source_m: round(km::double * 1000)
+  # The publisher does not say whether a row is one or both directions.
+  direction: "'unknown'"
+  functional_class_original: net
+
+flags:
+  paved_width_doubtful: regexp_matches(trim(road), '^A-[0-9]')
+
+tables:
+  road_attributes:
+    where: nullif(trim(from_km), '') is not null and try_cast(width as double) > 0
+    attributes:
+      paved_width_m: {value: width, unit: m, valid_range: [2, 40]}
+    extra:
+      count_station: nullif(trim(station), '')
+
+areas: {ES: }
+
+expected:                                 # counted with Python's csv: rows with a first kilometre and a width
+  road_attributes: {rows: select 1039, values: {paved_width_m: select 1039}}
+
+sample:
+  against: the same file read as plain lines, not as a table (one download by hand)
+  max_offset_m: 0
+  sql: >-
+    with l as (select string_split(line, ';') as f from (select unnest(string_split(replace(content, chr(13), ''), chr(10))) as line from read_text('{dir}/widths.csv')))
+    select concat_ws(':', trim(f[3], '"'), trim(f[1], '"'), trim(f[6], '"'), trim(f[7], '"')) as id, 'paved_width=' || trim(f[8], '"'), null::geometry from l where len(f) = 9 and id in ({ids})

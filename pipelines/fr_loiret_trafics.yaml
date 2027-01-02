@@ -1,0 +1,57 @@
+# Loiret, mean daily traffic of 2025 (MJA) on every section of the département's main roads, all vehicles. The publisher says of each
+# section whether it was counted ("Comptée") or estimated ("Estimée") that year.
+id: fr_loiret_trafics
+
+fetch:
+  method: file
+  files:
+    sections.zip: https://dcat-server.azurewebsites.net/1742fb942d7b4756b9778c3b3cbc992e/HWglEr-z4Bry_rKQOTINX9gAH4Yu0/download/9aefba693b774755b8bfb7761d1f3bda/4d7ab85f9b9248beadf7704a8e2345ed
+    second.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/39e49ea2-5ddd-417f-9f83-f6d69e9f0f8f.parquet
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/trafic-routier-sections-de-comptage-departement-du-loiret-2025/", says: ['"license": "lov2"', '4d7ab85f9b9248beadf7704a8e2345ed', '39e49ea2-5ddd-417f-9f83-f6d69e9f0f8f']}
+  publisher_catalogue.json: {url: "https://dcat.isogeo.com/1742fb942d7b4756b9778c3b3cbc992e/HWglEr-z4Bry_rKQOTINX9gAH4Yu0", says: ['"identifier":"9aefba693b774755b8bfb7761d1f3bda","license":"Licence Ouverte v2.0"']}
+
+read: >-
+  select * exclude geom, ST_Transform(case when len(ST_Dump(geom)) = 1 then (ST_Dump(geom))[1].geom else geom end, 'EPSG:2154', 'EPSG:4326') as line
+  from (select * replace (geom::geometry as geom) from ST_Read('/vsizip/{dir}/sections.zip/TRAFIC_SECTION_2025.shp'))
+
+columns:
+  source_record_id: id_trafic
+  road_ref: "regexp_replace(route, '^\\d+ ([A-Z]+)0*', '\\1')"
+  route_id: route
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  length_source_m: cumulf - cumuld
+  year: cptge_year
+  geometry: line
+
+extra:
+  count_method: "case type when 'Permanent' then 'permanent counter' when 'Temporaire' then 'temporary counter' end"
+  count_site: nom_site
+  network_category: categorie
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: mja_tv::varchar
+    basis: "case value_type when 'Comptée' then 'counted' when 'Estimée' then 'estimated' else 'unknown' end"
+    valid_range: [1, 200000]
+    extra:
+      heavy_vehicles_per_day: mja_pl
+      heavy_share_pct: p_pl
+
+areas: {FR-45: }
+
+expected:
+  traffic: {rows: "select count(*) from '{dir}/second.parquet'"}
+
+sample:                                   # its lines have no commas between the points
+  against: the export of the publisher's map service, made by data.gouv.fr
+  max_offset_m: 0.2                       # it is rounded to 0.1 m
+  by_shape: true                          # a few lines have another number of points
+  sql: >-
+    select id_trafic, mja_tv::varchar, ST_Transform(ST_GeomFromText(regexp_replace(Shape, '([\d.]+) ([\d.]+) ', '\1 \2, ', 'g')), 'EPSG:2154', 'EPSG:4326') from '{dir}/second.parquet' where id_trafic in ({ids})

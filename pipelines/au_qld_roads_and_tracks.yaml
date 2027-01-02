@@ -1,0 +1,63 @@
+# Queensland Roads and Tracks, the state's own map of its roads: sealed or unsealed. The original of the Queensland part of au_ga_national_roads_attributes; segment_id is its `contributor_id`.
+# Code lists: the data dictionary of November 2025 (licence_evidence). "Sealed" there is a surface of brick, concrete or asphalt, "Unsealed" any other. Left out: walkways, bikeways, malls, ferries and tracks that are not for vehicles; roads that are
+# proposed, being built or closed; "Paper Road". lane_count says only whether two vehicles can pass each other and is not taken. `private_road` is the publisher's user_access "Private"; more roads are "Restricted" or have a gate (class Restricted).
+# "One Way To From" is along the line, as the dictionary's words "in the direction of the vector" say and the national table has it.
+id: au_qld_roads_and_tracks
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/RoadsAndTracks/MapServer/10
+      columns: objectid,segment_id,road_id,road_name_full,class,sub_class,surface_type,op_status_ind,record_status,user_access,trafficability,travel_direction,seasonality,road_zone,ste_route_no,nat_route_no,lga_name_left,pos_accuracy,last_edited_date
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://www.data.qld.gov.au/dataset/queensland-roads-and-tracks", says: ['Creative Commons Attribution 4.0', 'https://creativecommons.org/licenses/by/4.0/']}
+  dictionary.pdf: {url: "https://www.qld.gov.au/__data/assets/pdf_file/0030/563457/roads-tracks-data-dictionary.pdf", says: ['maintained using information from various sources']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'class' not in ('Walkway', 'Bikeway', 'Mall', 'Ferry') and coalesce(p->>'sub_class', '') not in ('Non vehicular track', 'Shared use track', 'Passenger ferry', 'Vehicular ferry')
+  and coalesce(p->>'op_status_ind', '') not in ('Proposed', 'Under Construction', 'Closed') and coalesce(p->>'record_status', '') <> 'P' and coalesce(p->>'surface_type', '') not in ('Paper Road', 'Water')
+
+columns:
+  source_record_id: p->>'segment_id'
+  route_id: p->>'road_id'
+  road_name: nullif(trim(p->>'road_name_full'), '')
+  road_ref: "coalesce(nullif(trim(p->>'nat_route_no'), ''), nullif(trim(p->>'ste_route_no'), ''))"
+  county: nullif(trim(p->>'lga_name_left'), '')
+  direction: "case p->>'travel_direction' when 'Bi directional' then 'both' when 'One Way To From' then 'forward' when 'One Way From To' then 'backward' when 'One Way' then 'one_way' else 'unknown' end"
+  road_type: "case when p->>'sub_class' in ('Ramp', 'Slip') then 'ramp' when p->>'travel_direction' like 'One Way%' then 'one_way' when p->>'travel_direction' = 'Bi directional' then 'two_way' end"
+  functional_class: "case p->>'class' when 'Motorway' then 'motorway' when 'Highway' then 'highway' when 'Secondary' then 'secondary' when 'Connector' then 'connector' when 'Local' then 'local' when 'Restricted' then 'restricted_access' when 'Track' then 'track' when 'Busway' then 'busway' end"
+  functional_class_original: p->>'class'
+  geometry: line
+
+flags:
+  private_road: coalesce(p->>'user_access' = 'Private', false)
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(p->>'surface_type', 'Unknown')", codes: {Sealed: paved, Unsealed: unpaved, Boardwalk: wood, Other: other}}
+    extra:
+      object_id: p->>'objectid'           # row number in the service
+      sub_class: "nullif(nullif(p->>'sub_class', 'Unknown'), 'NA')"
+      user_access: nullif(p->>'user_access', 'Unknown')
+      trafficability: nullif(p->>'trafficability', 'Unknown')
+      closed_in_season: case when p->>'seasonality' = 'T' then true end
+      record_date: strftime(epoch_ms((p->>'last_edited_date')::bigint), '%Y-%m-%d')
+
+areas: {AU-QLD: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 538780, values: {surface: select 538780}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: "extra->>'object_id'", url: "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/RoadsAndTracks/MapServer/10/query", params: {objectIds: "{ids}", outFields: "segment_id,surface_type", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'segment_id', 'surface=' || nullif(p->>'surface_type', 'Unknown'), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

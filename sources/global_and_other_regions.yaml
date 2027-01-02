@@ -1,0 +1,3644 @@
+# Global sources, and countries outside the US, Canada and Europe. Checked 2026-12-21. Schema: ../SCHEMA.md
+# The Overture baseline table and the list of gaps are in the comment block at the end.
+
+- id: global_overture_segments
+  name: Overture Maps transportation segments, speed_limits (BASELINE)
+  publisher: Overture Maps Foundation
+  region: Global
+  kind:
+  - speed_limit
+  landing_url: https://docs.overturemaps.org/guides/transportation/
+  data_url: s3://overturemaps-us-west-2/release/2026-12-16.0/theme=transportation/type=segment/
+  format: geoparquet
+  license:
+    name: Open Database License 1.0
+    spdx: ODbL-1.0
+    url: https://opendatacommons.org/licenses/odbl/1-0/
+    dataset_terms_url: https://docs.overturemaps.org/attribution/
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © OpenStreetMap contributors, Overture Maps Foundation
+    share_alike: 'yes'
+    other_conditions: null
+    third_party: OpenStreetMap; the attribution page also names TomTom data
+    evidence: 'Attribution page: ''Transportation. License for theme: ODbL. © OpenStreetMap contributors. Available under the Open Database License. Data from TomTom.'' Independent
+      check 2026-12-21: The transportation theme is ODbL.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: speed_limits[].max_speed{value,unit}, .between (linear range), .when (heading, vehicle, time), class, subclass, sources
+  size: Measured in 8 boxes only, release 2026-12-16.0, subtype=road; see the BASELINE table at the end of this file. Planet not scanned.
+  populated_pct: null
+  updated: '2026-12-16'
+  cadence: monthly
+  coverage_notes: 'Share of km of all road classes with a max_speed: Sydney 23.2, Auckland 22.2, Sao Paulo 17.1, Oslo region 15.8, Tokyo
+    23 wards 13.3, eastern Massachusetts 12.4, Johannesburg 12.3, Delhi 3.2. Share on drivable classes (motorway to living_street, without
+    service and tracks): Auckland 70.3, Sydney 52.6, Oslo 48.0, Massachusetts 29.5, Tokyo 24.3, Sao Paulo 22.0, Johannesburg 17.3, Delhi
+    4.2.'
+  quality_notes: No segment 'sources' entry in the 8 boxes names a speed property, so no separately sourced limits are visible; that
+    the values come from OSM maxspeed is an inference. TomTom adds geometry (47,441 of 411,861 Delhi segments) in every box except Tokyo.
+    km counts both carriageways and links.
+  match_notes: This is the target network.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: the baseline that a new source has to beat'
+
+- id: global_osm_maxspeed
+  name: OpenStreetMap maxspeed tag
+  publisher: OpenStreetMap contributors
+  region: Global
+  kind:
+  - speed_limit
+  landing_url: https://wiki.openstreetmap.org/wiki/Key:maxspeed
+  data_url: https://taginfo.openstreetmap.org/api/4/key/stats?key=maxspeed
+  format: osm pbf / api
+  license:
+    name: Open Database License 1.0
+    spdx: ODbL-1.0
+    url: https://opendatacommons.org/licenses/odbl/1-0/
+    dataset_terms_url: https://www.openstreetmap.org/copyright
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © OpenStreetMap contributors
+    share_alike: 'yes'
+    other_conditions: null
+    third_party: OpenStreetMap
+    evidence: 'Copyright page: ''OpenStreetMap is open data, licensed under the Open Data Commons Open Database License (ODbL)''.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: maxspeed (km/h unless a unit is given), maxspeed:forward/backward, maxspeed:conditional, source:maxspeed
+  size: 'taginfo, data until 2026-12-21: 22,598,977 ways carry maxspeed (includes railways and other non-roads); 21,379,811 objects
+    carry both highway and maxspeed, 6.97% of all highway-tagged objects (nodes included); 2,750,674 carry highway and source:maxspeed.
+    km not measured.'
+  populated_pct: null
+  updated: '2026-12-21'
+  cadence: continuous
+  coverage_notes: Share is by object count, not km, and the denominator includes footways, tracks and highway=* nodes, so it understates
+    coverage of drivable roads. Use the Overture km table for that.
+  quality_notes: Mixes posted limits with statutory values typed in by mappers; source:maxspeed says which on only a minority of objects.
+  match_notes: Already in Overture through OSM.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: the baseline''s origin, not a new source'
+
+- id: global_osm_legal_default_speeds
+  name: OSM legal default speed limits by country and road type
+  publisher: westnordost and OSM wiki contributors
+  region: Global (country and region level)
+  kind:
+  - speed_limit
+  landing_url: https://github.com/westnordost/osm-legal-default-speeds
+  data_url: https://raw.githubusercontent.com/westnordost/osm-legal-default-speeds/master/demo/distribution/legal_default_speeds.json
+  format: json
+  license:
+    name: CC BY-SA 2.0 (data); BSD-3-Clause (code)
+    spdx: CC-BY-SA-2.0
+    url: https://creativecommons.org/licenses/by-sa/2.0/
+    dataset_terms_url: https://github.com/westnordost/osm-legal-default-speeds
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: OpenStreetMap wiki contributors
+    share_alike: 'yes'
+    other_conditions: null
+    third_party: OpenStreetMap wiki
+    evidence: 'README and the JSON metadata both state ''Creative Commons Attribution-ShareAlike 2.0'' for the data. Independent check 2026-12-21: A different share-alike licence
+      from ODbL; the two cannot simply be merged.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: none
+  fields: country or region code -> list of {name, tags{maxspeed, maxspeed:hgv, ...}}, plus tag filters for each road type
+  size: 'Counted in the JSON: 242 country or region codes, 160 distinct country prefixes, 1,212 rules'
+  populated_pct: null
+  updated: '2026-02-04'
+  cadence: occasional (wiki revision 2951812 in this build)
+  coverage_notes: STATUTORY defaults, not posted limits.
+  quality_notes: Taken from a wiki page; the rules depend on OSM tags (urban/rural, lit, lanes, zone:traffic) that are often missing
+    on segments.
+  match_notes: 'Rule-based: needs country, urban/rural and class per segment, no geometry join.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: the only machine-readable worldwide fill for unsigned roads; keep it in a separate ''statutory'' column'
+
+- id: global_mapillary_traffic_signs
+  name: Mapillary traffic sign detections (map features API)
+  publisher: Mapillary (Meta)
+  region: Global, where imagery exists
+  kind:
+  - speed_limit
+  landing_url: https://www.mapillary.com/developer/api-documentation
+  data_url: https://graph.mapillary.com/map_features
+  format: api / vector tiles
+  license:
+    name: Mapillary Terms of Use
+    spdx: LicenseRef-Mapillary-Terms
+    url: https://www.mapillary.com/terms
+    dataset_terms_url: https://www.mapillary.com/terms
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: Mapillary, with logo and link, for extracted data
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'Terms s.11: applications must ''materially supplement'' the content ''(and not to merely redistribute Content...)''. s.13: ''we permit you and others to use the
+      Mapillary Services, and all Content included therein, to develop, edit and contribute content to OpenStreetMap or the Overture Maps Foundation.'' So using detections to
+      contribute limits to Overture or OSM is expressly allowed; publishing the raw detections, or a stand-alone derived limits file, is not clearly allowed. Independent check
+      2026-12-21: "not to merely redistribute Content". Bars plain redistribution; treat as not usable for a public copy.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: point
+  fields: object_value (for example regulatory--maximum-speed-limit-50--g1), geometry, aligned_direction, first_seen_at, last_seen_at
+  size: 'Not measured: the API needs an access token and no account was used'
+  populated_pct: null
+  updated: null
+  cadence: continuous
+  coverage_notes: The help centre (search snippet only, not opened) claims about 1,500 sign classes in about 100 countries.
+  quality_notes: POSTED signs, machine-detected. False positives, removed signs and end-of-limit signs need handling.
+  match_notes: 'Hard: sign point plus facing direction has to be propagated along the road until the next sign.'
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'high: the only worldwide source of posted limits, with explicit permission for Overture contributions; needs a token that
+    the owner would have to create'
+
+- id: global_mapillary_traffic_sign_dataset
+  name: Mapillary Traffic Sign Dataset (MTSD)
+  publisher: Mapillary (Meta)
+  region: Global sample of images
+  kind:
+  - speed_limit
+  landing_url: https://www.mapillary.com/dataset/trafficsign
+  data_url: null
+  format: images + json annotations
+  license:
+    name: Research and commercial editions; terms not readable without an account
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.mapillary.com/dataset/trafficsign
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'arXiv 1909.04422 describes it as freely available for academic research; the Mapillary blog of 2019-06-27 says it comes in a commercial and a research edition.
+      Both seen as search excerpts; the dataset page gave no licence text to curl. Independent check 2026-12-21: Page shows no text without scripts; terms need an account.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher not reachable'
+  geometry: none
+  fields: bounding boxes and sign class per image
+  size: About 100,000 images, 313 classes (paper, read as a search excerpt; the Springer abstract says 105,000 and 400)
+  populated_pct: null
+  updated: null
+  cadence: static
+  coverage_notes: Training data for a detector, not a map of limits.
+  quality_notes: Of use only if we train our own sign reader.
+  match_notes: Not joinable to roads.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: model training material only'
+
+- id: global_eth_aadt_extraurban
+  name: Global extra-urban road traffic (AADT) estimates 1975-2015
+  publisher: ETH Zurich (van Strien and Gret-Regamey)
+  region: Global, extra-urban highways, primary and secondary roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.research-collection.ethz.ch/handle/20.500.11850/666313
+  data_url: https://doi.org/10.3929/ethz-b-000666313
+  format: zip (network files)
+  license:
+    name: Open Database License 1.0
+    spdx: ODbL-1.0
+    url: https://opendatacommons.org/licenses/odbl/1-0/
+    dataset_terms_url: https://www.research-collection.ethz.ch/handle/20.500.11850/666313
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: van Strien and Grêt-Regamey, ETH Zurich, DOI 10.3929/ethz-b-000666313 (CC BY 4.0); GRIP4; © OpenStreetMap contributors
+    share_alike: 'yes'
+    other_conditions: null
+    third_party: 'GRIP4 roads; GRIP paper (doi 10.1088/1748-9326/aabd42): "In total 35% of the global road length in GRIP is derived from OpenStreetMap"'
+    evidence: 'Independent check 2026-12-21: "The roads for the years 2000 and 2015 were taken directly from GRIP4". Labelled CC BY 4.0. PBL labels GRIP4 CC-0 while saying it
+      uses OpenStreetMap; the stricter wins. The first reading said yes: Landing page, Data Rights / License: ''Creative Commons Attribution 4.0 International''; DataCite metadata
+      for the DOI agrees.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT median with 5% and 95% prediction bounds for 1975, 1990, 2000, 2015
+  size: 'From the paper, not measured: 3,300,765 edges and 7,250,674 km in 2015. Listed ZIP size 3,141 MB, not downloaded.'
+  populated_pct: null
+  updated: 2015 (reference year; corrected version published 2026)
+  cadence: static
+  coverage_notes: Uses the GRIP4 network; urban roads left out.
+  quality_notes: MODELLED. Only 99,328 edges (3.0%) in 46 countries have an empirical AADT; pseudo-R2 0.74 in validation (paper, https://pmc.ncbi.nlm.nih.gov/articles/PMC11078983/).
+    Take the corrected version, not the older ZIP.
+  match_notes: 'Moderate to hard: GRIP4 geometry is generalised and older than Overture.'
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: the only open global volume layer found, but modelled and for 2015'
+
+- id: global_utd19
+  name: UTD19 urban traffic detector data
+  publisher: ETH Zurich, IVT
+  region: 40 cities worldwide
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://utd19.ethz.ch/
+  data_url: null
+  format: csv after sign-up
+  license:
+    name: CC BY-NC-SA 4.0
+    spdx: CC-BY-NC-SA-4.0
+    url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    dataset_terms_url: https://utd19.ethz.ch/
+    redistribute: non_commercial
+    commercial_use: 'no'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: https://doi.org/10.1038/s41598-019-51539-5
+    share_alike: 'yes'
+    other_conditions: null
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "used only for academic and/or non-commercial purposes". The first reading said no: Site: ''The data will be used only for academic
+      and/or non-commercial purposes''. DataCite lists CC BY-NC-SA 4.0 for DOI 10.3929/ethz-b-000437802.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: point
+  fields: flow, occupancy, speed (some cities), 3 to 5 minute interval
+  size: Site states over 20,000 stationary detectors in 40 cities; not measured
+  populated_pct: null
+  updated: '2019'
+  cadence: static
+  coverage_notes: 2017 to 2019.
+  quality_notes: Counted. Needs sign-up, not done.
+  match_notes: Detector points with lane data.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: non-commercial, old'
+
+- id: global_here_traffic4cast_mets10
+  name: Traffic4cast inputs and MeTS-10 metropolitan segment speeds
+  publisher: HERE Technologies and IARAI
+  region: 10 cities (Antwerp, Bangkok, Barcelona, Berlin, Chicago, Istanbul, London, Madrid, Melbourne, Moscow)
+  kind:
+  - observed_speed
+  landing_url: https://github.com/iarai/MeTS-10
+  data_url: https://developer.here.com/sample-data
+  format: zip (hdf5, parquet)
+  license:
+    name: Not stated for the data; code is Apache-2.0
+    spdx: null
+    url: null
+    dataset_terms_url: https://github.com/iarai/MeTS-10
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: HERE Technologies, IARAI
+    share_alike: null
+    other_conditions: null
+    third_party: HERE Technologies probe data
+    evidence: 'GitHub reports Apache-2.0 for the iarai/MeTS-10 and iarai/NeurIPS2022-traffic4cast repositories, which covers the code. The READMEs send users to HERE sample data
+      for the inputs and show no data licence. Independent check 2026-12-21: README states no licence for the data; code licence only.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: median speed per 15 minutes per OSM segment (MeTS-10); gridded speed and vehicle counts (Traffic4cast)
+  size: README lists 0.9 to 4.0 GB per city; not downloaded
+  populated_pct: null
+  updated: '2021'
+  cadence: static
+  coverage_notes: 2019 to 2021, 108 to 361 days per city (paper).
+  quality_notes: Observed probe speeds, not limits; HERE-derived. HERE download terms were not accepted.
+  match_notes: Easy where OSM way ids survive in Overture.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: licence not established, old, ten cities'
+
+- id: global_uber_movement
+  name: Uber Movement (speeds and travel times)
+  publisher: Uber
+  region: About 50 cities, 2016 to 2020
+  kind:
+  - observed_speed
+  landing_url: https://www.uber.com/business/movement-decommissioning
+  data_url: null
+  format: none (decommissioned)
+  license:
+    name: CC BY-NC (from 2017 press coverage)
+    spdx: LicenseRef-CC-BY-NC-unversioned
+    url: null
+    dataset_terms_url: https://www.uber.com/business/movement-decommissioning
+    redistribute: non_commercial
+    commercial_use: 'no'
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: Uber Movement
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'Independent check 2026-12-21: Page returned 406; the product is closed. The first reading said no: movement.uber.com now redirects to a page whose address says
+      ''movement-decommissioning'' (it answered 406 to curl). Coverage from 2017 describes the licence as Creative Commons Attribution Non-Commercial. No official archive found.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher not reachable'
+  geometry: line
+  fields: mean speed per OSM way and hour, when it was live
+  size: Not available
+  populated_pct: null
+  updated: null
+  cadence: discontinued
+  coverage_notes: City count and years are from memory, not checked.
+  quality_notes: Copies held by third parties would still be non-commercial.
+  match_notes: OSM way ids.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: gone, and non-commercial'
+
+- id: nz_nslr_speed_limit_zones
+  name: National Speed Limit Register, speed limit zones
+  publisher: Waka Kotahi NZ Transport Agency
+  region: New Zealand
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=aa376f1f2f3643bdac4d18855229239c
+  data_url: https://services.arcgis.com/CXBb7LAjgIIdcsPt/ArcGIS/rest/services/SpeedLimitZoneFull__View/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=aa376f1f2f3643bdac4d18855229239c
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Waka Kotahi NZ Transport Agency, National Speed Limit Register and AMDS Network Model, CC BY 4.0; roads from NZTA, KiwiRail, LINZ and road authorities
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'licenceInfo on the ArcGIS item of the register: "This work is licensed under a Creative Commons Attribution 4.0 International License", read 2026-12-21 twice
+      and 2026-12-22. The road network the zones are laid over, AMDS Network Model (item f955c118272b462e9ce757405890b87f), has the same licence, read twice on 2026-12-22.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: none
+  fields: speedLimitZoneValue (km/h), category (Permanent, Variable, Seasonal, Temporary), reason, whenEffective, whenIneffective
+  size: 'Queried 2026-12-21: 102,423 records, of which 31,223 are current (whenIneffective empty or in the future). Road km not measured yet.'
+  populated_pct: 100
+  updated: '2026-12-16'
+  cadence: nightly extract (publisher)
+  coverage_notes: 'The legal register for all roads, state highways and local. Records by value: 100 43,466; 50 42,506; 60 4,624; 80 4,383; 30 2,266; 70 2,161; 40 1,970; 20
+    768; 10 132; 110 116; 90 31 (history included).'
+  quality_notes: 'LEGAL limits set by bylaw or register. Geometry is POLYGON zones (the schema has no polygon value, so geometry says none). The publisher notes errors in migrated
+    bylaws compared with signs on the ground. By its description permanent and variable zones never overlap; seasonal and emergency zones lie on top, and so do zones of overpasses,
+    underpasses and intersections. The register is emptied and filled again: on 2026-12-22 (US Eastern time) it had 7,000 records at 00:19, 36,011 at 01:17, 63,000 at 02:22
+    and stood still at 71,060 from 02:44 on, and at 93,438 (28,171 current) from
+    09:21 to at least 12:52, 9% short, so it was not taken. Of 120 random places on the road network 5 had only expired zones, 4 in Southland and
+    1 in Waitaki. fetch refuses fewer than 102,000. The pipeline is prepared and tried on made-up zones:
+    roads from the AMDS Network Model of the same agency (272,441 lines, 147,817 km, fetched whole), cut at zone borders.'
+  match_notes: 'Moderate: polygon overlay on segments, filter to current records, smallest or most specific zone wins; watch side roads clipped at zone edges.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: national legal register, daily, CC BY. Overture already has limits on 70% of drivable km in Auckland, so the gain is largest on residential and rural local
+    roads'
+
+- id: nz_tms_daily_counts
+  name: TMS daily traffic counts, state highways
+  publisher: Waka Kotahi NZ Transport Agency
+  region: New Zealand state highways
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=898e77d403c443c4961ada073d144735
+  data_url: https://services.arcgis.com/CXBb7LAjgIIdcsPt/ArcGIS/rest/services/TMS_Telemetry_Sites/FeatureServer/0
+  format: arcgis_rest (table)
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=898e77d403c443c4961ada073d144735
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Waka Kotahi NZ Transport Agency
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'licenceInfo on the ArcGIS item: ''This work is licensed under a Creative Commons Attribution 4.0 International License''. Independent check 2026-12-21: "This work
+      is licensed under a Creative Commons Attribution 4.0 International License".'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: none
+  fields: startDate, siteID, SiteRef, classWeight (Light, Heavy), laneNumber, flowDirection, trafficCount
+  size: 'Queried: 8,230,064 rows; 995 distinct SiteRef since 2026-11-01'
+  populated_pct: null
+  updated: '2026-12-20'
+  cadence: daily
+  coverage_notes: 2018-01-01 onwards.
+  quality_notes: COUNTED.
+  match_notes: Join SiteRef to nz_state_highway_monitoring_sites for the location.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: large, current, counted, CC BY'
+
+- id: nz_rca_carriageway_volumes
+  name: National Road Centreline Road Controlling Authority data
+  publisher: Waka Kotahi NZ Transport Agency
+  region: New Zealand
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=4b6d67464e6a4dbab432d6c82c0d6d60
+  data_url: https://services.arcgis.com/CXBb7LAjgIIdcsPt/arcgis/rest/services/National_Road_Centreline_Road_Controlling_Authority_data/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=4b6d67464e6a4dbab432d6c82c0d6d60
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Waka Kotahi NZ Transport Agency, National Road Centreline Road Controlling Authority data, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: The values come from the councils and the agency itself ("supplied from individual Road Controlling Authorities (RCA), or councils"). The road lines of the
+      National Road Centreline are partly CoreLogic's, are lent on request for non-commercial use only and are not used here; this file has just the two ends of each carriageway.
+    evidence: 'licenseInfo on the ArcGIS item: "This work is licensed under a Creative Commons Attribution 4.0 International License", and the same in the copyright text of
+      the layer. Read twice on 2026-12-22. The separate item "National Road Centreline data request form" (574bebeafbce4bceac9af3a292120125) has non-commercial terms, but they
+      are for the lines handed out on request.'
+    read_on: '2026-12-22'
+    how: publisher's record or API, read twice
+  origin_of_values:
+    verdict: own
+    said: >-
+      Supplied by the councils and the other road controlling authorities. The file does not tell counts from estimates.
+    url: https://www.arcgis.com/home/item.html?id=4b6d67464e6a4dbab432d6c82c0d6d60
+    read_on: '2026-12-22'
+  geometry: multipoint, the start and end of each carriageway
+  fields: trafficVolume (AADT), hvyVehicleTrafficVolume, hvyVehicleTrafficVolumeP, ONRCClass, surfaceType, width, fullRoadName, startName, endName, carriagewayStart, carriagewayEnd,
+    TAName
+  size: 'Queried 2026-12-22: 140,767 carriageways, 88,798 km by their positions; 123,693 with a volume, 81,742 km'
+  populated_pct: 88
+  updated: 2026-12
+  cadence: monthly
+  coverage_notes: State highways (11,727 km) and the roads of 58 of the 67 districts and cities. Among those missing are Auckland, Christchurch, Dunedin and Lower Hutt.
+  quality_notes: 'AADT "for a carriage way". The file does not say which volumes were counted and which estimated, nor for what year; the date of change is that of the record,
+    and for 57% of the rows it is 2026. On divided state highways each side has a volume of its own: in 209 places it was compared with the undivided road beside it, and the
+    median is one half, but in 31 places the side has the same volume as the whole road. Only the two ends of a carriageway are given, so lines are straight: 73,286 km, against
+    81,742 km by the publisher''s positions. 785 carriageways start and end at the same point. For 47 the ends are farther apart than the road is long; they are flagged place_doubtful.'
+  match_notes: Only the two ends are given. The publisher's open AMDS Network Model has road lines, but no shared id was looked for.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'high: volumes for nearly the whole network, CC BY'
+
+- id: nz_state_highway_monitoring_sites
+  name: State highway traffic monitoring sites with AADT
+  publisher: Waka Kotahi NZ Transport Agency
+  region: New Zealand state highways
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=b90f8908910f44a493c6501c3565ed2d
+  data_url: https://services.arcgis.com/CXBb7LAjgIIdcsPt/ArcGIS/rest/services/Assets_SHTrafficMonitoringSites/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=b90f8908910f44a493c6501c3565ed2d
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Waka Kotahi NZ Transport Agency
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'licenceInfo on the ArcGIS item: ''This work is licensed under a Creative Commons Attribution 4.0 International License''. Independent check 2026-12-21: "This work
+      is licensed under a Creative Commons Attribution 4.0 International License".'
+    read_on: '2026-12-24'
+    how: 'publisher''s record, read twice: 2026-12-21 and again on 2026-12-24 before the conversion'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The agency's own count sites on state highways: "The daily counts at non-continuous sites are adjusted using values from continuous sites".
+    url: https://www.arcgis.com/home/item.html?id=b90f8908910f44a493c6501c3565ed2d
+    read_on: '2026-12-24'
+  geometry: point
+  fields: sh, rs, rp (linear reference), siteref, lane (Both, Inc, Dec, Ramp), type, accepteddays, percentheavy, aadt1yearago to aadt5yearsago
+  size:
+    rows: 1997
+    rows_how: sites of the newer list with a volume in one of its five years, counted with Python; the layer has 4,102 rows, which are two lists of the same sites, a year apart
+    road_km: null
+    road_km_how: null
+  populated_pct: 97
+  updated: '2026-10-08'
+  cadence: yearly
+  coverage_notes: State highways only, ramps among them; the newest volume is of "1 year ago" at 1,794 sites, of "2 years ago" at 128, of "3 years ago" at 75.
+  quality_notes: >-
+    The layer names no years, so `year` is empty; "1 year ago" is most likely 2025, concluded from the day of the last edit and from the fall of 2021 in Auckland. "Virtual" sites (157 with a value for "1 year ago") have no equipment, and how their number is made is not said. The agency's manual
+    is closed to scripts (403).
+  match_notes: Point on a numbered highway, with the distance from a reference station.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: the only open counts of the state highways with a clear licence; nz_rca_carriageway_volumes waits'
+
+- id: nz_auckland_road_signs
+  name: Auckland Transport roading service, signs
+  publisher: Auckland Transport
+  region: Auckland
+  kind:
+  - speed_limit
+  landing_url: https://services2.arcgis.com/JkPEgZJGxhSjYOo0/arcgis/rest/services/RoadingService/FeatureServer
+  data_url: https://services2.arcgis.com/JkPEgZJGxhSjYOo0/arcgis/rest/services/RoadingService/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=d43c489e7027489b88bcdedffc3be6c6
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Auckland Transport
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "This work is licensed under a Creative Commons Attribution 4.0 International License". Upgraded: ArcGIS item "Roading Service" d43c489e7027489b88bcdedffc3be6c6
+      has the same service URL as our record and carries the licence. Its text sends users to the national register for speed limits. The first reading said unclear: The service
+      only shows the copyright text ''Auckland Transport''; no licence text found on it.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: sign_type (RG 1-50 and so on), side, road_name, road_id, legend_note
+  size: 'Queried: 193,820 signs of all types. A loose filter found 434 RG 1-50, 62 RG 1-60 and a few others; full number of limit signs
+    not established'
+  populated_pct: null
+  updated: '2026-12-19'
+  cadence: null
+  coverage_notes: Asset inventory of Auckland Transport.
+  quality_notes: POSTED signs, most of them probably not caught by the filter used.
+  match_notes: Point signs, no facing direction seen.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: licence unknown and the register covers the same roads'
+
+- id: au_nsw_speed_zones
+  name: NSW Speed Zones
+  publisher: Transport for NSW
+  region: New South Wales
+  kind:
+  - speed_limit
+  landing_url: https://opendata.transport.nsw.gov.au/data/dataset/speed-zones
+  data_url: https://opendata.transport.nsw.gov.au/data/dataset/4253a054-b377-4b5b-83d1-71385bb6ff33/resource/72cd0f29-f231-4c8c-a885-595946f3f202/download/speedzones.zip
+  format: shapefile, csv
+  license:
+    name: CC BY 4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    redistribute: 'yes'
+    attribution: Speed Zones, Transport for NSW, licensed under CC BY 4.0
+    evidence: 'Publisher''s licence page opendata.transport.nsw.gov.au/datalicence read 2026-12-21: data is ''licensed under a Creative Commons Attribution 4.0 License'', which
+      ''allows for redistribution and reuse of a licensed work on the condition that Transport for NSW is attributed as the source''. The dataset page says ''Creative Commons
+      Attribution''.'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: Transport for NSW must be attributed as the source; no wording is prescribed. Say that changes were made (CC BY 4.0, section 3(a)). The dataset record
+      says only "Creative Commons Attribution"; the version is on the data licence page.
+    third_party: null
+    read_on: '2026-12-21'
+    spdx: CC-BY-4.0
+    dataset_terms_url: https://opendata.transport.nsw.gov.au/datalicence
+    how: publisher's data licence page and dataset record
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      Transport for NSW names itself as the source. How the zones are recorded is not described.
+    url: https://data.nsw.gov.au/data/dataset/2-road-and-speed-data
+    read_on: '2026-12-22'
+  geometry: line
+  fields: Speed (km/h), Type (zone type), Direction (Both Directions or One Way), Status. No road name and no id
+  size: 'Measured on the full file of 2026-12-21: 448,114 lines, 207,910 km; 205,279 km counting overlapping zones once. Divided roads are two lines: 37% of the 110 km/h length
+    has a parallel line within 45 m.'
+  populated_pct: 100
+  updated: '2026-12-21'
+  cadence: daily
+  coverage_notes: 'All roads. km by type: Default 139,982; Ordinary Permanent 64,513; School 2,184; High Pedestrian 524; Local Traffic 463; Variable 185; Shared 45; Wet Weather
+    11; School Bus 3. Includes 81.5 km on Norfolk Island and 10.6 km on Lord Howe Island.'
+  quality_notes: 'The NSW Speed Zoning Standard (TS 03631:2.0) calls the default limits ''statutory'', applying ''in the absence of a sign posted speed limit'', and says speed
+    zones ''shall be signposted'': so ''Default'' is the statutory default and the other types are posted. School, variable, wet weather and school bus zones hold only at times
+    that this file does not give (the separate school zones file has theirs), and lie on top of the ordinary zone. 447,901 lines have direction Both. The shapefile is in Web
+    Mercator: measure length on the ellipsoid, or it is 19% too long. About 210 rows are on Norfolk Island, and 12 short pieces lie in Queensland, 30 to 40 km across the border.'
+  match_notes: 'Easy to moderate: line to line; a zone can span many segments.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: whole state, daily, marks posted against default. Overture has limits on 52.6% of drivable km in Sydney'
+
+- id: au_nsw_traffic_volume_counts
+  name: NSW roads traffic volume counts
+  publisher: Transport for NSW
+  region: New South Wales
+  kind:
+  - traffic_volume
+  landing_url: https://opendata.transport.nsw.gov.au/data/dataset/nsw-roads-traffic-volume-counts-api
+  data_url: https://opendata.transport.nsw.gov.au/data/dataset/ef2b0bd2-db1e-48f3-9ea1-2bb9e6bc6504/resource/cba9a012-c305-414e-b848-f0e3aad18d97/download/road_traffic_counts_yearly_summary.csv
+  format: csv, api
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://opendata.transport.nsw.gov.au/datalicence
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Transport for NSW
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Publisher''s licence page opendata.transport.nsw.gov.au/datalicence read 2026-12-21: data is ''licensed under a Creative Commons Attribution 4.0 License'', which
+      ''allows for redistribution and reuse of a licensed work on the condition that Transport for NSW is attributed as the source''. The dataset page says ''Creative Commons
+      Attribution''. Independent check 2026-12-21: "allows for redistribution and reuse of a licensed work on the condition that Transport for NSW is attributed as the source".
+      Each dataset record in the portal API has licence id cc-by; the page applies "unless otherwise stated".'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: point
+  fields: station_key, year, period (ALL DAYS, WEEKDAYS, AM PEAK...), traffic_direction_name, classification_type, traffic_count, data_availability;
+    the station file has WGS84 coordinates
+  size: 'Measured: 276,880 yearly rows for 1,998 station keys, 2006 to 2026 (10,272 rows for 2026); 1,783 rows in the station file'
+  populated_pct: null
+  updated: '2026-12-21'
+  cadence: daily (portal date)
+  coverage_notes: Permanent and sample stations.
+  quality_notes: COUNTED. A direction of 'PRESCRIBED AND COUNTER' is the two-way total. The station file is smaller than the number
+    of keys, so some counts have no location. On 2026-12-24 every file on the page said "Login to download", and the page warned of faulty sensors and a rebuild.
+  match_notes: 'Easy: points with road name.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: counted, current, small file'
+
+- id: au_vic_speed_zones
+  name: Victoria Speed Zones
+  publisher: Department of Transport and Planning, Victoria
+  region: Victoria
+  kind:
+  - speed_limit
+  landing_url: https://discover.data.vic.gov.au/dataset/speed-zones
+  data_url: https://opendata.transport.vic.gov.au/dataset/975b80b9-e530-46e2-80a5-54002765e81a/resource/1c3de5e6-f131-407a-974a-94a8ee45dcfd/download/speed_zones_november_2026.geojson
+  format: geojson
+  license:
+    name: CC BY 4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    redistribute: 'yes'
+    attribution: 'Speed Zones, Department of Transport and Planning, Victoria, licensed under CC BY 4.0'
+    evidence: "Publisher's own page opendata.transport.vic.gov.au/dataset/speed-zones read 2026-12-21: 'License Creative Commons Attribution 4.0'. The state portal page says the same. The portal's API gives the licence id CC-BY-4.0, which allows to 'reproduce and Share the Licensed Material, in whole or in part'."
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: 'The publisher prescribes no wording for the credit; this one names the dataset, the publisher and the licence. Say that changes were made (CC BY 4.0, section 3(a)).'
+    third_party: null
+    read_on: '2026-12-21'
+    spdx: CC-BY-4.0
+    dataset_terms_url: https://opendata.transport.vic.gov.au/dataset/speed-zones
+    how: 'publisher''s dataset record, API and page'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The state's own register of speed signs. The rows carry the numbers of its sign authorisations.
+    url: https://discover.data.vic.gov.au/dataset/speed-zones
+    read_on: '2026-12-22'
+  geometry: line
+  fields: speed_limit (km/h), zone_length (m), direction (compass word, 'Direction of travel the speed zone relates to'), zone_conditions (School, Shop, Seasonal, Side Road Activated Speed or Normal Operation), id; road_name, road_type, suburbs, lgas and postcodes on under 3% of rows
+  size: 'Measured on the full November 2026 file: 471,923 features, 427,583 km. A road is drawn once per direction on the same line, so counted once it is 216,238 km. Divided roads are two lines: at least 57% of the 110 km/h length has a parallel line within 45 m.'
+  populated_pct: 100
+  updated: 2026-11
+  cadence: roughly monthly
+  coverage_notes: 'Publisher: ''every road in Victoria''. 329,250 km of the rows are at 100 km/h and 62,024 km at 50 km/h.'
+  quality_notes: >-
+    Publisher: the value 'is always the lowest value at any point in time throughout the 24 hour period', so school and shop zones show their lowest limit; 8,969 rows (1,588 km) carry such a condition, without its hours,
+    and the limit for the rest of the day is missing. speed_zone_change_request_id is filled on 13,904 rows: 10,866 numbers begin with MOA (memorandum of authorisation, needed to put up a speed limit sign), 3,038 with
+    GCR (explained nowhere). Zones with an MOA number and another limit than the general 50 and 100, 3,033 km of road, were most likely set by a sign; no field says so, so the
+    basis is unknown on all rows. Signposted and default limits are not told apart, but 17,470 km have
+    another limit than 50 and 100, so somebody must have set it (inferred; flag differs_from_general_limit). Nothing in the file is dated. The March, April and May 2026 files are larger than the rest (670 MB against 476
+    MB); not looked into. 1,239 rows (419 km) repeat another row under an id of their own (`repeated_row`).
+  match_notes: 'Easy to moderate: line to line.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: whole state, CC BY'
+
+- id: au_vic_speed_signs
+  name: Victoria Speed Signs
+  publisher: Department of Transport and Planning, Victoria
+  region: Victoria
+  kind:
+  - speed_limit
+  landing_url: https://discover.data.vic.gov.au/dataset/speed-signs
+  data_url: null
+  format: geojson
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://discover.data.vic.gov.au/dataset/speed-signs
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Department of Transport and Planning, Victoria
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Dataset page licence field: Creative Commons Attribution 4.0 International, linked to creativecommons.org/licenses/by/4.0. Independent check 2026-12-21: "Creative
+      Commons Attribution 4.0 International". Named in each dataset''s own portal API record.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: speed, sign_type, bearing, facing, variable_time_*, road_name
+  size: Total not measured; 647 features sampled from a 169.9 MB file
+  populated_pct: null
+  updated: 2026-08
+  cadence: null
+  coverage_notes: Companion of the speed zones.
+  quality_notes: POSTED signs with bearing.
+  match_notes: Moderate; good for telling posted from default in the zones layer.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: validates the zones layer and gives school zone times'
+
+- id: au_vic_historical_aadt
+  name: Victoria historical annual average daily traffic volume
+  publisher: Department of Transport and Planning, Victoria
+  region: Victoria, declared roads
+  kind:
+  - traffic_volume
+  landing_url: https://discover.data.vic.gov.au/dataset/historical-annual-average-daily-traffic-volume
+  data_url: null
+  format: geojson
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://discover.data.vic.gov.au/dataset/historical-annual-average-daily-traffic-volume
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Department of Transport and Planning, Victoria
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Dataset page licence field: Creative Commons Attribution 4.0 International, linked to creativecommons.org/licenses/by/4.0. Independent check 2026-12-21: "Creative
+      Commons Attribution 4.0 International". Named in each dataset''s own portal API record.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The publisher says that volumes are "either estimated through data processes or actual volumes from data collection". 91% of the length is marked as estimated;
+      the process is not described.
+    url: https://discover.data.vic.gov.au/dataset/historical-annual-average-daily-traffic-volume
+    read_on: '2026-12-22'
+  geometry: line
+  fields: AADT all vehicles, heavy vehicles, estimate flag, one direction per line
+  size: 'Measured on the 2019 file: 14,662 lines, 33 of them exact copies; 48,371 km by direction, 25,788 km of road'
+  populated_pct: 100
+  updated: '2019'
+  cadence: discontinued (2001 to 2019)
+  coverage_notes: Heavy vehicle AADT on 13,973 lines.
+  quality_notes: 'Mostly MODELLED: 12,149 lines (43,984 km by direction) are ''Estimated'', 2,480 lines (4,387 km) are ''Actual''. Seven estimated values stand on 15 or more roads each, 814 lines and 865 km;
+    they are flagged repeated_value.'
+  match_notes: 'Easy: line to line.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: wide coverage but stops at 2019'
+
+- id: au_vic_telemetry_and_tirtl_counts
+  name: Victoria permanent telemetry and TIRTL classified counts
+  publisher: Department of Transport and Planning, Victoria
+  region: Victoria
+  kind:
+  - traffic_volume
+  landing_url: https://opendata.transport.vic.gov.au/organization/roads
+  data_url: null
+  format: csv
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://opendata.transport.vic.gov.au/organization/roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Department of Transport and Planning, Victoria
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Dataset page licence field: Creative Commons Attribution 4.0 International, linked to creativecommons.org/licenses/by/4.0. Independent check 2026-12-21: "Creative
+      Commons Attribution 4.0 International". Named in each dataset''s own portal API record.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: 15-minute volume by class and lane
+  size: 'Site files: 407 lines (TIRTL) and 63 lines (telemetry); counts not opened'
+  populated_pct: null
+  updated: 2026-12
+  cadence: daily to monthly
+  coverage_notes: Main roads.
+  quality_notes: COUNTED.
+  match_notes: Points.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: few sites, current; fills the gap after 2019'
+
+- id: au_vic_traffic_signal_volume
+  name: Victoria traffic signal volume data (SCATS)
+  publisher: Department of Transport and Planning, Victoria
+  region: Victoria, signalised intersections
+  kind:
+  - traffic_volume
+  landing_url: https://discover.data.vic.gov.au/dataset/traffic-signal-volume-data
+  data_url: null
+  format: zip (csv)
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://discover.data.vic.gov.au/dataset/traffic-signal-volume-data
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Department of Transport and Planning, Victoria
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Dataset page licence field: Creative Commons Attribution 4.0 International, linked to creativecommons.org/licenses/by/4.0. Independent check 2026-12-21: "Creative
+      Commons Attribution 4.0 International". Named in each dataset''s own portal API record.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: volume per detector per 15 minutes
+  size: October 2026 ZIP is 141 MB; not opened
+  populated_pct: null
+  updated: 2026-10
+  cadence: monthly
+  coverage_notes: Signalised intersections.
+  quality_notes: COUNTED by loops; faults and double counts are typical of SCATS and were not assessed.
+  match_notes: 'Hard: detector to approach mapping needed.'
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: dense urban counts, much work'
+
+- id: au_qld_speed_limits_by_lga
+  name: Queensland speed limits by local government area
+  publisher: Department of Transport and Main Roads, Queensland
+  region: Queensland
+  kind:
+  - speed_limit
+  landing_url: https://www.data.qld.gov.au/dataset/b4a3f5d5-f3ac-4382-ae93-0c97293c8b69
+  data_url: null
+  format: csv
+  license:
+    name: Not specified (was Creative Commons Attribution 4.0 on 2026-12-21)
+    spdx: null
+    url: null
+    dataset_terms_url: https://data.gov.au/data/dataset/b4a3f5d5-f3ac-4382-ae93-0c97293c8b69
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: State of Queensland (Department of Transport and Main Roads)
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Since 2026-12-23 data.gov.au says "License Not Specified" for all 64 files; asked for in EMAILS12.md, letter 2. Before that: Portal licence field: Creative Commons Attribution 4.0, taken from the data.gov.au listing. On 2026-12-21 the Queensland dataset page redirected to a login, so
+      it could not be confirmed there. Independent check 2026-12-21: "cc-by-4". Publisher page not confirmed: the Queensland API now answers 403 ''User not authorised to read
+      package'' and the page goes to a login. Yes rests on the national portal data.gov.au record harvested from Queensland (cc-by-4). The publisher seems to have withdrawn it,
+      the files return 403, and the title says ''Point in time - Not updated''.'
+    read_on: '2026-12-23'
+    how: 'independent check: a national portal or other copy, not the publisher''s own page'
+  geometry: none
+  fields: null
+  size: 64 CSV files listed, one per local government area; downloads returned HTTP 403, so not opened
+  populated_pct: null
+  updated: '2020'
+  cadence: none
+  coverage_notes: Collected in 2019 and 2020.
+  quality_notes: 'Publisher: ''No further updates planned'' and ''Speed zones or links not available''. Licence taken from the data.gov.au
+    listing.'
+  match_notes: Unknown.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: broad, old, needs a browser download to judge'
+
+- id: au_qld_traffic_census
+  name: Queensland traffic census AADT 2025 (with speed limit)
+  publisher: Department of Transport and Main Roads, Queensland
+  region: Queensland state-controlled roads
+  kind:
+  - traffic_volume
+  - speed_limit
+  landing_url: https://www.data.qld.gov.au/dataset/5d74e022-a302-4f40-a594-f1840c92f671
+  data_url: https://www.data.qld.gov.au/dataset/5d74e022-a302-4f40-a594-f1840c92f671/resource/dd96f1cd-f7ee-4c00-b5bc-2eb4f0b16952/download/aadt_2025.xlsx
+  format: xlsx
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.data.qld.gov.au/dataset/5d74e022-a302-4f40-a594-f1840c92f671
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: State of Queensland (Department of Transport and Main Roads)
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Queensland portal dataset page (Transport and Main Roads) read 2026-12-21: ''License Creative Commons Attribution 4.0''. Independent check 2026-12-21: Queensland
+      portal API record for this dataset names CC-BY-4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The state's own "traffic census for the Queensland state-declared road network". A field gives the year in which the data behind a value "was actually
+      collected at this site".
+    url: https://www.data.qld.gov.au/dataset/5d74e022-a302-4f40-a594-f1840c92f671
+    read_on: '2026-12-22'
+  geometry: linear_ref
+  fields: AADT, percent heavy, SPEED_LIMIT (km/h), direction (with, against, both gazettal), start and end chainage and coordinates, collection year
+  size: 'Measured: 7,155 rows, 174 of them exact copies; 6,981 volumes (three for each of 2,327 segments, 33,472 km) and a posted limit at 2,255 of 2,306 count sites'
+  populated_pct: 97.5
+  updated: '2026-08-06'
+  cadence: annual
+  access_notes: "Open the pages in a browser. Their download links lead on to /ckan-opendata-attachments-prod/, and the site's robots.txt closes that folder to scripts (Disallow: /ckan-*-attachments-*/, read 2026-12-23). Our copy was fetched on 2026-12-22 at 05:02 UTC by a program that did not look at redirects yet. It stays, as the license is CC BY 4.0, read on the pages, which are open to scripts. The next copy is downloaded by a person."
+  coverage_notes: State-controlled roads. The count is from 2025 on 1,548 segments (24,230 km); on the other 779 it is older, back to 2005, and brought to 2025.
+  quality_notes: 'Estimated yearly averages from a count at a site, applied to its segment. "The posted speed limit at this site" may not hold for the whole segment. The workbook
+    of 2015 to 2025 is an older edition (June 2026): 208 of 6,897 shared rows have another volume and 4 sites another limit. The lines in the publisher''s KML are rough, up to 12 km off; ours do not use them, but
+    are drawn from the state''s 10 m road points.'
+  match_notes: 'No lines in the table. Drawn from the 10 m points of au_qld_road_location_aadt by road section and distance: 1.5 m from the published segment ends in the median,
+    over 100 m at 58 segments.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: volume and limit in one small file'
+
+- id: au_qld_road_location_aadt
+  name: Queensland road location and traffic data (10 m points)
+  publisher: Department of Transport and Main Roads, Queensland
+  region: Queensland state-controlled roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.qld.gov.au/dataset/1c1d8224-0a5e-4a0c-ad6f-025096d206ba
+  data_url: null
+  format: csv
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.data.qld.gov.au/dataset/1c1d8224-0a5e-4a0c-ad6f-025096d206ba
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: State of Queensland (Department of Transport and Main Roads)
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Portal licence field: Creative Commons Attribution 4.0. Independent check 2026-12-21: Queensland portal API record for this dataset names CC-BY-4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: Road_Section_Id, Tdist (chainage), latitude, longitude, AADT
+  size: 'Measured: 3,604,349 points in 663 road sections (305 MB CSV)'
+  populated_pct: 96.7
+  updated: '2026-10-26'
+  cadence: null
+  coverage_notes: State-controlled roads.
+  quality_notes: The same AADT as the census, spread along the road.
+  match_notes: 'Easy: gives the census geometry.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: geometry key for the census'
+
+- id: au_sa_traffic_volumes
+  name: South Australia traffic volumes
+  publisher: Department for Infrastructure and Transport, South Australia
+  region: South Australia, state-maintained roads
+  kind:
+  - traffic_volume
+  landing_url: https://data.sa.gov.au/data/dataset/traffic-volumes
+  data_url: null
+  format: shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://data.sa.gov.au/data/dataset/traffic-volumes
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Government of South Australia
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Dataset page licence: ''Creative Commons Attribution''; no version link read. Independent check 2026-12-21: "Creative Commons Attribution". Portal API record links
+      creativecommons.org/licenses/by/4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      "Estimated traffic volume information along sealed South Australian roads." How the state's department makes the estimates is not said.
+    url: https://data.sa.gov.au/data/dataset/traffic-volumes
+    read_on: '2026-12-22'
+  geometry: line
+  fields: TESECN_VOL (AADT), TESECN_BAS (base year), CV_PERCENT
+  size: 'Measured: 2,721 lines, 2,720 with a volume on 19,187 km, each stretch once'
+  populated_pct: 100
+  updated: '2026'
+  cadence: annual
+  coverage_notes: State roads.
+  quality_notes: AADT ESTIMATES based on counts; base years run from 2004 to 2026, so filter on TESECN_BAS; 305 rows are from before 2021. The files named GDA94 and GDA2020 hold the same coordinates; read as
+    GDA94 they lie within 0.3 m of the National Roads lines.
+  match_notes: 'Easy: line to line.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: full state network, small file'
+
+- id: au_wa_legal_speed_limits
+  name: Main Roads WA Legal Speed Limits
+  publisher: Main Roads Western Australia
+  region: Western Australia, state and local roads
+  kind:
+  - speed_limit
+  landing_url: https://portal-mainroads.opendata.arcgis.com/datasets/mainroads::legal-speed-limits
+  data_url: https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/RIVN_Legal_Speed_Limit_RIMS/FeatureServer/0
+  format: arcgis_rest; also geojson, csv, shapefile from the portal in a browser
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://catalogue.data.wa.gov.au/dataset/mrwa-legal-speed-limits
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: The Commissioner of Main Roads is the creator and owner of the data and licensed material, which is accessed under a Creative Commons Attribution Licence. This
+      licence includes a disclaimer of warranties and a limitation of liability. The data may not be current or accurate. The only enforceable source of speed limits is the road
+      sign at the relevant physical location.
+    share_alike: 'no'
+    other_conditions: State that changes were made; Pass on the set notice when sharing (see attribution); Publisher does not recommend use in navigation systems
+    third_party: null
+    evidence: 'Dataset page on catalogue.data.wa.gov.au read 2026-12-21, in Main Roads'' words: ''you are accessing this data under a Creative Commons Attribution Licence'' and
+      ''Licence Creative Commons CC BY 4.0''. It asks for a set notice naming the Commissioner of Main Roads to go with any shared copy. Independent check 2026-12-21: State catalogue
+      record names CC BY 4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: own
+    said: >-
+      "Speed limits are set by the Commissioner of Main Roads Western Australia", the publisher. The layer follows the agency's own road register (IRIS).
+    url: https://portal-mainroads.opendata.arcgis.com/datasets/mainroads::legal-speed-limits
+    read_on: '2026-12-22'
+  geometry: line
+  fields: SPLI_SPEED_LIMIT (text, km/h or a default rule), START_SLK, END_SLK, road number, network type
+  size:
+    rows: 69849
+    rows_how: count query
+    road_km_with_speed: 31904
+    road_km: 148973
+    road_km_how: "with a number: measured on the converted lines (WGS84), each stretch once, 2026-12-22; road_km: sum of END_SLK minus START_SLK"
+  populated_pct: null
+  updated: '2026-12-18'
+  cadence: weekly
+  coverage_notes: Local roads 129,099 km, state roads 19,874 km. data_url is a hosted copy (RIVN) that answers ordinary queries. The portal's own service, https://gisservices.mainroads.wa.gov.au/arcgis/rest/services/OpenData/RoadAssets_DataPortal/MapServer/8,
+    rejects scripts.
+  quality_notes: 31,904 km has a number. The other 116,569 km reads "50km/h applies in built up areas or 110km/h outside built up areas" and needs a built-up area boundary; it is converted without a
+    value, as statutory_default. SPLI_SPEED_LIMIT says 51 there, which is a code and not a limit. LEGAL limits; the publisher advises against use for navigation. Layer 9 of the portal
+    service holds Legal Speed Zones.
+  match_notes: Own line geometry, so it needs a spatial and heading match to Overture segments. Route and SLK allow linear referencing.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority:
+    level: high
+    reason: 'Whole state, CC BY, and an ordinary query works: no browser download.'
+
+- id: au_wa_traffic_digest
+  name: Main Roads WA Traffic Digest
+  publisher: Main Roads Western Australia
+  region: Western Australia
+  kind:
+  - traffic_volume
+  landing_url: https://portal-mainroads.opendata.arcgis.com/datasets/mainroads::traffic-digest
+  data_url: null
+  format: arcgis_rest, geojson, csv, shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://catalogue.data.wa.gov.au/dataset/mrwa-traffic-digest
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Main Roads Western Australia
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'ArcGIS item c30239d960df4eaf85890201068ea521 and catalogue.data.wa.gov.au: Creative Commons Attribution 4.0. Independent check 2026-12-21: State catalogue record
+      names CC BY 4.0. ArcGIS item c30239d960df4eaf85890201068ea521 cited in our evidence is Legal Speed Limits, not this dataset.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: average weekday (metro) or daily (regions) vehicles and heavy vehicles, latest year
+  size: Not measured
+  populated_pct: null
+  updated: '2026-12-18'
+  cadence: weekly refresh
+  coverage_notes: Count sites on selected roads.
+  quality_notes: 'COUNTED. Metro values are Monday to Friday averages, regional values Monday to Sunday: not the same measure.'
+  match_notes: Points.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: same access problem as the speed limits'
+
+- id: au_act_speed_zones
+  name: ACT Speed Zones, 2025 edition
+  publisher: ACT Government
+  region: Australian Capital Territory
+  kind:
+  - speed_limit
+  landing_url: https://services1.arcgis.com/E5n4f1VY84i0xSjy/arcgis/rest/services/ACTGOV_Road_Network_2025_Speed_Zones_view/FeatureServer
+  data_url: https://services1.arcgis.com/E5n4f1VY84i0xSjy/arcgis/rest/services/ACTGOV_Road_Network_2025_Speed_Zones_view/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=cfda1211210241b297c97ebabb481599
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © Australian Capital Territory
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    hold: "the licence field refers to https://www.actmapi.act.gov.au/terms-and-conditions, which refuses programs, so any further condition is unread. Not converted; the 2020 edition is"
+    evidence: 'Item licence: Creative Commons Attribution 4.0 Independent check 2026-12-21: "Creative Commons By Attribution 4.0 (Australian Capital Territory)". The licence
+      field also says to read https://www.actmapi.act.gov.au/terms-and-conditions, which returned 403, so any extra condition there is unread.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: speed zone (km/h or "SCHOOL ZONE")
+  size:
+    rows: 45447
+    rows_how: count query
+    road_km_with_speed: 7164
+    road_km: 7336
+    road_km_how: sum of shape length
+  populated_pct: null
+  updated: '2025'
+  cadence: null
+  coverage_notes: Whole territory, each two-way road once per direction, so about 3,600 km of road. The 2020 edition is au_act_speed_zones_2020.
+  quality_notes: 171.5 km reads "SCHOOL ZONE" with no number.
+  match_notes: Own line geometry, so it needs a spatial and heading match to Overture segments.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority:
+    level: high
+    reason: Whole territory, measured, five years newer than the edition first listed.
+
+- id: au_nt_annual_traffic_report
+  name: Northern Territory annual traffic report tables
+  publisher: Department of Logistics and Infrastructure, Northern Territory
+  region: Northern Territory
+  kind:
+  - traffic_volume
+  landing_url: https://data.nt.gov.au/dataset/annual-traffic-report-2023
+  data_url: null
+  format: xls
+  license:
+    name: Creative Commons Attribution, version not stated
+    spdx: LicenseRef-CC-BY-unversioned
+    url: https://data.nt.gov.au/dataset/annual-traffic-report-2023
+    dataset_terms_url: https://data.nt.gov.au/dataset/annual-traffic-report-2023
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Northern Territory Government
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Portal licence field: ''Creative Commons Attribution''; no version link read. Independent check 2026-12-21: Portal API record: cc-by, version not stated.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: none
+  fields: road name and location text, station id, direction, AADT per year for 10 years
+  size: One of the tables opened (rural primary, 66 rows); others not counted
+  populated_pct: null
+  updated: '2023'
+  cadence: annual until 2023; no later report found
+  coverage_notes: Primary and coverage stations, urban and rural.
+  quality_notes: COUNTED. Location is text only, for example '5.2km East of Larapinta / Namatjira Intersection'.
+  match_notes: 'Hard: needs geocoding of text.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: few stations without coordinates'
+
+- id: au_tas_state_speed_limits
+  name: Tasmania state highway speed limits (the LIST)
+  publisher: Department of State Growth, Tasmania
+  region: Tasmania, state roads
+  kind:
+  - speed_limit
+  landing_url: https://www.thelist.tas.gov.au/
+  data_url: https://data.stategrowth.tas.gov.au/ags/rest/services/PUBLIC/SPEEDLIMITS/FeatureServer/1
+  format: unknown
+  license:
+    name: CC BY 3.0 Australia
+    spdx: CC-BY-3.0-AU
+    url: https://creativecommons.org/licenses/by/3.0/au/
+    dataset_terms_url: https://www.thelist.tas.gov.au/app/content/data/geo-meta-data-record?detailRecordUID=3c322e84-d14a-4a7e-b10d-fc0bdcbb1a62
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Department of State Growth, theLIST © State of Tasmania
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; the publisher says the data have no legal status
+    third_party: null
+    evidence: 'Two independent readings, 2026-12-22: "Licence / Licence Terms / Creative Commons Attribution 3.0 Australia Licence". The record links exactly this service.'
+    read_on: '2026-12-22'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: null
+  size:
+    rows: 1798
+    rows_how: count query
+    km: 3999
+    km_how: sum of the lengths; every row has a limit
+  populated_pct: null
+  updated: 2020-05
+  cadence: null
+  coverage_notes: State highways. au_ga_national_roads carries the same 3,999 km under an open licence.
+  quality_notes: Date from the data.gov.au listing.
+  match_notes: Unknown.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: the national file has the same roads'
+
+- id: au_tas_launceston_speed_limits
+  name: City of Launceston speed limits
+  publisher: City of Launceston
+  region: Launceston, Tasmania
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=52c43d335fd94ddc8b150f5b0c4f184c
+  data_url: https://services.arcgis.com/yeXpdyjk3azbqItW/arcgis/rest/services/Transport/FeatureServer/7
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=52c43d335fd94ddc8b150f5b0c4f184c
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Launceston
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed
+    third_party: null
+    evidence: 'Two independent readings, 2026-12-22: "This work is licensed under a Creative Commons Attribution 4.0 License.". The layer used before is a view of this one: 3,650
+      rows in both, with the same count and length for every limit.'
+    read_on: '2026-12-22'
+    how: 'independent check: publisher''s page'
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The city's own layer, published without a description. Where the limits come from is not said.
+    url: https://www.arcgis.com/home/item.html?id=52c43d335fd94ddc8b150f5b0c4f184c
+    read_on: '2026-12-23'
+  geometry: line
+  fields: speed limit
+  size:
+    rows: 3650
+    rows_how: layer Speed_Limits/FeatureServer/7
+    km: 982
+    km_with_speed: 964
+    km_how: sum of the lengths
+  populated_pct: null
+  updated: null
+  cadence: null
+  coverage_notes: Municipal roads.
+  quality_notes: "85% of the km have 50, 80 or 100, the general limits of Tasmania. 80 stands on 98% of 235 km of unsealed road and is flagged as a likely default. 929 km with each road once."
+  match_notes: Easy.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: small'
+
+- id: jp_jartic_traffic_regulations
+  name: Traffic regulation information (交通規制情報), all prefectures
+  publisher: Prefectural police through JARTIC
+  region: Japan, 47 prefectures
+  kind:
+  - speed_limit
+  landing_url: https://www.jartic.or.jp/service/opendata/
+  data_url: 'https://www.jartic.or.jp/d/opendata/202612010000/typeD_<pref>.zip (index: https://www.jartic.or.jp/d/opendata/opendata.json)'
+  format: zip (csv, cp932)
+  license:
+    name: JARTIC open data terms of use (compatible with CC BY 4.0)
+    url: https://www.jartic.or.jp/d/opendata/riyou_kiyaku.pdf
+    redistribute: 'yes'
+    spdx: LicenseRef-JARTIC-Open-Data
+    attribution: 出典：「交通規制情報」（公益財団法人日本道路交通情報センター）（https://www.jartic.or.jp/service/opendata/）（2026年12月21日に利用）
+    evidence: 'Terms PDF, article 2, read 2026-12-21: "複製、公衆送信、翻訳・変形等の翻案等、自由に利用できます。商用利用も可能です" (free to copy, transmit to the public and adapt; commercial use is also possible).
+      Article 6: compatible with CC BY 4.0, whose terms may be followed instead.'
+    dataset_terms_url: https://www.jartic.or.jp/service/opendata/
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: State the edit apart from the credit, for example 「交通規制情報」（公益財団法人日本道路交通情報センター）（https://www.jartic.or.jp/service/opendata/）を加工して作成. Never present the edited
+      data as made by JARTIC, the state or a ministry. The date in the credit is the date of use. Using the data counts as agreeing to the terms (article 1).
+    third_party: The regulations come from the 47 prefectural police forces. The terms say some data may hold rights of others, unmarked, and that checking this is up to the
+      user; nothing in these files names any.
+    read_on: '2026-12-21'
+    how: publisher's open data page and terms PDF, in Japanese
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the databases of traffic regulations that the police of each prefecture keep.
+    url: https://www.jartic.or.jp/service/opendata/
+    read_on: '2026-12-22'
+  geometry: line
+  fields: 共通規制種別コード (112 section limit, 113 variable, 114 area limit), 規制場所の経度緯度 (lon lat list), 速度 (km/h), 対象車両, 時間, ゾーン30 code
+  size: 'All 47 files read (322.9 MB zipped, 4,392,928 regulations): 191,982 section limits, 47 variable limits, 4,787 area limits. Converted: 191,531 rows on lines, 236,540
+    km with a limit, and 5,296 areas of 1,360 km2.'
+  populated_pct: 99.9
+  updated: '2026-10-31'
+  cadence: monthly; the older month is removed, so archive it
+  coverage_notes: 'Each stretch once: 232,319 km when lines within 2 m count as one, 218,728 km within 15 m. The second is nearer to road length, because the police draw many
+    roads once per direction, a few metres apart (Aomori: 5,317 against 3,243 km). By limit, km over all rows: 40 km/h 96,997; 50 59,176; 30 50,526; 80 11,089; 70 9,268; 20
+    4,276; 60 4,075; 100 648; 120 401; 90 84.'
+  quality_notes: >-
+    POSTED limits only: decisions of the public safety commissions, shown on signs. By design the statutory limits are left out, so a road without a row has the statutory limit: since 2026-09-01 30 km/h on ordinary roads
+    without centre line, lanes or median, 60 on others, 100 on expressways (the change of 2026 was seen as search excerpts of government pages). No road names or addresses are filled in on the limit rows. Direction is
+    given for some prefectures only, and never which side. 24 prefectures were converted by machine from an older format; their record keys change every month. Aichi cuts decisions into pieces with the length of the
+    whole on each. Okayama and Nagano give the vehicles only as "other". 223 rows are for goods vehicles or other vehicles than cars. 36 rows are single points or flat outlines without a usable shape. 16 rows in the file
+    of the Tokyo police lie far away, in Tochigi and Fukushima: an error in the original. Ten areas of Aichi have the hours 0 to 24, in a format where the day ends at 2400 (`source_error_likely`).
+  match_notes: 'Moderate: polylines drawn by police, so expect offsets of some metres; join by overlap and heading.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: national, posted, monthly, CC BY compatible. Overture has limits on 24.3% of drivable km and 7.9% of residential km in Tokyo'
+
+- id: jp_jartic_detector_volumes
+  name: Cross-section traffic volumes (断面交通量)
+  publisher: Prefectural police through JARTIC
+  region: Japan, 51 areas
+  kind:
+  - traffic_volume
+  landing_url: https://www.jartic.or.jp/service/opendata/
+  data_url: https://www.jartic.or.jp/d/opendata/opendata.json
+  format: zip (csv, cp932)
+  license:
+    name: JARTIC open data terms of use (states compatibility with CC BY 4.0)
+    spdx: LicenseRef-JARTIC-Open-Data
+    url: https://www.jartic.or.jp/d/opendata/riyou_kiyaku.pdf
+    dataset_terms_url: https://www.jartic.or.jp/d/opendata/riyou_kiyaku.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 出典：「（情報名）」（公益財団法人日本道路交通情報センター）（当該ページのURL）（〇年〇月○日に利用）
+    share_alike: 'no'
+    other_conditions: Credit must include the page URL and the date of use; Separate notice that the data was edited; Must not look as if JARTIC or a government made the edited
+      data; Clearing third-party rights is the user's task
+    third_party: Prefectural police supply the regulation data
+    evidence: 'Terms PDF: ''商用利用も可能です'' (commercial use is also possible) and ''クリエイティブ・コモンズライセンスの表示4.0国際 ...と互換性があり'' (compatible with CC BY 4.0 International). Independent
+      check 2026-12-21: "複製、公衆送信、翻訳・変形等の翻案等、自由に利用できます。商用利用も可能です [EN: copying, public transmission and adaptation are free; commercial use is also possible]". JARTIC''s general
+      site terms (https://www.jartic.or.jp/attention/terms/) forbid copying and changing, but say individual terms take their place; the open data terms are those individual
+      terms.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: linear_ref
+  fields: time (5 min), point number and name, secondary mesh, link number, volume, distance from link end
+  size: 'Index: 51 files, 4.05 GB zipped per month. Tottori sample: 250 MB CSV unzipped.'
+  populated_pct: null
+  updated: 2026-10
+  cadence: monthly
+  coverage_notes: Signal-control detectors on urban main roads.
+  quality_notes: COUNTED by police detectors, direct output with gaps.
+  match_notes: 'Hard: no coordinates; needs a VICS or DRM link table, whose licence was not checked.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: huge and counted, but location depends on another dataset'
+
+- id: jp_mlit_road_census_2021
+  name: Road Traffic Census 2021, section table (道路交通センサス 箇所別基本表)
+  publisher: MLIT Japan
+  region: Japan, expressways to prefectural and main municipal roads
+  kind:
+  - traffic_volume
+  - speed_limit
+  - observed_speed
+  - road_attribute
+  landing_url: https://www.mlit.go.jp/road/census/r3/
+  data_url: https://www.mlit.go.jp/road/census/r3/data/csv/kasyo13.csv (one per prefecture, 01 to 47; also .xlsx)
+  format: csv (cp932)
+  license:
+    name: Public Data License 1.0 (公共データ利用規約 第1.0版)
+    spdx: PDL-Japan-1.0
+    url: https://www.digital.go.jp/resources/open_data/public_data_license_v1.0
+    redistribute: 'yes'
+    attribution: '出典：「令和3年度 全国道路・街路交通情勢調査 一般交通量調査」（国土交通省）（https://www.mlit.go.jp/road/census/r3/）'
+    evidence: 'Site terms, read 2026-12-21: content of the ministry''s site without its own rights statement may be used "「公共データ利用規約（第1.0版）」（PDL1.0）に準拠した利用条件の下で" (on the terms of PDL 1.0). The census page states no others, and the census is not on the ministry''s list of exceptions.'
+    dataset_terms_url: https://www.mlit.go.jp/link.html
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: 'State the edit apart from the credit, for example 「令和3年度 全国道路・街路交通情勢調査 一般交通量調査」（国土交通省）（https://www.mlit.go.jp/road/census/r3/）を加工して作成. Never present the edited data as made by the state or a ministry. Parts that belong to third parties may be unmarked; clearing them is up to the user.'
+    third_party: 'This covers the section table only. The lines of the ministry''s web map are NOT cleared: their layers are named DRM, which points to Digital Road Map Association data, and no rights statement was found. They are not used here.'
+    read_on: '2026-12-21'
+    how: 'ministry''s site terms, list of exceptions, licence page and census page, in Japanese'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The ministry's own census: counted for 24 hours on 30,714 km, the rest scaled up from shorter counts or estimated. Travel speeds of 2015 in the same file,
+      partly from private companies, are left out here.
+    url: https://www.mlit.go.jp/road/census/r3/
+    read_on: '2026-12-22'
+  geometry: none
+  fields: traffic survey section number (交通調査基本区間番号), route, 24 h and 12 h volume by class, heavy share, 指定最高速度 (posted maximum, km/h),
+    peak and off-peak travel speed, lanes, length; 159 columns
+  size: '99,417 sections, 196,239.5 km, all 47 prefectures; both equal to the ministry''s own table of totals. 96,004 sections (191,491 km) have a 24 h volume. 47 CSV files, 66.2 MB.'
+  populated_pct: 97.6
+  updated: '2021'
+  cadence: about every 5 years
+  coverage_notes: 'populated_pct is the share of km with a 24 h volume. Every section has a limit. A travel speed measured in 2021 is given on 93,365 sections (176,214 km) for at least one direction and time of day: off-peak on 93,281, peak on 89,385. Prefectural roads 71,240 km, major prefectural 57,299, national highways 56,012, national expressways 9,112, urban expressways 802, municipal 1,774.'
+  quality_notes: >-
+    Volumes: COUNTED for 24 h on 30,714 km; 12 h counts scaled up to 24 h on 99,367 km; estimated from 2015 and nearby counts on 52,103 km; older counts adjusted to 2021 on 9,307 km. The ministry warns that estimates can
+    be far from the truth. They are for an autumn weekday, not the average day of the year, except the adjusted ones. Limits: "shown by road signs and the like"; where none is designated the statutory one was filled in,
+    so 60 and 100 km/h (49,764 km) can be either and are marked unknown. Travel speeds (in extra): mean speeds with stops, not spot speeds. LEFT OUT are all that the ministry did not measure in 2021 with its own toll
+    units (ETC2.0), for each direction and time of day: those of the 2015 census (code 3, on 7% of the km; the ministry's own chart says 13%), because part of the 2015 speeds, 19% of the km, came from private companies;
+    those copied from the other direction, time of day or next section (code 2); and test drives, which have no number of records. speed_source keeps the ministry's code and says why a speed is missing. Source:
+    https://www.mlit.go.jp/report/press/content/001617487.pdf, chart on PDF page 3. The CSV drops the leading zero of section numbers in prefectures 01 to 09. On 309 one-way sections (223 km) the volume is that of both
+    directions (`total_on_both_sides`). Lanes are of both directions together, unless the section is one-way; the width is that of lanes and parking strips at one place of the section.
+  match_notes: 'Hard: no coordinates. The ministry''s web map has lines with the same section numbers, but their rights are unclear (see third_party). Its open road centrelines
+    (N13, CC BY 4.0) do not carry the numbers, so they would need a match by route and place names. The exploration of 2026-12-21 joined the web map lines to the table by section
+    number (99,064 of 99,417 sections, through a third-party conversion). The licence check finds those lines unclear, and the table alone fine.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: volume, limit and travel speed together for a whole country; needs lines that may be used'
+  superseded_by:
+    id: jp_jartic_traffic_regulations
+    why: the police's limits with lines; the census has one limit per section and no lines
+    tables: [speed_limits]
+- id: jp_mlit_traffic_volume_api
+  name: MLIT traffic volume API (xROAD)
+  publisher: MLIT Japan, run by JARTIC
+  region: Japan, national highways
+  kind:
+  - traffic_volume
+  landing_url: https://www.jartic-open-traffic.org/
+  data_url: https://api.jartic-open-traffic.org/geoserver?service=WFS
+  format: wfs
+  license:
+    name: API site terms v3
+    spdx: null
+    url: https://www.jartic-open-traffic.org/
+    dataset_terms_url: https://www.jartic-open-traffic.org/
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: 交通量 API（国土交通省）機能による交通量(参考値)
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'The terms PDF asks for attribution and calls the data ''参考値'' (reference values), and contains no explicit permission to redistribute. Independent check 2026-12-21:
+      API terms Art. 4 defer to the mediating site''s terms; the linked JARTIC general terms forbid copying, changing and passing on.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: point
+  fields: 5-minute and hourly volume, up and down, small and large vehicles
+  size: 'Publisher: about 2,600 points; not queried'
+  populated_pct: null
+  updated: 2026-12
+  cadence: every 5 minutes; kept 1 month (5 min) or 3 months (hourly)
+  coverage_notes: Directly managed national highways.
+  quality_notes: COUNTED.
+  match_notes: 'Easy: points with coordinates.'
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: live and located, licence to be clarified'
+
+- id: kr_standard_node_link
+  name: Standard node-link road network (표준노드링크), read through Esri Korea's live copy
+  publisher: MOLIT South Korea (National Transport Information Center); service hosted by Esri Korea
+  region: South Korea
+  kind:
+  - speed_limit
+  - observed_speed
+  landing_url: https://www.data.go.kr/data/15025526/fileData.do
+  data_url: 'https://www.its.go.kr/nodelink/nodelinkRef (does not answer from the US, see quality_notes). Looked at through a copy by Esri Korea, which must not be the source:
+    https://portal.esrikr.com/arcgis/rest/services/ITS_LINK_v2/FeatureServer'
+  format: arcgis_rest (Esri Korea copy, layers 0 to 3, query only, 2,000 rows a page); shapefile from its.go.kr
+  license:
+    name: 이용허락범위 제한 없음 (no restriction)
+    spdx: LicenseRef-KOGL-0
+    url: https://www.data.go.kr/ugs/selectPortalPolicyView.do
+    dataset_terms_url: https://www.data.go.kr/data/15025526/fileData.do
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: MOLIT, National Transport Information Center
+    share_alike: 'no'
+    other_conditions: Use only the file from data.go.kr/data/15025526 (MOLIT)
+    third_party: Esri Korea's copy says 'All rights reserved by National Transport Information Center'; our data_url points to that copy and it must not be the source.
+    evidence: 'data.go.kr dataset page, read 2026-12-21 twice and 2026-12-22: "이용허락범위 제한 없음" (no restriction on the scope of permitted use), with https://www.its.go.kr/nodelink/nodelinkRef
+      as the download. Yes for the ministry''s file only. The Esri Korea item page says "All rights reserved by National Transport Information Center", so its copy is not a
+      source, and the live speeds in it are not covered. ON HOLD since 2026-12-23, do not download: Act on the Establishment and Management of Spatial Data, Article 16 (1): "No person shall take abroad maps, etc. or photos produced for the purpose of a survey, among the results of a fundamental survey, without permission of the Minister of Land, Infrastructure and Transport"; Article 21 says the same for public surveys (https://elaw.klri.re.kr/eng_service/lawTwoView.do?hseq=60991, official translation, state of 2022). Exceptions read on 2026-12-23 (decree, Article 16, same page): exchange between governments, use at conferences, maps for tourists, maps of a scale smaller than 1:50,000, and maps of 1:25,000 or 1:50,000 after a security examination. None fits a detailed road file. Penalty, Article 108: up to two years in prison or 20 million won. Open is only whether this file counts as a survey result. its.go.kr has a generic "All Right Reserved" footer.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: link_id, f_node, t_node, max_spd (제한속도, km/h), lanes, road_rank (101 expressway to 107), road_type, road_no, road_name, rest_veh (vehicle restriction code), multi_link,
+    connect (ramp code), length (m), speed (live, km/h), created_date. One row per direction.
+  size: 'Newer of the two editions in Esri Korea''s copy, measured 2026-12-22 with summary queries: 1,556,551 links, about 216,300 km counted per direction (urban 124,707,
+    rural 76,881, urban expressway 1,123, expressway 13,588), so about 108,150 km of road'
+  populated_pct: 100
+  updated: '2026-07-16'
+  cadence: road network about twice a year; live speeds every 10 minutes
+  coverage_notes: 'Far beyond the main network: most of it is class 107 (city, county and district roads). Two-way roads have a line for each direction. The standard asks for
+    expressways, national and provincial roads, and local roads with a centre line and at least two lanes; others may be added.'
+  quality_notes: 'Correction of 2026-12-22: the copy looked at holds two complete editions one over the other (2,112,346 rows, but only 1,575,087 different ids; the older edition
+    has 555,795 links and 213,945 km), so the first figure, 430,244 km, counted each road about four times. MAX_SPD is filled in that copy; the ministry''s own file was not
+    opened. The official standard defines it as "the highest limit at which traffic is permitted on the road section (km/h)" and does not say whether by sign or by general
+    rule. In both editions together class 107 leans on 60 and 50, and 10 km/h on 65,483 links needs a look. Download tried from the US without success: 2026-12-21 www.its.go.kr
+    (connection timed out); 2026-12-22 www.its.go.kr and its.go.kr (timed out after 40 s) and the older nodelink.its.go.kr (redirects, then times out). data.go.kr answers but
+    only links to its.go.kr. So it needs a person with a browser, perhaps a connection in Korea. The pipeline is prepared: column names and codes are from the official standard,
+    file name, grid (EPSG:5186) and text encoding (CP949) from users'' tutorials; tried on a made-up file.'
+  match_notes: 'Moderate: directional line to line; Korea 2000 projected coordinates.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: the largest limit dataset found in Asia, every link filled, and it carries lanes and live speeds'
+
+- id: kr_taxi_speed_by_link
+  name: Average taxi speed by standard link (전국 노드링크별 평균택시속도)
+  publisher: MOLIT South Korea
+  region: South Korea
+  kind:
+  - observed_speed
+  landing_url: https://www.data.go.kr/data/15069020/fileData.do
+  data_url: null
+  format: csv
+  license:
+    name: 이용허락범위 제한 없음 (no restriction)
+    spdx: LicenseRef-KOGL-0
+    url: https://www.data.go.kr/ugs/selectPortalPolicyView.do
+    dataset_terms_url: https://www.data.go.kr/data/15069020/fileData.do
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: MOLIT
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Dataset page: ''이용허락범위 제한 없음'' (no restriction on the scope of permitted use). Independent check 2026-12-21: "이용허락범위 제한 없음 [EN: scope of permitted use: no restriction]".'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: linear_ref
+  fields: link id, annual mean speed, hourly mean speeds
+  size: Not measured; the latest file is dated 2025-12-31
+  populated_pct: null
+  updated: '2025-12-31'
+  cadence: annual
+  coverage_notes: Nationwide (publisher).
+  quality_notes: OBSERVED from taxi GPS; taxis are few on rural roads.
+  match_notes: Needs the node-link geometry.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'high: rare open nationwide observed speeds; useless without the node-link file'
+
+- id: kr_expressway_speed_limits
+  name: Expressway speed limits by section (고속도로 구간별 제한속도)
+  publisher: Korea Expressway Corporation
+  region: South Korea, expressways
+  kind:
+  - speed_limit
+  landing_url: https://www.data.go.kr/data/15085958/fileData.do
+  data_url: null
+  format: csv
+  license:
+    name: 이용허락범위 제한 없음 (no restriction)
+    spdx: LicenseRef-KOGL-0
+    url: https://www.data.go.kr/ugs/selectPortalPolicyView.do
+    dataset_terms_url: https://www.data.go.kr/data/15085958/fileData.do
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Korea Expressway Corporation
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Dataset page: ''이용허락범위 제한 없음'' (no restriction on the scope of permitted use). Independent check 2026-12-21: "이용허락범위 제한 없음 [EN: scope of permitted use: no restriction]".'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: linear_ref
+  fields: route, direction, start and end point, maximum and minimum limit, section length
+  size: Page states 98 rows; not downloaded
+  populated_pct: null
+  updated: '2026-05-08'
+  cadence: annual
+  coverage_notes: Expressways run by the corporation.
+  quality_notes: POSTED limits.
+  match_notes: 'Moderate: route plus chainage, 98 rows can be placed by hand.'
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: tiny and authoritative'
+
+- id: tw_provincial_highway_speed_signs
+  name: Provincial highway speed limit map data (省道速限圖資)
+  publisher: Highway Bureau, MOTC
+  region: Taiwan, provincial highways
+  kind:
+  - speed_limit
+  landing_url: https://data.gov.tw/dataset/105021
+  data_url: https://www.thb.gov.tw/Common/ThbOpenDataService.ashx?SN=488&format=4&rel=156903
+  format: csv (big5), kmz
+  license:
+    name: 政府資料開放授權條款-第1版 (Open Government Data License, version 1.0)
+    spdx: OGDL-Taiwan-1.0
+    url: https://data.gov.tw/license
+    dataset_terms_url: https://data.gov.tw/dataset/105021
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 交通部公路局 [2026] [省道速限圖資]
+    share_alike: 'no'
+    other_conditions: Missing credit voids the licence from the start; Say that the data is released under the Open Government Data License and give its URL
+    third_party: null
+    evidence: 'Licence: ''不限目的、時間及地域、非專屬、不可撤回、免授權金進行利用''; the dataset''s own metadata gives ''政府資料開放授權條款-第1版''. Independent check 2026-12-21: "不限目的、時間及地域、非專屬、不可撤回、免授權金進行利用 [EN: use for any purpose, time
+      and place, non-exclusive, irrevocable, royalty-free]". The national portal record for this dataset has licence 1. Licence is compatible with CC BY 4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: 公路編號 (route), 起點樁號 (chainage), WGS84 and TWD97 coordinates, 種類 and 牌面內容 (sign type and text), 牌面方向 (direction), 現況 (state), 調查日期 (survey date), county, maintenance unit
+  size:
+    rows: 11989
+    rows_how: signs of the kind 限5, whole file
+    signs: 11989
+  populated_pct: 100
+  updated: '2026-11-25'
+  cadence: monthly
+  coverage_notes: Every maximum speed sign (type 限5) in the bureau's road inventory.
+  quality_notes: 'POSTED signs, points, not lines; surveyed 2015 to 2026. Users report wrong places on the page: 62 signs lie where they cannot by their kilometre post or their second pair of coordinates
+    and are flagged, 74 are in the file twice.'
+  match_notes: 'Moderate: signs with position, route, chainage and direction can be spread along the open centreline of dataset 73232.'
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: posted limits with direction for all provincial highways; one click in a browser'
+  origin_of_values:
+    verdict: own
+    said: the bureau's own road inventory; each sign has the office that looks after it and the day of its survey (調查日期).
+    url: https://data.gov.tw/dataset/105021
+    read_on: '2026-12-23'
+
+- id: tw_taipei_road_speed_limits
+  name: Taipei urban road speed limits
+  publisher: Taipei City
+  region: Taipei
+  kind:
+  - speed_limit
+  landing_url: https://data.gov.tw/dataset/121671
+  data_url: 'https://data.taipei/api/dataset/ba35cc86-d2b7-4367-ab26-d0032967050f/resource/bf38a8ff-8af3-447d-a1b4-962019fb10cb/download'
+  format: csv
+  license:
+    name: 政府資料開放授權條款-第1版 (Open Government Data License, version 1.0)
+    spdx: OGDL-Taiwan-1.0
+    url: https://data.gov.tw/license
+    dataset_terms_url: https://data.gov.tw/dataset/121671
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: '臺北市政府 2026 臺北市市區道路速限表. The Open Data is made available to the public under the Open Government Data License, https://data.gov.tw/license'
+    share_alike: 'no'
+    other_conditions: Missing credit voids the licence from the start; Say that the data is released under the Open Government Data License and give its URL
+    third_party: null
+    evidence: 'Licence: ''不限目的、時間及地域、非專屬、不可撤回、免授權金進行利用'' (any purpose, time and place, non-exclusive, irrevocable, royalty-free), sublicensing allowed, compatible with CC BY
+      4.0. Independent check 2026-12-21: "不限目的、時間及地域、非專屬、不可撤回、免授權金進行利用 [EN: use for any purpose, time and place, non-exclusive, irrevocable, royalty-free]". The national portal
+      record for this dataset has licence 1. Licence is compatible with CC BY 4.0.'
+    read_on: '2026-12-23'
+    how: 'read twice at the publisher, 2026-12-21 and 2026-12-23'
+  origin_of_values:
+    verdict: 'own'
+    said: 'The city''s own list of streets whose limit is not the general one. It says that the signs on the street decide.'
+    url: 'https://data.gov.tw/dataset/121671'
+    read_on: '2026-12-23'
+  geometry: none
+  fields: road, section description, limit
+  size: 'Measured: 31 rows'
+  populated_pct: 100
+  updated: '2026-10'
+  cadence: null
+  coverage_notes: Only roads that differ from the statutory 50 km/h.
+  quality_notes: Text descriptions, no geometry.
+  match_notes: 'By hand: 31 rows.'
+  checked:
+    'on': '2026-12-23'
+    how: 'converted'
+  priority: 'low: tiny'
+
+- id: tw_freeway_speed_limits
+  name: Freeway speed limits by section
+  publisher: Freeway Bureau, MOTC
+  region: Taiwan, freeways
+  kind:
+  - speed_limit
+  landing_url: https://data.gov.tw/dataset/40476
+  data_url: https://www.freeway.gov.tw/Upload/DownloadFiles/國道各主要路段速限.csv
+  format: csv
+  license:
+    name: 政府資料開放授權條款-第1版 (Open Government Data License, version 1.0)
+    spdx: OGDL-Taiwan-1.0
+    url: https://data.gov.tw/license
+    dataset_terms_url: https://data.gov.tw/dataset/40476
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 交通部高速公路局 [2026] [行車速限資訊]
+    share_alike: 'no'
+    other_conditions: Missing credit voids the licence from the start; Say that the data is released under the Open Government Data License and give its URL
+    third_party: null
+    evidence: 'Licence: ''不限目的、時間及地域、非專屬、不可撤回、免授權金進行利用'' (any purpose, time and place, non-exclusive, irrevocable, royalty-free), sublicensing allowed, compatible with CC BY 4.0. Independent check 2026-12-21:
+      "不限目的、時間及地域、非專屬、不可撤回、免授權金進行利用 [EN: use for any purpose, time and place, non-exclusive, irrevocable, royalty-free]". The national portal record for this dataset has licence 1. Licence is compatible
+      with CC BY 4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: linear_ref
+  fields: freeway, section text, limit
+  size:
+    rows: 20
+    rows_how: whole file, less its heading and three notes in words below the table
+    km: null
+  populated_pct: 100
+  updated: null
+  cadence: null
+  coverage_notes: National freeways; dataset 26376 covers expressways.
+  quality_notes: 'Sections in words, most with one kilometre post and some inside others, so there are no lengths. Lorries over 20 tonnes have 90 where the row has 100 or 110. robots.txt of www.freeway.gov.tw
+    closes /Upload/ and /UserFiles/ to scripts: a person downloaded the file. The publisher does not say whether a limit holds for one or both directions.'
+  match_notes: 'By hand: 20 rows.'
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: tiny, OSM very likely has these'
+  origin_of_values:
+    verdict: own
+    said: '提供機關 交通部高速公路局: the Freeway Bureau, which sets the limits of the freeways and publishes them itself.'
+    url: https://data.gov.tw/dataset/40476
+    read_on: '2026-12-23'
+
+- id: tw_provincial_highway_traffic_survey
+  name: Provincial highway traffic volume survey
+  publisher: Highway Bureau, MOTC
+  region: Taiwan, provincial highways
+  kind:
+  - traffic_volume
+  landing_url: https://data.gov.tw/dataset/46754
+  data_url: null
+  format: csv
+  license:
+    name: 政府資料開放授權條款-第1版 (Open Government Data License, version 1.0)
+    spdx: OGDL-Taiwan-1.0
+    url: https://data.gov.tw/license
+    dataset_terms_url: https://data.gov.tw/dataset/46754
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 交通部公路局 [2026] [省道交通量調查資料, 公路交通量調查統計表-114年度]
+    share_alike: 'no'
+    other_conditions: Missing credit voids the licence from the start; Say that the data is released under the Open Government Data License and give its URL
+    third_party: null
+    evidence: 'Licence: ''不限目的、時間及地域、非專屬、不可撤回、免授權金進行利用'' (any purpose, time and place, non-exclusive, irrevocable, royalty-free), sublicensing allowed, compatible with CC BY 4.0. Independent check 2026-12-21:
+      "不限目的、時間及地域、非專屬、不可撤回、免授權金進行利用 [EN: use for any purpose, time and place, non-exclusive, irrevocable, royalty-free]". The national portal record for this dataset has licence 1. Licence is compatible
+      with CC BY 4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: linear_ref
+  fields: station, kilometre post, coordinates, stretch, length, terrain, width of the road, lane widths, vehicles a day by seven kinds, PCU, peak hour, by direction
+  size:
+    rows: 1563
+    rows_how: one per direction at 782 survey stations, 2025
+    km: 5323
+    km_how: length by the kilometre posts, each stretch once; 5,572 km by the bureau's own lengths; no lines
+  populated_pct: 100
+  updated: '2025'
+  cadence: annual
+  coverage_notes: Provincial highways.
+  quality_notes: COUNTED, the mean of a few days in 2025, not of the year; motorcycles are in the total (29%). One station has no usable place. Years 1999 to 2024 are in the same list.
+  match_notes: Stretches by route and kilometre post; the station is a point.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: national coverage, needs a browser download'
+  origin_of_values:
+    verdict: own
+    said: the bureau's own survey, by its regional offices (各分局).
+    url: https://data.gov.tw/dataset/46754
+    read_on: '2026-12-23'
+
+- id: hk_road_network_speed_limit
+  name: Road Network (2nd generation), SPEED_LIMIT layer
+  publisher: Transport Department, Hong Kong
+  region: Hong Kong
+  kind:
+  - speed_limit
+  landing_url: https://data.gov.hk/en-data/dataset/hk-td-tis_15-road-network-v2
+  data_url: https://static.data.gov.hk/td/road-network-v2/SPEED_LIMIT.kmz
+  format: kmz, gml, filegdb
+  license:
+    name: DATA.GOV.HK terms and conditions
+    spdx: LicenseRef-DATA-GOV-HK-Terms
+    url: https://data.gov.hk/en/terms-and-conditions
+    dataset_terms_url: https://data.gov.hk/en/terms-and-conditions
+    redistribute: unclear
+    commercial_use: 'yes'
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: Transport Department, HKSAR Government, through DATA.GOV.HK
+    share_alike: null
+    other_conditions: 'FAQ: "Except re-sale of the data, there is no restriction on the uses of the data"; User indemnifies the Government; Terms can change without notice'
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "browse, download, distribute, reproduce, hyperlink to, and print". Terms allow commercial distribution but do not mention changed
+      copies, and the FAQ bars resale, which a public bucket cannot pass on. The first reading said yes: ''You are allowed to browse, download, distribute, reproduce, hyperlink
+      to, and print the Data for both commercial and non-commercial purposes on a free-of-charge basis'' with attribution. The terms also contain an indemnity clause in favour
+      of the government.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: SPEED_LIMIT (km/h), ROAD_ROUTE_ID, BOUND (direction)
+  size: 'Measured: 4,386 lines, 870 km; 70 2,205; 80 1,292; 100 464; 30 347; 110 78'
+  populated_pct: 100
+  updated: '2026-12-11'
+  cadence: monthly
+  coverage_notes: Only roads whose limit differs from the statutory 50 km/h.
+  quality_notes: POSTED limits; everything not listed is 50 by default.
+  match_notes: 'Easy: line to line with road ids.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: complete, monthly, 2.7 MB'
+
+- id: hk_annual_traffic_census
+  name: Annual Traffic Census
+  publisher: Transport Department, Hong Kong
+  region: Hong Kong
+  kind:
+  - traffic_volume
+  landing_url: https://data.gov.hk/en-data/dataset/hk-td-tis_7-traffic-flow-census
+  data_url: 'https://static.data.gov.hk/td/traffic-flow-census/ATC_TRAFFIC_DATA.zip ; stations: https://static.data.gov.hk/td/traffic-flow-census/ATC_IRNP.gdb.zip'
+  format: zip (xml, xls), filegdb, gml, kml
+  license:
+    name: DATA.GOV.HK terms and conditions
+    spdx: LicenseRef-DATA-GOV-HK-Terms
+    url: https://data.gov.hk/en/terms-and-conditions
+    dataset_terms_url: https://data.gov.hk/en/terms-and-conditions
+    redistribute: unclear
+    commercial_use: 'yes'
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: Transport Department, HKSAR Government, through DATA.GOV.HK
+    share_alike: null
+    other_conditions: 'FAQ: "Except re-sale of the data, there is no restriction on the uses of the data"; User indemnifies the Government; Terms can change without notice'
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "browse, download, distribute, reproduce, hyperlink to, and print". Terms allow commercial distribution but do not mention changed
+      copies, and the FAQ bars resale, which a public bucket cannot pass on. The first reading said yes: ''You are allowed to browse, download, distribute, reproduce, hyperlink
+      to, and print the Data for both commercial and non-commercial purposes on a free-of-charge basis'' with attribution. The terms also contain an indemnity clause in favour
+      of the government.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: point
+  fields: 'GISDB24.xml: StationNo, RoadType, RoadNetwork, RoadName, RoadFrom, RoadTo, PreAADT (2023), CurAADT (2024), ChangeAADT; 215 xls tables per year (cordons, screenlines
+    and others, not opened). Geodatabase: station points and lines.'
+  size: 'Measured: 1,694 stations with a 2024 AADT, the same number as the station points; median 15,610, range 140 to 157,910. The ZIP is 34 MB and holds 2018 to 2024.'
+  populated_pct: 100
+  updated: 2026-02-04 (index file in the ZIP), data year 2024
+  cadence: annual
+  coverage_notes: Major and many minor roads. The geodatabase also has 356 directional station lines.
+  quality_notes: the AADT table is open. AADT from counts; which stations are factored from short counts is not marked in the XML (StationType is empty in the rows seen).
+  match_notes: 'Easy: join on the station number. The counts were compared, the join itself was not run.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: AADT for 1,694 sections of a small dense network'
+
+- id: hk_strategic_road_detectors
+  name: Traffic data of strategic and major roads
+  publisher: Transport Department, Hong Kong
+  region: Hong Kong
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://data.gov.hk/en-data/dataset/hk-td-sm_4-traffic-data-strategic-major-roads
+  data_url: https://resource.data.one.gov.hk/td/traffic-detectors/rawSpeedVol-all.xml
+  format: xml api, csv
+  license:
+    name: DATA.GOV.HK terms and conditions
+    spdx: LicenseRef-DATA-GOV-HK-Terms
+    url: https://data.gov.hk/en/terms-and-conditions
+    dataset_terms_url: https://data.gov.hk/en/terms-and-conditions
+    redistribute: unclear
+    commercial_use: 'yes'
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: Transport Department, HKSAR Government, through DATA.GOV.HK
+    share_alike: null
+    other_conditions: 'FAQ: "Except re-sale of the data, there is no restriction on the uses of the data"; User indemnifies the Government; Terms can change without notice'
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "browse, download, distribute, reproduce, hyperlink to, and print". Terms allow commercial distribution but do not mention changed
+      copies, and the FAQ bars resale, which a public bucket cannot pass on. The first reading said yes: ''You are allowed to browse, download, distribute, reproduce, hyperlink
+      to, and print the Data for both commercial and non-commercial purposes on a free-of-charge basis'' with attribution. The terms also contain an indemnity clause in favour
+      of the government.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: point
+  fields: detector_id, direction, lane, speed, occupancy, volume per 30 s, valid flag; detector file has WGS84 coordinates; also speed
+    per road segment
+  size: 'Measured in one snapshot: 762 detectors, 4,110 valid lane readings and 16 invalid; 4,255 rows in the segment list'
+  populated_pct: 99.6
+  updated: '2026-12-22'
+  cadence: every 1 to 2 minutes
+  coverage_notes: Strategic and major roads.
+  quality_notes: COUNTED and OBSERVED, live. History has to be collected by polling.
+  match_notes: Easy.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: excellent quality but must be collected over time'
+
+- id: sg_lta_traffic_signs
+  name: LTA DataMall traffic signs
+  publisher: Land Transport Authority
+  region: Singapore
+  kind:
+  - speed_limit
+  landing_url: https://datamall.lta.gov.sg/content/datamall/en/static-data.html
+  data_url: https://data.gov.sg/datasets/d_bbf0132c7290d6838f82003972d933d5/view
+  format: geojson (56.9 MB, no login); DataMall has the same signs as a shapefile
+  license:
+    name: Singapore Open Data Licence v1.0
+    spdx: LicenseRef-Singapore-ODL-1.0
+    url: https://data.gov.sg/open-data-licence
+    dataset_terms_url: https://data.gov.sg/open-data-licence
+    redistribute: unclear
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information from {name of dataset} accessed on {date} from {source} which is made available under the terms of the Singapore Open Data Licence version
+      1.0 {URL}
+    share_alike: null
+    other_conditions: 'No general sub-licensing: other users must get their own licence at data.gov.sg; User indemnifies the agency, including for third-party use; Ends on breach'
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "This Licence does not grant any rights to Downstream Sub-Licensees". Copying, changes and commercial use are allowed, but we cannot
+      pass those rights to the people who download our copy. The first reading said yes: ''use, access, download, copy, distribute, transmit, modify and adapt the datasets...
+      whether commercially or non-commercially''. Caveat: it ''does not grant any rights to Downstream Sub-Licensees'', so recipients take their rights from LTA. Second look
+      2026-12-22: The Singapore Open Data Licence allows copying, changes and commercial use, but "does not grant any rights to Downstream Sub-Licensees", and its uncapped indemnity
+      covers what others do with our file. So a copy under an open licence is not possible.'
+    read_on: '2026-12-22'
+    how: 'independent check: publisher''s page'
+  geometry: point
+  fields: sign type name, bearing
+  size: 'Measured: 144,612 signs of all types; maximum speed signs 50 1,239; 60 1,156; 40 809; 70 571 (other values not listed)'
+  populated_pct: null
+  updated: 2026-11
+  cadence: weekly to monthly
+  coverage_notes: Public roads.
+  quality_notes: POSTED signs. The road section layer has no limit field; unsigned roads fall under a statutory default (50 km/h from
+    general knowledge, not checked).
+  match_notes: 'Moderate to hard: snap by bearing and propagate.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: good signs, needs propagation code'
+
+- id: sg_lta_traffic_count_and_flow
+  name: LTA traffic counts and traffic flow
+  publisher: Land Transport Authority
+  region: Singapore
+  kind:
+  - traffic_volume
+  landing_url: https://datamall.lta.gov.sg/content/datamall/en/static-data.html
+  data_url: null
+  format: zip, api (AccountKey)
+  license:
+    name: Singapore Open Data Licence v1.0
+    spdx: LicenseRef-Singapore-ODL-1.0
+    url: https://data.gov.sg/open-data-licence
+    dataset_terms_url: https://data.gov.sg/open-data-licence
+    redistribute: unclear
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information from {name of dataset} accessed on {date} from {source} which is made available under the terms of the Singapore Open Data Licence version
+      1.0 {URL}
+    share_alike: null
+    other_conditions: 'No general sub-licensing: other users must get their own licence at data.gov.sg; User indemnifies the agency, including for third-party use; Ends on breach'
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "This Licence does not grant any rights to Downstream Sub-Licensees". Copying, changes and commercial use are allowed, but we cannot
+      pass those rights to the people who download our copy. The first reading said yes: ''use, access, download, copy, distribute, transmit, modify and adapt the datasets...
+      whether commercially or non-commercially''. Caveat: it ''does not grant any rights to Downstream Sub-Licensees'', so recipients take their rights from LTA. Second look
+      2026-12-22: The Singapore Open Data Licence allows copying, changes and commercial use, but "does not grant any rights to Downstream Sub-Licensees", and its uncapped indemnity
+      covers what others do with our file. So a copy under an open licence is not possible.'
+    read_on: '2026-12-22'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: hourly average flow per link; 15-minute turning counts at junctions
+  size: Page lists 518 MB of counts for June 2024; not opened
+  populated_pct: null
+  updated: null
+  cadence: quarterly (flow)
+  coverage_notes: Main roads.
+  quality_notes: COUNTED. The flow API needs a key.
+  match_notes: LinkID geometry needed.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: needs a free key'
+
+- id: sg_lta_speed_bands
+  name: LTA traffic speed bands
+  publisher: Land Transport Authority
+  region: Singapore
+  kind:
+  - observed_speed
+  landing_url: https://datamall.lta.gov.sg/content/datamall/en/dynamic-data.html
+  data_url: null
+  format: api (AccountKey)
+  license:
+    name: Singapore Open Data Licence v1.0
+    spdx: LicenseRef-Singapore-ODL-1.0
+    url: https://data.gov.sg/open-data-licence
+    dataset_terms_url: https://data.gov.sg/open-data-licence
+    redistribute: unclear
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information from {name of dataset} accessed on {date} from {source} which is made available under the terms of the Singapore Open Data Licence version
+      1.0 {URL}
+    share_alike: null
+    other_conditions: 'No general sub-licensing: other users must get their own licence at data.gov.sg; User indemnifies the agency, including for third-party use; Ends on breach;
+      API terms also apply: needs a key, and the agency can suspend it'
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "This Licence does not grant any rights to Downstream Sub-Licensees". Same as the other LTA records. The first reading said yes:
+      ''use, access, download, copy, distribute, transmit, modify and adapt the datasets... whether commercially or non-commercially''. Caveat: it ''does not grant any rights
+      to Downstream Sub-Licensees'', so recipients take their rights from LTA. Second look 2026-12-22: The Singapore Open Data Licence allows copying, changes and commercial
+      use, but "does not grant any rights to Downstream Sub-Licensees", and its uncapped indemnity covers what others do with our file. So a copy under an open licence is not
+      possible.'
+    read_on: '2026-12-22'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: LinkID, road category, minimum and maximum speed of the band, start and end coordinates
+  size: Not measured
+  populated_pct: null
+  updated: '2026'
+  cadence: every 5 minutes
+  coverage_notes: Main roads.
+  quality_notes: OBSERVED, in bands.
+  match_notes: Moderate.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: needs a key and polling'
+
+- id: il_vehicle_counts
+  name: Vehicle counts (sfirot)
+  publisher: Ministry of Transport, Israel
+  region: Israel
+  kind:
+  - traffic_volume
+  landing_url: https://data.gov.il/dataset/vehicle_counts
+  data_url: null
+  format: zip, api
+  license:
+    name: Creative Commons Attribution, version not stated
+    spdx: LicenseRef-CC-BY-unversioned
+    url: https://data.gov.il/
+    dataset_terms_url: https://data.gov.il/dataset/vehicle_counts
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ministry of Transport, Israel
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "Creative Commons Attribution". Upgraded: the national portal API record for this dataset has licence cc-by. Version not stated;
+      portal terms page returned 404. The first reading said unclear: The portal''s licence field says ''Creative Commons Attribution''; the portal terms page was not read, so
+      this is not marked yes.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: count id, X and Y (ITM), date
+  size: 'Listed: four ZIP files, 1.7 to 24 MB, up to 2010, 2010-15, 2015-20 and 2020 on; file downloads returned 403'
+  populated_pct: null
+  updated: null
+  cadence: null
+  coverage_notes: Ad hoc counts. The data_url listed first (datastore resource cb930bf3-388f-48da-b501-a69038ea959a) holds only the list of count sites; that is now il_count_sites_2018_on.
+  quality_notes: COUNTED, mostly one-day counts.
+  match_notes: Points; Israeli grid needs reprojection.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: several periods, download blocked for scripts'
+
+- id: il_speed_survey_2022
+  name: Speed survey 2022
+  publisher: Ministry of Transport, Israel
+  region: Israel
+  kind:
+  - observed_speed
+  landing_url: https://data.gov.il/dataset/speed_survey_2022
+  data_url: https://data.gov.il/api/3/action/datastore_search?resource_id=3e7c5be6-aab9-4d45-abbb-acc7e1904838
+  format: csv, api
+  license:
+    name: Creative Commons Attribution, version not stated
+    spdx: LicenseRef-CC-BY-unversioned
+    url: https://data.gov.il/
+    dataset_terms_url: https://data.gov.il/dataset/speed_survey_2022
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ministry of Transport, Israel
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "Creative Commons Attribution". Upgraded: the national portal API record for this dataset has licence cc-by. Version not stated;
+      portal terms page returned 404. The first reading said unclear: The portal''s licence field says ''Creative Commons Attribution''; the portal terms page was not read, so
+      this is not marked yes.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: null
+  size: Not measured
+  populated_pct: null
+  updated: '2022'
+  cadence: one-off
+  coverage_notes: Survey sites.
+  quality_notes: OBSERVED spot speeds.
+  match_notes: Points.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: one-off survey'
+
+- id: br_rio_logradouros
+  name: Rio de Janeiro street segments (Trechos de Logradouros)
+  publisher: Prefeitura do Rio de Janeiro (IPP)
+  region: Rio de Janeiro city
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=899168c8feab4230a9f795ed07cdde7b
+  data_url: https://pgeo3.rio.rj.gov.br/arcgis/rest/services/CadLog/Trechos_Logradouros/MapServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=899168c8feab4230a9f795ed07cdde7b
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement
+    third_party: null
+    evidence: 'licenceInfo on the ArcGIS item links to creativecommons.org/licenses/by/4.0. Independent check 2026-12-21: "This work is licensed under a Creative Commons Attribution
+      4.0 International License".'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The city's own street register. It defines the limit as "Velocidade máxima regulamentada para o trecho" [the highest regulated speed for the section];
+      where the values come from is not said.
+    url: https://www.arcgis.com/home/item.html?id=899168c8feab4230a9f795ed07cdde7b
+    read_on: '2026-12-22'
+  geometry: line
+  fields: velocidade_regulamentada (km/h), hierarquia, tipo_trecho, oneway, cod_trecho
+  size: "Queried: 132,075 segments; 111,974 with a limit above 0, 10,248 km (st_length statistics). By limit: 30 75,062; 0 20,014; 20 16,418; 40 9,392; 60 4,338; 50 3,817; 70 1,209; 80 791; 90 497; 100 283; 10 167."
+  populated_pct: 84.8
+  updated: '2026-12-07'
+  cadence: edited continuously
+  coverage_notes: The whole city street register, local streets included. populated_pct is rows with a value above 0; empty is stored
+    as 0.
+  quality_notes: '''Regulated speed'', so legal, but much of it may be assigned by class: 30, the Brazilian statutory default for local streets, stands on 6,106 km of local streets and streets without a class.
+    Those are flagged as suspected defaults; 4,138 km are not. Among ''Estrutural'' roads the values spread from 30 to 100, which looks like real data. 28 rows without a section number are not
+    converted; none has a limit.'
+  match_notes: 'Easy: line to line.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: Overture has limits on 8.2% of residential km in Sao Paulo (Rio not measured); check a sample against signs first'
+
+- id: br_recife_speed_and_flow
+  name: Recife vehicles by speed class (Velocidade das Vias)
+  publisher: Autarquia de Trânsito e Transporte Urbano do Recife (CTTU)
+  region: Recife
+  kind:
+  - observed_speed
+  - traffic_volume
+  landing_url: http://dados.recife.pe.gov.br/dataset/velocidade-das-vias-quantitativo-por-velocidade-media-2026
+  data_url: https://dados.recife.pe.gov.br:443/dataset/be105de3-06a8-4253-80a3-02fb605353f7
+  format: csv
+  license:
+    name: Open Database License (ODbL)
+    spdx: ODbL-1.0
+    url: https://opendatacommons.org/licenses/odbl/1-0/
+    dataset_terms_url: http://dados.recife.pe.gov.br/dataset/velocidade-das-vias-quantitativo-por-velocidade-media-2026
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Autarquia de Trânsito e Transporte Urbano do Recife - CTTU
+    share_alike: 'yes'
+    other_conditions: Derivative databases must stay under ODbL; Keep notices; no technical locks without an open copy
+    third_party: null
+    evidence: 'Portal licence field: ''Open Data Commons Open Database License (ODbL)''. Independent check 2026-12-21: "Open Data Commons Open Database License (ODbL)". Confirmed
+      on this dataset''s record.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: equipment, lane, date, 15-minute interval, vehicles in 11 speed classes from 0-10 to over 100 km/h
+  size: 'Measured for July 2026: 368,121 rows, about 46 devices (25.6 MB)'
+  populated_pct: null
+  updated: 2026-07
+  cadence: monthly files, 2016 to 2026
+  coverage_notes: Enforcement sites.
+  quality_notes: COUNTED with speed distribution. Speeds at camera sites are lower than elsewhere.
+  match_notes: Needs the equipment list (separate dataset on the same portal) for the location.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: ten years, few sites, share-alike'
+
+- id: br_belo_horizonte_radar_counts
+  name: Belo Horizonte radar volume counts and corridor speeds
+  publisher: BHTRANS / Prefeitura de Belo Horizonte
+  region: Belo Horizonte
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://dados.pbh.gov.br/dataset/contagens-volumetricas-de-radares
+  data_url: null
+  format: json, csv
+  license:
+    name: Creative Commons Attribution (no version given)
+    spdx: LicenseRef-CC-BY-unversioned
+    url: http://www.opendefinition.org/licenses/cc-by
+    dataset_terms_url: https://dados.pbh.gov.br/dataset/contagens-volumetricas-de-radares
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Empresa de Transporte e Trânsito de Belo Horizonte
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "Creative Commons Attribution". Upgrade: the city portal''s own record for this dataset names the licence. The portal does not say
+      which CC BY version. Downloads were blocked in our earlier test, so the files are unread. The first reading said unclear: Portal field: ''Creative Commons Attribution'',
+      no version or terms read; downloads were blocked (''Acesso Bloqueado'').'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: null
+  size: Not measured
+  populated_pct: null
+  updated: 2023-03
+  cadence: null
+  coverage_notes: Radar sites; also velocidade-nos-corredores and fiscalizacao-eletronica on the portal.
+  quality_notes: COUNTED.
+  match_notes: Points expected.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: blocked, seemingly stale'
+
+- id: br_fortaleza_regulated_roads
+  name: Fortaleza roads regulated at 30, 40 and 50 km/h
+  publisher: AMC, Fortaleza
+  region: Fortaleza
+  kind:
+  - speed_limit
+  landing_url: https://dados.fortaleza.ce.gov.br/
+  data_url: null
+  format: geojson, csv (wkt)
+  license:
+    name: Not stated
+    url: null
+    redistribute: unclear
+    attribution: AMC, Prefeitura de Fortaleza
+    evidence: No licence on the dataset pages of dados.fortaleza.ce.gov.br.
+    how: first reading only, not independently checked
+  geometry: line
+  fields: road, limit in the title, geometry in EPSG:31984
+  size: 'Measured: 94 features (50 km/h), about 19 rows (40), about 69 rows (30)'
+  populated_pct: 100
+  updated: 2025-07
+  cadence: null
+  coverage_notes: Roads whose limit was changed.
+  quality_notes: POSTED changes to limits.
+  match_notes: 'Easy: small.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: small, no licence'
+
+- id: br_fortaleza_monthly_volume
+  name: Fortaleza monthly mean daily volume
+  publisher: AMC, Fortaleza
+  region: Fortaleza
+  kind:
+  - traffic_volume
+  landing_url: https://dados.fortaleza.ce.gov.br/
+  data_url: null
+  format: csv
+  license:
+    name: Not stated
+    url: null
+    redistribute: unclear
+    attribution: AMC, Prefeitura de Fortaleza
+    evidence: No licence on the dataset pages of dados.fortaleza.ce.gov.br.
+    how: first reading only, not independently checked
+  geometry: point
+  fields: site, direction, month, mean daily volume, longitude, latitude
+  size: 'Measured: 26,526 rows, 2017-01 to 2025-06'
+  populated_pct: null
+  updated: 2025-06
+  cadence: null
+  coverage_notes: Camera sites.
+  quality_notes: COUNTED.
+  match_notes: 'Easy: points.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: good data, ask for a licence'
+
+- id: br_dnit_pnct
+  name: DNIT national traffic counts (PNCT) and modelled AADT
+  publisher: DNIT
+  region: Brazil, federal highways
+  kind:
+  - traffic_volume
+  landing_url: https://servicos.dnit.gov.br/dadospnct/ContagemContinua
+  data_url: null
+  format: web, pdf
+  license:
+    name: Not established
+    url: null
+    redistribute: unclear
+    attribution: DNIT
+    evidence: 'The PNCT host timed out. The gov.br footer states CC Atribuicao-SemDerivacoes 3.0 (no derivatives) for site content, which would not suit us if it covers the data.
+      Second look 2026-12-22: the counts site timed out, and DNIT''s open data plan names the modelled volumes, not the hourly counts, so the federal open data decree could not
+      be tied to them.'
+    how: 'independent check: publisher''s record or API'
+    read_on: '2026-12-22'
+  geometry: linear_ref
+  fields: hourly counts per station; VMDa (AADT) per SNV section
+  size: Not measured
+  populated_pct: null
+  updated: null
+  cadence: null
+  coverage_notes: Federal highways.
+  quality_notes: Continuous stations COUNTED, VMDa per section MODELLED.
+  match_notes: SNV route sections; SNV geometry is published separately.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: national, but access and licence open'
+
+- id: ar_tmda_national_routes
+  name: Argentina TMDA 2017, national routes
+  publisher: Secretaria de Transporte / Vialidad Nacional
+  region: Argentina, national routes
+  kind:
+  - traffic_volume
+  landing_url: https://datos.gob.ar/dataset/transporte-tmda
+  data_url: https://ide.transporte.gob.ar/geoserver/observ/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=observ:_3.4.1.4.1.tmda_17_18_view&outputFormat=application%2Fjson
+  format: wfs (geojson, shapefile, kml)
+  license:
+    name: Otra (Abierta)
+    url: https://datos.gob.ar/dataset/transporte-tmda
+    redistribute: unclear
+    attribution: Vialidad Nacional
+    evidence: The dataset page says only 'Licencia Otra (Abierta)' (other, open), with no text.
+    how: first reading only, not independently checked
+  geometry: line
+  fields: cod_ruta, valor / tmda17 (AADT 2017), sentido
+  size: 'Measured: 1,234 lines, 132 routes'
+  populated_pct: 100
+  updated: '2017'
+  cadence: occasional
+  coverage_notes: Summed geometry is 151,636 km, far more than a national route network can be, so the lines must overlap or repeat;
+    do not use it as road km.
+  quality_notes: AADT per section; counted or estimated is not stated.
+  match_notes: 'Easy to moderate: clean overlaps first.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: whole national network, old, licence to be clarified'
+
+- id: cl_magallanes_tmda
+  name: Magallanes road network with TMDA
+  publisher: SIG Magallanes
+  region: Magallanes region, Chile
+  kind:
+  - traffic_volume
+  landing_url: https://services5.arcgis.com/i7S5PSnIJAUcWvSE/arcgis/rest/services/red_vial_tramos_por_junta_magallanes/FeatureServer
+  data_url: https://services5.arcgis.com/i7S5PSnIJAUcWvSE/arcgis/rest/services/red_vial_tramos_por_junta_magallanes/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Custom text
+    url: null
+    redistribute: unclear
+    attribution: SIG Magallanes and the original source
+    evidence: Licence text begins 'Uso institucional y publico. Citese la fuente original' (institutional and public use, cite the original source).
+    how: first reading only, not independently checked
+  geometry: line
+  fields: tmda, tmda_anio
+  size: 'Queried: 269 lines'
+  populated_pct: null
+  updated: '2024'
+  cadence: null
+  coverage_notes: One region.
+  quality_notes: Derived from the national traffic census.
+  match_notes: Easy.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: one sparsely settled region'
+
+- id: uy_montevideo_vehicle_speeds
+  name: Montevideo average vehicle speed on main avenues
+  publisher: Intendencia de Montevideo
+  region: Montevideo
+  kind:
+  - observed_speed
+  landing_url: https://catalogodatos.gub.uy/dataset/intendencia-montevideo-velocidad-promedio-vehicular-en-las-principales-avenidas-de-montevideo1
+  data_url: https://ckan-data.montevideo.gub.uy/dataset/d1f03efc-cf65-40cb-9426-9f5f63798648/resource/72a4d01f-b7d4-4902-91a1-03c60c78e175/download/velocidad_promedio_diciembre_2026.zip
+  format: csv (zip)
+  license:
+    name: Licencia de Datos Abiertos - Uruguay, version 0.1
+    spdx: LicenseRef-Uruguay-Datos-Abiertos-0.1
+    url: https://catalogodatos.gub.uy/dataset/intendencia-montevideo-velocidad-promedio-vehicular-en-las-principales-avenidas-de-montevideo1
+    dataset_terms_url: https://catalogodatos.gub.uy/dataset/intendencia-montevideo-velocidad-promedio-vehicular-en-las-principales-avenidas-de-montevideo1
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Intendencia de Montevideo, Velocidad promedio vehicular en las principales avenidas de Montevideo, Licencia de Datos Abiertos – Uruguay
+    share_alike: 'no'
+    other_conditions: State every change in the origin note; Name the provider, the licence and the dataset in every case
+    third_party: null
+    evidence: 'Licence PDF: data ''para uso comercial y no comercial podran ser: enajenados, reproducidos, distribuidos, publicados... adaptados, transformados'' (for commercial
+      and non-commercial use may be transferred, reproduced, distributed, published, adapted, transformed). Independent check 2026-12-21: "fusionados con datos propios y de terceros
+      [merged with own and third-party data]". Record names license_id odc-uy; PDF read. It names commercial use, distribution, adaptation and merging.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: detector, lane, date, time (5 min), avenue, previous and next cross street (gives direction), latitude, longitude, mean speed
+  size: 'Measured, 1 to 20 December 2026: 5,701,761 rows, 995 detector codes, 459 locations (76 MB zipped)'
+  populated_pct: 84.9
+  updated: '2026-12-20'
+  cadence: monthly files from 2021, 73 resources
+  coverage_notes: Main avenues.
+  quality_notes: OBSERVED by cameras. Speed is empty on 861,392 rows (15.1%) and 0 on another 339,159 (5.9%), which probably means no
+    vehicles or no reading.
+  match_notes: 'Easy: coordinates and direction.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: the best open observed-speed set found in Latin America'
+
+- id: uy_montevideo_vehicle_counts
+  name: Montevideo vehicle counts on main avenues
+  publisher: Intendencia de Montevideo
+  region: Montevideo
+  kind:
+  - traffic_volume
+  landing_url: https://catalogodatos.gub.uy/dataset/intendencia-montevideo-conteo-vehicular-en-las-principales-avenidas-de-montevideo
+  data_url: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/41cec958-71f1-42e9-8066-cebc3f32dd2b/download/conteo_noviembre_2026.zip
+  format: csv (zip)
+  license:
+    name: Licencia de Datos Abiertos - Uruguay, version 0.1
+    spdx: LicenseRef-Uruguay-Datos-Abiertos-0.1
+    url: https://catalogodatos.gub.uy/dataset/intendencia-montevideo-conteo-vehicular-en-las-principales-avenidas-de-montevideo
+    dataset_terms_url: https://catalogodatos.gub.uy/dataset/intendencia-montevideo-conteo-vehicular-en-las-principales-avenidas-de-montevideo
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Intendencia de Montevideo, Conteo vehicular en las principales avenidas de Montevideo, Licencia de Datos Abiertos – Uruguay
+    share_alike: 'no'
+    other_conditions: State every change in the origin note; Name the provider, the licence and the dataset in every case
+    third_party: null
+    evidence: 'Licence PDF: data ''para uso comercial y no comercial podran ser: enajenados, reproducidos, distribuidos, publicados... adaptados, transformados'' (for commercial
+      and non-commercial use may be transferred, reproduced, distributed, published, adapted, transformed). Independent check 2026-12-21: "fusionados con datos propios y de terceros
+      [merged with own and third-party data]". Record names license_id odc-uy; PDF read. It names commercial use, distribution, adaptation and merging.'
+    read_on: '2026-12-24'
+    how: 'licence PDF and publisher''s record, read twice: 2026-12-21 and again on 2026-12-24 before the conversion'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The city's own traffic cameras ("Centro de Gestión de Movilidad"), a record per lane every 5 minutes.
+    url: https://catalogodatos.gub.uy/dataset/intendencia-montevideo-conteo-vehicular-en-las-principales-avenidas-de-montevideo
+    read_on: '2026-12-24'
+  geometry: point
+  fields: cod_detector, id_carril (lane), fecha, hora, dsc_avenida, dsc_int_anterior, dsc_int_siguiente, latitud, longitud, volumen_hora (the vehicles of 5 minutes, in spite of its name)
+  size:
+    rows: 414
+    rows_how: places with a direction, by the rules in the pipeline, counted again with Python alone; the 12 monthly files have 98 million rows of 1,022 lanes
+    road_km: null
+    road_km_how: null
+  populated_pct: 88
+  updated: '2026-11-30'
+  cadence: monthly
+  coverage_notes: Main avenues, December 2025 to November 2026. Files since 2017. Those of June to August 2025 lie on another host.
+  quality_notes: >-
+    Counted by cameras, which fail at times. 55 of 469 places are left out (fewer than 7 good days, two cameras on one lane number, one number repeated for months, "_NV" in the name), and 20 have uneven days. One direction for each row.
+  match_notes: 'A point per direction, with the street and the crossings before and after.'
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: the only volumes of Uruguay that may be sold; the national routes are closed to commercial use'
+
+- id: uy_mtop_national_routes_tpda
+  name: Uruguay TPDA by section, 2004 to 2025
+  publisher: MTOP Uruguay
+  region: Uruguay, national routes
+  kind:
+  - traffic_volume
+  landing_url: https://geoportal.mtop.gub.uy/
+  data_url: https://geoservicios.mtop.gub.uy/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=relevamiento_transito:tpda_tramos_2023&outputFormat=application/json
+  format: wfs, one layer per year
+  license:
+    name: Use limitation in the MTOP metadata record
+    spdx: LicenseRef-MTOP-UY-No-Commercial
+    url: https://geoservicios.mtop.gub.uy/geonetwork/srv/api/records/6d9c0623-9e29-42d4-869e-0444357d196e/formatters/xml
+    dataset_terms_url: https://geoservicios.mtop.gub.uy/geonetwork/srv/api/records/6d9c0623-9e29-42d4-869e-0444357d196e/formatters/xml
+    redistribute: non_commercial
+    commercial_use: 'no'
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: MTOP Uruguay, with date or version, and whether the user changed the data
+    share_alike: null
+    other_conditions: No commercialisation of any kind; users must report improvements and errors to [address held back]
+    third_party: null
+    evidence: 'Two independent readings, 2026-12-22: "Uso libre y gratuito para todo Usuario, quedando prohibido todo tipo de comercialización de los mismos" (free use for every
+      user, all commercialisation prohibited). Read on the record of the 2023 layer; the other years were not read. The service itself says Fees NONE and AccessConstraints NONE,
+      which is not a licence.'
+    read_on: '2026-12-22'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: tpda, cars, buses, vans, truck classes, asigna (method)
+  size: 'Measured: 695 lines, 8,622 km, all with a value in 2023'
+  populated_pct: 100
+  updated: 2023 as lines; the MTOP spreadsheets run to 2025
+  cadence: yearly since 2004
+  coverage_notes: 'National routes. Lines for 2004 to 2023; spreadsheets of the same series run to 2025: https://www.gub.uy/ministerio-transporte-obras-publicas/datos-y-estadisticas/datos/relevamiento-estadistico-del-transito-rutas-nacionales'
+  quality_notes: 'Method is given per section: Directo 310, Real 162, Proyectado 129, Estimado 94. So a third is projected or estimated.'
+  match_notes: Lines, easy.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: complete national network, but commercial use is prohibited'
+
+- id: th_drr_aadt
+  name: Thailand rural roads AADT
+  publisher: Department of Rural Roads, Thailand
+  region: Thailand, rural roads department network
+  kind:
+  - traffic_volume
+  landing_url: https://datagov.mot.go.th/dataset/aadt1
+  data_url: https://web.archive.org/web/20220806212108id_/http://dataportal.drr.go.th/dataset/3833590c-a0f4-4c99-baf1-8c540aadebb5/resource/5ffa69e6-7967-49c0-b962-57f796fb5aa5/download/v_aadt_2565.csv
+  format: csv
+  license:
+    name: Open Data Common (class G0 of the Thai government data catalogue)
+    spdx: LicenseRef-TH-GDCatalog-G0
+    url: https://standard.dga.or.th/wp-content/uploads/2023/11/ประกาศ-มสพร.-1-2566.pdf
+    dataset_terms_url: https://datagov.mot.go.th/dataset/aadt1
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Department of Rural Roads, Thailand (credit not required)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Dataset record, read live twice: "สัญญาอนุญาตให้ใช้ข้อมูล Open Data Common", "ไม่มีการจำกัดการเข้าถึงข้อมูล" [EN: data licence Open Data Common;
+      no restriction on access]. Definition in standard มสพร. 1-2566 of the Digital Government Development Agency, printed p. 25-26: "G0 Open Data Common
+      อนุญาตให้ผู้อื่นสามารถนำผลงานไปใช้ ทำซ้ำ แจกจ่าย หรือดัดแปลงงานนั้นได้ โดยไม่มีข้อจำกัด" [EN: permits others to use, reproduce, distribute or modify
+      the work, without restriction]; its second table answers commercial use with yes. The gazetted standard มรด. 8:2567 puts open government data under
+      G0. Against: the ministry portal does not link to the definition, and the standard is a recommendation to agencies. It is not the Open Data Commons
+      licence.'
+    read_on: '2026-12-22'
+    how: record and definition read twice on 2026-12-22, by the second reader and by the coordinator of the search
+  geometry: linear_ref
+  fields:
+    road: road_code
+    name: road_name
+    aadt: sum_aadt
+    year: budget_year (Buddhist era)
+    province: province_code
+  size: 'Measured: 38,266 rows for BE 2555 to 2566 once rows cut by line breaks are joined; 3,363 of BE 2565 (2022), 3,272 of them with a volume'
+  populated_pct: 'Measured: 97 % of km (47,578 of 49,173 km) has a BE 2565 (2022) value after joining 3,209 of 3,227 roads on road code; on 34,261 km it differs from the year before'
+  updated: BE 2565 (October 2021 to September 2022) in the copy we hold, made on 2022-06-14; the page lists files to BE 2569
+  cadence: annual
+  coverage_notes: 'One value per road. Geometry from the ministry map server: https://giportal.mot.go.th, Hosted/เส้นทางหลวงชนบท_ทช/FeatureServer/0 (3,437 lines, field road_code).'
+  quality_notes: 'The page gives the method, a count of 7 days times 1.07, but not which roads were counted in the year, so the basis is "unknown". 923 of 3,272 volumes
+    of BE 2565 equal those of the year before and are flagged. The file also has rows for BE 2566, a year that began after the file was made, so they cannot be counts;
+    they are left out, and earlier notes that called them volumes of 2023 were wrong. Whether a volume is for both directions is not stated. Median 1,767.
+    Converted without lines or lengths.'
+  match_notes: 'Join on road_code after removing spaces: 3,209 of 3,227 roads with a BE 2565 value joined. 45 codes stand for two links, where a road runs through two provinces.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: whole rural network with volumes and geometry; clarify the licence; newest files need a Thai connection'
+
+- id: th_doh_highway_traffic
+  name: Thailand national highway traffic volume
+  publisher: Department of Highways, Thailand
+  region: Thailand, national highways
+  kind:
+  - traffic_volume
+  landing_url: https://datagov.mot.go.th/dataset/traf62
+  data_url: https://opendata.doh.go.th/dataset/ed101df4-f0a1-4d7f-b9d9-76859b2ca73e/resource/f88f9c4e-b32e-4cd1-bf51-4e1f84ba7b16/download/aadt-68.csv
+  format: csv, xlsx
+  license:
+    name: Open Data Common (class G0 of the Thai government data catalogue)
+    spdx: LicenseRef-TH-GDCatalog-G0
+    url: https://standard.dga.or.th/wp-content/uploads/2023/11/ประกาศ-มสพร.-1-2566.pdf
+    dataset_terms_url: https://datagov.mot.go.th/dataset/traf62
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Department of Highways, Thailand (credit not required)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Dataset record, read live twice: "สัญญาอนุญาตให้ใช้ข้อมูล Open Data Common" [EN: data licence Open Data Common]. Definition in standard มสพร.
+      1-2566 of the Digital Government Development Agency, printed p. 25-26: "G0 Open Data Common อนุญาตให้ผู้อื่นสามารถนำผลงานไปใช้ ทำซ้ำ แจกจ่าย หรือดัดแปลงงานนั้นได้
+      โดยไม่มีข้อจำกัด" [EN: permits others to use, reproduce, distribute or modify the work, without restriction]; its second table answers commercial use
+      with yes. The gazetted standard มรด. 8:2567 puts open government data under G0. Against: the ministry portal does not link to the definition, and the
+      standard is a recommendation to agencies. It is not the Open Data Commons licence.'
+    read_on: '2026-12-22'
+    how: record and definition read twice on 2026-12-22, by the second reader and by the coordinator of the search
+  geometry: linear_ref
+  fields: null
+  size: 'Files not opened: opendata.doh.go.th times out. Geometry measured: 3,044 lines, 52,303 km'
+  populated_pct: null
+  updated: BE 2568 (2025)
+  cadence: annual, BE 2560 to 2568
+  coverage_notes: 'Geometry from the ministry map server: https://giportal.mot.go.th, Hosted/เส้นทางหลวงแผ่นดิน_ทล/FeatureServer/0, with section codes. Permanent counter points
+    are in dataset gdpublish-traffic-sensor-pnt. An earlier reading named the datasets traffic62 and index-traffic-route on https://data.doh.go.th/.'
+  quality_notes: Not opened.
+  match_notes: Route and section code expected in the CSV; not confirmed.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'high: nine years for the national network; needs one download from a Thai connection'
+
+# ---------------------------------------------------------------- Second search, 2026-12-21
+- id: global_nilu_europe_adt
+  name: Modelled Light and Heavy duty Annual Daily Traffic (ADT) on all European roads
+  publisher: Markelj, Grythe, Schneider, Mijling (Zenodo; affiliations not read)
+  region: Europe including Russia, Turkey, Georgia (48 country files)
+  kind:
+  - traffic_volume
+  landing_url: https://zenodo.org/records/22638377
+  data_url: https://zenodo.org/api/records/22638377/files/all_countries.parquet/content
+  format: geoparquet (4.2 GB, or one file per country)
+  license:
+    name: Open Database License 1.0
+    spdx: ODbL-1.0
+    url: https://opendatacommons.org/licenses/odbl/1-0/
+    dataset_terms_url: https://zenodo.org/records/22638377
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Markelj et al., DOI 10.5281/zenodo.22638377; OpenStreetMap contributors
+    share_alike: 'yes'
+    other_conditions: null
+    third_party: OpenStreetMap geometry, class and maxspeed
+    evidence: 'Zenodo licence field: cc-by-4.0. Record text: ''all roads of category residential or higher in OSM data''. Treated as ODbL share-alike because the lines are OSM;
+      that is our reading, the record does not mention ODbL. Independent check 2026-12-21: "all roads of category residential or higher in OSM data". Zenodo label is CC BY 4.0,
+      but the data is an OpenStreetMap derivative.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: LV_ADT, HV_ADT (vehicles per day, light and heavy), category (OSM class), maxspeed (km/h, 0 = none; copied from OSM), length (m), bridge, tunnel. No OSM way id, no
+    direction field.
+  size: 'Measured from the length column of all 48 files: 30,599,604 links, 7,233,590 km; 7,173,788 km with LV_ADT above 0. By class (km): residential 3,301,662, tertiary 1,963,723,
+    secondary 916,955, primary 500,575, trunk 278,013, motorway 189,431, links 83,233. Dual carriageways count twice.'
+  populated_pct: 99.2
+  updated: '2026-09-07'
+  cadence: static (paper in preparation)
+  coverage_notes: Every residential-and-above OSM road in 48 European territories. unclassified, service and track are not listed as classes.
+  quality_notes: 'MODELLED, no uncertainty field, method paper not yet out, base year not stated. Medians: motorway 13,587, primary 4,379, residential 335. Not a class default
+    (9,910 distinct residential values), but Iceland is broken: median 0 on primary and secondary. maxspeed is OSM (2,412,780 km filled) and is NOT a source of limits.'
+  match_notes: 'Easy: OSM geometry, close to Overture. No way id, so match by geometry.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: largest volume layer found, seven million km, newer than ETH and includes towns'
+
+- id: global_cams_reg_road_links
+  name: Spatial distribution of road transport emissions for CAMS-REG v8.1, vector dataset
+  publisher: Hohenberger et al. (ESSD 2026)
+  region: UNECE Europe incl. Turkey and European Russia to 60 E
+  kind:
+  - traffic_volume
+  landing_url: https://doi.org/10.5281/zenodo.15688722
+  data_url: https://zenodo.org/api/records/19337413/files/spatial_distribution_transport_cams_reg_v8.1_files.zip/content
+  format: geopackage, 44.6 GB inside a 24.9 GB zip
+  license:
+    name: Open Database License 1.0
+    spdx: ODbL-1.0
+    url: https://opendatacommons.org/licenses/odbl/1-0/
+    dataset_terms_url: https://doi.org/10.5281/zenodo.15688722
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Hohenberger et al., ESSD 18, 3959, 2026; OpenStreetMap contributors
+    share_alike: 'yes'
+    other_conditions: null
+    third_party: OpenStreetMap geometry; traffic from OpenTransportMap, whose terms were not checked
+    evidence: 'Zenodo licence field: cc-by-4.0. Read as ODbL share-alike because lines and ids are OSM; the record does not say so. Independent check 2026-12-21: "road vector
+      dataset used in this study was retrieved from OpenStreetMap". Zenodo label is CC BY 4.0; the quote is from the ESSD paper.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: osm_id, highway, road_length (m), trafficvol_final (AADT), trafficvol_final_source (which model), vkm by vehicle type, osm_maxspeed (parsed), model_osm_maxspeed (modelled),
+    urban/rural/highway class
+  size: 59.7 million links (paper, read). 92,589 links read from the head of the file = 17,167 km; not a random sample, so total km is not estimated.
+  populated_pct: null
+  updated: 2018 emissions, 2015 traffic base
+  cadence: static
+  coverage_notes: All OSM classes incl. service and track.
+  quality_notes: 'MODELLED, tiered: random forest on main roads trained on OpenTransportMap, itself a 2015 model; a spatial rule on small roads. In the sample, track and service
+    sit at a constant 7.5 vehicles/day and residential most often at 15: ignore smallroads_4 and smallroads_5. model_osm_maxspeed is modelled, never a posted limit; it was empty
+    in all sampled rows.'
+  match_notes: 'Easiest of all: carries osm_id.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: second opinion to global_nilu_europe_adt on main roads, and joins by OSM id'
+
+- id: global_eea_end_major_roads
+  name: Noise Directive major roads, reported annual traffic (Noise Sources 2012 service, layer 6)
+  publisher: European Environment Agency, from member state reports
+  region: BE BG CY CZ EE FI HU IE IT LT LV PL PT SI SK UK
+  kind:
+  - traffic_volume
+  landing_url: https://noise.discomap.eea.europa.eu/arcgis/rest/services/Noise/2012_NOISE_END_LAEA_update2015_Noise_Sources/MapServer
+  data_url: https://noise.discomap.eea.europa.eu/arcgis/rest/services/Noise/2012_NOISE_END_LAEA_update2015_Noise_Sources/MapServer/6
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0 (EEA default for its own content)
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.eea.europa.eu/en/legal-notice
+    redistribute: unclear
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: European Environment Agency
+    share_alike: null
+    other_conditions: Original meaning must not be distorted
+    third_party: Road lines and traffic reported by member states and the UK (UK 29,077 km)
+    evidence: 'Independent check 2026-12-21: "The above-mentioned permissions do not apply to content supplied by third parties". The layer has no licence text of its own; the
+      EEA catalogue returned 503. The first reading said yes: EEA legal notice: ''EEA materials are published under the CC-BY license'' unless otherwise indicated. The service
+      itself only says ''Copyright 2012 EEA Copenhagen''. Lines were supplied by member states.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: CTRY, RL_intcode, TRAFFIC (vehicles per YEAR, divide by 365), Year, Shape_Length (m, EPSG:3035)
+  size: 'Queried: 51,180 links, 78,338 km, of which 76,179 km have TRAFFIC above 0. By country km: UK 29,077; IE 16,230; PL 10,222; PT 5,345; CZ 3,730; LT 2,455; SI 2,249; FI
+    2,211; IT 1,951; HU 1,563; SK 1,539; BE 789; CY 383; LV 291; EE 231; BG 71.'
+  populated_pct: 97.2
+  updated: '2008'
+  cadence: five-yearly reporting; only this round has a public merged layer that we found
+  coverage_notes: Only roads above 3 million vehicles a year.
+  quality_notes: 'Officially reported flows, counted or modelled by each state, not labelled which. Italy is 0 throughout. Layer 5 (2005 round, 230,388 links) is mostly the constant
+    6,000,001, the legal threshold: use only its 234 Swedish links (1,231 km), whose unit looks like vehicles per DAY (16,000 to 97,200).'
+  match_notes: 'Moderate: 2008 lines, some very short.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: 2008 data; national sources are better except perhaps CY, LT, SI, SK'
+
+- id: global_heigit_sentinel2_vehicle_speeds
+  name: Vehicle speed dataset for the major European road network derived from Sentinel-2 imagery, 2022-2026
+  publisher: HeiGIT / Heidelberg University
+  region: European E-roads, 39 countries
+  kind:
+  - observed_speed
+  landing_url: https://zenodo.org/records/21484806
+  data_url: https://zenodo.org/api/records/21484806/files/eu_kinematics_2025.gpkg/content
+  format: geopackage, 7.0 GB in five yearly files (10.69 GB in the later version 10.5281/zenodo.21867168)
+  license:
+    name: CC BY 4.0 (vehicle layer); ODbL 1.0 (segment and centreline layers)
+    spdx: ODbL-1.0
+    url: https://opendatacommons.org/licenses/odbl/1-0/
+    dataset_terms_url: https://zenodo.org/records/21484806
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Adamiak, Fendrich, Psotta, Zipf; contains Copernicus Sentinel data; OpenStreetMap contributors for the road layers
+    share_alike: 'yes'
+    other_conditions: null
+    third_party: OpenStreetMap segments and centrelines
+    evidence: 'Independent check 2026-12-21: "under the Open Database License (ODbL)". The paper splits the licence by layer and each yearly file holds all layers, so the file
+      as distributed is share-alike. The vehicle layer alone, extracted, could be yes under CC BY 4.0. The Zenodo record has no licence field. The first reading said yes: Paper,
+      Data Availability: ''The kinematics GPKG layer is available under the CC BY 4.0 license''; segments and centrelines ''under the Open Database License (ODbL)''.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: trajectory geometry, speed (km/h), heading per band, score, std_shift, bearing_consistency, timestamp, Sentinel-2 product id
+  size: 32.82 million vehicle records, 153,523 scenes, 732 tiles, 39 countries (paper, read). Road km not measured.
+  populated_pct: null
+  updated: 2026-06
+  cadence: yearly files so far
+  coverage_notes: 'E-roads only: motorway, trunk, primary, secondary tagged as e-road.'
+  quality_notes: 'OBSERVED but noisy: 13 to 25 km/h uncertainty per vehicle; low speeds overestimated by 9 to 46 km/h; slow and stopped vehicles missed; always about 10:30 local
+    time, clear sky. Usable as an average over many vehicles, not as a limit or a congestion measure.'
+  match_notes: 'Moderate: short tracks to snap to E-roads; eu_segments.gpkg helps.'
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: only open continental observed-speed set, with a clean licence'
+
+- id: au_vic_ausrap_attributes
+  name: Australian Road Assessment Program (AusRAP), Victoria
+  publisher: Department of Transport and Planning, Victoria
+  region: Victoria, surveyed arterial network
+  kind:
+  - speed_limit
+  - traffic_volume
+  - road_attribute
+  landing_url: https://discover.data.vic.gov.au/dataset/australian-road-assessment-program-ausrap
+  data_url: https://opendata.transport.vic.gov.au/dataset/da201a82-372b-4f23-8e88-9819a6672bd0/resource/4148542e-6e7b-476f-bcb2-de94114bc40a/download/ausrap.csv
+  format: csv, 80 MB
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://discover.data.vic.gov.au/dataset/australian-road-assessment-program-ausrap
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Australian Road Assessment Program (AusRAP), Department of Transport and Planning, Victoria, licensed under CC BY 4.0'
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Read twice on the department''s own portal. First its API record (opendata.transport.vic.gov.au/api/3/action/package_show?id=australian-road-assessment-program-ausrap):
+      license_id "CC-BY-4.0", license_url "https://creativecommons.org/licenses/by/4.0/". Then, on its own, the dataset page (opendata.transport.vic.gov.au/dataset/australian-road-assessment-program-ausrap):
+      "License Creative Commons Attribution 4.0". Neither names another owner or a further condition. The state portal has the same licence.'
+    read_on: '2026-12-22'
+    how: 'publisher''s dataset record, API and page'
+  origin_of_values:
+    verdict: own
+    said: >-
+      Limits were coded from the signs seen in a survey of the state's roads. The description does not say who drove the survey.
+    url: https://discover.data.vic.gov.au/dataset/australian-road-assessment-program-ausrap
+    read_on: '2026-12-22'
+  geometry: line
+  fields: Speed limit, truck and motorcycle speed limit (iRAP codes, not km/h), Vehicle flow (AADT), number of lanes, lane width, median, paved shoulder, sidewalk each side,
+    pedestrian crossings, intersection type, street lighting, bicycle facilities, parking, curvature, grade, delineation, rumble strips, roadside hazards, star ratings, start
+    and end latitude/longitude per 100 m
+  size: >-
+    Whole file: 245,128 rows of 0.1 km; undivided roads 19,678 km, carriageway A of divided roads 2,535 km, carriageway B 2,300 km, so 22,213 km of road once. Converted: 221,703 rows, 22,129 km, carriageway B only on 61
+    km of the Princes Highway East where A is missing.
+  populated_pct: 100
+  updated: survey 2022, coded 2023
+  cadence: not stated
+  coverage_notes: 'Arterial roads of the state on 1,037 road numbers. All of it lies beside a road of au_vic_speed_zones (22,019 of 22,110 km within 25 m).'
+  quality_notes: >-
+    The resource page lists the codes (15 is 100 km/h, 11 is 80, 7 is 60, 1 is under 30) and says of the limit: "Record the actual posted numerical speed limit for general traffic". It does not say what the coder wrote
+    where no sign was in sight. Landmark names the signs seen, "Speed Limit N km/hr"; 91% of them have the value coded beside them. On 16,820 km a sign of the same value stands in the same unbroken stretch of one limit:
+    basis posted. On the other 5,290 km the basis is unknown. Beside 16,750 km of the posted part lies a speed zone, with the same value on 14,581 km (87%); the zones are newer (2026 against a survey of 2022 and 2023)
+    and give the lowest limit of the day, so neither is taken as wrong where they differ. Left out: 22 rows of code 1, 1,010 rows without a usable line, and the volumes, because the page does not say whether they are
+    counted. Lanes are those in the direction of travel, so of one direction.
+  match_notes: 'Easy: start and end coordinates every 100 m.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: signs seen on 16,820 km, which the speed zones do not tell apart; also the richest attributes per 100 m found'
+
+- id: global_who_gsrrs_speed_limits
+  name: 'Global status report on road safety 2023, indicators file: national maximum speed limits'
+  publisher: World Health Organization
+  region: 174 rows, 170 with an answer
+  kind:
+  - speed_limit
+  landing_url: https://www.who.int/teams/social-determinants-of-health/safety-and-mobility/global-status-report-on-road-safety-2023
+  data_url: https://cdn.who.int/media/docs/default-source/documents/health-topics/road-traffic-injuries/gsrrs23-indicators-for-participating-countries-or-territories.xlsx?sfvrsn=88035adb_3
+  format: xlsx; the 2017 round is at https://ghoapi.azureedge.net/api/RS_217
+  license:
+    name: CC BY-NC-SA 3.0 IGO
+    spdx: CC-BY-NC-SA-3.0-IGO
+    url: https://creativecommons.org/licenses/by-nc-sa/3.0/igo/
+    dataset_terms_url: https://www.who.int/teams/social-determinants-of-health/safety-and-mobility/global-status-report-on-road-safety-2023
+    redistribute: non_commercial
+    commercial_use: 'no'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Health Organization, Global status report on road safety 2023
+    share_alike: 'yes'
+    other_conditions: null
+    third_party: null
+    evidence: 'Independent check 2026-12-21: The report page loaded but does not show the licence; licence taken from our earlier record. The first reading said no: Notes sheet:
+      ''Licence CC-BY-NC-SA 3.0 IGO''.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: none
+  fields: ISO3, maximum urban, rural and motorway limit for cars (km/h), whether a national law sets limits
+  size: 'Counted in the file: urban 158 countries, rural 150, motorway 127'
+  populated_pct: null
+  updated: 2023 (data September 2022 to August 2023)
+  cadence: every few years
+  coverage_notes: STATUTORY national maxima, not posted.
+  quality_notes: Three numbers per country; state-level rules flattened (United States and others). Commonest urban value 50 (77 countries), rural 90 (47).
+  match_notes: 'Rule: needs country, urban or rural, motorway or not.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: fills 33 countries that global_osm_legal_default_speeds lacks: BD BZ CK DZ ER ET GW IQ IR JM JO KW LA LB LK LY MA ME MG ML MR MV MY QA SC SL SO SR ST SZ
+    TJ YE ZW. Non-commercial: use it as a pointer to each law, do not republish the table.'
+
+- id: global_osmspeeds_default_speeds
+  name: OpenStreetMapSpeeds default_speeds.json
+  publisher: OpenStreetMapSpeeds (Valhalla contributors)
+  region: 218 country codes, many with subdivisions
+  kind:
+  - observed_speed
+  landing_url: https://github.com/OpenStreetMapSpeeds/schema
+  data_url: https://raw.githubusercontent.com/OpenStreetMapSpeeds/schema/master/default_speeds.json
+  format: json
+  license:
+    name: MIT (software licence)
+    spdx: MIT
+    url: https://github.com/OpenStreetMapSpeeds/schema/blob/master/LICENSE
+    dataset_terms_url: https://github.com/OpenStreetMapSpeeds/schema
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: Copyright (c) 2021 OpenStreetMapSpeeds
+    share_alike: null
+    other_conditions: null
+    third_party: 'README: Mapillary GPS traces matched to OpenStreetMap. Mapillary terms section 11 bar merely redistributing content; section 13 allows derived content only
+      for OpenStreetMap and Overture.'
+    evidence: 'Independent check 2026-12-21: MIT covers the software, not the source data. At best ODbL share-alike. The first reading said yes: LICENSE file: ''MIT License''.
+      Built from Mapillary GPS traces, whose own terms may also apply.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: none
+  fields: typical driving speed (km/h) by region, rural/suburban/urban, and 8 road classes, plus links, roundabouts, driveways, alleys
+  size: 'Counted: 2,702 regions, 104,483 speed values, 2,290 regions with ten or more values'
+  populated_pct: null
+  updated: '2022-02-14'
+  cadence: none since 2022
+  coverage_notes: A table by region and class, no roads.
+  quality_notes: TYPICAL DRIVING speeds estimated from GPS traces, not limits. Some values are thin or odd.
+  match_notes: 'Rule: region, density and class.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: openly licensed worldwide fallback for observed speed only, clearly labelled'
+
+- id: global_climate_trace_road_segments
+  name: Climate TRACE road transportation, segment-level AADT and emissions
+  publisher: Climate TRACE / Johns Hopkins APL
+  region: Global
+  kind:
+  - traffic_volume
+  landing_url: https://climatetrace.org/data
+  data_url: null
+  format: on request only
+  license:
+    name: CC BY 4.0 for Climate TRACE data in general
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://climatetrace.org/data
+    redistribute: unclear
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Climate TRACE
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'Data page: ''licensed Creative Commons 4.0''; the segment files are ''available only upon request''. Independent check 2026-12-21: "with the exception of external
+      datasets". Segment files are available only on request, so the terms attached to them are unknown.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT per road segment (two models averaged), vehicle km, emissions, per the method document
+  size: Not established
+  populated_pct: null
+  updated: 2024 method document; monthly releases
+  cadence: monthly releases, segment files on request
+  coverage_notes: Would be the only current global modelled AADT including towns.
+  quality_notes: MODELLED from Sentinel-2 images and a road graph, trained partly on US HPMS 2017 and 2018, then scaled to EDGAR. Its road totals are disputed in 2026 papers.
+  match_notes: OSM segments, per the method document.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'high if obtained: ask Climate TRACE by email; blocked until then'
+
+- id: global_sheehan_aadt_study_areas
+  name: Modelled AADT for Sheehan et al. 2026, international-scale road traffic flow
+  publisher: Sheehan, Jephcote, Gulliver (University of Leicester, from memory)
+  region: CH and IE whole; areas of DE, ES, FR, IT, UK (Cologne, Frankfurt, Barcelona, Nantes, Lyon, Toulouse, Loiret, Sicily, Bristol and South Wales, Liverpool and Manchester)
+  kind:
+  - traffic_volume
+  landing_url: https://zenodo.org/records/17700124
+  data_url: https://zenodo.org/api/records/17700124/files/Modelled_AADT_minAADT_osmid.zip/content
+  format: shapefiles in a 453 MB zip
+  license:
+    name: CC BY-NC 4.0
+    spdx: CC-BY-NC-4.0
+    url: https://creativecommons.org/licenses/by-nc/4.0/
+    dataset_terms_url: https://zenodo.org/records/17700124
+    redistribute: non_commercial
+    commercial_use: 'no'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Sheehan et al., Environment International 210, 2026
+    share_alike: null
+    other_conditions: null
+    third_party: Carries OpenStreetMap ids
+    evidence: 'Independent check 2026-12-21: "cc-by-nc-4.0". The first reading said no: Zenodo licence field: cc-by-nc-4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: osm_id, AADT_pred, road class
+  size: 12 shapefiles listed; km not measured
+  populated_pct: null
+  updated: '2026-04-06'
+  cadence: static
+  coverage_notes: Residential and above.
+  quality_notes: MODELLED (XGBoost), with a floor per road type. The authors advise local calibration.
+  match_notes: 'Easy: osm_id.'
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: non-commercial; useful to check global_nilu_europe_adt'
+
+- id: global_speth_truck_flows
+  name: Synthetic European road freight transport flow data
+  publisher: Fraunhofer ISI (Speth et al.)
+  region: Europe, E-road network
+  kind:
+  - traffic_volume
+  landing_url: https://data.mendeley.com/datasets/py2zkrb65h/2
+  data_url: null
+  format: csv
+  license:
+    name: CC BY 4.0 on the deposit
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://data.mendeley.com/datasets/py2zkrb65h/2
+    redistribute: unclear
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Speth et al., DOI 10.17632/py2zkrb65h.2
+    share_alike: null
+    other_conditions: null
+    third_party: Road network and flows adapted from ETISplus, whose terms were not found
+    evidence: 'Independent check 2026-12-21: "Adapted from". The depositor may not hold the right to license the ETISplus parts. The first reading said yes: Mendeley Data page
+      states CC BY 4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: '04_network-edges.csv: node pair, length (km), trucks 2019, trucks 2030; 03_network-nodes.csv has coordinates'
+  size: Edge file is 979 KB; edges and km not measured (download met a bot check)
+  populated_pct: null
+  updated: '2022'
+  cadence: static
+  coverage_notes: Long-distance trucks only; regional traffic left out.
+  quality_notes: MODELLED from the 2010 ETISplus matrix. Straight lines between nodes.
+  match_notes: 'Hard: abstract network.'
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: trucks only, coarse'
+
+- id: global_bonntour_uber_speeds
+  name: BonnTour routing benchmark with time-dependent street speeds from Uber Movement
+  publisher: University of Bonn
+  region: About ten large cities (count from an earlier note, not confirmed)
+  kind:
+  - observed_speed
+  landing_url: https://bonndata.uni-bonn.de/catalog/datasets/10.60507/FK2/X22BKR/
+  data_url: https://bonndata.uni-bonn.de/api/access/dataset/:persistentId/?persistentId=doi:10.60507/FK2/X22BKR
+  format: tar.bz2, 5.45 GB
+  license:
+    name: CC BY-NC 4.0
+    spdx: CC-BY-NC-4.0
+    url: https://creativecommons.org/licenses/by-nc/4.0/
+    dataset_terms_url: https://bonndata.uni-bonn.de/catalog/datasets/10.60507/FK2/X22BKR/
+    redistribute: non_commercial
+    commercial_use: 'no'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Blauth et al. 2024; OpenStreetMap contributors; Uber
+    share_alike: null
+    other_conditions: null
+    third_party: Uber speeds and OpenStreetMap
+    evidence: 'Independent check 2026-12-21: "CC BY-NC 4.0". The first reading said no: Dataverse licence field: CC BY-NC 4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: street speeds by time of day on OSM roads, per the metadata; archive not opened
+  size: Not measured
+  populated_pct: null
+  updated: '2024-09-20'
+  cadence: static
+  coverage_notes: Not opened.
+  quality_notes: OBSERVED, from the closed Uber Movement service.
+  match_notes: OSM based.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: non-commercial, but the best surviving copy of Uber street speeds found'
+
+- id: global_iutf
+  name: IUTF Dataset (Enhanced), urban traffic and rainfall
+  publisher: Lin et al. (figshare)
+  region: 40 cities of UTD19
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://doi.org/10.6084/m9.figshare.30022807
+  data_url: https://api.figshare.com/v2/articles/30022807
+  format: zip, 1.28 GB
+  license:
+    name: None on figshare; repackages UTD19 (CC BY-NC-SA 4.0)
+    spdx: CC-BY-NC-SA-4.0
+    url: https://doi.org/10.6084/m9.figshare.30022807
+    dataset_terms_url: https://doi.org/10.6084/m9.figshare.30022807
+    redistribute: non_commercial
+    commercial_use: 'no'
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: Loder et al. (UTD19); Lin et al.
+    share_alike: 'yes'
+    other_conditions: null
+    third_party: UTD19
+    evidence: 'Independent check 2026-12-21: figshare licence field is empty. The first reading said no: Figshare licence field is empty. The paper (PMC12800332) says the traffic
+      data come from UTD19.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: flow, occupancy, speed per hour; detector locations; OSM roads
+  size: 21,739 sensors, 1,067,085 road segments (search excerpt of the paper)
+  populated_pct: null
+  updated: 2015-2017
+  cadence: static
+  coverage_notes: Same detectors as global_utd19.
+  quality_notes: COUNTED. The road segment total is the network around the sensors, not roads with traffic values.
+  match_notes: Detector points.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: no sign-up needed, but the UTD19 terms still bind it'
+
+- id: au_ga_national_roads
+  name: National Roads (Geoscape Roads, Digital Atlas of Australia)
+  publisher: Geoscience Australia
+  region: Australia; limits in NSW, Victoria, WA, SA and Tasmania only
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=3128b5993f4544b287779afbe76f3d72
+  data_url: https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services/National_Roads/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=3128b5993f4544b287779afbe76f3d72
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Geoscape Roads © Geoscape Australia, Copyright and Disclaimer Notice: https://geoscape.com.au/legal/data-copyright-and-disclaimer/'
+    share_alike: 'no'
+    other_conditions: 'State that changes were made; Keep the Geoscape copyright and disclaimer notice link, which lists the state sources; Tasmanian speed limits inside it are
+      CC BY 3.0 Australia; Main Roads WA speed limits are CC BY 4.0: credit both'
+    third_party: 'Combined product of Geoscape Australia. Its notice names only governments as sources of National Roads: ACT, Commonwealth, NSW, NT, Queensland, SA, Tasmania,
+      Victoria, Landgate, VicRoads and Main Roads WA. No commercial map supplier or OpenStreetMap is named; the list is headed ''a range of source data including''. The source
+      field holds only the eight states and territories.'
+    evidence: 'Item licence: "Creative Commons Attribution 4.0 International"; the description says Geoscience Australia provides it "to the public under a Creative Commons Attribution
+      4.0 International license" Independent check 2026-12-21: "Geoscience Australia is providing this data to the public under a Creative Commons Attribution 4.0 International
+      license". The grant names the whole dataset, geometry included, and the ArcGIS item, the Geoscience Australia catalogue record and the item description agree. The data.gov.au
+      harvest says ''notspecified'', which is a blank and not a contrary term. I did not find Geoscape itself stating CC BY; its notice only lists copyright, and the CC BY grant
+      comes from Geoscience Australia. December 2026 is the last monthly update.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      Made by the company Geoscape, mainly from the road data of the states and territories, and published by Geoscience Australia. The release notes mention a
+      supplier of the speed limits without a name.
+    url: https://docs.geoscape.com.au/projects/roads_release/en/stable/
+    read_on: '2026-12-22'
+  geometry: line
+  fields: speed (km/h, defined as "Posted speed limit for the section of road to which it is attributed"), lane_count, lane_description, one_way, travel_direction, surface, trafficability,
+    hierarchy, ground_relationship, state and national route, source
+  size:
+    rows: 4369972
+    rows_how: count query
+    rows_with_speed: 1444520
+    rows_with_speed_how: group count
+    road_km_with_speed: 406500
+    road_km: null
+    road_km_how: South Australia 22,498 km and Tasmania 3,999 km measured on every row; the total is the summed length per state in degrees times a km-per-degree ratio from sampled
+      rows, within 2% of the two measured states
+  populated_pct: 33.1
+  updated: '2026-11-30'
+  cadence: 'monthly until now: "December 2026 will be the final monthly update"'
+  coverage_notes: 'Rows with a limit: NSW 640,881; Victoria 545,806; WA 203,187; SA 37,828; Tasmania 16,746; Queensland 42; ACT 30; NT 0. SA km by limit: 100 is 11,838; 110 is
+    7,803; 60 is 1,246; 80 is 862. SA by class: 17,534 km arterial, sub-arterial and highway, 4,747 km local.'
+  quality_notes: 'The state feeds decide what is there, so New South Wales (about 199,000 km), Victoria (141,000) and WA (41,000) are better taken from their own files; only South Australia and Tasmania are
+    converted. Tasmania matches the state limits layer to the km (3,999), which gives that data an open licence. In South Australia 100 stands on 98% of the local roads, 4,647 km, the state''s
+    limit outside towns, and is flagged as a suspected default. Another 6,911 km of arterial and sub-arterial roads at 100 may follow from the same rule; they are not flagged.'
+  match_notes: Own line geometry, so it needs a spatial and heading match to Overture segments.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority:
+    level: high
+    reason: 'First South Australian limits on lines, an open route to the Tasmanian ones, and lanes and surface nationwide. Save a copy: updates end this month.'
+
+- id: au_sa_regulatory_signs
+  name: Regulatory Signs on State Maintained Roads
+  publisher: Department for Infrastructure and Transport, South Australia
+  region: South Australia, state-maintained roads
+  kind:
+  - speed_limit
+  landing_url: https://data.sa.gov.au/data/dataset/regulatory-signs-on-state-maintained-roads
+  data_url: https://www.dptiapps.com.au/dataportal/RoadSigns_geojson.zip
+  format: geojson, shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://data.sa.gov.au/data/dataset/regulatory-signs-on-state-maintained-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Government of South Australia
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Portal: Creative Commons Attribution 4.0; the License.txt in the zip says 3.0 Australia Independent check 2026-12-21: "Creative Commons Attribution". Portal says
+      4.0. Our record says the License.txt inside the zip says 3.0 Australia; I did not reopen the zip. Both allow copying, changes and commercial use, so credit both versions.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: sign code (R4 is speed), message (the limit, km/h), road, position
+  size:
+    rows: 138885
+    rows_how: full file read
+    speed_signs: 10450
+    speed_signs_how: rows with an R4 code
+    road_km: null
+    road_km_how: null
+  populated_pct: null
+  updated: '2026-06-28'
+  cadence: null
+  coverage_notes: State roads only. 60 on 3,728 signs, 80 on 2,466, 50 on 1,127, 110 on 796, 100 on 777.
+  quality_notes: About 435 speed signs have a blank message, and no field gives the facing direction.
+  match_notes: 'Points: snap to a road, then work out the direction and run to the next sign.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority:
+    level: medium
+    reason: Real signs to check the National Roads limits; also 36,155 warning and about 4,937 give way signs.
+
+- id: au_harmonised_traffic_counts
+  name: Harmonised Traffic Counts
+  publisher: Australian Government, spatial.infrastructure.gov.au
+  region: Queensland, New South Wales, Tasmania, Victoria
+  kind:
+  - traffic_volume
+  landing_url: https://spatial.infrastructure.gov.au/server/rest/services/Hosted/Harmonised_Traffic_Counts/FeatureServer
+  data_url: https://spatial.infrastructure.gov.au/server/rest/services/Hosted/Harmonised_Traffic_Counts/FeatureServer/1
+  format: arcgis_rest
+  license:
+    name: not specified
+    spdx: null
+    url: null
+    dataset_terms_url: https://spatial.infrastructure.gov.au/portal/sharing/rest/content/items/9c754694a1a54deca694759418db8624
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: States and Territories of the Commonwealth of Australia
+    share_alike: null
+    other_conditions: null
+    third_party: State authorities and commercial data collection firms
+    evidence: 'data.gov.au lists the licence as "notspecified" Independent check 2026-12-21: "includes material provided by parties other than the Commonwealth of Australia".
+      Licence field is a disclaimer with no grant; data.gov.au says ''notspecified''.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: counts by vehicle class; layer 0 monthly, 1 calendar year, 2 financial year
+  size:
+    rows: 50474
+    rows_how: count query on the calendar-year layer (site-years)
+    road_km: null
+    road_km_how: null
+  populated_pct: null
+  updated: null
+  cadence: null
+  coverage_notes: 'Site-years: Queensland 35,099; NSW 10,893; Tasmania 2,506; Victoria 1,976.'
+  quality_notes: Counted, one schema for four states.
+  match_notes: 'Points: snap to a road.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority:
+    level: medium
+    reason: The first volumes found for Tasmania.
+
+- id: au_austroads_ausrap
+  name: AusRAP geometries v13
+  publisher: Austroads
+  region: Australia, major roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=eadea713afcc443bbf1164cd5eebc842
+  data_url: https://services9.arcgis.com/zMlvSQ9obPVp2UqA/arcgis/rest/services/AusRAP_geometries_v13/FeatureServer/2
+  format: arcgis_rest
+  license:
+    name: none stated
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=eadea713afcc443bbf1164cd5eebc842
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'No licence on the item Independent check 2026-12-21: Item licence field is empty.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: aadt_avg_section, star ratings
+  size:
+    rows: null
+    rows_how: null
+    road_km: 86134
+    road_km_how: sum of section lengths; road levels may overlap
+  populated_pct: 100
+  updated: null
+  cadence: null
+  coverage_notes: WA 18,986 km; SA 12,312; NT 7,020; ACT 728; NSW 20,419; Victoria 24,545; Queensland 2,125. Without carriageway 2, the second side of divided roads, WA 18,183; NT 6,893; ACT 465; NSW 17,737 (2026-12-22).
+  quality_notes: 'AADT method not stated: section averages, probably part modelled.'
+  match_notes: Own line geometry, so it needs a spatial and heading match to Overture segments.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority:
+    level: medium
+    reason: The only volumes on lines found for the Northern Territory and the ACT.
+
+- id: au_bitre_heavy_vehicle_speed
+  name: Heavy Vehicle Median Speed 2022 by hour of day
+  publisher: Digital Atlas of Australia, from BITRE telematics
+  region: Sydney, Melbourne, Brisbane, Perth, Adelaide
+  kind:
+  - observed_speed
+  landing_url: https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services/Heavy_Vehicle_Median_Speed_for_2022_by_Hour_of_the_Day/FeatureServer
+  data_url: https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services/Heavy_Vehicle_Median_Speed_for_2022_by_Hour_of_the_Day/FeatureServer/10
+  format: arcgis_rest
+  license:
+    name: Open Database License 1.0 (road segments); label says Creative Commons Attribution
+    spdx: ODbL-1.0
+    url: https://opendatacommons.org/licenses/odbl/1-0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=082c5c6a701b464f80aab470f5c8a200
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © Commonwealth of Australia (Bureau of Infrastructure and Transport Research Economics); © OpenStreetMap contributors
+    share_alike: 'yes'
+    other_conditions: null
+    third_party: OpenStreetMap geometry; rows carry osm_id
+    evidence: 'Independent check 2026-12-21: "Road segments are OpenStreetMap data and are licensed under the Open Database 1.0 License". The publisher says it itself, against
+      its own ''Creative Commons Attribution'' label. The first reading said unclear: Item licence: "Creative Commons Attribution". Rows carry an osm_id, so the share-alike terms
+      of OpenStreetMap may also apply.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: median speed by hour, osm_id; sister layers by day and month, and for 2021
+  size:
+    rows: 2739850
+    rows_how: count query, all hours
+    road_km: 21700
+    road_km_how: sample of the 138,850 segments with a value at 11:00
+  populated_pct: null
+  updated: '2022'
+  cadence: yearly, 2021 and 2022
+  coverage_notes: Five mainland capitals.
+  quality_notes: Measured from trucks only.
+  match_notes: Join on osm_id.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority:
+    level: medium
+    reason: The widest open observed speeds found in this region.
+
+- id: au_sa_adelaide_travel_speed
+  name: Travel Speed in Metropolitan Adelaide
+  publisher: Department for Infrastructure and Transport, South Australia
+  region: Adelaide
+  kind:
+  - observed_speed
+  landing_url: https://data.sa.gov.au/data/dataset/travel-speed-in-metropolitan-adelaide
+  data_url: null
+  format: csv
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://data.sa.gov.au/data/dataset/travel-speed-in-metropolitan-adelaide
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Government of South Australia
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Portal: Creative Commons Attribution 4.0 Independent check 2026-12-21: "Creative Commons Attribution". Portal API record links creativecommons.org/licenses/by/4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: none
+  fields: route, year, average travel speed (km/h)
+  size:
+    rows: null
+    rows_how: null
+    road_km: null
+    road_km_how: null
+  populated_pct: null
+  updated: '2025'
+  cadence: yearly since 1998
+  coverage_notes: Ten arterial routes.
+  quality_notes: Floating car surveys, one average per route.
+  match_notes: Route names only.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority:
+    level: low
+    reason: Tiny, but open and long running.
+
+# ======================================================================================================
+# BASELINE: Overture release 2026-12-16.0, subtype=road, share of km with a max_speed (between ranges applied)
+# Rectangular boxes, not administrative areas; km counts both carriageways and links. Measured 2026-12-21.
+#
+# area                box (lon min, lon max, lat min, lat max)   segments   km all  km limit  %all  km drivable  %drivable
+# eastern Mass. (US)  -72.0,-70.95,42.1,42.6                      492,092   57,816    7,171  12.4       23,843       29.5
+# Oslo region (NO)    10.0,11.4,59.6,60.5                         324,143   43,273    6,839  15.8       13,516       48.0
+# Tokyo 23 wards      139.56,139.92,35.53,35.82                   463,286   34,679    4,606  13.3       18,685       24.3
+# Sao Paulo           -46.83,-46.36,-23.75,-23.42                 354,769   32,893    5,640  17.1       24,656       22.0
+# Auckland            174.55,175.0,-37.1,-36.6                    203,473   19,767    4,379  22.2        6,031       70.3
+# Sydney              150.8,151.3,-34.05,-33.65                   317,004   35,816    8,319  23.2       15,116       52.6
+# Johannesburg        27.85,28.2,-26.35,-26.0                     170,550   19,100    2,347  12.3       13,419       17.3
+# Delhi               76.95,77.35,28.45,28.75                     411,861   29,344      927   3.2       21,454        4.2
+# drivable = motorway, trunk, primary, secondary, tertiary, unclassified, residential, living_street
+#
+# % of km with a limit by class
+# class           Mass.   Oslo  Tokyo  SaoP.  Auckl.  Sydney  Joburg  Delhi
+# motorway         69.6   94.8   55.2   85.2    94.7    87.1    59.8   58.2
+# trunk            73.8   96.8   65.8   86.2    86.5    95.9       -   54.6
+# primary          56.3   98.2   58.3   78.1    94.7    90.9    55.4   28.7
+# secondary        43.6   98.3   56.3   47.4    90.7    73.9    46.6   12.3
+# tertiary         28.8   72.5   46.2   30.8    77.0    57.5    25.7    4.3
+# unclassified     18.6   11.3   13.7    9.0    37.5    36.5     3.7    3.6
+# residential      19.2   34.6    7.9    8.2    66.6    40.3     7.6    0.5
+# living_street    26.3    7.9   10.5    8.2    12.0    63.1     5.2    1.0
+# service           0.8    3.5    1.1    4.7     3.0     6.7     0.7    0.6
+#
+# ======================================================================================================
+# GAPS: what was searched without finding a usable source (searches of 2026-12-21; absence from a search is not proof)
+#
+# India, limits and volumes: web search for AADT, data.gov.in, IUDX and speed limits; ArcGIS Online search. Only a GitHub
+#   scrape of NHAI toll plazas and research projects. The data.gov.in and IUDX catalogues themselves were not queried.
+# South Africa, limits and volumes: web search for SANRAL, Cape Town, Johannesburg, eThekwini; ArcGIS Online search; the Cape
+#   Town open data portal searched for "speed" (only Speed Bumps) and "traffic" (crashes, crossings, no counts).
+# Mexico: INEGI Red Nacional de Caminos is open (terms of free use) and has a VELOCIDAD field, but the data dictionary
+#   defines it as a speed "para estimacion de tiempo de traslado" (for travel time and routing), NOT a legal limit, so it is not
+#   listed as a limits source. SICT Datos Viales (TDPA) exists as publications; no open download confirmed. The datos.gob.mx
+#   search API did not return JSON.
+# Chile, limits: datos.gob.cl searched for velocidad, censo transito, TMDA: 0 results. National volume census not found as open
+#   data; only the Magallanes layer above.
+# Colombia: Bogota portal searched for velocidad and aforo: only speed cameras. datos.gov.co: crash-prone "exceso de velocidad"
+#   sectors (24ny-2dhf, CC BY-SA), no limits. iRAP 2023 is marked for the exclusive use of the transport sector. INVIAS TPD not
+#   confirmed. Bogota "Malla Vial" layer (Mapa_Referencia/FeatureServer/13) appeared in a search and was NOT inspected.
+# Argentina, limits: datos.gob.ar and data.buenosaires.gob.ar searched for velocidad: nothing on limits.
+# Uruguay, limits: catalogodatos.gub.uy "velocidad" gives wind data and the Montevideo observed speeds only.
+# Brazil, limits outside Rio and Fortaleza: Sao Paulo city portal API did not answer, web search found nothing; Porto Alegre 0
+#   results; ANTT portal did not answer.
+# Israel, limits: data.gov.il searched for the Hebrew for permitted speed: 0 results.
+# South Australia, limits: data.sa.gov.au "speed limit" 0 results. Northern Territory, limits: data.nt.gov.au 0 results.
+# Queensland, Moreton Bay speed limit layer: needs a sign-in.
+# South Korea: police posted-limit data for the whole country not found; one province (Chungbuk) lists limit changes (15144360).
+# Singapore and Taiwan city streets: no line layer of limits found. Taiwan freeway detector files (tisvcloud) not verified.
+# Peru: datosabiertos.gob.pe did not answer its search API. Malaysia, Philippines, Indonesia: web search only; reports or
+#   request-only data (Malaysia RTVM, Philippines DPWH AADT). Ecuador, Turkey, Gulf states: ArcGIS Online keyword search only.
+# (Written after the first search. The second one covered most of these: areas/*.yaml is the current state.)
+# NOT searched at all: China, Russia, Pakistan, Bangladesh, Sri Lanka, Vietnam, Central Asia, Central America and the Caribbean,
+#   and Africa outside South Africa.

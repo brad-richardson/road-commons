@@ -1,0 +1,52 @@
+# Hamilton, New Zealand, mean daily traffic of the year at the city's count sites: the newest year with a value, 2025 at 505 of 800 sites. Most sites are counted for seven days every one or two years and adjusted with factors from the permanent ones (the item); 332 are counted by the
+# traffic signals (SCATS). Read from the layer "Hamilton City Traffic Counts QA", which has 2024 and 2025. The layer without "QA" ends in 2023: 6,064 values of 2000 to 2023 are the same in both, 33 differ, 29 of them in 2023, which was filled in later.
+# The rows "Both" and those of a single direction at one place are apart (`direction`). The state highway authority's sites are in nz_state_highway_monitoring_sites.
+id: nz_hamilton_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services1.arcgis.com/R6s0QqCMQdwKY6yp/arcgis/rest/services/Hamilton%20City%20Traffic%20Counts%20QA/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/902369530d1841348a81763fdee5fb18?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where list_max([y for y in range(2000, 2026) if coalesce((p->>('Year' || y))::double, 0) > 0]) is not null
+
+columns:
+  source_record_id: p->>'OBJECTID_1'
+  road_name: nullif(trim(p->>'Site_Name'), '')
+  route_id: nullif(trim(p->>'Layer'), '')
+  direction: "case when p->>'Direction' = 'Both' then 'both' else 'one_way' end"
+  year: list_max([y for y in range(2000, 2026) if coalesce((p->>('Year' || y))::double, 0) > 0])::varchar
+  geometry: line
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    value: "round((p->>('Year' || list_max([y for y in range(2000, 2026) if coalesce((p->>('Year' || y))::double, 0) > 0])))::double)::int::varchar"
+    extra:
+      place: nullif(trim(p->>'Site_Locat'), '')
+      counted_side: nullif(p->>'Direction', 'Both')
+      kind_of_count: nullif(trim(p->>'Count_Ye_1'), '')
+      traffic_signal: nullif(trim(p->>'SCATS_Site'), '')
+
+areas: {NZ: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 800}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    live: {key: source_record_id, url: "https://services1.arcgis.com/R6s0QqCMQdwKY6yp/arcgis/rest/services/Hamilton%20City%20Traffic%20Counts%20QA/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "*", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID_1', (round((p->>('Year' || list_max([y for y in range(2000, 2026) if coalesce((p->>('Year' || y))::double, 0) > 0])))::double)::int::varchar)::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

@@ -1,0 +1,55 @@
+# New records of the Swedish order of 2026-12-24 (Lastkajen 95893). The present records of Sweden are in europe.yaml and europe_road_attributes.yaml.
+- id: se_nvdb_vagbredd
+  name: NVDB Vägbredd (road width)
+  publisher: Trafikverket
+  region: 'Sweden: roads, cycle paths and footpaths in NVDB'
+  kind:
+  - road_attribute
+  landing_url: https://metadata.trafikverket.se/store/1/resource/682
+  data_url: https://lastkajen.trafikverket.se/orderdata/vag
+  format: GeoPackage in zip, 358 MB, an own order at Lastkajen (account needed) of 2026-12-24; the same file as se_trafikverket_adt
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://metadata.trafikverket.se/store/1/metadata/682?recursive=dcat
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Trafikverket, Nationella vägdatabasen (NVDB)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Licensinformation.txt in the zip: "Genom att öppna och använda datat som levereras med denna fil godkänner ni avtalet i helhet som finns på: https://creativecommons.org/publicdomain/zero/1.0/deed.sv"
+      (by opening and using the data you accept the whole agreement at that address, which is CC0 1.0). Trafikverket''s metadata, entry 682 "Vägbredd", links to http://creativecommons.org/publicdomain/zero/1.0/.'
+    read_on: '2026-12-24'
+    how: the publisher's metadata, read by two readers on their own (the search of round 3, H08-SE-LOCAL, and this conversion), and its licence file in the package
+  origin_of_values:
+    verdict: own
+    said: >-
+      The specification (8.0): state roads were filled in 2001 from the road administration's own database, kept up since 1980; municipal and private roads "med hjälp av flera officiella källor"
+      [with the help of several official sources], which it does not name. Kept up by the administration, the municipalities and, for their own roads, the forest companies.
+    url: https://metadata.trafikverket.se/store/1/metadata/682?recursive=dcat
+    read_on: '2026-12-24'
+  geometry: line
+  fields: Bredd (width in metres), ELEMENT_ID, START_MEASURE, END_MEASURE, VALID_FROM
+  size:
+    rows: 924569
+    rows_how: counted in the file with SQLite; two rows stand twice and one has no width
+    km: 299366
+    km_how: EXTENT_LENGTH added up with SQLite, equal to the lines as drawn
+  populated_pct: 100
+  updated: '2026-12-24'
+  cadence: on order; NVDB itself is kept up all the time
+  coverage_notes: State, municipal and private roads, where NVDB has a width; a road without a row has none there. Paths for walking and cycling too. The file does not tell them apart; 9,472 km without a speed limit in NVDB are probably paths and have the flag path_likely, which is our finding.
+  quality_notes: >-
+    The mean width of the roadway with its shoulders ("vägbanans medelbredd"). On paved roads it goes from edge to edge of the pavement or from curb to curb, on other roads it is the part that bears the stated load; the file does not say which of the two a row is.
+    Each carriageway of a divided road has its own width, but where one line stands for both, as at the islands of a junction, the width is the total. A change of less than 0.5 m, or one shorter than 200 m, need not be in the data.
+    3.0 m stands on 17% of the km and whole metres on 43%; the specification names no standard value, so whether these were measured is not known.
+    County is not Trafikverket's; the file names no county or municipality, so we give each row the län (two-digit code) that holds the middle of its line, by Natural Earth's coarse outline, or the nearest one on bridges and coasts. No row is cut. A row near a border can be in the neighboring län.
+  match_notes: route_id is the element of the reference road network and the same as in se_nvdb_hastighetsgrans; route_from and route_to are shares of its length.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: width of about 290,000 km of road in one national register'

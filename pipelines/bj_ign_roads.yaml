@@ -1,0 +1,57 @@
+# Benin, main and local roads: surface and passability, from the national mapping office. Two files of the same day:
+#   classe: the national roads (RNIE and RN) with their numbers, 592 lines, 5,654 km, full geometry
+#   complet: all roads, 3,960 lines, 15,214 km, "Géométrie simplifiée pour la diffusion" [simplified for publishing]: a point every 700 m on average
+# Read are all of `classe`, and of `complet` what does not lie within 60 m of it for half its length or more. On the 5,537 km that are in both, they agree on paved or not on 97%.
+# The pages have no list of fields. Revetement mixes surfaces with classes of the map's legend: AUTOROUTE is no surface, so ours is empty there; it lies on roads that `classe` calls paved, everywhere.
+# One line is of the type HAUTE_TENSION, a power line: left out. A line in several parts becomes several rows, with the part's number behind its id.
+id: bj_ign_roads
+
+fetch:
+  method: file
+  files:
+    complet.geojson: https://ign.bj/donnees/reseau-routier-complet/telecharger/10
+    classe.geojson: https://ign.bj/donnees/reseau-routier-classe/telecharger/9
+
+licence_evidence:                         # both datasets' own pages, and the office's page on its licences
+  complet.html: {url: "https://ign.bj/donnees/reseau-routier-complet", says: ['Licence Ouverte / Open Licence 2.0 (Etalab)', 'réutilisation libre avec mention de la source']}
+  classe.html: {url: "https://ign.bj/donnees/reseau-routier-classe", says: ['Licence Ouverte / Open Licence 2.0 (Etalab)', 'réutilisation libre avec mention de la source']}
+  licences.html: {url: "https://ign.bj/legal/licences", says: ['y compris commerciale']}
+
+read: >-
+  with a as (select 'classe-' || fid::int as id, Num_ROUTE as number, Type as kind, Cl_Admin as class, Revetement, Praticab, Source, nullif(Franchisst, 'NC') as crossing, geom from ST_Read('{dir}/classe.geojson')),
+  wide as (select id, ST_Buffer(ST_Transform(geom, 'EPSG:4326', 'EPSG:32631', always_xy := true), 60) as g from a),
+  c as (select *, ST_Transform(geom, 'EPSG:4326', 'EPSG:32631', always_xy := true) as t from ST_Read('{dir}/complet.geojson') where coalesce(Type, '') <> 'HAUTE_TENSION'),
+  beside as (select OGC_FID, ST_Length(ST_Intersection(first(t order by id), ST_Union_Agg(g order by id))) as m from c join wide on ST_Intersects(t, g) group by 1),
+  b as (select 'complet-' || (OGC_FID + 1) as id, null as number, Type as kind, null as class, Revetement, Praticab, null as Source, null as crossing, geom from c left join beside using (OGC_FID)
+    where coalesce(m, 0) < 0.5 * ST_Length(t)),
+  p as (select * exclude (geom), unnest(ST_Dump(geom)) as d, ST_NumGeometries(geom) as parts from (select * from a union all select * from b))
+  select * exclude (id, d), id || case when parts > 1 then ':' || d.path[1] else '' end as id, d.geom as line from p
+
+columns:
+  source_record_id: id                    # `fid` of the national roads; the place in this edition's file for the others
+  road_ref: number
+  direction: "'unknown'"
+  road_type: "case when kind = 'ECHANGEUR' then 'ramp' end"
+  functional_class: "case when kind = 'ECHANGEUR' then 'ramp' when class is not null then 'national' when kind = 'CLASSEE' then 'classified' when kind = 'URBAINE' then 'street' when kind = 'AUTRE' then 'other' end"
+  functional_class_original: concat_ws(', ', kind, class)
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: Revetement, codes: {BITUME: asphalt, PAVE: paving_stones, AUTOROUTE: null, NON_REVETU: unpaved, ROUTE_PRINCIPALE_NON_BIT: unpaved, ROUTE_SECOND_NON_BIT: unpaved}, one_value: false}
+    extra:
+      passable: "case lower(Praticab) when 'permanent' then 'all_year' when 'saisonnier' then 'dry_season' end"
+      structure: "case when crossing = 'PONT' then 'bridge' end"
+      drawn_from: "case Source when 'RESTITUTION' then 'aerial_or_satellite_images' when 'COMPLETEMENT' then 'field_check' end"
+
+areas: {BJ: }
+
+expected:                                 # chosen and counted once more with GDAL and shapely
+  road_attributes: {rows: select 3980, values: {surface: select 3980}}
+
+sample:                                   # by_hand/BJ.parquet is made with that same program, bjhand.py in handback/topo-world.md
+  against: the same files read again with GDAL (pyogrio)
+  max_offset_m: 0.01
+  sql: >-
+    select id, 'surface=' || surface, ST_GeomFromWKB(wkb) from read_parquet('{dir}/../by_hand/BJ.parquet') where id in ({ids})

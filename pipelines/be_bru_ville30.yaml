@@ -1,0 +1,55 @@
+# Brussels region, limit per street segment since the region-wide 30 km/h of 1 January 2021 ("Ville 30").
+id: be_bru_ville30
+
+fetch:
+  method: file
+  files:
+    limits.geojson: "https://data.mobility.brussels/geoserver/bm_network/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=bm_network:ville30_detailed&outputFormat=application/json"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://data-mobility.irisnet.be/info/ville30_detailed/", says: ['https://creativecommons.org/publicdomain/zero/1.0">CC0', 'bm_network:ville30_detailed']}
+
+read: >-
+  select * exclude geom, ST_Transform(case when len(ST_Dump(geom)) = 1 then (ST_Dump(geom))[1].geom else geom end, 'EPSG:3812', 'EPSG:4326') as line
+  from ST_Read('{dir}/limits.geojson')
+
+columns:
+  source_record_id: id
+  route_id: urbis_id                      # street segment of the regional map, UrbIS
+  direction: "'unknown'"
+  functional_class_original: typology
+  year: "null"                            # the publisher names none: the region-wide 30 km/h began on 1 January 2021, but the layer does not say of when it is
+  geometry: line
+
+extra:
+  road_authority: admin                   # REG region, MUN municipality; other codes as published
+  morphology_code: morphology
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(speed::int not in (20, 30, 70, 120), false)
+
+tables:
+  speed_limits:
+    where: speed::int > 0                 # -1 and -2: 1,923 segments, nearly all of kinds that hold paths and squares
+    unit: km/h
+    value: speed
+    # The source does not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "'unknown'"
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {BE-BRU: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/limits.geojson')) where (p->>'speed')::int > 0"
+
+sample:
+  against: the same layer as CSV from the same service
+  max_offset_m: 0.5
+  requests:
+    csv: {url: "https://data.mobility.brussels/geoserver/bm_network/wfs", params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: csv, typeNames: "bm_network:ville30_detailed"}}
+  sql: >-
+    select id, speed, ST_Transform(ST_GeomFromText(geom), 'EPSG:3812', 'EPSG:4326') from read_csv('{csv}', all_varchar=true, max_line_size=20000000)
+    where id in ({ids})

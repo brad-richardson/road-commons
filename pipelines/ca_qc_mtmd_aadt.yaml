@@ -1,0 +1,69 @@
+# Québec, average daily volumes on the ministry's roads and motorways, both directions together. Column meanings: the publisher's
+# "Dictionnaire des données", saved with the licence pages.
+# The file server's robots.txt shuts out Claude's crawlers by name, so a person downloads the GeoPackage with the button on the dataset's page and puts it where `files` says.
+id: ca_qc_mtmd_aadt
+
+fetch:
+  method: file
+  by_hand: https://www.donneesquebec.ca/recherche/dataset/debit-de-circulation
+  files:
+    sections.gpkg: "file://$RST_DATA/raw/ca_qc_mtmd_aadt/by_hand/DebitCirculation*.gpkg"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://www.donneesquebec.ca/recherche/dataset/debit-de-circulation", says: ['Attribution (CC-BY 4.0)', 'https://www.donneesquebec.ca/licence/#cc-by']}
+  licence.html: {url: "https://www.donneesquebec.ca/licence/", says: ['distribuer, remixer, arranger et adapter votre œuvre, même à des fins commerciales']}
+  dictionary.pdf: {url: "https://www.donneesquebec.ca/recherche/dataset/c77c495a-2a4c-447e-9184-25722289007f/resource/782087a6-3f53-4591-b9e2-07af432a1379/download/debit_circulation_dictionnaire.pdf"}
+
+# Ten years per section, newest first. The newest year with a volume is taken: 2025 on 3,880 sections, 2016 to 2024 on 694. 3,369 of 7,943
+# sections, mostly ramps, have none in ten years and are left out.
+read: >-
+  select *, years[1].y as volume_year, years[1].v as volume, trucks[1] as truck from (select *,
+  list_filter([{'y': djma_annee_1, 'v': val_djma_annee_1}, {'y': djma_annee_2, 'v': val_djma_annee_2}, {'y': djma_annee_3, 'v': val_djma_annee_3}, {'y': djma_annee_4, 'v': val_djma_annee_4},
+  {'y': djma_annee_5, 'v': val_djma_annee_5}, {'y': djma_annee_6, 'v': val_djma_annee_6}, {'y': djma_annee_7, 'v': val_djma_annee_7}, {'y': djma_annee_8, 'v': val_djma_annee_8},
+  {'y': djma_annee_9, 'v': val_djma_annee_9}, {'y': djma_annee_10, 'v': val_djma_annee_10}], lambda e: try_cast(e.v as double) > 0) as years,
+  list_filter([{'y': cam_annee_1, 'v': val_cam_annee_1}, {'y': cam_annee_2, 'v': val_cam_annee_2}, {'y': cam_annee_3, 'v': val_cam_annee_3}, {'y': cam_annee_4, 'v': val_cam_annee_4},
+  {'y': cam_annee_5, 'v': val_cam_annee_5}], lambda e: try_cast(e.v as double) > 0) as trucks from ST_Read('{dir}/sections.gpkg'))
+
+columns:
+  source_record_id: ide_sectn_trafc::int::varchar
+  route_id: num_sectn_trafc               # "identique pour les deux côtés des routes en chaussées séparées"
+  route_from: val_chang_debut             # metres along the road segment rtss_from
+  route_to: val_chang_fin
+  direction: "'both'"                     # "ces valeurs sont calculées pour le total des directions de circulation"
+  year: volume_year::int::varchar
+  geometry: geom
+
+extra:
+  rtss_from: rtss_debut
+  rtss_to: rtss_fin
+  from: des_debut_sous_route
+  to: des_fin_sous_route
+  both_carriageways: case when rtss_debut like '%D' then true end     # the line runs along both sides of a divided road, each with the total
+  summer_volume: case when volume_year = djme_annee_1 then try_cast(val_djme_annee_1 as double)::int end     # June to September
+  winter_volume: case when volume_year = djmh_annee_1 then try_cast(val_djmh_annee_1 as double)::int end     # December to March
+  heavy_vehicles_pct: try_cast(truck.v as double)
+  heavy_vehicles_year: truck.y::int
+  hour_30_volume: case when volume_year = djma_annee_1 then try_cast(val_30e_heure as double)::int end
+  section_since: dat_debut_sectn_trafc::varchar
+
+tables:
+  traffic:
+    where: volume is not null
+    unit: vehicles/day
+    value: volume::double::int::varchar
+    basis: "'estimated'"                  # "méthode statistique d’estimation appliquée sur des données provenant de plus de 4500 sites"
+    valid_range: [1, 500000]
+
+areas: {CA-QC: }
+
+expected:                                 # the sections with a volume in one of the ten years, counted in the file with SQLite, without `read`
+  traffic: {rows: select 4574}
+
+# On 2026-12-22 the file was compared whole with the GeoJSON of the same service of a day earlier, held from before robots.txt was read: 7,943 of 7,943 sections have the same
+# 117 values and the same line, to the six decimals the GeoJSON has. That GeoJSON had agreed with the ministry's shapefile in 30 of 30.
+sample:
+  against: the same file, the newest volume picked in another way
+  max_offset_m: 0.05
+  sql: >-
+    select ide_sectn_trafc::int::varchar, coalesce(nullif(val_djma_annee_1, ''),nullif(val_djma_annee_2, ''),nullif(val_djma_annee_3, ''),nullif(val_djma_annee_4, ''),nullif(val_djma_annee_5, ''),nullif(val_djma_annee_6, ''),nullif(val_djma_annee_7, ''),nullif(val_djma_annee_8, ''),nullif(val_djma_annee_9, ''),nullif(val_djma_annee_10, ''))::double::int::varchar, ST_GeomFromWKB(ST_AsWKB(geom))
+    from ST_Read('{dir}/sections.gpkg') where ide_sectn_trafc::int in ({ids})

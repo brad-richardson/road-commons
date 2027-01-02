@@ -1,0 +1,53 @@
+# Bloomington, Indiana: the newest count at each station of the city's traffic count database.
+id: us_bloomington_counts
+
+fetch:
+  method: file
+  files:
+    rows.csv: https://data.bloomington.in.gov/resource/dcr5-fg4c.csv?$order=:id&$limit=100000
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://data.bloomington.in.gov/api/views/dcr5-fg4c.json", says: ['Open Data Commons Public Domain Dedication and License', 'Traffic Count Database System managed by the Department of Engineering']}
+
+read: >-
+  select *, count(*) over (partition by loc_id) as years from read_csv('{dir}/rows.csv', header=true, all_varchar=true)
+  where aadt::double > 0 and lat is not null and year is not null qualify row_number() over (partition by loc_id order by year desc) = 1
+
+columns:
+  source_record_id: loc_id
+  route_id: loc_id                        # count station
+  direction: case dir when '2-WAY' then 'both' when '1-WAY' then 'one_way' else 'unknown' end
+  year: year
+  geometry: ST_Point(long::double, lat::double)
+
+extra:
+  site: crossroad                         # the table has no name of the street itself
+  years_with_a_value: years
+
+flags:
+  measured_over_5_years_old: year::int < 2021
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: aadt::double::int::varchar
+    basis: "'counted'"                    # the year is the year of the last count
+    valid_range: [1, 200000]
+
+areas: {US-IN: }
+
+expected:                                 # counted from the portal's JSON with Python, outside this pipeline
+  traffic: {rows: select 1236}
+
+sample:
+  against: the portal's JSON, asked for by station
+  max_offset_m: 0.05
+  requests:
+    rows:
+      key: "'''' || source_record_id || ''''"
+      url: https://data.bloomington.in.gov/resource/dcr5-fg4c.json
+      params: {$where: "loc_id in ({ids})", $limit: 5000}
+  sql: >-
+    select loc_id, arg_max(aadt, year)::double::int::varchar, any_value(ST_Point(long::double, lat::double))
+    from read_json('{rows}', columns={loc_id: 'VARCHAR', year: 'VARCHAR', aadt: 'VARCHAR', lat: 'VARCHAR', long: 'VARCHAR'}) where aadt::double > 0 and lat is not null group by 1

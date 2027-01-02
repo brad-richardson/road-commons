@@ -1,0 +1,84 @@
+# South Dakota, average daily traffic of the state highways, 2025, with the nine years before it.
+# The year: the item's text says that Adt01 is "from 2025"; the layer's own names for Adt02 to Adt10 are 2024 to 2016. (The service's text still says 2021.)
+id: us_sd_aadt
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    sections: {url: "https://sdgis.sd.gov/dot/rest/services/TIM/HR49_GisADT/FeatureServer/0"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json:
+    url: https://www.arcgis.com/sharing/rest/content/items/37842d8acb30417f957e6d4cc18bf05a?f=json
+    says: ['The user may utilize and redistribute the data or maps for commercial use', 'The user will cite the State', 'will clearly denote cases where the original data have been updated, modified', 'most current traffic data available from 2025']
+  layer.json:
+    url: https://sdgis.sd.gov/dot/rest/services/TIM/HR49_GisADT/FeatureServer/0?f=json
+    says: ['"alias":"Current ADT"', '"alias":"2024"', '"alias":"2016"']
+
+# HighwayNbr is the number, then at times a letter (N, S, E, W) and on interstates a digit (E1, E2). The publisher explains neither. What we found: rows with a letter lie on one side of a divided road, those with a digit
+# on ramps, and each has a volume of its own. Ten rows, on highways 50 and 37, have no line.
+read: >-
+  select *, regexp_extract(HighwayNbr, '^0*([1-9][0-9]*A?)', 1) as number, regexp_matches(HighwayNbr, '[NSEW][0-9]$') as ramp from (
+  select unnest(from_json(f->'properties', '{"GisAdtID":"BIGINT","HighwayNbr":"VARCHAR","BeginMrmNbr":"DOUBLE","EndMrmNbr":"DOUBLE","BeginMileageNbr":"DOUBLE","EndMileageNbr":"DOUBLE","SegmentLengthNbr":"DOUBLE",
+  "Adt01Nbr":"BIGINT","Adt02Nbr":"BIGINT","Adt03Nbr":"BIGINT","Adt04Nbr":"BIGINT","Adt05Nbr":"BIGINT","Adt06Nbr":"BIGINT","Adt07Nbr":"BIGINT","Adt08Nbr":"BIGINT","Adt09Nbr":"BIGINT","Adt10Nbr":"BIGINT",
+  "TruckPercentNbr":"DOUBLE","CarPercentNbr":"DOUBLE","PickupPercentNbr":"DOUBLE","BusPercentNbr":"DOUBLE","MotorcyclePercentNbr":"DOUBLE"}')),
+  case when json_array_length(f->'geometry'->'coordinates') > 0 then ST_GeomFromGeoJSON(f->'geometry') end as line
+  from (select unnest(features) as f from read_json('{dir}/sections.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000)))
+
+columns:
+  source_record_id: GisAdtID::varchar     # the service's row number
+  road_ref: number                        # the number only: the source does not say whether it is an interstate, a US or a state highway
+  route_id: trim(HighwayNbr)
+  route_from: round(BeginMileageNbr, 3)             # miles
+  route_to: round(EndMileageNbr, 3)
+  # The publisher does not say whether this is one or both directions. The letter at the end of HighwayNbr (N, S, E, W) is not explained; it stands in route_id.
+  direction: "'unknown'"
+  road_type: "case when ramp then 'ramp' end"
+  length_source_m: SegmentLengthNbr * 1609.344
+  year: "'2025'"
+  geometry: line
+
+# The older columns hold 1, 2 or 3 on some rows, mostly ramps, which are no volumes. The projected volumes of the source are left out.
+extra:
+  reference_marker_from: round(BeginMrmNbr, 3)
+  reference_marker_to: round(EndMrmNbr, 3)
+  volume_2024: if(Adt02Nbr > 3, Adt02Nbr, null)
+  volume_2023: if(Adt03Nbr > 3, Adt03Nbr, null)
+  volume_2022: if(Adt04Nbr > 3, Adt04Nbr, null)
+  volume_2021: if(Adt05Nbr > 3, Adt05Nbr, null)
+  volume_2020: if(Adt06Nbr > 3, Adt06Nbr, null)
+  volume_2019: if(Adt07Nbr > 3, Adt07Nbr, null)
+  volume_2018: if(Adt08Nbr > 3, Adt08Nbr, null)
+  volume_2017: if(Adt09Nbr > 3, Adt09Nbr, null)
+  volume_2016: if(Adt10Nbr > 3, Adt10Nbr, null)
+  truck_pct: round(TruckPercentNbr, 1)
+  car_pct: round(nullif(CarPercentNbr, 0), 1)
+  pickup_pct: round(nullif(PickupPercentNbr, 0), 1)
+  bus_pct: round(BusPercentNbr, 1)
+  motorcycle_pct: round(MotorcyclePercentNbr, 1)
+
+tables:
+  traffic:
+    where: Adt01Nbr > 0
+    unit: vehicles/day
+    value: Adt01Nbr::varchar
+    basis: "'unknown'"                    # from counts, factored for season and axles; which sections were counted in 2025 is not said
+    valid_range: [1, 500000]
+
+areas: {US-SD: }
+
+expected:                                 # the server's count on 2026-12-22
+  traffic: {rows: select 2736}
+
+sample:
+  against: the live service, asked again for single rows   # not in Web Mercator: it cuts its curves into other points there
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://sdgis.sd.gov/dot/rest/services/TIM/HR49_GisADT/FeatureServer/0/query
+      params: {where: "GisAdtID in ({ids})", outFields: "GisAdtID,Adt01Nbr", outSR: 4326, f: geojson}
+  sql: >-
+    select f->'properties'->>'GisAdtID', (f->'properties'->>'Adt01Nbr')::bigint::varchar, ST_GeomFromGeoJSON(f->'geometry')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

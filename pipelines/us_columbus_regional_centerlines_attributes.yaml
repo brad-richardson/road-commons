@@ -1,0 +1,95 @@
+# Franklin County, Ohio, and seven miles around it, the road itself: paved or unpaved, and lanes. The files are those of us_columbus_regional_centerlines (limits), copied; source_record_id is
+# the same there. The rows come from the counties' own LBRS centerlines (ORIGIN). Here also the lines without a limit, less 5 that the service gives no geometry for. LENGTH is
+# not used: 243 lines have one more than three times as long as the line, 31,986 km in all for 15,805 km drawn.
+id: us_columbus_regional_centerlines_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    streets:
+      url: https://maps2.columbus.gov/arcgis/rest/services/Schemas/RegionalLayers/MapServer/1
+      columns: SEG_UNIQ,LSN,FIPS_COUNTYCODE,JURISDIC,RTE_CD,RD_NUM,NLFID,BEG_LOG,END_LOG,LENGTH,STYPE,DIR_TRAV,DIV,LANES,SPEED,ONEWAY,CFCC,FCLASS,ORIGIN,LAST_EDIT_DATE,SIDEWALK,BIKEWAY
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.arcgis.com/sharing/rest/content/items/bfb0c69b7e6d4a3e9efb6ad1a9441212?f=json", says: ['This data is dedicated to the public domain under the Creative Commons Universal License (CC0)']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","SEG_UNIQ":"VARCHAR","LSN":"VARCHAR","FIPS_COUNTYCODE":"INTEGER","JURISDIC":"VARCHAR","RTE_CD":"VARCHAR","RD_NUM":"VARCHAR",
+  "NLFID":"VARCHAR","BEG_LOG":"DOUBLE","END_LOG":"DOUBLE","LENGTH":"DOUBLE","STYPE":"VARCHAR","DIR_TRAV":"VARCHAR","DIV":"VARCHAR","LANES":"VARCHAR","SPEED":"VARCHAR","ONEWAY":"VARCHAR","CFCC":"VARCHAR",
+  "FCLASS":"VARCHAR","ORIGIN":"VARCHAR","LAST_EDIT_DATE":"BIGINT","SIDEWALK":"VARCHAR","BIKEWAY":"VARCHAR"}')), case when (f->'geometry'->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f->'geometry') end as line
+  from (select unnest(features) as f from read_json('{dir}/streets.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000)) where line is not null
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: "case when FIPS_COUNTYCODE > 0 then '39' || lpad(FIPS_COUNTYCODE::varchar, 3, '0') end"
+  road_name: nullif(trim(LSN), '')
+  road_ref: "case trim(RTE_CD) when 'IR' then 'I-' || ltrim(RD_NUM, '0') when 'US' then 'US-' || ltrim(RD_NUM, '0') when 'SR' then 'OH-' || ltrim(RD_NUM, '0') end"
+  route_id: nullif(trim(NLFID), '')
+  route_from: BEG_LOG                     # miles
+  route_to: END_LOG
+  direction: "case trim(DIR_TRAV) when 'B' then 'both' when 'F' then 'forward' when 'T' then 'backward' else 'unknown' end"   # from-to and to-from along the line
+  road_type: "case when trim(CFCC) = 'A79' then 'unbuilt' when trim(FCLASS) = '63' or trim(RTE_CD) = 'RA' then 'ramp' when trim(DIR_TRAV) in ('F', 'T') then 'one_way' when trim(DIR_TRAV) = 'B' then 'two_way' end"
+  functional_class: >-
+    case trim(FCLASS) when '1' then 'interstate' when '2' then 'other_freeway_expressway' when '3' then 'other_principal_arterial' when '4' then 'minor_arterial'
+    when '5' then 'major_collector' when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: nullif(trim(FCLASS), '')
+  year: "null"                            # the publisher names none: edited continuously; the date of each line is in extra where there is one
+  geometry: line
+
+flags:
+  unbuilt: coalesce(trim(CFCC) = 'A79', false)      # "Unimproved Right of Way (Paper Street)" in the publisher's class list
+  surface_doubtful: coalesce(trim(STYPE) = 'U', false)    # an open map calls 17 of 148 such roads unpaved
+
+tables:
+  road_attributes:
+    attributes:
+      lanes:
+        value: "case when trim(DIR_TRAV) = 'B' then nullif(nullif(trim(LANES), ''), '0') end"
+        valid_range: [1, 16]
+      # A one-way line, such as each side of a divided road or a ramp, has its own lanes.
+      lanes_forward:
+        value: "case when trim(DIR_TRAV) = 'F' then nullif(nullif(trim(LANES), ''), '0') end"
+        valid_range: [1, 12]
+      lanes_backward:
+        value: "case when trim(DIR_TRAV) = 'T' then nullif(nullif(trim(LANES), ''), '0') end"
+        valid_range: [1, 12]
+      # "Surface Type, P=Paved, U=Unpaved" (metadata). UR is not explained; 1,338 of its 1,506 rows are paper streets.
+      surface:
+        value: "nullif(trim(STYPE), '')"
+        codes: {P: paved, U: unpaved}
+    extra:
+      segment_id: SEG_UNIQ
+      divided: case when trim(DIV) = 'Y' then true end
+      route_type_code: nullif(trim(RTE_CD), '')          # MR municipal, TR township, CR county, PR private, RA ramp
+      jurisdiction_code: nullif(trim(JURISDIC), '')
+      county_file: upper(nullif(trim(ORIGIN), ''))       # the county's centerline file the line comes from, such as FRALBRS for Franklin
+      last_edited: case when LAST_EDIT_DATE is not null then strftime(epoch_ms(LAST_EDIT_DATE), '%Y-%m-%d') end
+
+areas: {US-OH: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/streets.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null) where ((case when trim((p->>'DIR_TRAV')) = 'B' then nullif(nullif(trim((p->>'LANES')), ''), '0') end) is not null or (case when trim((p->>'DIR_TRAV')) = 'F' then nullif(nullif(trim((p->>'LANES')), ''), '0') end) is not null or (case when trim((p->>'DIR_TRAV')) = 'T' then nullif(nullif(trim((p->>'LANES')), ''), '0') end) is not null or (nullif(trim((p->>'STYPE')), '')) is not null)
+    values:
+      lanes: >-
+        select count(case when trim((p->>'DIR_TRAV')) = 'B' then nullif(nullif(trim((p->>'LANES')), ''), '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/streets.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      lanes_forward: >-
+        select count(case when trim((p->>'DIR_TRAV')) = 'F' then nullif(nullif(trim((p->>'LANES')), ''), '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/streets.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      lanes_backward: >-
+        select count(case when trim((p->>'DIR_TRAV')) = 'T' then nullif(nullif(trim((p->>'LANES')), ''), '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/streets.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      surface: >-
+        select count(nullif(trim((p->>'STYPE')), '')) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/streets.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://maps2.columbus.gov/arcgis/rest/services/Schemas/RegionalLayers/MapServer/1/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,DIR_TRAV,LANES,STYPE", outSR: 3857, f: geojson}
+  sql: >-
+    select (p->>'OBJECTID')::double::bigint::varchar, concat_ws('; ', 'lanes=' || case when trim((p->>'DIR_TRAV')) = 'B' then nullif(nullif(trim((p->>'LANES')), ''), '0') end, 'lanes_forward=' || case when trim((p->>'DIR_TRAV')) = 'F' then nullif(nullif(trim((p->>'LANES')), ''), '0') end, 'lanes_backward=' || case when trim((p->>'DIR_TRAV')) = 'T' then nullif(nullif(trim((p->>'LANES')), ''), '0') end, 'surface=' || nullif(trim((p->>'STYPE')), '')), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

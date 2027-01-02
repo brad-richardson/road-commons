@@ -1,0 +1,64 @@
+# City of Perth, Western Australia, the city's traffic counts of 2022 and 2023: the newest count of each place and direction. 15 rows repeat another one under a second site name and are left out.
+# Counts last one to two weeks (START_DATE, END_DATE) and are not adjusted to the year as far as is said. "Kerbside" and "offside" are single lanes of one direction: `part_of_the_lanes`. On one row the ADT is 500 beside a weekday mean of 5,253: `source_error_likely`.
+# The limit at the place is only in `extra`: au_wa_legal_speed_limits has the limits of all roads.
+id: au_wa_perth_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services7.arcgis.com/v8XBa2naYNQGOjlG/arcgis/rest/services/TRN_RD_TRAFFICCOUNT_TVW_PV/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/52e56029c197448280e9f861d27c9933?f=json", says: ['Attribution 4.0 International (CC BY 4.0)']}
+
+read: >-
+  with s as (select p, ST_Force2D(ST_GeomFromGeoJSON(g)) as line, case when contains(lower(regexp_replace(p->>'DIRECTION_BOUND', '[^A-Za-z/]', '', 'g')), '/') then left(split_part(lower(regexp_replace(p->>'DIRECTION_BOUND', '[^A-Za-z/]', '', 'g')), '/', 1), 4) || left(split_part(lower(regexp_replace(p->>'DIRECTION_BOUND', '[^A-Za-z/]', '', 'g')), '/', 2), 4) else left(lower(regexp_replace(p->>'DIRECTION_BOUND', '[^A-Za-z/]', '', 'g')), 4) end || case when contains(lower(regexp_replace(p->>'DIRECTION_BOUND', '[^A-Za-z/]', '', 'g')), 'ker') then 'k' when contains(lower(regexp_replace(p->>'DIRECTION_BOUND', '[^A-Za-z/]', '', 'g')), 'offside') then 'o' else '' end as side, (p->>'COUNT_YEAR')::int as y, (p->>'OBJECTID')::int as o from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))),
+  once as (select * from s qualify row_number() over (partition by y, p->>'ADT', p->>'AVE_WEEKDAY_TRAFFIC', side order by o desc) = 1)
+  select * from once qualify row_number() over (partition by round(ST_X(line), 4), round(ST_Y(line), 4), side order by y desc, o desc) = 1
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'STREET_LOCATION'), '')
+  route_id: nullif(trim(p->>'SITE_ID'), '')
+  direction: "case when contains(lower(regexp_replace(p->>'DIRECTION_BOUND', '[^A-Za-z/]', '', 'g')), '/') then 'both' else 'one_way' end"
+  year: p->>'COUNT_YEAR'
+  geometry: line
+
+flags:
+  short_count_not_annual_average: "true"
+  part_of_the_lanes: "side like '%k' or side like '%o'"
+  source_error_likely: "(p->>'ADT')::double < 0.5 * (p->>'AVE_WEEKDAY_TRAFFIC')::double"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    columns: {measured_date: "(epoch_ms((p->>'START_DATE')::bigint) + interval 8 hour)::date"}
+    value: "(p->>'ADT')::int::varchar"
+    extra:
+      between: nullif(trim(p->>'BETWEEN_STREET1'), '')
+      and: nullif(trim(p->>'BETWEEN_STREET2'), '')
+      counted_side: nullif(trim(p->>'DIRECTION_BOUND'), '')
+      last_day: (epoch_ms((p->>'END_DATE')::bigint) + interval 8 hour)::date
+      weekday_mean: (p->>'AVE_WEEKDAY_TRAFFIC')::int
+      heavy_vehicles_pct: (p->>'PERCENT_HEAVY_VEHICLES')::double
+      speed_limit_kmh: (p->>'SPEED_LIMIT')::int
+      speed_85th_percentile_kmh: (p->>'PERCENTILE_85TH')::double
+      counted_by: nullif(trim(p->>'DATA_COLLECTED_BY'), '')
+
+areas: {AU-WA: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 172}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    live: {key: source_record_id, url: "https://services7.arcgis.com/v8XBa2naYNQGOjlG/arcgis/rest/services/TRN_RD_TRAFFICCOUNT_TVW_PV/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,ADT", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', ((p->>'ADT')::int::varchar)::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

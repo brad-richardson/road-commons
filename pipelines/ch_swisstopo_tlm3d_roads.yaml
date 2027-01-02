@@ -1,0 +1,79 @@
+# Switzerland and Liechtenstein, all roads of 2.81 m and more: surface and width class, from the topographic landscape model swissTLM3D, edition of February 2026 (layer TLM_STRASSE).
+#
+# The kinds of road are classes of width by definition (object catalogue 2.4, 3.1: https://www.swisstopo.admin.ch/en/landscape-model-swisstlm3d):
+#   3m Strasse 2.81-4.20 m, 4m Strasse 4.21-6.20 m, 6m Strasse 6.21-8.20 m, 8m Strasse 8.21-10.20 m, 10m Strasse over 10.20 m. A stretch has to be 50 m long to change its class.
+#   "The axis is always in the middle of the road, whatever the number of lanes. The exception are roads with divided carriageways"; those have a line on each. Whether the width there is that of one carriageway is not said.
+# Motorways (Autobahn, Autostrasse) and slip roads have no width.
+# Surface: Hart = "hard surface (such as asphalt or concrete)", Natur = "natural surface (such as gravel or grass)".
+# The edition also draws roads that are not open yet: 44 lines, 55.2 km, have an opening date (eroeffnungsdatum) from 2026-12-31 to 2033-12-31, after the edition. They get road_type `unbuilt`.
+# Left out: paths of 1 and 2 m ("2m Weg" can in part be driven by cars), squares, links that are only drawn to join the lines, trains and ferries for cars, and tracks for tanks, tests and races.
+id: ch_swisstopo_tlm3d_roads
+
+fetch:
+  method: file
+  files:
+    tlm.zip: https://data.geo.admin.ch/ch.swisstopo.swisstlm3d/swisstlm3d_2026-02/swisstlm3d_2026-02_2056_5728.gpkg.zip
+    borders.zip: https://data.geo.admin.ch/ch.swisstopo.swissboundaries3d/swissboundaries3d_2026-01/swissboundaries3d_2026-01_2056_5728.gpkg.zip    # by the same office; only to name the country of a road
+
+licence_evidence:                         # the whole terms: they are the office's own words and no standard licence
+  terms.html: {url: "https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices", says: ['may be used, distributed and made accessible', 'also used commercially', 'A reference to the source is mandatory', '©swisstopo']}
+  general_terms.html: {url: "https://www.geo.admin.ch/en/general-terms-of-use-fsdi", says: ['The data obtained may be processed, analysed and published in accordance with their terms of use']}
+  collection.json: {url: "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swisstlm3d", says: ['swissTLM3D']}
+
+unpack: [tlm.zip, borders.zip]
+read: >-
+  with r as (select * from ST_Read('{unpacked}/SWISSTLM3D_2026_LV95_LN02.gpkg', layer = 'tlm_strassen_strasse')
+    where objektart in ('3m Strasse', '4m Strasse', '6m Strasse', '8m Strasse', '10m Strasse', 'Autobahn', 'Autostrasse', 'Ausfahrt', 'Einfahrt', 'Zufahrt')
+    and verkehrsbeschraenkung not in ('Panzerpiste', 'Teststrecke', 'Rennstrecke')),
+  n as (select tlm_strasse_uuid, string_agg(distinct routennummer, ';' order by routennummer) filter (objektart in ('HLS Bund', 'HLS Kanton', 'Hauptstrasse A', 'Hauptstrasse B', 'Hauptstrasse C')) as ref,
+    string_agg(distinct routennummer, ';' order by routennummer) filter (objektart = 'Europastrasse') as e_road
+    from ST_Read('{unpacked}/SWISSTLM3D_2026_LV95_LN02.gpkg', layer = 'tlm_strassen_strassenroute_strasse') join ST_Read('{unpacked}/SWISSTLM3D_2026_LV95_LN02.gpkg', layer = 'tlm_strassen_strassenroute') s on s.uuid = tlm_strassenroute_uuid group by 1),
+  li as (select ST_Force2D(geom) as land from ST_Read('{unpacked}/swissBOUNDARIES3D_1_5_LV95_LN02.gpkg', layer = 'tlm_landesgebiet') where icc = 'LI')
+  select r.* exclude (geom), try_cast(eroeffnungsdatum::varchar as date) as opens, n.ref, n.e_road, ST_Transform(ST_Force2D(r.geom), 'EPSG:2056', 'EPSG:4326', always_xy := true) as line,
+  ST_XMax(r.geom) > ST_XMin(li.land) and ST_YMax(r.geom) > ST_YMin(li.land) and ST_YMin(r.geom) < ST_YMax(li.land) and ST_Within(ST_Centroid(ST_Force2D(r.geom)), li.land) as in_li
+  from r cross join li left join n on n.tlm_strasse_uuid = r.uuid
+
+columns:
+  source_record_id: trim(uuid, '{}')
+  county: "case when in_li then 'Liechtenstein' end"        # the country; empty for Switzerland
+  road_name: nullif(trim(strassenname), '')
+  road_ref: ref
+  direction: "'unknown'"
+  road_type: "case when opens > date '2026-02-28' then 'unbuilt' when objektart in ('Ausfahrt', 'Einfahrt', 'Zufahrt') then 'ramp' when richtungsgetrennt = 'Wahr' then 'one_way' end"      # not divided is not two-way: one-way streets are not divided either
+  functional_class: "case when objektart in ('Ausfahrt', 'Einfahrt', 'Zufahrt') then 'ramp' when objektart = 'Autobahn' then 'motorway' when objektart = 'Autostrasse' then 'expressway' when verkehrsbedeutung = 'Durchgangsstrasse' then 'main' when verkehrsbedeutung = 'Verbindungsstrasse' then 'collector' else 'local_road' end"
+  functional_class_original: "concat_ws(', ', objektart, nullif(verkehrsbedeutung, 'k_W'))"        # 'k_W' = no value, on most small roads
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "nullif(nullif(belagsart, 'k_W'), 'ub')"
+        codes: {Hart: paved, Natur: unpaved}
+        one_value: false                  # main roads really are paved, and 4,185 km of the small ones are not
+    extra:
+      width_class: "case objektart when '3m Strasse' then '2.81 to 4.20 m' when '4m Strasse' then '4.21 to 6.20 m' when '6m Strasse' then '6.21 to 8.20 m' when '8m Strasse' then '8.21 to 10.20 m' when '10m Strasse' then 'over 10.20 m' end"
+      width_from_m: "case objektart when '3m Strasse' then 2.81 when '4m Strasse' then 4.21 when '6m Strasse' then 6.21 when '8m Strasse' then 8.21 when '10m Strasse' then 10.2 end"
+      width_to_m: "case objektart when '3m Strasse' then 4.2 when '4m Strasse' then 6.2 when '6m Strasse' then 8.2 when '8m Strasse' then 10.2 end"
+      owner: "case eigentuemer when 'Bund' then 'federal' when 'Kanton' then 'canton' end"
+      structure: nullif(nullif(kunstbaute, 'Keine'), 'k_W')
+      directions_divided: case richtungsgetrennt when 'Wahr' then true when 'Falsch' then false end      # richtungsgetrennt
+      roundabout: case when kreisel = 'Wahr' then true end
+      restriction: nullif(nullif(verkehrsbeschraenkung, 'Keine'), 'k_W')
+      e_road: e_road
+      opening_date: opens::varchar        # only on roads that are not open yet
+      source_year: herkunft_jahr          # year of the aerial photo or other source behind the line
+
+flags:
+  unbuilt: coalesce(opens > date '2026-02-28', false)
+
+areas: {CH: }
+
+expected:                                 # counted in the same file with GDAL (pyogrio) instead of DuckDB
+  road_attributes: {rows: select 1007984, values: {surface: select 1007984}}
+
+sample:                                   # by_hand/CH.parquet is made with byhand.py in handback/topo-databases.md
+  against: the same file read again with GDAL (pyogrio)
+  max_offset_m: 0.01
+  sql: >-
+    select trim(uuid, '{}'), 'surface=' || belagsart, ST_Transform(ST_GeomFromWKB(wkb), 'EPSG:2056', 'EPSG:4326', always_xy := true) from read_parquet('{dir}/../by_hand/CH.parquet') where trim(uuid, '{}') in ({ids})

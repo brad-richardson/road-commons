@@ -1,0 +1,92 @@
+# Utah, all roads, the road itself: surface and, on state highways, lanes. On hold like us_ut_ugrc_roads (the terms ask the user to hold the state harmless). The files are those of that
+# source, copied; source_record_id is the same there. DOT_SRFTYP: P paved, P-ASP asphalt, P-CON concrete, I improved (graded or gravel), D dirt, N native. 43 lines drawn from Google imagery are left out.
+id: us_ut_ugrc_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahRoads/FeatureServer/0
+      columns: >-
+        STATUS,CARTOCODE,FULLNAME,COUNTY_L,ONEWAY,VERT_LEVEL,SPEED_LMT,ACCESSCODE,DOT_HWYNAM,DOT_RTNAME,DOT_RTPART,DOT_F_MILE,DOT_T_MILE,DOT_FCLASS,
+        DOT_SRFTYP,DOT_CLASS,DOT_OWN_L,DOT_AADT,DOT_AADTYR,DOT_THRULANES,BIKE_L,BIKE_R,PED_L,PED_R,UNIQUE_ID,SOURCE,UPDATED
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.arcgis.com/sharing/rest/content/items/478fbef62481427f95a3510a4707b24a?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select r.*, g as line from (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","STATUS":"VARCHAR","CARTOCODE":"VARCHAR","FULLNAME":"VARCHAR",
+  "COUNTY_L":"VARCHAR","ONEWAY":"VARCHAR","VERT_LEVEL":"VARCHAR","SPEED_LMT":"VARCHAR","ACCESSCODE":"VARCHAR","DOT_HWYNAM":"VARCHAR","DOT_RTNAME":"VARCHAR",
+  "DOT_RTPART":"VARCHAR","DOT_F_MILE":"DOUBLE","DOT_T_MILE":"DOUBLE","DOT_FCLASS":"VARCHAR","DOT_SRFTYP":"VARCHAR","DOT_CLASS":"VARCHAR","DOT_OWN_L":"VARCHAR",
+  "DOT_AADT":"INTEGER","DOT_AADTYR":"VARCHAR","DOT_THRULANES":"INTEGER","BIKE_L":"VARCHAR","BIKE_R":"VARCHAR","PED_L":"VARCHAR","PED_R":"VARCHAR",
+  "UNIQUE_ID":"VARCHAR","SOURCE":"VARCHAR","UPDATED":"BIGINT"}')), ST_GeomFromGeoJSON(f->'geometry') as g
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000))) r
+  where coalesce(SOURCE, '') not ilike '%google%'
+
+columns:
+  source_record_id: OBJECTID::varchar     # the service's row number; UNIQUE_ID, which lasts longer, repeats
+  county: COUNTY_L
+  road_name: nullif(trim(FULLNAME), '')
+  road_ref: nullif(trim(DOT_HWYNAM), '')
+  route_id: nullif(trim(DOT_RTNAME), '')
+  route_from: DOT_F_MILE                  # miles along the state's route
+  route_to: DOT_T_MILE
+  direction: "case ONEWAY when '0' then 'both' when '1' then 'forward' when '2' then 'backward' else 'unknown' end"
+  road_type: >-
+    case when STATUS = 'Construction' or CARTOCODE = '15' then 'unbuilt' when CARTOCODE = '7' then 'ramp' when ONEWAY in ('1', '2') then 'one_way' when ONEWAY = '0' then 'two_way' end
+  functional_class: >-
+    case trim(DOT_FCLASS) when 'Interstate' then 'interstate' when 'Other Freeway' then 'other_freeway_expressway' when 'Principal Arterial' then 'other_principal_arterial'
+    when 'Minor Arterial' then 'minor_arterial' when 'Major Collector' then 'major_collector' when 'Minor Collector' then 'minor_collector' when 'Local' then 'local' end
+  functional_class_original: CARTOCODE    # the publisher's own class, given on every row; see extra.class_name
+  year: "null"                            # the publisher names none: renewed every month; the date of each line is in extra
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes:
+        value: "case when ONEWAY = '0' then nullif(DOT_THRULANES::int, 0) end"
+        valid_range: [1, 16]
+      lanes_forward:
+        value: "case when ONEWAY = '1' then nullif(DOT_THRULANES::int, 0) end"
+        valid_range: [1, 12]
+      lanes_backward:
+        value: "case when ONEWAY = '2' then nullif(DOT_THRULANES::int, 0) end"
+        valid_range: [1, 12]
+      surface:
+        value: "nullif(trim(DOT_SRFTYP), '')"
+        codes: {P: paved, P-ASP: asphalt, P-CON: concrete, I: unpaved, D: dirt, N: dirt}
+    extra:
+      class_code: CARTOCODE
+      maintained_by: nullif(trim(DOT_OWN_L), '')
+      unique_id: UNIQUE_ID
+      updated: case when UPDATED is not null then strftime(epoch_ms(UPDATED), '%Y-%m-%d') end
+
+areas: {US-UT: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where coalesce(p->>'SOURCE', '') not ilike '%google%' and ((case when (p->>'ONEWAY') = '0' then nullif((p->>'DOT_THRULANES')::int, 0) end) is not null or (case when (p->>'ONEWAY') = '1' then nullif((p->>'DOT_THRULANES')::int, 0) end) is not null or (case when (p->>'ONEWAY') = '2' then nullif((p->>'DOT_THRULANES')::int, 0) end) is not null or (nullif(trim((p->>'DOT_SRFTYP')), '')) is not null)
+    values:
+      lanes: >-
+        select count(case when (p->>'ONEWAY') = '0' then nullif((p->>'DOT_THRULANES')::int, 0) end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where coalesce(p->>'SOURCE', '') not ilike '%google%'
+      lanes_forward: >-
+        select count(case when (p->>'ONEWAY') = '1' then nullif((p->>'DOT_THRULANES')::int, 0) end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where coalesce(p->>'SOURCE', '') not ilike '%google%'
+      lanes_backward: >-
+        select count(case when (p->>'ONEWAY') = '2' then nullif((p->>'DOT_THRULANES')::int, 0) end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where coalesce(p->>'SOURCE', '') not ilike '%google%'
+      surface: >-
+        select count(nullif(trim((p->>'DOT_SRFTYP')), '')) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where coalesce(p->>'SOURCE', '') not ilike '%google%'
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahRoads/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,DOT_THRULANES,DOT_SRFTYP,ONEWAY", outSR: 3857, f: geojson}
+  sql: >-
+    select (p->>'OBJECTID')::double::bigint::varchar, concat_ws('; ', 'lanes=' || case when (p->>'ONEWAY') = '0' then nullif((p->>'DOT_THRULANES')::int, 0) end, 'lanes_forward=' || case when (p->>'ONEWAY') = '1' then nullif((p->>'DOT_THRULANES')::int, 0) end, 'lanes_backward=' || case when (p->>'ONEWAY') = '2' then nullif((p->>'DOT_THRULANES')::int, 0) end, 'surface=' || nullif(trim((p->>'DOT_SRFTYP')), '')), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

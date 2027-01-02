@@ -1,0 +1,48 @@
+# Cannes, streets with a low limit, from the city: 30 zones, streets limited to 30 and "zones de rencontre". Nothing about the other streets.
+# The file has the kind of zone and no number. A "zone 30" is 30 km/h and a "zone de rencontre" 20 km/h by the road code (R110-2); the city's own words have the 20 and the 30 too.
+# robots.txt closes the export to scripts, so a person downloaded it at the `by_hand` page into raw/fr_cannes_vitesse/by_hand/ (2026-12-23). State of 2026-12-01.
+id: fr_cannes_vitesse
+
+fetch:
+  method: file
+  by_hand: https://www.data.gouv.fr/datasets/limitation-de-vitesse-voies
+  files:
+    streets.geojson: "file://$RST_DATA/raw/fr_cannes_vitesse/by_hand/limitation-de-vitesse-voies.geojson"
+
+licence_evidence:
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/61fa5659695f15efbe95288a/", says: ['"license": "lov2"', 'limitation-de-vitesse-voies']}
+
+read: >-
+  select * exclude geom, geom as line, case type when 'ZONE30' then 30 when 'LIMITE A 30' then 30 when 'ZONE 20 DE RENCONTRE' then 20 end as kmh from ST_Read('{dir}/streets.geojson')
+
+columns:
+  source_record_id: objectid
+  road_name: nullif(trim(nom_voie), '')
+  direction: "'unknown'"
+  geometry: line
+
+extra:
+  zone: type
+  part_of_street: nullif(trim(sectvoie), '')
+  quarter: nullif(trim(nom_quartier), '')
+  remarks: nullif(trim(observations), '')
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: kmh::varchar
+    basis: "'posted'"
+    valid_range: [20, 30]
+
+areas: {FR-06: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits: {rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/streets.geojson')) where p->>'type' is not null"}
+
+sample:
+  against: the same file read as JSON, not with GDAL (one download by hand; the portal has no second copy open to scripts)
+  max_offset_m: 0.05
+  sql: >-
+    select f->'properties'->>'objectid', case when f->'properties'->>'type' like '%20%' then '20' when f->'properties'->>'type' like '%30%' then '30' end, ST_GeomFromGeoJSON(f->'geometry')
+    from (select unnest(json_extract(content, '$.features[*]')) as f from read_text('{dir}/streets.geojson')) where f->'properties'->>'objectid' in ({ids})

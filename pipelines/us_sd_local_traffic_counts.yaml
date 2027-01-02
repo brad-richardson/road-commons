@@ -1,0 +1,52 @@
+# South Dakota, counts at places on the roads that are not state highways, the newest of each place (2012 to 2025), counted by the state in turn every 4 or 6 years. Sioux Falls is not in it.
+# "Actual weekday counts ..., factored with seasonal adjustment and axle correction factors": so a weekday of an average season, not the average day.
+# Left out: 625 places whose TYPE is "Outside Source", counted by nobody named.
+id: us_sd_local_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://sdgis.sd.gov/dot/rest/services/TIM/DOT_TrafficCountLoc/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/076d9cf8ceb64315b2dcd055313c22bf?f=json", says: ['may utilize and redistribute the data or maps for commercial use']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'TYPE' <> 'Outside Source' and (p->>'Latest_Count')::int > 0
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  route_id: p->>'STATION'
+  direction: "'unknown'"
+  year: p->>'YRLatest_Count'
+  geometry: line
+
+flags:
+  weekday_not_annual_average: "true"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    value: "p->>'Latest_Count'"
+    extra:
+      location: nullif(trim(p->>'DESCRIPTION'), '')
+      count_plan: nullif(trim(p->>'TYPE'), '')
+
+areas: {US-SD: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 4536}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    live: {key: source_record_id, url: "https://sdgis.sd.gov/dot/rest/services/TIM/DOT_TrafficCountLoc/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,Latest_Count", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (p->>'Latest_Count')::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

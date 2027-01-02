@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Whom to credit for the maps of {{name}}: agencies, roads, borders, names and software.">
+<title>Map credits | {{name}}</title>
+<link rel="canonical" href="{{site}}credits.html">
+<link rel="icon" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:title" content="Map credits">
+<meta property="og:description" content="Whom to credit for the maps of {{name}}: agencies, roads, borders, names and software.">
+<meta property="og:url" content="{{site}}credits.html">
+<meta property="og:image" content="{{site}}preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{preview_alt}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ask">
+<a class="skip" href="#main">Skip to the text</a>
+<header>
+  <a class="name" href="index.html">{{logo}}{{name}}</a>
+  {{nav}}
+  <form class="search" action="index.html" role="search"><label for="q">Find a place or source</label><input id="q" name="q" type="search" placeholder="Country, state, town or agency"></form>
+</header>
+<script src="header.js"></script>
+
+<main id="main" tabindex="-1">
+<section id="map-credits">
+  <h1>Map credits</h1>
+  <p class="wide">Everything that the online map draws, with its credit line and its license. {{name}} converted the agencies’ data to one format. Each credit line leads to its source.</p>
+  <h2>Agency data</h2>
+  <p class="wide">All of it may be reused, also in products that are sold. Most sources ask for a credit.</p>
+  <details class="credit-list"><summary>All {{map_sources_count}} sources, by country</summary>{{map_sources}}</details>
+  <div class="cols">
+    <div>
+      <h2>Roads</h2>
+      <p>The roads on the maps, all road lengths and the comparison with OpenStreetMap: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, by way of <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>. A small part of the roads is from <a href="https://www.tomtom.com/">TomTom</a>.</p>
+      {{#map_streets}}<p>The single roads that appear when you zoom in have the shapes of the agencies above.</p>{{/map_streets}}
+      <p>Data from OpenStreetMap is under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a> (ODbL).</p>
+    </div>
+    <div>
+      <h2>Water, coasts and borders</h2>
+      <p>Also from OpenStreetMap and Overture. Parts of the outlines of countries and US states: <a href="https://communitymaps.arcgis.com/home/">Esri Community Maps contributors</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    </div>
+    <div>
+      <h2>Names</h2>
+      <p>Towns on the online map: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain.</p>
+      <p>Places in the search: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), by way of Overture Maps Foundation. Some are from <a href="https://communitymaps.arcgis.com/home/">Esri Community Maps contributors</a>, <a href="https://www.geoboundaries.org/">geoBoundaries</a> and <a href="https://www.linz.govt.nz/">Land Information New Zealand</a>, all <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Neighborhoods in the state of São Paulo: Dados Abertos (CC0). Names in other languages: also Microsoft, Maps Entity Variant Names (ODbL).</p>
+    </div>
+  </div>
+</section>
+
+<section id="credits">
+  <h2>Other credits</h2>
+  <p class="wide"><b>All listed data,</b> also what the map does not draw: each source has its own credit line and license. Both stand with its entry under <a href="index.html#sources">Sources</a> and in <a href="sources.csv">sources.csv</a>.</p>
+  <p class="wide"><b>Software:</b> MapLibre GL JS (<a href="coverage/lib/maplibre-LICENSE.txt">license</a>) and pmtiles.js (<a href="coverage/lib/pmtiles-LICENSE.txt">license</a>). <b>Font:</b> Sofia Sans by Lettersoup (<a href="fonts/OFL-SofiaSans.txt">license</a>).</p>
+</section>
+</main>
+
+<footer>
+  <p>An independent project, provided as is. <a href="how-we-count.html">How we count</a> · <a href="about.html">About and privacy</a> · <a href="{{repo}}/issues">Report a problem</a></p>
+</footer>
+</body>
+</html>

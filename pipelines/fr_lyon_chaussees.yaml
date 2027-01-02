@@ -1,0 +1,41 @@
+# Métropole de Lyon, surface, lanes and mean width of the carriageway (largeurchaussee, metres) of the streets, from the same file as fr_lyon_vitesse (limits). Nearly all of them are the Métropole's own streets.
+id: fr_lyon_chaussees
+
+raw_of: fr_lyon_vitesse                 # the same file, downloaded once
+
+read: >-
+  select * exclude geom, geom as line from ST_Read('{dir}/roads.json') where (revetementchaussee not in ('Non renseigné', 'Complexe') or largeurchaussee > 0 or nombrevoies > 0)
+
+columns:
+  source_record_id: gid
+  county: insee1
+  road_name: nomvoie1
+  road_ref: denominationroutiere
+  direction: "case senscirculation when 'Double' then 'both' when 'Conforme' then 'forward' when 'Inverse' then 'backward' else 'unknown' end"
+  functional_class_original: hierarchiefonctionnelle
+  length_source_m: longueurcalculee
+  year: "null"                            # the publisher names none
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "case when revetementchaussee not in ('Non renseigné', 'Complexe') then revetementchaussee end", codes: {'Béton Bitumineux': asphalt, 'Béton Bitumineux spécial': asphalt, 'Béton Bitumineux drainant': asphalt, 'Asphalte': asphalt, 'Enduit Superficiel': chipseal, 'Béton Désactivé': concrete, 'Béton': concrete, 'Béton architecturé': concrete, 'Pavés': sett, 'Dallage': paving_stones, 'Sable ou stabilisé': compacted, 'Non revêtu': unpaved, 'Dalles Pavés Granit': paving_stones, 'Dalles Pavés autre pierre (grès, porphyre...)': paving_stones, 'Dalles Pavés': paving_stones, 'Dalles Pavés Béton': paving_stones, 'Grave Non Traitée 0/31,5 - Matériaux roulés, concassés': gravel}, one_value: false}
+      lanes: {value: "nullif(nombrevoies::int, 0)::varchar", valid_range: [1, 10]}
+      carriageway_width_m: {value: "nullif(largeurchaussee::double, 0)", unit: m, valid_range: [1.5, 50]}
+    extra:
+      municipality: commune1
+      owner: domanialite
+
+areas: {FR-69: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  road_attributes: {rows: select 26825, values: {surface: select 26761, lanes: select 25968, carriageway_width_m: select 26665}}
+
+sample:
+  against: the same layer as GML from the same map service
+  max_offset_m: 0.5
+  requests:
+    gml: {url: "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows", params: {service: WFS, version: 1.0.0, request: GetFeature, typeName: "metropole-de-lyon:pvo_patrimoine_voirie.pvochausseetrottoir", outputFormat: GML2, srsName: "EPSG:4326", cql_filter: "gid in ({ids})"}}
+  sql: >-
+    select gid::varchar, concat_ws('; ', 'surface=' || (case when revetementchaussee not in ('Non renseigné', 'Complexe') then revetementchaussee end), 'lanes=' || (nullif(nombrevoies::int, 0)::varchar), 'carriageway_width=' || (nullif(largeurchaussee::double, 0))), the_geom from ST_Read('{gml}') where gid::varchar in ({ids})

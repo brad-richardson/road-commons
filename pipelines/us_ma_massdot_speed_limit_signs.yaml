@@ -1,0 +1,55 @@
+# Massachusetts, the speed limit signs (R2-1) along the state's roads, one point a sign, read off roadside pictures from 2014 to 2017. A sign tells where a limit starts, not how far it reaches; it may have been changed since.
+# From the state's register of 216,055 signs of all kinds. The names of the persons who read the pictures and edited the rows, and the remarks, are not read.
+# Left out: signs without a number (9 with "00", 4 "See Photo"), one "AHEAD", and 5 with a number that no sign has (6, 12, 32, 41, 48: typing errors).
+# Not taken: school zones with a flashing light, advisory speeds, signs for lorries, and all other signs.
+id: us_ma_massdot_speed_limit_signs
+
+fetch:
+  method: file
+  by_hand: https://geo-massdot.opendata.arcgis.com/datasets/61d7f5c1a1f54598b6a334d8f0c798ae_1
+  files:
+    signs.geojson: "file://$RST_DATA/raw/us_ma_massdot_speed_limit_signs/by_hand/Sign.geojson"
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/61d7f5c1a1f54598b6a334d8f0c798ae?f=json", says: ['This data is in the public domain and therefore can be used by anyone for any purpose']}
+
+read: >-
+  select AssetID, MUTCDLegendText as legend, try_cast(regexp_extract(MUTCDLegendText, '([0-9]+)', 1) as int) as n, TravelDirection, SideofRoad, SignOrientation, ExtractDate, RouteKey, MileMarker, Town, geom::geometry as point
+  from ST_Read('{dir}/signs.geojson') where MUTCDCode = 'R2-1' and MUTCDLegendText not like '%AHEAD%'
+
+columns:
+  source_record_id: AssetID
+  road_ref: nullif(trim(RouteKey), '')
+  # one_way where the register gives a TravelDirection, NB, SB, EB or WB; it is in `extra`. The others have none, or a number.
+  direction: "case when regexp_matches(TravelDirection, '^[NSEW]B$') then 'one_way' else 'unknown' end"
+  year: year(ExtractDate::timestamp)
+  geometry: point
+
+extra:
+  sign: "'R2-1'"
+  way: "case when regexp_matches(TravelDirection, '^[NSEW]B$') then TravelDirection end"
+  side_of_road: SideofRoad
+  faces: SignOrientation
+  mile: MileMarker
+  town_code: Town
+  read_on: left(ExtractDate::varchar, 10)
+
+tables:
+  speed_limits:
+    where: n between 5 and 65 and n % 5 = 0
+    unit: mph
+    value: n::varchar
+    basis: "'posted'"
+    valid_range: [5, 65]
+
+areas: {US-MA: }
+
+expected:                                 # counted with Python's json
+  speed_limits: {rows: select 12759}
+
+sample:
+  against: the same file read as text, not with GDAL (one download by hand)
+  max_offset_m: 0.05
+  sql: >-
+    select regexp_extract(line, '"AssetID": ?"([^"]+)"', 1) as id, ltrim(regexp_extract(line, '"MUTCDLegendText": ?"[^"0-9]*([0-9]+)', 1), '0'), ST_Point(regexp_extract(line, '"coordinates": ?\[ ?(-?[0-9.]+)', 1)::double, regexp_extract(line, '"coordinates": ?\[ ?-?[0-9.]+, ?(-?[0-9.]+)', 1)::double)
+    from read_csv('{dir}/signs.geojson', columns={'line': 'VARCHAR'}, delim=chr(1), quote='', escape='', header=false, max_line_size=20000000) where line like '%"R2-1"%' and id in ({ids})

@@ -1,0 +1,69 @@
+# Rio de Janeiro, street sections with the regulated speed. No value is 0. Column meanings: the description of the item.
+id: br_rio_logradouros
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    streets:
+      url: https://pgeo3.rio.rj.gov.br/arcgis/rest/services/CadLog/Trechos_Logradouros/MapServer/0
+      where: cod_trecho is not null         # the service pages by this number; 28 of 132,075 rows have none and cannot be asked for in order
+      columns: objectid,cod_trecho,cl,completo,cod_bairro,bairro,hierarquia,oneway,velocidade_regulamentada,tipo_trecho,tipo_logra_ext,last_edited_date
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/899168c8feab4230a9f795ed07cdde7b?f=json", says: ['Creative Commons Attribution 4.0 International License', 'Prefeitura da Cidade do Rio de Janeiro']}
+
+areas: {BR-RJ: }
+
+# In Brazil 30 km/h applies on local streets without a sign (Código de Trânsito, art. 61). It stands on four fifths of the local streets that have
+# a value, so on local streets and on those without a class it is taken as a default (`filled`), not as a posted limit.
+read: >-
+  select *, velocidade_regulamentada = 30 and coalesce(hierarquia, 'Local') = 'Local' as filled from (
+  select unnest(from_json(f->'properties', '{"objectid":"BIGINT","cod_trecho":"BIGINT","cl":"VARCHAR","completo":"VARCHAR","bairro":"VARCHAR","hierarquia":"VARCHAR","oneway":"VARCHAR",
+  "velocidade_regulamentada":"INTEGER","tipo_trecho":"VARCHAR","tipo_logra_ext":"VARCHAR","last_edited_date":"BIGINT"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f->'geometry') end as line
+  from (select unnest(features) as f from read_json('{dir}/streets.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+columns:
+  # cod_trecho stands on two or three lines seven times, objectid twice; there the row's place among them is added
+  source_record_id: objectid || case when count(*) over (partition by objectid) > 1 then ':' || row_number() over (partition by objectid order by cod_trecho, ST_AsText(line)) else '' end
+  road_name: nullif(trim(completo), '')
+  route_id: nullif(trim(cl), '')          # the city's street code
+  direction: "case oneway when 'B' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  functional_class_original: hierarquia
+  year: "null"                            # the publisher names none: edited continuously; the date of each line is in extra
+  geometry: line
+
+extra:
+  section_id: cod_trecho
+  district: bairro
+  section_type: tipo_trecho
+  street_type: tipo_logra_ext
+  closed_to_vehicles: case when oneway = 'N' then true end
+  last_edited: case when last_edited_date is not null then strftime(epoch_ms(last_edited_date), '%Y-%m-%d') end
+
+tables:
+  speed_limits:
+    where: velocidade_regulamentada is not null
+    unit: km/h
+    value: velocidade_regulamentada::varchar
+    basis: "if(filled, 'unknown', 'posted')"   # "Velocidade máxima regulamentada para o trecho"
+    valid_range: [5, 110]
+    no_value_codes: {'0': value_missing}
+    flags:
+      suspected_class_default: coalesce(filled, false)
+
+expected:                                 # the server's count on 2026-12-22: 132,075 less 59 null; 28 rows without a section id are not fetched
+  speed_limits: {rows: select 132016 - 28}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://pgeo3.rio.rj.gov.br/arcgis/rest/services/CadLog/Trechos_Logradouros/MapServer/0/query
+      params: {where: "objectid in ({ids})", outFields: "objectid,velocidade_regulamentada", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'objectid', f->'properties'->>'velocidade_regulamentada', ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

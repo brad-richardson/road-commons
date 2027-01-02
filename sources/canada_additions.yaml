@@ -1,0 +1,2466 @@
+# Canada, provinces and cities without limits or volumes, second search, 2026-12-22. What was searched, also without a result: handback/archive/searched_2026-12-22/.
+- id: ca_ab_grande_prairie_county
+  name: Road network of the County of Grande Prairie with SPEED (county roads and other roads)
+  publisher: County of Grande Prairie No. 1
+  region: Canada, Alberta, County of Grande Prairie
+  kind:
+  - speed_limit
+  landing_url: https://www.countygp.ab.ca/business-building-development/maps/open-data/
+  data_url: https://opendataservices.countygp.ab.ca/arcgis/rest/services/RoadNetwork/FeatureServer
+  format: ArcGIS REST
+  license:
+    name: Open Government Licence - County of Grande Prairie
+    spdx: LicenseRef-OGL-County-of-Grande-Prairie
+    url: https://www.countygp.ab.ca/business-building-development/maps/open-data/open-data-licence/
+    dataset_terms_url: https://www.countygp.ab.ca/business-building-development/maps/open-data/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Open Government Licence – County of Grande Prairie. Contains information licensed under the Open Government Licence – Canada.
+    share_alike: 'no'
+    other_conditions: null
+    third_party: >-
+      Third party rights the Information Provider is not authorized to license are excluded. 2,270 rows have lines of the National Road Network of Statistics Canada, which is under the Open Government Licence – Canada
+      (https://open.canada.ca/en/open-government-licence-canada, read 2026-12-23: the same rights and conditions as the county's, with a credit line of its own), so both credit lines go with the table.
+    evidence: '"worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes. You are free to: Copy, modify, publish, translate, adapt, distribute or otherwise use the
+      Information in any medium, mode or format for any lawful purpose" (https://www.countygp.ab.ca/business-building-development/maps/open-data/open-data-licence/)'
+    read_on: '2026-12-22'
+    how: read twice at the publisher, 2026-12-22
+  origin_of_values:
+    verdict: own with bought parts
+    said: >-
+      The county's own layer. Its field for the origin of the lines names a private firm, Accurate Assessment Group, on 4,784 rows and the federal road network on
+      2,270. By that mark, those 2,270 lines are from the National Road Network of Statistics Canada.
+    url: https://www.countygp.ab.ca/business-building-development/maps/open-data/
+    read_on: '2026-12-22'
+  geometry: line
+  fields: SPEED, ESPEED, FT_BASESPEED, TF_BASESPEED, ROADCLASS, ROADSURFACE, FULLNAME, MAINTAINEDBY, OWNEDBY, NUM_LANE, LASTUPDATE
+  size:
+    rows: 8040 rows, 8030 with a value; 5,374.1 km (server sum of Shape__Length (EPSG 26911), layers 1 and 2)
+    road_km: 5375
+    road_km_how: 'measured on the converted lines (WGS84), each stretch once, 2026-12-22, and again from the raw files with pyproj: 879 km of public roads with a value other than the likely default, 938 km of private roads,
+      3,558 km of local and collector roads at 50 or 80, likely Alberta''s general limits'
+  populated_pct: 99.9
+  updated: last update in the data 2026-11
+  cadence: null
+  coverage_notes: Canada, Alberta, County of Grande Prairie
+  quality_notes: 'The field is called Speed, no more, and nothing says whether it is signed: basis unknown. Two layers: 1 = roads the county maintains, 2 = provincial, town, private and other roads (1,911 of 3,864 rows are private roads). 80 looks like a default: 94% of the km of collectors and 73% of local roads
+    in layer 1. FT_BASESPEED and ESPEED are other speed fields; the six rows looked at had the same value in all.; Probably the same roads (not compared) as the ArcGIS Online copy Public_Road_Network_view_2 (5,933 km), which
+    carries no licence: use the open data server. Values: county roads (layer 1, 3,680 km): 80: 3,271 km; 50: 227; 60: 101. Other roads (layer 2, 1,694 km): 50: 570; 100: 420; 60: 409; 110: 151; 80: 129.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'high: largest clearly open layer of limits found in the Canadian gaps'
+- id: ca_bc_surrey_road_centrelines
+  name: Road Centrelines of Surrey with SPEED
+  publisher: City of Surrey
+  region: Canada, British Columbia, Surrey
+  kind:
+  - speed_limit
+  landing_url: https://services5.arcgis.com/YRpe0VKTJytZSSIB/arcgis/rest/services/Road%20Centrelines/FeatureServer/0
+  data_url: https://services5.arcgis.com/YRpe0VKTJytZSSIB/arcgis/rest/services/Road%20Centrelines/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: Open Government License - Surrey
+    spdx: LicenseRef-OGL-Surrey
+    url: https://opendata-surrey.hub.arcgis.com/pages/55089a19491a4fe59a41e059fd8af708
+    dataset_terms_url: https://services5.arcgis.com/YRpe0VKTJytZSSIB/arcgis/rest/services/Road%20Centrelines/FeatureServer/0
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government License – City of Surrey.
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"worldwide, royalty-free, perpetual, non-exclusive license to use the Information, including for commercial purposes. You are free to: Copy, modify, publish, translate, adapt, distribute or otherwise use the
+      Information in any medium, mode or format for any lawful purpose" (https://opendata-surrey.hub.arcgis.com/pages/55089a19491a4fe59a41e059fd8af708)'
+    read_on: '2026-12-22'
+    how: read twice at the publisher, 2026-12-22
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The city's own road centerlines. Where the limits come from is not said.
+    url: https://www.arcgis.com/home/item.html?id=cb1701e13d244ef0bbb3405e672d8ed0
+    read_on: '2026-12-23'
+  geometry: line
+  fields: SPEED, RD_CLASS, ROAD_NAME, NO_LANE, STATUS, TRUCK_ROUTE
+  size:
+    rows: 13598 rows, 12009 with a value; 1,914.3 km (server sum of SHAPE__Length (EPSG None))
+    road_km: 1915
+    road_km_how: 'measured on the converted lines (WGS84), each stretch once, 2026-12-22, and again from the raw file with pyproj: 535 km other than the likely default, 1,380 km of local and collector roads at 50'
+  populated_pct: 88.3
+  updated: edited 2026-12
+  cadence: monthly (item text)
+  coverage_notes: Canada, British Columbia, Surrey
+  quality_notes: 'Whether the limits are signed is not said: basis unknown. 305 km have no value. By class: local 83% at 50, collectors 97% at 50 (looks like a default), arterials 50% at 60. Values: 50: 11006 rows, 1589.7 km; None: 1589 rows, 305.4 km; 60: 730 rows, 215 km; 80: 48
+    rows, 38.1 km; 70: 50 rows, 22.7 km; 30: 127 rows, 22.1 km. The publisher does not say whether a limit holds for one or both directions.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: high
+- id: ca_bc_abbotsford_road_centre_lines
+  name: Truck routes of Abbotsford with SPEED_LIMIT, in a layer named Road Centre Lines
+  publisher: City of Abbotsford
+  region: Canada, British Columbia, Abbotsford
+  kind:
+  - speed_limit
+  landing_url: https://services8.arcgis.com/ZYlQy38aWlfDG1Qh/arcgis/rest/services/Road_Centre_Lines/FeatureServer/2
+  data_url: https://services8.arcgis.com/ZYlQy38aWlfDG1Qh/arcgis/rest/services/Road_Centre_Lines/FeatureServer/2
+  format: ArcGIS REST
+  license:
+    name: Open Government Licence - City of Abbotsford
+    spdx: LicenseRef-OGL-Abbotsford
+    url: https://opendata-abbotsford.hub.arcgis.com/pages/city-of-abbotsford-open-data-licence
+    dataset_terms_url: https://services8.arcgis.com/ZYlQy38aWlfDG1Qh/arcgis/rest/services/Road_Centre_Lines/FeatureServer/2
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licenced under the Open Government Licence – City of Abbotsford.
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes. You are free to: Copy, modify, publish, translate, adapt, distribute or otherwise use the
+      Information in any medium, mode or format for any lawful purpose" (https://opendata-abbotsford.hub.arcgis.com/pages/city-of-abbotsford-open-data-licence)'
+    read_on: '2026-12-23'
+    how: 'read twice at the publisher, the second time on 2026-12-23 by a reader who did not know the first result'
+  origin_of_values:
+    verdict: 'not stated'
+    said: 'The city''s own layer, written anew by a program of the city. Where the limits come from is not said.'
+    url: 'https://www.arcgis.com/home/item.html?id=893e37fdd2d2487fb1befe6f61ec9181'
+    read_on: '2026-12-23'
+  geometry: line
+  fields: SPEED_LIMIT, STREET_NAME, TRUCK_ROUTE, ONE_WAY, STATUS
+  size:
+    rows: '3164 rows, which are 452 lines written seven times each'
+    road_km: 223
+    road_km_how: 'measured on the converted lines, each stretch once, 2026-12-23: 152 km with a value other than 50, the general limit in towns'
+  populated_pct: 100.0
+  updated: edited 2025-07
+  cadence: null
+  coverage_notes: Canada, British Columbia, Abbotsford
+  quality_notes: 'Only streets that are a truck route, municipal or provincial, Highway 1 among them. The layer has each line seven times; the last copy is taken. 50 km/h stands on 72 km and is also the general limit in towns. Whether the limits are signed is not said: basis unknown.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-23'
+    how: 'converted'
+  priority: low
+- id: ca_bc_kamloops_streets
+  name: Street centrelines of Kamloops with SPEEDLIMIT
+  publisher: City of Kamloops
+  region: Canada, British Columbia, Kamloops
+  kind:
+  - speed_limit
+  landing_url: https://maps.kamloops.ca/arcgis/rest/services/OpenData/OpenDataPlanimetric/MapServer/28
+  data_url: https://maps.kamloops.ca/arcgis/rest/services/OpenData/OpenDataPlanimetric/MapServer/28
+  format: ArcGIS REST
+  license:
+    name: Open Government Licence - Kamloops
+    spdx: LicenseRef-OGL-Kamloops
+    url: https://www.arcgis.com/home/item.html?id=32ca8d59c4634899be3ae0e10e5abdec
+    dataset_terms_url: https://maps.kamloops.ca/arcgis/rest/services/OpenData/OpenDataPlanimetric/MapServer/28
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence - Kamloops
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes. You are free to: Copy, modify, publish, translate, adapt, distribute or otherwise use the
+      Information in any medium, mode or format for any lawful purpose" (https://www.arcgis.com/home/item.html?id=32ca8d59c4634899be3ae0e10e5abdec)'
+    read_on: '2026-12-22'
+    how: read twice in the item of the publisher, 2026-12-22
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      "Street centrelines of the road network within the City of Kamloops." Where the limits come from is not said.
+    url: https://www.arcgis.com/home/item.html?id=32ca8d59c4634899be3ae0e10e5abdec
+    read_on: '2026-12-23'
+  geometry: line
+  fields: SPEEDLIMIT, STREETNAME, CLASSIFICATION, RESPONSIBLEORG, LANECOUNT, ASSETSTATUS
+  size:
+    rows: 5234 rows, 5234 with a value; 1,430.8 km (server sum of Shape_Length (EPSG 3157))
+    road_km: 1431
+    road_km_how: 'measured on the converted lines (WGS84), each stretch once, 2026-12-22, and again from the raw file with pyproj: 600 km other than the likely default, 621 km of local and collector roads at 50, 210 km at
+      15 to 25, unexplained'
+  populated_pct: 100.0
+  updated: item edited 2026-12
+  cadence: null
+  coverage_notes: Canada, British Columbia, Kamloops
+  quality_notes: 'Every row has a value. 210 km at 15, 20 and 25 are gravel roads, lanes and private roads, 110 km of them of the provincial ministry: more likely a usual or safe speed than a signed limit; flagged. The city does not say of any limit where it comes from: basis unknown.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: high
+- id: ca_bc_prince_george_roads
+  name: Road centreline of Prince George with SpeedLimit
+  publisher: City of Prince George
+  region: Canada, British Columbia, Prince George
+  kind:
+  - speed_limit
+  landing_url: https://services2.arcgis.com/CnkB6jCzAsyli34z/arcgis/rest/services/OpenData_RoadTraffic/FeatureServer/4
+  data_url: https://services2.arcgis.com/CnkB6jCzAsyli34z/arcgis/rest/services/OpenData_RoadTraffic/FeatureServer/4
+  format: ArcGIS REST
+  license:
+    name: Open Government License - City of Prince George
+    spdx: LicenseRef-OGL-Prince-George
+    url: https://pgmapinfo.princegeorge.ca/opendata/CityofPrinceGeorge_Open_Government_License_Open_Data.pdf
+    dataset_terms_url: https://services2.arcgis.com/CnkB6jCzAsyli34z/arcgis/rest/services/OpenData_RoadTraffic/FeatureServer/4
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government License – City of Prince George.
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"worldwide, royalty-free, perpetual, non-exclusive license to use the Information, including for commercial purposes. You are free to: Copy, modify, publish, translate, adapt, distribute or otherwise use the
+      Information in any medium, mode or format for any lawful purpose" (https://pgmapinfo.princegeorge.ca/opendata/CityofPrinceGeorge_Open_Government_License_Open_Data.pdf)'
+    read_on: '2026-12-22'
+    how: read twice at the publisher, 2026-12-22; the item names no licence, the licence is the PDF of the city's open data site
+  geometry: line
+  fields: SpeedLimit, RoadClass, StrName, NumberofLanes, OneWay
+  size:
+    rows: 5425 rows, 5399 with a value; 900.6 km (server sum of Shape__Length (EPSG 26910))
+    road_km: 901
+    road_km_how: 'measured on the converted lines (WGS84), each stretch once, 2026-12-22, and again from the raw file with pyproj: 262 km other than the likely defaults, 639 km of local and collector roads at 50 and lanes
+      at 20'
+  populated_pct: 99.5
+  updated: edited 2026-12
+  cadence: null
+  coverage_notes: Canada, British Columbia, Prince George
+  quality_notes: 'Whether the limits are signed is not said: basis unknown. 901 km, just below the size asked for. Values: 50: 4564 rows, 691.7 km; 60: 213 rows, 62.2 km; 70: 165 rows, 58.8 km; 20: 396 rows, 58.6 km; 80: 33 rows, 15.2 km; 90: 20 rows, 10.2 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: medium
+- id: ca_bc_squamish_roads
+  name: Roads Network of Squamish with SPEED_LIMIT (layer named Digital Road Atlas)
+  publisher: District of Squamish
+  region: Canada, British Columbia, Squamish and surroundings
+  kind:
+  - speed_limit
+  landing_url: https://services.arcgis.com/YCM10gnCAvCoAhpj/arcgis/rest/services/Roads_Network/FeatureServer/36
+  data_url: https://services.arcgis.com/YCM10gnCAvCoAhpj/arcgis/rest/services/Roads_Network/FeatureServer/36
+  format: ArcGIS REST
+  license:
+    name: Open Government Licence - Squamish
+    spdx: LicenseRef-OGL-Squamish
+    url: http://squamish.ca/discover-squamish/maps-and-data/open-data/
+    dataset_terms_url: https://services.arcgis.com/YCM10gnCAvCoAhpj/arcgis/rest/services/Roads_Network/FeatureServer/36
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: District of Squamish
+    share_alike: 'no'
+    other_conditions: 'the licence is named, but its text was not read: its page did not open; below 1,000 km; the licence page answers HTTP 403 (bot check), so the licence text itself is unread; the layer name points to the
+      provincial Digital Road Atlas'
+    third_party: null
+    evidence: '"This data set is published under the terms of the Open Government Licence - Squamish." (http://squamish.ca/discover-squamish/maps-and-data/open-data/)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SPEED_LIMIT and Digital Road Atlas fields
+  size: 2388 rows, 2330 with a value; 599.0 km (server sum of length, server sum of Shape__Length (EPSG 26910); rows with 0 not counted)
+  populated_pct: 97.6
+  updated: edited 2026-11
+  cadence: null
+  coverage_notes: Canada, British Columbia, Squamish and surroundings
+  quality_notes: 'The name Digital_Road_Atlas means the values may be the province''s: whether the district may license them is not checked. Values: 50: 1290 rows, 403.2 km; 30: 444 rows, 58.5 km; 80: 144 rows, 53.2 km; 90:
+    74 rows, 27.8 km; 5: 53 rows, 16.5 km; 20: 167 rows, 15.1 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_bc_maple_ridge_roads
+  name: Road Centrelines of Maple Ridge with SpeedZone
+  publisher: City of Maple Ridge
+  region: Canada, British Columbia, Maple Ridge
+  kind:
+  - speed_limit
+  landing_url: https://geoservices.mapleridge.ca/server/rest/services/DataCatalog/Transportation/MapServer/7
+  data_url: https://geoservices.mapleridge.ca/server/rest/services/DataCatalog/Transportation/MapServer/7
+  format: ArcGIS REST
+  license:
+    name: Open Government Licence - Maple Ridge
+    spdx: LicenseRef-OGL-Maple-Ridge
+    url: https://opengov.mapleridge.ca/pages/open-government-licence
+    dataset_terms_url: https://geoservices.mapleridge.ca/server/rest/services/DataCatalog/Transportation/MapServer/7
+    redistribute: 'unclear'
+    commercial_use: 'unclear'
+    derivatives: 'unclear'
+    attribution_required: 'yes'
+    attribution: 'Contains information licensed under the Open Government Licence – Maple Ridge.'
+    share_alike: 'no'
+    other_conditions: 'The licence ends with "In addition to version 2.0 of the Open Government Licence – Maple Ridge, the City''s Terms of Use also applies", and those allow use "solely for your personal, informational, and non-commercial use", and ask to indemnify the City. No text says which of the two prevails.'
+    third_party: null
+    evidence: '"worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes. You are free to: Copy, modify, publish, translate, adapt, distribute or otherwise use the
+      Information in any medium, mode or format for any lawful purpose" (https://opengov.mapleridge.ca/pages/open-government-licence)'
+    read_on: '2026-12-23'
+    how: 'read twice at the publisher, 2026-12-22 and 2026-12-23, with the Terms of Use (https://www.mapleridge.ca/terms-use)'
+  geometry: line
+  fields: SpeedZone
+  size: 3210 rows, 3210 with a value; 548.7 km (server sum of Shape.STLength() (EPSG 26910))
+  populated_pct: 100.0
+  updated: item edited 2024-04
+  cadence: null
+  coverage_notes: Canada, British Columbia, Maple Ridge
+  quality_notes: 'The licence adds the City''s Terms of Use ("as it also applies"), which were not read. Values: 50: 2744 rows, 453.8 km; 60: 76 rows, 30.8 km; 20: 278 rows, 30.1 km; 80: 31 rows, 23.9 km; 70: 15 rows, 5.7
+    km; 10: 52 rows, 2.4 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_bc_coquitlam_roads
+  name: Road Centre Lines of Coquitlam with SPEED
+  publisher: City of Coquitlam
+  region: Canada, British Columbia, Coquitlam
+  kind:
+  - speed_limit
+  landing_url: https://data.coquitlam.ca/
+  data_url: https://geodata.coquitlam.ca/arcgis/rest/services/DynamicServices/Transportation/MapServer/16
+  format: ArcGIS REST
+  license:
+    name: Open Government Licence - British Columbia 2.0, as adopted by Coquitlam
+    spdx: LicenseRef-OGL-Coquitlam-2.0
+    url: https://www.coquitlam.ca/894/Open-Government-Licence
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=461f7bced91340f9855466cf81179110
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Coquitlam
+    share_alike: 'no'
+    other_conditions: No suggestion of official status or endorsement; does not cover third-party rights or personal information
+    third_party: null
+    evidence: '"Copy, modify, publish, translate, adapt, distribute" (licence page of the city); the item of the same map service names it: "The City of Coquitlam has adopted version 2.0 of the Open Government Licence"'
+    read_on: '2026-12-24'
+    how: read at the publisher, see handback/portal-licenses.md; new to us, so the owner has to accept it
+  geometry: line
+  fields: SPEED
+  size: '3391 rows, 3211 with a value; km: not measured: the server gave no length sum'
+  populated_pct: 94.7
+  updated: not stated
+  cadence: null
+  coverage_notes: Canada, British Columbia, Coquitlam
+  quality_notes: 'One row has 99999. Values: None: 179 rows; 50: 2906 rows; 30: 202 rows; 60: 55 rows; 70: 26 rows; 90: 10 rows; 80: 11 rows; 20: 1 rows; 99999: 1 rows.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_mb_speed_limit_regulations
+  name: Speed limit schedules of Manitoba (M.R. 27/2019 above 90 km/h and M.R. 14/2019 restricted speed areas)
+  publisher: Government of Manitoba
+  region: Canada, Manitoba, provincial roads and municipalities
+  kind:
+  - speed_limit
+  landing_url: https://web2.gov.mb.ca/laws/regs/current/027-2019.php?lang=en
+  data_url: https://web2.gov.mb.ca/laws/regs/current/014-2019.php?lang=en
+  format: html
+  license:
+    name: OpenMB Information and Data Use Licence
+    spdx: LicenseRef-OpenMB
+    url: https://www.gov.mb.ca/asset_library/en/legal/OpenMB-Information-Data-Use-Licence.pdf
+    dataset_terms_url: https://web2.gov.mb.ca/laws/regs/current/027-2019.php?lang=en
+    redistribute: 'unclear'
+    commercial_use: 'unclear'
+    derivatives: 'unclear'
+    attribution_required: 'yes'
+    attribution: Government of Manitoba
+    share_alike: 'no'
+    other_conditions: 'No geometry. The laws site links to its own copyright page, https://manitoba.ca/legal/copyright.html, which that server''s robots.txt closes to us; whether the laws fall under the OpenMB licence is not known.'
+    third_party: null
+    evidence: '"worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes" (https://www.gov.mb.ca/asset_library/en/legal/OpenMB-Information-Data-Use-Licence.pdf)'
+    read_on: '2026-12-23'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: none (text descriptions of stretches)
+  fields: road, stretch from and to in words, limit
+  size: '591 rows, 591 with a value; km: no km in the text'
+  populated_pct: 100.0
+  updated: '2019'
+  cadence: null
+  coverage_notes: Canada, Manitoba, provincial roads and municipalities
+  quality_notes: 'Legal limits from the regulation. The stretches are described by places and distances and must be placed on a road network. Roads outside the schedules have the general limit. Row counts are about right:
+    read from the English tables by script, 130 rows in 27/2019 and about 461 in 14/2019. Values: 27/2019: 100: 126 rows; 110: 4 rows. 14/2019: 70: 251; 80: 119; 60: 64; 30: 12; seasonal: 10.
+    Left out: about 699 rows of 14/2019 named "Restricted Speed Area" (counted by script in the regulation, 698 in the English and 699 in the French text, 2026-12-23). They designate roads and whole communities as such an area,
+    without a number; which limit holds there is not in this regulation and was not checked. Another 183 rows exclude roads from such areas.'
+  match_notes: none (text descriptions of stretches)
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'medium: the only official source of limits on Manitoba highways found'
+- id: ca_mb_springfield_roads
+  name: Roads of the RM of Springfield with SpeedLimit
+  publisher: Rural Municipality of Springfield
+  region: Canada, Manitoba, Springfield
+  kind:
+  - speed_limit
+  landing_url: https://services7.arcgis.com/ItPzqsu2wLY4GCZY/arcgis/rest/services/Transportation_(Public)/FeatureServer/110
+  data_url: https://services7.arcgis.com/ItPzqsu2wLY4GCZY/arcgis/rest/services/Transportation_(Public)/FeatureServer/110
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services7.arcgis.com/ItPzqsu2wLY4GCZY/arcgis/rest/services/Transportation_(Public)/FeatureServer/110
+    dataset_terms_url: https://services7.arcgis.com/ItPzqsu2wLY4GCZY/arcgis/rest/services/Transportation_(Public)/FeatureServer/110
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Rural Municipality of Springfield
+    share_alike: unclear
+    other_conditions: terms are a disclaimer; no permission to reuse; needs asking
+    third_party: null
+    evidence: '"All information is for display and estimate purposes only and is provided "as-is"" (https://services7.arcgis.com/ItPzqsu2wLY4GCZY/arcgis/rest/services/Transportation_(Public)/FeatureServer/110)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SpeedLimit
+  size: 1593 rows, 1411 with a value; 1,327.0 km (server sum of Shape__Length (EPSG 32614))
+  populated_pct: 88.6
+  updated: edited 2026-12
+  cadence: null
+  coverage_notes: Canada, Manitoba, Springfield
+  quality_notes: ' Values: 90: 735 rows, 929.1 km; 100: 148 rows, 180.5 km; 60: 110 rows, 88.9 km; 50: 342 rows, 77.3 km; None: 182 rows, 71.6 km; 80: 33 rows, 31.9 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: medium
+- id: ca_mb_master_road_centreline_2026
+  name: Master_Road_Centreline_20260729 with SpeedLimit
+  publisher: 'not known: account Gaylen.Eaton_GIS (its items name Roblin and an RM code RMW)'
+  region: Canada, Manitoba, area not identified
+  kind:
+  - speed_limit
+  landing_url: https://services3.arcgis.com/9WGp4cBxa7cow199/arcgis/rest/services/Master_Road_Centreline_20260729/FeatureServer/0
+  data_url: https://services3.arcgis.com/9WGp4cBxa7cow199/arcgis/rest/services/Master_Road_Centreline_20260729/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services3.arcgis.com/9WGp4cBxa7cow199/arcgis/rest/services/Master_Road_Centreline_20260729/FeatureServer/0
+    dataset_terms_url: https://services3.arcgis.com/9WGp4cBxa7cow199/arcgis/rest/services/Master_Road_Centreline_20260729/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: 'not known: account Gaylen.Eaton_GIS (its items name Roblin and an RM code RMW)'
+    share_alike: unclear
+    other_conditions: publisher not identified; no licence
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SpeedLimit
+  size: 949 rows, 911 with a value; 1,169.5 km (server sum of Shape__Length x cos(51.37))
+  populated_pct: 96.0
+  updated: edited 2026-07
+  cadence: null
+  coverage_notes: Canada, Manitoba, area not identified
+  quality_notes: '75% of the km are at 60 km/h, which looks like a default. 38 rows have 0. Values: 60: 678 rows, 874.9 km; 100: 227 rows, 285 km; 0: 38 rows, 24.4 km; 90: 3 rows, 6.2 km; 80: 2 rows, 3.2 km; 70: 1 rows, 0.2
+    km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_ab_bonnyville_md_roads
+  name: Road view of the M.D. of Bonnyville with Speed
+  publisher: Municipal District of Bonnyville No. 87 (from the account names)
+  region: Canada, Alberta, M.D. of Bonnyville
+  kind:
+  - speed_limit
+  landing_url: https://services8.arcgis.com/s7nmgLsyy3ba38kg/arcgis/rest/services/Road_view/FeatureServer/0
+  data_url: https://services8.arcgis.com/s7nmgLsyy3ba38kg/arcgis/rest/services/Road_view/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services8.arcgis.com/s7nmgLsyy3ba38kg/arcgis/rest/services/Road_view/FeatureServer/0
+    dataset_terms_url: https://services8.arcgis.com/s7nmgLsyy3ba38kg/arcgis/rest/services/Road_view/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Municipal District of Bonnyville No. 87 (from the account names)
+    share_alike: unclear
+    other_conditions: no licence; needs asking
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: Speed, Type, Surface, Length, Name, Number
+  size: 2463 rows, 2437 with a value; 2,876.1 km (server sum of Shape__Length (EPSG 26912))
+  populated_pct: 98.9
+  updated: edited 2026-05
+  cadence: null
+  coverage_notes: Canada, Alberta, M.D. of Bonnyville
+  quality_notes: '77% of the km are at 80, looks like a default for county roads. 4 rows with 0 and 20 blank rows are not counted as values. Values: 80: 1672 rows, 2214.1 km; 100: 281 rows, 461.2 km; 30: 264 rows, 89.3 km;
+    50: 197 rows, 85.6 km; 70: 10 rows, 14.6 km;  : 20 rows, 14.5 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: high if the district agrees
+- id: ca_ab_vermilion_river_roads
+  name: Transportation, Road Classification of the County of Vermilion River with SpeedLimit
+  publisher: County of Vermilion River
+  region: Canada, Alberta, County of Vermilion River
+  kind:
+  - speed_limit
+  landing_url: https://services.arcgis.com/X6y6yYcthteBp2Ec/arcgis/rest/services/Transportation/FeatureServer/2
+  data_url: https://services.arcgis.com/X6y6yYcthteBp2Ec/arcgis/rest/services/Transportation/FeatureServer/2
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services.arcgis.com/X6y6yYcthteBp2Ec/arcgis/rest/services/Transportation/FeatureServer/2
+    dataset_terms_url: https://services.arcgis.com/X6y6yYcthteBp2Ec/arcgis/rest/services/Transportation/FeatureServer/2
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: County of Vermilion River
+    share_alike: unclear
+    other_conditions: no licence; needs asking
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SpeedLimit, Surface, MainClass, SubClass, Name
+  size: 2546 rows, 2368 with a value; 3,521.2 km (server sum of Shape__Length x cos(53.38))
+  populated_pct: 93.0
+  updated: edited 2024-05
+  cadence: null
+  coverage_notes: Canada, Alberta, County of Vermilion River
+  quality_notes: 'About 80% of the km are at 80, looks like a default for county roads. Values: 80: 1762 rows, 2838.4 km; 100: 286 rows, 482.9 km; 0: 178 rows, 283.8 km; 110: 98 rows, 140.6 km; 50: 160 rows, 45.9 km; 30: 55
+    rows, 7.5 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: high if the county agrees
+- id: ca_ab_lac_la_biche_roads
+  name: County roads of Lac La Biche County with a speed field
+  publisher: Lac La Biche County
+  region: Canada, Alberta, Lac La Biche County
+  kind:
+  - speed_limit
+  landing_url: https://services6.arcgis.com/9l28E5tbhcGLXO6k/arcgis/rest/services/Roads_view/FeatureServer/0
+  data_url: https://services6.arcgis.com/9l28E5tbhcGLXO6k/arcgis/rest/services/Roads_view/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services6.arcgis.com/9l28E5tbhcGLXO6k/arcgis/rest/services/Roads_view/FeatureServer/0
+    dataset_terms_url: https://services6.arcgis.com/9l28E5tbhcGLXO6k/arcgis/rest/services/Roads_view/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Lac La Biche County
+    share_alike: unclear
+    other_conditions: no permission to reuse; needs asking
+    third_party: null
+    evidence: the item holds a disclaimer only
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: speed
+  size: 852 rows, 852 with a value; 1,181.8 km (server sum of Shape__Length (EPSG 3401))
+  populated_pct: 100.0
+  updated: see edited date in work/measured.jsonl
+  cadence: null
+  coverage_notes: Canada, Alberta, Lac La Biche County
+  quality_notes: '89% of the km are at 80, looks like a default. Values: 80: 461 rows, 1050.4 km; 50: 329 rows, 119.1 km; 30: 52 rows, 9.9 km; 70: 2 rows, 1.6 km; 10: 8 rows, 0.8 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_ab_leduc_streets
+  name: Streets of the City of Leduc with a speed limit
+  publisher: City of Leduc
+  region: Canada, Alberta, Leduc
+  kind:
+  - speed_limit
+  landing_url: https://services2.arcgis.com/vtWYB5FnXRIsEqCM/arcgis/rest/services/Streets/FeatureServer/0
+  data_url: https://services2.arcgis.com/vtWYB5FnXRIsEqCM/arcgis/rest/services/Streets/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: Open Government License (City of Leduc)
+    spdx: LicenseRef-OGL-Leduc
+    url: https://services2.arcgis.com/vtWYB5FnXRIsEqCM/arcgis/rest/services/Streets/FeatureServer/0
+    dataset_terms_url: https://services2.arcgis.com/vtWYB5FnXRIsEqCM/arcgis/rest/services/Streets/FeatureServer/0
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Contains information licensed under the Open Government Licence – City of Leduc.'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"The Information Provider grants you a worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes"; "Copy, change, publish, translate, adapt, distribute, or otherwise use the Information in any medium, method, or format for any lawful purpose" (the item, https://www.arcgis.com/home/item.html?id=100e82c285c04acb911af68c03bd673f)'
+    read_on: '2026-12-23'
+    how: 'read twice at the publisher, the second time on 2026-12-23 by a reader who did not know the first result'
+  origin_of_values:
+    verdict: 'own'
+    said: 'The city''s own layer, made from as-built drawings, municipal records and aerial photographs. Where the limits come from is not said.'
+    url: 'https://www.arcgis.com/home/item.html?id=100e82c285c04acb911af68c03bd673f'
+    read_on: '2026-12-23'
+  geometry: line
+  fields: SPEED
+  size:
+    rows: '2168 rows, 2168 with a value'
+    road_km: 267
+    road_km_how: 'measured on the converted lines (WGS84) and again from them with pyproj, 2026-12-23: 115 km with a value other than the likely default. The 446 km first given were metres of Web Mercator, which are 1.67 times too long there'
+  populated_pct: 100.0
+  updated: 'edited 2026-09'
+  cadence: null
+  coverage_notes: Canada, Alberta, Leduc
+  quality_notes: 'Limits in km/h: 40 stands on most local streets and 20 on lanes and private ways. The layer also has the time to drive each street, so the value may serve routing; the city does not say if it is the signed limit.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-23'
+    how: 'converted'
+  priority: low
+- id: ca_sk_saskatoon_roads
+  name: Road Network - Divided of Saskatoon with SPEED_LIMIT and TRAFFIC_VOLUME
+  publisher: City of Saskatoon
+  region: Canada, Saskatchewan, Saskatoon
+  kind:
+  - speed_limit
+  - traffic_volume
+  landing_url: https://www.saskatoon.ca/services-residents/connect-your-city/open-data
+  data_url: https://gisext.saskatoon.ca/arcgis/rest/services/OD/Transportation/MapServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://www.arcgis.com/home/item.html?id=57aa82f49fff4755b90c8305b5aecfae
+    dataset_terms_url: https://www.saskatoon.ca/services-residents/connect-your-city/open-data
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: City of Saskatoon
+    share_alike: unclear
+    other_conditions: no licence found; the old catalogue opendata-saskatoon.cloudapp.net does not resolve
+    third_party: null
+    evidence: 'Two statements that do not agree: the item says "No License Provided" and "Request permission to use"; the city''s page on open data says "The data and information shared on Open Data is free to use, re-use and redistribute without any legal, technological or social restriction." (read by a person, 2026-12-24)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SPEED_LIMIT, SPEED_ZONE_TYPE, TRAFFIC_VOLUME, TRAFFIC_COUNTER_ID
+  size: 20684 rows, 20514 with a value; 2,408.9 km (server sum of Shape.STLength() (EPSG 2957))
+  populated_pct: 99.2
+  updated: live service; item edited 2024-09
+  cadence: null
+  coverage_notes: Canada, Saskatchewan, Saskatoon
+  quality_notes: 'Two lines for divided roads, so km count both directions there. TRAFFIC_VOLUME on 4,722 rows, 497 km (year not given; 19 rows have 999999). The city also publishes yearly AADT PDFs 2016 to 2025. Values: 50:
+    13857 rows, 1305.7 km; 20: 4114 rows, 476.9 km; 60: 1234 rows, 176.8 km; 80: 225 rows, 134.2 km; 90: 313 rows, 130.7 km; 100: 51 rows, 50.5 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'medium: limits and volumes in one layer'
+- id: ca_yt_whitehorse_911_roads
+  name: NG911 Roads - Whitehorse with SPEEDLIMIT
+  publisher: Government of Yukon on behalf of the City of Whitehorse
+  region: Canada, Yukon, Whitehorse
+  kind:
+  - speed_limit
+  landing_url: https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_EmergencyManagement/MapServer/29
+  data_url: https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_EmergencyManagement/MapServer/29
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_EmergencyManagement/MapServer/29
+    dataset_terms_url: https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_EmergencyManagement/MapServer/29
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Government of Yukon on behalf of the City of Whitehorse
+    share_alike: unclear
+    other_conditions: licence not found on the service; open.yukon.ca is behind a bot check
+    third_party: null
+    evidence: '"Distributed from GeoYukon by the Government of Yukon." (https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_EmergencyManagement/MapServer/29)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SPEEDLIMIT, ST_NAME and other NENA fields
+  size: 7480 rows, 7094 with a value; 1,855.4 km (server sum of SHAPE.LEN (EPSG 3578))
+  populated_pct: 94.8
+  updated: not stated
+  cadence: null
+  coverage_notes: Canada, Yukon, Whitehorse
+  quality_notes: '351 rows, 159 km with 0 are not counted as values. Rows come in two sets ("Whitehorse" 5,587 rows, 1,517 km; "City of Whitehorse" 1,893 rows, 507 km): probably repeated roads, so the km are probably too high
+    (not checked). Values: 50: 4614 rows, 1405.7 km; 40: 2318 rows, 347.4 km; 0: 351 rows, 158.6 km; 60: 102 rows, 51.6 km; 70: 44 rows, 48 km; None: 35 rows, 9.5 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'none: replaced by ca_yt_whitehorse_ng911_roads, the same data as a file with a license. The layer holds four deliveries of the same roads one on another; each road once has 453 km with a limit'
+- id: ca_yt_trondek_roads_speed_limit
+  name: Roads with Speed Limit
+  publisher: Tr'ondëk Hwëch'in (from the account names)
+  region: Canada, Yukon, highways around Dawson (extent not checked)
+  kind:
+  - speed_limit
+  landing_url: https://services6.arcgis.com/8EOm8mhQvNQBgTUi/arcgis/rest/services/Roads_with_Speed_Limit/FeatureServer/0
+  data_url: https://services6.arcgis.com/8EOm8mhQvNQBgTUi/arcgis/rest/services/Roads_with_Speed_Limit/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services6.arcgis.com/8EOm8mhQvNQBgTUi/arcgis/rest/services/Roads_with_Speed_Limit/FeatureServer/0
+    dataset_terms_url: https://services6.arcgis.com/8EOm8mhQvNQBgTUi/arcgis/rest/services/Roads_with_Speed_Limit/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Tr'ondëk Hwëch'in (from the account names)
+    share_alike: unclear
+    other_conditions: no licence; whether the speeds are posted limits or only for travel times is not known (the layer also holds Time)
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: Speed_Limit, ROUTE_NAME_1_EN, ROAD_CLASS, Distance, Time
+  size: 567 rows, 567 with a value; 1,518.3 km (server sum of Shape__Length (EPSG 3578))
+  populated_pct: 100.0
+  updated: edited 2023-02
+  cadence: null
+  coverage_notes: Canada, Yukon, highways around Dawson (extent not checked)
+  quality_notes: 'Only three values (80, 90, 50); the layer has Distance and Time fields, so it may be made for travel times. Values: 80: 152 rows, 780.3 km; 90: 371 rows, 632.7 km; 50: 44 rows, 105.2 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_nl_happy_valley_goose_bay_roads
+  name: Roads of Happy Valley-Goose Bay with SPEED
+  publisher: Town of Happy Valley-Goose Bay
+  region: Canada, Newfoundland and Labrador, Happy Valley-Goose Bay
+  kind:
+  - speed_limit
+  landing_url: https://services9.arcgis.com/lK1pL02NmD23fAgi/arcgis/rest/services/Roads/FeatureServer/0
+  data_url: https://services9.arcgis.com/lK1pL02NmD23fAgi/arcgis/rest/services/Roads/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services9.arcgis.com/lK1pL02NmD23fAgi/arcgis/rest/services/Roads/FeatureServer/0
+    dataset_terms_url: https://services9.arcgis.com/lK1pL02NmD23fAgi/arcgis/rest/services/Roads/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Town of Happy Valley-Goose Bay
+    share_alike: unclear
+    other_conditions: no licence; small
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SPEED
+  size: 853 rows, 549 with a value; 263.7 km (server sum of Shape__Length x cos(53.37))
+  populated_pct: 64.4
+  updated: edited 2022-03
+  cadence: null
+  coverage_notes: Canada, Newfoundland and Labrador, Happy Valley-Goose Bay
+  quality_notes: 'Values of 0, -1 and -99 are not counted. Values: 40: 532 rows, 253.8 km; -1: 303 rows, 113.7 km; 50: 8 rows, 6.7 km; 60: 4 rows, 2.3 km; 0: 1 rows, 1.1 km; 30: 5 rows, 0.9 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_nl_corner_brook_roads
+  name: Road centre lines of Corner Brook with SPEEDLIMIT
+  publisher: City of Corner Brook
+  region: Canada, Newfoundland and Labrador, Corner Brook
+  kind:
+  - speed_limit
+  landing_url: https://services6.arcgis.com/QbvsPWz7l84RRwMO/arcgis/rest/services/Roads/FeatureServer/0
+  data_url: https://services6.arcgis.com/QbvsPWz7l84RRwMO/arcgis/rest/services/Roads/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services6.arcgis.com/QbvsPWz7l84RRwMO/arcgis/rest/services/Roads/FeatureServer/0
+    dataset_terms_url: https://services6.arcgis.com/QbvsPWz7l84RRwMO/arcgis/rest/services/Roads/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: City of Corner Brook
+    share_alike: unclear
+    other_conditions: no licence; small
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SPEEDLIMIT
+  size: 1177 rows, 1176 with a value; 223.2 km (server sum of Shape__Length (EPSG 32183))
+  populated_pct: 99.9
+  updated: edited 2026-06
+  cadence: null
+  coverage_notes: Canada, Newfoundland and Labrador, Corner Brook
+  quality_notes: 'Values of 0, -1 and -99 are not counted. Values: 50: 1033 rows, 171 km; 100: 22 rows, 22.1 km; 60: 63 rows, 16.7 km; 30: 41 rows, 6.4 km; 80: 5 rows, 4.3 km; 20: 7 rows, 1.5 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_nl_conception_bay_south_roads
+  name: Road Network of Conception Bay South with SPEED_LIMI
+  publisher: Town of Conception Bay South
+  region: Canada, Newfoundland and Labrador, Conception Bay South
+  kind:
+  - speed_limit
+  landing_url: https://services5.arcgis.com/4cgpd6caJYuDiTSW/arcgis/rest/services/Road_Network/FeatureServer/59
+  data_url: https://services5.arcgis.com/4cgpd6caJYuDiTSW/arcgis/rest/services/Road_Network/FeatureServer/59
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services5.arcgis.com/4cgpd6caJYuDiTSW/arcgis/rest/services/Road_Network/FeatureServer/59
+    dataset_terms_url: https://services5.arcgis.com/4cgpd6caJYuDiTSW/arcgis/rest/services/Road_Network/FeatureServer/59
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Town of Conception Bay South
+    share_alike: unclear
+    other_conditions: no licence; small
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SPEED_LIMI
+  size: 1178 rows, 307 with a value; 65.4 km (server sum of Shape__Length (EPSG 32181))
+  populated_pct: 26.1
+  updated: edited 2026-06
+  cadence: null
+  coverage_notes: Canada, Newfoundland and Labrador, Conception Bay South
+  quality_notes: 'Values of 0, -1 and -99 are not counted. Values: -99: 518 rows, 100.1 km; 0: 345 rows, 72 km; 40: 243 rows, 50.8 km; 30: 39 rows, 8.7 km; 50: 16 rows, 3.6 km; 20: 8 rows, 1.7 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_bc_mission_roads
+  name: Road centrelines of Mission with SPEED_LIMIT and AADT
+  publisher: City of Mission
+  region: Canada, British Columbia, Mission
+  kind:
+  - speed_limit
+  landing_url: https://services5.arcgis.com/wUuID3NWBQmgnjPx/arcgis/rest/services/Transportation_Linear_View/FeatureServer/2
+  data_url: https://services5.arcgis.com/wUuID3NWBQmgnjPx/arcgis/rest/services/Transportation_Linear_View/FeatureServer/2
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services5.arcgis.com/wUuID3NWBQmgnjPx/arcgis/rest/services/Transportation_Linear_View/FeatureServer/2
+    dataset_terms_url: https://services5.arcgis.com/wUuID3NWBQmgnjPx/arcgis/rest/services/Transportation_Linear_View/FeatureServer/2
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: City of Mission
+    share_alike: unclear
+    other_conditions: no licence; small
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SPEED_LIMIT
+  size: 1772 rows, 1771 with a value; 350.7 km (server sum of Shape__Length (EPSG 26910))
+  populated_pct: 99.9
+  updated: edited 2026-06
+  cadence: null
+  coverage_notes: Canada, British Columbia, Mission
+  quality_notes: 'AADT on 412 rows, 106 km (year not given). Values: 50: 1649 rows, 318.8 km; 30: 85 rows, 9.7 km; 80: 8 rows, 8.5 km; 60: 15 rows, 8.3 km; 70: 6 rows, 3 km; 40: 8 rows, 2.4 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_bc_comox_roads
+  name: Road names layer of Comox with SpeedLimit
+  publisher: Town of Comox
+  region: Canada, British Columbia, Comox
+  kind:
+  - speed_limit
+  landing_url: https://services6.arcgis.com/3Y9RPK8WUZjQtJe7/arcgis/rest/services/TOC_Address_BaseMap/FeatureServer/2
+  data_url: https://services6.arcgis.com/3Y9RPK8WUZjQtJe7/arcgis/rest/services/TOC_Address_BaseMap/FeatureServer/2
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services6.arcgis.com/3Y9RPK8WUZjQtJe7/arcgis/rest/services/TOC_Address_BaseMap/FeatureServer/2
+    dataset_terms_url: https://services6.arcgis.com/3Y9RPK8WUZjQtJe7/arcgis/rest/services/TOC_Address_BaseMap/FeatureServer/2
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Town of Comox
+    share_alike: unclear
+    other_conditions: no licence; small
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SpeedLimit
+  size: 906 rows, 896 with a value; 109.8 km (server sum of Shape__Length x cos(49.70))
+  populated_pct: 98.9
+  updated: edited 2026-12
+  cadence: null
+  coverage_notes: Canada, British Columbia, Comox
+  quality_notes: 'Rows with 0 are not counted as values. Values: 50: 689 rows, 85.7 km; 30: 80 rows, 11.3 km; 20: 79 rows, 5.2 km; 60: 23 rows, 4.4 km; 5: 12 rows, 1.6 km; 15: 11 rows, 1.3 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_bc_qualicum_beach_roads
+  name: Road Centerline of Qualicum Beach with SpeedLimit
+  publisher: Town of Qualicum Beach
+  region: Canada, British Columbia, Qualicum Beach
+  kind:
+  - speed_limit
+  landing_url: https://services3.arcgis.com/S2bHIiELmdxPOi8a/arcgis/rest/services/QBMap_Road_Centerline/FeatureServer/0
+  data_url: https://services3.arcgis.com/S2bHIiELmdxPOi8a/arcgis/rest/services/QBMap_Road_Centerline/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services3.arcgis.com/S2bHIiELmdxPOi8a/arcgis/rest/services/QBMap_Road_Centerline/FeatureServer/0
+    dataset_terms_url: https://services3.arcgis.com/S2bHIiELmdxPOi8a/arcgis/rest/services/QBMap_Road_Centerline/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Town of Qualicum Beach
+    share_alike: unclear
+    other_conditions: no licence; small
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SpeedLimit
+  size: 904 rows, 819 with a value; 112.5 km (server sum of Shape__Length (EPSG 32610))
+  populated_pct: 90.6
+  updated: edited 2026-12
+  cadence: null
+  coverage_notes: Canada, British Columbia, Qualicum Beach
+  quality_notes: 'Rows with 0 are not counted as values. Values: 50: 730 rows, 94.5 km; 70: 16 rows, 8.3 km; None: 39 rows, 8.1 km; 0: 46 rows, 4.3 km; 60: 10 rows, 2.7 km; 30: 26 rows, 2.1 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_bc_sechelt_roads
+  name: Road Centerlines of Sechelt with MAX_SPEED
+  publisher: District of Sechelt
+  region: Canada, British Columbia, Sechelt
+  kind:
+  - speed_limit
+  landing_url: https://services5.arcgis.com/rmOn23WtB0tm69No/arcgis/rest/services/Sechelt_Web_Map_WFL1/FeatureServer/21
+  data_url: https://services5.arcgis.com/rmOn23WtB0tm69No/arcgis/rest/services/Sechelt_Web_Map_WFL1/FeatureServer/21
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services5.arcgis.com/rmOn23WtB0tm69No/arcgis/rest/services/Sechelt_Web_Map_WFL1/FeatureServer/21
+    dataset_terms_url: https://services5.arcgis.com/rmOn23WtB0tm69No/arcgis/rest/services/Sechelt_Web_Map_WFL1/FeatureServer/21
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: District of Sechelt
+    share_alike: unclear
+    other_conditions: no licence; small
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: MAX_SPEED
+  size: 1053 rows, 696 with a value; 143.4 km (server sum of Shape__Length x cos(49.49))
+  populated_pct: 66.1
+  updated: edited 2022-03
+  cadence: null
+  coverage_notes: Canada, British Columbia, Sechelt
+  quality_notes: 'Rows with 0 are not counted as values. Values: 50: 532 rows, 99.4 km; None: 331 rows, 64.9 km; 30: 84 rows, 17.6 km; 20: 28 rows, 9.1 km; 60: 23 rows, 8.1 km; 0: 26 rows, 3.5 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_on_kenora_roads
+  name: Road layer of Kenora with SpeedLimit
+  publisher: City of Kenora (from the place; account tgarbachewski)
+  region: Canada, Ontario, Kenora
+  kind:
+  - speed_limit
+  landing_url: https://services1.arcgis.com/JRuvhl3gJt1CdF2J/arcgis/rest/services/Road/FeatureServer/0
+  data_url: https://services1.arcgis.com/JRuvhl3gJt1CdF2J/arcgis/rest/services/Road/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services1.arcgis.com/JRuvhl3gJt1CdF2J/arcgis/rest/services/Road/FeatureServer/0
+    dataset_terms_url: https://services1.arcgis.com/JRuvhl3gJt1CdF2J/arcgis/rest/services/Road/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: City of Kenora (from the place; account tgarbachewski)
+    share_alike: unclear
+    other_conditions: no licence; Ontario limits are already covered
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: SpeedLimit
+  size: 765 rows, 747 with a value; 343.0 km (server sum of Shape__Length (EPSG 26915))
+  populated_pct: 97.6
+  updated: edited 2023-08
+  cadence: null
+  coverage_notes: Canada, Ontario, Kenora
+  quality_notes: '18 rows, 8 km with 0 are not counted as values. Values: 50: 653 rows, 203.8 km; 60: 41 rows, 86.5 km; 80: 6 rows, 24 km; 90: 3 rows, 18.9 km; 0: 18 rows, 8.1 km; 40: 38 rows, 7.8 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_sk_sgi_adt_sections
+  name: Average daily traffic by control section, Table 11.1 of the 2023 collision report (TAIS)
+  publisher: Saskatchewan Government Insurance (SGI)
+  region: Canada, Saskatchewan, provincial highways
+  kind:
+  - traffic_volume
+  landing_url: https://sgi.sk.ca/traffic-reports
+  data_url: https://sgi.sk.ca/documents/37148/3755838/5087%20-%20SGI%202023%20TSP%20TAIS%20Report_FINAL_SECURED.pdf
+  format: pdf
+  license:
+    name: none stated
+    spdx: null
+    url: https://sgi.sk.ca/terms
+    dataset_terms_url: https://sgi.sk.ca/traffic-reports
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Saskatchewan Government Insurance (SGI)
+    share_alike: unclear
+    other_conditions: 'licence silent; no geometry: the control sections need a map'
+    third_party: null
+    evidence: no copyright or licence text in the PDF
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: none (control section and location text)
+  fields: control section, location, length km, ADT
+  size: 826 rows, 635 with a value; 22,686.6 km (sum of the length column in the table; the report's own total is 22,680 km)
+  populated_pct: 76.9
+  updated: '2023'
+  cadence: yearly report
+  coverage_notes: Canada, Saskatchewan, provincial highways
+  quality_notes: '826 rows parsed from the PDF, 635 with ADT above 0. The terms page of sgi.sk.ca loads its text by script and was not readable for me. The general Saskatchewan page allows only non-commercial reproduction
+    ("materials may be reproduced for non-commercial purposes", https://www.saskatchewan.ca/copyright); whether it covers SGI is not checked. Values: numbers per section, no classes.'
+  match_notes: none (control section and location text)
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'high: the only table of volumes for all Saskatchewan highways found'
+- id: ca_mb_mhtis_flow
+  name: Traffic flow lines of the Manitoba Highway Traffic Information System (MHTIS)
+  publisher: University of Manitoba, for Manitoba Transportation and Infrastructure
+  region: Canada, Manitoba, provincial highways and roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=bc528943383c41939c4d1ecb97be1bc6
+  data_url: https://services6.arcgis.com/HQUud09zgy3Asw9X/arcgis/rest/services/E_MHTIS_LRS_20260923/FeatureServer/1
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://gov.mb.ca/sd/pubs/geomb/geospatialopendatalicence.pdf
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=bc528943383c41939c4d1ecb97be1bc6
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: University of Manitoba, for Manitoba Transportation and Infrastructure
+    share_alike: unclear
+    other_conditions: the linked licence returns the Manitoba 404 page; ask Manitoba or the University
+    third_party: University of Manitoba claims the spatial data
+    evidence: '"All spatial data is considered the intellectual property of the University of Manitoba and is subject to these Terms of Use" (https://gov.mb.ca/sd/pubs/geomb/geospatialopendatalicence.pdf)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: AADT, AADT_YEAR, ASDT_PERC, K30_VOL_PERC, CS_KEY, STATION_NO
+  size: 2065 rows, 2061 with a value; 17,898 km (server sum of Shape__Length (EPSG 26914); the LENGTH_KM field adds to 38,564 and is not usable)
+  populated_pct: 99.8
+  updated: 2023 to 2025
+  cadence: yearly
+  coverage_notes: Canada, Manitoba, provincial highways and roads
+  quality_notes: '10,451 km Provincial Road, 7,448 km Provincial Trunk Highway. The same figures by station are in the known PDF report of 2025 (530 pages). Values: AADT_YEAR 2024: 695 rows; 2023: 661; 2025: 660.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'high: lines with AADT for the whole provincial network, waiting only for a licence'
+- id: ca_on_mto_volumes_1988_2024
+  name: Traffic Volumes 1988-2024 (AADT, SADT, truck AADT) by highway section
+  publisher: Ministry of Transportation of Ontario
+  region: Canada, Ontario, provincial highways
+  kind:
+  - traffic_volume
+  landing_url: https://www.library.mto.gov.on.ca/SydneyPLUS/TechPubs/Portal/tp/tvSplash.aspx
+  data_url: https://www.library.mto.gov.on.ca/SydneyPLUS/TechPubs/Theme.aspx?r=702797&f=files%2fTraffic_Volumes_1988-2024.csv&m=resource
+  format: csv
+  license:
+    name: Crown copyright, King's Printer for Ontario
+    spdx: LicenseRef-ON-Crown-copyright
+    url: https://www.ontario.ca/page/copyright-information
+    dataset_terms_url: https://www.library.mto.gov.on.ca/SydneyPLUS/TechPubs/Portal/tp/tvSplash.aspx
+    redistribute: unclear
+    commercial_use: 'no'
+    derivatives: 'no'
+    attribution_required: unclear
+    attribution: Ministry of Transportation of Ontario
+    share_alike: unclear
+    other_conditions: 'redistribute: non-commercial only; non-commercial and no changes; commercial use needs a licence from the King''s Printer'
+    third_party: null
+    evidence: '"If credit is given and Crown copyright is acknowledged, the materials may be reproduced for non-commercial purposes if no changes are made to the original content." (https://www.ontario.ca/page/copyright-information)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: none (LHRS number and offset)
+  fields: LHRS, Offset, Hwy No, Description, Length, AADT, SADT, SAWDT, WADT, Truck %, Truck AADTT
+  size: 62548 rows, 1810 with a value; 16,549 km (sum of the Length field for 2024)
+  populated_pct: null
+  updated: 1988 to 2024, no 2020
+  cadence: yearly
+  coverage_notes: Canada, Ontario, provincial highways
+  quality_notes: 'The open data copy (OGL-Ontario, record ca_on_mto_volumes) stops at 2010. rows = all years, rows_with_value = 2024 only. 517 rows have the year 9999. Ask MTO to put the later years under the OGL. Values:
+    2024: 1,866 sections, 1,810 with AADT, 1,722 with truck AADT.'
+  match_notes: none (LHRS number and offset)
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'high: 14 more years for the known Ontario source, waiting for a licence'
+- id: ca_on_mto_historical_aadt
+  name: iCorridor Historical AADT and truck AADTT lines 1988-2019
+  publisher: Ministry of Transportation of Ontario
+  region: Canada, Ontario, provincial highways
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=e951ab3b116d44de8676501ffbeb679b
+  data_url: https://services.arcgis.com/6iGx1Dq91oKtcE7x/arcgis/rest/services/Historical_AADT/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://www.arcgis.com/home/item.html?id=e951ab3b116d44de8676501ffbeb679b
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=e951ab3b116d44de8676501ffbeb679b
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Ministry of Transportation of Ontario
+    share_alike: unclear
+    other_conditions: a long disclaimer, no permission to reuse
+    third_party: null
+    evidence: '"As a condition of my use of the service, I acknowledge that I have read the above Disclaimer" (https://www.arcgis.com/home/item.html?id=e951ab3b116d44de8676501ffbeb679b)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: AADT88 to AADT19, AADTT per year
+  size: 1844 rows, 1742 with a value; 15,512 km (sum of the LENGTH field (Web Mercator sum 22,558 km is too long))
+  populated_pct: 94.5
+  updated: 1988 to 2019
+  cadence: null
+  coverage_notes: Canada, Ontario, provincial highways
+  quality_notes: 'Gives the geometry that the CSV above lacks. Values: AADT per year, no classes.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'medium: geometry for the MTO sections'
+- id: ca_pe_traffic_volumes
+  name: Traffic volumes of Prince Edward Island highways, yearly layers
+  publisher: Government of Prince Edward Island
+  region: Canada, Prince Edward Island
+  kind:
+  - traffic_volume
+  landing_url: https://open.canada.ca/data/en/dataset
+  data_url: https://services9.arcgis.com/zow9Ot3ujGSyJI3C/arcgis/rest/services/OD0068_2018_Traffic_Volumes/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: Open Government Licence - Prince Edward Island
+    spdx: LicenseRef-OGL-PEI
+    url: https://www.princeedwardisland.ca/en/information/finance/open-government-licence-prince-edward-island
+    dataset_terms_url: https://open.canada.ca/data/en/dataset
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: Government of Prince Edward Island
+    share_alike: 'no'
+    other_conditions: 'the licence is named, but its text was not read: its page is behind a bot check; the licence page is behind a bot check, so its text is unread; the 2019 to 2025 layers carry only a disclaimer'
+    third_party: null
+    evidence: '"Open Government Licence - Prince Edward Island" (https://www.princeedwardisland.ca/en/information/finance/open-government-licence-prince-edward-island)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: aadt, sadt, wadt, length; the_geom as WKT in the 2018 table
+  size: 644 rows, 644 with a value; 3,462 km (length field of the table)
+  populated_pct: 100.0
+  updated: 2018 under the open licence (2015 to 2017 in OD0063 to OD0065); newest layer 2025
+  cadence: yearly
+  coverage_notes: Canada, Prince Edward Island
+  quality_notes: 'Newest: Traffic_2025/FeatureServer/0, 646 lines, all with aadt, 3,467 km (length field; the Web Mercator sum 5,025 km is too long), item 5aaf62c102d244d7a0c1d483302ae140: "By clicking on the application,
+    you are agreeing to accept the terms of this disclaimer." Values: AADT 51 to 35,969 in 2025.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'high: whole province, the licence is named and only its text is unread'
+- id: ca_bc_tdp_segments
+  name: Traffic Data Program segments (UTV) with mapped AADT
+  publisher: Ministry of Transportation and Transit of British Columbia
+  region: Canada, British Columbia, provincial highways
+  kind:
+  - traffic_volume
+  landing_url: https://twm.th.gov.bc.ca/?c=tdp
+  data_url: https://maps.th.gov.bc.ca/geoV05/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=tig:TIG_UTV_SEGMENT_EXT
+  format: wfs
+  license:
+    name: not free
+    spdx: null
+    url: https://www2.gov.bc.ca/gov/content/home/copyright
+    dataset_terms_url: https://twm.th.gov.bc.ca/?c=tdp
+    redistribute: 'no'
+    commercial_use: 'no'
+    derivatives: 'no'
+    attribution_required: unclear
+    attribution: Ministry of Transportation and Transit of British Columbia
+    share_alike: unclear
+    other_conditions: Crown copyright; the layers are not in the BC Data Catalogue; needs written permission
+    third_party: null
+    evidence: '"It may not be reproduced or redistributed without the prior written permission of the Province of British Columbia." (https://www2.gov.bc.ca/gov/content/home/copyright)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: MAP_RENDERING_AADT, segment codes
+  size: 641 rows, 201 with a value; 4,351 km (length from the EPSG 3005 geometry)
+  populated_pct: 31.4
+  updated: '2012'
+  cadence: null
+  coverage_notes: Canada, British Columbia, provincial highways
+  quality_notes: 'All 641 segments are 12,787 km. The known open file 2004 to 2010 uses the same segments, so this geometry would place it. Values: AADT numbers, no classes.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: medium
+- id: ca_bc_tdp_count_sites
+  name: Traffic Data Program count sites with a report per site (AADT 2016 to 2025 and posted speed)
+  publisher: Ministry of Transportation and Transit of British Columbia
+  region: Canada, British Columbia, provincial highways
+  kind:
+  - traffic_volume
+  landing_url: https://twm.th.gov.bc.ca/?c=tdp
+  data_url: https://maps.th.gov.bc.ca/geoV05/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=tig:TIG_TMS_GEOMETRY_EXT_V
+  format: wfs and pdf
+  license:
+    name: not free
+    spdx: null
+    url: https://www2.gov.bc.ca/gov/content/home/copyright
+    dataset_terms_url: https://twm.th.gov.bc.ca/?c=tdp
+    redistribute: 'no'
+    commercial_use: 'no'
+    derivatives: 'no'
+    attribution_required: unclear
+    attribution: Ministry of Transportation and Transit of British Columbia
+    share_alike: unclear
+    other_conditions: needs written permission; figures only in one PDF per site
+    third_party: null
+    evidence: '"It may not be reproduced or redistributed without the prior written permission of the Province of British Columbia." (https://www2.gov.bc.ca/gov/content/home/copyright)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: point
+  fields: site id; report PDF https://prdoas6.pub-apps.th.gov.bc.ca/tig-public/Report.do?pdbSiteId=ID
+  size: '915 rows, not checked with a value; km: points'
+  populated_pct: null
+  updated: 2016 to 2025
+  cadence: null
+  coverage_notes: Canada, British Columbia, provincial highways
+  quality_notes: '7 site reports looked at: all 7 give "Posted Speed", 5 give AADT. A second layer, TIG_TMP_GEOM_EXT_V, has 3,229 points with AADT, last years 1993 to 2003. Values: 702 short counts, 208 permanent, 5 weigh-in-motion.'
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'medium: current volumes and posted limits at 915 sites'
+- id: ca_nt_traffic_volume_data
+  name: Traffic Volume Data, hourly counts 1993-2024
+  publisher: Government of the Northwest Territories, Infrastructure
+  region: Canada, Northwest Territories, highways, access and winter roads
+  kind:
+  - traffic_volume
+  landing_url: https://opendata.gov.nt.ca/dataset/traffic-volume-data
+  data_url: https://opendata.gov.nt.ca/dataset/traffic-volume-data
+  format: xlsx
+  license:
+    name: Open Government Licence - Northwest Territories
+    spdx: LicenseRef-OGL-NT
+    url: https://www.gov.nt.ca/en/open-government-licence-northwest-territories
+    dataset_terms_url: https://opendata.gov.nt.ca/dataset/traffic-volume-data
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: Government of the Northwest Territories, Infrastructure
+    share_alike: 'no'
+    other_conditions: 'the licence is named, but its text was not read: its address leads to a home page without the text; the licence address redirects to the new home page gnwt.ca without the text; fewer than 200 sites;
+      no coordinates'
+    third_party: null
+    evidence: '"Open Government Licence - Northwest Territories" (https://www.gov.nt.ca/en/open-government-licence-northwest-territories)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: none (highway and km in the counter name)
+  fields: counter, date, hour, count, AADT
+  size: '60 rows, 60 with a value; km: counters, no km'
+  populated_pct: 100.0
+  updated: 1993 to 2024
+  cadence: yearly
+  coverage_notes: Canada, Northwest Territories, highways, access and winter roads
+  quality_notes: 'rows = counters in the 2024 file, not table rows. AADT is computed in the sheets. The yearly report PDF with AADT by segment did not load (HTTP 504, then the new site). Values: 35 highway counters, about
+    25 on access and winter roads.'
+  match_notes: none (highway and km in the counter name)
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'medium: the only volumes in the territories'
+- id: ca_on_sudbury_traffic_counts
+  name: Traffic Counts by road segment and year
+  publisher: City of Greater Sudbury
+  region: Canada, Ontario, Greater Sudbury
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=b081bb5fda664ff89ba3b57f064b6c94
+  data_url: https://services.arcgis.com/q3mIlR87lZlZsds3/arcgis/rest/services/Traffic_Counts_view/FeatureServer/3
+  format: ArcGIS REST
+  license:
+    name: City of Greater Sudbury Open Data Licence
+    spdx: LicenseRef-OGL-Greater-Sudbury
+    url: https://www.greatersudbury.ca/city-hall/open-government/open-data/licence/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=b081bb5fda664ff89ba3b57f064b6c94
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Data Licence – City of Greater Sudbury.
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"grants you a worldwide, royalty-free, perpetual, non-exclusive licence to use the information provided for any purpose, including for commercial purposes" (https://www.greatersudbury.ca/city-hall/open-government/open-data/licence/)'
+    read_on: '2026-12-22'
+    how: read twice at the publisher, 2026-12-22
+  geometry: line
+  fields: TES_VOLUME, TES_AADT_YEAR, FULLSTREETNAME, TES_DESCRIPTION, TES_MIDBLOCK
+  size:
+    rows: 24144 rows, 6203 with a value; 1,688.6 km (server sum of Shape__Length (EPSG 26917) for the year 2017)
+    road_km: 1687
+    road_km_how: measured on the converted lines (WGS84), each stretch once, 2026-12-22, and again from the raw file with pyproj; 152 km have a value of 2018 or later
+  populated_pct: null
+  updated: 2000 to 2022
+  cadence: null
+  coverage_notes: Canada, Ontario, Greater Sudbury
+  quality_notes: 'Newest year per section: 5,785 of 6,211 are of 2017. On 6,173 of the 6,201 sections with both years, 2017 is 2016 plus 1.5%: most likely a projection; the publisher does not say so.
+    424 sections, 152 km, have a value of 2018 to 2022, often far from the projection; nor is it said how that was obtained. Basis unknown on all rows. The publisher does not say whether a volume is that of one or both directions.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: high
+- id: ca_on_kitchener_traffic_volumes
+  name: Traffic Volumes (AADT) of all city streets
+  publisher: City of Kitchener
+  region: Canada, Ontario, Kitchener
+  kind:
+  - traffic_volume
+  landing_url: https://services1.arcgis.com/qAo1OsXi67t7XgmS/arcgis/rest/services/Traffic_Volumes/FeatureServer/0
+  data_url: https://services1.arcgis.com/qAo1OsXi67t7XgmS/arcgis/rest/services/Traffic_Volumes/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: Open Government Licence of Kitchener (text in the item)
+    spdx: LicenseRef-OGL-Kitchener
+    url: https://www.arcgis.com/home/item.html?id=426089c5166c4f8f8f4000acb2fef840
+    dataset_terms_url: https://services1.arcgis.com/qAo1OsXi67t7XgmS/arcgis/rest/services/Traffic_Volumes/FeatureServer/0
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence - The Corporation of the City of Kitchener.
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"worldwide, royalty-free, perpetual, non-exclusive licence to use the information, including for commercial purposes" (https://www.arcgis.com/home/item.html?id=426089c5166c4f8f8f4000acb2fef840)'
+    read_on: '2026-12-22'
+    how: read twice in the item of the publisher, 2026-12-22
+  geometry: line
+  fields: AADT, AADT_YEAR, SOURCE, SPEED_LIMIT, SPEED_85TH_KM, STREET
+  size:
+    rows: 5434 rows, 5392 with a value; 972.8 km (server sum of Shape__Length (EPSG 26917))
+    road_km: 979
+    road_km_how: measured on the converted lines (WGS84), each stretch once, 2026-12-22, and again from the raw file with pyproj; 293 km are of 2003, 185 km of 2021 to 2023,
+      46 km without a year
+  populated_pct: 99.2
+  updated: 1989 to 2023
+  cadence: null
+  coverage_notes: Canada, Ontario, Kitchener
+  quality_notes: 'Just under 1,000 km. Years are mixed: 2003 on 1,954 rows (293 km), 2015 on 601, 2021 to 2023 on 823. Many round values (1000, 500, 400), so estimates are
+    likely. The layer also has SPEED_LIMIT and measured 85th percentile speeds. Values: 1000: 437 rows, 82.4 km; 500: 266 rows, 42.6 km; 400: 234 rows, 41.9 km; 450: 218 rows,
+    40 km; 100: 350 rows, 35.4 km; 15000: 51 rows, 32.4 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: high
+- id: ca_on_durham_region_aadt
+  name: Annual Average Daily Traffic (AADT) of the regional roads
+  publisher: Regional Municipality of Durham
+  region: Canada, Ontario, Durham Region
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=220f74c8a4214e49b9c43ae5c7413eda
+  data_url: https://maps.durham.ca/arcgis/rest/services/Open_Data/Durham_OpenData/MapServer/33
+  format: ArcGIS REST
+  license:
+    name: Region of Durham - Open Data Licence v.1.0
+    spdx: LicenseRef-Durham-Region-ODL-1.0
+    url: https://www.durham.ca/regional-government/access-to-information/open-data/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=220f74c8a4214e49b9c43ae5c7413eda
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Contains public sector information made available under The Regional Municipality of Durham's Open Data Licence
+    share_alike: 'no'
+    other_conditions: remove the credit if Durham asks; the use must be "not harmful to others"
+    third_party: null
+    evidence: '"Durham Region grants you a worldwide, royalty-free, perpetual, non-exclusive licence to use the information … Use the information commercially" (https://www.durham.ca/regional-government/access-to-information/open-data/)'
+    read_on: '2026-12-22'
+    how: read twice at the publisher, 2026-12-22
+  geometry: line
+  fields: AADT_2017, AADT_2018, AADT_2019, AADT_2022, AADT_2023, AADT_2024, REGIONAL_ROAD, SEGMENT_NAME
+  size:
+    rows: 1932 rows, 1883 with a value; 856.4 km (server sum of SHAPE.STLength() (EPSG 26917))
+    road_km: 849
+    road_km_how: measured on the converted lines (WGS84), each stretch once, 2026-12-22, and again from the raw file with pyproj; all 1,883 regional sections have a 2024 value,
+      57 carried over from the year before; 48 rows of other roads have no line
+  populated_pct: 97.5
+  updated: 2017 to 2024
+  cadence: yearly
+  coverage_notes: Canada, Ontario, Durham Region
+  quality_notes: 'Six years per segment. The only thing against it is the size. Values: 2625: 7 rows, 11 km; 1275: 11 rows, 10.8 km; 1630: 16 rows, 10.6 km; 2400: 3 rows, 8.7
+    km; 4050: 3 rows, 8.3 km; 2255: 8 rows, 8.3 km. The publisher does not say whether a volume is that of one or both directions.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'high: current AADT on a whole regional network'
+- id: ca_on_peel_traffic_count_stations
+  name: Traffic Count Stations with AADT per direction 1996-2024
+  publisher: Regional Municipality of Peel
+  region: Canada, Ontario, Peel Region (Mississauga, Brampton, Caledon), regional roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=844846e93de64ddd910c2b6e964105f1
+  data_url: https://services6.arcgis.com/ONZht79c8QWuX759/arcgis/rest/services/Traffic_Count_Stations/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: Open Data Licence for The Regional Municipality of Peel (Version 1.0)
+    spdx: LicenseRef-Peel-ODL-1.0
+    url: https://data.peelregion.ca/pages/license
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=844846e93de64ddd910c2b6e964105f1
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Contains public sector Information made available under The Regional Municipality of Peel's Open Data Licence - Version 1.0.
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"grants you a worldwide, royalty-free, perpetual, non-exclusive license to Use the Information … exploit the Information commercially" (https://data.peelregion.ca/pages/license)'
+    read_on: '2026-12-22'
+    how: read twice at the publisher, 2026-12-22
+  geometry: point
+  fields: STATION_ID, ROAD_NAME, LOCATION, Y_1996_NE to Y_2024_SW
+  size: 529 stations, 521 with a year in which both directions were counted; 256 of them in 2024, 332 in 2022 or later
+  populated_pct: null
+  updated: 1996 to 2024
+  cadence: yearly
+  coverage_notes: Canada, Ontario, Peel Region (Mississauga, Brampton, Caledon), regional roads
+  quality_notes: Values per direction; the converted file adds the two of the newest year. "AADT’s are calculated from raw data which is collected by an Automated Traffic Recorder",
+    one to seven days. 0 means no count that year.
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: high
+- id: ca_on_barrie_traffic
+  name: 'Traffic Counts of Barrie, 2000 to 2026'
+  publisher: City of Barrie
+  region: Canada, Ontario, Barrie
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=63470ecaa72541efb081c1493e25f996
+  data_url: 'https://gispublic.barrie.ca/arcgis/rest/services/Open_Data/FacilitiesStreets/MapServer/5'
+  format: ArcGIS REST
+  license:
+    name: Open Government Licence - Barrie
+    spdx: LicenseRef-OGL-Barrie
+    url: https://www.barrie.ca/Online%20Services/PublishingImages/OpenData_Images/COB_DataLicense.pdf
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=63470ecaa72541efb081c1493e25f996
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence – Barrie.
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes. You are free to: Copy, modify, publish, translate, adapt, distribute or otherwise use the
+      Information in any medium, mode or format for any lawful purpose" (https://www.barrie.ca/Online%20Services/PublishingImages/OpenData_Images/COB_DataLicense.pdf)'
+    read_on: '2026-12-23'
+    how: 'read twice at the publisher, the second time on 2026-12-23 by a reader who did not know the first result'
+  origin_of_values:
+    verdict: 'own'
+    said: 'The city''s own counts.'
+    url: 'https://www.arcgis.com/home/item.html?id=63470ecaa72541efb081c1493e25f996'
+    read_on: '2026-12-23'
+  geometry: point
+  fields: 'DAILYTOTVOL, DATE_YEAR, TYPE, PEAKHOUR, HEAVYVEHIC, LOCATION'
+  size: '7837 rows, 7077 with a volume; the newest count at each of 5,949 places: 1,459 with a recorder in the street, 4,490 legs of junctions'
+  populated_pct: null
+  updated: '2000 to 2026'
+  cadence: null
+  coverage_notes: Canada, Ontario, Barrie
+  quality_notes: 'The daily total of a turning count is exactly 1.8 times the field PEAKHOUR, on every row, so it is most likely an estimate from a short count; the city does not say so: basis unknown. Recorder totals are counted; how many days they stand for is not said. A place described in two ways stands twice. The publisher does not say whether a volume is that of one or both directions.'
+  match_notes: Points.
+  checked:
+    'on': '2026-12-23'
+    how: 'converted'
+  priority: medium
+- id: ca_on_ottawa_volumes_2024_2025
+  name: Midblock and intersection volumes 2024 and 2025
+  publisher: City of Ottawa
+  region: Canada, Ontario, Ottawa
+  kind:
+  - traffic_volume
+  landing_url: https://open.ottawa.ca
+  data_url: https://services.arcgis.com/G6F8XLCl5KtAlZ2G/arcgis/rest/services/Transportation_Midblock_Volume_2025/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: Open Data Licence - City of Ottawa, version 2.0
+    spdx: LicenseRef-Ottawa-ODL-2.0
+    url: https://ottawa.ca/en/city-hall/get-know-your-city/open-data#open-data-licence-version-2-0
+    dataset_terms_url: https://open.ottawa.ca
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: City of Ottawa
+    share_alike: 'no'
+    other_conditions: 'the licence is named, but its text was not read: its page did not open; licence page behind a bot check (HTTP 403); same licence as the known record ca_on_ottawa_midblock'
+    third_party: null
+    evidence: 'the item names only the page: open-data-licence-version-2-0'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: point
+  fields: AADT_Volume, AADT_Year (midblock)
+  size: '742 rows, 742 with a value; km: points'
+  populated_pct: 100.0
+  updated: '2025 (2024: 895 midblock rows)'
+  cadence: yearly
+  coverage_notes: Canada, Ontario, Ottawa
+  quality_notes: 'Newer years of the known 2023 source. Also layers for 2019, 2021 and 2022. Values: midblock 2025: 742 rows; intersections 2025: 655 rows.'
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'medium: refresh of a known source'
+- id: ca_on_hamilton_average_daily_traffic
+  name: Average Daily Traffic Count points
+  publisher: City of Hamilton
+  region: Canada, Ontario, Hamilton
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=f2bad756e0cb476196d651ecfb9af631
+  data_url: https://services.arcgis.com/rYz782eMbySr2srL/arcgis/rest/services/Average_Daily_Traffic_Count/FeatureServer/39
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://www.hamilton.ca/city-initiatives/strategies-actions/open-data-licence-terms-and-conditions
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=f2bad756e0cb476196d651ecfb9af631
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: City of Hamilton
+    share_alike: unclear
+    other_conditions: the licence is not named on this item (other Hamilton items link the city's open data licence); licence text not read
+    third_party: null
+    evidence: the item has an empty licence field
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: point
+  fields: AVERAGE_DAILY_TRAFFIC_COUNT, COUNT_YEAR, LOCATION_DESCRIPTION
+  size: '2350 rows, not checked with a value; km: points'
+  populated_pct: null
+  updated: 2000 to 2024
+  cadence: null
+  coverage_notes: Canada, Ontario, Hamilton
+  quality_notes: '2,350 points. The number of rows with a value is not counted. Values: rows with a count above 0, largest years: 2023: 374; 2024: 340; 2019: 315; 2008: 169.'
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: medium
+- id: ca_on_london_traffic_volumes
+  name: Traffic Volumes on the main roads of London
+  publisher: City of London (Ontario)
+  region: Canada, Ontario, London
+  kind:
+  - traffic_volume
+  landing_url: https://maps.london.ca/server/rest/services/OpenData/OpenData_Transportation/MapServer/21
+  data_url: https://maps.london.ca/server/rest/services/OpenData/OpenData_Transportation/MapServer/21
+  format: ArcGIS REST
+  license:
+    name: Terms of Use - City of London Open Data
+    spdx: LicenseRef-London-ON-ToU
+    url: https://london.maps.arcgis.com/sharing/rest/content/items/e31458fd0c7e41dd9f93144a9550781d/data
+    dataset_terms_url: https://maps.london.ca/server/rest/services/OpenData/OpenData_Transportation/MapServer/21
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of London (Ontario)
+    share_alike: unclear
+    other_conditions: 'pass the terms on and bind every recipient; share_alike: yes, in effect'
+    third_party: null
+    hold: recipients must be bound by the same terms, without further restrictions; 854 km
+    evidence: '"you agree to include a copy of, or this Uniform Resource Locator (URL) for, these Terms of Use and to ensure they agree to and are bound by them but without introducing any further restrictions" (https://london.maps.arcgis.com/sharing/rest/content/items/e31458fd0c7e41dd9f93144a9550781d/data)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: VolumeCount, StreetName, StreetClassification
+  size: 1973 rows, 1973 with a value; 853.9 km (server sum of Shape.STLength() (EPSG 26917))
+  populated_pct: 100.0
+  updated: last edit seen in the rows 2023-10
+  cadence: about yearly
+  coverage_notes: Canada, Ontario, London
+  quality_notes: 'Free also for changed copies and any lawful purpose, but the terms must be passed on. Values are rounded. Values: 1000.0: 148 rows, 74.5 km; 1500.0: 124 rows, 58 km; 3000.0: 97 rows, 44.5 km; 500.0: 44 rows,
+    37.3 km; 2500.0: 73 rows, 35.6 km; 2000.0: 93 rows, 32.5 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: medium
+- id: ca_on_burlington_aadt
+  name: AADT Counts 2022 (also 2016 to 2018)
+  publisher: City of Burlington
+  region: Canada, Ontario, Burlington
+  kind:
+  - traffic_volume
+  landing_url: https://services1.arcgis.com/xbWF6o8qyXoMFa8L/arcgis/rest/services/AADT_2022/FeatureServer/0
+  data_url: https://services1.arcgis.com/xbWF6o8qyXoMFa8L/arcgis/rest/services/AADT_2022/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: Terms of Use for Open Data Burlington, 2011
+    spdx: LicenseRef-Burlington-ToU
+    url: https://opendata.burlington.ca/opendata-terms-of-use/City%20of%20Burlington%20-%20Open%20Data%20Terms%20of%20Use.pdf
+    dataset_terms_url: https://services1.arcgis.com/xbWF6o8qyXoMFa8L/arcgis/rest/services/AADT_2022/FeatureServer/0
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of Burlington
+    share_alike: unclear
+    other_conditions: 'revocable; share_alike: yes, in effect'
+    third_party: null
+    hold: the licence is "revocable" and recipients must be bound by it; 355 km
+    evidence: '"you agree to include a copy of, or this Uniform Resource Locator (URL) for, these Terms of Use and to ensure any such person agrees to, and is bound by, them but without introducing any further restrictions"
+      (https://opendata.burlington.ca/opendata-terms-of-use/City%20of%20Burlington%20-%20Open%20Data%20Terms%20of%20Use.pdf)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: AADT_Year and the count (name not noted)
+  size: 1687 rows, 1687 with a value; 354.7 km (server sum of Shape__Length (EPSG 26917))
+  populated_pct: 100.0
+  updated: '2022'
+  cadence: null
+  coverage_notes: Canada, Ontario, Burlington
+  quality_notes: '1,687 segments of 2022. Only the year field was counted, not the AADT values. Values: 2022: 1687 rows, 354.7 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_on_haldimand_roads_needs_study
+  name: Roads Needs Study Data with AADT and Speed
+  publisher: Haldimand County
+  region: Canada, Ontario, Haldimand County
+  kind:
+  - traffic_volume
+  landing_url: https://services3.arcgis.com/nqxIUPI2mKDVElFB/arcgis/rest/services/Roads_Needs_Study_Data/FeatureServer/4
+  data_url: https://services3.arcgis.com/nqxIUPI2mKDVElFB/arcgis/rest/services/Roads_Needs_Study_Data/FeatureServer/4
+  format: ArcGIS REST
+  license:
+    name: not free
+    spdx: null
+    url: https://services3.arcgis.com/nqxIUPI2mKDVElFB/arcgis/rest/services/Roads_Needs_Study_Data/FeatureServer/4
+    dataset_terms_url: https://services3.arcgis.com/nqxIUPI2mKDVElFB/arcgis/rest/services/Roads_Needs_Study_Data/FeatureServer/4
+    redistribute: 'no'
+    commercial_use: 'no'
+    derivatives: 'no'
+    attribution_required: unclear
+    attribution: Haldimand County
+    share_alike: unclear
+    other_conditions: licence only on request, data to be destroyed after the project
+    third_party: null
+    evidence: '"A LIMITED LICENSE IS ONLY GIVEN AND THE DATA IS NEVER SOLD OR TO BE SOLD OR SUB-LICENSED" (https://services3.arcgis.com/nqxIUPI2mKDVElFB/arcgis/rest/services/Roads_Needs_Study_Data/FeatureServer/4)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: AADT, AADT_YR, SPEED
+  size: 2133 rows, 2009 with a value; 1,328.3 km (server sum of Shape__Length (EPSG 26917))
+  populated_pct: 94.2
+  updated: edited 2022-05
+  cadence: null
+  coverage_notes: Canada, Ontario, Haldimand County
+  quality_notes: ' Values: 0: 124 rows, 23.2 km; 1: 103 rows, 23 km; 110: 12 rows, 14.2 km; 155: 13 rows, 13.7 km; 100: 52 rows, 13.6 km; 65: 11 rows, 13.6 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_on_grey_county_aadt
+  name: Engineering sections of the county roads with AADT
+  publisher: Grey County
+  region: Canada, Ontario, Grey County
+  kind:
+  - traffic_volume
+  landing_url: https://services1.arcgis.com/wE2uWQWlTTnVDgyt/arcgis/rest/services/EngineeringSection_(public_view)/FeatureServer/0
+  data_url: https://services1.arcgis.com/wE2uWQWlTTnVDgyt/arcgis/rest/services/EngineeringSection_(public_view)/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services1.arcgis.com/wE2uWQWlTTnVDgyt/arcgis/rest/services/EngineeringSection_(public_view)/FeatureServer/0
+    dataset_terms_url: https://services1.arcgis.com/wE2uWQWlTTnVDgyt/arcgis/rest/services/EngineeringSection_(public_view)/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Grey County
+    share_alike: unclear
+    other_conditions: no licence; needs asking
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: AADT
+  size: 497 rows, 497 with a value; 829.0 km (server sum of Shape__Length x cos(44.39))
+  populated_pct: 100.0
+  updated: edited 2025-09
+  cadence: null
+  coverage_notes: Canada, Ontario, Grey County
+  quality_notes: 'Whole county network, values rounded to 50. Field SpeedLimit too. Values: 550: 29 rows, 51.5 km; 1100: 12 rows, 44.2 km; 1000: 16 rows, 34.3 km; 950: 14 rows, 33.9 km; 1550: 13 rows, 27.1 km; 850: 11 rows,
+    26.4 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_on_sault_ste_marie_aadt
+  name: Speed Limit layer with AADT
+  publisher: City of Sault Ste. Marie
+  region: Canada, Ontario, Sault Ste. Marie
+  kind:
+  - traffic_volume
+  landing_url: https://services1.arcgis.com/nlLTq2Zj0Jwv1qft/arcgis/rest/services/SpeedLimit/FeatureServer/0
+  data_url: https://services1.arcgis.com/nlLTq2Zj0Jwv1qft/arcgis/rest/services/SpeedLimit/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services1.arcgis.com/nlLTq2Zj0Jwv1qft/arcgis/rest/services/SpeedLimit/FeatureServer/0
+    dataset_terms_url: https://services1.arcgis.com/nlLTq2Zj0Jwv1qft/arcgis/rest/services/SpeedLimit/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: City of Sault Ste. Marie
+    share_alike: unclear
+    other_conditions: no licence; needs asking
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: AADT
+  size: 2716 rows, 2514 with a value; 513.2 km (server sum of Shape__Length (EPSG 26916))
+  populated_pct: 92.6
+  updated: edited 2022-10
+  cadence: null
+  coverage_notes: Canada, Ontario, Sault Ste. Marie
+  quality_notes: 'Most common values are 155, 255, 555: class estimates are likely. Values: 155: 277 rows, 54.7 km; 255: 100 rows, 19.6 km; 555: 111 rows, 18 km; None: 98 rows, 17.9 km; 55: 94 rows, 15.5 km; 355: 72 rows,
+    12.1 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_on_brantford_aadt
+  name: Road segments with AADT
+  publisher: account szgreg; publisher not checked
+  region: Canada, Ontario, Brantford
+  kind:
+  - traffic_volume
+  landing_url: https://services3.arcgis.com/YTYFVmFFlVim28OH/arcgis/rest/services/Brantford_Roadsegment/FeatureServer/0
+  data_url: https://services3.arcgis.com/YTYFVmFFlVim28OH/arcgis/rest/services/Brantford_Roadsegment/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services3.arcgis.com/YTYFVmFFlVim28OH/arcgis/rest/services/Brantford_Roadsegment/FeatureServer/0
+    dataset_terms_url: https://services3.arcgis.com/YTYFVmFFlVim28OH/arcgis/rest/services/Brantford_Roadsegment/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: account szgreg; publisher not checked
+    share_alike: unclear
+    other_conditions: no licence; needs asking
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: AADT
+  size: 3173 rows, 3106 with a value; 528.3 km (server sum of Shape__Length x cos(43.15))
+  populated_pct: 97.9
+  updated: edited 2023-04
+  cadence: null
+  coverage_notes: Canada, Ontario, Brantford
+  quality_notes: 'Most common values 499, 999: class estimates. Values: 499: 621 rows, 90.8 km; 0: 67 rows, 41.4 km; 999: 259 rows, 39.3 km; 199: 79 rows, 14.3 km; 1999: 62 rows, 8.4 km; 1199: 63 rows, 7.7 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_on_woolwich_wilmot_wellesley_aadt
+  name: Existing Roads with AADT and SpeedZone
+  publisher: Townships of Wellesley, Wilmot and Woolwich
+  region: Canada, Ontario, three townships north and west of Waterloo
+  kind:
+  - traffic_volume
+  landing_url: https://services.arcgis.com/ExP11I9o3OS7Krz9/arcgis/rest/services/Trails/FeatureServer/2
+  data_url: https://services.arcgis.com/ExP11I9o3OS7Krz9/arcgis/rest/services/Trails/FeatureServer/2
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services.arcgis.com/ExP11I9o3OS7Krz9/arcgis/rest/services/Trails/FeatureServer/2
+    dataset_terms_url: https://services.arcgis.com/ExP11I9o3OS7Krz9/arcgis/rest/services/Trails/FeatureServer/2
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Townships of Wellesley, Wilmot and Woolwich
+    share_alike: unclear
+    other_conditions: no licence; needs asking
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: AADT
+  size: 4199 rows, 1149 with a value; 445.4 km (server sum of Shape__Length (EPSG 26917))
+  populated_pct: 27.4
+  updated: edited 2026-06
+  cadence: null
+  coverage_notes: Canada, Ontario, three townships north and west of Waterloo
+  quality_notes: ' Values: None: 3050 rows, 834.6 km; 24320: 9 rows, 4.1 km; 2331: 7 rows, 3.7 km; 27029: 6 rows, 3.5 km; 4938: 5 rows, 3.5 km; 6314: 3 rows, 3.4 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_on_dufferin_county_aadt
+  name: Road centrelines with AADT and SpeedLimit
+  publisher: Dufferin County
+  region: Canada, Ontario, Dufferin County
+  kind:
+  - traffic_volume
+  landing_url: https://services5.arcgis.com/C0BEdgagVaXzcw0W/arcgis/rest/services/Road_Centrelines_TES_Jan2025/FeatureServer/0
+  data_url: https://services5.arcgis.com/C0BEdgagVaXzcw0W/arcgis/rest/services/Road_Centrelines_TES_Jan2025/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services5.arcgis.com/C0BEdgagVaXzcw0W/arcgis/rest/services/Road_Centrelines_TES_Jan2025/FeatureServer/0
+    dataset_terms_url: https://services5.arcgis.com/C0BEdgagVaXzcw0W/arcgis/rest/services/Road_Centrelines_TES_Jan2025/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Dufferin County
+    share_alike: unclear
+    other_conditions: no licence; needs asking
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: AADT
+  size: 2597 rows, 262 with a value; 318.8 km (server sum of Shape__Length (EPSG 26917))
+  populated_pct: 10.1
+  updated: edited 2025-02
+  cadence: null
+  coverage_notes: Canada, Ontario, Dufferin County
+  quality_notes: ' Values: None: 2335 rows, 1585.8 km; 2295: 5 rows, 5.5 km; 2320: 3 rows, 4.8 km; 813: 4 rows, 4.7 km; 1156: 2 rows, 4.3 km; 6288: 1 rows, 4.2 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_on_simcoe_county_aadt
+  name: Annual Average Daily Traffic Summary 2016-2025 of the county roads
+  publisher: County of Simcoe
+  region: Canada, Ontario, Simcoe County
+  kind:
+  - traffic_volume
+  landing_url: https://simcoe.ca/
+  data_url: https://simcoe.ca/wp-content/uploads/2026/03/AADT-Summary-2025.pdf
+  format: pdf
+  license:
+    name: none stated
+    spdx: null
+    url: https://simcoe.ca/
+    dataset_terms_url: https://simcoe.ca/
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: County of Simcoe
+    share_alike: unclear
+    other_conditions: no licence; no geometry
+    third_party: null
+    evidence: no licence seen in the text of the PDF
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: none (road and section in words)
+  fields: road, section, distance km, limits, AADT per year
+  size: 180 rows, 180 with a value; 856.7 km (sum of the Distance column read from the PDF; the report says 179 stations)
+  populated_pct: 100.0
+  updated: 2016 to 2025
+  cadence: yearly
+  coverage_notes: Canada, Ontario, Simcoe County
+  quality_notes: 'Parsed by a simple pattern, 180 sections against 179 stations stated. Values: about 200 to 18,000 vehicles per day in the rows seen.'
+  match_notes: none (road and section in words)
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_on_essex_county_traffic
+  name: TrafficVolume points with AADT 1978-2019
+  publisher: County of Essex
+  region: Canada, Ontario, Essex County
+  kind:
+  - traffic_volume
+  landing_url: https://services6.arcgis.com/baycHE2iKJaT7Upn/arcgis/rest/services/TrafficVolume/FeatureServer/0
+  data_url: https://services6.arcgis.com/baycHE2iKJaT7Upn/arcgis/rest/services/TrafficVolume/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services6.arcgis.com/baycHE2iKJaT7Upn/arcgis/rest/services/TrafficVolume/FeatureServer/0
+    dataset_terms_url: https://services6.arcgis.com/baycHE2iKJaT7Upn/arcgis/rest/services/TrafficVolume/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: County of Essex
+    share_alike: unclear
+    other_conditions: copyright notice, no permission
+    third_party: null
+    evidence: '"© Copyright County of Essex" (https://services6.arcgis.com/baycHE2iKJaT7Upn/arcgis/rest/services/TrafficVolume/FeatureServer/0)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: point
+  fields: AADT_1978 to AADT_2019
+  size: '254 rows, 236 with a value; km: not measured (points or no length on the server)'
+  populated_pct: 92.9
+  updated: up to 2019
+  cadence: null
+  coverage_notes: Canada, Ontario, Essex County
+  quality_notes: '236 rows with a 2019 value above 0; 18 have 0. Values: 0: 18 rows; 7223: 2 rows; 7301: 1 rows; 7350: 1 rows; 7472: 1 rows; 7667: 1 rows.'
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_on_niagara_regional_road_volumes
+  name: Regional Road Traffic Volumes (AADT)
+  publisher: Niagara Region
+  region: Canada, Ontario, Niagara Region
+  kind:
+  - traffic_volume
+  landing_url: https://niagaraopendata.ca/dataset/regional-road-traffic-volumes
+  data_url: https://niagaraopendata.ca/dataset/regional-road-traffic-volumes
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://niagaraopendata.ca/
+    dataset_terms_url: https://niagaraopendata.ca/dataset/regional-road-traffic-volumes
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Niagara Region
+    share_alike: unclear
+    other_conditions: 'bot check (HTTP 403): needs the owner'
+    third_party: null
+    evidence: not checked
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: not checked
+  fields: not checked
+  size: 'not checked rows, not checked with a value; km: not checked'
+  populated_pct: null
+  updated: 2025 (search result text)
+  cadence: null
+  coverage_notes: Canada, Ontario, Niagara Region
+  quality_notes: 'Known only from a search result: CSV and shapefile, yearly update, 2025 file of March 2026. Values: not checked.'
+  match_notes: not checked
+  checked:
+    'on': '2026-12-22'
+    how: not opened
+  priority: 'high: a whole regional network, probably open; needs a browser'
+- id: ca_on_brampton_traffic_volumes
+  name: City of Brampton Traffic Volumes
+  publisher: City of Brampton
+  region: Canada, Ontario, Brampton
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=8ae2ebdadb8c47829210bd72cc09253d
+  data_url: https://maps1.brampton.ca/arcgis/rest/services/Roadworks/Traffic_Volumes/MapServer/0
+  format: ArcGIS REST
+  license:
+    name: CC BY (no version given)
+    spdx: LicenseRef-CC-BY-unversioned
+    url: https://www.arcgis.com/home/item.html?id=8ae2ebdadb8c47829210bd72cc09253d
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=8ae2ebdadb8c47829210bd72cc09253d
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: City of Brampton
+    share_alike: 'no'
+    other_conditions: 'the licence is named, but its text was not read: the item says only "CC BY", without a version or link; the server timed out twice (40 s): nothing measured'
+    third_party: null
+    evidence: '"CC BY" (https://www.arcgis.com/home/item.html?id=8ae2ebdadb8c47829210bd72cc09253d)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: not checked
+  fields: not checked
+  size: 'not checked rows, not checked with a value; km: not checked'
+  populated_pct: null
+  updated: not checked
+  cadence: null
+  coverage_notes: Canada, Ontario, Brampton
+  quality_notes: 'The item names the licence as "CC BY" without a version or link. Values: not checked.'
+  match_notes: not checked
+  checked:
+    'on': '2026-12-22'
+    how: not opened
+  priority: 'medium: open licence, try again later'
+- id: ca_ab_sturgeon_county_aadt
+  name: TrafficAADT attribute on the roads of Sturgeon County
+  publisher: Sturgeon County
+  region: Canada, Alberta, Sturgeon County
+  kind:
+  - traffic_volume
+  landing_url: https://data-sturgeoncounty.opendata.arcgis.com
+  data_url: https://services.arcgis.com/ix1ny7KGzblW5l6Y/arcgis/rest/services/Transportation/FeatureServer/35
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://data-sturgeoncounty.opendata.arcgis.com
+    dataset_terms_url: https://data-sturgeoncounty.opendata.arcgis.com
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Sturgeon County
+    share_alike: unclear
+    other_conditions: no licence on the item (as for the known limits of the county)
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: TrafficAADT, SpeedLimit
+  size: not checked rows, 477 with a value; 652 km (server sum of length)
+  populated_pct: null
+  updated: not stated
+  cadence: null
+  coverage_notes: Canada, Alberta, Sturgeon County
+  quality_notes: 'Limits of the county are known (ca_ab_municipal_roads); the volumes are new. Values: AADT numbers.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_qc_haut_saint_laurent_djma
+  name: DJMA_2019_MRCHSL
+  publisher: MRC du Haut-Saint-Laurent
+  region: Canada, Québec, Haut-Saint-Laurent
+  kind:
+  - traffic_volume
+  landing_url: https://services3.arcgis.com/rItOZ3qY0IdTdzZR/arcgis/rest/services/DJMA_2019_MRCHSL/FeatureServer/0
+  data_url: https://services3.arcgis.com/rItOZ3qY0IdTdzZR/arcgis/rest/services/DJMA_2019_MRCHSL/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: not free
+    spdx: null
+    url: https://services3.arcgis.com/rItOZ3qY0IdTdzZR/arcgis/rest/services/DJMA_2019_MRCHSL/FeatureServer/0
+    dataset_terms_url: https://services3.arcgis.com/rItOZ3qY0IdTdzZR/arcgis/rest/services/DJMA_2019_MRCHSL/FeatureServer/0
+    redistribute: 'no'
+    commercial_use: 'no'
+    derivatives: 'no'
+    attribution_required: unclear
+    attribution: MRC du Haut-Saint-Laurent
+    share_alike: unclear
+    other_conditions: 'figures come from StreetLight Data, a company: out'
+    third_party: StreetLight Data
+    evidence: 'credit of the item: StreetlightData'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: DJMA_EST
+  size: 1416 rows, 1032 with a value; 1,142.8 km (server sum of Shape__Length x cos(45.11))
+  populated_pct: 72.9
+  updated: '2019'
+  cadence: null
+  coverage_notes: Canada, Québec, Haut-Saint-Laurent
+  quality_notes: 'Listed so that nobody takes it for counts of the MRC. Values: 0: 384 rows, 106.1 km; 9: 22 rows, 18.5 km; 6: 22 rows, 15.4 km; 443: 3 rows, 13.7 km; 101: 6 rows, 12.9 km; 4: 17 rows, 12.6 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_nb_edmundston_aadt
+  name: Traffic_AADT points
+  publisher: City of Edmundston
+  region: Canada, New Brunswick, Edmundston
+  kind:
+  - traffic_volume
+  landing_url: https://services8.arcgis.com/jJ9BCntksycSGAMU/arcgis/rest/services/Traffic_AADT_(View)/FeatureServer/0
+  data_url: https://services8.arcgis.com/jJ9BCntksycSGAMU/arcgis/rest/services/Traffic_AADT_(View)/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services8.arcgis.com/jJ9BCntksycSGAMU/arcgis/rest/services/Traffic_AADT_(View)/FeatureServer/0
+    dataset_terms_url: https://services8.arcgis.com/jJ9BCntksycSGAMU/arcgis/rest/services/Traffic_AADT_(View)/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: City of Edmundston
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: point
+  fields: Tot_Count (AADT), Avg_Speed (85th percentile)
+  size: '263 rows, 263 with a value; km: not measured (points or no length on the server)'
+  populated_pct: 100.0
+  updated: edited 2026-10
+  cadence: null
+  coverage_notes: Canada, New Brunswick, Edmundston
+  quality_notes: '263 points, all with a value. Values: 173: 2 rows; 221: 2 rows; 439: 2 rows; 1390: 2 rows; 281: 2 rows; 143: 2 rows.'
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_nb_miramichi_traffic_count
+  name: TrafficCount points
+  publisher: City of Miramichi
+  region: Canada, New Brunswick, Miramichi
+  kind:
+  - traffic_volume
+  landing_url: https://services2.arcgis.com/SVwVXeL5KEXSXvML/arcgis/rest/services/TrafficCount/FeatureServer/0
+  data_url: https://services2.arcgis.com/SVwVXeL5KEXSXvML/arcgis/rest/services/TrafficCount/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services2.arcgis.com/SVwVXeL5KEXSXvML/arcgis/rest/services/TrafficCount/FeatureServer/0
+    dataset_terms_url: https://services2.arcgis.com/SVwVXeL5KEXSXvML/arcgis/rest/services/TrafficCount/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: City of Miramichi
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: point
+  fields: AADT
+  size: '242 rows, 242 with a value; km: points'
+  populated_pct: 100.0
+  updated: edited 2026-12
+  cadence: null
+  coverage_notes: Canada, New Brunswick, Miramichi
+  quality_notes: '242 points, all with a value. Values: AADT numbers.'
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_sk_prince_albert_aadt
+  name: AADT_Public
+  publisher: City of Prince Albert
+  region: Canada, Saskatchewan, Prince Albert
+  kind:
+  - traffic_volume
+  landing_url: https://services5.arcgis.com/eGeaFpo371HBfMRz/arcgis/rest/services/AADT_Public/FeatureServer/2
+  data_url: https://services5.arcgis.com/eGeaFpo371HBfMRz/arcgis/rest/services/AADT_Public/FeatureServer/2
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://services5.arcgis.com/eGeaFpo371HBfMRz/arcgis/rest/services/AADT_Public/FeatureServer/2
+    dataset_terms_url: https://services5.arcgis.com/eGeaFpo371HBfMRz/arcgis/rest/services/AADT_Public/FeatureServer/2
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: City of Prince Albert
+    share_alike: unclear
+    other_conditions: no licence; small
+    third_party: null
+    evidence: none stated on the item or layer
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: TRAFFIC_VOLUME, F2017 to F2021_TRAFFIC_VOLUME
+  size: 173 rows, 173 with a value; 77.3 km (server sum of Shape__Length (EPSG 26913))
+  populated_pct: 100.0
+  updated: 2017 to 2021
+  cadence: null
+  coverage_notes: Canada, Saskatchewan, Prince Albert
+  quality_notes: ' Values: 1377: 1 rows, 2.4 km; 6108: 1 rows, 1.7 km; 10837: 1 rows, 1.7 km; 5162: 1 rows, 1.6 km; 6859: 1 rows, 1.5 km; 10926: 1 rows, 1.4 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_bc_surrey_average_daily_traffic
+  name: Average Daily Traffic by Year
+  publisher: City of Surrey
+  region: Canada, British Columbia, Surrey
+  kind:
+  - traffic_volume
+  landing_url: https://services5.arcgis.com/YRpe0VKTJytZSSIB/arcgis/rest/services/Average_Daily_Traffic_by_Year/FeatureServer/1
+  data_url: https://services5.arcgis.com/YRpe0VKTJytZSSIB/arcgis/rest/services/Average_Daily_Traffic_by_Year/FeatureServer/1
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://www.arcgis.com/home/item.html?id=4470b774367e40ecb02f08a7c319218c
+    dataset_terms_url: https://services5.arcgis.com/YRpe0VKTJytZSSIB/arcgis/rest/services/Average_Daily_Traffic_by_Year/FeatureServer/1
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: City of Surrey
+    share_alike: unclear
+    other_conditions: licence not named on this item; old
+    third_party: null
+    evidence: the item has an empty licence field; the city's other open data items link the Open Government License - Surrey
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: line
+  fields: AADT, AADT_2014, AADT_2017, AADT_2018
+  size: 560 rows, 202 with a value; 154.2 km (server sum of Shape__Length_2 x cos(49.11))
+  populated_pct: 36.1
+  updated: 2009 to 2018
+  cadence: null
+  coverage_notes: Canada, British Columbia, Surrey
+  quality_notes: '560 segments, 505 km; 202 of them have 2018. Traffic_Volumes_ArcMap has AADT on 556 rows, 501 km (year not given). Values: None: 358 rows, 351 km; 14600: 3 rows, 5.3 km; 23200: 3 rows, 4.2 km; 9400: 4 rows,
+    3.4 km; 13500: 4 rows, 2.8 km; 29300: 1 rows, 2.8 km.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_bc_victoria_traffic_volume
+  name: Traffic Volume (24 hour counts) of Victoria
+  publisher: City of Victoria
+  region: Canada, British Columbia, Victoria
+  kind:
+  - traffic_volume
+  landing_url: 'https://www.arcgis.com/home/item.html?id=060ef2302b0a43998ae4c096150b429b'
+  data_url: https://maps.victoria.ca/server/rest/services/OpenData/OpenData_Transportation/MapServer/28
+  format: ArcGIS REST
+  license:
+    name: Open Government Licence - City of Victoria
+    spdx: LicenseRef-OGL-Victoria
+    url: https://opendata.victoria.ca/pages/open-data-licence
+    dataset_terms_url: https://opendata.victoria.ca
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Contains information licensed under the Open Government Licence – City of Victoria.'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: 'The item says that the city "also uses data from our agency partners like Victoria Police, the CRD or ICBC", and not which rows are theirs.'
+    hold: the count is a text label; reading of the label (count and year) is mine; limits of the region are known
+    evidence: '"worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes. You are free to: Copy, modify, publish, translate, adapt, distribute or otherwise use the
+      Information in any medium, mode or format for any lawful purpose" (https://opendata.victoria.ca/pages/open-data-licence)'
+    read_on: '2026-12-23'
+    how: 'read twice at the publisher, the second time on 2026-12-23 by a reader who did not know the first result'
+  geometry: line
+  fields: Label
+  size: '2278 rows, 2158 with a value; km: not usable: the lines are drawn beside the street (48.7 km in all)'
+  populated_pct: 94.7
+  updated: up to 2026
+  cadence: as needed, mostly in summer
+  coverage_notes: Canada, British Columbia, Victoria
+  quality_notes: 'Over 2,000 count labels. The value has to be read out of the text. Values: labels such as "291 (23)": count and year.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: medium
+- id: ca_bc_kamloops_traffic_counts
+  name: TrafficCount points of Kamloops
+  publisher: City of Kamloops
+  region: Canada, British Columbia, Kamloops
+  kind:
+  - traffic_volume
+  landing_url: https://www.kamloops.ca/maps
+  data_url: https://maps.kamloops.ca/arcgis/rest/services/OpenData/OpenDataPlanimetric/MapServer/40
+  format: ArcGIS REST
+  license:
+    name: none stated
+    spdx: null
+    url: https://www.arcgis.com/home/item.html?id=32ca8d59c4634899be3ae0e10e5abdec
+    dataset_terms_url: https://www.kamloops.ca/maps
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: City of Kamloops
+    share_alike: unclear
+    other_conditions: licence of this layer to be confirmed; the count field was not looked at
+    third_party: null
+    evidence: licence read only on the street layer of the same service (Open Government Licence - Kamloops)
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: point
+  fields: YEAR; others not noted
+  size: '242 rows, not checked with a value; km: points'
+  populated_pct: null
+  updated: 2012 to 2025
+  cadence: null
+  coverage_notes: Canada, British Columbia, Kamloops
+  quality_notes: ' Values: count year: 2024: 34; 2023: 34; 2025: 28; 2022: 27.'
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low
+- id: ca_bc_white_rock_traffic_volume_counts
+  name: Traffic Volume Counts of White Rock
+  publisher: City of White Rock
+  region: Canada, British Columbia, White Rock
+  kind:
+  - traffic_volume
+  landing_url: https://maps.whiterockcity.ca/server/rest/services/opendata/Traffic_Volume_Counts/MapServer/0
+  data_url: https://maps.whiterockcity.ca/server/rest/services/opendata/Traffic_Volume_Counts/MapServer/0
+  format: ArcGIS REST
+  license:
+    name: White Rock Open Government License
+    spdx: LicenseRef-OGL-White-Rock
+    url: https://maps.whiterockcity.ca/Open%20Government%20Licence.html
+    dataset_terms_url: https://maps.whiterockcity.ca/server/rest/services/opendata/Traffic_Volume_Counts/MapServer/0
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of White Rock
+    share_alike: 'no'
+    other_conditions: only 107 points
+    third_party: null
+    evidence: '"grants you a worldwide, royalty-free, perpetual, non-exclusive license to use the Information, including for commercial purposes" (https://maps.whiterockcity.ca/Open%20Government%20Licence.html)'
+    read_on: '2026-12-22'
+    how: 'first reading only: read at the publisher or on the item'
+  geometry: point
+  fields: DailyTotal
+  size: '107 rows, 107 with a value; km: points'
+  populated_pct: 100.0
+  updated: not checked
+  cadence: null
+  coverage_notes: Canada, British Columbia, White Rock
+  quality_notes: ' Values: DailyTotal numbers.'
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: low

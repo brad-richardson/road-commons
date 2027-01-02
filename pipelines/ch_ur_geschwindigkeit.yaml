@@ -1,0 +1,65 @@
+# Canton Uri, limits on cantonal, municipal and other roads.
+id: ch_ur_geschwindigkeit
+
+fetch:
+  method: file
+  files:
+    canton.geojson: "https://geo.ur.ch/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=strassen:ur041_kantonsstrassen_geschwindigkeit&outputFormat=application/json"
+    municipal.geojson: "https://geo.ur.ch/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=strassen:ur043_gemeindestrassennetz_geschwindigkeit&outputFormat=application/json"
+    other.geojson: "https://geo.ur.ch/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=strassen:ur043_%C3%BCbrige_strassen_geschwindigkeit&outputFormat=application/json"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.pdf: {url: "https://documents.lisag.ch/PDF/Nutzungsbestimmungen/Nutzungsbestimmungen_GIS_Uri.pdf", sha256: 9489856bdb0200118daab74a3bc9feb5d522c75c4d87e9d0c64e43f6cdf98715}
+
+# The three layers name their columns differently. Only rows with a limit; the municipal and other roads mostly have none.
+read: >-
+  select 'cantonal' as network, id, segmentname as segment, axisnamelong as name, geschwindigkeit::varchar as kmh, laenge_m::double as metres, null as class, geom from ST_Read('{dir}/canton.geojson')
+  union all by name select 'municipal' as network, id, name_untergeordnet as name, tempo::varchar as kmh, laenge_m::double as metres, strassennetz as class, geom from ST_Read('{dir}/municipal.geojson')
+  union all by name select 'other' as network, id, strassenname as name, tempo::varchar as kmh, strassennetz as class, geom from ST_Read('{dir}/other.geojson')
+
+columns:
+  source_record_id: id
+  road_name: nullif(name, 'Kein Name')
+  route_id: segment
+  direction: "'unknown'"
+  functional_class_original: class
+  length_source_m: metres
+  geometry: "ST_Transform(case when len(ST_Dump(geom::geometry)) = 1 then (ST_Dump(geom::geometry))[1].geom else geom::geometry end, 'EPSG:2056', 'EPSG:4326')"
+
+extra:
+  network: network
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(try_cast(kmh as int) not in (20, 30, 50, 80, 100, 120), false)
+
+tables:
+  speed_limits:
+    where: try_cast(kmh as int) > 0
+    unit: km/h
+    value: kmh
+    # The source does not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "'unknown'"
+    valid_range: [20, 120]
+    other_limits: true
+
+areas: {CH-UR: }
+
+expected:                                 # the same files read as JSON, not with GDAL
+  speed_limits:
+    rows: >-
+      select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text(['{dir}/canton.geojson', '{dir}/municipal.geojson', '{dir}/other.geojson']))
+      where coalesce(p->>'geschwindigkeit', p->>'tempo')::int > 0
+
+sample:
+  against: the same layers as CSV from the same map service
+  max_offset_m: 0.5
+  requests:
+    canton: {url: "https://geo.ur.ch/wfs", params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: csv, typeNames: "strassen:ur041_kantonsstrassen_geschwindigkeit"}}
+    municipal: {url: "https://geo.ur.ch/wfs", params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: csv, typeNames: "strassen:ur043_gemeindestrassennetz_geschwindigkeit"}}
+    other: {url: "https://geo.ur.ch/wfs", params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: csv, typeNames: "strassen:ur043_übrige_strassen_geschwindigkeit"}}
+  sql: >-
+    select "FID", kmh, ST_Transform(ST_GeomFromText(wkb_geometry), 'EPSG:2056', 'EPSG:4326') from
+    (select "FID", geschwindigkeit as kmh, wkb_geometry from read_csv('{canton}', all_varchar=true, max_line_size=20000000)
+    union all select "FID", tempo, wkb_geometry from read_csv('{municipal}', all_varchar=true, max_line_size=20000000)
+    union all select "FID", tempo, wkb_geometry from read_csv('{other}', all_varchar=true, max_line_size=20000000)) where "FID" in ({ids})

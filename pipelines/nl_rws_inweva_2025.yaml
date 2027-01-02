@@ -1,0 +1,84 @@
+# Netherlands, volumes on the national road network in 2025 (INWEVA, INtensiteit WEgVAkken), of Rijkswaterstaat. Fields: "Productbeschrijving INWEVA 2025", 6 March 2026, in the zip.
+# "Weekdag" is every day of the week here, not Monday to Friday: the value is (5 x working day + 2 x weekend day) / 7 within 3.5% on 98% of the rows (median 0.995), and the file has "werkdag" and
+# "weekenddag" beside it.
+# Each row is one carriageway, or one direction of a road without a median: opposite rows have the same line, drawn the other way. A road's total is the sum of its two directions.
+id: nl_rws_inweva_2025
+
+fetch:
+  method: file
+  files:
+    INWEVA_2025.zip: https://downloads.rijkswaterstaatdata.nl/inweva/INWEVA_2025.zip
+
+licence_evidence:                         # the publisher's own register: the record of the zip, and that of the same volumes as a service
+  register_record.xml: {url: "https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/c73df333-c214-4e99-bf44-096f194fbb73", says: ['publicdomain/zero/1.0', 'Geen beperkingen', 'INWEVA_2025.zip']}
+  register_record_weekday.xml: {url: "https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/14a1afe9-efcf-49e8-b404-464f3f7c98aa", says: ['publicdomain/zero/1.0', 'Geen beperkingen']}
+
+read: >-
+  with day as (select * from ST_Read('/vsizip/{dir}/INWEVA_2025.zip/INWEVA_2025/inweva_weekdag_2025DEC.csv', open_options = ['SEPARATOR=SEMICOLON'])),
+  working as (select VBN_ID, AL_E_WR from ST_Read('/vsizip/{dir}/INWEVA_2025.zip/INWEVA_2025/inweva_werkdag_2025DEC.csv', open_options = ['SEPARATOR=SEMICOLON'])),
+  net as (select * from ST_Read('/vsizip/{dir}/INWEVA_2025.zip/INWEVA_2025/INWEVA_2025_netwerk/INWEVA2025.shp'))
+  select day.*, working.AL_E_WR, n.* exclude (VBN_ID, geom), o.BPSZIJDE_B as opposite_side, o.VBN_ID as opposite, ST_Transform(n.geom, 'EPSG:28992', 'EPSG:4326') as line
+  from day left join working using (VBN_ID) left join net n on n.VBN_ID = day.VBN_ID left join net o on o.VBN_ID = n.VBN_ID_TGN
+
+columns:
+  source_record_id: VBN_ID                # "verkeersbaannummer": a stretch that no traffic enters or leaves
+  road_name: VBNOMSTXT                    # road, side, kind of carriageway and place
+  road_ref: WEGNRHMP_B                    # A1, N35
+  route_id: WVK_IDS                       # the sections of the national road network (NWB) it is made of; the key to nl_wkd_maximumsnelheden
+  route_from: KM_B
+  route_to: KM_E
+  # Each row is one carriageway or one direction, and the file names it: bpszijde_b is "Rijrichting van het begin van de verkeersbaan" (Productbeschrijving, page 3), here `side`. 
+  # Which way that is along the line is not said. What we found: it seems to be the way the line is drawn, as the other carriageway lies on the left at 1,813 of 1,884 rows that have one, on the right at 13.
+  direction: "case when line is null then 'unknown' else 'one_way' end"
+  road_type: "case when BNSUBSRT_B in ('AFR', 'OPR', 'VBD', 'VBI', 'VBS', 'VBR', 'VBK', 'VBW') then 'ramp' else 'one_way' end"
+  functional_class: "case left(WEGNRHMP_B, 1) when 'A' then 'motorway' when 'N' then 'national_road' end"
+  functional_class_original: BNSUBSRT_B   # HR main carriageway, NRB ordinary carriageway, OPR and AFR slip roads, VB. connecting roads
+  length_source_m: VBN_LENGTE
+  year: "2025"
+  geometry: line
+
+extra:
+  side: "case BPSZIJDE_B when 'Re' then 'right' when 'Li' then 'left' end"     # right: the way the km go up
+  # One of the two directions of each main road, so that its length can be counted once
+  other_direction: >-
+    case when BNSUBSRT_B in ('HR', 'NRB') and (BPSZIJDE_B = 'Li' or BPSZIJDE_B is null and (opposite_side = 'Re' or opposite is not null and opposite_side is null and VBN_ID > opposite)) then true end
+  opposite_record_id: VBN_ID_TGN
+  region: REG_CNTRL                       # Rijkswaterstaat's region
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day                    # "mvt", motor vehicles in 24 hours; rounded by the publisher
+    value: AL_E_WK
+    # AFST_MTW is the number of stretches to the next one with a counter, 0 if it has one itself. "correctie" stands for a value that was corrected. The register says of all: "Metingen, afleidingen en
+    # modelmatige berekeningen" (measured, derived and modelled).
+    basis: "case when AFST_MTW = '0' and KWAL_AL <> 'correctie' then 'counted' else 'estimated' end"
+    valid_range: [1, 500000]
+    flags:
+      estimate_from_count: "AFST_MTW = '0' and KWAL_AL = 'correctie'"  # a counter of its own, value corrected
+      estimate_without_count: "AFST_MTW <> '0'"  # derived or modelled from the counters of other stretches
+    extra:
+      aadt_cars: nullif(L1_E_WK, '')::int             # three classes of the counting loops
+      aadt_medium_trucks: nullif(L2_E_WK, '')::int    # "middelzwaar vrachtverkeer"
+      aadt_heavy_trucks: nullif(L3_E_WK, '')::int     # "zwaar vrachtverkeer"
+      truck_share_pct: nullif(VRPC_E_WK, '')::int
+      aadt_working_day: nullif(AL_E_WR, '')::int      # Monday to Friday
+      stretches_to_counter: AFST_MTW::int
+      quality: nullif(KWAL_AL, '')                    # up to 100, or "correctie"
+      coverage_pct: nullif(DK_E_WK, '')::double       # "dekkingscijfer"
+      margin: nullif(BNDBRDTE, '')::double            # "bandbreedte" of the volume, in vehicles
+
+areas: {NL: }
+
+expected:                                 # lines of the csv without its head, counted with wc
+  traffic: {rows: select 8695}
+
+sample:                                   # the publisher's map service closes GetFeature to scripts
+  against: the publisher's file, downloaded again and read again (there is no second copy)
+  url: https://downloads.rijkswaterstaatdata.nl/inweva/INWEVA_2025.zip
+  params: {}
+  max_offset_m: 0.05
+  where: geometry is not null
+  sql: >-
+    select k.VBN_ID, k.AL_E_WK, ST_Transform(g.geom, 'EPSG:28992', 'EPSG:4326') from ST_Read('/vsizip/{{file}}/INWEVA_2025/inweva_weekdag_2025DEC.csv', open_options = ['SEPARATOR=SEMICOLON']) k
+    join ST_Read('/vsizip/{{file}}/INWEVA_2025/INWEVA_2025_netwerk/INWEVA2025.shp') g using (VBN_ID) where k.VBN_ID in ({ids})

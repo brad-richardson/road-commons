@@ -1,0 +1,51 @@
+# Alpes-de-Haute-Provence, limits on the département's roads outside towns that differ from the road code, 2022.
+id: fr_alpes_haute_provence_vitesse
+
+fetch:
+  method: file
+  files:
+    vitesse_2022.zip: https://www.datasud.fr/fr/dataset/datasets/803/resource/956/download/
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/66fa9a0c33b5afe2d5679c8e/", says: ['"license": "lov2"', 'datasets/803/resource/956/download/']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/vitesse_2022.zip/VITESSE.shp')
+
+columns:
+  source_record_id: ID_RO_GL_V
+  road_ref: AXE
+  route_id: AXE
+  direction: "case SENS when '2' then 'both' when '+' then 'forward' when '-' then 'backward' else 'unknown' end"  # + is with increasing reference points
+  year: "2022"
+  geometry: line
+
+extra:
+  from_point: concat_ws('+', PLOD, ABSD)  # reference point + metres
+  to_point: concat_ws('+', PLOF, ABSF)
+  municipality: ARRETE
+  note: OBSERVATIO
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: VITESSE
+    basis: "'posted'"                     # a list of limits set by order; three rows of 80 are noted "VMA80"
+    valid_range: [5, 130]
+    applies_when: "case when OBSERVATIO like 'Limitation saisonni%' then 'second Friday of June to last Friday of July' end"
+    other_limits: true
+
+areas: {FR-04: }
+
+expected:                                 # counted in the .dbf with plain Python
+  speed_limits: {rows: select 178}
+
+sample:
+  against: the publisher's map service (WFS)
+  max_offset_m: 0.5
+  requests:
+    wfs:
+      url: https://www.datasud.fr/geoserver/conseil-departemental-des-alpes-de-haute-provence/ows
+      params: {service: WFS, version: 1.0.0, request: GetFeature, typeName: "conseil-departemental-des-alpes-de-haute-provence:cd04_routes_departementales_limitation_vitesse_2022.zip", maxFeatures: 1000, outputFormat: application/json}
+  sql: select ID_RO_GL_V::varchar, VITESSE, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') from ST_Read('{wfs}') where ID_RO_GL_V::varchar in ({ids})

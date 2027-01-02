@@ -1,0 +1,72 @@
+# Renville County, Minnesota, the 911 file's roads. 55 mph, the state's general limit outside towns, stands on 92% of the km and gets the flag for a likely
+# default. SPEEDLIMIT is only named "Speed Limit", so the basis is unknown.
+id: us_renville_county_mn_roads
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://gis.renvillecountymn.gov/arcgis/rest/services/Sheriff/911DataLayers/FeatureServer/1
+      columns: OBJECTID,UNIQUE_ID,ST_CONCAT,ROUTE_SYS,ROUTE_ABBR,ROUTE_NUM,ONEWAY,SPEEDLIMIT,CTU_NAME_L,CTU_NAME_R,last_edited_date
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  portal.json: {url: "https://www.arcgis.com/sharing/rest/content/items/3d01346cf35a42cc9c89fefd410cdb10/data?f=json", says: ['This is data that can be freely used, re-used and redistributed by anyone']}
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/14ba7ddbd0624910aa3a5ee6f6103c96?f=json", says: ['makes no representation or warranties']}
+
+# `one_value` marks the most common limit of the county, or of a road class in it (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, UNIQUE_ID VARCHAR, ST_CONCAT VARCHAR, ROUTE_SYS VARCHAR, ROUTE_ABBR VARCHAR, ROUTE_NUM INTEGER, ONEWAY VARCHAR, SPEEDLIMIT INTEGER, CTU_NAME_L VARCHAR, CTU_NAME_R VARCHAR, last_edited_date BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(map {'02': 'US Highway', '03': 'MN Highway', '04': 'County-State Aid Highway', '05': 'Municipal-State Aid Street', '07': 'County Road', '08': 'Township Road', '10': 'Municipal Street', '23': 'Airport Road', '26': 'Other Local Road', '70': 'Private Road'}[ROUTE_SYS]), '') as class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where SPEEDLIMIT > 0 and line is not null),
+  shares as (select *, sum(m) over () as county_m, sum(m) over (partition by SPEEDLIMIT) as county_value_m,
+  sum(m) over (partition by class) as class_m, sum(m) over (partition by class, SPEEDLIMIT) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: "'Renville County'"
+  road_name: nullif(trim(ST_CONCAT), '')
+  road_ref: "case when ROUTE_ABBR in ('US', 'MN') then ROUTE_ABBR || '-' || ROUTE_NUM end"
+  direction: "case ONEWAY when 'B' then 'both' when 'F' then 'forward' when 'T' then 'backward' else 'unknown' end"
+  road_type: "case ONEWAY when 'B' then 'two_way' when 'F' then 'one_way' when 'T' then 'one_way' end"
+  functional_class_original: class
+  year: "null"                            # the publisher names none: the live layer; the date of each line is in extra
+  geometry: line
+
+extra:
+  section_id: nullif(trim(UNIQUE_ID), '')
+  route: ROUTE_ABBR || ' ' || ROUTE_NUM
+  town_left: nullif(trim(CTU_NAME_L), '')
+  town_right: nullif(trim(CTU_NAME_R), '')
+  last_edited: case when last_edited_date is not null then strftime(epoch_ms(last_edited_date), '%Y-%m-%d') end
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: (SPEEDLIMIT::int)::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-MN: }
+
+expected:                                 # the live service, counted on 2026-12-22 with the same condition
+  speed_limits: {rows: select 4190}
+
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://gis.renvillecountymn.gov/arcgis/rest/services/Sheriff/911DataLayers/FeatureServer/1/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPEEDLIMIT", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'SPEEDLIMIT')::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

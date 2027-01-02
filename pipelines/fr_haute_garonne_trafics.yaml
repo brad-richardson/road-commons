@@ -1,0 +1,61 @@
+# Haute-Garonne, mean daily traffic of the year (TMJA) at 3,879 count sites on the département's roads, the newest count of each site; the file has every count since 2005.
+# By the publisher's page only the permanent counters run all year; the others ("Tournant", "Exceptionnel") count for one week, and it does not say that the week is adjusted to the year. 7 rows have a last day before the first: their dates are left out.
+id: fr_haute_garonne_trafics
+
+# data.gouv.fr's own exports, linked in its record: of the publisher's csv, and as map tiles. The département's portal closes /api/ to scripts.
+fetch:
+  method: file
+  files:
+    counts.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/19883358-47b3-4cc2-a96a-52454b61b685.parquet
+    second.pmtiles: https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/c6974641-9464-46d4-a544-e648a30c0679.pmtiles
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/582d7c05a3a7290df5f45b6b/", says: ['"license": "lov2"', 'comptage-routier-sur-la-voirie-departementale', '19883358-47b3-4cc2-a96a-52454b61b685']}
+  publisher_page.html: {url: "https://data.haute-garonne.fr/explore/dataset/comptage-routier-sur-la-voirie-departementale/", says: ['"license": "https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf"']}
+
+read: >-
+  select id, "N° route" as road, "Libellé route" as label, "Point de repère début" as mark, "Abscisse début" as metres, "Trafic moyen journalier annuel" as aadt, "Année du comptage" as counted_in, "Etat du comptage" as method,
+  case when left(fin_period_tra, 10)::date >= left(deb_period_tra, 10)::date then left(deb_period_tra, 10)::date end as first_day, case when left(fin_period_tra, 10)::date >= left(deb_period_tra, 10)::date then left(fin_period_tra, 10)::date end as last_day,
+  "% de poids lourds" as heavy, ST_GeomFromGeoJSON("Geo Shape") as place, count(*) over (partition by "Geo Point") as counts from '{dir}/counts.parquet' where "Trafic moyen journalier annuel" > 0
+  qualify row_number() over (partition by "Geo Point" order by "Année du comptage" desc, id desc) = 1
+
+columns:
+  source_record_id: id
+  road_ref: label
+  route_id: road
+  direction: "'unknown'"                  # the page does not say whether both ways are together
+  year: counted_in
+  geometry: place
+
+extra:
+  place: concat(mark, '+', metres)        # distance mark + metres
+  count_method: "case method when 'Permanent' then 'permanent counter' when 'Tournant' then 'temporary counter, in turn' when 'Exceptionnel' then 'temporary counter, once' end"
+  counts_at_this_site: counts
+  counted_from: strftime(first_day, '%Y-%m-%d')
+  counted_until: strftime(last_day, '%Y-%m-%d')
+  days_counted: last_day - first_day + 1
+
+flags:
+  short_count_not_annual_average: method <> 'Permanent'
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: aadt::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    columns: {measured_date: "case when method <> 'Permanent' and year(first_day) = counted_in::int then first_day end"}      # a permanent counter has no day of its own; on 40 rows the count began in another year than the row's: the dates stay in `extra`
+    extra:
+      heavy_share_pct: nullif(heavy, 0)
+
+areas: {FR-31: }
+
+expected:
+  traffic: {rows: "select count(distinct (\"N° route\", \"Point de repère début\", \"Abscisse début\")) from '{dir}/counts.parquet' where \"Trafic moyen journalier annuel\" > 0"}
+
+sample:                                   # map tiles round the places
+  against: the map tiles made from the publisher's file
+  max_offset_m: 5
+  sql: >-
+    select id::varchar, any_value(tmja_tra)::varchar, any_value(ST_Transform(ST_Centroid(geom::geometry), 'EPSG:3857', 'EPSG:4326')) from ST_Read('{dir}/second.pmtiles') where id::varchar in ({ids}) group by 1

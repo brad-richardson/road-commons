@@ -1,0 +1,52 @@
+{
+ "headline": "Road data anyone can reuse",
+ "world": [
+  "ring",
+  "18.89",
+  "19%"
+ ],
+ "row": [
+  [
+   "ring",
+   "96.5",
+   "NL"
+  ],
+  [
+   "ring",
+   "98.56",
+   "BE"
+  ],
+  [
+   "ring",
+   "56.73",
+   "FI"
+  ],
+  [
+   "plate",
+   "48.16",
+   "US"
+  ],
+  [
+   "ring",
+   "20.32",
+   "JP"
+  ],
+  [
+   "ring",
+   "3",
+   "BR"
+  ],
+  [
+   "ring-n",
+   "",
+   "IN"
+  ],
+  [
+   "ring-n",
+   "",
+   "ID"
+  ]
+ ],
+ "ring": "#cc1426",
+ "sha256": "4661f1eddf0701b51d4f19a7a14b649e3bb0efaa4c2d351f984d8f3eea6c37f0"
+}

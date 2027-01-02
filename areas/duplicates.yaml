@@ -1,0 +1,31 @@
+# Catalogue entries that are the same dataset under two ids. Fetch the one under keep.
+- same_dataset:
+    - us_fhwa_hpms_2025
+    - us_fhwa_hpms_2025_traffic
+  keep: us_fhwa_hpms_2025
+  why: one table; the second id describes its traffic columns
+- same_dataset:
+    - global_uber_movement
+    - us_uber_movement
+  keep: global_uber_movement
+  why: one withdrawn dataset
+- same_dataset:
+    - ca_on_orn_speed_limit
+    - ca_on_mto_orn_speed_web
+  keep: ca_on_orn_speed_limit
+  why: the second is an older web copy
+- same_dataset:
+    - au_qld_traffic_census
+    - au_qld_road_location_aadt
+  keep: au_qld_traffic_census
+  why: the same AADT, the second as 10 m points
+- same_dataset:
+    - us_ky_kytc_all_roads
+    - us_ky_kytc_speed_limits
+  keep: us_ky_kytc_all_roads
+  why: the same limits from the same agency; the first reaches 4,400 km more
+- same_dataset:
+    - cy_dromos_speed_limits
+    - cy_tn_its_speed_limits
+  keep: cy_dromos_speed_limits
+  why: the same ministry's limits; the second address returns 404

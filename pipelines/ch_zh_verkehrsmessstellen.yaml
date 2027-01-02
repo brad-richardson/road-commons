@@ -1,0 +1,45 @@
+# Canton of Zürich, mean daily traffic (DTV) of 2025 at the canton's permanent count stations on cantonal roads.
+# Left out: 89 stations of the bicycle count, whose DTV are bicycles, and for 8 stations with two rows the smaller one, about half of the other (probably one direction).
+# These are counts; ch_zh_strassenlaerm_emission has modelled volumes of the same roads.
+id: ch_zh_verkehrsmessstellen
+
+fetch:
+  method: file
+  files:
+    stations.geojson: "https://maps.zh.ch/wfs/OGDZHWFS?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ms:ogd-0223_giszhpub_tba_verkehrsmessstellen_p&OUTPUTFORMAT=application/json;%20subtype=geojson&SRSNAME=EPSG:2056"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  opendata.html: {url: "https://www.zh.ch/de/politik-staat/opendata.html", says: ['vervielfältigen, verbreiten', 'anreichern und bearbeiten', 'kommerziell nutzen']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom::geometry, 'EPSG:2056', 'EPSG:4326') as line from ST_Read('{dir}/stations.geojson') where betreiber like '%MIV%' qualify row_number() over (partition by messst_nr order by dtv desc) = 1
+
+columns:
+  source_record_id: geodb_oid::varchar
+  route_id: messst_nr::varchar
+  direction: "'unknown'"
+  year: dtv_bezugsjahr::varchar
+  geometry: line
+
+tables:
+  traffic:
+    where: dtv > 0
+    unit: vehicles/day
+    value: dtv::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      count_method: "'permanent counter'"
+      heavy_share_pct: dsv
+      v85_kmh: v85
+
+areas: {CH-ZH: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  traffic: {rows: select 343}
+
+sample:
+  against: the same file, read as JSON
+  max_offset_m: 0.05
+  sql: >-
+    select f->'properties'->>'geodb_oid', f->'properties'->>'dtv', ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:2056', 'EPSG:4326') from (select unnest(features) as f from read_json('{dir}/stations.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=200000000)) where (f->'properties'->>'geodb_oid') in ({ids})

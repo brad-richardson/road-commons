@@ -1,0 +1,52 @@
+# Hamburg, register of traffic signs: signs 262 (actual weight), 263 (actual axle load), 264 (width), 265 (height) and 266 (length). The number is behind the code of the sign ("265-3,8") or, for 18 of them, in a text beside it.
+# On 2026-12-23 the robots.txt of geodienste.hamburg.de did not answer, so scripts stay away. The file here was read on 2026-12-22 with all signs whose code begins with 26, and is kept with its address and hash.
+# Sign 253 (no lorries above 3.5 t) is not in it: the service has it, to be asked for when the host answers again.
+id: de_hh_limit_signs
+
+fetch:
+  method: file
+  files:
+    limits.gml: https://geodienste.hamburg.de/wfs_verkehrszeichen?SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=de.hh.up:verkehrszeichen&FILTER=<Filter xmlns%3D"http://www.opengis.net/ogc"><PropertyIsLike wildCard%3D"*" singleChar%3D"%23" escapeChar%3D"!"><PropertyName>vz_nr</PropertyName><Literal>26*</Literal></PropertyIsLike></Filter>
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  capabilities.xml: {url: "https://geodienste.hamburg.de/wfs_verkehrszeichen?SERVICE=WFS&REQUEST=GetCapabilities", says: ['Datenlizenz Deutschland Namensnennung 2.0, Quellenvermerk: Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende', 'Es gelten keine Zugriffsbeschränkungen']}
+
+read: >-
+  select *, coalesce(nullif(regexp_extract(code, '^26[2-6]-(.+)$', 1), ''), words) as said, ST_Transform(ST_Point(x, y), 'EPSG:25832', 'EPSG:4326') as geom from (
+  select replace(m['vz_id'], '&amp;', '&') as sign_id, replace(m['vz_nr'], '&amp;', '&') as code, replace(m['variabler_text'], '&amp;', '&') as words, replace(m['azimut'], '&amp;', '&') as azimuth, replace(m['lesbarkeit'], '&amp;', '&') as readable, replace(m['quelle'], '&amp;', '&') as origin, replace(m['erfassungsdatum'], '&amp;', '&')::date as seen, replace(m['aufstell_id'], '&amp;', '&') as post, replace(m['art'], '&amp;', '&') as hangs_on,
+  replace(m['strassenname'], '&amp;', '&') as street, replace(m['strassenschluessel'], '&amp;', '&') as street_key, replace(m['x'], '&amp;', '&')::double as x, replace(m['y'], '&amp;', '&')::double as y
+  from (select map(regexp_extract_all(t, '<de[.]hh[.]up:([a-z_]+)>([^<]*)</de', 1), regexp_extract_all(t, '<de[.]hh[.]up:([a-z_]+)>([^<]*)</de', 2)) as m from (select unnest(string_split(content, '<gml:featureMember>')[2:]) as t from read_text('{dir}/limits.gml')))) where regexp_matches(code, '^26[2-6]')
+
+columns:
+  source_record_id: sign_id
+  road_name: case when street <> 'kein Netz' then street end
+  direction: "'unknown'"                  # `lesbarkeit`, "in" or "gegen Stationsrichtung", is about a line that the register does not have
+  year: year(seen)
+  geometry: geom
+
+tables:
+  restrictions:
+    signs_compared: {places: 10, equal: 10}
+    where: "true"
+    columns:
+      kind: case left(code, 3) when '262' then 'weight' when '263' then 'axle_weight' when '264' then 'width' when '265' then 'height' when '266' then 'length' end
+      limit_original: said
+      limit_unit: case when left(code, 3) in ('262', '263') then 't' else 'm' end
+      weight_meaning: case when left(code, 3) in ('262', '263') then 'actual' end   # the register's name of 262 is "Tatsächliche Masse", of 266 "Tatsächliche Länge"
+      basis: case when origin = 'StVB-Anordnung' then 'ordered' else 'posted' end    # an order of the traffic authority, not a sign seen in the street
+      drawn_at: "'sign'"
+    extra: {sign: code, post: post, hangs_on: hangs_on, readable: readable, azimuth: azimuth, origin: origin, seen_on: seen, street_key: street_key}
+    flags:
+      value_from_text: regexp_matches(code, '^26[2-6]$') and words is not null
+
+areas: {DE-HH: }
+
+expected: {restrictions: {rows: select 1783}}   # counted with an XML parser: 588 weights, 251 axle loads, 87 widths, 805 heights, 52 lengths
+
+sample:                                   # not with GDAL: its GML reader asks the host for the schema that the file names, past our own look at robots.txt
+  against: the same file, read again sign by sign, with the place from its geometry instead of x and y (the host did not answer, so there is no live record)
+  max_offset_m: 0.01
+  sql: >-
+    select id, concat_ws(' ', case left(nr, 3) when '262' then 'weight' when '263' then 'axle_weight' when '264' then 'width' when '265' then 'height' else 'length' end, coalesce(nullif(substr(nr, 5), ''), nullif(regexp_extract(t, ':variabler_text>([^<]*)<', 1), '')), if(left(nr, 3) in ('262', '263'), 't', 'm')),
+    ST_Transform(ST_Point(split_part(pos, ' ', 1)::double, split_part(pos, ' ', 2)::double), 'EPSG:25832', 'EPSG:4326') from (select t, regexp_extract(t, 'gml:id="DE.HH.UP_VERKEHRSZEICHEN_([0-9]+)"', 1) as id, regexp_extract(t, ':vz_nr>([^<]*)<', 1) as nr, regexp_extract(t, '<gml:pos>([^<]*)<', 1) as pos
+    from (select unnest(string_split(content, '</gml:featureMember>')) as t from read_text('{dir}/limits.gml'))) where id in ({ids})

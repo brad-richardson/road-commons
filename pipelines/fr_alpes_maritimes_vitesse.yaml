@@ -1,0 +1,56 @@
+# Alpes-Maritimes, limits on the département's roads outside towns. Columns: the dataset page.
+id: fr_alpes_maritimes_vitesse
+
+fetch:
+  method: file
+  files:
+    cd06_limitation_vitesse.gpkg: https://www.datasud.fr/fr/dataset/datasets/3904/resource/6742/download/
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/68108afbb49b7c6c559e6b67/", says: ['"license": "lov2"', 'datasets/3904/resource/6742/download/']}
+
+read: >-
+  select * exclude geom, ST_Transform(case when ST_Length(geom) = 0 then null when len(ST_Dump(geom)) = 1 then (ST_Dump(geom))[1].geom else geom end, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('{dir}/cd06_limitation_vitesse.gpkg')
+
+columns:
+  source_record_id: id
+  road_ref: "nullif(regexp_extract(route, '^R(D\\d+[a-zA-Z]*)', 1), '')"   # route_id has _G, _D or _GI1 at the end for a carriageway or roundabout
+  route_id: route
+  route_from: nullif(cumuld, 32767)       # metres from the start of the road; the column stops at 32,767
+  route_to: nullif(cumulf, 32767)
+  direction: "case sens when 'CROISSANT/DECROISSANT' then 'both' when 'CROISSANT' then 'forward' when 'DECROISSANT' then 'backward' else 'unknown' end"  # lines run with increasing metres, checked
+  length_source_m: "case when longueur > 0 then longueur end"
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  municipality: commune
+  side: "case cote when 'C' then 'centre' when 'D' then 'right' when 'G' then 'left' end"
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(limitation::int not in (20, 30, 50, 80, 90, 110, 130), false)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: limitation::varchar
+    # The source does not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "'unknown'"
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {FR-06: }
+
+expected:                                 # counted with Python's sqlite3
+  speed_limits: {rows: select 992}
+
+sample:
+  against: the publisher's file, downloaded again and read again (there is no second copy)
+  url: https://www.datasud.fr/fr/dataset/datasets/3904/resource/6742/download/
+  params: {}
+  max_offset_m: 0.05
+  sql: >-
+    select id::varchar, limitation::varchar, ST_Transform(case when len(ST_Dump(geom)) = 1 then (ST_Dump(geom))[1].geom else geom end, 'EPSG:2154', 'EPSG:4326')
+    from ST_Read('{file}', layer='cd06_limitation_vitesse') where id::varchar in ({ids})

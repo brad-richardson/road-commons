@@ -1,0 +1,86 @@
+# Colombia, Bogotá: width and surface of every carriageway for vehicles, from the layer Calzada of the city's reference map (Instituto de Desarrollo Urbano, IDU), state of 2026-10-24. SHARE-ALIKE (CC BY-SA 4.0).
+#
+# LICENSE. Two pages of the city disagree, so the stricter one is taken, which is right under both:
+# - the record of the data set on datosabiertos.bogota.gov.co (metadata of 2026-11-25): "Licencia: Creative Commons Attribution 4.0", linked to creativecommons.org/licenses/by/4.0/
+# - ideca.gov.co, on the whole reference map, with "1. Malla vial integral" and "25. Calzada" in its list (28/08/2026): "Licencia: CC BY-SA 4.0", linked to creativecommons.org/licenses/by-sa/4.0/deed.es
+#
+# WIDTH. CALANCHO is the area of the drawn carriageway divided by its length (equal to 2% on 97,082 of 102,107 rows, measured on the outlines): a mean of the section, in more than 1,000 different values, and no class. Bays and mouths of
+# junctions make it wider than the lanes. Below 2 m and above 40 m it is no roadway or an error (one row says 743 m).
+# SURFACE. The service explains CALTSUPERF: 1 rígido (concrete), 2 flexible (asphalt), 3 mixtos, 4 and 5 adoquín (paving stones of concrete, of clay), 6 afirmado (a layer of gravel), 8 tierra (earth), 12 piedra laja (stone slabs),
+# 13 placa huella (two strips of concrete with stones between them, here `other`).
+#
+# PLACE. The layer draws outlines. Its key CALCODIGO is also in the same map's street lines (Malla Vial, MVICCALZAD). Where the lines with that key form ONE line that runs in this very outline (at least half of the line inside, the part inside
+# 0.8 to 1.25 times and the whole 2/3 to 1.5 times as long as the carriageway), the row has the city's line, as the city drew it, which often goes on to the middle of the junction: 80,394 rows, 6,058 km. The other 21,713 rows have a point on the
+# outline (`extra.drawn_as`); their length is the one that the table gives, like in co_bogota_carriageway_width. Nothing was drawn by us.
+# Carriageways for people on foot (CALFUNCION 2, 2,463 rows, 99 km) are left out. A divided road has a row for each carriageway. Lanes are in co_bogota_street_regulated_speed_attributes.
+id: co_bogota_calzada
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    calzada:
+      url: https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/Mapa_Referencia/Mapa_Referencia/MapServer/15
+      columns: OBJECTID,CALCODIGO,CALCIV,CALFUNCION,CALTSUPERF,CALANCHO,CALLONGITU
+    malla:
+      url: https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/Mapa_Referencia/Mapa_Referencia/MapServer/13
+      columns: "*"
+
+licence_evidence:                         # both pages: they do not agree
+  dataset.html: {url: "https://datosabiertos.bogota.gov.co/dataset/calzada-bogota-d-c", says: ['https://creativecommons.org/licenses/by/4.0/', 'Creative Commons Attribution 4.0']}
+  map.html: {url: "https://ideca.gov.co/recursos/mapas/mapa-de-referencia-para-bogota-dc", says: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/deed.es', '25. Calzada', '1. Malla vial integral']}
+
+read: >-
+  with z as (select unnest(from_json(f->'properties', '{"CALCODIGO":"BIGINT", "CALCIV":"BIGINT", "CALFUNCION":"INTEGER", "CALTSUPERF":"INTEGER", "CALANCHO":"DOUBLE", "CALLONGITU":"DOUBLE"}')), ST_MakeValid(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry'))) as outline
+      from (select unnest(features) as f from read_json('{dir}/calzada.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  a as (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "MVICCALZAD":"BIGINT", "MVITCLA":"INTEGER", "MVIETIQUET":"VARCHAR", "MVISVIA":"VARCHAR"}')), ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) as axis
+      from (select unnest(features) as f from read_json('{dir}/malla.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  k as (select MVICCALZAD, ST_LineMerge(ST_Collect(list(axis order by OBJECTID))) as axis, count(*) as pieces, case when count(distinct MVISVIA) = 1 then min(MVISVIA) end as way, case when count(distinct MVITCLA) = 1 then min(MVITCLA) end as class,
+      case when count(distinct trim(MVIETIQUET)) = 1 then min(trim(MVIETIQUET)) end as name from a group by 1),
+  j as (select *, ST_Length_Spheroid(axis) as whole, ST_Length_Spheroid(ST_Intersection(axis, outline)) as inside from z left join k on MVICCALZAD = CALCODIGO where CALFUNCION = 1)
+  select *, coalesce(ST_GeometryType(axis)::varchar = 'LINESTRING' and inside >= whole / 2 and inside between 0.8 * CALLONGITU and 1.25 * CALLONGITU and whole between CALLONGITU / 1.5 and 1.5 * CALLONGITU, false) as on_axis from j
+
+columns:
+  source_record_id: CALCODIGO::varchar
+  road_name: case when on_axis then nullif(name, '') end
+  route_id: nullif(CALCIV, 0)::varchar    # the city's number of the street section, MVICIV in the street lines
+  direction: "case when on_axis and way = 'B' then 'both' when on_axis and pieces = 1 and way = 'FT' then 'forward' when on_axis and pieces = 1 and way = 'TF' then 'backward' else 'unknown' end"
+  road_type: "case when on_axis and way = 'B' then 'two_way' when on_axis and way in ('FT', 'TF') then 'one_way' end"
+  functional_class_original: case when on_axis then class::varchar end
+  length_source_m: CALLONGITU
+  year: "2026"                           # "Fecha del dato 2026-10-24": the record of the data set
+  geometry: case when on_axis then axis else ST_PointOnSurface(outline) end
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: CALTSUPERF, codes: {1: concrete, 2: asphalt, 3: paved, 4: paving_stones, 5: paving_stones, 6: gravel, 8: dirt, 12: paving_stones, 13: other}}
+      carriageway_width_m: {value: CALANCHO, unit: m, valid_range: [2, 40]}
+    extra:
+      drawn_as: case when on_axis then 'line' else 'point on the outline' end
+
+areas: {CO-DC: }
+
+expected:                                 # counted in the pages with Python's json
+  road_attributes: {rows: select 102107, values: {surface: select 102107, carriageway_width_m: select 102107}}
+
+sample:
+  against: the live service, asked for the carriageways by their number and for the street lines in Web Mercator
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    outlines:
+      key: source_record_id
+      url: https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/Mapa_Referencia/Mapa_Referencia/MapServer/15/query
+      params: {where: "CALCODIGO in ({ids})", outFields: "CALCODIGO,CALTSUPERF,CALANCHO,CALLONGITU", outSR: 4326, f: geojson}
+    axes:
+      key: source_record_id
+      url: https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/Mapa_Referencia/Mapa_Referencia/MapServer/13/query
+      params: {where: "MVICCALZAD in ({ids})", outFields: "OBJECTID,MVICCALZAD", outSR: 3857, f: geojson}
+  sql: >-
+    with z as (select f->'properties' as p, ST_MakeValid(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry'))) as outline from (select unnest(features) as f from read_json('{outlines}', columns={features: 'JSON[]'}))),
+    a as (select (f->'properties'->>'MVICCALZAD') as id, ST_LineMerge(ST_Collect(list(ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326') order by (f->'properties'->>'OBJECTID')::bigint))) as axis
+      from (select unnest(features) as f from read_json('{axes}', columns={features: 'JSON[]'})) group by 1),
+    j as (select p, outline, axis, (p->>'CALLONGITU')::double as long, ST_Length_Spheroid(axis) as whole, ST_Length_Spheroid(ST_Intersection(axis, outline)) as inside from z left join a on id = (p->>'CALCODIGO'))
+    select (p->>'CALCODIGO'), 'surface=' || (p->>'CALTSUPERF') || '; carriageway_width=' || (p->>'CALANCHO')::double,
+    case when ST_GeometryType(axis)::varchar = 'LINESTRING' and inside >= whole / 2 and inside between 0.8 * long and 1.25 * long and whole between long / 1.5 and 1.5 * long then axis else ST_PointOnSurface(outline) end from j

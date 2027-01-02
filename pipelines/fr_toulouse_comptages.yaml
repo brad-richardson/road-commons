@@ -1,0 +1,64 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the city gives counts by the hour; the mean of the days is ours, with a rule of ours for which days count. No mean of the publisher's own was found in the file or on its saved page.
+# The config stays, so that the raw counts can be collected.
+# Toulouse, 30 street places with a sensor, two directions each, in 2025: the hourly counts of motor vehicles added up to days, and the mean of the days with all their hours. The number of those days is in extra.days, 9 to 364.
+# It is a mean of the days that are there, not adjusted to the year; under 90 days it has `few_days` (one place). Hours are taken in local time, and the days of the change of the clock have 23 and 25.
+# aadt is car_count + heavy_vehicle_count. The publisher does not say that they are two kinds, but its numbers do: in 108,618 of 508,628 hours there are more heavy vehicles than cars, so the cars do not include them.
+# Many of the streets are pedestrian streets: at half of the 60 places the mean is below 200 vehicles a day, and there the sensor may take something else for a car.
+# Some days stand far above the others (35,770 on Avenue Antoine de Saint-Exupéry, mean 5,977), so the median day is in extra too; `uneven_days` marks places where the mean and the median differ by more than half of the median, from 20 vehicles on.
+# robots.txt closes the exports to scripts, so a person downloaded the file at the `by_hand` page into raw/fr_toulouse_comptages/by_hand/ (2026-12-23). The set for 2024 has August to December only and is not used.
+id: fr_toulouse_comptages
+
+fetch:
+  method: file
+  by_hand: https://www.data.gouv.fr/datasets/comptages-routiers-et-pietons-2025/
+  files:
+    hours.csv: "file://$RST_DATA/raw/fr_toulouse_comptages/by_hand/comptages-routiers-et-pietons-2025.csv"
+
+licence_evidence:
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/comptages-routiers-et-pietons-2025/", says: ['"license": "lov2"', 'ETALAB-Licence-Ouverte-v2.0.pdf']}
+
+read: >-
+  with hourly as (select street_name, direction, latitude, longitude, started_at::timestamptz at time zone 'Europe/Paris' as t, car_count, heavy_vehicle_count from read_csv('{dir}/hours.csv', delim=';', header=true)),
+  daily as (select street_name, direction, the_one(latitude) as lat, the_one(longitude) as lon, t::date as d, count(*) as n, sum(car_count) as cars, sum(heavy_vehicle_count) as heavy from hourly where year(t) = 2025 group by street_name, direction, t::date
+  having n = case t::date when date '2025-03-30' then 23 when date '2025-10-26' then 25 else 24 end)
+  select street_name, direction, ST_Point(the_one(lon), the_one(lat)) as place, count(*) as day_count, round(avg(cars + heavy))::int as vehicles, round(median(cars + heavy))::int as middle, round(avg(heavy))::int as heavy, count(distinct month(d)) as month_count
+  from daily group by street_name, direction
+
+columns:
+  source_record_id: concat_ws(' | ', street_name, direction)
+  road_name: street_name
+  direction: "'one_way'"
+  year: "'2025'"
+  geometry: place
+
+flags:
+  few_days: day_count < 90
+  uneven_days: abs(vehicles - middle) > greatest(20, 0.5 * middle)
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: vehicles::varchar
+    basis: "'counted'"
+    valid_range: [0, 200000]
+    extra:
+      way: direction                      # such as "vers place du Capitole", toward that square
+      days: day_count
+      months: month_count
+      median_day: middle
+      heavy_vehicles: heavy
+
+areas: {FR-31: }
+
+expected:                                 # counted with Python's csv: 60 pairs of street and direction, all with at least one whole day
+  traffic: {rows: select 60}
+
+sample:
+  against: the same file read as plain lines, with the hours of a day told by the publisher's UTC times and the days added up apart
+  max_offset_m: 0.05
+  sql: >-
+    with l as (select string_split(line, ';') as f from (select unnest(string_split(replace(content, chr(13), ''), chr(10))) as line from read_text('{dir}/hours.csv')) where line like '202%'),
+    h as (select concat_ws(' | ', trim(f[3], '"'), trim(f[4], '"')) as id, left(f[1], 19)::timestamp as u, f[7]::int + f[8]::int as v, ST_Point(split_part(f[11], ', ', 2)::double, split_part(f[11], ', ', 1)::double) as p from l),
+    d as (select id, any_value(p) as p, (u + case when u >= timestamp '2025-03-30 01:00' and u < timestamp '2025-10-26 01:00' then interval 2 hour else interval 1 hour end)::date as day, sum(v) as v, count(*) as n from h group by 1, 3)
+    select id, round(avg(v))::int::varchar, any_value(p) from d where year(day) = 2025 and (n = 24 or (n = 23 and day = date '2025-03-30') or (n = 25 and day = date '2025-10-26')) and id in ({ids}) group by id

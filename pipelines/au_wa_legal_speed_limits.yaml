@@ -1,0 +1,65 @@
+# Western Australia, legal speed limits of state and local roads, renewed every week. Most of the length has no number: it falls under the
+# rule "50 in built-up areas, 110 outside". Those rows stay, with the rule as the original text, no value and basis statutory_default.
+id: au_wa_legal_speed_limits
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    limits: {url: "https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/RIVN_Legal_Speed_Limit_RIMS/FeatureServer/0"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://catalogue.data.wa.gov.au/api/3/action/package_show?id=mrwa-legal-speed-limits", says: ['"license_id": "cc-by"', 'Creative Commons Attribution 4.0']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","ROAD":"VARCHAR","ROAD_NAME":"VARCHAR","COMMON_USAGE_NAME":"VARCHAR","START_SLK":"DOUBLE","END_SLK":"DOUBLE","CWY":"VARCHAR",
+  "NETWORK_TYPE":"VARCHAR","LG_NO":"VARCHAR","LG_NAME":"VARCHAR","SPLI_SPEED_LIMIT":"VARCHAR","SPEED_LIMIT":"VARCHAR"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f->'geometry') end as line
+  from (select unnest(features) as f from read_json('{dir}/limits.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000))
+
+columns:
+  source_record_id: OBJECTID::varchar     # the service's row number; the publisher gives no other id
+  county: LG_NO                           # local government
+  road_name: coalesce(nullif(trim(COMMON_USAGE_NAME), ''), ROAD_NAME)
+  route_id: ROAD
+  route_from: START_SLK                   # straight line kilometres along the road
+  route_to: END_SLK
+  direction: "case CWY when 'Single' then 'both' when 'Left' then 'one_way' when 'Right' then 'one_way' else 'unknown' end"
+  length_source_m: (END_SLK - START_SLK) * 1000
+  year: "null"                            # the publisher names none: renewed every week
+  geometry: line
+
+extra:
+  carriageway: nullif(lower(CWY), 'single')
+  network: lower(NETWORK_TYPE)
+  local_government: LG_NAME
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    # SPLI_SPEED_LIMIT has 51 as its code for the rule, which looks like a limit, so the text is read instead.
+    value: SPEED_LIMIT
+    value_sql: "case when SPEED_LIMIT like '50km/h applies in built up areas or 110km/h outside%' then 'rule' else replace(SPEED_LIMIT, 'km/h', '') end"
+    no_value_codes: {rule: code_statutory_limit}
+    # "Speed limits are set by the Commissioner [...]. These limits are indicated using traffic signs."
+    basis: "case when SPEED_LIMIT like '50km/h applies%' then 'statutory_default' else 'posted' end"
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {AU-WA: }
+
+expected:                                 # the server's count on 2026-12-22
+  speed_limits: {rows: select 69849}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/RIVN_Legal_Speed_Limit_RIMS/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SPEED_LIMIT", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'SPEED_LIMIT', ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

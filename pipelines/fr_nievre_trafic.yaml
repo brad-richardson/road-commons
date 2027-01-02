@@ -1,0 +1,53 @@
+# Nièvre, traffic on the department's roads by section, each with the year it is of, 2016 to 2023.
+# The file has two numbers and no word on them: `trafic_vl` and `trafic_pl`. So neither goes into a column of ours, and both are in extra under their own names.
+# By the numbers `trafic_vl` is most likely vehicles a day, and `trafic_pl` (0 to 34) a share in per cent.
+# By its name `trafic_vl` would be light vehicles only; whether the lorries are in it is not said, so the total could be higher, by about 7% on the middle section and by up to half on a few. Nor is it said that the numbers were counted, so the basis is `unknown`, although each section has a year of its own, as counts by turns have.
+# Four sections stand twice with the same line and numbers and are kept once; two rows without a line are left out.
+id: fr_nievre_trafic
+
+fetch:
+  method: file
+  by_hand: https://www.data.gouv.fr/datasets/departement-de-la-nievre-trafic-routier
+  files:
+    sections.csv: "file://$RST_DATA/raw/fr_nievre_trafic/by_hand/cd58-trafic-routier-2026.csv"
+
+licence_evidence:
+  dataset.json: {url: "https://www.data.gouv.fr/api/1/datasets/departement-de-la-nievre-trafic-routier/", says: ['"license": "lov2"']}
+
+read: >-
+  select id, route, nom_segment, annee, trafic_vl::double as vl, trafic_pl::double as pl, ST_Force2D(ST_GeomFromHEXEWKB(geom)) as line from read_csv('{dir}/sections.csv', delim=';', header=true, quote='"', all_varchar=true, encoding='latin-1', max_line_size=40000000, buffer_size=80000000, parallel=false)
+  where geom <> '' qualify row_number() over (partition by geom order by id::int) = 1
+
+columns:
+  source_record_id: id
+  road_ref: route
+  route_id: route
+  direction: "'unknown'"                  # neither the file nor the page says whether both ways are together
+  year: annee
+  geometry: ST_Transform(line, 'EPSG:2154', 'EPSG:4326')
+
+tables:
+  traffic:
+    where: vl > 0
+    unit: vehicles/day
+    value: vl::int::varchar                 # trafic_vl; of what, and in what time, is not said
+    value_sql: "null::varchar"
+    basis: "'unknown'"
+    valid_range: [1, 100000]
+    flags:
+      unit_unclear: "true"
+    extra:
+      section: nom_segment                # from one road or place to the other
+      trafic_vl: vl
+      trafic_pl: pl
+
+areas: {FR-58: }
+
+expected:                                 # counted with Python's csv: 663 rows, 2 without a line, 4 twice
+  traffic: {rows: select 656}
+
+sample:
+  against: the same file read as plain lines (one download by hand)
+  max_offset_m: 0.05
+  sql: >-
+    select trim(f[1], '"'), trim(f[6], '"')::double::int::varchar, ST_Transform(ST_Force2D(ST_GeomFromHEXEWKB(trim(f[2], '"'))), 'EPSG:2154', 'EPSG:4326') from (select [split_part(line, ';', 1), split_part(line, ';', 2), '', '', '', split_part(line, ';', -2)] as f from (select unnest(string_split(decode(content::blob, 'replace'), chr(10))) as line from read_blob('{dir}/sections.csv')) where line like '"9%') where trim(f[1], '"') in ({ids})

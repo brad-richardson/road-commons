@@ -1,0 +1,470 @@
+# Findings of `rst.release check` that were looked into and may stay, each with the reason. `at_most` is the number of rows; one more and the check fails again.
+# `text` is a pattern that is taken out of the text before looking, so that anything else in it is still found.
+# not_sound: tables whose values count nowhere in the summary of the README, although not every row has the flag source_error_likely. Where another year of
+# HPMS is right instead, the entry belongs in hpms_years.csv, not here.
+not_sound: []
+# leave_out: tables that a release does not get at all, though the rest of the source goes out: wrong at the publisher, or not to be relied on.
+# If these are HPMS 2025, release_readme_hpms.md names the states too.
+# With `rows`, SQL on the converted table, only the rows that fit stay out; `name` says which. The build adds how many, and stops if none fits. website/snapshot.py and map/lines.py follow it too.
+leave_out:
+  - {source: us_fhwa_hpms_2025, area: US-MO, theme: speed_limits, name: limits of Missouri, reason: "the publisher has one value on most routes, such as 35 mph on all of I-70; ordered by route number the limits rise from 15 to 70 mph, so the values do not seem to belong to their roads; take `us_fhwa_hpms_2024`"}
+  - {source: us_fhwa_hpms_2025, area: US-ME, theme: speed_limits, name: limits of Maine, reason: "a fifth of them differ from 2024, and there the state's own posted limits agree with 2024; take `us_fhwa_hpms_2024`"}
+  - source: us_fhwa_hpms_2025
+    area: US-WI
+    theme: speed_limits
+    name: limits of Wisconsin's principal arterials and of its freeways other than Interstates
+    rows: "functional_class in ('other_principal_arterial', 'other_freeway_expressway')"
+    reason: "where they differ from 2024, the state's 911 roads have the 2024 value at 58 places against 15 on principal arterials, and at 157 against 48 on these freeways; OpenStreetMap agrees with 2024 on 80% of the km compared and with 2025 on 12%; take `us_fhwa_hpms_2024`"
+  - {source: us_fhwa_hpms_2025, area: US-PR, theme: speed_limits, name: limits of Puerto Rico, reason: "the lines agree with OpenStreetMap's: 83% of the km that can be tested lie within 3 cm of them; until it is clear which license holds, they are not here; also, 372 of its 407 km of motorway are given less than 45 mph, and nothing confirms the values of the other roads; no other source here has them"}
+  - {source: us_fhwa_hpms_2025, area: US-PR, theme: traffic, name: volumes of Puerto Rico, reason: "the lines agree with OpenStreetMap's: 83% of the km that can be tested lie within 3 cm of them; until it is clear which license holds, they are not here; also, we could not find out where the volumes of its local roads come from"}
+  - {source: us_fhwa_hpms_2025_attributes, area: US-PR, theme: road_attributes, name: road attributes of Puerto Rico, reason: "the lines agree with OpenStreetMap's: 83% of the km that can be tested lie within 3 cm of them; until it is clear which license holds, they are not here"}
+  - source: au_nsw_speed_zones
+    area: AU-NSW
+    theme: speed_limits
+    name: limits on six short lines
+    # the row numbers of the file of 2026-12-28 with the length in meters (found by place, length and limit of the six in the file of 2026-12-21): in a newer file they fit nothing, and the build stops until coverage_map/osm_check.py was run again
+    rows: "source_record_id || ' ' || round(length_m)::int in ('21529 957', '283554 311', '436283 302', '380489 742', '42252 2451', '244211 679')"
+    reason: "these lines agree with OpenStreetMap's to 3 cm, and it is not clear who drew them first"
+# edition_jumps: tables that differ much from the edition before (rst/edition_jumps.py) and are right all the same, each for one edition: {edition: "2027-01-15", source, area, theme, signs: [rows, km], reason}.
+# The reason says who looked at what. A line that fits nothing fails the check: take it out.
+edition_jumps:
+  - {edition: "2026-12-24", source: fr_indre_et_loire_classement_sonore, area: FR-37, theme: traffic, signs: [km, values], reason: "the department's own table has taken the place of 273 of its 688 rows"}
+  # Prepared on 2026-12-24 for the edition of 2026-12-25. Those with `measured` were seen by rst.edition_jumps on converted tables; all other signs
+  # are worked out from the numbers of the edition of 2026-12-24, so the check may ask for one more or call one unused. Just below the limit of 10%, so not here: `basis` of us_fhwa_hpms_2025 in Arizona and of fr_aveyron_vitesse.
+  - {edition: "2026-12-25.0", source: at_gip_ogd, area: AT, theme: speed_limits, signs: [basis], reason: "the publisher does not say that these are the limits in law; the flag general_limit_likely does"}
+  - {edition: "2026-12-25.0", source: au_nsw_speed_zones, area: AU-NSW, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: au_qld_logan_road_blocks, area: AU-QLD, theme: traffic, signs: [basis], reason: "the publisher does not say how the volumes were made, so what we had concluded is `unknown` now"}
+  - {edition: "2026-12-25.0", source: au_qld_logan_road_blocks_attributes, area: AU-QLD, theme: road_attributes, signs: [year, rows, km], reason: "the publisher names no year for the data, so the year that we had put there is empty now; the council explains only one word for the surface, SEALED, which stands on one row"}  # rows, km: measured
+  - {edition: "2026-12-25.0", source: au_qld_moreton_bay_speed_signs, area: AU-QLD, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: au_tas_launceston_speed_limits, area: AU-TAS, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: au_vic_ausrap_attributes, area: AU-VIC, theme: speed_limits, signs: [basis], reason: "the publisher calls all limits posted; where no sign was recorded the flag sign_not_recorded says so"}
+  - {edition: "2026-12-25.0", source: au_wa_legal_speed_limits, area: AU-WA, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: au_wa_legal_speed_zones, area: AU-WA, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: be_bru_ville30, area: BE-BRU, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: bg_toll_traffic_intensity, area: BG, theme: traffic, signs: [gone], reason: "the publisher gives counts and no yearly mean; the mean was worked out by us, and we pass on only what a publisher gives"}
+  - {edition: "2026-12-25.0", source: br_dersp_road_surface, area: BR, theme: road_attributes, signs: [km, empty], reason: "the publisher does not explain the codes DUP and IMP, so these roads have no surface any more"}  # measured
+  - {edition: "2026-12-25.0", source: br_rio_logradouros, area: BR-RJ, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: ca_ab_calgary_speed_limits, area: CA-AB, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: ca_ab_edmonton_speed_zones, area: CA-AB, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: ca_ab_leduc_streets, area: CA-AB, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: ca_ab_strathcona_county_roads, area: CA-AB, theme: speed_limits, signs: [year, basis], reason: "the publisher names no year for the data, so the year that we had put there is empty now; the publisher does not say that the limits are posted, so the basis is `unknown` now"}
+  - {edition: "2026-12-25.0", source: ca_bc_abbotsford_road_centre_lines, area: CA-BC, theme: speed_limits, signs: [basis], reason: "the publisher does not say that the limits are posted, so the basis is `unknown` now"}
+  - {edition: "2026-12-25.0", source: ca_bc_kamloops_streets, area: CA-BC, theme: speed_limits, signs: [year, basis], reason: "the publisher names no year for the data, so the year that we had put there is empty now; the publisher does not say that the limits are posted, so the basis is `unknown` now"}
+  - {edition: "2026-12-25.0", source: ca_bc_surrey_road_centrelines, area: CA-BC, theme: speed_limits, signs: [year, basis], reason: "the publisher names no year for the data, so the year that we had put there is empty now; the publisher does not say that the limits are posted, so the basis is `unknown` now"}
+  - {edition: "2026-12-25.0", source: ca_nb_nbrn, area: CA-NB, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: ca_ns_halifax_speed_limits, area: CA-NS, theme: speed_limits, signs: [year, basis], reason: "the publisher names no year for the data, so the year that we had put there is empty now; the publisher does not say that the limits are posted, so the basis is `unknown` now"}
+  - {edition: "2026-12-25.0", source: ca_on_barrie_road_segment_aadt, area: CA-ON, theme: traffic, signs: [basis], reason: "the publisher does not say how the volumes were made, so what we had concluded is `unknown` now"}
+  - {edition: "2026-12-25.0", source: ca_on_barrie_traffic, area: CA-ON, theme: traffic, signs: [basis], reason: "the publisher does not say how the volumes were made, so what we had concluded is `unknown` now"}
+  - {edition: "2026-12-25.0", source: ca_on_orn_attributes, area: CA-ON, theme: road_attributes, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: ca_on_orn_speed_limit, area: CA-ON, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: ca_on_sudbury_traffic_counts, area: CA-ON, theme: traffic, signs: [basis], reason: "the publisher does not say how the volumes were made, so what we had concluded is `unknown` now"}
+  - {edition: "2026-12-25.0", source: ca_statcan_nrn_attributes, area: CA-BC, theme: road_attributes, signs: [rows, km], reason: "the publisher does not say that the number is that of one direction, so it stands in lane_count now"}
+  - {edition: "2026-12-25.0", source: ca_statcan_nrn_attributes, area: CA-MB, theme: road_attributes, signs: [rows, km], reason: "the publisher does not say that the number is that of one direction, so it stands in lane_count now"}
+  - {edition: "2026-12-25.0", source: ca_statcan_nrn_attributes, area: CA-NL, theme: road_attributes, signs: [rows, km], reason: "the publisher does not say that the number is that of one direction, so it stands in lane_count now"}
+  - {edition: "2026-12-25.0", source: ca_statcan_nrn_attributes, area: CA-QC, theme: road_attributes, signs: [rows, km], reason: "the publisher does not say that the number is that of one direction, so it stands in lane_count now"}
+  - {edition: "2026-12-25.0", source: ch_sg_stgallen_miv, area: CH-SG, theme: traffic, signs: [gone], reason: "the publisher gives counts and no yearly mean; the mean was worked out by us, and we pass on only what a publisher gives"}
+  - {edition: "2026-12-25.0", source: ch_zh_signalisierte_geschwindigkeit, area: CH-ZH, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: ch_zh_stadt_verkehrszaehlung_miv, area: CH-ZH, theme: traffic, signs: [gone], reason: "the publisher gives counts and no yearly mean; the mean was worked out by us, and we pass on only what a publisher gives"}
+  - {edition: "2026-12-25.0", source: co_casanare_roads, area: CO-CAS, theme: road_attributes, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: de_be_tempolimits, area: DE-BE, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: de_by_baysis_attributes, area: DE-BY, theme: road_attributes, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: de_ka_tempozonen, area: DE-BW, theme: speed_limits, signs: [empty], reason: "home zones have no number at the publisher, so 7 km/h is gone on 1,252 rows"}
+  - {edition: "2026-12-25.0", source: de_ni_laermstrassen_2023_plus, area: DE-NI, theme: traffic, signs: [basis], reason: "the publisher does not say how the volumes were made, so what we had concluded is `unknown` now"}
+  - {edition: "2026-12-25.0", source: de_ni_svz_2021, area: DE-NI, theme: traffic, signs: [basis], reason: "the publisher does not say how the volumes were made, so what we had concluded is `unknown` now"}
+  - {edition: "2026-12-25.0", source: de_sl_svz_2021, area: DE-SL, theme: traffic, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: dk_vd_state_road_limits, area: DK, theme: speed_limits, signs: [year, km], reason: "the publisher names no year for the data, so the year that we had put there is empty now; a limit for both sides of the road was drawn twice, there and back, and the rows are the same"}
+  - {edition: "2026-12-25.0", source: ec_mtop_speed_limit_signs_2016, area: EC, theme: speed_limits, signs: [gone], reason: "the numbers were read off the publisher's photographs by us; we pass on only what a publisher gives"}
+  - {edition: "2026-12-25.0", source: es_castellon_eiel_carreteras, area: ES-VC, theme: road_attributes, signs: [rows, km], reason: "the publisher does not say what the width includes, so it stands in width_unspecified_m now"}
+  - {edition: "2026-12-25.0", source: es_madrid_carriles, area: ES-MD, theme: road_attributes, signs: [rows, km], reason: "the publisher does not say that the number is that of one direction, so it stands in lane_count now"}
+  - {edition: "2026-12-25.0", source: es_md_eiel_tramo_carretera_2023, area: ES-MD, theme: road_attributes, signs: [rows, km], reason: "the publisher does not say what the width includes, so it stands in width_unspecified_m now"}
+  - {edition: "2026-12-25.0", source: es_vc_aforos, area: ES-VC, theme: traffic, signs: [basis], reason: "the publisher does not say how the volumes were made, so what we had concluded is `unknown` now"}
+  - {edition: "2026-12-25.0", source: es_vitoria_red_viaria, area: ES-VI, theme: road_attributes, signs: [rows, km, empty], reason: "the publisher does not say that the number is that of one direction, so it stands in lane_count now"}
+  - {edition: "2026-12-25.0", source: fr_alpes_maritimes_vitesse, area: FR-06, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_aveyron_vitesse, area: FR-12, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_brest_vitemax, area: FR-29, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_charente_maritime_vitesse, area: FR-17, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_finistere_trafics, area: FR-29, theme: traffic, signs: [year, basis], reason: "the publisher names no year for the data, so the year that we had put there is empty now; it calls the volumes measured or calculated and does not say which, so what we had concluded from the year of the count is `unknown` now"}
+  - {edition: "2026-12-25.0", source: fr_finistere_vitesse, area: FR-29, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_ign_bdtopo_attributes, area: FR-IDF, theme: road_attributes, signs: [empty], reason: "the publisher does not give the surface of motorways, ramps and roundabouts, which we had as paved"}
+  - {edition: "2026-12-25.0", source: fr_loir_et_cher_vitesse, area: FR-41, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_lozere_vitesse, area: FR-48, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_lyon_chaussees, area: FR-69, theme: road_attributes, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_lyon_vitesse, area: FR-69, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_mayenne_limitations, area: FR-53, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_mulhouse_zones_30, area: FR-68, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_nievre_trafic, area: FR-58, theme: traffic, signs: [gone], reason: "the volume is probably that of light vehicles only, and the publisher does not say so"}
+  - {edition: "2026-12-25.0", source: fr_toulouse_comptages, area: FR-31, theme: traffic, signs: [gone], reason: "the publisher gives counts and no yearly mean; the mean was worked out by us, and we pass on only what a publisher gives"}
+  - {edition: "2026-12-25.0", source: fr_toulouse_zones_30, area: FR-31, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_tours_limitation_vitesse, area: FR-37, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: gb_tfwm_survey_counts_2025, area: GB-ENG, theme: traffic, signs: [gone], reason: "the publisher gives counts and no yearly mean; the mean was worked out by us, and we pass on only what a publisher gives"}
+  - {edition: "2026-12-25.0", source: is_natt_is50v_roads, area: IS, theme: road_attributes, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: it_bologna_traffico_spire, area: IT-45, theme: traffic, signs: [gone], reason: "the publisher gives counts and no yearly mean; the mean was worked out by us, and we pass on only what a publisher gives"}
+  - {edition: "2026-12-25.0", source: it_pisa_limiti, area: IT-PI, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: jp_atsugi_city_roads, area: JP-14, theme: road_attributes, signs: [rows, km], reason: "the publisher does not say what the width includes, so it stands in width_unspecified_m now"}
+  - {edition: "2026-12-25.0", source: ke_wb_roads, area: KE, theme: road_attributes, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: ke_wb_roads, area: KE, theme: traffic, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: lt_grpk_roads, area: LT, theme: road_attributes, signs: [rows, km], reason: "the publisher calls it the width of the carriageway, so it stands in carriageway_width_m now"}
+  - {edition: "2026-12-25.0", source: lu_pch_comptage, area: LU, theme: traffic, signs: [gone], reason: "the publisher gives counts and no yearly mean; the mean was worked out by us, and we pass on only what a publisher gives"}
+  - {edition: "2026-12-25.0", source: mx_sict_capacity_sections, area: MX, theme: traffic, signs: [basis], reason: "the publisher does not say how the volumes were made, so what we had concluded is `unknown` now"}
+  - {edition: "2026-12-25.0", source: nl_ze_verkeerstellingen, area: NL-ZE, theme: traffic, signs: [gone], reason: "the publisher's numbers had been divided by 100 by us, and the publisher does not say what they are"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-03, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-11, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-15, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-18, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-31, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-32, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-33, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-34, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-39, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-40, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-42, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-46, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-50, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-55, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: no_nvdb_fartsgrense, area: NO-56, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: se_trafikverket_adt, area: SE, theme: traffic, signs: [rows, basis], reason: "the agency's own table of sections has taken the place of pieces cut at every change of the road: 815,500 rows became 67,185 with the same km and volumes, and it says which are counted"}
+  - {edition: "2026-12-25.0", source: se_trafikverket_korfalt, area: SE, theme: road_attributes, signs: [year, rows, km], reason: "the publisher names no year for the data, so the year that we had put there is empty now; the lanes by direction were worked out by us from other data and are gone; lane_count stays"}
+  - {edition: "2026-12-25.0", source: us_bloomington_in_roads, area: US-IN, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: us_college_station_tx_streets, area: US-TX, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: us_columbus_regional_centerlines, area: US-OH, theme: speed_limits, signs: [year, basis], reason: "the publisher names no year for the data, so the year that we had put there is empty now; it calls all limits posted, and our doubt is the flag suspected_class_default"}  # measured
+  - {edition: "2026-12-25.0", source: us_columbus_regional_centerlines_attributes, area: US-OH, theme: road_attributes, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2024_traffic, area: US-GA, theme: traffic, signs: [basis], reason: "volumes given to a group of roads are not called estimates by the publisher; the flag given_to_group stays"}
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2024_traffic, area: US-MI, theme: traffic, signs: [basis], reason: "volumes given to a group of roads are not called estimates by the publisher; the flag given_to_group stays"}
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2024_traffic, area: US-NY, theme: traffic, signs: [basis], reason: "volumes given to a group of roads are not called estimates by the publisher; the flag given_to_group stays"}
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2025, area: US-LA, theme: traffic, signs: [basis], reason: "volumes given to a group of roads are not called estimates by the publisher; the flag given_to_group stays"}
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2025, area: US-MT, theme: traffic, signs: [basis], reason: "volumes given to a group of roads are not called estimates by the publisher; the flag given_to_group stays"}
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2025, area: US-PA, theme: traffic, signs: [basis], reason: "volumes given to a group of roads are not called estimates by the publisher; the flag given_to_group stays"}
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2025, area: US-SC, theme: traffic, signs: [basis], reason: "volumes given to a group of roads are not called estimates by the publisher; the flag given_to_group stays"}
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2025, area: US-VA, theme: traffic, signs: [basis], reason: "volumes given to a group of roads are not called estimates by the publisher; the flag given_to_group stays"}
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2025, area: US-WV, theme: traffic, signs: [basis], reason: "volumes given to a group of roads are not called estimates by the publisher; the flag given_to_group stays"}
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2025, area: US-WY, theme: traffic, signs: [basis], reason: "volumes given to a group of roads are not called estimates by the publisher; the flag given_to_group stays"}  # measured
+  - {edition: "2026-12-25.0", source: us_ky_kytc_all_roads, area: US-KY, theme: speed_limits, signs: [year, basis], reason: "the publisher names no year for the data, so the year that we had put there is empty now; the state calls all of the limits posted; the flag general_limit_likely says which are probably the limit in law"}  # basis: measured
+  - {edition: "2026-12-25.0", source: us_ky_kytc_all_roads_attributes, area: US-KY, theme: road_attributes, signs: [year, rows, km, empty, values], reason: "the publisher names no year for the data, so the year that we had put there is empty now; By Permit is not one of our words for access control, so 41,673 km have none now"}  # rows, km, empty, values: measured
+  - {edition: "2026-12-25.0", source: us_minneapolis_mn_street_pavement, area: US-MN, theme: road_attributes, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: us_santa_ana_ca_streets, area: US-CA, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: us_sarpy_county_ne_roads, area: US-NE, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: us_wood_county_wi_roads, area: US-WI, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  # Found by the first check of the edition of 2026-12-25, each held against the tables of both editions
+  - {edition: "2026-12-25.0", source: be_liege_vitesses, area: BE-WLG, theme: speed_limits, signs: [year], reason: "the publisher names no year for the data, so the year that we had put there is empty now"}
+  - {edition: "2026-12-25.0", source: fr_eure_classement_sonore, area: FR-27, theme: traffic, signs: [km, values], reason: "the state's own table of its roads, fr_tmja_rrn, has taken the place of the rows for national roads and motorways"}
+  - {edition: "2026-12-25.0", source: fr_indre_classement_sonore, area: FR-36, theme: traffic, signs: [km, values], reason: "the state's own table of its roads, fr_tmja_rrn, has taken the place of the rows for national roads and motorways"}
+  - {edition: "2026-12-25.0", source: fr_indre_et_loire_classement_sonore, area: FR-37, theme: traffic, signs: [km, values], reason: "the state's own table of its roads, fr_tmja_rrn, has taken the place of the rows for national roads and motorways"}
+  - {edition: "2026-12-25.0", source: fr_loir_et_cher_classement_sonore, area: FR-41, theme: traffic, signs: [km, values], reason: "the state's own table of its roads, fr_tmja_rrn, has taken the place of the rows for national roads and motorways"}
+  - {edition: "2026-12-25.0", source: fr_loiret_classement_sonore, area: FR-45, theme: traffic, signs: [km, values], reason: "the state's and the department's own tables, fr_tmja_rrn and fr_loiret_trafics, have taken the place of the rows for their roads"}
+  - {edition: "2026-12-25.0", source: fr_marne_classement_sonore, area: FR-51, theme: traffic, signs: [basis, km, values], reason: "the state's own table of its roads, fr_tmja_rrn, has taken the place of the rows for national roads and motorways"}
+  - {edition: "2026-12-25.0", source: fr_meuse_classement_sonore, area: FR-55, theme: traffic, signs: [km], reason: "the state's own table of its roads, fr_tmja_rrn, has taken the place of the rows for national roads and motorways"}  # measured
+  - {edition: "2026-12-25.0", source: fr_orne_classement_sonore, area: FR-61, theme: traffic, signs: [km, values], reason: "the state's own table of its roads, fr_tmja_rrn, has taken the place of the rows for national roads and motorways"}  # measured
+  - {edition: "2026-12-25.0", source: fr_vienne_classement_sonore, area: FR-86, theme: traffic, signs: [km, values], reason: "the state's own table of its roads, fr_tmja_rrn, has taken the place of the rows for national roads and motorways"}  # measured
+  - {edition: "2026-12-25.0", source: us_co_cdot_local_roads_attributes, area: US-CO, theme: road_attributes, signs: [empty, km, rows, values], reason: "by the state's instructions the number is the whole pavement on paved roads, so it stands in paved_width_m there; see the correction for Colorado"}  # measured
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2022_attributes, area: US-OK, theme: road_attributes, signs: [empty, km, rows, values], reason: "the numbers were those of both directions together; see the correction for Oklahoma"}  # measured
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2025_attributes, area: US-IN, theme: road_attributes, signs: [empty, km, rows], reason: "access_control and the shoulders with 0 beside a real one are not to be believed; see the correction for Indiana"}  # measured
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2025_attributes, area: US-SD, theme: road_attributes, signs: [km, rows], reason: "access_control is not to be believed; see the correction for South Dakota"}  # measured
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2025_attributes, area: US-TX, theme: road_attributes, signs: [empty, values], reason: "access_control is not to be believed on city and county roads; see the correction for Texas"}  # measured
+  - {edition: "2026-12-25.0", source: us_fhwa_hpms_2025_attributes, area: US-VT, theme: road_attributes, signs: [km], reason: "median is not to be believed on Interstates; see the correction for Vermont"}  # measured
+  - {edition: "2026-12-25.0", source: us_in_bloomington_street_width, area: US-IN, theme: road_attributes, signs: [empty, km, values], reason: "one lane on a two-way street of 18 feet or more is probably one for each direction, which the city does not say: 851 rows have the flag lanes_doubtful, and the number stands in lane_count_original"}  # measured
+# withdrawn: files of older editions that were public and must not be used any more: `path` as in the index of one edition (copies of the same bytes in others are found by themselves), `reason` in words for the public. The index never points to them again, the
+# table is written anew or is gone, and withdrawn.csv names them in the edition and in latest/. publish_r2.py never sends one and deletes nothing: README.md, "Withdrawing a file", says what a person has to do.
+# Without `withdrawn_on` the day is that of the first edition that names the file, from its name (2026-12-23); later editions keep it.
+withdrawn:
+  - path: 2026-12-22/open/north-america/us/pr/us_fhwa_hpms_2025/traffic.parquet
+    reason: "its lines agree with OpenStreetMap's: 83% of the km that can be tested lie within 3 cm of them; until it is clear which license holds, newer editions do not have this table; also, we could not find out where the volumes of its local roads come from"
+# corrections: what people have to know who used a file of an older edition that stays public but was wrong in part. The next edition prints `short` in its README and `text` in its release
+# notes, and only that one: the edition whose `--previous` index still points to `file`.
+corrections:
+  - file: 2026-12-22/open/north-america/us/wi/us_fhwa_hpms_2025/speed_limits.parquet
+    short: "**Wisconsin's limits of HPMS 2025 in the release of 2026-12-22 are probably wrong in part.** `RELEASE-NOTES.md` says which rows to drop."
+    text: >-
+      **Correction for Wisconsin.** The table `us_fhwa_hpms_2025` of the release of 2026-12-22 has speed limits for Wisconsin's principal arterials and for its freeways other than Interstates that are probably wrong:
+      55 mph on 92% of the first and 65 mph on 71% of the second. Where they differ from the year before, the state's own 911 roads mostly have the value of 2024 (at 58 places against 15, and at 157 against 48). This release leaves these rows out, about 8,100 km, and the same roads have their limits in `us_fhwa_hpms_2024`. If you use the older file, drop the rows whose
+      `functional_class` is `other_principal_arterial` or `other_freeway_expressway`. The other classes are unchanged. On about 60 km of Interstates that went from 50 or 55 to 70 mph we could not tell which year is right.
+  - file: 2026-12-22/open/north-america/us/tn/us_fhwa_hpms_2025/traffic.parquet
+    short: "**The US highway numbers of Tennessee in the release of 2026-12-22 are wrong.** `RELEASE-NOTES.md` says what they are."
+    text: >-
+      **Correction for Tennessee.** In both tables of `us_fhwa_hpms_2025` of the release of 2026-12-22 a `road_ref` that begins with `US-` is not the number of a US highway. On 7,785 km of the volumes and 4,858 km of the limits, where the third character of `route_id` is `S`,
+      it is the number of the state route on a road that is signed as a US highway with another number. On 478 km, where that character is `I`, it is an Interstate: `US-75` is I-75. This release has no number in `routes` on the first and `I-75` on the second. The values and the lines are unchanged.
+  - file: 2026-12-24/open/europe/sk/countrywide/sk_ssc_road_attributes/road_attributes.parquet
+    short: "**The km of Slovakia's road attributes in the lists of the release of 2026-12-24 are three times too high.** The table itself is right."
+    text: >-
+      **Correction for Slovakia.** The publisher gives three rows for each stretch of road: lanes, surface and widths. In the release of 2026-12-24 `km_once` of `sk_ssc_road_attributes` in the index, `km_attributes` in `SOURCES.csv`
+      and `metadata.json` counted all three: 59,200 km. It is 19,743 km. In `attributes.csv` every column had a share of 0.33 of the road; it is 0.98 to 1. The rows, the lines and the values of the table are right and have not changed.
+  - file: 2026-12-24/open/north-america/us/in/us_fhwa_hpms_2025_attributes/road_attributes.parquet
+    short: "**Indiana's access control and many right shoulders of HPMS 2025 in the release of 2026-12-24 are wrong.** `RELEASE-NOTES.md` says which."
+    text: >-
+      **Correction for Indiana.** In the table `us_fhwa_hpms_2025_attributes` of the release of 2026-12-24 `access_control` is wrong in the whole state, 156,914 km: the publisher's codes for full and none have most likely changed places. On 6,132 km `shoulder_width_right_m` is 0 beside a real shoulder.
+      This release leaves both empty there; the publisher's codes are in the `_original` columns. On another 9,448 km the widths of the left and the right shoulder have most likely changed places too: they are unchanged and have the flag `shoulder_sides_exchanged_likely`.
+  - file: 2026-12-24/open/north-america/us/sd/us_fhwa_hpms_2025_attributes/road_attributes.parquet
+    short: "**South Dakota's access control of HPMS 2025 in the release of 2026-12-24 is wrong.** `RELEASE-NOTES.md` says more."
+    text: >-
+      **Correction for South Dakota.** In the table `us_fhwa_hpms_2025_attributes` of the release of 2026-12-24 no road has full control of access, not even an Interstate. So `access_control` cannot be relied on, on 8,843 km. This release leaves it empty; the publisher's code is in `access_control_original`.
+  - file: 2026-12-24/open/north-america/us/tx/us_fhwa_hpms_2025_attributes/road_attributes.parquet
+    short: "**The access control of city and county roads in Texas, HPMS 2025, in the release of 2026-12-24 is wrong.** `RELEASE-NOTES.md` says which rows."
+    text: >-
+      **Correction for Texas.** In the table `us_fhwa_hpms_2025_attributes` of the release of 2026-12-24 `access_control` is `full` on all city and county roads that have a value, 6,521 km. That cannot be right. This release leaves it empty there. If you use the older file, drop the value where `route_id` begins with a digit.
+  - file: 2026-12-24/open/north-america/us/ia/us_fhwa_hpms_2025_attributes/road_attributes.parquet
+    short: "**Iowa's Interstates have no median in HPMS 2025 of the release of 2026-12-24, which is wrong.** `RELEASE-NOTES.md` says more."
+    text: >-
+      **Correction for Iowa.** In the table `us_fhwa_hpms_2025_attributes` of the release of 2026-12-24 `median` is `none` on 1,088 km of Interstates with four lanes or more, 2,331 km with the rows for the other side of the road. This release leaves it empty there.
+  - file: 2026-12-24/open/north-america/us/vt/us_fhwa_hpms_2025_attributes/road_attributes.parquet
+    short: "**Vermont's Interstates have no median in HPMS 2025 of the release of 2026-12-24, which is wrong.** `RELEASE-NOTES.md` says more."
+    text: >-
+      **Correction for Vermont.** In the table `us_fhwa_hpms_2025_attributes` of the release of 2026-12-24 `median` is `none` on all 515 km of Interstates with four lanes or more, and on the rows for the other side of the road. This release leaves it empty there.
+  - file: 2026-12-24/open/north-america/us/ma/us_fhwa_hpms_2025/traffic.parquet
+    short: "**The trucks with trailers and the share of heavy vehicles of Massachusetts, HPMS 2025, in the release of 2026-12-24 are wrong.** `RELEASE-NOTES.md` says why."
+    text: >-
+      **Correction for Massachusetts.** In the volumes of `us_fhwa_hpms_2025` of the release of 2026-12-24 the number of trucks with trailers (`aadt_combination_trucks`) is a copy of the number of trucks in one piece on 124,619 of 125,290 rows, 19,065 km. `heavy_share_pct` was made from the two, so it is wrong as well.
+      This release leaves both empty there and keeps the copy as `aadt_combination_original` in `extra`. The volumes of all vehicles are unchanged.
+  - file: 2026-12-24/open/north-america/us/ok/us_fhwa_hpms_2022_attributes/road_attributes.parquet
+    short: "**Oklahoma's lanes of one direction and the medians of its Interstates, HPMS 2022, in the release of 2026-12-24 are wrong.** `RELEASE-NOTES.md` says more."
+    text: >-
+      **Correction for Oklahoma.** In the table `us_fhwa_hpms_2022_attributes` of the release of 2026-12-24 `lane_count_one_direction` has the lanes of both directions together on two-way roads: on about 133,300 of the 133,500 km that have a value. `median` is `none` on about 1,160 km of Interstates with four lanes or more.
+      This release leaves both empty there. `lane_count` is right and unchanged.
+  - file: 2026-12-24/open/north-america/us/oh/us_fhwa_hpms_2025_attributes/road_attributes.parquet
+    short: "**The index of the release of 2026-12-24 gives too many km for HPMS 2025 road attributes in eleven states, most in Ohio.** The tables themselves are right in this."
+    text: >-
+      **Correction for the index: HPMS 2025.** In the index of the release of 2026-12-24 `rows_with_value`, `km` and `km_left_out` of `us_fhwa_hpms_2025_attributes` also count numbers of lanes that the files leave out, all on the other side of divided roads. In Ohio `km` is 219,169 and should be 211,984, in Wisconsin 48,953 and 47,473, in Oklahoma 58,328 and 57,480;
+      in Kansas, North Dakota, the District of Columbia, Massachusetts, Arizona, Nevada, New Jersey and Wyoming the difference is at most 308 km. `km_once` and the km of each attribute are right.
+  - file: 2026-12-24/open/north-america/us/ky/us_ky_aadt/traffic.parquet
+    short: "**Kentucky's own volumes in the release of 2026-12-24 say `both` for the direction where the state does not.** `RELEASE-NOTES.md` says which."
+    text: >-
+      **Correction for Kentucky.** In the table `us_ky_aadt` of the release of 2026-12-24 `direction` is `both` on every row. On 831 rows, 501 km, most of them ramps, all of the traffic goes one way by the state's own directional factor of 100%; this release has `one_way` there. For all others the state does not say whether its volume is that of one or both directions, and this release has `unknown`. `road_type` no longer has `one_way`. The volumes are unchanged.
+  - file: 2026-12-24/share-alike/north-america/us/co/us_co_cdot_local_roads_attributes/road_attributes.parquet
+    short: "**The width of Colorado's paved local roads stands in the wrong column in the release of 2026-12-24.** `RELEASE-NOTES.md` says more."
+    text: >-
+      **Correction for Colorado.** In the table `us_co_cdot_local_roads_attributes` of the release of 2026-12-24 `carriageway_width_m` has the width of the whole pavement on paved roads, 34,022 km. This release has it in `paved_width_m`. On unpaved roads the number is the width of the driving lanes and stays where it was. On 50 km the surface is not known, and the width is in `extra` only.
+  - file: 2026-12-24/open/north-america/ca/sk/ca_statcan_nrn/speed_limits.parquet
+    short: "**In Saskatchewan the release of 2026-12-24 says `both` for the direction of 1,925 km that are mostly one side of a divided road.** `RELEASE-NOTES.md` says more."
+    text: >-
+      **Correction for Saskatchewan.** In `ca_statcan_nrn` and `ca_statcan_nrn_attributes` of the release of 2026-12-24 `direction` is `both` on 4,360 rows, 1,925 km, as in the publisher's file. Most of them are the second side of a divided road. This release has `unknown` there and the publisher's word in `extra`. The limits are unchanged.
+  - file: 2026-12-24/open/north-america/ca/ns/ca_ns_halifax_speed_limits/speed_limits.parquet
+    short: "**The direction of Halifax's limits in the release of 2026-12-24 is not the city's.** `RELEASE-NOTES.md` says more."
+    text: >-
+      **Correction for Halifax.** In the table `ca_ns_halifax_speed_limits` of the release of 2026-12-24 `direction` is `both` on all 13,683 rows, 4,734 km. The city does not say it, and divided roads are two lines. This release has `unknown`. The limits are unchanged.
+  - file: 2026-12-24/open/europe/dk/countrywide/dk_vd_state_road_limits/speed_limits.parquet
+    short: "**The km of Denmark's limits on state roads in the release of 2026-12-24 are nearly twice the real ones.** The limits are right."
+    text: >-
+      **Correction for Denmark.** The publisher draws a limit for both sides of a road as two lines, 2 m apart. The table `dk_vd_state_road_limits` of the release of 2026-12-24 has both, on 5,372 of its 6,599 rows, so `km_once` in the index is 9,434 km. This release keeps one line of each pair, and it is 5,011 km. No limit has changed.
+  - file: 2026-12-24/open/europe/fr/31/fr_haute_garonne_trafics/traffic.parquet
+    short: "**Most volumes of Haute-Garonne, France, in the release of 2026-12-24 are counts of one week, which the table does not say.** `RELEASE-NOTES.md` says more."
+    text: >-
+      **Correction for Haute-Garonne.** In the table `fr_haute_garonne_trafics` of the release of 2026-12-24, 3,710 of 3,879 volumes come from counters that run for one week, and nothing marks them. The publisher does not say that the week is adjusted to the year. In this release they have the flag `short_count_not_annual_average`. The numbers are unchanged.
+  - file: 2026-12-24/open/europe/it/77/it_basilicata_dbgt_strade/road_attributes.parquet
+    short: "**Two labels in `extra` of Basilicata's roads in the release of 2026-12-24 have probably changed places.** `RELEASE-NOTES.md` says which."
+    text: >-
+      **Correction for Basilicata.** In the table `it_basilicata_dbgt_strade` of the release of 2026-12-24 `kind` in `extra` tells roundabouts from junctions on 177,835 rows, 1,173 km. The publisher's two labels seem to have changed places. This release leaves `kind` empty there. The surface is unchanged.
+  - file: 2026-12-24/open/north-america/us/wa/us_seattle_streets/speed_limits.parquet
+    short: "**The route numbers of Seattle's streets in the release of 2026-12-24 are none.** `RELEASE-NOTES.md` says more."
+    text: >-
+      **Correction for Seattle.** In `us_seattle_streets` and `us_seattle_streets_attributes` of the release of 2026-12-24 `routes` holds the letters Y and N, on 2,978 km of the first and 2,737 km of the second. They are the answer to a question about the street and no road number. This release has no `routes` there.
+  - file: 2026-12-24/open/north-america/ca/on/ca_on_orn_speed_limit/speed_limits.parquet
+    short: "**The year in 54 sources of the release of 2026-12-24 is not the publisher's.** `RELEASE-NOTES.md` names them."
+    text: >-
+      **Correction for the year.** In 54 sources of the release of 2026-12-24 `year` is mostly the year in which we downloaded the data, in some the year of the last change of the page or of a record, or one that we had concluded. The publishers name no year for the data. This release leaves it empty. The values are unchanged. The sources: `au_nsw_speed_zones`, `au_qld_logan_road_blocks_attributes`, `au_qld_moreton_bay_speed_signs`, `au_tas_launceston_speed_limits`, `au_wa_legal_speed_limits`, `au_wa_legal_speed_zones`, `be_bru_ville30`, `br_rio_logradouros`, `ca_ab_calgary_speed_limits`, `ca_ab_edmonton_speed_zones`, `ca_ab_leduc_streets`, `ca_ab_strathcona_county_roads`, `ca_bc_kamloops_streets`, `ca_bc_surrey_road_centrelines`, `ca_nb_nbrn`, `ca_ns_halifax_speed_limits`, `ca_on_orn_attributes`, `ca_on_orn_speed_limit`, `ch_zh_signalisierte_geschwindigkeit`, `co_casanare_roads`, `de_be_tempolimits`, `de_by_baysis_attributes`, `de_sl_svz_2021`, `dk_vd_state_road_limits`, `fr_alpes_maritimes_vitesse`, `fr_aveyron_vitesse`, `fr_brest_vitemax`, `fr_charente_maritime_vitesse`, `fr_finistere_trafics`, `fr_finistere_vitesse`, `fr_loir_et_cher_vitesse`, `fr_lozere_vitesse`, `fr_lyon_chaussees`, `fr_lyon_vitesse`, `fr_mayenne_limitations`, `fr_mulhouse_zones_30`, `fr_toulouse_zones_30`, `fr_tours_limitation_vitesse`, `is_natt_is50v_roads`, `it_pisa_limiti`, `jp_aioi_city_roads`, `ke_wb_roads`, `no_nvdb_fartsgrense`, `se_trafikverket_korfalt`, `us_bloomington_in_roads`, `us_college_station_tx_streets`, `us_columbus_regional_centerlines`, `us_columbus_regional_centerlines_attributes`, `us_ky_kytc_all_roads`, `us_ky_kytc_all_roads_attributes`, `us_minneapolis_mn_street_pavement`, `us_santa_ana_ca_streets`, `us_sarpy_county_ne_roads`, `us_wood_county_wi_roads`.
+  - file: 2026-12-24/open/north-america/us/oh/us_columbus_regional_centerlines/speed_limits.parquet
+    short: "**The limits of the Columbus region, Ohio, in the release of 2026-12-24 are posted ones by the publisher's word.** The table has `unknown` on 8,466 km."
+    text: >-
+      **Correction for Columbus.** The publisher calls all limits of `us_columbus_regional_centerlines` posted. The release of 2026-12-24 has `unknown` on 66,936 rows, 8,466 km, because we doubted it: they look like a usual value for the kind of road. This release has `posted`, and the doubt is the flag `suspected_class_default`. The limits are unchanged.
+  - file: 2026-12-24/open/oceania/au/vic/au_vic_ausrap_attributes/speed_limits.parquet
+    short: "**The AusRAP limits of Victoria, Australia, in the release of 2026-12-24 are posted ones by the publisher's word.** The table has `unknown` on 5,282 km."
+    text: >-
+      **Correction for Victoria.** The publisher calls the limits of `au_vic_ausrap_attributes` the actual posted limits. The release of 2026-12-24 has `unknown` where the survey recorded no sign of that value, 52,899 rows, 5,282 km. This release has `posted` there with the flag `sign_not_recorded`, and the flag `differs_from_general_limit` is gone. The limits are unchanged.
+  - file: 2026-12-24/open/south-america/br/countrywide/br_dersp_road_surface/road_attributes.parquet
+    short: "**The surface of 7,603 km of São Paulo's state roads in the release of 2026-12-24 was our guess.** `RELEASE-NOTES.md` says which."
+    text: >-
+      **Correction for São Paulo.** In the table `br_dersp_road_surface` of the release of 2026-12-24 the codes DUP and IMP were read as a surface, on 1,804 rows, 7,603 km. The publisher does not explain them. This release leaves the surface empty there; the codes are in `surface_original`. The rest is unchanged.
+  - file: 2026-12-24/open/north-america/us/sd/us_sd_sioux_falls_streets_attributes/road_attributes.parquet
+    short: "**38 km of asphalt in Sioux Falls in the release of 2026-12-24 were our guess.**"
+    text: >-
+      **Correction for Sioux Falls.** In the table `us_sd_sioux_falls_streets_attributes` of the release of 2026-12-24 the code AS/CON was read as asphalt, on 267 rows, 38 km. The city does not explain it. This release leaves the surface empty there.
+  - file: 2026-12-24/open/europe/at/9/at_wien_dauerzaehlstellen/traffic.parquet
+    short: "**Vienna's volumes in the release of 2026-12-24 are means that we worked out.** This release has the city's own numbers."
+    text: >-
+      **Correction for Vienna.** The city gives a mean daily volume for each month. The table `at_wien_dauerzaehlstellen` of the release of 2026-12-24 has a yearly mean that we made of them, at 61 counters. This release has the city's own mean of one month, the newest of 2025 at each of 70 counters, with the flag `one_month_not_annual_average` and the month in `extra`. The two cannot be compared.
+  - file: 2026-12-24/open/europe/fr/92/fr_hauts_de_seine_trafics/traffic.parquet
+    short: "**The share of heavy vehicles of Hauts-de-Seine in the release of 2026-12-24 is a mean that we worked out.**"
+    text: >-
+      **Correction for Hauts-de-Seine.** The department gives a share of heavy vehicles for each direction. The table `fr_hauts_de_seine_trafics` of the release of 2026-12-24 has one share for both, weighed by us. This release has the department's two. The volumes are unchanged.
+  - file: 2026-12-24/open/europe/lu/countrywide/lu_pch_comptage/traffic.parquet
+    short: "**The volumes of 7 sources in the release of 2026-12-24 were means that we worked out, and they are gone.** `RELEASE-NOTES.md` names them."
+    text: >-
+      **Correction for means that we made.** The publishers of `bg_toll_traffic_intensity`, `ch_sg_stgallen_miv`, `ch_zh_stadt_verkehrszaehlung_miv`, `fr_toulouse_comptages`, `gb_tfwm_survey_counts_2025`, `it_bologna_traffico_spire`, `lu_pch_comptage` give counts by the day, the hour or shorter, and no yearly mean. The volumes in the release of 2026-12-24 were worked out by us, with rules of ours for which days count. We pass on only what a publisher gives, so these tables are not in this release.
+  - file: 2026-12-24/open/south-america/ec/countrywide/ec_mtop_speed_limit_signs_2016/speed_limits.parquet
+    short: "**The 508 limits of Ecuador in the release of 2026-12-24 were read off photographs by us, and they are gone.**"
+    text: >-
+      **Correction for Ecuador.** The publisher gives the places of the signs and photographs, and no numbers. We read the 508 limits of `ec_mtop_speed_limit_signs_2016` off the photographs. We pass on only what a publisher gives, so the table is not in this release.
+  - file: 2026-12-24/open/north-america/us/ak/us_fhwa_hpms_2025/traffic.parquet
+    short: "**How the volumes of 11 sources were made is not said by their publishers, though the release of 2026-12-24 says `estimated` or `counted`.** `RELEASE-NOTES.md` names them."
+    text: >-
+      **Correction for the method of volumes.** In 11 sources of the release of 2026-12-24 `basis` is `estimated` or `counted` on rows where the publisher does not say how the volume was made; we had concluded it from a code, a file name or the way the volume was given to a group of roads. This release has `unknown` there. The volumes are unchanged. The sources, with the rows: `us_fhwa_hpms_2025` (622,491; the flag `given_to_group` stays), `us_fhwa_hpms_2024_traffic` (855,357; the same), `au_qld_logan_road_blocks` (7,561), `ca_on_barrie_traffic` (4,489), `ca_on_barrie_road_segment_aadt` (3,043), `ca_on_sudbury_traffic_counts` (5,787), `mx_sict_capacity_sections` (3,367), `de_ni_laermstrassen_2023_plus` (13,134), `de_ni_svz_2021` (723), `es_vc_aforos` (513), `fr_finistere_trafics` (347). The other way round in Sweden: `se_trafikverket_adt` had `unknown` on all rows, and the agency does say which volumes are counted and which are estimated.
+  - file: 2026-12-24/open/north-america/us/ky/us_ky_kytc_all_roads/speed_limits.parquet
+    short: "**What kind of limit it is was our conclusion in 10 sources of the release of 2026-12-24.** `RELEASE-NOTES.md` names them."
+    text: >-
+      **Correction for the basis of limits.** In 10 sources of the release of 2026-12-24 `basis` says more, or something else, than the publisher does. No limit has changed by this. `posted` where nobody says so, now `unknown`: `au_vic_speed_zones` (8,827 rows), `ca_ns_halifax_speed_limits` (12,223 rows, 4,518 km; 1,460 streets at 40 stay posted), `ca_ab_strathcona_county_roads` (all, 2,405 km), `ca_bc_kamloops_streets` (4,711 rows, 1,212 km), `ca_bc_surrey_road_centrelines` (all, 1,915 km), `ca_bc_abbotsford_road_centre_lines` (all, 224 km). `statutory_default`, now `unknown`: `at_gip_ogd` (64,262 km) and `fr_aveyron_vitesse` (1,064 km), both with the flag `general_limit_likely`, and `no_nvdb_fartsgrense` (210 rows with 5 km/h). `statutory_default`, now `posted`: `us_ky_kytc_all_roads` (388,171 rows, 39,127 km), because the state calls all of these limits posted; that they are probably the general limit is the flag `general_limit_likely`.
+  - file: 2026-12-24/open/north-america/us/ky/us_fhwa_hpms_2025/speed_limits.parquet
+    short: "**Many US limits may be only the state's general limit, and the release of 2026-12-24 does not say so.** Here they have the flag `may_be_general_limit` and are no longer in `speed_limits`."
+    text: >-
+      **Correction for US limits.** In `us_fhwa_hpms_2025` and `us_fhwa_hpms_2024` a limit has the flag `may_be_general_limit` now if it has the number that the state's law gives such a road where nobody set another. The federal table does not say which limits are on a sign. No limit has changed: all are in `speed_limit` as before. `speed_limits`, the column in Overture's form, has only limits without a known doubt, so it leaves the marked ones out and has far fewer US limits than before.
+  - file: 2026-12-24/open/north-america/mx/countrywide/mx_sict_capacity_sections/traffic.parquet
+    short: "**The direction or the kind of road says more than the publisher does in 68 sources of the release of 2026-12-24.** `RELEASE-NOTES.md` names them."
+    text: >-
+      **Correction for the direction.** In 68 sources of the release of 2026-12-24 `direction` or `road_type` was our conclusion on some rows or on all. This release has only what the publisher says. No limit, volume or width has changed by this, and codes that nobody explains stay in `extra`. `direction` is `unknown` now on all rows, or on all but a few where the publisher names a way: `at_umgebungslaerm_strassen_2025`, `au_qld_gold_coast_traffic_counts`, `au_qld_logan_road_blocks`, `au_qld_logan_road_blocks_attributes`, `au_wa_perth_road_seal`, `br_dersp_vdm`, `ca_bc_surrey_road_centrelines`, `ca_nb_traffic_counts`, `ca_on_barrie_traffic`, `ca_on_sudbury_traffic_counts`, `de_be_dtvw_2023` (the city says that some of its counts are split by direction, and not which), `de_nw_duesseldorf_verkehrszaehlung`, `es_cyl_anchura_carreteras`, `es_madrid_carriles`, `es_md_eiel_tramo_carretera_2023`, `es_navarra_imd`, `es_vc_aforos`, `fr_aude_trafics`, `fr_eure_et_loir_trafics`, `fr_haute_savoie_trafics`, `fr_loiret_trafics`, `fr_marne_classement_sonore`, `fr_mayenne_trafics`, `fr_meuse_classement_sonore`, `fr_pas_de_calais_classement_sonore`, `fr_tarn_classement_sonore`, `fr_vienne_classement_sonore`, `hr_hc_brojenje_prometa`, `lt_vialietuva_attributes`, `mx_sict_capacity_sections`, `mx_sict_capacity_sections_attributes`, `nl_ov_verkeersintensiteit`, `re_rn_aadt`, `se_trafikverket_adt`, `se_trafikverket_korfalt`, `us_ada_county_roads`, `us_oh_cleveland_traffic_counts`, `us_sacramento_county_ca_posted_limits`, `us_sd_sioux_falls_streets`, `us_sd_sioux_falls_streets_attributes`. `direction` is `unknown` now on some rows: `ca_on_waterloo_region_aadt` (divided roads), `pt_ip_rede_rodoviaria` (2,312 rows that had `both`), `us_tn_tdot_road_description` (the two sides of divided roads), `us_wood_county_wi_roads` (all but those where the county names the way), `us_seattle_streets` and `us_seattle_streets_attributes` (35 blocks), and the limits, not the volumes, of `au_qld_logan_traffic_counts`. `direction` is `one_way` now where it was `forward` or `backward`, because the publisher does not say how the way goes along the line: `fr_aveyron_vitesse`, `it_suedtirol_verkehrsnetz`, `nl_rws_inweva_2025`. `road_type` no longer has `one_way`, `two_way` or `ramp` where we had concluded it: `ch_swisstopo_tlm3d_roads`, `fr_vienne_classement_sonore`, `lt_grpk_roads`, `lt_vialietuva_attributes`, `pt_ip_rede_rodoviaria`, `se_trafikverket_adt`, `se_trafikverket_korfalt`, `us_ada_county_roads`, `us_sd_sioux_falls_streets`, `us_sd_sioux_falls_streets_attributes`, `us_tn_tdot_road_description`, `us_wood_county_wi_roads`; `no_nvdb_fartsgrense` and `no_nvdb_trafikkmengde` have `two_way` only where the lane codes name lanes both ways. Motorway lines that we had called ramps have no `road_type` now, at most 6,169 km in `de_be_basis_dlm`, `de_bw_basis_dlm`, `de_hb_basis_dlm`, `de_he_basis_dlm`, `de_hh_basis_dlm`, `de_mv_basis_dlm`, `de_nw_basis_dlm`, `de_rp_basis_dlm`, `de_sh_basis_dlm`, `de_sl_basis_dlm`, `de_sn_basis_dlm`, `de_st_basis_dlm`, `de_th_basis_dlm`; in `de_by_basis_dlm` the lanes of rest areas are `non_mainline`.
+  - file: 2026-12-24/open/europe/lt/countrywide/lt_grpk_roads/road_attributes.parquet
+    short: "**The widths of 5 sources stand in the wrong column in the release of 2026-12-24.** `RELEASE-NOTES.md` names them."
+    text: >-
+      **Correction for the kind of width.** In 5 sources of the release of 2026-12-24 a width stands in a column that says what it includes, and the publisher does not say that, or says something else. The numbers are unchanged. In `width_unspecified_m` now: `es_castellon_eiel_carreteras` (was `road_width_m`, 2,950 km), `es_md_eiel_tramo_carretera_2023` (was `carriageway_width_m`, 2,724 km), `jp_atsugi_city_roads` (was `road_reserve_width_m`, 154 km) and `jp_aioi_city_roads` (the same, 0.6 km). In `carriageway_width_m` now: `lt_grpk_roads` (was `paved_width_m`, 31,939 km).
+  - file: 2026-12-24/open/north-america/ca/ab/ca_statcan_nrn_attributes/road_attributes.parquet
+    short: "**Which lanes a number counts was our conclusion in 6 sources of the release of 2026-12-24.** `RELEASE-NOTES.md` names them."
+    text: >-
+      **Correction for the number of lanes.** In 6 sources of the release of 2026-12-24 a number of lanes stands under a direction, or as the total of both, though the publisher does not say it. In `lane_count` now, was in `lane_count_one_direction`: `ca_statcan_nrn_attributes` (26,853 rows, 9,589 km), and with the flag `lanes_directions_not_stated` `es_madrid_carriles` (2,988 km) and the two-way streets of `es_vitoria_red_viaria` (226 km). The same flag, with the number where it was: `th_samut_prakan_highway_lanes`. Empty now: `lane_count` of `nl_rws_weggeg_attributes` (21,910 rows, 7,776 km), where a section has one row and nobody says that the road is one-way; the number stays in `lane_count_forward` or `lane_count_backward`. And `lane_count_forward` and `lane_count_backward` of `se_trafikverket_korfalt` (169,767 rows, 13,981 km), which we had worked out from other data; its `lane_count` stays.
+  - file: 2026-12-24/open/europe/se/01/se_nvdb_hastighetsgrans/speed_limits.parquet
+    short: "**Some limits of Austria, Sweden, Karlsruhe and Mayenne in the release of 2026-12-24 are numbers that the publisher does not give.** `RELEASE-NOTES.md` says which."
+    text: >-
+      **Correction for limits without a number.** Walking pace and zones where people on foot go first were given as 7 or 20 km/h in the release of 2026-12-24: 309 km in `se_nvdb_hastighetsgrans`, 77 km in `de_ka_tempozonen`, 0.8 km in `fr_mayenne_limitations`. On 8,674 rows, 2,153 km, of `at_gip_ogd` the publisher gives several limits and an average, and we had chosen one of them. This release leaves the limit empty there; the publisher's words are in `speed_limit_original`. On 18,121 rows of `at_gip_ogd` without a limit for all, `speed_limits` had the general limit for trucks, 70 km/h, though that column is only for limits without a known doubt. It is in `extra` now, as `lorry_limit`.
+  - file: 2026-12-24/open/europe/fr/20r/fr_ign_bdtopo_attributes/road_attributes.parquet
+    short: "**Some surfaces in France and Logan, Australia, and Kentucky's access control in part are our conclusions in the release of 2026-12-24.** `RELEASE-NOTES.md` says which."
+    text: >-
+      **Correction for surface and access control.** In the release of 2026-12-24 `fr_ign_bdtopo_attributes` has `paved` on 72,076 km of motorways, ramps and other kinds of road whose surface the publisher does not give; they had the flag `surface_from_the_road_type`. `au_qld_logan_road_blocks_attributes` has a surface on 8,981 rows, 2,549 km, read from letters that the council does not explain. `us_ky_kytc_all_roads_attributes` has `access_control` `none` on 443,694 rows, 41,673 km, where the state says By Permit. This release leaves all of these empty; the publisher's word or code is in the `_original` column.
+  - file: 2026-12-24/open/europe/fr/58/fr_nievre_trafic/traffic.parquet
+    short: "**The volumes of Nièvre, France, and Zeeland, the Netherlands, in the release of 2026-12-24 are not to be relied on, and they are gone.**"
+    text: >-
+      **Correction for Nièvre and Zeeland.** In the table `fr_nievre_trafic` of the release of 2026-12-24, 656 rows, 4,285 km, the volume is a column whose name points to light vehicles only, taken as that of all vehicles, and `direction` is `both`, which the publisher does not say. In `nl_ze_verkeerstellingen`, 145 rows, 308 km, we had divided the publisher's numbers by 100, because they would be too high otherwise; the publisher does not say it. Without these conclusions neither table has a volume, so they are not in this release.
+  - file: 2026-12-24/open/oceania/au/qld/au_qld_gold_coast_road_segments/road_attributes.parquet
+    short: "**The road numbers of Gold Coast's and Perth's road attributes, and Sacramento County's lengths, in the release of 2026-12-24 are not those of the publisher.**"
+    text: >-
+      **Correction for road numbers and lengths.** In `au_qld_gold_coast_road_segments` (19,719 rows) and `au_wa_perth_road_seal` (651 rows) of the release of 2026-12-24 the number and the name of the road come from the state's lines, not from the city. They are in `extra` now. In `us_sacramento_county_ca_posted_limits` the publisher's length was our own measure (296 rows); it is empty now. The values are unchanged.
+  - file: 2026-12-24/open/europe/fr/37/fr_indre_et_loire_trafics/traffic.parquet
+    short: "**Some names in `extra` of 5 French departments' volumes in the release of 2026-12-24 say more than the department.** `RELEASE-NOTES.md` names them."
+    text: >-
+      **Correction for names in `extra`.** The volumes themselves are unchanged. `fr_indre_et_loire_trafics`: `count_year` is `same_number_in_table_of` now. `fr_finistere_trafics`: `aadt_2020` to `aadt_2024` are `mjatv_n5` to `mjatv_n1`, as in the file. `fr_pyrenees_orientales_comptages`: `heavy_vehicles_pct` is `pourcentag`. `fr_cantal_comptages_2015`: `count_method` only says that a count is permanent, where the department does. `fr_lozere_comptages`: the department describes the volume as "tous véhicules (hors pl)" [all vehicles (without heavy ones)], which is in `vehicles_as_described` now.
+# keys: tables that keep fewer than 99% of their row_key though the publisher's files are the same as in the edition before, each for one edition: {edition: "2027-01-15", source, area, theme, reason}. It means that a rule of ours
+# now cuts or places the rows otherwise, which breaks a public promise: the reason has to say why that was worth it.
+keys:
+  # estimated, not measured
+  - {edition: "2026-12-25.0", source: se_trafikverket_adt, area: SE, theme: traffic, reason: "the volumes now come from the agency's own table of sections, longer rows with their own ids, which says how each volume was made and how sure it is"}
+  - {edition: "2026-12-25.0", source: ca_bc_kamloops_streets_attributes, area: CA-BC, theme: road_attributes, reason: "the direction is new: the publisher's own field says it, and it was `unknown` before; by the rule of ROW-KEY.md such a row gets a new key"}
+  - {edition: "2026-12-25.0", source: ca_ab_edmonton_road_surface, area: CA-AB, theme: road_attributes, reason: "the direction is new: the publisher's own field says it, and it was `unknown` before; by the rule of ROW-KEY.md such a row gets a new key"}
+  - {edition: "2026-12-25.0", source: ca_ab_grande_prairie_city_roads, area: CA-AB, theme: road_attributes, reason: "the direction is new: the publisher's own field says it, and it was `unknown` before; by the rule of ROW-KEY.md such a row gets a new key"}
+  - {edition: "2026-12-25.0", source: jp_mlit_road_census_2021, area: JP-27, theme: traffic, reason: "sections with two cross-sections side by side run both ways and were one-way before; by the rule of ROW-KEY.md such a row gets a new key"}
+  - {edition: "2026-12-25.0", source: jp_mlit_road_census_2021, area: JP-28, theme: traffic, reason: "sections with two cross-sections side by side run both ways and were one-way before; by the rule of ROW-KEY.md such a row gets a new key"}
+  - {edition: "2026-12-25.0", source: jp_mlit_road_census_2021, area: JP-29, theme: traffic, reason: "sections with two cross-sections side by side run both ways and were one-way before; by the rule of ROW-KEY.md such a row gets a new key"}
+  - {edition: "2026-12-25.0", source: uk_nh_pams_network_lanes, area: GB-ENG, theme: road_attributes, reason: "where the publisher's compass direction fits the drawn line, the direction is `forward` and no longer `one_way`; by the rule of ROW-KEY.md such a row gets a new key"}
+  - {edition: "2026-12-25.0", source: ca_bc_kamloops_streets, area: CA-BC, theme: speed_limits, reason: "the direction is new or gone on some rows: it says now what the publisher's own field says and no more; by the rule of ROW-KEY.md such a row gets a new key"}
+  - {edition: "2026-12-25.0", source: ca_on_kitchener_traffic_volumes, area: CA-ON, theme: traffic, reason: "the direction is new or gone on some rows: it says now what the publisher's own field says and no more; by the rule of ROW-KEY.md such a row gets a new key"}
+  - {edition: "2026-12-25.0", source: ca_on_toronto_midblock, area: CA-ON, theme: traffic, reason: "210 places had the line of another stretch, more than 100 m from the count, and have the point of the count now"}
+  - {edition: "2026-12-25.0", source: us_wood_county_wi_roads, area: US-WI, theme: speed_limits, reason: "the direction is new or gone on some rows: it says now what the publisher's own field says and no more; by the rule of ROW-KEY.md such a row gets a new key"}
+  - {edition: "2026-12-25.0", source: au_wa_perth_road_seal, area: AU-WA, theme: road_attributes, reason: "at a junction the area had the line of the cross street and has that of its own road now"}
+# volume_jumps: volumes on small roads that rst/hpms_jump.py stops, though we know where they come from: {source, area, class, reason}.
+volume_jumps: []
+# sorted_columns: columns that rst/sorted_columns.py stops because they look sorted apart from their rows, though we know that they are right: {source, area, theme, column, reason}.
+sorted_columns: []
+# other_side: rows that a publisher marks as the other side of a divided road. They stay in the table and out of every sum of km. HPMS has flags for them, and needs no entry.
+other_side:
+  - {source: us_ky_kytc_all_roads, rows: "extra->>'cardinality' = 'non-cardinal' and extra->>'operation' = 'one side of divided highway'", reason: "Kentucky draws both sides; `cardinality` in `extra` tells them apart"}
+  - {source: nl_rws_inweva_2025, rows: "(extra->>'other_direction')::boolean", reason: "one row for each direction of every road, `one_way`; `other_direction` in `extra` marks one of the two"}
+# own_lanes: sources whose publisher says that the number of lanes on each carriageway of a divided road is that carriageway's own, though rst/opposite_lanes.py finds too few stretches to show it. A comparison that speaks against it still fails.
+own_lanes:
+  - {source: fr_rrn_nombre_voies, reason: "the file is `nombre de voies par chaussée`, and each separate carriageway, right or left, has a row and a number of its own"}
+# drawn_twice: tables of road attributes or volumes whose publisher draws both carriageways of a divided road without telling them apart. `share` is the km of road in a km of line, for the rows that `rows` names, or for all.
+# It goes into `km_once` and `km_one_side` of the index, not into `km`. areas/attribute_measure.py follows the entries with `rows`; pairs of one-way lines it finds by itself.
+drawn_twice:
+  - {source: pt_ip_rede_rodoviaria, rows: "(extra->>'divided')::boolean and coalesce(extra->>'lanes_as_published', '') not in ('1+1', '2+1')", share: 0.5, reason: "a divided road is one row with the lines of both carriageways"}
+  - {source: pt_ip_rede_rodoviaria, rows: "extra->>'lanes_as_published' in ('1+1', '2+1')", share: 0.85, reason: "74 rows, 178 km of line: most are drawn once; 30% of the line has its other half within 60 m"}
+  - {source: es_vc_aforos, rows: "length_m > 1.7 * length_source_m", share: 0.5, reason: "a divided road is one section with the lines of both carriageways: 624 km of line, 314 km by the publisher's own lengths"}
+  - {source: es_vc_aforos, rows: "length_m > 1.1 * length_source_m and length_m <= 1.7 * length_source_m", share: 0.81, reason: "sections that are divided in part: 731 km of line, 592 km by the publisher's own lengths"}
+  - {source: es_castellon_eiel_carreteras, rows: "length_m > 1.7 * length_source_m", share: 0.48, reason: "a divided road is one row with the lines of both carriageways: 488 km of line, 234 km by the publisher's own lengths"}
+  - {source: es_madrid_carriles, share: 0.69, reason: "each direction is a line of its own and no field names the pairs; by distance (20 m) the 2,988 km of line are about 2,060 km of street"}
+# apart: tables of road attributes whose road is more than 1.2 times that of the widest attribute, because the publisher gives one attribute on some roads and another on others. `times` is the most that it may be, a little
+# above what was measured; more fails the check. Slovakia, where each stretch was counted three times, had 3.0. No `times` is asked of a table without a column of ours.
+apart:
+  - {source: mx_inegi_rnc_2026, times: 1.7, reason: "INEGI gives the surface of Carretera and Camino only and the lanes of paved roads and streets only; just Carretera has both. In Nuevo León (1.64, the most) 22,331 km have lanes, 24,633 km a surface and 6,500 km both"}
+  - {source: de_rp_basis_dlm, times: 1.55, reason: "the surface stands on farm tracks only (86,582 km) and the lanes on roads only (40,068 km)"}
+  - {source: de_bw_basis_dlm, times: 1.45, reason: "the surface stands mostly on farm tracks and paths, the lanes on roads"}
+  - {source: de_sl_basis_dlm, times: 1.4, reason: "farm tracks and paths have a surface and no lanes, most municipal streets lanes and no surface"}
+  - {source: de_mv_basis_dlm, times: 1.35, reason: "most municipal roads have either lanes (8,026 km) or a width (4,761 km), and 1,295 km both"}
+  - {source: fi_digiroad_attributes, times: 1.3, reason: "Digiroad has a row for each attribute; in Åland (1.25) the width stands on small roads and the surface and lanes on larger ones"}
+  - {source: nl_wkd_road_width, times: 1.3, reason: "a road has the width of all that is paved or that of the carriageway, by its class; in Limburg (1.23) unpaved roads and motorways have the second"}
+  - {source: it_sicilia_ctr_arco_viario, times: 1, reason: "the publisher gives the width as a class only, which is in `extra` and no column of ours"}
+# thin: columns of road attributes that have a value on less than 0.1% of the road of a table, and are no broken rule of ours all the same. `columns` in their released names, or all of them.
+thin:
+  - {source: us_fhwa_hpms_2024_attributes, reason: "the table has only what 2025 lacks, and widths, medians and shoulders are reported for samples"}
+  - {source: us_fhwa_hpms_2022_attributes, reason: "the table has only what later years lack, and widths, medians and shoulders are reported for samples"}
+  - {source: au_qld_logan_road_blocks_attributes, columns: [surface], reason: "the council explains only one word, SEALED, which stands on one row; the letters are in surface_original"}
+  - {source: de_sh_basis_dlm, columns: [surface], reason: "the state records it on 8 lines"}
+  - {source: us_ma_massdot_road_inventory_2025_attributes, columns: [lane_count_one_direction], reason: "nearly all rows give the lanes of the whole road; 0.4 km give only one side"}
+  - {source: nl_rws_weggeg_attributes, columns: [lane_count_backward], reason: "522 short rows of the side that runs against the line; the others are of the side along it"}
+# split: tables too large for one file go out in a part for each state. `by` is SQL for the state, `left_out` the number of rows without one.
+split:
+  - {source: no_nvdb_fartsgrense, area: "NO", by: "left(lpad(county, 4, '0'), 2)", left_out: 2,
+     note: "Here in a part for each county (fylke). Two rows with neither a municipality nor a line are left out (`source_record_id` 1027023065 and 1027023071)."}
+  - {source: no_nvdb_attributes, area: "NO", by: "left(lpad(county, 4, '0'), 2)", left_out: 0, note: "Here in a part for each county (fylke)."}
+  - {source: au_ga_national_roads_attributes, area: "AU", by: "county", left_out: 0, note: "Here in a part for each state or territory. The part of Western Australia also holds Christmas Island and the Cocos (Keeling) Islands."}
+  - {source: se_nvdb_hastighetsgrans, area: SE, by: county, left_out: 0, note: "Here in a part for each county (län), by a coarse outline: near a border a road can stand in the neighbour's part."}
+  - {source: se_nvdb_slitlager, area: SE, by: county, left_out: 0, note: "Here in a part for each county (län), by a coarse outline: near a border a road can stand in the neighbour's part."}
+  - {source: mx_inegi_rnc_2026, area: MX, by: county, left_out: 0, note: "Here in a part for each state, by a coarse outline: near a border a road can stand in the neighbor's part."}
+  - {source: at_gip_attributes, area: AT, by: "nullif(substr(county, 3, 1), '')", left_out: 1,
+     note: "Here in a part for each state (Bundesland), by the number of the district in the publisher's own table. One row whose district names no state is left out (`source_record_id` strip:24827)."}
+  - {source: nl_wkd_road_width, area: NL, by: county, left_out: 0, note: "Here in a part for each province, by a coarse outline: near a border a road can stand in the neighbor's part."}
+# regions: sources about one state or province whose config has the whole country as its area. They go out under that state.
+regions:
+  - {source: nl_fl_verkeersintensiteiten, area: NL, region: NL-FL}
+  - {source: nl_zh_verkeersintensiteit, area: NL, region: NL-ZH}
+  - {source: nl_ov_verkeersintensiteit, area: NL, region: NL-OV}
+  - {source: nl_ut_verkeersintensiteit_milieu, area: NL, region: NL-UT}
+  - {source: es_cyl_anchura_carreteras, area: ES, region: ES-CL}
+  - {source: es_la_palma_eiel_viario, area: ES, region: ES-CN}
+  - {source: es_madrid_imd, area: ES, region: ES-MD}
+  - {source: es_madrid_imd_2020, area: ES, region: ES-MD}
+  - {source: ie_westmeath_road_width, area: IE, region: IE-WH}
+  - {source: it_lodi_rete_viaria, area: IT, region: IT-25}
+  - {source: pl_kielce_osie_jezdni, area: PL, region: PL-26}
+  - {source: pt_lisboa_trafego, area: PT, region: PT-11}
+texts:
+  - {source: us_md_aadt, text: '(?:TMS|GIS)@mdot\.maryland\.gov', reason: "the offices' own addresses in the state's metadata, which has to be passed on unchanged"}
+  - {source: us_md_aadt_attributes, text: '(?:TMS|GIS)@mdot\.maryland\.gov', reason: "the offices' own addresses in the state's metadata, which has to be passed on unchanged"}
+  - {source: mx_inegi_rnc_2026, text: '[\w.]+@inegi\.org\.mx|buzon@imt\.mx', reason: "offices and staff of INEGI and IMT, named as contacts in INEGI's own metadata, which has to be passed on unchanged"}
+  - {source: mx_inegi_entorno_urbano_2020, text: '[\w.]+@inegi\.org\.mx', reason: "offices and staff of INEGI, named as contacts in INEGI's own metadata, which has to be passed on unchanged"}
+  - {source: fo_us_vegir, text: 'us@us\.fo', reason: "the office's own address on its page of terms, which has to be passed on unchanged"}
+  - {source: fo_us_vegir_attributes, text: 'us@us\.fo', reason: "the office's own address on its page of terms, which has to be passed on unchanged"}
+rows:
+  - {source: us_citrus_county_fl_streets, text: '"source_id":"[^"]*"', reason: "record ids of the 911 standard look like email addresses (number@agency)"}
+  - {source: us_ky_911_centerlines, text: '"source_id":"[^"]*"', reason: "record ids of the 911 standard look like email addresses (RCL_number@agency)"}
+  - {source: us_mclean_county_il_streets, text: '"record_id":"[^"]*"', reason: "record ids of the 911 standard look like email addresses (RCL_number@agency)"}
+  - {source: us_mclean_county_il_streets_attributes, text: '"record_id":"[^"]*"', reason: "record ids of the 911 standard look like email addresses (RCL_number@agency)"}
+  - {source: us_mn_open_centerlines, text: '"segment_id":"[^"]*"', reason: "record ids of the 911 standard look like email addresses (RCL_number@agency)"}
+  - {source: us_mn_open_centerlines_attributes, text: '"segment_id":"[^"]*"', reason: "record ids of the 911 standard look like email addresses (RCL_number@agency)"}
+  - {source: us_fhwa_nbi_2025, text: '@(?:MO\.PAC\.RR|SO?\.STA?)\b', reason: "the inspectors write @ for at: DINKINS DR.@MO.PAC.RR, I93NB@S.ST and I93@SO.STA"}
+  - {source: us_fhwa_nbi_2025_attributes, text: '@(?:MO\.PAC\.RR|SO?\.STA?)\b', reason: "the inspectors write @ for at: DINKINS DR.@MO.PAC.RR, I93NB@S.ST and I93@SO.STA"}
+  - {source: us_wood_county_wi_roads, text: '\bRCLN\d+@co\.wood\.wi\.us', reason: "record ids of the 911 standard look like email addresses (RCLN_number@agency); the county's own id of the road, in route_id"}
+  - {source: fr_ain_bdr_axe, text: 'W:\\+Collaboratif[^"]*', reason: "the département's own remark names a file on its network drive, and is published so"}
+# places: rows outside their country or state by the borders of rst/borders.py (Overture's divisions). With Natural Earth's file the check finds more, because small islands are missing there.
+places:
+  - {source: africa_wb_aicd_roads, area: SD, at_most: 3, reason: "Halaib, claimed by Sudan and Egypt"}
+  - {source: africa_wb_aicd_roads, area: SS, at_most: 2, reason: "coarse roads that cross the border with Sudan"}
+  - {source: sd_wb_aicd_roads, area: SD, at_most: 3, reason: "Halaib, claimed by Sudan and Egypt"}
+  - {source: au_ga_national_roads_attributes, area: AU, at_most: 588, reason: "Christmas Island (314 rows) and the Cocos (Keeling) Islands (274), Australian territories with country codes of their own (CX, CC); the publisher gives them to Western Australia"}
+  - {source: au_ga_national_roads_attributes, area: AU-WA, at_most: 820, reason: "Christmas Island (314 rows) and the Cocos (Keeling) Islands (274), which the publisher gives to Western Australia, and Rottnest Island (232), which the borders lack"}
+  - {source: au_ga_national_roads_attributes, area: AU-QLD, at_most: 422, reason: "islands that the borders lack: Torres Strait (293), Lizard Island (62), off Mackay (41), the Capricorn and Bunker group (26)"}
+  - {source: au_ga_national_roads_attributes, area: AU-SA, at_most: 22, reason: "Spilsby Island in Spencer Gulf, which the borders lack"}
+  - {source: au_ga_national_roads_attributes, area: AU-TAS, at_most: 7, reason: "Deal Island in Bass Strait, which the borders lack"}
+  - {source: us_blm_public_roads_attributes, area: US-MT, at_most: 3, reason: "the Fort Meade byway in South Dakota, which the state office of Montana and the Dakotas looks after"}
+  - {source: us_usfs_national_forest_roads_attributes, area: US-TN, at_most: 1, reason: "Woodlands Trace, one road that goes on into Kentucky"}
+  - {source: us_usfs_national_forest_roads_attributes, area: US-VA, at_most: 1, reason: "Big Branch in Carroll County has a small piece in Colorado in the publisher's own line"}
+  - {source: us_usfs_national_forest_roads_attributes, area: US-ID, at_most: 1, reason: "Elk Creek - McGinnis, in Montana by its line and in Lincoln County, Idaho, by the publisher's field"}
+  - {source: us_usfs_national_forest_roads_attributes, area: US-UT, at_most: 1, reason: "Viewpoint, in Wyoming by its line and in Summit County, Utah, by the publisher's field"}
+  - {source: ss_wb_aicd_roads, area: SS, at_most: 2, reason: "coarse roads that cross the border with Sudan"}
+  - {source: at_gip_attributes, area: AT, at_most: 6, reason: "three pieces in Slovenia, which the publisher's graph includes, each as a road and as its carriageway"}
+  - {source: at_gip_attributes, area: AT-2, at_most: 6, reason: "three pieces in Slovenia, which the publisher's graph includes, each as a road and as its carriageway"}
+  - {source: us_fhwa_nbi_2025, area: US-VI, at_most: 24, reason: "the US Virgin Islands, a territory with a country code of its own (VI), which these borders do not count to the United States"}
+  - {source: us_fhwa_nbi_2025_attributes, area: US-VI, at_most: 24, reason: "the US Virgin Islands, a territory with a country code of its own (VI), which these borders do not count to the United States"}
+  - {source: jp_jartic_traffic_regulations, area: JP-13, at_most: 16, reason: "in Tochigi and Fukushima, the publisher's error, named in the source's known faults"}
+  - {source: fi_digiroad_nopeusrajoitus, area: FI-13, at_most: 1, reason: "a piece of 4 m beyond the border of the region, with the code of Heinävesi (90)"}
+  - {source: fi_digiroad_attributes, area: FI-13, at_most: 3, reason: "a piece of 4 m beyond the border of the region, with the code of Heinävesi (90)"}
+  - {source: fr_ign_bdtopo_attributes, area: FR, at_most: 984, reason: "rows without a commune, in the overseas départements"}
+  - {source: fr_ign_bdtopo_attributes, area: FR-NAQ, at_most: 2, reason: "two pieces in the east of France that have the code of a commune in Vienne (86247)"}
+  - {source: no_nvdb_trafikkmengde, area: "NO", at_most: 2, reason: "off the coast near 67.45 N, 13.55 E"}
+  - {source: africa_wb_aicd_road_attributes, area: SD, at_most: 3, reason: "Halaib, claimed by Sudan and Egypt"}
+  - {source: africa_wb_aicd_road_attributes, area: SS, at_most: 2, reason: "coarse roads that cross the border with Sudan"}
+  - {source: ke_wb_roads, area: KE, at_most: 3, reason: "road E375 in the Ilemi Triangle, administered by Kenya and not in Kenya by these borders"}
+  - {source: ar_provincial_roads_surface, area: AR, at_most: 30, reason: "on the Falkland Islands (Malvinas), which the file includes"}
+  - {source: us_mesa_county_co_roads, area: US-CO, at_most: 23, reason: "I-70 just across the line to Utah, in the county's own file"}
+  - {source: au_nsw_speed_zones, area: AU-NSW, at_most: 225, reason: "Norfolk Island, whose roads the state's file includes, and 12 short pieces in Queensland, named in the source's known faults"}
+  - {source: pe_sutran_speed_cameras, area: PE, at_most: 5, reason: "one wrong place given for five cameras; the rows are flagged place_doubtful"}

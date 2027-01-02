@@ -1,0 +1,1031 @@
+# French sources found on data.gouv.fr on 2026-12-22. Fields: SCHEMA.md.
+- id: fr_eure_et_loir_trafics
+  name: "Sections de comptage du trafic routier"
+  publisher: "Conseil départemental d'Eure-et-Loir"
+  region: "Eure-et-Loir, département roads"
+  kind:
+  - traffic_volume
+  landing_url: https://data.eurelien.fr/explore/dataset/section_trafic_routier/
+  data_url: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/c9a667cc-9c13-45ca-a0d2-40561bd7f9a9.parquet
+  format: "csv, geojson, shapefile; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://data.eurelien.fr/explore/dataset/section_trafic_routier/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Conseil départemental d'Eure-et-Loir, mise à jour du 01/12/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'lov2'. The publisher's own page of the data set gives as \"license\" https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf."
+    read_on: '2026-12-22'
+    how: 'read twice: the record on data.gouv.fr, then the publisher''s own page or catalogue'
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      "Sections de comptage du nombre de véhicules en moyenne journalière annuelle" [count sections, average vehicles a day], with the year, the kind of
+      count and the place of the counter. A few sections at the border take the count of the neighboring département. Who counts the others is not said.
+    url: https://data.eurelien.fr/explore/dataset/section_trafic_routier/
+    read_on: '2026-12-22'
+  geometry: line
+  fields: "mja_tv (all vehicles a day), mja_pl (trucks), pourcentag (% trucks), annee_comp (year of the count), type_compt, axe, plod/absd to plof/absf"
+  size:
+    rows: 870
+    rows_how: rows of the converted table
+    km: 3535
+    km_how: "each road once, twin carriageways as one; 3,536.2 km of line, without the one row that has no usable value. Rows and line lengths were recounted from the raw file with other software (2026-12-22)."
+  populated_pct: null
+  updated: "2026-12-01"
+  cadence: "yearly"
+  coverage_notes: "\"plus de 3400 km sur les 7500 km du réseau routier départemental\": the sections that are counted."
+  quality_notes: "Counts of 2021 to 2025, most of the last three years. One row says 857,989 vehicles with 18 trucks: a slip, left without a value. Some sections at the border take the neighbouring département's count. The publisher does not say whether a volume is that of one or both directions."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: "medium: numbers on every section"
+
+- id: fr_loiret_trafics
+  name: "Trafic routier - Sections de comptage - Département du Loiret - 2025"
+  publisher: "Département du Loiret"
+  region: "Loiret, département roads"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/trafic-routier-sections-de-comptage-departement-du-loiret-2025
+  data_url: https://dcat-server.azurewebsites.net/1742fb942d7b4756b9778c3b3cbc992e/HWglEr-z4Bry_rKQOTINX9gAH4Yu0/download/9aefba693b774755b8bfb7761d1f3bda/4d7ab85f9b9248beadf7704a8e2345ed
+  format: "shapefile, xlsx, WFS"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://dcat.isogeo.com/1742fb942d7b4756b9778c3b3cbc992e/HWglEr-z4Bry_rKQOTINX9gAH4Yu0
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Département du Loiret, mise à jour du 26/11/2026. Tracés des routes : IGN, BD TOPO®, Licence Ouverte 2.0, édition non indiquée.'
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: 'Road lines from the BD TOPO of IGN, itself under Licence Ouverte 2.0, which asks for a credit; the publisher does not say so. Measured 2026-12-23 against the edition of 2026-09-15, 99% of the sampled lines of 5 points or more have more than half of their points within 3 cm of IGN''s.'
+    evidence: "Read for the data set of 2025. data.gouv.fr record: licence id 'lov2'. The département's own catalogue feed says of this data set: \"license\":\"Licence Ouverte v2.0\"."
+    read_on: '2026-12-23'
+    how: 'read twice: the record on data.gouv.fr, then the publisher''s own page or catalogue'
+  origin_of_values:
+    verdict: own
+    said: >-
+      Permanent stations of the département and short counts: "des comptages temporaires sont effectués par les équipes de la DI chaque année" [its own
+      teams make temporary counts every year]. Each section is marked as counted or estimated.
+    url: https://www.data.gouv.fr/datasets/trafic-routier-sections-de-comptage-departement-du-loiret-2025
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "mja_tv (all vehicles a day), mja_pl, p_pl (% trucks), value_type (Comptée or Estimée), type, route, prd/abd to prf/abf"
+  size:
+    rows: 615
+    rows_how: rows of the converted table
+    km: 3504
+    km_how: "each road once, twin carriageways as one; 3,506.0 km of line: 1,705.1 counted, 1,800.8 estimated. The 1.9 km of second carriageway are those measured on the table of 2024. All 615 rows, volumes and line lengths agree with the export of the map service (2026-12-23)."
+  populated_pct: null
+  updated: "2026-11-26"
+  cadence: "yearly"
+  coverage_notes: "The sections of the département's roads for which the base has a volume. Each year is a data set of its own on data.gouv.fr, so look for the next one there; 2024 had 614 sections, 608 of them the same as now, with volumes 1.5% lower in the median."
+  quality_notes: "Counted and estimated sections are told apart. Every section is counted at least once in five years; how the others are estimated is not said. The publisher does not say whether a volume is that of one or both directions."
+  match_notes: null
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority: "medium: numbers on every section"
+
+- id: fr_mayenne_trafics
+  name: "Sections de routes départementales selon le trafic"
+  publisher: "Département de la Mayenne"
+  region: "Mayenne, département roads"
+  kind:
+  - traffic_volume
+  landing_url: https://data.lamayenne.fr/explore/dataset/225300011_sections-routes-departementales-selon-trafic/
+  data_url: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/c384f291-671a-4b68-98ab-6da79f7ee8a1.parquet
+  format: "csv, geojson, shapefile; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://data.lamayenne.fr/explore/dataset/225300011_sections-routes-departementales-selon-trafic/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Département de la Mayenne, mise à jour du 08/12/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'lov2'. The publisher's own page says \"Licence Ouverte v2.0 (Etalab)\"."
+    read_on: '2026-12-22'
+    how: 'read twice: the record on data.gouv.fr, then the publisher''s own page or catalogue'
+  origin_of_values:
+    verdict: own
+    said: >-
+      "Relevé du trafic routier […] par des compteurs permanents ou posés régulièrement selon les routes" [counted by permanent counters or by counters
+      placed regularly], every one to six years by the plan of the département.
+    url: https://data.lamayenne.fr/explore/dataset/225300011_sections-routes-departementales-selon-trafic/
+    read_on: '2026-12-22'
+  geometry: line
+  fields: "traf_majtv (all vehicles a day), traf_nbrepl, traf_pl (% trucks), traf_an (year of the count), traf_type, axe, plod/absd to plof/absf"
+  size:
+    rows: 641
+    rows_how: rows of the converted table
+    km: 3732
+    km_how: "each road once, twin carriageways as one; 3,733.7 km of line, 22.9 of them without a year. Rows and line lengths were recounted from the raw file with other software (2026-12-22)."
+  populated_pct: null
+  updated: "2026-12-08"
+  cadence: "yearly"
+  coverage_notes: "The description names national roads too; the file has D roads only."
+  quality_notes: "Each section has its newest count, of 2011 to 2025, most of 2022 to 2024; 13 sections have a volume and no year. The open export was made in June 2026; the publisher touched the record on 2026-12-08, and whether the data changed then is not known. The publisher does not say whether a volume is that of one or both directions."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: "medium: numbers on every section"
+
+- id: fr_isere_trafics
+  name: "Trafics routiers sur la voirie départementale de l'Isère"
+  publisher: "Département de l'Isère"
+  region: "Isère, département roads, with the motorways and national roads"
+  kind:
+  - traffic_volume
+  landing_url: https://opendata.isere.fr/explore/dataset/d38_reseau_routier_trafic/
+  data_url: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/9d6183dc-f1e5-43af-9a8a-46023459e70c.parquet
+  format: "csv, geojson, shapefile; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://opendata.isere.fr/explore/dataset/d38_reseau_routier_trafic/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Département de l'Isère, mise à jour du 21/12/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'lov2'. The publisher's own page gives as \"license\" https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf."
+    read_on: '2026-12-22'
+    how: 'read twice: the record on data.gouv.fr, then the publisher''s own page or catalogue'
+  geometry: line
+  fields: "tmja_tv (all vehicles a day), pourc_pl (% trucks), annee_ref_tv (year of the figure), source, carte_trafic (edition of the map), route, prd/abd to prf/abf"
+  size:
+    rows: 812
+    rows_how: rows of the converted table
+    km: 3198
+    km_how: "each road once, twin carriageways as one; 3,203.4 km of line: 2,892.4 of département roads, 265.1 of motorway, 45.9 of national road; 287 km of the last two are in fr_tmja_rrn too. Rows and line lengths were recounted from the raw file with other software (2026-12-22)."
+  populated_pct: null
+  updated: "2026-12-21"
+  cadence: "yearly"
+  coverage_notes: "Twelve maps, 2009 to 2019 and 2022, lie on top of each other in the file; only the newest is converted. No map for 2020 and 2021."
+  quality_notes: "Figures are rounded to 50 or 100 and go back to 2010. Motorways and national roads come from their operators and are in fr_tmja_rrn too."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: "medium: numbers on every section"
+
+- id: fr_cotes_d_armor_trafics
+  name: "Trafic routier (par section) sur le réseau départemental costarmoricain de 2025"
+  publisher: "Département des Côtes d'Armor"
+  region: "Côtes-d'Armor, département roads"
+  kind:
+  - traffic_volume
+  landing_url: https://datarmor.cotesdarmor.fr/datasets/trafic-routier-par-section-sur-le-reseau-departemental-costarmoricain-de-2025
+  data_url: https://datarmor.cotesdarmor.fr/data-fair/api/v1/datasets/trafic-routier-par-section-sur-le-reseau-departemental-costarmoricain-de-2025/convert
+  format: "geojson"
+  license:
+    name: Licence Ouverte 1.0 (Etalab)
+    spdx: LicenseRef-Licence-Ouverte-1.0
+    url: https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf
+    dataset_terms_url: https://datarmor.cotesdarmor.fr/datasets/trafic-routier-par-section-sur-le-reseau-departemental-costarmoricain-de-2025
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Département des Côtes d'Armor, mise à jour du 07/07/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'fr-lo', no version. The publisher's own page says \"Licence Ouverte / Open Licence\", no version, and links the text of 2014, which is version 1.0."
+    read_on: '2026-12-22'
+    how: 'read twice: the record on data.gouv.fr, then the publisher''s own page or catalogue'
+  geometry: line
+  fields: "TMJA (all vehicles a day), TMJA_pl, pc_pl (% trucks), the same by direction, type_compteur, axe, plod/absd to plof/absf"
+  size:
+    rows: 326
+    rows_how: rows of the converted table
+    km: 1351
+    km_how: "each road once, twin carriageways as one; 1,365.7 km of line. Rows and line lengths were recounted from the raw file with other software (2026-12-22)."
+  populated_pct: null
+  updated: "2026-07-07"
+  cadence: "a set of its own each year"
+  coverage_notes: "The counted sections of the busier département roads."
+  quality_notes: "One section can have several rows with the same count, for the arms of roundabouts and slip roads."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: "medium: numbers on every section"
+
+- id: fr_toulouse_zones_30
+  name: "Zones 30 - Toulouse Métropole"
+  publisher: "Toulouse Métropole"
+  region: "Toulouse Métropole, city streets"
+  kind:
+  - speed_limit
+  landing_url: https://data.toulouse-metropole.fr/explore/dataset/zones-30/
+  data_url: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/09b3fb14-564c-4ba3-9c19-6a5929d04283.parquet
+  format: "csv, geojson, shapefile; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://data.toulouse-metropole.fr/explore/dataset/zones-30/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Toulouse Métropole, mise à jour du 21/12/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'lov2'. The publisher's own page says \"Licence Ouverte v2.0 (Etalab)\"."
+    read_on: '2026-12-22'
+    how: 'read twice: the record on data.gouv.fr, then the publisher''s own page or catalogue'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The zones of 30 km/h of Toulouse Métropole. A column names the traffic order ("Arrêté de circulation") on about three quarters of the pieces.
+    url: https://data.toulouse-metropole.fr/explore/dataset/zones-30/
+    read_on: '2026-12-22'
+  geometry: line
+  fields: "Type de réglementation (always Zone 30), Arrêté de circulation (number of the order), date in force, street, commune"
+  size:
+    rows: 18328
+    rows_how: rows of the converted table
+    km: 1743
+    km_how: "each road once, twin carriageways as one; 1,777.6 km of line, 1,362.5 of them with the number of an order. Rows and line lengths were recounted from the raw file with other software (2026-12-22)."
+  populated_pct: null
+  updated: "2026-12-21"
+  cadence: "weekly"
+  coverage_notes: "Only streets in a zone 30; other limits are not in it."
+  quality_notes: "About three quarters of the pieces have the number of an order. Seven pieces are there twice and five lie at impossible coordinates in the sea; both are left out."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: "medium: signed limits on city streets, with orders"
+
+- id: fr_alpes_haute_provence_trafics
+  name: "Trafic routier sur les routes départementales des Alpes de Haute-Provence 2021"
+  publisher: "Département des Alpes-de-Haute-Provence"
+  region: "Alpes-de-Haute-Provence, département roads, N85 and N202"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/trafic-routier-les-routes-departementales-des-alpes-haute-provence-2021
+  data_url: https://www.datasud.fr/fr/dataset/datasets/778/resource/932/download/
+  format: "shapefile, WFS"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/api/1/datasets/66fa9a0533b5afe2d5679c84/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Département des Alpes-de-Haute-Provence, mise à jour du 30/09/2024 (édition 2021)"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'lov2'. The page on datasud.fr, the regional portal, shows its text only with JavaScript and was not read."
+    read_on: '2026-12-22'
+    how: 'first reading only: twice the publisher''s record on data.gouv.fr; its page on datasud.fr needs JavaScript'
+  geometry: line
+  fields: "MJA (all vehicles a day), ANNEE (year of the count), AXE, PLOD/ABSD to PLOF/ABSF, SENS_PR (CUMUL: both directions)"
+  size:
+    rows: 396
+    rows_how: rows of the converted table
+    km: 2498
+    km_how: "each road once, twin carriageways as one; 2,505.6 km of line; 84 km of it are national roads. Rows and line lengths were recounted from the raw file with other software (2026-12-22)."
+  populated_pct: null
+  updated: "2021"
+  cadence: "unknown"
+  coverage_notes: "The département's main roads, and the national roads N85 and N202."
+  quality_notes: "Each section has its newest count: 2007 to 2021, two thirds of 2017 or 2019."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: "medium: numbers on every section"
+
+- id: fr_aude_trafics
+  name: "Comptages routiers sur section de voirie départementale de l'Aude"
+  publisher: "Département de l'Aude"
+  region: "Aude, département roads"
+  kind:
+  - traffic_volume
+  landing_url: https://opendata.aude.fr/explore/dataset/cd11_comptage_sections/
+  data_url: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/0743e7a3-a2df-49fb-8ff2-706dd22f1bc9.parquet
+  format: "csv, geojson, shapefile; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://opendata.aude.fr/explore/dataset/cd11_comptage_sections/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Département de l'Aude, mise à jour du 21/12/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'lov2'. The publisher's own page gives as \"license\" https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf."
+    read_on: '2026-12-22'
+    how: 'read twice: the record on data.gouv.fr, then the publisher''s own page or catalogue'
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      "Sections de comptage du trafic routier sur la voirie départementale" [count sections on the département's roads], with the mean of each month. Who
+      counts, and how, is not said.
+    url: https://opendata.aude.fr/explore/dataset/cd11_comptage_sections/
+    read_on: '2026-12-22'
+  geometry: line
+  fields: "MJA (all vehicles a day), the mean of each month, Poids_lourds (% trucks), Annee_comptage, Route, PR and metres of both ends"
+  size:
+    rows: 109
+    rows_how: rows of the converted table
+    km: 1022
+    km_how: "each road once, twin carriageways as one; 1,022.3 km of line. Rows and line lengths were recounted from the raw file with other software (2026-12-22)."
+  populated_pct: null
+  updated: "2026-12-21"
+  cadence: "yearly"
+  coverage_notes: "About 109 sections of the main roads, each year from 2014 to 2025; the newest is converted."
+  quality_notes: "The mean of each month is in the file and not converted. The publisher does not say whether a volume is that of one or both directions."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: "medium: numbers on every section"
+
+- id: fr_maine_et_loire_trafics
+  name: "Niveau de trafic des routes départementales de Maine-et-Loire"
+  publisher: "Département de Maine-et-Loire"
+  region: "Maine-et-Loire, département roads"
+  kind:
+  - traffic_volume
+  landing_url: https://data.maine-et-loire.fr/explore/dataset/224900019_trafic-des-routes-departementales-de-maine-et-loire/
+  data_url: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/90aee4c3-a485-4074-91aa-829a8bca8fd3.parquet
+  format: "csv, geojson, shapefile; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://data.maine-et-loire.fr/explore/dataset/224900019_trafic-des-routes-departementales-de-maine-et-loire/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Département de Maine-et-Loire, mise à jour du 30/09/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'lov2'. The publisher's own page says \"Licence Ouverte v2.0 (Etalab)\"."
+    read_on: '2026-12-22'
+    how: 'read twice: the record on data.gouv.fr, then the publisher''s own page or catalogue'
+  geometry: line
+  fields: "Niveau trafic (a class of vehicles a day), Classe PL (truck class), axe, plod/absd to plof/absf"
+  size:
+    rows: 1881
+    rows_how: rows of the converted table
+    km: 4920
+    km_how: "each road once, twin carriageways as one; 4,924.3 km of line, all with a class and none with a number. Rows and line lengths were recounted from the raw file with other software (2026-12-22)."
+  populated_pct: null
+  updated: "2026-09-30"
+  cadence: "yearly"
+  coverage_notes: "All département roads."
+  quality_notes: "Classes only, 16 of them from \"Inférieur à 500 véh/j\" to \"Supérieur à 30 000 véh/j\"; no number is published, and aadt stays empty."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: "low: ranges, no numbers"
+
+- id: fr_dialog_limitations
+  name: "DiaLog, base de données nationale de la réglementation de circulation: limitations de vitesse"
+  publisher: "Ministère chargé des transports (DGITM), DiaLog"
+  region: "France, the authorities that take part"
+  kind:
+  - speed_limit
+  landing_url: https://transport.data.gouv.fr/datasets/base-de-donnees-nationale-de-la-reglementation-de-circulation
+  data_url: "https://dialog.beta.gouv.fr/api/regulations/datex"
+  format: "DATEX II (XML)"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://transport.data.gouv.fr/api/datasets/64947a4af5faf2f1f9eee299
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'DiaLog (DGITM), base de données nationale de la réglementation de circulation, mise à jour du 22/12/2026. Tracés des routes : IGN, BD TOPO®, Licence Ouverte 2.0, édition non indiquée.'
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: 'The orders come from the authorities. Montpellier''s are left out: its own portal gives its limits under a share-alike licence. Most road lines are those of the BD TOPO of IGN, itself under Licence Ouverte 2.0, which asks for a credit; measured 2026-12-23 against the edition of 2026-09-15, 71% of the sampled lines of 5 points or more have more than half of their points within 3 cm of IGN''s.'
+    evidence: "Record on transport.data.gouv.fr, the national access point: licence 'lov2', resource = this feed. DiaLog's legal notice: \"Sauf mention contraire, tous les contenus de ce site sont sous licence etalab-2.0\". Its terms of use: \"Lorsque l'arrêté est publié, les informations sont disponibles en Open Data\"."
+    read_on: '2026-12-22'
+    how: "read twice: the national access point's record, then DiaLog's own legal notice and terms of use"
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the traffic orders themselves: the ministry's service lets road authorities "numériser leurs arrêtés relatifs à la circulation et au
+      stationnement" [digitize their orders on traffic and parking].
+    url: https://transport.data.gouv.fr/datasets/base-de-donnees-nationale-de-la-reglementation-de-circulation
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "order (number, authority), limit, place, direction, period, exempt or only vehicles"
+  size: {rows: 5144, rows_how: rows of the converted table, km: 6977, km_how: "each road once, whichever orders name it; 7,587 km of line"}
+  populated_pct: null
+  updated: "2026-12-22"
+  cadence: "daily"
+  coverage_notes: "An authority is in it only if it enters its orders: Aveyron 5,040 km, Sarthe 909, Côtes-d'Armor 343, Brest 230, and about 60 towns and others."
+  quality_notes: "From orders. DiaLog says its data have no legal force: only the order counts. Overlaps with fr_brest_vitemax and others. One place of an order of the Melun authority (30 km/h, 155 km of line) is left out, because its line is OpenStreetMap's, whose license is another one, and it names no street."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: "high: official orders, national, daily, growing"
+
+- id: fr_lyon_vitesse
+  name: "Chaussées et trottoirs de la Métropole de Lyon"
+  publisher: "Métropole de Lyon"
+  region: "Lyon and 57 municipalities"
+  kind:
+  - speed_limit
+  landing_url: https://www.data.gouv.fr/datasets/6233be975d2ba3466f431d58/
+  data_url: "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvochausseetrottoir&outputFormat=application/json&SRSNAME=EPSG:4326"
+  format: "WFS, GeoJSON, csv, shapefile"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6233be975d2ba3466f431d58/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Métropole de Lyon, Chaussées et trottoirs, mise à jour du 22/12/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record of the Métropole de Lyon: licence id 'lov2'."
+    read_on: '2026-12-22'
+    how: "read twice, both times the publisher's own record on data.gouv.fr; its portal shows its pages only by script"
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      A column of the metropolis's own inventory of its roadways. Most zones of 30 km/h name their order; where the other limits come from is not said.
+    url: https://www.data.gouv.fr/datasets/6233be975d2ba3466f431d58/
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "limitationvitesse, reglementationzca (zone 30 and others), precisionreglementation (the order), senscirculation, hierarchy, owner, lanes, widths"
+  size: {rows: 37569, rows_how: records of the layer, km: 5249, km_how: "each road once; 5,262 km of line, 612 of them paths and small streets at 5 km/h"}
+  populated_pct: null
+  updated: "2026-12-22"
+  cadence: "continuous"
+  coverage_notes: "Every street of the city region, with motorways, private ways and paths."
+  quality_notes: "615 km of paths, private ways and small streets have 5 km/h and no reason given. On most zones 30 the file names the order."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: "high: every street of France's second city region"
+
+- id: fr_lyon_comptages
+  name: "Comptage Criter de la Métropole de Lyon"
+  publisher: "Métropole de Lyon"
+  region: "Lyon and 57 municipalities"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/56fe663588ee38016ec352f8/
+  data_url: "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvocomptagecriter&outputFormat=application/json&SRSNAME=EPSG:4326"
+  format: "WFS, GeoJSON, csv, shapefile"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/56fe663588ee38016ec352f8/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Métropole de Lyon, Comptage Criter, mise à jour du 22/12/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record of the Métropole de Lyon: licence id 'lov2'."
+    read_on: '2026-12-22'
+    how: "read twice, both times the publisher's own record on data.gouv.fr; its portal shows its pages only by script"
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the city's own sensors: "Ces données sont générées et consolidées par le système Criter (régulation automatisé du trafic routier) de la Direction
+      de la Voirie du Grand Lyon" [made by the traffic control system of the city's road department].
+    url: https://www.data.gouv.fr/datasets/56fe663588ee38016ec352f8/
+    read_on: '2026-12-23'
+  geometry: point
+  fields: "moyennejoursouvrable (mean working day of the reference week), debithorairemax, horairedebitmax, anneereference, nbvoies"
+  size: {rows: 2799, rows_how: records of the layer, km: null}
+  populated_pct: null
+  updated: "2026-12-22"
+  cadence: "yearly"
+  coverage_notes: "Sensors of the traffic control system."
+  quality_notes: "One reference week, generally the busiest of the year, working days only. One way per sensor."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: "medium: dense, but no yearly mean"
+
+- id: fr_grand_est_trafics
+  name: "Démarche CoMPTAGE : données de trafic routier dans le Grand Est, année 2025"
+  publisher: "DREAL Grand Est"
+  region: "Grand Est: eight départements, Alsace, Metz, state roads"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/6a86881f12d905965ba0720b/
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=e15d7316-86e5-4dea-9b27-e05551fd8457&dataType=dataset"
+  format: "shapefile"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6a86881f12d905965ba0720b/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DREAL Grand Est, démarche CoMPTAGE, données 2025, mise à jour du 18/08/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: "Counts of the road owners that signed an agreement to give theirs as open data."
+    evidence: "data.gouv.fr record: licence id 'lov2'. The metadata in the file: \"Licence Ouverte / Open Licence Version 2.0\"."
+    read_on: '2026-12-22'
+    how: "read twice: the record on data.gouv.fr, then the metadata inside the publisher's file"
+  origin_of_values:
+    verdict: own
+    said: >-
+      Supplied by the bodies that keep the roads: "Données 2025 de trafic routier des gestionnaires qui ont signé la convention de mise à disposition de
+      leurs données" [traffic data of the road managers that signed the agreement to share them]. The file names the manager and the kind of count.
+    url: https://www.data.gouv.fr/datasets/6a86881f12d905965ba0720b/
+    read_on: '2026-12-23'
+  geometry: point
+  fields: "TMJA25, NAPL25 and NOPL25 (heavy vehicles), TMJA24, TYP_CPTGE, ROUTE, PR_CPT, SOURCE"
+  size: {rows: 3242, rows_how: records in the file, km: null}
+  populated_pct: null
+  updated: "2026-08-18"
+  cadence: "yearly, a set for each year since 2017"
+  coverage_notes: "Marne, Meuse, Aube, Haute-Marne, Ardennes, Vosges, Moselle, Meurthe-et-Moselle, Alsace, Metz, DIR Est."
+  quality_notes: "Temporary counts are most of it. The place is moved onto the state's road map. The counts are of both directions together, except on 45 divided roads, where each direction is a road of its own. For the 240 places of the City of Metz and for two on D9 and D603 it is not known (`direction` is unknown). Many names of Metz end in (E) or (S), which the publisher does not explain; on 48 streets both stand side by side with different counts, so each may be one direction only."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: "high: a whole region, all of 2025"
+
+- id: fr_ile_de_france_trafics
+  name: "Trafic routier moyen journalier des véhicules légers et poids lourds en Île-de-France (2022-2024)"
+  publisher: "DRIEAT Île-de-France"
+  region: "Paris region without the City of Paris"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/6acd76efb4375ca63e4ef0eb/
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=bbaa9a88-7aac-4ff4-aa76-b73160ac9e71&dataType=dataset"
+  format: "shapefile"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6acd76efb4375ca63e4ef0eb/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DRIEAT Île-de-France, trafic routier moyen journalier 2022-2024, mise à jour du 12/10/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: "Counts of the road owners. Those of the City of Paris are left out: the city gives its own under a share-alike licence (ODbL)."
+    evidence: "data.gouv.fr record: licence id 'lov2'. The metadata in the file: \"Licence Ouverte / Open Licence Version 2.0\"."
+    read_on: '2026-12-22'
+    how: "read twice: the record on data.gouv.fr, then the metadata inside the publisher's file"
+  origin_of_values:
+    verdict: own
+    said: >-
+      Worked out by the state's regional office from counts "collectées en 2024 auprès des gestionnaires de voirie en Île-de-France" [collected in 2024 from
+      the bodies that keep the roads]. Specialized firms make most of the short counts for these bodies.
+    url: https://www.data.gouv.fr/datasets/6acd76efb4375ca63e4ef0eb/
+    read_on: '2026-12-23'
+  geometry: point
+  fields: "tmj, tmjo (working day), tmj_pl (heavy), sens, date_debut, date_fin, note (reliability), proprietai"
+  size: {rows: 3550, rows_how: records in the file, km: null}
+  populated_pct: null
+  updated: "2026-10-12"
+  cadence: null
+  coverage_notes: "State motorways and roads (DIRIF) and the roads of seven départements."
+  quality_notes: "Each direction is a row. About half the counts are of one week. The publisher's mark says how reliable a count is."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: "high: the largest city region, by direction"
+
+- id: fr_haute_garonne_trafics
+  name: "Comptage routier sur la voirie départementale en Haute-Garonne"
+  publisher: "Conseil départemental de la Haute-Garonne"
+  region: "Haute-Garonne, département roads"
+  kind:
+  - traffic_volume
+  landing_url: https://data.haute-garonne.fr/explore/dataset/comptage-routier-sur-la-voirie-departementale/
+  data_url: "https://hydra.s3.rbx.io.cloud.ovh.net/parquet/19883358-47b3-4cc2-a96a-52454b61b685.parquet"
+  format: "csv, geojson, shapefile; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://data.haute-garonne.fr/explore/dataset/comptage-routier-sur-la-voirie-departementale/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Conseil départemental de la Haute-Garonne, mise à jour du 22/12/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'lov2'. The publisher's own page links ETALAB-Licence-Ouverte-v2.0.pdf as its licence."
+    read_on: '2026-12-22'
+    how: "read twice: the record on data.gouv.fr, then the publisher's own page or catalogue"
+  origin_of_values:
+    verdict: own
+    said: >-
+      "Ces données sont recueillies et analysées par la Direction des routes du Département" [collected and analyzed by the département's road office]: 100
+      permanent stations, 268 places counted in turn and others as needed.
+    url: https://data.haute-garonne.fr/explore/dataset/comptage-routier-sur-la-voirie-departementale/
+    read_on: '2026-12-23'
+  geometry: point
+  fields: "tmja, year, share of trucks, kind of count, road, distance mark"
+  size: {rows: 5767, rows_how: rows of the export, km: null}
+  populated_pct: null
+  updated: "2026-12-22"
+  cadence: "yearly"
+  coverage_notes: "3,879 sites."
+  quality_notes: "Counts of 2005 to 2025; the newest of a site is often old. Only 169 sites are permanent counters. At the 3,710 others somebody counted for about a week; whether that was adjusted to the year is not said. The first and last day are given for four fifths of them."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: "medium: one département, dense"
+
+- id: fr_sarthe_trafics
+  name: "Le trafic moyen journalier annuel en Sarthe"
+  publisher: "Conseil départemental de la Sarthe"
+  region: "Sarthe, département roads"
+  kind:
+  - traffic_volume
+  landing_url: https://data.sarthe.fr/explore/dataset/227200029_trafic-moyen-journalier-annuel/
+  data_url: "https://hydra.s3.rbx.io.cloud.ovh.net/parquet/59cf45eb-3394-45b1-8123-01d05d3a31e5.parquet"
+  format: "csv, geojson, shapefile; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://data.sarthe.fr/explore/dataset/227200029_trafic-moyen-journalier-annuel/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Conseil départemental de la Sarthe, mise à jour du 16/10/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'lov2'. The publisher's own page: \"Licence Ouverte v2.0 (Etalab)\"."
+    read_on: '2026-12-22'
+    how: "read twice: the record on data.gouv.fr, then the publisher's own page or catalogue"
+  origin_of_values:
+    verdict: own
+    said: >-
+      "Mis à jour annuellement par le Département de la Sarthe" [updated every year by the département]. Each site names its kind of count: permanent, in
+      turn or single. Who counts is not said in so many words.
+    url: https://data.sarthe.fr/explore/dataset/227200029_trafic-moyen-journalier-annuel/
+    read_on: '2026-12-23'
+  geometry: point
+  fields: "tv_last, pl_last, year, kind of count, road, distance mark"
+  size: {rows: 1442, rows_how: rows of the export, km: null}
+  populated_pct: null
+  updated: "2026-10-16"
+  cadence: "yearly"
+  coverage_notes: "1,442 sites."
+  quality_notes: "The newest count of each site: 1996 to 2025, 855 of them from 2021 on."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: "medium: one département"
+
+- id: fr_loire_atlantique_trafics
+  name: "Trafic des routes départementales de Loire-Atlantique"
+  publisher: "Département de Loire-Atlantique"
+  region: "Loire-Atlantique, département roads"
+  kind:
+  - traffic_volume
+  landing_url: https://data.loire-atlantique.fr/explore/dataset/224400028_trafic-routes-departementales-de-loire-atlantique/
+  data_url: "https://hydra.s3.rbx.io.cloud.ovh.net/parquet/9675b072-d805-4a88-a0b7-6322a9e5bddc.parquet"
+  format: "csv, geojson, shapefile; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://data.loire-atlantique.fr/explore/dataset/224400028_trafic-routes-departementales-de-loire-atlantique/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Département de Loire-Atlantique, mise à jour du 04/05/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'lov2'. The publisher's own page: \"Licence Ouverte-LO\", with a link to ETALAB-Licence-Ouverte-v2.0.pdf."
+    read_on: '2026-12-22'
+    how: "read twice: the record on data.gouv.fr, then the publisher's own page or catalogue"
+  origin_of_values:
+    verdict: own
+    said: >-
+      "Le Département possède 43 stations de comptages" [the département has 43 count stations] and counts at about 130 more places a year, a week in each
+      quarter.
+    url: https://data.loire-atlantique.fr/explore/dataset/224400028_trafic-routes-departementales-de-loire-atlantique/
+    read_on: '2026-12-23'
+  geometry: point
+  fields: "TMJA and TMJO, all and heavy vehicles, for the year and each quarter; the section's ends"
+  size: {rows: 1921, rows_how: rows of the export, km: null}
+  populated_pct: null
+  updated: "2026-05-04"
+  cadence: "yearly"
+  coverage_notes: "About 530 sites; the file names the section each holds for, but has no lines."
+  quality_notes: "Counts of 2013 to 2025. Most sites are counted one week in each quarter."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: "medium: one département"
+
+- id: fr_cannes_vitesse
+  name: Zones 30, limitations à 30 et zones de rencontre
+  publisher: Mairie de Cannes
+  region: Cannes, city streets
+  kind:
+  - speed_limit
+  landing_url: https://www.data.gouv.fr/datasets/limitation-de-vitesse-voies
+  data_url: null
+  format: geojson, by hand in a browser
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/limitation-de-vitesse-voies
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Mairie de Cannes, mise à jour du 01/12/2026
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: '"Licence Ouverte / Open Licence version 2.0" on the page of the data set; the record at data.gouv.fr has the id lov2.'
+    read_on: '2026-12-23'
+    how: read on the publisher's page of this data set, by a person in a browser
+  origin_of_values:
+    verdict: own
+    said: The city lists its own 30 zones, streets limited to 30 and "zones de rencontre".
+    url: https://www.data.gouv.fr/datasets/limitation-de-vitesse-voies
+    read_on: '2026-12-23'
+  geometry: line
+  fields: type (ZONE30, LIMITE A 30, ZONE 20 DE RENCONTRE), nom_voie, sectvoie (from where to where), nom_quartier, observations
+  size:
+    rows: 282
+    rows_how: features of the file
+    km: 83
+    km_how: length of the lines
+  populated_pct: 100
+  updated: '2026-12-01'
+  cadence: null
+  coverage_notes: Only streets at 30 or 20; nothing is said of the rest.
+  quality_notes: 'Names of zones, no numbers: 30 for ZONE30 and LIMITE A 30, 20 for "ZONE 20 DE RENCONTRE".'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: one city, low limits only'
+
+- id: fr_hauts_de_seine_trafics
+  name: "Comptages routiers sur la voirie départementale"
+  publisher: "Département des Hauts-de-Seine"
+  region: "Hauts-de-Seine, département roads, with some of the state's"
+  kind:
+  - traffic_volume
+  landing_url: https://opendata.hauts-de-seine.fr/explore/dataset/comptages-routiers-sur-la-voirie-departementale/
+  data_url: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/7c234bd8-e15e-4b68-8114-ba401fafd2bf.parquet
+  format: "csv, geojson, shapefile; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 1.0 (Etalab)
+    spdx: LicenseRef-Licence-Ouverte-1.0
+    url: https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf
+    dataset_terms_url: https://opendata.hauts-de-seine.fr/explore/dataset/comptages-routiers-sur-la-voirie-departementale/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Département des Hauts-de-Seine, mise à jour du 01/08/2025"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: "The volumes of the state's roads come from its road office DIRIF."
+    evidence: "data.gouv.fr record: licence id 'fr-lo', no version. The publisher's own page links the text of 2014 (Licence_Ouverte.pdf), which is version 1.0."
+    read_on: '2026-12-23'
+    how: 'read twice: the record on data.gouv.fr, then the publisher''s own page'
+  geometry: line
+  fields: "TMJA (all vehicles a day) in all and by direction, TMJO (working day), peak hours, year and kind of the count, LIMITATION DE VITESSE at the counter"
+  size: {rows: 351, rows_how: rows of the converted table, km: 365, km_how: "measured 2026-12-23: 365.0 km of line, none drawn twice; 26.5 km of them lie within 15 m of fr_tmja_rrn, mostly motorways"}
+  populated_pct: null
+  updated: "2025-08-01"
+  cadence: "yearly"
+  coverage_notes: "17 of 368 sections were never counted and are left out. 19 sections, 49 km, are the state's."
+  quality_notes: "Counts of 2006 to 2023, half of them of 2023; most last a quarter of a year, every three years. The limit in the file is the one at the counter, not of the whole section, so it is in extra only."
+  match_notes: "285 sites of fr_ile_de_france_trafics lie beside 153 of the sections: the same counters in part, so do not add up."
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: "medium: numbers on every main road of a dense area"
+
+- id: fr_gard_trafics
+  name: "Les Trafics Moyens Journaliers Annuels mesurés sur le réseau routier départemental du Gard"
+  publisher: "Département du Gard"
+  region: "Gard, département roads"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/les-trafics-moyens-journaliers-annuels-mesures-sur-le-reseau-routier-departemental-du-gard/
+  data_url: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/69584212-8ff0-40d3-b82d-2d5d2890bff7.parquet
+  format: "csv, geojson, gpkg, sql; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/les-trafics-moyens-journaliers-annuels-mesures-sur-le-reseau-routier-departemental-du-gard/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Département du Gard, mise à jour du 19/12/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr is where the département publishes; its record there: licence id 'lov2', and the page says Licence Ouverte 2.0."
+    read_on: '2026-12-23'
+    how: 'read twice on data.gouv.fr: the record, then the page. The département has no page of its own for it'
+  geometry: point
+  fields: "tmja_tous_vehicules, tmja_poids_lourds, pourcentage_tmja_poids_lourds, annee, numero_route, pr_abs, type_comptage"
+  size: {rows: 194, rows_how: rows of the converted table, km: null}
+  populated_pct: null
+  updated: "2026-12-19"
+  cadence: "yearly"
+  coverage_notes: "194 count sites on a network of about 4,600 km."
+  quality_notes: "Newest count of each site, 2021 to 2025. The page does not say whether both directions are together."
+  match_notes: null
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: "medium: official counts, renewed every year"
+
+- id: fr_hautes_pyrenees_trafics
+  name: "Comptages routiers sur Routes Départementales dans les Hautes-Pyrénées"
+  publisher: "Département des Hautes-Pyrénées"
+  region: "Hautes-Pyrénées, département roads"
+  kind:
+  - traffic_volume
+  landing_url: https://opendata.ha-py.fr/explore/dataset/departementdeshautespyrenees_comptages_routiers/
+  data_url: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/0e152077-d2dd-4b78-a9da-5c75c38dd6c9.parquet
+  format: "csv, geojson, shapefile; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://opendata.ha-py.fr/explore/dataset/departementdeshautespyrenees_comptages_routiers/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Département des Hautes-Pyrénées, mise à jour du 13/03/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'lov2'. The publisher's own page says \"Licence Ouverte v2.0 (Etalab)\"."
+    read_on: '2026-12-23'
+    how: 'read twice: the record on data.gouv.fr, then the publisher''s own page'
+  geometry: point
+  fields: "Moyenne Journaliere Annuelle Tous Véhicules, % de Poids Lourds, Année, Route, Point de mesure"
+  size: {rows: 49, rows_how: rows of the converted table, km: null}
+  populated_pct: null
+  updated: "2026-03-13"
+  cadence: "yearly"
+  coverage_notes: "49 count sites."
+  quality_notes: "Newest count of each site, 2021 to 2025. The page does not say whether both directions are together."
+  match_notes: null
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: "low: few sites"
+
+- id: fr_vaucluse_trafics
+  name: "Comptages permanents sur le réseau routier du Département de Vaucluse depuis 1996"
+  publisher: "Conseil départemental de Vaucluse"
+  region: "Vaucluse, département roads"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/comptages-permanents-sur-le-reseau-routier-du-departement-de-vaucluse-depuis-1996/
+  data_url: https://www.datasud.fr/fr/dataset/datasets/1353/resource/4981/download/
+  format: "geojson, WFS"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/api/1/datasets/6604055954e02689088c8f69/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Département de Vaucluse, mise à jour du 11/03/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record, taken over from the regional portal DataSud: licence id 'lov2'. DataSud's own page is built by JavaScript and was not read."
+    read_on: '2026-12-23'
+    how: 'one place only: the record on data.gouv.fr, read twice'
+  geometry: point
+  fields: "mja_tv (all vehicles a day), taux_pl, debit_pl, annee, section_co, nom_route_"
+  size: {rows: 111, rows_how: rows of the converted table, km: null}
+  populated_pct: null
+  updated: "2026-03-11"
+  cadence: "yearly"
+  coverage_notes: "Permanent counters only."
+  quality_notes: "Newest count of each counter; the file has every year since 1996, 728 of its 3,098 rows without a number. The record does not say whether both directions are together."
+  match_notes: null
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: "low: few sites, but a series of 30 years"
+
+- id: fr_mulhouse_zones_30
+  name: "Zones 30 sur Mulhouse et Habsheim"
+  publisher: "Mulhouse Alsace Agglomération, Ville de Mulhouse"
+  region: "Mulhouse and Habsheim, city streets"
+  kind:
+  - speed_limit
+  landing_url: https://data.mulhouse-alsace.fr/explore/dataset/68224_zones30_mulhouse/
+  data_url: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/43b5dd61-d4bb-488d-84ac-587583858d4a.parquet
+  format: "csv, geojson, shapefile; Parquet made by data.gouv.fr"
+  license:
+    name: Licence Ouverte 1.0 (Etalab)
+    spdx: LicenseRef-Licence-Ouverte-1.0
+    url: https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf
+    dataset_terms_url: https://data.mulhouse-alsace.fr/explore/dataset/68224_zones30_mulhouse/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Ville de Mulhouse, mise à jour du 14/04/2026"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: "data.gouv.fr record: licence id 'fr-lo', no version. The publisher's own page links the text of 2014 (Licence_Ouverte.pdf), which is version 1.0."
+    read_on: '2026-12-23'
+    how: 'read twice: the record on data.gouv.fr, then the publisher''s own page'
+  geometry: line
+  fields: "VITESSE_LIMITE, NOM_RUE, DELIMITATION, NUM_ARRETE, DATE_ARRETE, DATE_FIN_ARRETE_TEMP"
+  size: {rows: 754, rows_how: rows of the converted table, km: 154}
+  populated_pct: null
+  updated: "2026-04-14"
+  cadence: null
+  coverage_notes: "Only streets in a zone 30; other limits are not in it."
+  quality_notes: "All streets of Mulhouse have the date of the order, 1972 to 2026, and most its number; the 93 of Habsheim have neither. Five stretches with an order for some months of 2021 are left out."
+  match_notes: null
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: "medium: signed limits on city streets, with orders"

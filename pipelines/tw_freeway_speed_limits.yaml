@@ -1,0 +1,59 @@
+# Taiwan, all national freeways: the limit of 20 sections in words, from the Freeway Bureau. No lines, and most sections have only one kilometre post ("north of km 155"), so there are no lengths and no km.
+# Some sections lie inside others: freeway 1 has 100 south of km 356, then 80 south of km 371 and 60 south of km 373. Read them in the order of the file, the last one that fits holds.
+# Three notes stand below the table: signs decide at roadworks; lorries over 20 tonnes have 90 where the row has 100 or 110; at the ends of the freeways the limit goes down in steps that only the signs show.
+# robots.txt closes the file to scripts, so a person downloaded it at the `by_hand` page into raw/tw_freeway_speed_limits/by_hand/ (2026-12-23).
+id: tw_freeway_speed_limits
+extensions: [encodings]                   # Big5
+geometry: none
+
+fetch:
+  method: file
+  by_hand: https://data.gov.tw/dataset/40476
+  files:
+    sections.csv: "file://$RST_DATA/raw/tw_freeway_speed_limits/by_hand/*.csv"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://data.gov.tw/dataset/40476", says: ['政府資料開放授權條款']}
+  licence.html: {url: "https://data.gov.tw/license", says: ['不限目的、時間及地域', '改作']}
+
+read: >-
+  select row_number() over () as n, * from read_csv('{dir}/sections.csv', header=false, skip=1, auto_detect=false, delim=',', quote='"', encoding='BIG5', parallel=false,
+  columns={'road': 'VARCHAR', 'section': 'VARCHAR', 'speed': 'VARCHAR'})
+
+columns:
+  source_record_id: "concat_ws(':', road, section)"
+  road_name: road
+  road_ref: "replace(road, '號', '')"
+  route_id: road
+  # The publisher does not say whether the limit holds for one or both directions. One text names a direction (National Freeway 3A, see the flag).
+  direction: "'unknown'"
+  functional_class_original: "'國道'"     # national freeway
+  year: "null"                            # the publisher names none
+
+extra:
+  section: section                        # in Chinese; 以北 north of, 以南 south of, 以西 west of, 以東 east of, 全線 the whole freeway
+  order_in_file: n
+  lorries_over_20_t: "case when speed in ('100', '110') then 90 end"   # note 2 below the table
+
+flags:
+  other_limit_on_line: road = '國道3甲'   # 70 from km 4.2 to km 3.8 westbound, in the text
+
+tables:
+  speed_limits:
+    where: regexp_matches(coalesce(speed, ''), '^\d+$')    # not the three notes
+    unit: km/h
+    value: speed
+    basis: "'unknown'"                    # the table does not say whether a limit is signed; note 1 says that signs decide
+    valid_range: [30, 110]
+
+areas: {TW: }
+
+expected:                                 # rows with a number, counted with Python's csv
+  speed_limits: {rows: select 20}
+
+sample:
+  against: the same file, split by a regular expression and not read as a table (one download by hand)
+  max_offset_m: 0
+  sql: >-
+    select x[1] || ':' || x[2] as id, x[3], null::geometry from (select regexp_extract_all(line, '("[^"]*"|[^,]+)') as x from read_csv('{dir}/sections.csv', columns={'line': 'VARCHAR'}, header=false, auto_detect=false, delim='\t', quote='', escape='', encoding='BIG5'))
+    where id in ({ids})

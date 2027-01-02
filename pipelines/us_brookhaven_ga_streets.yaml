@@ -1,0 +1,66 @@
+# Streets of Brookhaven, Georgia.
+# SPEEDLIMIT has no definition, so the basis is unknown.
+id: us_brookhaven_ga_streets
+
+fetch:
+  method: arcgis
+  page_rows: 500
+  layers:
+    roads:
+      url: https://maps.brookhavenga.gov/arcgis/rest/services/BaseLayers/MapServer/1
+      columns: FULLNAME,ROADCLASS,ONEWAYDIR,SPEEDLIMIT,STROUTE
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/14f7a543d5ff427cb92c4042a7b2ec48?f=json", says: ['creativecommons.org/licenses/by/4.0/']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, FULLNAME VARCHAR, ROADCLASS VARCHAR, ONEWAYDIR VARCHAR, SPEEDLIMIT DOUBLE, STROUTE VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, 'DeKalb County' as county_name, nullif(trim(ROADCLASS), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where SPEEDLIMIT > 0),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, SPEEDLIMIT) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, SPEEDLIMIT) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(FULLNAME), '')
+  direction: "case trim(ONEWAYDIR) when 'From-To' then 'forward' when 'To-From' then 'backward' else 'unknown' end"
+  road_type: "case when trim(ONEWAYDIR) in ('From-To', 'To-From') then 'one_way' end"
+  functional_class_original: class
+  geometry: line
+
+extra:
+  state_route: nullif(trim(STROUTE), '')
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when SPEEDLIMIT = floor(SPEEDLIMIT) then SPEEDLIMIT::int::varchar else SPEEDLIMIT::varchar end"
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-GA: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 3620}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://maps.brookhavenga.gov/arcgis/rest/services/BaseLayers/MapServer/1/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPEEDLIMIT", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SPEEDLIMIT::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SPEEDLIMIT DOUBLE))[]'}))

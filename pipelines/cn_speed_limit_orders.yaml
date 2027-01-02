@@ -1,0 +1,87 @@
+# China, speed limits of named roads by six orders (通告) of state offices: expressways of Inner Mongolia (batches 1 and 5 of 2024), Shandong (2022) and Hubei (2023), 14 streets of Wuhan (2021), one tunnel in Beijing (2021).
+# There is no license: Article 5(1) of the Copyright Law leaves resolutions, decisions, orders and other documents of an administrative nature of state organs out of copyright.
+#
+# NO LINES AND NO COORDINATES, on purpose: road number, names of the ends, kilometer posts as printed. China's Surveying and Mapping Law, its rules for maps and the list of secrets stand in the way of lines and coordinates (handback/win-china.md).
+# A section has a row for each kind of vehicle, and one for its tunnels where the order gives them another limit (flag tunnels_only; where the tunnels are is not said, so these rows have no length). Limits that Hubei's table prints as unchanged
+# are not here, only what the order sets. Inner Mongolia's orders say that signs prevail at interchanges, tunnels and dangerous stretches.
+# The two pages for Inner Mongolia are copies at a district of Hohhot and at the police of Tongliao, the one for Shandong at the police of Liaocheng; the transport department's own page (jtt.shandong.gov.cn) has the same text, with the table as a picture.
+id: cn_speed_limit_orders
+geometry: none
+converter: rst.orders
+
+fetch:
+  method: file
+  files:
+    order_nm_1.html: http://www.xinchengqu.gov.cn/bmrl/bmxx/202404/t20240415_1685948.html
+    order_nm_5.html: https://gaj.tongliao.gov.cn/xwzx/tzgg/202404/t20240422_710023.html
+    order_shandong.html: http://gaj.liaocheng.gov.cn/channel_lc_sgajjtglzck7137/doc_6448ed27391004f8b9edf934.html
+    order_hubei.html: http://gat.hubei.gov.cn/bmdt/tzgg/202304/t20230411_4620019.shtml
+    order_wuhan.html: https://gaj.wuhan.gov.cn/jmzx/jqfb/202102/t20210207_1631820.html
+    order_beijing.html: https://jtgl.beijing.gov.cn/jgj/jgxx/gsgg/jttg/bjsgajgajtgljtg/10953307/index.html
+
+licence_evidence:                         # the law, not a license
+  copyright_law_5.html: {url: "https://fgw.sh.gov.cn/ys-zscq-1.3.10-h5/20241223/265389bfb11044e7997b1d2ef10d3b3c.html", says: ['本法不适用于', '国家机关的决议、决定、命令和其他具有立法、行政、司法性质的文件']}
+
+orders:
+  table: cn_speed_limit_orders
+  of: limits
+  pdf:                                    # the pages as they were read; another text stops the conversion
+    order_nm_1.html: 83dc96ea1f385f65684eda51fe5c353ac2c726fecddf4d804f02e3372847427d
+    order_nm_5.html: 553d89e394ab6b1ad0ca754e0d5e279051779d06dd76b5f46d1900586201c81e
+    order_shandong.html: 8fdc09653dca700d77a8438cccde90226e8a9babad4c7f8a293253f5fb51b86a
+    order_hubei.html: 1dc0409e79d4a4c9f1ae196607a85d36a8088dd7a1ed87e546faf060943eec47
+    order_wuhan.html: 957b6bcb9db41606c425d3897ab1db8460dcd0c6fd3a3d717a37ce3e0016650b
+    order_beijing.html: 91c8fc0cdf6d86bf5d16c451c1c3383d00183f35dd37ca459e68869c235eaa42
+
+read: select 1 as nothing                 # the converter puts the rows here
+
+columns:
+  source_record_id: id
+  road_name: road
+  road_ref: road_ref
+  route_id: road_ref
+  route_from: km_from::double
+  route_to: km_to::double
+  # The publisher does not say whether the limit holds for one or both directions. The text names the road and no direction.
+  direction: "'unknown'"
+  length_source_m: case when not coalesce(part like '%隧道%', false) then coalesce(printed_km::double, km_to::double - km_from::double) * 1000 end
+  functional_class: case when road_ref is not null then 'expressway' end
+  year: left(in_force, 4)
+
+extra:
+  province: province
+  section: section
+  part_of_the_section: part
+  vehicles: vehicles_en
+  vehicles_original: vehicles
+  limit_before: before
+  issuer: issuer
+  issuer_en: issuer_en
+  order: '"order"'
+  order_date: order_date
+  in_force_since: in_force
+  note: note
+
+flags:
+  geometry_missing: "true"
+  other_vehicles_only: for_cars = 'no'
+  tunnels_only: coalesce(part like '%隧道%', false)
+  inner_lanes_only: coalesce(part like '%车道%', false)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: '"limit"'
+    basis: "'unknown'"                    # set by order for this road; whether signs say the same is not known
+    valid_range: [60, 120]
+
+areas: {CN: }
+
+expected:                                 # the second reading
+  speed_limits: {rows: select count(*) from second_reading}
+
+sample:
+  against: the second reading of the same pages, by a program, made without the first
+  max_offset_m: 0
+  sql: select id, value, null::geometry from second_reading where id in ({ids})

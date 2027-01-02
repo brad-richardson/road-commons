@@ -1,0 +1,580 @@
+# Collection plan, Canada. primary: broadest usable source; fill: in order, sources that add roads the primary lacks.
+# status is for the primary; each fill has its own. ready = redistribution allowed, checked twice; share_alike = the same, but the license is share-alike, so the data is not republished (DECISIONS.md, 3);
+# check_licence = the terms are not clear; blocked = see blocked_by.
+# New km is a source's km minus the primary's, so it assumes the primary's roads are inside the source.
+- area: CA-ON
+  name: Ontario
+  themes:
+    speed_limit:
+      primary:
+        id: ca_on_orn_speed_limit
+        coverage: 257,727 km, all classes; 50 km/h on 110,022 km and 80 km/h on 99,994 km, so many are statutory
+        coverage_from: measured on the converted lines, 2026-12-21
+      status: ready
+      skipped:
+      - id: ca_on_kenora_roads
+        reason: 343 km, and the city is in the provincial table; no licence stated on the layer
+      - id: ca_on_mto_orn_speed_web
+        reason: older copy of the same table; its lines help check the join
+      - id: ca_on_mississauga_school_zones
+        reason: already in the provincial table
+      note: Converted, with the lines of the Ontario Road Network.
+    traffic_volume:
+      primary:
+        id: ca_on_mto_volumes
+        coverage: provincial highways to 2010, 43,328 rows
+        coverage_from: catalogue
+      status: ready
+      fill:
+      - id: ca_on_toronto_midblock
+        adds: 2,345 km of streets in Toronto, the newest count at 14,461 places
+        why: city streets
+        status: ready
+      - id: ca_on_ottawa_midblock
+        adds: 418 places in Ottawa
+        why: city streets
+        status: check_licence
+      - id: ca_on_sudbury_traffic_counts
+        adds: 1,687 km in Greater Sudbury, 2017 projected by the city; 152 km with a value of 2018 to 2022
+        why: all streets of a city
+        status: ready
+      - id: ca_on_kitchener_traffic_volumes
+        adds: 979 km in Kitchener, years mixed, 293 km of 2003
+        why: all streets of a city
+        status: ready
+      - id: ca_on_durham_region_aadt
+        adds: 849 km of regional roads in Durham, 2024
+        why: recent counts on a whole network
+        status: ready
+      - id: ca_on_peel_traffic_count_stations
+        adds: 521 stations on regional roads in Peel, 256 of them of 2024
+        why: recent counts
+        status: ready
+      - id: ca_on_barrie_traffic
+        adds: the newest count at 5,949 places in Barrie, 2000 to 2026
+        why: city streets
+        status: ready
+      - id: ca_on_barrie_road_segment_aadt
+        adds: 600 km of streets in Barrie with a volume of unknown year
+        why: lines, where the counts are points
+        status: ready
+      - id: ca_on_ottawa_volumes_2024_2025
+        adds: 742 places in Ottawa in 2025, 895 in 2024
+        why: newer years of ca_on_ottawa_midblock
+        status: check_licence
+      - id: ca_on_brampton_traffic_volumes
+        adds: 'Brampton, not opened: the server did not answer'
+        why: city streets
+        status: check_licence
+      - id: ca_on_hamilton_average_daily_traffic
+        adds: 2,350 places in Hamilton, 2000 to 2024
+        why: city streets
+        status: check_licence
+      - id: ca_on_london_traffic_volumes
+        adds: 854 km in London
+        why: city streets
+        status: check_licence
+      - id: ca_on_burlington_aadt
+        adds: 355 km in Burlington, 2022
+        why: city streets
+        status: check_licence
+      - id: ca_on_niagara_regional_road_volumes
+        adds: regional roads in Niagara, 2025, not opened
+        why: recent counts
+        status: check_licence
+      - id: ca_on_mto_volumes_1988_2024
+        adds: 16,549 km of provincial highways, every year to 2024
+        why: 14 years newer than the primary
+        status: blocked
+        blocked_by: Crown copyright allows non-commercial use only; ask the ministry
+      - id: ca_on_mto_historical_aadt
+        adds: 15,512 km of provincial highways on lines
+        why: the lines the tables lack
+        status: check_licence
+      - id: ca_on_haldimand_roads_needs_study
+        adds: 1,328 km in Haldimand
+        why: a rural county
+        status: blocked
+        blocked_by: the terms forbid passing it on
+      - id: ca_on_waterloo_region_aadt
+        adds: 578 km of regional roads in Waterloo, 2022
+        why: regional roads
+        status: ready
+      - id: ca_on_oshawa_aadt
+        adds: 119 km of streets in Oshawa, 2019 to 2025
+        why: city streets
+        status: ready
+      - id: ca_on_oxford_county_traffic
+        adds: 192 places in Oxford County, 2024 to 2027
+        why: county roads
+        status: ready
+      skipped:
+      - id: ca_on_simcoe_county_aadt
+        reason: 857 km of county roads, a PDF; no licence stated on the layer
+      - id: ca_on_grey_county_aadt
+        reason: 829 km of county roads; no licence stated on the layer
+      - id: ca_on_brantford_aadt
+        reason: 528 km; no licence stated on the layer
+      - id: ca_on_sault_ste_marie_aadt
+        reason: 513 km; no licence stated on the layer
+      - id: ca_on_woolwich_wilmot_wellesley_aadt
+        reason: 445 km; no licence stated on the layer
+      - id: ca_on_dufferin_county_aadt
+        reason: 319 km; no licence stated on the layer
+      - id: ca_on_essex_county_traffic
+        reason: 236 rows of 2019; no licence stated on the layer
+      note: The only province-wide volumes, and 16 years old.
+    observed_speed:
+      primary:
+        id: ca_on_toronto_midblock
+        coverage: 9,639 places in Toronto
+        coverage_from: catalogue
+      status: ready
+      fill:
+      - id: ca_on_toronto_wys
+        adds: radar signs near schools
+        why: extra sites, but the signs change behaviour
+        status: ready
+- area: CA-QC
+  name: Québec
+  themes:
+    speed_limit:
+      primary:
+        id: ca_qc_rqrr
+        coverage: 145,751 km, every road in service, all with a limit; 15,253 km are likely defaults, the rest is not told apart
+        coverage_from: measured on the full file
+      status: ready
+      fill:
+      - id: ca_qc_montreal_speed_limits
+        adds: 4,060 km of Montréal's streets, posted; they replace the province's limits there
+        why: the city's own limits; they differ from the province's on 14% of the km, mostly 40 instead of 50
+        status: ready
+      skipped:
+      - id: ca_qc_quebec_city_roads
+        reason: city roads already in the provincial file; use as a check
+      - id: ca_qc_other_city_speed
+        reason: city roads already in the provincial file; use as a check
+      note: Province-wide since September 2026.
+    traffic_volume:
+      primary:
+        id: ca_qc_mtmd_aadt
+        coverage: 24,390 km, 4,574 of 7,943 provincial sections
+        coverage_from: measured on the converted lines, 2026-12-22
+      status: ready
+      fill:
+      - id: ca_qc_montreal_counts
+        adds: intersection counts in Montréal
+        why: city streets
+        status: ready
+      - id: ca_qc_gatineau_counts
+        adds: Gatineau, not opened
+        why: city streets
+        status: ready
+      skipped:
+      - id: ca_qc_haut_saint_laurent_djma
+        reason: 1,143 km, but the values come from StreetLight Data
+    observed_speed:
+      primary:
+        id: ca_qc_montreal_travel_times
+        coverage: Montréal segments 2016 to 2019, not opened
+        coverage_from: catalogue
+      status: blocked
+      blocked_by: the city file host returned 403 with a maintenance page on 2026-12-21; try again in a browser
+      fill: []
+- area: CA-SK
+  name: Saskatchewan
+  themes:
+    speed_limit:
+      primary:
+        id: ca_statcan_nrn
+        coverage: 210,589 km, 87.6% of 299,124 segments
+        coverage_from: measured on the converted lines, 2026-12-21
+      status: ready
+      skipped:
+      - id: ca_sk_road_network
+        reason: 'the province''s own source of the same roads, 210,450 km; probably fresher, and by class: 160,635 km are
+          grid roads at 80 km/h, the rural default'
+      note: Many round values may be statutory.
+    traffic_volume:
+      primary:
+        id: ca_sk_volume_map
+        coverage: a PDF map, no data
+        coverage_from: catalogue
+      status: blocked
+      blocked_by: only a PDF; ask the ministry for the table
+      fill:
+      - id: ca_sk_sgi_adt_sections
+        adds: 22,687 km of numbered highways by section, 2023, in the tables of a PDF
+        why: the whole numbered network, without lines
+        status: check_licence
+      - id: ca_sk_saskatoon_roads
+        adds: 497 km of streets in Saskatoon with a volume; the layer also has limits on 2,409 km
+        why: city streets
+        status: check_licence
+      skipped:
+      - id: ca_sk_prince_albert_aadt
+        reason: 77 km; no licence stated on the layer
+    observed_speed:
+      primary: null
+      status: none
+- area: CA-AB
+  name: Alberta
+  themes:
+    speed_limit:
+      primary:
+        id: ca_ab_calgary_speed_limits
+        coverage: 2,470 km in Calgary that differ from the default of 40
+        coverage_from: measured on the converted lines, 2026-12-22
+      status: ready
+      fill:
+      - id: ca_ab_edmonton_speed_zones
+        adds: 1,784 km in Edmonton with a limit of their own, 3,502 km at the by-law default
+        why: another city; marks default against posted
+        status: ready
+      - id: ca_ab_municipal_roads
+        adds: about 25,400 km in eight counties and towns
+        why: nothing provincial exists
+        status: check_licence
+      - id: ca_ab_strathcona_county_roads
+        adds: 2,405 km in Strathcona County, 1,486 of them likely defaults
+        why: another county, with an open licence
+        status: ready
+      - id: ca_ab_cochrane_roads
+        adds: 330 km in Cochrane
+        why: another town, with an open licence
+        status: ready
+      - id: ca_ab_lethbridge_streets
+        adds: 801 km in the city of Lethbridge
+        why: another city
+        status: blocked
+        blocked_by: 'an unlimited indemnity in the terms: out, decided on 2026-12-23'
+      - id: ca_ab_grande_prairie_county
+        adds: '5,375 km in the County of Grande Prairie: 879 km of public roads with a value of their own, 938 km of private roads, 3,558 km of likely defaults'
+        why: the largest county layer with a clear licence
+        status: ready
+      - id: ca_ab_vermilion_river_roads
+        adds: 3,521 km in the County of Vermilion River, 2,838 of them at 80
+        why: another county
+        status: check_licence
+      - id: ca_ab_bonnyville_md_roads
+        adds: 2,876 km in the M.D. of Bonnyville, 2,214 of them at 80
+        why: another county
+        status: check_licence
+      - id: ca_ab_lac_la_biche_roads
+        adds: 1,182 km in Lac La Biche County
+        why: another county
+        status: check_licence
+      - id: ca_ab_leduc_streets
+        adds: 267 km in the city of Leduc, 115 of them no likely default
+        why: another city
+        status: ready
+      - id: ca_ab_grande_prairie_city_speed_limits
+        adds: 164 km in the city of Grande Prairie
+        why: limits that the by-law sets apart from the general one
+        status: ready
+      note: 'No provincial limits: 8 provincial map services and the open data catalogue checked.'
+    traffic_volume:
+      primary:
+        id: ca_ab_traffic_volumes
+        coverage: 28,583 km, all provincial highways
+        coverage_from: measured on the converted lines
+      status: ready
+      fill:
+      - id: ca_ab_calgary_volumes
+        adds: 334 main-road segments in Calgary
+        why: city streets
+        status: ready
+      - id: ca_ab_edmonton_aawdt
+        adds: 4,245 sites in Edmonton
+        why: city streets
+        status: ready
+      skipped:
+      - id: ca_ab_sturgeon_county_aadt
+        reason: 652 km of county roads; no licence stated on the layer
+    observed_speed:
+      primary:
+        id: ca_ab_edmonton_speed_signs
+        coverage: feedback signs in Edmonton
+        coverage_from: catalogue
+      status: ready
+- area: CA-MB
+  name: Manitoba
+  themes:
+    speed_limit:
+      primary:
+        id: ca_mb_winnipeg_speed_limits
+        coverage: 695 km of posted limits in Winnipeg, and 2,946 km at the general limit of 50
+        coverage_from: measured on the converted lines, 2026-12-22
+      status: ready
+      fill:
+      - id: ca_mb_speed_limit_regulations
+        adds: about 590 stretches of provincial road in the words of the regulations, no lines
+        why: the only provincial limits; each has to be placed from its text; the copyright page is closed to scripts
+        status: check_licence
+      - id: ca_mb_springfield_roads
+        adds: 1,327 km in the municipality of Springfield, 929 of them at one value
+        why: a rural municipality
+        status: check_licence
+      - id: ca_mb_master_road_centreline_2026
+        adds: 1,170 km in a rural municipality
+        why: another one
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: ca_mb_winnipeg_counts
+        coverage: 10,681 studies in Winnipeg
+        coverage_from: catalogue
+      status: ready
+      fill:
+      - id: ca_mb_mhtis_flow
+        adds: 17,898 km of provincial highways, counts of 2023 to 2025
+        why: the whole provincial network
+        status: check_licence
+      skipped:
+      - id: ca_mb_traffic_report
+        reason: PDF report without a licence
+    observed_speed:
+      primary: null
+      status: none
+- area: CA-NB
+  name: New Brunswick
+  themes:
+    speed_limit:
+      primary:
+        id: ca_nb_nbrn
+        coverage: 17,961 km, 15,001 of them from signs and by-laws
+        coverage_from: measured on the converted lines, 2026-12-22
+      status: ready
+      skipped:
+      - id: ca_statcan_nrn
+        reason: the same roads, all but 64 km, without the source of each limit
+    traffic_volume:
+      primary:
+        id: ca_nb_traffic_counts
+        coverage: 638 points on provincial highways
+        coverage_from: catalogue
+      status: ready
+      skipped:
+      - id: ca_nb_edmundston_aadt
+        reason: 263 points; no licence stated on the layer
+      - id: ca_nb_miramichi_traffic_count
+        reason: 242 points; no licence stated on the layer
+    observed_speed:
+      primary: null
+      status: none
+- area: CA-PE
+  name: Prince Edward Island
+  themes:
+    speed_limit:
+      primary:
+        id: ca_statcan_nrn
+        coverage: 5,958 km, 80.4% of 19,465 segments
+        coverage_from: measured on the converted lines, 2026-12-21
+      status: ready
+    traffic_volume:
+      primary:
+        id: ca_pe_traffic_volumes
+        coverage: 3,462 km of highways, 644 sections, 2018
+        coverage_from: length field of the table
+      status: check_licence
+      note: The Open Government Licence of the province is named; its text is behind a bot check.
+    observed_speed:
+      primary: null
+      status: none
+- area: CA-NS
+  name: Nova Scotia
+  themes:
+    speed_limit:
+      primary:
+        id: ca_ns_halifax_speed_limits
+        coverage: 4,734 km in Halifax, 2,371 of them likely defaults
+        coverage_from: measured on the converted lines, 2026-12-22
+      status: ready
+    traffic_volume:
+      primary:
+        id: ca_ns_traffic_volumes
+        coverage: 6,677 km of provincial highway
+        coverage_from: measured on the converted lines, 2026-12-22
+      status: ready
+      fill:
+      - id: ca_ns_halifax_traffic_studies
+        adds: 6,507 studies with a volume at 4,020 places in Halifax
+        why: city streets
+        status: ready
+    observed_speed:
+      primary:
+        id: ca_ns_halifax_traffic_studies
+        coverage: Halifax studies with an 85th percentile speed; share not measured
+        coverage_from: catalogue
+      status: ready
+      fill:
+      - id: ca_ns_traffic_volumes
+        adds: 676 rows with an 85th percentile speed
+        why: highways outside Halifax
+        status: ready
+- area: CA-BC
+  name: British Columbia
+  themes:
+    speed_limit:
+      primary:
+        id: ca_bc_surrey_road_centrelines
+        coverage: 1,915 km in Surrey, 1,380 of them likely defaults
+        coverage_from: measured on the converted lines, 2026-12-22
+      status: ready
+      fill:
+      - id: ca_bc_kamloops_streets
+        adds: '1,431 km in Kamloops: 600 km with a value of their own, 621 km of likely defaults, 210 km of unexplained low values'
+        why: another city
+        status: ready
+      - id: ca_bc_prince_george_roads
+        adds: 901 km in Prince George, 639 of them likely defaults
+        why: another city
+        status: ready
+      - id: ca_bc_vancouver_30_zones
+        adds: 250 km of 30 km/h streets in Vancouver
+        why: another city
+        status: ready
+      - id: ca_bc_crd_roads
+        adds: 3,990 km in Greater Victoria
+        why: the largest layer found
+        status: check_licence
+      - id: ca_bc_squamish_roads
+        adds: 599 km in Squamish
+        why: another town
+        status: check_licence
+      - id: ca_bc_maple_ridge_roads
+        adds: 549 km in Maple Ridge
+        why: another city; the licence adds the city's Terms of Use, which allow only non-commercial use
+        status: check_licence
+      - id: ca_bc_abbotsford_road_centre_lines
+        adds: 223 km of truck routes in Abbotsford
+        why: another city
+        status: ready
+      skipped:
+      - id: ca_bc_coquitlam_roads
+        reason: 'Coquitlam, km not measured; the licence is stated on the item, but 50 km/h stands on 2,906 of 3,211 rows, a likely default'
+      - id: ca_bc_mission_roads
+        reason: 351 km in Mission; no licence stated on the layer
+      - id: ca_bc_sechelt_roads
+        reason: 143 km in Sechelt; no licence stated on the layer
+      - id: ca_bc_qualicum_beach_roads
+        reason: 113 km in Qualicum Beach; no licence stated on the layer
+      - id: ca_bc_comox_roads
+        reason: 110 km in Comox; no licence stated on the layer
+      note: No provincial limits. The Digital Road Atlas has none, and the ministry sign inventory (275,857 signs) leaves the number blank on all 9,530 speed signs.
+    traffic_volume:
+      primary:
+        id: ca_bc_traffic_volumes
+        coverage: yearly volumes to 2010
+        coverage_from: catalogue
+      status: ready
+      fill:
+      - id: ca_bc_tdp_segments
+        adds: 4,351 km of provincial highways, 2012
+        why: lines
+        status: blocked
+        blocked_by: needs the written permission of the province
+      - id: ca_bc_tdp_count_sites
+        adds: 915 count sites, 2016 to 2025, 208 of them permanent
+        why: the only recent provincial counts
+        status: blocked
+        blocked_by: needs the written permission of the province
+      - id: ca_bc_victoria_traffic_volume
+        adds: 2,158 stretches of street in Victoria, to 2026
+        why: city streets; lines drawn beside the street; the city's server answered with an error on 2026-12-23
+        status: check_licence
+      - id: ca_bc_white_rock_traffic_volume_counts
+        adds: 107 places in White Rock
+        why: city streets; open, licence read once, small
+        status: check_licence
+      - id: ca_bc_kamloops_traffic_counts
+        adds: 242 places in Kamloops, 2012 to 2025
+        why: city streets
+        status: check_licence
+      skipped:
+      - id: ca_bc_surrey_average_daily_traffic
+        reason: 154 km with a value, 2009 to 2018; the licence field is empty
+      - id: ca_bc_vancouver_counts
+        reason: locations more than values
+    observed_speed:
+      primary: null
+      status: none
+- area: CA-NL
+  name: Newfoundland and Labrador
+  themes:
+    speed_limit:
+      primary:
+        id: ca_nl_happy_valley_goose_bay_roads
+        coverage: 264 km in Happy Valley-Goose Bay
+        coverage_from: measured, in the catalogue
+      status: check_licence
+      fill:
+      - id: ca_nl_corner_brook_roads
+        adds: 223 km in Corner Brook
+        why: another town
+        status: check_licence
+      - id: ca_nl_conception_bay_south_roads
+        adds: 65 km in Conception Bay South
+        why: another town
+        status: check_licence
+      note: Only towns. The provincial open data site returns a web page instead of data; the federal road file has no limits here.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: CA-YT
+  name: Yukon
+  themes:
+    speed_limit:
+      primary:
+        id: ca_yt_whitehorse_ng911_roads
+        coverage: 453 km around Whitehorse, 248 of them at the general limit of 50. The older figure of 1,855 km counted the same roads four times
+        coverage_from: measured on the converted table, 2026-12-24
+      status: check_licence
+      fill:
+      - id: ca_yt_trondek_roads_speed_limit
+        adds: 1,518 km around Dawson
+        why: another part of the territory
+        status: check_licence
+      note: The road network of GeoYukon itself has surface and lanes, no limits.
+      skipped:
+      - id: ca_yt_whitehorse_911_roads
+        reason: the same data on a map server, without a license
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: CA-NT
+  name: Northwest Territories
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: The territorial map server did not respond; an ArcGIS search found nothing.
+    traffic_volume:
+      primary:
+        id: ca_nt_traffic_volume_data
+        coverage: about 60 highway counters
+        coverage_from: catalogue
+      status: check_licence
+      note: The Open Government Licence of the territories is named; its address leads to a page without the text.
+    observed_speed:
+      primary: null
+      status: none
+- area: CA-NU
+  name: Nunavut
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS search only; nothing found.
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none

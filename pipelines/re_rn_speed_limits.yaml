@@ -1,0 +1,56 @@
+# Réunion, limits on the national roads, from the region's road information system. Divided roads have a line per carriageway.
+# robots.txt closes the address to scripts, so a person downloaded the file at the `by_hand` page into raw/re_rn_speed_limits/by_hand/ (2026-12-24).
+id: re_rn_speed_limits
+
+fetch:
+  method: file
+  by_hand: https://data.regionreunion.com/explore/dataset/limitations-vitesse-rn-lareunion/
+  files:
+    limitations.geojson: "file://$RST_DATA/raw/re_rn_speed_limits/by_hand/*.geojson"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://data.regionreunion.com/explore/dataset/limitations-vitesse-rn-lareunion/", says: ['"license": "https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf"']}
+
+read: select * exclude geom, geom as line from ST_Read('{dir}/limitations.geojson')
+
+columns:
+  source_record_id: objectid
+  road_ref: numero
+  route_id: axe
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  direction: "case cote when 'Centre' then 'both' else 'one_way' end"
+  length_source_m: longueur
+  year: "2024"                            # "Dernière mise à jour : août 2024"
+  geometry: line
+
+extra:
+  carriageway: "case cote when 'Droite' then 'right' when 'Gauche' then 'left' end"
+  changed_on: date_modif::date
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(vitesse_m::int not in (20, 30, 50, 80, 90, 110, 130), false)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: vitesse_m::varchar
+    # The source does not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "'unknown'"
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {RE: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/limitations.geojson')) where (p->>'vitesse_m') is not null"
+
+sample:
+  against: the same file read as JSON, not with GDAL (one download by hand; the portal has no second copy open to scripts)
+  max_offset_m: 0.05
+  sql: >-
+    select (f->'properties'->>'objectid') as id, (f->'properties'->>'vitesse_m'), ST_GeomFromGeoJSON(f->'geometry')
+    from (select unnest(json_extract(content, '$.features[*]')) as f from read_text('{dir}/limitations.geojson')) where id in ({ids})

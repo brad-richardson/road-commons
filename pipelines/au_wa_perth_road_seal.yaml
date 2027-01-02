@@ -1,0 +1,67 @@
+# City of Perth, Western Australia, width of the road seal, inner city. The city publishes AREAS of the seal with its own length and width. The line here is that of the state's road register (Main Roads WA, legal speed limits, CC BY 4.0),
+# cut with the area plus 2 m: the longest piece of one road. The state's id and name of that road are not the city's word on its area, so they stand in `extra` as `line_of_road_id` and `line_of_road_name` and not as the row's own. The width is the city's number, nothing is computed. A piece must run along the area: at most 1.3 times its length, and at least 0.7 times its length or 3 times its width; other areas are left out.
+# SEAL_ID begins with the name of the area's road ("MurraySt20SEA01S"). At a junction the cross street is often the longer piece, so the pieces of the area's own road come first, by the first five letters of the name;
+# Nelson Avenue is not Nelson Crescent. Where the register has no road of that name in the area, another is taken from 40 m on (Barrack Street goes on as Beaufort Street), since that is no crossing.
+# Areas with a width of 0 have none. The seal is all that is paved between the kerbs, parking lanes too.
+id: au_wa_perth_road_seal
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services7.arcgis.com/v8XBa2naYNQGOjlG/arcgis/rest/services/INF_RD_ROADSEAL_PV/FeatureServer/0
+    lines:                                # the road lines of Main Roads WA, as in au_wa_legal_speed_limits
+      url: https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/RIVN_Legal_Speed_Limit_RIMS/FeatureServer/0
+      where: LG_NO = '124'
+      columns: OBJECTID,ROAD,ROAD_NAME,COMMON_USAGE_NAME,CWY,LG_NO
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://catalogue.data.wa.gov.au/api/3/action/package_show?id=mrwa-legal-speed-limits", says: ['"license_id": "cc-by"', 'Creative Commons Attribution 4.0']}
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/c7d23a59564448ffaf0962772f945639?f=json", says: ['Attribution 4.0 International (CC BY 4.0)']}
+
+read: >-
+  with a as (select p->>'OBJECTID' as o, p, ST_MakeValid(ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:4326', 'EPSG:28350')) as area from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where json_type(g) = 'OBJECT' and (p->>'SEAL_WIDTH_M')::double > 0), l as (select (p->>'OBJECTID')::bigint as id, concat_ws(':', p->>'ROAD', p->>'CWY') as road, coalesce(nullif(trim(p->>'COMMON_USAGE_NAME'), ''), p->>'ROAD_NAME') as name, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:4326', 'EPSG:28350') as l from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/lines.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where json_type(g) = 'OBJECT' and json_type(g->'coordinates'->0) = 'ARRAY'),
+  u as (select o, road, ST_Union_Agg(l order by id) as lines from a join l on ST_Intersects(l, area) group by o, road),
+  cut as (select o, road, unnest(ST_Dump(ST_LineMerge(ST_CollectionExtract(ST_Intersection(lines, ST_Buffer(area, 2)), 2)))).geom part from u join a using (o)),
+  names as (select road, min(name) as name from l group by road),
+  own as (select o, road, part, left(regexp_replace(lower(name), '[^a-z]', '', 'g'), 5) = left(regexp_replace(lower(p->>'SEAL_ID'), '[^a-z]', '', 'g'), 5) and not (p->>'SEAL_ID' like 'NelsonAve%' and name = 'Nelson Cr') as own from cut join names using (road) join a using (o)),
+  best as (select * from own where own or ST_Length(part) >= 40 qualify row_number() over (partition by o order by own desc, ST_Length(part) desc, road, ST_AsText(part)) = 1)
+  select p, road, (select min(name) from l where l.road = best.road) as road_name, ST_Transform(part, 'EPSG:28350', 'EPSG:4326') as line from best join a using (o)
+  where ST_Length(part) <= 1.3 * greatest((p->>'SEAL_LENGTH_M')::double, ST_Area(area) / greatest((p->>'SEAL_WIDTH_M')::double, 2)) and (ST_Length(part) >= 0.7 * (p->>'SEAL_LENGTH_M')::double or ST_Length(part) >= 3 * greatest((p->>'SEAL_WIDTH_M')::double, 5))
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  direction: "'unknown'"                  # the state's register has it for its line, at the end of line_of_road_id; the city says nothing
+  length_source_m: (p->>'SEAL_LENGTH_M')::double
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      paved_width_m: {value: "(p->>'SEAL_WIDTH_M')::double", unit: m, valid_range: [2, 60]}
+    extra:
+      line_of_road_id: road               # the state's, of the line that is drawn
+      line_of_road_name: road_name
+      asset_number: nullif(trim(p->>'SEAL_ID'), '')
+      area_m2: (p->>'SEAL_AREA_SQM')::double
+
+areas: {AU-WA: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 644, values: {paved_width_m: select 644}}
+
+sample:                                   # the live area cut with the live lines of its road
+  against: the live service of the city and that of the state, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.1
+  requests:
+    live: {key: source_record_id, url: "https://services7.arcgis.com/v8XBa2naYNQGOjlG/arcgis/rest/services/INF_RD_ROADSEAL_PV/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SEAL_ID,SEAL_WIDTH_M", outSR: 3857, f: geojson}}
+    live_lines: {key: "chr(39) || split_part(extra->>'line_of_road_id', ':', 1) || chr(39)", url: "https://services2.arcgis.com/cHGEnmsJ165IBJRM/arcgis/rest/services/RIVN_Legal_Speed_Limit_RIMS/FeatureServer/0/query", params: {where: "LG_NO = '124' and ROAD in ({ids})", outFields: "OBJECTID,ROAD,CWY,ROAD_NAME,COMMON_USAGE_NAME", outSR: 3857, f: geojson}}
+  sql: >-
+    with a as (select p->>'OBJECTID' as o, p, ST_MakeValid(ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:28350')) as area from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where json_type(g) = 'OBJECT' and (p->>'SEAL_WIDTH_M')::double > 0), l as (select (p->>'OBJECTID')::bigint as id, concat_ws(':', p->>'ROAD', p->>'CWY') as road, coalesce(nullif(trim(p->>'COMMON_USAGE_NAME'), ''), p->>'ROAD_NAME') as name, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:28350') as l from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live_lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where json_type(g) = 'OBJECT' and json_type(g->'coordinates'->0) = 'ARRAY'),
+    u as (select o, road, ST_Union_Agg(l order by id) as lines from a join l on ST_Intersects(l, area) group by o, road),
+    cut as (select o, road, unnest(ST_Dump(ST_LineMerge(ST_CollectionExtract(ST_Intersection(lines, ST_Buffer(area, 2)), 2)))).geom part from u join a using (o)),
+    names as (select road, min(name) as name from l group by road),
+    own as (select o, road, part, left(regexp_replace(lower(name), '[^a-z]', '', 'g'), 5) = left(regexp_replace(lower(p->>'SEAL_ID'), '[^a-z]', '', 'g'), 5) and not (p->>'SEAL_ID' like 'NelsonAve%' and name = 'Nelson Cr') as own from cut join names using (road) join a using (o)),
+    best as (select * from own where own or ST_Length(part) >= 40 qualify row_number() over (partition by o order by own desc, ST_Length(part) desc, road, ST_AsText(part)) = 1)
+    select o, 'paved_width=' || (p->>'SEAL_WIDTH_M')::double, ST_Transform(part, 'EPSG:28350', 'EPSG:4326') from best join a using (o) join mine m on m.id = o and m.route_id = best.road

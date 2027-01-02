@@ -1,0 +1,65 @@
+# Brussels region, "Axes de rues": lanes in each direction for every street segment, on the segments of the regional map UrbIS. Bruxelles Mobilité does not say how or when the lanes were counted.
+# - bm_lanes, "Le nombre de voies selon le sens du segment séparé par un signe '+' avec le nombre de voies en sens inverse. S'il y a une voie en site propre, ces voies sont mises entre parenthèses":
+#   1+1(1) is one lane along the line, one against it, and a lane of its own for bus or tram. left_lanes and right_lanes are the publisher's own reading of it without the brackets, and these are used;
+#   the whole code is in extra.lanes_code. Paths (114) and tram tracks (116) are left out. No field says whether lanes are marked: 1+1 stands on every ordinary street with two directions (786 of 1,990 km), so there it may only mean that.
+# - "v", "V" (left_lanes -1) and 0 are no number of lanes: paths, squares and pedestrian streets. A segment with lanes in brackets only (bus or tram, 107 km) has no lane for all, and is left out too.
+# - average_width and min_width are 0 on every row, so there is no width. `speed` is the zone of be_bru_ville30, which has the limits of the same segments.
+# The page says: "Ce jeux de données est (partiellement) limité. Si vous souhaitez utiliser ces données en tant que service, vous devez ajouter un bearer token". This is not the service but one download by the page's own link, which
+# asks for nothing. The links on the page name the layer brr_segments_direction; it has the columns of the whole data set, the lanes included.
+# Codes: https://data.mobility.brussels//data/attributevalues/?tid=code_sa_morphology (and code_sa_direction, code_sa_typology, network_admin), linked from the page.
+id: be_bru_street_axes_lanes
+
+fetch:
+  method: file
+  files:
+    axes.geojson: "https://data.mobility.brussels/geoserver/bm_network/wfs?service=wfs&version=1.1.0&request=GetFeature&typeName=bm_network:brr_segments_direction&outputFormat=json&srsName=EPSG:3812"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://data-mobility.irisnet.be/info/017bb0f5-7c19-437c-9830-df4e12f897b2/", says: ['https://creativecommons.org/publicdomain/zero/1.0">CC0', 'bm_network:brr_segments_lanes', 'typeName=bm_network:brr_segments_direction']}
+
+read: >-
+  select * exclude geom, ST_Transform(case when len(ST_Dump(geom)) = 1 then (ST_Dump(geom))[1].geom else geom end, 'EPSG:3812', 'EPSG:4326') as line
+  from ST_Read('{dir}/axes.geojson') where morphology::int not in (114, 116)
+
+columns:
+  source_record_id: gid
+  route_id: urbis_id                      # street segment of UrbIS, as in be_bru_ville30
+  road_ref: nullif(nat_road_id, '0')
+  # 2 and 3 are both "sens unique" in the publisher's list, so `one_way`; the code is in extra. Along the line is most likely 2: on 1,545 of 1,562 bent one-way pieces of roundabouts traffic then goes round to the left, as it must
+  direction: "case one_way::int when 1 then 'both' when 2 then 'one_way' when 3 then 'one_way' else 'unknown' end"
+  road_type: "case when morphology::int in (107, 108) then 'ramp' end"
+  functional_class: "case when morphology::int = 101 then 'motorway' end"
+  functional_class_original: typology
+  length_source_m: length
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: case when left_lanes::int >= 0 and left_lanes::int + right_lanes::int > 0 then left_lanes::int + right_lanes::int end, valid_range: [1, 10]}
+      lanes_forward: {value: case when left_lanes::int > 0 then left_lanes end, valid_range: [1, 10]}
+      lanes_backward: {value: case when right_lanes::int > 0 then right_lanes end, valid_range: [1, 10]}
+    extra:
+      lanes_code: bm_lanes
+      direction_code: one_way::int
+      road_authority: admin               # REG region, MUN municipality, 33 municipality under article 33, VLA Flanders, IBGE Brussels Environment, PRIV private
+      morphology_code: morphology
+
+areas: {BE-BRU: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  road_attributes:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/axes.geojson')) where p->>'morphology' not in ('114', '116') and ((p->>'left_lanes')::int > 0 or (p->>'right_lanes')::int > 0)"
+    values:
+      lanes: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/axes.geojson')) where p->>'morphology' not in ('114', '116') and ((p->>'left_lanes')::int > 0 or (p->>'right_lanes')::int > 0)"
+      lanes_forward: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/axes.geojson')) where p->>'morphology' not in ('114', '116') and (p->>'left_lanes')::int > 0"
+      lanes_backward: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/axes.geojson')) where p->>'morphology' not in ('114', '116') and (p->>'right_lanes')::int > 0"
+
+sample:
+  against: the same layer as CSV, by the other link on the page
+  max_offset_m: 0.05
+  requests:
+    csv: {url: "https://data.mobility.brussels/geoserver/bm_network/wfs", params: {service: wfs, version: 1.1.0, request: GetFeature, typeName: "bm_network:brr_segments_direction", outputFormat: csv, srsName: "EPSG:3812"}}
+  sql: >-
+    select gid, concat_ws('; ', 'lanes=' || (left_lanes::int + right_lanes::int), case when left_lanes::int > 0 then 'lanes_forward=' || left_lanes end, case when right_lanes::int > 0 then 'lanes_backward=' || right_lanes end),
+    ST_Transform(ST_GeomFromText(geom), 'EPSG:3812', 'EPSG:4326') from read_csv('{csv}', all_varchar=true, max_line_size=20000000) where gid in ({ids})

@@ -1,0 +1,56 @@
+# Finistère, limits on the département's roads. "Chaque limitation de vitesse fait l'objet d'un arrêté"; where there is none, says the publisher, the road code's 80, 90 or 110 holds.
+# THE FILE HAS A ROW FOR EVERY METRE OF THE NETWORK ALL THE SAME (1.8 km of gaps in 3,494 km; all but 2 of 476 roads begin at 0), so the general limit was filled in where there is no order, and nothing marks those rows.
+# So 80, 90 and 110 (1,084 rows, 2,270 km of line) have the basis `unknown` and the flag `general_limit_likely`; the others are `posted` by the publisher's word. 50 is the general limit in towns, but the publisher does not name it among those without an order.
+# robots.txt closes the address to scripts, so a person downloaded the file at the `by_hand` page into raw/fr_finistere_vitesse/by_hand/ (2026-12-24).
+id: fr_finistere_vitesse
+extensions: [sqlite_scanner]                # for `expected` and the sample
+
+fetch:
+  method: file
+  by_hand: "https://geobretagne.fr/geonetwork/srv/fre/catalog.search#/metadata/ee57422c-47af-4536-bbef-fca645c339bf"
+  files:
+    limits.gpkg: "file://$RST_DATA/raw/fr_finistere_vitesse/by_hand/*.gpkg"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.xml: {url: "https://geobretagne.fr/geonetwork/srv/api/records/ee57422c-47af-4536-bbef-fca645c339bf/formatters/xml", says: ['Licence ouverte v2.0', 'reseau_routier_vitesse_29']}
+
+# One row has no line: a stretch of length 0 on D785.
+read: >-
+  select * exclude the_geom, ST_Transform(case when len(ST_Dump(the_geom)) = 1 then (ST_Dump(the_geom))[1].geom else the_geom end, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('{dir}/limits.gpkg') where the_geom is not null
+
+columns:
+  source_record_id: OBJECTID
+  road_ref: "regexp_replace(AXE, '^29_([A-Z]+)0*', '\\1')"
+  route_id: AXE
+  route_from: CUMULD                      # metres from the start of the road
+  route_to: CUMULF
+  direction: "'unknown'"
+  length_source_m: SHAPE_LEN
+  year: "null"                            # the publisher names none: the record was last changed in February 2024
+  geometry: line
+
+flags:
+  general_limit_likely: LIMIT_VL in (80, 90, 110)
+
+extra:
+  goods_vehicle_limit: "case when LIMIT_PL <> LIMIT_VL then LIMIT_PL end"
+
+tables:
+  speed_limits:
+    where: LIMIT_VL is not null
+    unit: km/h
+    value: LIMIT_VL::varchar
+    basis: "case when LIMIT_VL in (80, 90, 110) then 'unknown' else 'posted' end"    # "Chaque limitation de vitesse fait l'objet d'un arrêté"; "A défaut [...] 80 km/h [...] 90km/h [...] 110 km/h"
+    valid_range: [5, 130]
+    usual_values: [45]
+    other_limits: true
+
+areas: {FR-29: }
+
+expected:                                 # the GeoPackage read as an SQLite table, not with GDAL
+  speed_limits: {rows: "select count(*) from sqlite_scan('{dir}/limits.gpkg', 'reseau_routier_vitesse_29') where LIMIT_VL is not null and SHAPE_LEN is not null"}
+
+sample:
+  against: the values in the GeoPackage read as an SQLite table, not with GDAL (one download by hand; the host has no second copy open to scripts); the line is from the same file
+  max_offset_m: 0.05
+  sql: "select s.OBJECTID::varchar, s.LIMIT_VL::bigint::varchar, ST_Transform(g.the_geom::geometry, 'EPSG:2154', 'EPSG:4326') from sqlite_scan('{dir}/limits.gpkg', 'reseau_routier_vitesse_29') s join ST_Read('{dir}/limits.gpkg') g on g.OBJECTID = s.OBJECTID where s.OBJECTID::varchar in ({ids})"

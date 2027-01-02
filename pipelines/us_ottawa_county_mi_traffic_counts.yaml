@@ -1,0 +1,54 @@
+# Ottawa County, Michigan, the newest count of each station (97% from 2024 to 2026) of the road commission and others. The county's map calls them 24-hour counts of both directions; it does not say that they are adjusted to the year. The layer has a column for each year from 1992.
+# The county asks to be credited, to date the retrieval and to say that the data were changed; it wants large copies made from a download, so `fetch` reads the layer once (one page).
+id: us_ottawa_county_mi_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services2.arcgis.com/ixRLoNIl4gmM9jgg/arcgis/rest/services/Ottawa_County_Traffic_Counts/FeatureServer/0
+      columns: StationID,Route,Location,Township,Type,Status,C1992,C1993,C1994,C1995,C1996,C1997,C1998,C1999,C2000,C2001,C2002,C2003,C2004,C2005,C2006,C2007,C2008,C2009,C2010,C2011,C2012,C2013,C2014,C2015,C2016,C2017,C2018,C2019,C2020,C2021,C2022,C2023,C2024,C2025,C2026,Comments,OBJECTID
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/a72dd2b8c96f4dfc9cd3f7e88780aa40?f=json", says: ['commercial products', 'Data provided by Ottawa County, Michigan']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where len([y for y in range(1992, 2027) if coalesce((p->>('C' || y))::double, 0) > 0]) > 0
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'Route'), '')
+  route_id: p->>'StationID'
+  direction: "'unknown'"
+  year: list_max([y for y in range(1992, 2027) if coalesce((p->>('C' || y))::double, 0) > 0])::varchar
+  geometry: line
+
+flags:
+  short_count_not_annual_average: "true"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    value: "((p->>('C' || list_max([y for y in range(1992, 2027) if coalesce((p->>('C' || y))::double, 0) > 0])))::double::int)::varchar"
+    extra:
+      location: nullif(trim(p->>'Location'), '')
+      township: nullif(trim(p->>'Township'), '')
+      station_type: nullif(trim(p->>'Type'), '')
+
+areas: {US-MI: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 834}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    live: {key: source_record_id, url: "https://services2.arcgis.com/ixRLoNIl4gmM9jgg/arcgis/rest/services/Ottawa_County_Traffic_Counts/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,*", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (((p->>('C' || list_max([y for y in range(1992, 2027) if coalesce((p->>('C' || y))::double, 0) > 0])))::double::int)::varchar)::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

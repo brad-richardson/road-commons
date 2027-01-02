@@ -1,0 +1,110 @@
+# Mexico, streets in towns: surface as seen in the street, from the survey Características del Entorno Urbano of the census of 2020 (INEGI), on the street axes of the census map of 2020, state by state.
+# The survey (TR_VIALIDAD_EU) has a row for each block front: one side of one block, with the street before it. Supervisors of the census walked around every block, 3 to 14 February 2020, and wrote down what they saw.
+# The way to the line, by INEGI's own keys: ENT+MUN+LOC+AGEB+MZA+CVEFT names the block front in the map's layer `fm`; that names the street and its segment, CVEVIAL+CVESEG, in the layer of street axes `e`. CVEFT is compared as a number.
+# ONE ROW FOR EACH SEGMENT OF AN AXIS, not one for each side. The question is about the street ("El recubrimiento de la calle es") and not about the side, a street has one surface in our schema, and rows for both sides would count it twice.
+# All fronts of a segment have a say: usually two, one where only one side has a block, more where a side has several blocks. What they say stands in `surface_original`, each code once: "1", or "1;3" where they differ.
+# Where they differ (flag surface_sides_disagree) `surface` is empty, but for "1;2": asphalt or concrete on one side and cobbles or paving stones on the other is paved either way.
+# No say have: fronts that are no street (ESVIALIDAD 2: a river, a railway, another block), footways (CLASEVIA 2), fronts without an answer (RECUCALLE 9), and fronts that lie more than 50 m from the axis that their key names, because then the key is wrong.
+# RECUCALLE by INEGI's report on the survey: 1 "Pavimento o concreto", asphalt or concrete; 2 "Empedrado o adoquín", "piezas pequeñas de barro, concreto, piedras labradas" [small pieces of clay, concrete, dressed stone]; 3 "Sin recubrimiento", none of these,
+# "lo que se observa es la tierra" [what one sees is the earth]. Gravel had no answer of its own, so 3 is `unpaved` and not `dirt`.
+# A street on the border of two towns is in the map twice, once for each, with the very same line (0.1% of the km). It is one row here, with the smaller key and the fronts of both towns.
+# Left out: axes for walking only (Andador, Peatonal, Vereda, TIPOSEN 3) and for bicycles, and segments without any answer.
+# One-way streets: the axes are not drawn with the traffic (73% of 2,280 in Colima run the same way as in mx_inegi_rnc_2026), so the direction is `unknown`. Coordinates are ITRF2008, taken as WGS 84 (less than a meter).
+id: mx_inegi_entorno_urbano_2020
+
+fetch:
+  method: file
+  files:
+    mapa.zip: https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/{n}_{map}.zip
+    entorno.zip: https://www.inegi.org.mx/contenidos/programas/ccpv/2020/microdatos/ceu/Censo2020_CEU_{survey}_csv.zip
+
+licence_evidence:
+  terminos_info.pdf: {url: "https://www.inegi.org.mx/contenidos/inegi/doc/terminos_info.pdf", sha256: 8900206bbe4a2b8cf461e7e7ff111564cf4de2f863c7cd00b99ac19a4b925d62}
+  terminos.html: {url: "https://www.inegi.org.mx/inegi/terminos.html", says: ["Puede hacer y distribuir copias de la información, sin alterar ni suprimir sus metadatos", "Puede explotar comercialmente la información", "Asegurarse de notificar al usuario final de cualquier análisis o transformación"]}   # the page that the map's metadata name as its license
+  # INEGI's own metadata, which its terms want with every copy, unchanged: of the map for each state, and the survey's list of fields
+  mg_cpyv2020_{n}.txt: {in_raw: "{area}/mapa.zip#metadatos/mg_cpyv2020_{n}.txt", encoding: latin-1, says: ["8.2 Restricciones de uso: 8. Ninguna"], pass_on: true}
+  mg_cpyv2020_{n}.xml: {in_raw: "{area}/mapa.zip#metadatos/mg_cpyv2020_{n}.xml", encoding: latin-1, pass_on: true}
+  generico_mg_cpyv_2020.txt: {in_raw: "MX-COL/mapa.zip#metadatos/generico_mg_cpyv_2020.txt", encoding: latin-1, says: ["License: https://www.inegi.org.mx/inegi/terminos.html"], pass_on: true}
+  Censo2020_CEU_descriptor_bd.xlsx: {url: "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/doc/Censo2020_CEU_descriptor_bd.xlsx", pass_on: true}
+
+unpack: [mapa.zip, entorno.zip]
+read: >-
+  with fronts as (select CVE_ENT || CVE_MUN || CVE_LOC || '-' || CVE_AGEB || '-' || CVE_MZA || '-' || CVEFT::int as front, CVE_ENT || CVE_MUN || CVE_LOC || '-' || CVEVIAL || '-' || CVESEG as segment, geom
+      from st_read('{unpacked}/conjunto_de_datos/{n}fm.shp', open_options=['ENCODING=ISO-8859-1'])),
+  axes as (select CVE_ENT || CVE_MUN || CVE_LOC || '-' || CVEVIAL as street, street || '-' || CVESEG as segment, min(segment) over (partition by ST_AsWKB(ST_Normalize(geom))) as line_of, NOMVIAL as name, TIPOVIAL as kind, TIPOSEN as way, AMBITO as town, ST_SetCRS(geom, 'EPSG:6372') as geom
+      from st_read('{unpacked}/conjunto_de_datos/{n}e.shp', open_options=['ENCODING=ISO-8859-1']) where TIPOVIAL not in ('Andador', 'Peatonal', 'Vereda', 'Ciclovía') and TIPOSEN <> 3),
+  seen as (select ENT || MUN || LOC || '-' || AGEB || '-' || MZA || '-' || CVEFT::int as front, CLASEVIA as class, RECUCALLE as surface, RESTRICAUTO as barrier
+      from read_csv('{unpacked}/TR_VIALIDAD_EU_{n}.csv', header=true, all_varchar=true, delim=',', quote='"', encoding='latin-1') where ESVIALIDAD = '1' and CLASEVIA <> '2' and RECUCALLE in ('1', '2', '3')),
+  said as (select line_of as segment, string_agg(distinct surface, ';' order by surface) as surface, count(*) as fronts, bool_or(barrier = '1') as barrier, bool_and(class = '4') as track, bool_or(class = '3') as highway
+      from seen join fronts using (front) join axes using (segment) where ST_Distance(ST_SetCRS(fronts.geom, 'EPSG:6372'), axes.geom) <= 50 group by line_of)
+  select axes.* exclude (geom, line_of), said.* exclude (segment), ST_Transform(geom, 'EPSG:6372', 'EPSG:4326') as line from axes join said using (segment)
+
+columns:
+  source_record_id: segment
+  road_name: "case when name not in ('Ninguno', 'Sin Nombre', 'Sin nombre', 'N/A', 'N/D') then name end"
+  route_id: street
+  direction: "case way when 2 then 'both' else 'unknown' end"
+  road_type: "case way when 1 then 'one_way' when 2 then 'two_way' end"
+  functional_class: "case when kind in ('Carretera', 'Autopista') then 'other_highway' when kind in ('Camino', 'Terracería', 'Brecha') then 'rural_road' when kind in ('Retorno', 'Enlace') then 'ramp' when kind in ('Avenida', 'Boulevard', 'Calzada', 'Periférico', 'Eje Vial', 'Viaducto', 'Circunvalación') then 'avenue' else 'street' end"
+  functional_class_original: kind
+  year: "2020"
+  geometry: line
+
+flags:
+  older_than_five_years: 'true'           # seen in February 2020
+  surface_sides_disagree: contains(surface, ';')
+
+tables:
+  road_attributes:
+    attributes:                           # no test for filled-in values: every answer was seen in the street, so that all viaducts of Mexico City are paved is no default
+      surface: {value: surface, one_value: false, codes: {'1': paved, '2': paving_stones, '3': unpaved, '1;2': paved, '1;3': null, '2;3': null, '1;2;3': null}}
+    extra:
+      block_fronts: fronts                # how many had a say
+      town: "case town when 'Urbana' then 'urban' when 'Rural' then 'rural' end"      # urban: 2,500 people or more, or the seat of a municipality
+      seen_as: "case when track then 'track' when highway then 'highway' end"          # CLASEVIA 4 on all fronts, 3 on one
+      barrier_for_cars: case when barrier then true end                                # "puerta, reja, cadena, caseta que impida el tránsito libre a automóviles" on one of the fronts
+
+expected:                                 # counted a second time from INEGI's zips by handback/mexico-streets/byhand.py: csv, pyshp and shapely, no DuckDB, no GDAL
+  road_attributes:
+    rows: &n "select rows from read_csv('{dir}/../by_hand/counts.csv') where area = 'MX-' || split_part('{dir}', '/MX-', 2)[:3]"
+    values: {surface: *n}                 # with an answer, also where the sides disagree and `surface` is empty
+
+sample:                                   # byhand.py takes the 30 streets out of the files again
+  against: INEGI's zips read again with csv, pyshp, shapely and pyproj
+  max_offset_m: 0.01
+  sql: >-
+    select id, original, ST_GeomFromWKB(wkb) from read_parquet('{dir}/../by_hand/sample.parquet') where id in ({ids}) and id like '{n}%'
+
+areas:                                    # n and map: the state's number and name in the files of the map; survey: its name in those of the survey
+  MX-AGU: {n: "01", map: aguascalientes, survey: ags}
+  MX-BCN: {n: "02", map: bajacalifornia, survey: bc}
+  MX-BCS: {n: "03", map: bajacaliforniasur, survey: bcs}
+  MX-CAM: {n: "04", map: campeche, survey: cam}
+  MX-COA: {n: "05", map: coahuiladezaragoza, survey: coa}
+  MX-COL: {n: "06", map: colima, survey: col}
+  MX-CHP: {n: "07", map: chiapas, survey: chs}
+  MX-CHH: {n: "08", map: chihuahua, survey: chh}
+  MX-CMX: {n: "09", map: ciudaddemexico, survey: cdmx}
+  MX-DUR: {n: "10", map: durango, survey: dgo}
+  MX-GUA: {n: "11", map: guanajuato, survey: gto}
+  MX-GRO: {n: "12", map: guerrero, survey: gro}
+  MX-HID: {n: "13", map: hidalgo, survey: hgo}
+  MX-JAL: {n: "14", map: jalisco, survey: jal}
+  MX-MEX: {n: "15", map: mexico, survey: mex}
+  MX-MIC: {n: "16", map: michoacandeocampo, survey: mich}
+  MX-MOR: {n: "17", map: morelos, survey: mor}
+  MX-NAY: {n: "18", map: nayarit, survey: nay}
+  MX-NLE: {n: "19", map: nuevoleon, survey: nl}
+  MX-OAX: {n: "20", map: oaxaca, survey: oax}
+  MX-PUE: {n: "21", map: puebla, survey: pue}
+  MX-QUE: {n: "22", map: queretaro, survey: qro}
+  MX-ROO: {n: "23", map: quintanaroo, survey: qroo}
+  MX-SLP: {n: "24", map: sanluispotosi, survey: slp}
+  MX-SIN: {n: "25", map: sinaloa, survey: sin}
+  MX-SON: {n: "26", map: sonora, survey: son}
+  MX-TAB: {n: "27", map: tabasco, survey: tab}
+  MX-TAM: {n: "28", map: tamaulipas, survey: tam}
+  MX-TLA: {n: "29", map: tlaxcala, survey: tla}
+  MX-VER: {n: "30", map: veracruzignaciodelallave, survey: ver}
+  MX-YUC: {n: "31", map: yucatan, survey: yuc}
+  MX-ZAC: {n: "32", map: zacatecas, survey: zac}

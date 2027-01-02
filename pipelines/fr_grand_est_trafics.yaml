@@ -1,0 +1,55 @@
+# Grand Est region, mean daily traffic of 2025 at 3,242 count sites on the roads of eight départements, Alsace, Metz and the state (DIR Est), put together by the state's regional office (DREAL).
+id: fr_grand_est_trafics
+
+fetch:
+  method: file
+  files:
+    counts.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=e15d7316-86e5-4dea-9b27-e05551fd8457&dataType=dataset"
+
+licence_evidence:                         # the record on data.gouv.fr; the metadata inside the file says the same
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/6a86881f12d905965ba0720b/", says: ['"license": "lov2"', 'e15d7316-86e5-4dea-9b27-e05551fd8457', 'tous sens confondus']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom, 'EPSG:2154', 'EPSG:4326') as place from ST_Read('/vsizip/{dir}/counts.zip/dataset/Comptage_tmja_2025_p_r44.shp')
+
+columns:
+  source_record_id: gid
+  county: INSEE_COM
+  road_ref: ROUTE
+  # "tous sens confondus"; on 45 dual carriageways each way is given as a road of its own (D9 and G9). Two more, D9 at 6+0 and D603 at 56+128, lack the remark that their other half G9 and G603 at the same mark has: unknown.
+  # The 240 places of the City of Metz are unknown too: "both" cannot be right for many, and nothing says which way was counted. 224 names end in (E) or (S), without an explanation. 48 times both stand on one street within 150 m, such as Avenue Joffre, 11,329 (E) and 17,222 (S) at 5 m;
+  # the prefecture's list of 2008 has 36,068 there for both ways together.
+  direction: "case when OBS like 'Route à chaussées séparées%' then 'one_way' when SOURCE = 'Metz' or (ROUTE, PR_CPT) in (('D9', '6+0'), ('D603', '56+128')) then 'unknown' else 'both' end"
+  year: "2025"
+  geometry: place                         # moved by the publisher onto the state's road map
+
+extra:
+  place: PR_CPT                           # distance mark + metres
+  municipality: NOM_COM_M
+  road_authority: SOURCE                  # CD = département, CEA = Alsace, DIRE = state roads
+  count_method: "case TYP_CPTGE when 'P' then 'permanent counter' when 'T' then 'temporary counter' when 'A' then 'on request' end"
+
+tables:
+  traffic:
+    where: TMJA25 > 0
+    unit: vehicles/day                    # "TMJA", all vehicles, mean day of the year
+    value: TMJA25::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 300000]
+    extra:
+      heavy_vehicles_per_day: NAPL25::int
+      heavy_vehicles_per_working_day: NOPL25::int
+      aadt_2024: TMJA24::int
+
+areas: {FR-GES: }
+
+expected:                                 # records in the head of the .dbf
+  traffic: {rows: select 3242}
+
+sample:
+  against: the publisher's file, downloaded again and read again (there is no second copy)
+  url: https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource
+  params: {id: e15d7316-86e5-4dea-9b27-e05551fd8457, dataType: dataset}
+  max_offset_m: 0.05
+  sql: >-
+    select gid::varchar, TMJA25::int::varchar, ST_Transform(geom, 'EPSG:2154', 'EPSG:4326') from ST_Read('/vsizip/{{file}}/dataset/Comptage_tmja_2025_p_r44.shp') where gid::varchar in ({ids})

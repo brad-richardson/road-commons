@@ -1,0 +1,51 @@
+# Asheville, North Carolina, streets that the city maintains: mean width of the pavement, from the layer with the condition of the city's streets.
+# pvmtavgwidth has no unit; 18, 20 and 24 are the commonest values, on two lanes, so feet. The number of lanes is left out: 2 on 92% of the km, whatever the width. Two rows without a line at the publisher or out of service are left out too.
+id: us_asheville_nc_street_width
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://gis.ashevillenc.gov/server/rest/services/PublicWorks/StreetMasterPCIView/FeatureServer/1
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/b5f4194ef79b446fb610287eca0a79b8?f=json", says: ['http://opendatacommons.org/licenses/pddl/1.0/']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'lifecyclestatus' = 'Active'
+
+columns:
+  source_record_id: p->>'objectid'
+  county: "'Buncombe County'"
+  road_name: nullif(trim(p->>'full_street_name'), '')
+  direction: "'unknown'"
+  length_source_m: (p->>'length')::double * 0.3048
+  geometry: line
+
+flags:
+  unit_unclear: "coalesce((p->>'pvmtavgwidth')::int > 0, false)"   # no unit at the publisher, see the top
+
+tables:
+  road_attributes:
+    attributes:
+      paved_width_m: {value: "nullif((p->>'pvmtavgwidth')::int, 0)", unit: ft, valid_range: [6, 200]}
+    extra:
+      centerline_id: (p->>'centerline_id')::double::bigint::varchar
+      resurfaced_on: strftime(epoch_ms((p->>'lastresurfacedate')::bigint), '%Y-%m-%d')
+
+areas: {US-NC: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 4463, values: {paved_width_m: select 4463}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines: {key: source_record_id, url: "https://gis.ashevillenc.gov/server/rest/services/PublicWorks/StreetMasterPCIView/FeatureServer/1/query", params: {objectIds: "{ids}", outFields: "objectid,pvmtavgwidth", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'objectid', concat_ws('; ', 'paved_width=' || (nullif((p->>'pvmtavgwidth')::int, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

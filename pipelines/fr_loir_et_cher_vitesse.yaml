@@ -1,0 +1,61 @@
+# Loir-et-Cher, limits on the main roads (motorways, national and main département roads), by the state's office in the département.
+# The lines and most columns are those of the national map, BD TOPO (IGN).
+id: fr_loir_et_cher_vitesse
+
+fetch:
+  method: file
+  files:
+    limit_vitesse_041.zip: https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=bdecc82f-25d3-4771-aeca-578e0bf307cb&dataType=dataset
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/67377bbe8705bc2edfc254e9/", says: ['"license": "lov2"', 'bdecc82f-25d3-4771-aeca-578e0bf307cb']}
+
+read: >-
+  select * exclude geom, ST_Transform(ST_Force2D(geom), 'EPSG:2154', 'EPSG:4326') as line
+  from ST_Read('/vsizip/{dir}/limit_vitesse_041.zip/dataset/N_ROUTE_PRINC_LIMIT_VITESSE_041.shp')
+
+columns:
+  source_record_id: concat_ws(':', ID, OGC_FID)   # BD TOPO's id, on 133 segments shared by pieces with limits of their own, and the row's position
+  road_name: "nullif(coalesce(NOM_VOIE_D, NOM_VOIE_G), 'NR')"
+  road_ref: "nullif(NUMERO, 'NC')"
+  route_id: ID
+  direction: "case SENS when 'Double' then 'both' when 'Direct' then 'forward' when 'Inverse' then 'backward' else 'unknown' end"
+  road_type: "case NATURE when 'Bretelle' then 'ramp' end"
+  functional_class_original: NATURE
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  lanes: nullif(NB_VOIES, 0)
+  width_m: nullif(LARGEUR, 0)
+  administrative_class: "case when CL_ADMIN like 'D%' then 'departementale' when CL_ADMIN <> 'Autre' then lower(CL_ADMIN) end"
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(Vitesse::int not in (20, 30, 50, 80, 90, 110, 130), false)
+
+tables:
+  speed_limits:
+    where: Vitesse > 0                    # 96 rows hold 0
+    unit: km/h
+    value: Vitesse::varchar
+    # The source does not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "'unknown'"
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {FR-41: }
+
+expected:                                 # Vitesse above 0, counted in the .dbf with plain Python
+  speed_limits: {rows: select 6267}
+
+sample:
+  against: the publisher's map service (WFS)
+  max_offset_m: 0.5
+  requests:
+    wfs:
+      url: https://ogc.geo-ide.developpement-durable.gouv.fr/wxs
+      params: {map: /opt/data/stack/mapfiles/1.4/org_38024/bdecc82f-25d3-4771-aeca-578e0bf307cb.internet.map, SERVICE: WFS, VERSION: 1.0.0, REQUEST: GetFeature, TYPENAME: "ms:N_ROUTE_PRINC_LIMIT_VITESSE_041"}
+  sql: >-
+    select concat_ws(':', ID, OGC_FID), Vitesse::varchar, ST_Transform(geometry::geometry, 'EPSG:2154', 'EPSG:4326') from ST_Read('{wfs}')
+    where concat_ws(':', ID, OGC_FID) in ({ids})

@@ -1,0 +1,69 @@
+# Halifax, the city's traffic studies with a volume: the average annual weekday, at a point. A place can have several studies; all are kept.
+id: ca_ns_halifax_traffic_studies
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    rows:
+      url: https://services2.arcgis.com/11XBiaBYA9Ep0yNJ/arcgis/rest/services/HRM_Traffic_Studies/FeatureServer/0
+      where: AAWT > 0
+      columns: OBJECTID,TRFSDYID,STUDY_TYPE,STREETNAME1,STREETNAME2,STREETNAME3,FULL_CIVIC,SURVEYDATE1,SURVEYDATE2,YEAR,EQUIP_TYPE,TIME_DAY,F85TH_PER,AAWT
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/8b3b76c83b824c5f8da18047eead1da6?f=json", says: ['licen']}
+  licence_page.json: {url: "https://www.arcgis.com/sharing/rest/content/items/f8c920e2ecf64ae49f525c89648a275d/data?f=json", says: ['adapt, distribute or otherwise use the Information in any medium, mode or format for any lawful purpose']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "TRFSDYID":"VARCHAR", "STUDY_TYPE":"VARCHAR", "STREETNAME1":"VARCHAR", "STREETNAME2":"VARCHAR", "STREETNAME3":"VARCHAR", "FULL_CIVIC":"VARCHAR", "SURVEYDATE1":"BIGINT", "SURVEYDATE2":"BIGINT", "YEAR":"INTEGER", "EQUIP_TYPE":"VARCHAR", "TIME_DAY":"VARCHAR", "F85TH_PER":"INTEGER", "AAWT":"BIGINT"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(STREETNAME1), '')
+  direction: "'unknown'"
+  year: coalesce(YEAR, year(epoch_ms(coalesce(SURVEYDATE2, SURVEYDATE1))))::varchar
+  geometry: line
+
+extra:
+  study: TRFSDYID
+  study_type: "case STUDY_TYPE when 'VOL' then 'volume' when 'SPD' then 'speed' when 'CLS' then 'classification' when 'TMC' then 'turning movements' end"
+  from: nullif(trim(STREETNAME2), '')
+  to: nullif(trim(STREETNAME3), '')
+  civic_number: nullif(trim(FULL_CIVIC), '')
+  duration: TIME_DAY
+  equipment: lower(EQUIP_TYPE)
+  started_on: case when year(epoch_ms(SURVEYDATE1)) between 2000 and 2026 then strftime(epoch_ms(SURVEYDATE1), '%Y-%m-%d') end
+  speed_85th_percentile_kmh: nullif(F85TH_PER, 0)
+
+flags:
+  weekday_not_annual_average: "true"      # AAWT, the average annual weekday
+
+tables:
+  traffic:
+    where: line is not null               # 6 studies have no place
+    unit: vehicles/day
+    value: AAWT::varchar
+    basis: "'counted'"
+    columns:                              # six start dates are typing errors (2028, 3033): then the end date
+      measured_date: "case when year(epoch_ms(SURVEYDATE1)) between 2000 and 2026 then epoch_ms(SURVEYDATE1) when SURVEYDATE2 > 0 then epoch_ms(SURVEYDATE2) end::date"
+    valid_range: [1, 200000]
+
+areas: {CA-NS: }
+
+expected:                                 # the server's counts on 2026-12-22
+  traffic: {rows: select 6513 - 6}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services2.arcgis.com/11XBiaBYA9Ep0yNJ/arcgis/rest/services/HRM_Traffic_Studies/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,AAWT", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'AAWT', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

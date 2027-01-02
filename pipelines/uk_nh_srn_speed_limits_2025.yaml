@@ -1,0 +1,61 @@
+# England's motorways and trunk roads: the speed limit of each link in April 2025 to March 2026, from National Highways' Travel Time Reporting Tool. A row per link and
+# carriageway, no slip roads. The layer holds six years and 18 kinds of day; the yearly rows of the newest year are taken. It replaces uk_nh_srn_speed_limits_2017.
+# Not taken: averagedailyflow and averagedailytraffic. They differ from each other and the publisher does not say what either of them counts.
+id: uk_nh_srn_speed_limits_2025
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    links:
+      url: https://services-eu1.arcgis.com/mZXeBXkkZpekxjXT/arcgis/rest/services/TTRT_V_2_5_6/FeatureServer/0
+      where: aggregation='Annual' AND reportingperiod LIKE 'Apr 2025%'       # the text ends with a blank
+      columns: linkid,reportingperiod,aggregation,linklocationname,lengthmetres,direction,roadclass,roadnumber,numberoflanes,speedlimitmph,carriagewaydescription
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  arcgis_item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/a849653f5f034cb6931887ff671d9fb0?f=json", says: ['open-government-licence/version/3/', 'This dataset is available under the', 'TTRT_V_2_5_6/FeatureServer']}
+
+read: >-
+  select unnest(f.properties), ST_GeomFromGeoJSON(f.geometry) as line from (select unnest(features) as f from read_json('{dir}/links.*.json.gz', maximum_object_size=100000000))
+
+columns:
+  source_record_id: linkid::bigint::varchar
+  road_name: nullif(trim(linklocationname), '')         # "A2 westbound between A256 and A20"
+  road_ref: roadnumber
+  route_id: linkid::bigint::varchar
+  direction: "'one_way'"                  # a link serves one direction of travel; both directions have their own line, also on single carriageways
+  functional_class_original: nullif(trim(roadclass), '')
+  length_source_m: lengthmetres
+  year: "2025"                            # April 2025 to March 2026
+  geometry: line
+
+extra:
+  carriageway: nullif(lower(direction), 'other')
+  carriageway_kind: nullif(trim(carriagewaydescription), '')
+  lanes: numberoflanes::int
+  reporting_period: trim(reportingperiod)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: speedlimitmph::int::varchar
+    # The page says only "the speed limit". It does not tell signs from the national limits (30 on lit roads, 60 on single and 70 on dual carriageways),
+    # nor what a link carries on which the limit changes, or that has variable limits.
+    basis: "'unknown'"
+    valid_range: [5, 70]
+    flags:
+      differs_from_general_limit: speedlimitmph::int not in (30, 60, 70)     # general limits: areas/general_limits.csv
+
+areas: {GB-ENG: }
+
+expected:                                 # the server's own count on 2026-12-22
+  speed_limits: {rows: select 7125}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://services-eu1.arcgis.com/mZXeBXkkZpekxjXT/arcgis/rest/services/TTRT_V_2_5_6/FeatureServer/0/query", params: {where: "aggregation='Annual' AND reportingperiod LIKE 'Apr 2025%' AND linkid in ({ids})", outFields: "linkid,speedlimitmph", outSR: 4326, f: geojson}}
+  sql: >-
+    select f.properties.linkid::bigint::varchar, f.properties.speedlimitmph::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

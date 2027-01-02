@@ -1,0 +1,53 @@
+# Nova Scotia, the province's own road network (NSRN): paved or unpaved and the number of lanes of every road, ramp, bridge, tunnel and service lane. Both stand in the words of the feature code ("ROAD - Local - Dry Weather - 1 Lane - Unpaved").
+# On a divided road each side has a line of its own with its own lanes. Left out: tracks, driveways, trails, walks, railways, bridges out of use, and roads marked impassable.
+# "Resource Access" are forest and other work roads (`functional_class_original`), "Dry Weather" roads that are not kept for wet seasons.
+# The national road network (ca_statcan_nrn_attributes) gets its Nova Scotia part from this file, but has no surface there.
+id: ca_ns_nsrn_attributes
+
+fetch:
+  method: file
+  files:
+    roads.geojson: https://data.novascotia.ca/resource/484g-adjn.geojson?$order=:id&$limit=1000000
+
+licence_evidence:                         # the page of the licence itself now leads to a host that is closed to scripts; its text was read on 2026-12-21 and is kept with ca_ns_traffic_volumes
+  roads.json: {url: "https://data.novascotia.ca/api/views/484g-adjn.json", says: ['Nova Scotia Open Government Licence']}
+
+read: >-
+  with r as (select f->'properties' as p, f->'geometry' as g, string_split(f->'properties'->>'feat_desc', ' - ') as d from (select unnest(features) as f from read_json('{dir}/roads.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=700000000)))
+  select p, d, ST_Force2D(ST_GeomFromGeoJSON(g)) as line from r where d[-1] in ('Paved', 'Unpaved') and split_part(d[1], ' ', 1) in ('ROAD', 'RAMP', 'BRIDGE', 'TUNNEL', 'SERVICE')
+  and not list_has_any(d, ['Driveway', 'Abandoned']) and p->>'traff_desc' <> 'Impassable'
+
+columns:
+  source_record_id: p->>'roadsegid'
+  road_name: nullif(trim(p->>'street'), '')
+  road_ref: nullif(p->>'rte_no', '0')
+  direction: "case p->>'trafficdir' when '1' then 'both' when '2' then 'forward' when '3' then 'backward' else 'unknown' end"
+  road_type: "case when split_part(d[1], ' ', 1) = 'RAMP' or d[2] = 'RAMP' then 'ramp' when p->>'trafficdir' = '1' then 'two_way' when p->>'trafficdir' in ('2', '3') then 'one_way' end"
+  functional_class_original: case when d[1] in ('RAMP', 'SERVICE LANE') then d[1] else d[2] end
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "d[-1]", codes: {Paved: paved, Unpaved: unpaved}, one_value: false}      # part of the feature code, checked in the field
+      lanes: {value: "nullif(regexp_extract(p->>'feat_desc', '([0-9]) Lane', 1), '')", valid_range: [1, 8]}
+    extra:
+      structure: "case split_part(d[1], ' ', 1) when 'BRIDGE' then 'bridge' when 'TUNNEL' then 'tunnel' end"
+      dry_weather_only: case when list_contains(d, 'Dry Weather') then true end
+      divided: case when list_contains(d, 'Divided') then true end
+      road_class: p->>'roadc_desc'
+      owner: nullif(trim(p->>'owner_desc'), '')
+      revised: nullif(p->>'date_rev', '0')
+
+areas: {CA-NS: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  road_attributes: {rows: select 119528, values: {surface: select 119528, lanes: select 119515}}
+
+sample:
+  against: the portal's own rows, asked for again as JSON by the number of the section
+  max_offset_m: 0.05
+  requests:
+    live: {key: source_record_id, url: "https://data.novascotia.ca/resource/484g-adjn.json", params: {$where: "roadsegid in ({ids})", $limit: 1000}}
+  sql: >-
+    select roadsegid::varchar, concat('surface=', case when feat_desc like '%Unpaved' then 'Unpaved' else 'Paved' end, '; lanes=', regexp_extract(feat_desc, '([0-9]) Lane', 1)), ST_Force2D(ST_GeomFromGeoJSON(the_geom::json)) from read_json('{live}')

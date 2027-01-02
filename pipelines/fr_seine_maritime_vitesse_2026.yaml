@@ -1,0 +1,59 @@
+# Seine-Maritime, limits on all of the département's roads on 13 August 2026.
+id: fr_seine_maritime_vitesse_2026
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    limits: {url: "https://services-eu1.arcgis.com/Nt9PzCzX9tz2k5Lq/arcgis/rest/services/Limitation_de_vitesse_Routes_2026/FeatureServer/0"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  arcgis_item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/51c9d14e4843433ca5e0206b03cc33ce?f=json", says: ['Licence ouverte Etalab version 2.0', 'Limitation_de_vitesse_Routes_2026/FeatureServer', 'Département de la Seine-Maritime']}
+
+read: >-
+  select unnest(p), ST_GeomFromGeoJSON(g) as line, replace(lower(p.L_D_V_L_V), ' km/h', '')::int as kmh from (select f.properties as p, f.geometry as g
+  from (select unnest(features) as f from read_json('{dir}/limits.*.json.gz', maximum_object_size=100000000)))
+
+columns:
+  source_record_id: FID                   # the row's number in this edition
+  road_ref: DESIG_VOIE
+  route_id: DESIG_VOIE
+  route_from: ABS_CU_DEB                  # metres from the start of the road
+  route_to: ABS_CU_FIN
+  direction: "'unknown'"
+  length_source_m: LONGU_CALC
+  year: "2026"
+  geometry: line
+
+extra:
+  from_point: PLO_ABS_DE                  # reference point + metres
+  to_point: PL_ABS_FIN
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(kmh::int not in (20, 30, 50, 80, 90, 110, 130), false)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: L_D_V_L_V
+    value_sql: kmh::varchar
+    # The source does not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "'unknown'"
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {FR-76: }
+
+expected:                                 # the layer's own count by limit: 91 + 1,809 + 323 + 1,867 + 26 + 2
+  speed_limits: {rows: select 4118}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://services-eu1.arcgis.com/Nt9PzCzX9tz2k5Lq/arcgis/rest/services/Limitation_de_vitesse_Routes_2026/FeatureServer/0/query", params: {where: "FID in ({ids})", outFields: "*", outSR: 4326, f: geojson}}
+  sql: >-
+    select f.properties.FID::varchar, f.properties.L_D_V_L_V, ST_GeomFromGeoJSON(f.geometry) from
+    (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

@@ -1,0 +1,284 @@
+page,number,road,branch,section,place,class_plain,class_mountain,length_km,width_m,lanes,surface,note,text,second
+4,1,QL.1 Km468+00 - Km484+00,,Km468+00 - Km469+00,Xã Nghi Xuân,III,,1.00,16,2,BTN,Kết cấu mặt đường: BTN Điểm đầu tiếp nối đường đầu cầu Bến Thủy 1 do chi nhánh BOT tuyến tránh thành phố Vinh (Tập đoàn Cienco4) quản lý. Có dải phân cách giữa trồng cây xanh.,,1.00|16|2|BTN
+4,2,QL.1 Km468+00 - Km484+00,,Km469+00 - Km470+00,Xã Nghi Xuân,III,,1.00,13,2,BTN,Kết cấu mặt đường: BTN,,1.00|13|2|BTN
+4,3,QL.1 Km468+00 - Km484+00,,Km470+00 - Km475+00,Xã Nghi Xuân,III,,5.00,12,2,BTN,Kết cấu mặt đường: BTN,,5.00|12|2|BTN
+4,4,QL.1 Km468+00 - Km484+00,,Km475+00 - Km478+00,Phường Bắc Hồng Lĩnh,III,,3.00,12,2,BTXM,Kết cấu mặt đường: BTXM,,3.00|12|2|BTXM
+4,5,QL.1 Km468+00 - Km484+00,,Km478+00 - Km479+800,Phường Bắc Hồng Lĩnh,III,,1.80,12,2,BTN,Kết cấu mặt đường: BTN,,1.80|12|2|BTN
+4,6,QL.1 Km468+00 - Km484+00,,Km479+800 - Km481+00,Phường Bắc Hồng Lĩnh,III,,1.20,20,3,BTN,Kết cấu mặt đường: BTN,,1.20|20|3|BTN
+4,7,QL.1 Km468+00 - Km484+00,,Km481+00 - Km482+300,Phường Bắc Hồng Lĩnh,III,,1.30,19.5,3,BTN,Kết cấu mặt đường: BTN Tại Km482+300 giao QL.8 tại Km0+00,,1.30|19.5|3|BTN
+4,8,QL.1 Km468+00 - Km484+00,,Km482+300 - Km484+00,Phường Nam Hồng Lĩnh,III,,1.70,19.5,3,BTN,Kết cấu mặt đường: BTN Tại Km484 tiếp nối QL.1 do chi nhánh BOT tuyến tránh thành phố Vinh (Tập đoàn Cienco4) quản lý.,,1.70|19.5|3|BTN
+5,1,QL.8 Km0+00 - Km85+300,,Km0+00 - Km4+478,"Phường Nam Hồng Lĩnh, Phường Bắc Hồng Lĩnh",II,,4.10,24,3,BTN,Kết cấu mặt đường: BTN Điểm đầu giao với QL.1 tại Km482+300,,4.10|24|3|BTN
+5,2,QL.8 Km0+00 - Km85+300,,Km4+478 - Km6+350,Xã Đức Thịnh,III,,1.87,15,2,BTN,Kết cấu mặt đường: BTN,,1.87|15|2|BTN
+5,3,QL.8 Km0+00 - Km85+300,,Km6+350 - Km7+900,Xã Đức Quang,III,,1.55,15,2,BTN,Kết cấu mặt đường: BTN,,1.55|15|2|BTN
+5,4,QL.8 Km0+00 - Km85+300,,Km7+900 - Km12+300,Xã Đức Thịnh,III,,4.40,15,2,BTN,Kết cấu mặt đường: BTN,,4.40|15|2|BTN
+5,5,QL.8 Km0+00 - Km85+300,,Km12+300 - Km14+400,Xã Đức Thọ,III,,2.10,15,2,BTN,Kết cấu mặt đường: BTN,,2.10|15|2|BTN
+5,6,QL.8 Km0+00 - Km85+300,,Km14+400 - Km16+600,Xã Đức Thọ,III,,2.20,15,2,BTN,Kết cấu mặt đường: BTN Có dải phân cách giữa trồng cây xanh,,2.20|15|2|BTN
+5,7,QL.8 Km0+00 - Km85+300,,Km16+600 - Km18+00,Xã Đức Thọ,III,,1.40,15,2,BTN,Kết cấu mặt đường: BTN Có dải phân cách giữa trồng cây xanh,,1.40|15|2|BTN
+5,8,QL.8 Km0+00 - Km85+300,,Km18+00 - Km19+400,Xã Đức Thọ,III,,1.40,11,2,BTN,Kết cấu mặt đường: BTN,,1.40|11|2|BTN
+5,9,QL.8 Km0+00 - Km85+300,,Km19+400 - Km29+00,Xã Tứ Mỹ,III,,9.60,11,2,BTN,Kết cấu mặt đường: BTN,,9.60|11|2|BTN
+5,10,QL.8 Km0+00 - Km85+300,,Km29+00 - Km29+400,Xã Kim Hoa,III,,0.40,11,2,BTN,Kết cấu mặt đường: BTN,,0.40|11|2|BTN
+5,11,QL.8 Km0+00 - Km85+300,,Km29+400 - Km37+00,Xã Hương Sơn,III,,7.60,11,2,BTN,Kết cấu mặt đường: BTN,,7.60|11|2|BTN
+5,12,QL.8 Km0+00 - Km85+300,,Km37+00 - Km43+800,Xã Sơn Giang,III,,6.80,11,2,BTN,Kết cấu mặt đường: BTN,,6.80|11|2|BTN
+5,13,QL.8 Km0+00 - Km85+300,,Km43+800 - Km44+180,Xã Sơn Tây,III,,0.38,11,2,BTN,Kết cấu mặt đường: BTN,,0.38|11|2|BTN
+5,14,QL.8 Km0+00 - Km85+300,,Km44+180 - Km44+554,Xã Sơn Tây,III,,0.37,24,3,BTN,Kết cấu mặt đường: BTN,,0.37|24|3|BTN
+5,15,QL.8 Km0+00 - Km85+300,,Km44+554 - Km45+00,Xã Sơn Tây,III,,0.45,15,2,BTN,Kết cấu mặt đường: BTN,,0.45|15|2|BTN
+5,16,QL.8 Km0+00 - Km85+300,,Km45+00 - Km52+00,Xã Sơn Tây,III,,7.00,14.5,2,BTN,Kết cấu mặt đường: BTN,,7.00|14.5|2|BTN
+5,17,QL.8 Km0+00 - Km85+300,,Km52+00 - Km55+340,Xã Sơn Tây,III,,3.34,14,2,BTN,Kết cấu mặt đường: BTN,,3.34|14|2|BTN
+5,18,QL.8 Km0+00 - Km85+300,,Km55+340 - Km59+00,Xã Sơn Kim 1,,III,3.66,8,1,BTN,Kết cấu mặt đường: BTN,,3.66|8|1|BTN
+5,19,QL.8 Km0+00 - Km85+300,,Km59+00 - Km60+500,Xã Sơn Kim 1,,III,1.50,15,2,BTN,Kết cấu mặt đường: BTN Có dải phân cách cứng bê tông,,1.50|15|2|BTN
+5,20,QL.8 Km0+00 - Km85+300,,Km60+500 - Km71+500,Xã Sơn Kim 1,,III,10.87,8,1,,Đang bàn giao thực hiện dự án XDCB,,10.87|8|1|
+5,21,QL.8 Km0+00 - Km85+300,,Km71+500 - Km84+450,Xã Sơn Kim 1,,III,11.27,8,1,BTN,Kết cấu mặt đường: BTN,,11.27|8|1|BTN
+5,22,QL.8 Km0+00 - Km85+300,,Km84+450 - Km84+863,Xã Sơn Kim 1,,III,0.41,15,2,BTN,Kết cấu mặt đường: BTN Có dải phân cách giữa trồng cây xanh Cửa khẩu quốc tế Cầu Treo tại Km85+300,,0.41|15|2|BTN
+6,23,QL.8 Km0+00 - Km85+300,,Km84+863 - Km85+300,Xã Sơn Kim 1,,III,0.44,15,2,BTXM,"Kết cấu mặt đường: BTXM Có dải phân cách giữa trồng cây xanh từ Km84+863,38 - Km85+00. Cửa khẩu quốc tế Cầu Treo tại Km85+300.",,0.44|15|2|BTXM
+6,1,Đoạn Km47+400 - Km50+233và Km61+300 - Km67+200 QL.8 cũ,,Km47+400 - Km50+223,Xã Sơn Tây,,IV,3.02,6,1,BTN,Kết cấu mặt đường: BTN Tuyến đường cũ,,3.02|6|1|BTN
+6,2,Đoạn Km47+400 - Km50+233và Km61+300 - Km67+200 QL.8 cũ,,Km61+300 - Km67+200,Xã Sơn Kim 1,,IV,5.90,6,1,BTN,Kết cấu mặt đường: BTN Tuyến đường cũ,,5.90|6|1|BTN
+6,1,QL.8B Km0+00 - Km25+00,,Km0+00 - Km0+560,Phường Nam Hồng Lĩnh,III,,0.56,20.5,3,BTN,Kết cấu mặt đường: BTN Có dải phân cách giữa trồng cây xanh Điểm đầu Giao với QL.1 tại Km482+300,,0.56|20.5|3|BTN
+6,2,QL.8B Km0+00 - Km25+00,,Km0+560 - Km3+00,Phường Nam Hồng Lĩnh,III,,2.44,19.5,3,BTN,Kết cấu mặt đường: BTN Giao với QL.1 đoạn tránh thị xã Hồng Lĩnh tại Km483+900,,2.44|19.5|3|BTN
+6,3,QL.8B Km0+00 - Km25+00,,Km3+00 - Km15+800,,,,,,,,Đi trùng QL.1 đoạn tránh thịxã Hồng Lĩnh (từ Km483+900 - Km470+700),,|||
+6,4,QL.8B Km0+00 - Km25+00,,Km15+800 - Km17+500,Xã Nghi Xuân,IV,,1.70,8,1,BTN,Kết cấu mặt đường: BTN Giao với QL1 đoạn tránh thị xã Hồng Lĩnh tại Km470+700,,1.70|8|1|BTN
+6,5,QL.8B Km0+00 - Km25+00,,Km17+500 - Km21+380,Xã Nghi Xuân,III,,3.88,15.5,2,BTN,Kết cấu mặt đường: BTN,,3.88|15.5|2|BTN
+6,6,QL.8B Km0+00 - Km25+00,,Km21+380 - Km23+560,Xã Tiên Điền,III,,2.18,15.5,2,BTN,Kết cấu mặt đường: BTN,,2.18|15.5|2|BTN
+6,7,QL.8B Km0+00 - Km25+00,,Km23+560 - Km24+00,Xã Đan Hải,III,,0.44,15.5,2,BTN,Kết cấu mặt đường: BTN Giao ĐT.546 tại Km10+700,,0.44|15.5|2|BTN
+6,8,QL.8B Km0+00 - Km25+00,,Km24+00 - Km25+00,Xã Đan Hải,V,,1.00,6,1,Láng nhựa,Kết cấu mặt đường Láng nhựa Điểm cuối tuyến tiếp nối với đường xã Đan Hải,,1.00|6|1|Láng nhựa
+6,1,QUỐC LỘ 8C Km0+00 - Km141+090,,Km0+00 - Km1+550,Xã Thiên Cầm,III,,1.55,14,2,BTN,Kết cấu mặt đường: BTN Điểm đầu giao QL.15B tại Km48+250 Đang bàn giao thực hiện dựán XDCB Có dải phân cách giữa trồng cây xanh,,1.55|14|2|BTN
+7,2,QUỐC LỘ 8C Km0+00 - Km141+090,,Km1+550 - Km9+270,Xã Thiên Cầm,IV,,7.72,7,1,BTN,Kết cấu mặt đường: BTN Đang bàn giao thực hiện dựán XDCB,,7.72|7|1|BTN
+7,3,QUỐC LỘ 8C Km0+00 - Km141+090,,Km9+270 - Km9+350,Xã Thiên Cầm,III,,0.08,14,2,BTN,Kết cấu mặt đường: BTN Đang bàn giao thực hiện dựán XDCB,,0.08|14|2|BTN
+7,4,QUỐC LỘ 8C Km0+00 - Km141+090,,Km9+350 - Km11+00,Xã Cẩm Xuyên,III,,1.65,14,2,BTN,Kết cấu mặt đường: BTN Tại Km11+00 giao với QL.1 tại Km526+800 Đang bàn giao thực hiện dựán XDCB,,1.65|14|2|BTN
+7,5,QUỐC LỘ 8C Km0+00 - Km141+090,,Km11+00 - Km12+00,,,,,,,,"Đi trùng QL.1 1,0km(từ Km526+800 - Km525+800)",,|||
+7,6,QUỐC LỘ 8C Km0+00 - Km141+090,,Km12+00 - Km12+250,Xã Cẩm Xuyên,III,,0.25,12,2,BTN,Kết cấu mặt đường: BTN Tại Km12+00 giao với QL.1 tại Km525+800 Dải phân cách cứng bằng bê tông,,0.25|12|2|BTN
+7,7,QUỐC LỘ 8C Km0+00 - Km141+090,,Km12+250 - Km12+335,Xã Cẩm Xuyên,III,,0.09,9,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,0.09|9|2|BTN
+7,8,QUỐC LỘ 8C Km0+00 - Km141+090,,Km12+335 - Km17+638,Xã Cẩm Xuyên,V,,5.30,6,1,BTN,Kết cấu mặt đường: BTN,,5.30|6|1|BTN
+7,9,QUỐC LỘ 8C Km0+00 - Km141+090,,Km17+638 - Km29+780,Xã Cẩm Duệ,V,,11.57,6,1,BTN,Kết cấu mặt đường: BTN,,11.57|6|1|BTN
+7,10,QUỐC LỘ 8C Km0+00 - Km141+090,,Km29+780 - Km30+474,Xã Thạch Xuân,V,,0.69,6,1,BTN,Kết cấu mặt đường: BTN,,0.69|6|1|BTN
+7,11,QUỐC LỘ 8C Km0+00 - Km141+090,,Km30+474 - Km32+883,Xã Thạch Xuân,III,,2.41,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,2.41|11|2|BTN
+7,12,QUỐC LỘ 8C Km0+00 - Km141+090,,Km32+883 - Km41+300,Xã Thạch Xuân,,III,8.42,6,1,BTXM,Kết cấu mặt đường: BTXM,,8.42|6|1|BTXM
+7,13,QUỐC LỘ 8C Km0+00 - Km141+090,,Km41+300 - Km47+500,Xã Toàn Lưu,,III,5.60,6,1,BTXM,Kết cấu mặt đường: BTXM,,5.60|6|1|BTXM
+7,14,QUỐC LỘ 8C Km0+00 - Km141+090,,Km47+500 - Km48+400,Xã Toàn Lưu,,III,0.50,6,1,BTN,Kết cấu mặt đường: BTN,,0.50|6|1|BTN
+7,15,QUỐC LỘ 8C Km0+00 - Km141+090,,Km48+400 - Km49+550,Xã Toàn Lưu,,III,1.15,6,1,BTN,Kết cấu mặt đường: BTN Tại Km49+550 giao với ĐT.550 tại Km27+600,,1.15|6|1|BTN
+7,16,QUỐC LỘ 8C Km0+00 - Km141+090,,Km49+550 - Km53+00,Xã Toàn Lưu,,III,2.59,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Điểm cuối giao QL.15 tại Km395+700",,2.59|11|2|BTN
+7,17,QUỐC LỘ 8C Km0+00 - Km141+090,,Km53+000 - Km90+600,,,,,,,,"Đi trùng QL.15 (33,5km), trùng QL.8(4,1km)",,|||
+8,18,QUỐC LỘ 8C Km0+00 - Km141+090,,Km90+600 - Km92+400,Xã Tứ Mỹ,,III,1.80,6,1,BTN,Kết cấu mặt đường: BTN Điểm đầu giao QL.8 tại Km19+500 Đang bàn giao thực hiện dựán XDCB,,1.80|6|1|BTN
+8,19,QUỐC LỘ 8C Km0+00 - Km141+090,,Km92+400 - Km94+100,Xã Tứ Mỹ,,IV,1.70,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,1.70|5.5|1|BTXM
+8,20,QUỐC LỘ 8C Km0+00 - Km141+090,,Km94+100 - Km98+200,Xã Tứ Mỹ,,V,4.10,4.5,1,BTXM,Kết cấu mặt đường: BTXM,,4.10|4.5|1|BTXM
+8,21,QUỐC LỘ 8C Km0+00 - Km141+090,,Km98+200 - Km98+800,Xã Sơn Tiến,,IV,0.60,5.5,1,,Bám theo tuyến cũ Đang bàn giao thực hiện dựán XDCB,,0.60|5.5|1|
+8,22,QUỐC LỘ 8C Km0+00 - Km141+090,,Km98+800 - Km99+780,Xã Sơn Tiến,,IV,0.98,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,0.98|5.5|1|Láng nhựa
+8,23,QUỐC LỘ 8C Km0+00 - Km141+090,,Km99+780 - Km104+500,Xã Hương Sơn,,IV,4.72,5.5,1,,Bám theo tuyến cũ Đang bàn giao thực hiện dựán XDCB,,4.72|5.5|1|
+8,24,QUỐC LỘ 8C Km0+00 - Km141+090,,Km104+500 - Km105+300,Xã Hương Sơn,,IV,0.80,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,0.80|5.5|1|Láng nhựa
+8,25,QUỐC LỘ 8C Km0+00 - Km141+090,,Km105+300 - Km105+800,Xã Hương Sơn,,IV,0.50,5.5,1,,Bám theo tuyến cũ Đang bàn giao thực hiện dựán XDCB,,0.50|5.5|1|
+8,26,QUỐC LỘ 8C Km0+00 - Km141+090,,Km105+800 - Km106+600,Xã Hương Sơn,,IV,0.80,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,0.80|5.5|1|Láng nhựa
+8,27,QUỐC LỘ 8C Km0+00 - Km141+090,,Km106+600 - Km109+803,Xã Hương Sơn,,IV,3.20,5.5,1,,Bám theo tuyến cũ Đang bàn giao thực hiện dựán XDCB,,3.20|5.5|1|
+8,28,QUỐC LỘ 8C Km0+00 - Km141+090,,Km109+803 - Km111+843,Xã Sơn Giang,,IV,2.04,5.5,1,BTN,Kết cấu mặt đường: BTN,,2.04|5.5|1|BTN
+8,29,QUỐC LỘ 8C Km0+00 - Km141+090,,Km111+843 - Km122+700,Xã Sơn Giang,,IV,10.86,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,10.86|5.5|1|Láng nhựa
+8,30,QUỐC LỘ 8C Km0+00 - Km141+090,,Km122+700 - Km123+100,Xã Sơn Hồng,,IV,0.40,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,0.40|5.5|1|Láng nhựa
+8,31,QUỐC LỘ 8C Km0+00 - Km141+090,,Km123+100 - Km125+650,Xã Sơn Hồng,,IV,2.55,5.5,1,BTN,Kết cấu mặt đường: BTN,,2.55|5.5|1|BTN
+8,32,QUỐC LỘ 8C Km0+00 - Km141+090,,Km125+650 - Km139+000,Xã Sơn Hồng,,IV,13.35,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,13.35|5.5|1|Láng nhựa
+8,33,QUỐC LỘ 8C Km0+00 - Km141+090,,Km139+00 - Km141+090,"Xã Kim Bảng, tỉnh Nghệ An",,IV,2.09,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa Điểm cuối gian với QL.46 tại Km71+200,,2.09|5.5|1|Láng nhựa
+8,1,QL.12C Km0+00 - Km53+800,,Km0+00 - Km0+800,Phường Vũng Áng,III,,0.80,14,2,BTN,Kết cấu mặt đường: BTN Điểm đầu tại cảng Vũng Áng (cảng Việt - Lào),,0.80|14|2|BTN
+8,2,QL.12C Km0+00 - Km53+800,,Km0+800 - Km1+500,Phường Vũng Áng,III,,0.70,13,2,BTN,Kết cấu mặt đường: BTN,,0.70|13|2|BTN
+8,3,QL.12C Km0+00 - Km53+800,,Km1+500 - Km1+870,Phường Vũng Áng,III,,0.37,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,0.37|11|2|BTN
+8,4,QL.12C Km0+00 - Km53+800,,Km1+870 - Km2+310,Phường Vũng Áng,III,,0.44,13,2,BTN,Kết cấu mặt đường: BTN,,0.44|13|2|BTN
+9,5,QL.12C Km0+00 - Km53+800,,Km2+310 - Km2+450,Phường Vũng Áng,III,,0.14,14,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,0.14|14|2|BTN
+9,6,QL.12C Km0+00 - Km53+800,,Km2+450 - Km2+550,Phường Vũng Áng,III,,0.10,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,0.10|11|2|BTN
+9,7,QL.12C Km0+00 - Km53+800,,Km2+550 - Km3+050,Phường Vũng Áng,III,,0.50,14,2,BTN,Kết cấu mặt đường: BTN,,0.50|14|2|BTN
+9,8,QL.12C Km0+00 - Km53+800,,Km3+050 - Km5+300,Phường Vũng Áng,III,,2.25,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,2.25|11|2|BTN
+9,9,QL.12C Km0+00 - Km53+800,,Km5+300 - Km8+800,Phường Vũng Áng,III,,3.50,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,3.50|11|2|BTN
+9,10,QL.12C Km0+00 - Km53+800,,Km8+800 - Km10+00,Phường Vũng Áng,III,,1.20,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Km8+400 (phải tuyến) giao với ĐT.547 tại Km118+930 Km10+00 giao với QL.1 tại Km573+250",,1.20|11|2|BTN
+9,11,QL.12C Km0+00 - Km53+800,,Km10+00 - Km18+00,,,,,,,,Đi trùng QL.1 đoạn từ Km573+250÷ Km565+100,,|||
+9,12,QL.12C Km0+00 - Km53+800,,Km18+00 - Km19+500,Phường Sông Trí,III,,1.50,16,2,BTN,Kết cấu mặt đường: BTN Dải phân cách giữa: (bó vỉa trồng cây xanh + dải phân cách cứng bằng bê tông) Tại Km18+00 giao với QL.1 tại Km565+100,,1.50|16|2|BTN
+9,13,QL.12C Km0+00 - Km53+800,,Km19+500 - Km19+700,Phường Sông Trí,,III,0.20,7,1,BTN,Kết cấu mặt đường: BTN,,0.20|7|1|BTN
+9,14,QL.12C Km0+00 - Km53+800,,Km19+700 - Km20+950,Xã Kỳ Hoa,,III,1.25,7,1,BTN,Kết cấu mặt đường: BTN,,1.25|7|1|BTN
+9,15,QL.12C Km0+00 - Km53+800,,Km20+950 - Km21+200,Xã Kỳ Hoa,,III,0.25,19,2,BTN,Kết cấu mặt đường: BTN Dải phân cách cứng bằng bê tông Nút giao QL.1 đoạn tránh thịxã KỳAnh tại Km566+560,,0.25|19|2|BTN
+9,16,QL.12C Km0+00 - Km53+800,,Km21+200 - Km22+170,Xã Kỳ Hoa,,III,0.97,8,1,BTN,Kết cấu mặt đường: BTN,,0.97|8|1|BTN
+9,17,QL.12C Km0+00 - Km53+800,,Km22+170 - Km22+700,Xã Kỳ Hoa,,III,0.53,19,2,BTN,Kết cấu mặt đường: BTN Tại Km22+500 là nút giao với đường kết nối cao tốc Bắc Nam,,0.53|19|2|BTN
+9,18,QL.12C Km0+00 - Km53+800,,Km22+700 - Km23+430,Xã Kỳ Hoa,,III,0.73,11,2,BTN,"Kết cấu mặt đường: BTN Dải phân cách cứng bằng bê tông, có lưới chống chói",,0.73|11|2|BTN
+10,19,QL.12C Km0+00 - Km53+800,,Km23+430 - Km28+500,Xã Kỳ Hoa,,III,5.07,7,1,BTN,Kết cấu mặt đường: BTN,,5.07|7|1|BTN
+10,20,QL.12C Km0+00 - Km53+800,,Km28+500 - Km34+700,Xã Kỳ Lạc,,III,6.20,7,1,BTN,Kết cấu mặt đường: BTN Tại Km29+200 (phải tuyến) giao ĐT.551 tại Km44+800 Tại Km33+150 giao với ĐT.554 tại Km103+150,,6.20|7|1|BTN
+10,21,QL.12C Km0+00 - Km53+800,,Km34+700 - Km53+800,Xã Kỳ Thượng,,III,19.10,7,1,BTN,Kết cấu mặt đường: BTN Điểm cuối: Tiếp nối QL.12C do Sở Xây dựng Quảng Trị quản lý.,,19.10|7|1|BTN
+10,1,QL.15 Km355+00 - Km445+500,,Km355+00 - Km356+720,Xã Đức Minh,V,,1.72,6.5,1,BTN,Kết cấu mặt đường: BTN Điểm đầu giao với QL.15 tỉnh Nghệ An,,1.72|6.5|1|BTN
+10,2,QL.15 Km355+00 - Km445+500,,Km356+720 - Km359+178,Xã Đức Minh,IV,,2.46,8,1,BTN,Kết cấu mặt đường: BTN,,2.46|8|1|BTN
+10,3,QL.15 Km355+00 - Km445+500,,Km359+178 - Km359+750,Xã Đức Thọ,IV,,0.57,8,1,BTN,Kết cấu mặt đường: BTN,,0.57|8|1|BTN
+10,4,QL.15 Km355+00 - Km445+500,,Km359+750 - Km360+00,Xã Đức Thọ,IV,,0.25,12,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,0.25|12|2|BTN
+10,5,QL.15 Km355+00 - Km445+500,,Km360+00 - Km362+800,Xã Đức Thọ,II,,2.80,15,2,BTN,Kết cấu mặt đường: BTN Dải phân cách giữa trồng cây xanh,,2.80|15|2|BTN
+10,6,QL.15 Km355+00 - Km445+500,,Km362+800 - Km369+00,,,,,,,,"Đi trùng QL.8 (6,2km)",,|||
+10,7,QL.15 Km355+00 - Km445+500,,Km369+00 - Km373+200,Xã Đức Thịnh,V,,4.20,5.5,1,BTN,Kết cấu mặt đường: BTN,,4.20|5.5|1|BTN
+10,8,QL.15 Km355+00 - Km445+500,,Km373+200 - Km377+150,Xã Trường Lưu,V,,3.95,5.5,1,BTN,Kết cấu mặt đường: BTN,,3.95|5.5|1|BTN
+10,9,QL.15 Km355+00 - Km445+500,,Km377+150 - Km378+500,Xã Trường Lưu,IV,,1.35,8,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,1.35|8|2|BTN
+10,10,QL.15 Km355+00 - Km445+500,,Km378+500 - Km379+800,Xã Trường Lưu,V,,1.30,5.5,1,BTN,Kết cấu mặt đường: BTN,,1.30|5.5|1|BTN
+10,11,QL.15 Km355+00 - Km445+500,,Km379+800 - Km381+700,Xã Gia Hanh,V,,1.90,5.5,1,BTN,Kết cấu mặt đường: BTN,,1.90|5.5|1|BTN
+10,12,QL.15 Km355+00 - Km445+500,,Km381+700 - Km385+310,Xã Đồng Lộc,V,,3.61,5.5,1,BTN,Kết cấu mặt đường: BTN,,3.61|5.5|1|BTN
+10,13,QL.15 Km355+00 - Km445+500,,Km385+310 - Km389+00,Xã Đồng Lộc,V,,2.35,6,1,BTN,Kết cấu mặt đường: BTN,,2.35|6|1|BTN
+10,14,QL.15 Km355+00 - Km445+500,,Km389+00 - Km394+200,Xã Đồng Lộc,V,,5.20,5.5,1,BTN,Kết cấu mặt đường: BTN,,5.20|5.5|1|BTN
+10,15,QL.15 Km355+00 - Km445+500,,Km394+200 - Km395+700,Xã Xuân Lộc (trái tuyến); Xã Toàn Lưu (phải tuyến),V,,1.50,5.5,1,BTN,Kết cấu mặt đường: BTN,,1.50|5.5|1|BTN
+11,16,QL.15 Km355+00 - Km445+500,,Km395+700 - Km395+900,Xã Xuân Lộc (trái tuyến); Xã Toàn Lưu (phải tuyến),III,,0.20,14,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,0.20|14|2|BTN
+11,17,QL.15 Km355+00 - Km445+500,,Km395+900 - Km398+00,Xã Xuân Lộc (trái tuyến); Xã Toàn Lưu (phải tuyến),IV,,2.10,7,1,BTN,Kết cấu mặt đường: BTN,,2.10|7|1|BTN
+11,18,QL.15 Km355+00 - Km445+500,,Km398+00 - Km402+200,Xã Hà Linh,IV,,4.20,7,1,BTN,Kết cấu mặt đường: BTN,,4.20|7|1|BTN
+11,19,QL.15 Km355+00 - Km445+500,,Km402+200 - Km402+700,Xã Hà Linh,III,,0.50,12,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,0.50|12|2|BTN
+11,20,QL.15 Km355+00 - Km445+500,,Km402+700 - Km410+900,Xã Hà Linh,IV,,8.20,7,1,BTN,Kết cấu mặt đường: BTN,,8.20|7|1|BTN
+11,21,QL.15 Km355+00 - Km445+500,,Km410+900 - Km411+100,Xã Hương Bình,III,,0.20,12,2,BTN,Kết cấu mặt đường: BTN,,0.20|12|2|BTN
+11,22,QL.15 Km355+00 - Km445+500,,Km411+100 - Km413+200,Xã Hương Bình,IV,,2.10,8,1,BTN,Kết cấu mặt đường: BTN,,2.10|8|1|BTN
+11,23,QL.15 Km355+00 - Km445+500,,Km413+200 - Km413+800,Xã Hương Bình,III,,0.60,14,2,BTN,Kết cấu mặt đường: BTN Dải phân cách cứng bằng bê tông Giao với đường Hồ Chí Minh,,0.60|14|2|BTN
+11,24,QL.15 Km355+00 - Km445+500,,Km413+800 - Km423+00,,,,,,,,"Đi trùng đường Hồ Chí Minh(9,2km)",,|||
+11,25,QL.15 Km355+00 - Km445+500,,Km423+00 - Km427+400,Xã Hương Khê,III,,4.40,9,,,Giao với đường HồChí Minh Đang bàn giao thực hiện dựán XDCB,,4.40|9||
+11,26,QL.15 Km355+00 - Km445+500,,Km427+400 - Km428+200,Xã Hương Khê,V,,0.80,5.5,1,BTN,Kết cấu mặt đường: BTN,,0.80|5.5|1|BTN
+11,27,QL.15 Km355+00 - Km445+500,,Km428+200 - Km433+800,Xã Hương Đô,V,,5.60,5.5,1,BTN,Kết cấu mặt đường: BTN,,5.60|5.5|1|BTN
+11,28,QL.15 Km355+00 - Km445+500,,Km433+800 - Km445+500,Xã Hương Trạch,V,,11.70,5.5,1,BTN,Kết cấu mặt đường: BTN Điểm cuối giao đường Hồ Chí Minh tại Km485+700,,11.70|5.5|1|BTN
+11,1,QL.15B,,Km0+00 - Km5+700,Xã Đồng Lộc,III,,5.70,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Điểm đầu giao với QL.15 tại Km385+300",,5.70|11|2|BTN
+11,2,QL.15B,,Km5+700 - Km8+850,Xã Xuân Lộc,III,,3.15,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,3.15|11|2|BTN
+12,3,QL.15B,,Km8+850 - Km13+850,Xã Phù Việt,III,,5.00,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,5.00|11|2|BTN
+12,4,QL.15B,,Km13+850 - Km14+800,,,,,,,,"Đi trùng đường QL.1(0,95km)",,|||
+12,5,QL.15B,,Km14+800 - Km18+900,Xã Thạch Hà,III,,4.10,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,4.10|11|2|BTN
+12,6,QL.15B,,Km18+900 - Km20+00,Phường Trần Phú,III,,1.10,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Tại Km19+490 giao với ĐT.547 tại Km44+280",,1.10|11|2|BTN
+12,7,QL.15B,,Km20+00 - Km22+400,Phường Trần Phú,III,,2.40,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,2.40|11|2|BTN
+12,8,QL.15B,,Km22+400 - Km28+800,Xã Thạch Khê,III,,6.40,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Tại Km27+450 giao với ĐT.550 tại Km3+350 (có đảo vòng xuyến, có dải phân cách giữa)",,6.40|11|2|BTN
+12,9,QL.15B,,Km28+800 - Km30+00,Xã Thạch Lạc,III,,1.20,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,1.20|11|2|BTN
+12,10,QL.15B,,Km30+00 - Km36+600,Xã Đồng Tiến,III,,6.60,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Tại Km33+200 giao với ĐT.553 tại Km0+00",,6.60|11|2|BTN
+12,11,QL.15B,,Km36+600 - Km44+950,Xã Yên Hòa,III,,8.35,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,8.35|11|2|BTN
+12,12,QL.15B,,Km44+950 - Km45+100,Xã Yên Hòa,III,,0.15,12,2,BTN,"Kết cấu mặt đường: BTN Dải phân cách giữa: B=3m (bó vỉa, trồng cây xanh)",,0.15|12|2|BTN
+12,13,QL.15B,,Km45+100 - Km48+200,Xã Thiên Cầm,III,,3.10,12,2,BTN,"Kết cấu mặt đường: BTN Dải phân cách giữa: B=3m (bó vỉa, trồng cây xanh)",,3.10|12|2|BTN
+12,14,QL.15B,,Km48+200 - Km51+00,Xã Thiên Cầm,III,,2.80,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Dải phân cách giữa: B=3m (bó vỉa, trồng cây xanh) Tại Km48+250 giao với QL.8C tại Km0+00 (có đảo vòng xuyến)",,2.80|11|2|BTN
+13,15,QL.15B,,Km51+00 - Km52+00,Xã Cẩm Trung,III,,1.00,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Điểm cuối Km52+00 nối tiếp với ĐT.547 tại Km77+280",,1.00|11|2|BTN
+13,1,QL.281,,Km0+00 - Km3+100,Xã Lộc Hà,II,,3.10,37.5,5,BTN,Kết cấu mặt đường: BTN Điểm đầu tại biển Lộc Hà Tại Km0+600 (phải tuyến) giao với ĐT.547 tại Km35+980,,3.10|37.5|5|BTN
+13,2,QL.281,,Km3+100 - Km3+600,Xã Lộc Hà,III,,0.50,14,2,BTN,Kết cấu mặt đường: BTN,,0.50|14|2|BTN
+13,3,QL.281,,Km3+600 - Km6+080,Xã Mai Phụ,III,,2.48,14,2,BTN,Kết cấu mặt đường: BTN Tại Km6+080 (trái tuyến) giao với ĐT.547 tại Km41+980,,2.48|14|2|BTN
+13,4,QL.281,,Km6+080 - Km10+900,Xã Mai Phụ,V,,4.82,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,4.82|5.5|1|Láng nhựa
+13,5,QL.281,,Km10+900 - Km13+800,Xã Lộc Hà,V,,2.90,5.5,1,BTN,Kết cấu mặt đường: BTN,,2.90|5.5|1|BTN
+13,6,QL.281,,Km13+800 - Km14+300,Xã Lộc Hà,IV,,0.50,7,1,BTN,Kết cấu mặt đường: BTN,,0.50|7|1|BTN
+13,7,QL.281,,Km14+300 - Km19+400,Xã Hồng Lộc,IV,,5.10,7,1,BTN,Kết cấu mặt đường: BTN,,5.10|7|1|BTN
+13,8,QL.281,,Km19+400 - Km23+00,Xã Tùng Lộc,IV,,3.60,7,1,BTN,Kết cấu mặt đường: BTN,,3.60|7|1|BTN
+13,9,QL.281,,Km23+00 - Km24+00,Xã Can Lộc,IV,,1.00,7,1,BTN,Kết cấu mặt đường: BTN,,1.00|7|1|BTN
+13,10,QL.281,,Km24+00 - Km29+800,Xã Can Lộc,IV,,5.80,7,1,BTN,Kết cấu mặt đường: BTN Tại Km26+240 giao với QL.1 tại Km490+800,,5.80|7|1|BTN
+13,11,QL.281,,Km29+800 - Km33+950,Xã Gia Hanh,IV,,4.15,7,1,BTN,Kết cấu mặt đường: BTN,,4.15|7|1|BTN
+13,12,QL.281,,Km33+950 - Km34+200,Phường Nam Hồng Lĩnh,IV,,0.25,7,1,BTN,Kết cấu mặt đường: BTN,,0.25|7|1|BTN
+13,13,QL.281,,Km34+200 - Km35+00,Phường Nam Hồng Lĩnh,V,,0.80,5.5,1,BTN,Kết cấu mặt đường: BTN,,0.80|5.5|1|BTN
+13,14,QL.281,,Km35+00 - Km38+800,Xã Trường Lưu,V,,3.80,5.5,1,BTN,Kết cấu mặt đường: BTN,,3.80|5.5|1|BTN
+13,15,QL.281,,Km38+800 - Km39+200,Xã Đức Thịnh,V,,0.40,5.5,1,BTN,Kết cấu mặt đường: BTN,,0.40|5.5|1|BTN
+13,16,QL.281,,Km39+200 - Km42+900,,,,,,,,"Đi trùng QL.15 (3,7km)",,|||
+13,17,QL.281,,Km42+900 - Km48+600,Xã Đức Thịnh,V,,5.70,6.5,1,BTXM,Kết cấu mặt đường: BTXM,,5.70|6.5|1|BTXM
+13,18,QL.281,,Km48+600 - Km50+500,Xã Đức Thịnh,V,,1.90,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,1.90|5.5|1|BTXM
+14,19,QL.281,,Km50+500 - Km59+200,Xã Đức Đồng,V,,8.70,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,8.70|5.5|1|Láng nhựa
+14,20,QL.281,,Km59+200 - Km62+700,Xã Đức Đồng,IV,,3.50,8,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,3.50|8|1|Láng nhựa
+14,21,QL.281,,Km62+700 - Km64+900,Xã Thượng Đức,IV,,2.20,8,1,BTN,Kết cấu mặt đường: BTN,,2.20|8|1|BTN
+14,22,QL.281,,Km64+900 - Km67+700,Xã Mai Hoa,V,,2.80,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,2.80|5.5|1|Láng nhựa
+14,23,QL.281,,Km67+700 - Km72+650,Xã Mai Hoa,V,,4.95,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,4.95|5.5|1|BTXM
+14,24,QL.281,,Km72+650 - Km78+00,Xã Kim Hoa,V,,5.35,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,5.35|5.5|1|Láng nhựa
+14,25,QL.281,,Km78+00 - Km80+780,,,,,,,,"Đi trùng đường Hồ Chí Minh(2,78km)",,|||
+14,26,QL.281,,Km80+780 - Km91+00,Xã Vũ Quang,,V,10.22,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,10.22|5.5|1|Láng nhựa
+14,27,QL.281,,Km91+00 - Km96+200,Xã Sơn Tây,,V,5.20,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,5.20|5.5|1|Láng nhựa
+14,28,QL.281,,Km96+200 - Km100+650,Xã Sơn Kim 2,,V,4.45,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,4.45|5.5|1|Láng nhựa
+14,29,QL.281,,Km100+650 - Km102+680,Xã Sơn Kim 2,,V,2.03,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,2.03|5.5|1|BTXM
+14,30,QL.281,,Km102+680 - Km105+100,Xã Sơn Kim 2,,IV,2.42,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,2.42|5.5|1|BTXM
+14,31,QL.281,,Km105+100 - Km105+700,Xã Sơn Tây,,IV,0.60,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,0.60|5.5|1|Láng nhựa
+14,32,QL.281,,Km105+700 - Km106+080,Xã Sơn Tây,,IV,0.38,7,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,0.38|7|1|Láng nhựa
+14,33,QL.281,,Km106+080 - Km106+180,Xã Sơn Tây,,IV,0.10,14,2,BTN,Kết cấu mặt đường: BTN,,0.10|14|2|BTN
+14,1,ĐT.546 Km0+00 - Km19+700,,Km0+00 - Km3+850,Xã Nghi Xuân,III,,3.85,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Điểm đầu giao với QL.8B tại Km17+100",,3.85|11|2|BTN
+14,2,ĐT.546 Km0+00 - Km19+700,,Km3+850 - Km5+900,Xã Tiên Điền,III,,2.05,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,2.05|11|2|BTN
+14,3,ĐT.546 Km0+00 - Km19+700,,Km5+900 - Km8+300,Xã Nghi Xuân,III,,2.40,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,2.40|11|2|BTN
+14,4,ĐT.546 Km0+00 - Km19+700,,Km8+300 - Km10+700,,,,,,,,"Đi trùng QL.8B (2,4km)",,|||
+14,5,ĐT.546 Km0+00 - Km19+700,,Km10+700 - Km16+770,Xã Đan Hải,III,,6.07,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,6.07|11|2|BTN
+14,6,ĐT.546 Km0+00 - Km19+700,,Km16+770 - Km19+700,Xã Đan Hải,IV,,2.93,8,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa Điểm cuối nối tiếp với đê Hội Thống,,2.93|8|1|Láng nhựa
+15,1,ĐT.547 Km3+100 - Km118+930,,Km3+100 - Km9+800,Xã Đan Hải,III,,6.70,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Điểm đầu giao với đường đầu cầu Cửa Hội",,6.70|11|2|BTN
+15,2,ĐT.547 Km3+100 - Km118+930,,Km9+800 - Km15+400,Xã Tiên Điền,III,,5.60,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,5.60|11|2|BTN
+15,3,ĐT.547 Km3+100 - Km118+930,,Km15+400 - Km28+00,Xã Cổ Đạm,III,,12.60,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,12.60|11|2|BTN
+15,4,ĐT.547 Km3+100 - Km118+930,,Km28+00 - Km35+980,Xã Lộc Hà,III,,7.98,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,7.98|11|2|BTN
+15,5,ĐT.547 Km3+100 - Km118+930,,Km35+980 - Km41+980,,,,,,,,"Đi trùng QL.281 (6,0km)",,|||
+15,6,ĐT.547 Km3+100 - Km118+930,,Km41+980 - Km44+200,Xã Mai Phụ,III,,2.22,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,2.22|11|2|BTN
+15,7,ĐT.547 Km3+100 - Km118+930,,Km44+200 - Km44+740,Phường Trần Phú,III,,0.54,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Tại Km44+740 giao với QL.15B tại Km19+600",,0.54|11|2|BTN
+15,8,ĐT.547 Km3+100 - Km118+930,,Km44+740 - Km77+280,,,,,,,,"Đi trùng QL.15B (33,0km)",,|||
+15,9,ĐT.547 Km3+100 - Km118+930,,Km77+280 - Km80+00,Xã Cẩm Trung,III,,2.72,7,1,BTN,Kết cấu mặt đường: BTN,,2.72|7|1|BTN
+15,10,ĐT.547 Km3+100 - Km118+930,,Km80+00 - Km91+500,Xã Kỳ Xuân,III,,11.50,7,1,BTN,Kết cấu mặt đường: BTN,,11.50|7|1|BTN
+15,11,ĐT.547 Km3+100 - Km118+930,,Km91+500 - Km98+150,Xã Kỳ Anh,III,,6.65,7,1,BTN,Kết cấu mặt đường: BTN,,6.65|7|1|BTN
+15,12,ĐT.547 Km3+100 - Km118+930,,Km98+150 - Km103+200,Xã Kỳ Khang,III,,5.05,7,1,BTN,Kết cấu mặt đường: BTN,,5.05|7|1|BTN
+15,13,ĐT.547 Km3+100 - Km118+930,,Km103+200 - Km106+930,Phường Hải Ninh,III,,3.73,7,1,BTN,Kết cấu mặt đường: BTN,,3.73|7|1|BTN
+15,14,ĐT.547 Km3+100 - Km118+930,,Km106+930 - Km112+00,Phường Hải Ninh,III,,5.07,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,5.07|11|2|BTN
+15,15,ĐT.547 Km3+100 - Km118+930,,Km112+00 - Km118+930,Phường Sông Trí,III,,6.93,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Điểm cuối giao với QL.12C tại Km8+400",,6.93|11|2|BTN
+15,1,ĐT.548 Km0+00 - Km20+600,,Km0+00 - Km2+700,Xã Mai Phụ,V,,2.70,6,1,BTN,Kết cấu mặt đường: BTN Điểm đầu giao với QL.281 tại Km10+990,,2.70|6|1|BTN
+15,2,ĐT.548 Km0+00 - Km20+600,,Km2+700 - Km5+700,Xã Đông Kinh,V,,3.00,6,1,BTN,Kết cấu mặt đường: BTN,,3.00|6|1|BTN
+15,3,ĐT.548 Km0+00 - Km20+600,,Km5+700 - Km9+600,Xã Tùng Lộc,V,,3.90,6,1,BTN,Kết cấu mặt đường: BTN,,3.90|6|1|BTN
+16,4,ĐT.548 Km0+00 - Km20+600,,Km9+600 - Km11+00,Xã Can Lộc,V,,1.40,6,1,BTN,Kết cấu mặt đường: BTN,,1.40|6|1|BTN
+16,5,ĐT.548 Km0+00 - Km20+600,,Km11+00 - Km11+970,,,,,,,,Đi trùng QL.1 (0.97km),,|||
+16,6,ĐT.548 Km0+00 - Km20+600,,Km11+970 - Km15+00,Xã Can Lộc,IV,,3.03,7,1,BTN,Kết cấu mặt đường: BTN,,3.03|7|1|BTN
+16,7,ĐT.548 Km0+00 - Km20+600,,Km15+00 - Km17+700,Xã Xuân Lộc,IV,,2.70,7,1,BTN,Kết cấu mặt đường: BTN,,2.70|7|1|BTN
+16,8,ĐT.548 Km0+00 - Km20+600,,Km17+700 - Km20+600,Xã Đồng Lộc,IV,,2.90,7,1,BTN,Kết cấu mặt đường: BTN Điểm cuối giao với QL.15B tại Km0+800,,2.90|7|1|BTN
+16,1,ĐT.550 Km0+00 - Km27+060,,Km0+00 - Km4+400,Xã Thạch Khê,V,,4.40,6,1,BTN,Kết cấu mặt đường: BTN Điểm đầu giao với đường 19/5,,4.40|6|1|BTN
+16,2,ĐT.550 Km0+00 - Km27+060,,Km4+400 - Km5+700,Xã Thạch Khê,IV,,1.30,7,1,BTN,Kết cấu mặt đường: BTN,,1.30|7|1|BTN
+16,3,ĐT.550 Km0+00 - Km27+060,,Km5+700 - Km18+100,,,,,,,,"Trùng đường thuộc phường Thành Sen, phườngTrần Phú (12,4km)",,|||
+16,4,ĐT.550 Km0+00 - Km27+060,,Km18+100 - Km19+550,Phường Hà Huy Tập,III,,1.45,9,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp",,1.45|9|2|BTN
+16,5,ĐT.550 Km0+00 - Km27+060,,Km19+550 - Km27+600,Xã Toàn Lưu,III,,8.05,9,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Điểm cuối giao với QL.8C tại Km49+550",,8.05|9|2|BTN
+16,1,ĐT.551 Km0+00 - Km44+800,,Km0+00 - Km0+058,Xã Kỳ Anh,V,,0.06,6.5,1,BTXM,Kết cấu mặt đường: BTXM Điểm đầu tại bãi biển xã Kỳ Anh (biển Kỳ Phú cũ),,0.06|6.5|1|BTXM
+16,2,ĐT.551 Km0+00 - Km44+800,,Km0+058 - Km1+034,Xã Kỳ Anh,V,,0.98,6.5,1,BTN,Kết cấu mặt đường: BTN,,0.98|6.5|1|BTN
+16,3,ĐT.551 Km0+00 - Km44+800,,Km1+034 - Km1+305,Xã Kỳ Anh,V,,0.27,6.5,1,BTXM,Kết cấu mặt đường: BTXM,,0.27|6.5|1|BTXM
+16,4,ĐT.551 Km0+00 - Km44+800,,Km1+305 - Km1+480,Xã Kỳ Anh,V,,0.18,6.5,1,BTN,Kết cấu mặt đường: BTN Tại Km1+350 giao với ĐT.547 tại Km96+780,,0.18|6.5|1|BTN
+16,5,ĐT.551 Km0+00 - Km44+800,,Km1+480 - Km2+009,Xã Kỳ Anh,V,,0.53,6.5,1,BTXM,Kết cấu mặt đường: BTXM,,0.53|6.5|1|BTXM
+16,6,ĐT.551 Km0+00 - Km44+800,,Km2+009 - Km12+00,Xã Kỳ Anh,V,,9.99,6.5,1,BTN,Kết cấu mặt đường: BTN,,9.99|6.5|1|BTN
+16,7,ĐT.551 Km0+00 - Km44+800,,Km12+00 - Km12+400,,,,,,,,Đi trùng QL.1 (0.4km),,|||
+16,8,ĐT.551 Km0+00 - Km44+800,,Km12+400 - Km16+300,Xã Kỳ Xuân,,V,3.90,6.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,3.90|6.5|1|Láng nhựa
+16,9,ĐT.551 Km0+00 - Km44+800,,Km16+300 - Km18+500,Xã Kỳ Xuân,,V,2.20,6.5,1,BTXM,Kết cấu mặt đường: BTXM,,2.20|6.5|1|BTXM
+16,10,ĐT.551 Km0+00 - Km44+800,,Km18+500 - Km20+400,Xã Kỳ Văn,,V,1.90,6.5,1,BTXM,Kết cấu mặt đường: BTXM,,1.90|6.5|1|BTXM
+16,11,ĐT.551 Km0+00 - Km44+800,,Km20+400 - Km23+640,Xã Kỳ Văn,,IV,3.24,7,1,BTN,Kết cấu mặt đường: BTN Dự án cao tốc Bắc Nam hoàn trả,,3.24|7|1|BTN
+17,12,ĐT.551 Km0+00 - Km44+800,,Km23+640 - Km24+020,Xã Kỳ Văn,,III,0.38,14,2,BTN,"Kết cấu mặt đường: BTN Nút giao cao tốc Kỳ Trung Dải phân cách giữa (cục bê tông di động, có lưới chống chói)",,0.38|14|2|BTN
+17,13,ĐT.551 Km0+00 - Km44+800,,Km24+020 - Km24+350,Xã Kỳ Văn,,III,0.33,9,1,BTN,Kết cấu mặt đường: BTN Dự án cao tốc Bắc Nam hoàn trả,,0.33|9|1|BTN
+17,14,ĐT.551 Km0+00 - Km44+800,,Km24+350 - Km26+590,Xã Kỳ Văn,,V,2.24,6,1,BTXM,Kết cấu mặt đường: BTXM,,2.24|6|1|BTXM
+17,15,ĐT.551 Km0+00 - Km44+800,,Km26+590 - Km35+865,Xã Kỳ Văn,,V,9.28,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,9.28|5.5|1|Láng nhựa
+17,16,ĐT.551 Km0+00 - Km44+800,,Km35+865 ÷ Km35+910,Xã Kỳ Văn,,VI,0.04,5.1,1,BTXM,Kết cấu mặt đường: BTXM,,0.04|5.1|1|BTXM
+17,17,ĐT.551 Km0+00 - Km44+800,,Km35+910 - Km38+00,Xã Kỳ Văn,,V,2.09,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,2.09|5.5|1|Láng nhựa
+17,18,ĐT.551 Km0+00 - Km44+800,,Km38+00 - Km41+410,Xã Kỳ Lạc,,V,3.41,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,3.41|5.5|1|Láng nhựa
+17,19,ĐT.551 Km0+00 - Km44+800,,Km41+410 - Km42+140,Xã Kỳ Lạc,,V,0.73,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,0.73|5.5|1|BTXM
+17,20,ĐT.551 Km0+00 - Km44+800,,Km42+140 - Km42+500,Xã Kỳ Lạc,,VI,0.36,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,0.36|5.5|1|BTXM
+17,21,ĐT.551 Km0+00 - Km44+800,,Km42+500 - Km43+500,Xã Kỳ Lạc,,VI,1.00,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,1.00|5.5|1|Láng nhựa
+17,22,ĐT.551 Km0+00 - Km44+800,,Km43+500 - Km44+800,Xã Kỳ Lạc,,VI,1.30,5.5,1,BTXM,Kết cấu mặt đường: BTXM Tại Km44+800 giao với QL.12C tại Km29+200,,1.30|5.5|1|BTXM
+17,1,ĐT.552 Km0+00 - Km28+200,,Km0+00 - Km3+800,Xã Đức Minh,III,,3.80,9,1,BTN,Kết cấu mặt đường: BTN Điểm đầu nối đường vào cầu Yên Xuân (Nghệ An),,3.80|9|1|BTN
+17,2,ĐT.552 Km0+00 - Km28+200,,Km3+800 - Km4+500,Xã Đức Thọ,IV,,0.70,8,1,BTN,Kết cấu mặt đường: BTN,,0.70|8|1|BTN
+17,3,ĐT.552 Km0+00 - Km28+200,,Km4+500 - Km6+00,Xã Đức Thọ,IV,,1.50,7,1,BTN,Kết cấu mặt đường: BTN,,1.50|7|1|BTN
+17,4,ĐT.552 Km0+00 - Km28+200,,Km6+00 - Km7+500,,,,,,,,"Đi trùng QL.15, QL.8(1.5km)",,|||
+17,5,ĐT.552 Km0+00 - Km28+200,,Km7+500 - Km7+700,Xã Đức Thọ,III,,0.20,11,2,BTN,Kết cấu mặt đường: BTN 01 làn ô tô + 01 làn hỗn hợp,,0.20|11|2|BTN
+17,6,ĐT.552 Km0+00 - Km28+200,,Km7+700 - Km13+100,Xã Đức Thọ,IV,,5.40,8,1,BTN,Kết cấu mặt đường: BTN,,5.40|8|1|BTN
+17,7,ĐT.552 Km0+00 - Km28+200,,Km13+100 - Km15+300,Xã Đức Đồng,IV,,2.20,8,1,BTN,Kết cấu mặt đường: BTN,,2.20|8|1|BTN
+17,8,ĐT.552 Km0+00 - Km28+200,,Km15+300 - Km20+900,,,,,,,,Đi trùng QL.281 (5.6km),,|||
+18,9,ĐT.552 Km0+00 - Km28+200,,Km20+900 - Km26+800,Xã Thượng Đức,V,,5.90,6.5,1,BTN,Kết cấu mặt đường: BTN,,5.90|6.5|1|BTN
+18,10,ĐT.552 Km0+00 - Km28+200,,Km26+800 - Km28+200,Xã Vũ Quang,III,,1.40,15,2,BTN,"Kết cấu mặt đường: BTN Dải phân cách giữa 2m, trồng cây Điểm cuối giao đường HCM",,1.40|15|2|BTN
+18,1,ĐT.553 Km0+00 - Km85+210,,Km0+00 - Km1+700,Xã Đồng Tiến,III,,1.70,7,1,BTN,Kết cấu mặt đường: BTN Điểm đầu giao với QL.15B tại Km33+200,,1.70|7|1|BTN
+18,2,ĐT.553 Km0+00 - Km85+210,,Km1+700 - Km3+700,Xã Thạch Lạc,III,,2.00,7,1,BTN,Kết cấu mặt đường: BTN,,2.00|7|1|BTN
+18,3,ĐT.553 Km0+00 - Km85+210,,Km3+700 - Km6+930,Xã Cẩm Bình,III,,3.23,7,1,BTN,Kết cấu mặt đường: BTN,,3.23|7|1|BTN
+18,4,ĐT.553 Km0+00 - Km85+210,,Km6+930 - Km10+530,,,,,,,,Đi trùng QL.1 đoạn tránh thành phốHà Tĩnh (3.6km),,|||
+18,5,ĐT.553 Km0+00 - Km85+210,,Km10+530 - Km12+00,Phường Hà Huy Tập,III,,1.47,11,2,BTN,Kết cấu mặt đường: BTN 01 làn ô tô + 01 làn hỗn hợp,,1.47|11|2|BTN
+18,6,ĐT.553 Km0+00 - Km85+210,,Km12+00 - Km15+130,Xã Thạch Xuân,III,,3.13,11,2,BTN,Kết cấu mặt đường: BTN 01 làn ô tô + 01 làn hỗn hợp Tại Km15+130 giao với QL.8C tại Km30+430,,3.13|11|2|BTN
+18,7,ĐT.553 Km0+00 - Km85+210,,Km15+130 - Km55+530,,,,,,,,Chưa thông tuyến (40.4km),,|||
+18,8,ĐT.553 Km0+00 - Km85+210,,Km55+530 - Km57+200,Xã Hương Đô,V,,1.67,7,1,,Đang bàn giao thực hiện dự án XDCB,,1.67|7|1|
+18,9,ĐT.553 Km0+00 - Km85+210,,Km57+200 - Km60+340,,,,,,,,"Đi trùng QL.15, đường Hồ Chí Minh(3.14km)",,|||
+18,10,ĐT.553 Km0+00 - Km85+210,,Km60+340 - Km61+820,Xã Hương Đô,,V,1.48,6.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,1.48|6.5|1|Láng nhựa
+18,11,ĐT.553 Km0+00 - Km85+210,,Km61+820 - Km73+600,Xã Hương Xuân,,VI,11.78,6.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,11.78|6.5|1|Láng nhựa
+18,12,ĐT.553 Km0+00 - Km85+210,,Km73+600 - Km85+210,Xã Hương Xuân,,VI,11.61,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,11.61|5.5|1|Láng nhựa
+18,1,ĐT.554 Km0+00 - Km116+250,,Km0+00 - Km10+100,Xã ĐứcThọ,V,,10.10,5.5,1,BTN,Kết cấu mặt đường: BTN Điểm đầu giao với QL.15 tại Km359+550,,10.10|5.5|1|BTN
+18,2,ĐT.554 Km0+00 - Km116+250,,Km10+100 - Km10+900,Xã Đức Thịnh,V,,0.80,5.5,1,BTN,Kết cấu mặt đường: BTN,,0.80|5.5|1|BTN
+18,3,ĐT.554 Km0+00 - Km116+250,,Km10+900 - Km11+400,,,,,,,,Đi trùng QL.281 (0.5km),,|||
+18,4,ĐT.554 Km0+00 - Km116+250,,Km11+400 - Km13+350,Xã Đức Thịnh,VI,,1.95,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,1.95|5.5|1|Láng nhựa
+18,5,ĐT.554 Km0+00 - Km116+250,,Km13+350 - Km14+950,Xã Đức Thịnh,VI,,1.60,3.5,1,BTXM,Kết cấu mặt đường: BTXM,,1.60|3.5|1|BTXM
+18,6,ĐT.554 Km0+00 - Km116+250,,Km14+950 - Km18+178,Xã Đức Thịnh,VI,,3.23,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,3.23|5.5|1|BTXM
+18,7,ĐT.554 Km0+00 - Km116+250,,Km18+178 - Km21+950,Xã Trường Lưu,VI,,3.77,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,3.77|5.5|1|BTXM
+19,8,ĐT.554 Km0+00 - Km116+250,,Km21+950 - Km24+00,Xã Gia Hanh,VI,,2.05,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,2.05|5.5|1|BTXM
+19,9,ĐT.554 Km0+00 - Km116+250,,Km24+00 - Km30+080,Xã Đồng Lộc,VI,,6.08,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,6.08|5.5|1|BTXM
+19,10,ĐT.554 Km0+00 - Km116+250,,Km30+080 - Km33+800,Xã Đồng Lộc,VI,,3.72,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,3.72|5.5|1|Láng nhựa
+19,11,ĐT.554 Km0+00 - Km116+250,,Km33+800 - Km91+100,,,,,,,,"Chưa thông tuyến (57,3km)",,|||
+19,12,ĐT.554 Km0+00 - Km116+250,,Km91+100 - Km97+500,Xã Kỳ Thượng,,V,6.40,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,6.40|5.5|1|Láng nhựa
+19,13,ĐT.554 Km0+00 - Km116+250,,Km97+500 - Km113+100,Xã Kỳ Lạc,,V,15.60,5.5,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa Tại Km103+150 giao với QL.12C tại Km33+150,,15.60|5.5|1|Láng nhựa
+19,14,ĐT.554 Km0+00 - Km116+250,,Km113+100 - Km116+250,Xã Kỳ Lạc,,V,3.15,5.5,1,BTXM,Kết cấu mặt đường: BTXM Điểm cuối tuyến giao với ĐT.555 tại Km24+840,,3.15|5.5|1|BTXM
+19,1,ĐT.555 Km0+00 - Km24+840,,Km0+00 - Km6+500,Phường Hải Ninh,V,,6.50,6,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa Điểm đầu bãi biển phường Hải Ninh (biển Kỳ Ninh cũ) Tại Km1+400 giao với ĐT.547 tại Km108+110,,6.50|6|1|Láng nhựa
+19,2,ĐT.555 Km0+00 - Km24+840,,Km6+500 - Km8+300,Phường Sông Trí,V,,1.80,6,1,Láng nhựa,Kết cấu mặt đường: Láng nhựa,,1.80|6|1|Láng nhựa
+19,3,ĐT.555 Km0+00 - Km24+840,,Km8+300 - Km10+200,,,,,,,,"Đi trùng QL.1 (1,9km)",,|||
+19,4,ĐT.555 Km0+00 - Km24+840,,Km10+200 - Km11+100,Xã Kỳ Hoa,III,,0.90,11,1,BTN,Kết cấu mặt đường: BTN,,0.90|11|1|BTN
+19,5,ĐT.555 Km0+00 - Km24+840,,Km11+100 - Km13+300,Xã Kỳ Hoa,III,,2.20,9,1,BTN,Kết cấu mặt đường: BTN,,2.20|9|1|BTN
+19,6,ĐT.555 Km0+00 - Km24+840,,Km13+300 - Km13+500,,,,,,,,"Nút giao với QL.1 đoạn tránh thị xã Kỳ Anh (0,2km)",,|||
+19,7,ĐT.555 Km0+00 - Km24+840,,Km13+500 - Km16+00,Xã Kỳ Hoa,,IV,2.50,9,1,BTN,Kết cấu mặt đường: BTN,,2.50|9|1|BTN
+19,8,ĐT.555 Km0+00 - Km24+840,,Km16+00 - Km16+750,Xã Kỳ Hoa,,V,0.75,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,0.75|5.5|1|BTXM
+19,9,ĐT.555 Km0+00 - Km24+840,,Km16+750 - Km16+800,Xã Kỳ Hoa,,V,0.05,5.5,1,BTN,Kết cấu mặt đường: BTN,,0.05|5.5|1|BTN
+19,10,ĐT.555 Km0+00 - Km24+840,,Km16+800 - Km18+610,Xã Kỳ Hoa,,V,1.81,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,1.81|5.5|1|BTXM
+19,11,ĐT.555 Km0+00 - Km24+840,,Km18+610 - Km19+370,Xã Kỳ Hoa,,IV,0.76,7,1,BTXM,Kết cấu mặt đường: BTXM Dự án cao tốc Bắc Nam hoàn trả,,0.76|7|1|BTXM
+19,12,ĐT.555 Km0+00 - Km24+840,,Km19+370 - Km20+670,Xã Kỳ Hoa,,V,1.33,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,1.33|5.5|1|BTXM
+19,13,ĐT.555 Km0+00 - Km24+840,,Km20+670 - Km20+900,Xã Kỳ Hoa,,IV,0.23,7,1,BTXM,Kết cấu mặt đường: BTXM Dự án cao tốc Bắc Nam hoàn trả,,0.23|7|1|BTXM
+19,14,ĐT.555 Km0+00 - Km24+840,,Km20+900 - Km22+00,Xã Kỳ Hoa,,V,1.10,5.5,1,BTXM,Kết cấu mặt đường: BTXM,,1.10|5.5|1|BTXM
+19,15,ĐT.555 Km0+00 - Km24+840,,Km22+00 - Km24+840,Xã Kỳ Lạc,,V,2.84,5.5,1,BTXM,Kết cấu mặt đường: BTXM Tại Km24+840 giao với ĐT.554 tại Km116+250,,2.84|5.5|1|BTXM
+20,1,CẦU CỬA HỘI Km0+040 - Km5+271.49,,Km0+040 - Km0+200,"Phường Cửa Lò, tỉnh Nghệ An",III,,0.16,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Điểm đầu tiếp nối ĐT535 tại Km8+990 Đang bàn giao thực hiện dựán XDCB",,0.16|11|2|BTN
+20,2,CẦU CỬA HỘI Km0+040 - Km5+271.49,,Km0+200 - Km0+323,"Phường Cửa Lò, tỉnh Nghệ An",III,,0.12,15,2,BTN,Kết cấu mặt đường: BTN,,0.12|15|2|BTN
+20,3,CẦU CỬA HỘI Km0+040 - Km5+271.49,,Km0+323 - Km2+111,,,,,,,,"Phạm vi cầu Cửa Hội(1,79 km)",,|||
+20,4,CẦU CỬA HỘI Km0+040 - Km5+271.49,,Km2+111 - Km2+119,Xã Đan Hải,III,,0.01,13,2,BTN,Kết cấu mặt đường: BTN,,0.01|13|2|BTN
+20,5,CẦU CỬA HỘI Km0+040 - Km5+271.49,,Km2+119 - Km5+271,Xã Đan Hải,III,,3.15,11,2,BTN,"Kết cấu mặt đường: BTN 01 làn ô tô, 01 làn hỗn hợp Cách vị trí nút giao QL.8B 200m",,3.15|11|2|BTN

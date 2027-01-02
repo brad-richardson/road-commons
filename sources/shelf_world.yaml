@@ -1,0 +1,269 @@
+# Sources that earlier searches found free to take and nobody had converted, and what the search of Thailand's provincial portals added, 2026-12-24 (handback/shelf-world.md).
+- id: pe_ayacucho_road_surface
+  name: 'Infraestructura y estado de la red vial departamental de Ayacucho: inventario vial departamental'
+  publisher: Gobierno Regional de Ayacucho
+  region: 'Peru, Ayacucho'
+  kind:
+  - road_attribute
+  landing_url: https://www.datosabiertos.gob.pe/dataset/infraestructura-y-estado-de-la-red-vial-departamental-de-ayacucho
+  data_url: https://www.datosabiertos.gob.pe/sites/default/files/INVENTARIA%20VIAL%20DEPARTAMENTAL.csv
+  format: csv
+  license:
+    name: Open Data Commons Attribution License
+    spdx: ODC-By-1.0
+    url: https://opendatacommons.org/licenses/by/1-0/
+    dataset_terms_url: https://www.datosabiertos.gob.pe/dataset/infraestructura-y-estado-de-la-red-vial-departamental-de-ayacucho
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Gobierno Regional de Ayacucho
+    share_alike: 'no'
+    other_conditions: Keep the ODC-By notice and link with every copy and derivative database; Products made from the data must carry a notice naming the database and its license
+    third_party: null
+    evidence: 'The dataset page: "License Open Data Commons Attribution License", linked to http://opendefinition.org/licenses/odc-by/.'
+    read_on: '2026-12-24'
+    how: 'publisher''s record on the national portal, read twice on 2026-12-24'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The regional government's own inventory of the roads it keeps ("Inventario vial departamental").
+    url: https://www.datosabiertos.gob.pe/dataset/infraestructura-y-estado-de-la-red-vial-departamental-de-ayacucho
+    read_on: '2026-12-24'
+  geometry: none; road code, section in words, both ends as coordinates (UTM 18 S)
+  fields: 'N°, COD_RUTA, PROVINCIA, TRAMO_NOMBRE_SEGÚN SINAC, DENOMINACION DE INTERVENCION, COORDENADAS X/Y INICIO and FINAL, TiPO_SUPERFICIE, ESTADO_ACTUAL'
+  size:
+    rows: 17
+    rows_how: sections in the file, counted with csv
+  populated_pct: 100
+  updated: '2026-09-15'
+  cadence: once so far
+  coverage_notes: >-
+    17 sections of 16 roads of the region: 4 asphalt, 13 gravel. The region has more roads than these.
+  quality_notes: >-
+    The table gives no length. It lists sections that the region works on, so a value is good for the section and not for the whole road. AY-122 and AY-126 have the same start, which cannot be right for both.
+  match_notes: The code (AY-101) is that of the national register of routes (SINAC).
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: 17 sections, no lines and no lengths'
+- id: th_surin_pao_road_surface
+  name: 'ระยะทางที่อยู่ในความรับผิดชอบ (roads of the Surin provincial administration, by surface)'
+  publisher: องค์การบริหารส่วนจังหวัดสุรินทร์ (Surin Provincial Administrative Organization)
+  region: 'Thailand, Surin'
+  kind:
+  - road_attribute
+  landing_url: https://surin.gdcatalog.go.th/dataset/dataset_51_21
+  data_url: https://surin.gdcatalog.go.th/dataset/a51de2d0-9e3a-4524-a564-e4bb429eaeae/resource/7948aab2-3a05-4621-8c87-64c7fe89c88b/download/os0252.csv
+  format: CSV, XLS
+  license:
+    name: Open Data Common (class G0 of the Thai government data catalogue)
+    spdx: LicenseRef-TH-GDCatalog-G0
+    url: https://standard.dga.or.th/wp-content/uploads/2023/11/ประกาศ-มสพร.-1-2566.pdf
+    dataset_terms_url: https://surin.gdcatalog.go.th/dataset/dataset_51_21
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: 'Surin Provincial Administrative Organization, Thailand (credit not required)'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: >-
+      The record of the data set: "สัญญาอนุญาตให้ใช้ข้อมูล: Open Data Common" [EN: license for the use of the data]. What that means stands in standard มสพร. 1-2566 of the Digital Government Development Agency, table 1, printed p. 25-26:
+      "G0 Open Data Common อนุญาตให้ผู้อื่นสามารถนำผลงานไปใช้ ทำซ้ำ แจกจ่าย หรือดัดแปลงงานนั้นได้ โดยไม่มีข้อจำกัด" [EN: permits others to use, reproduce, distribute or modify the work, without restriction]; its second table answers commercial use with
+      yes and credit with not required. Against: the province's portal does not link to the definition, and the standard is a recommendation to agencies, as for th_drr_aadt. It is not the Open Data Commons license.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: on the record in the search, and again on the record and in the PDF of the standard before the conversion'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The provincial administration's own list of the roads in its care ("ระยะทางที่อยู่ในความรับผิดชอบของ อบจ.").
+    url: https://surin.gdcatalog.go.th/dataset/dataset_51_21
+    read_on: '2026-12-24'
+  geometry: none; road code, both ends in words, km post
+  fields: 'ปี (budget year), รหัสสายทาง (code), ชื่อสายทาง (name), ตำบล, อำเภอ, ช่วง กม (km post of the start), km of gravel, asphalt and concrete, km'
+  size:
+    rows: 250
+    rows_how: sections with a length, counted with csv; one more has none
+    road_km: 953
+    road_km_by_attribute:
+      surface: 953
+    road_km_how: sum of the km that the table gives; the publisher names the same total
+  populated_pct: 100
+  updated: '2025-08-07'
+  cadence: yearly
+  coverage_notes: >-
+    The 173 roads of the provincial administration, budget year 2566 (2023): 863 km asphalt, 57 km concrete, 33 km gravel.
+  quality_notes: >-
+    On 78 rows the code was filled in by a spreadsheet that counted on, so sections of one road have the codes of others; the codes are put right by name and order (flag road_code_corrected), and then there are 173, as many as the publisher says.
+  match_notes: The code (สร.ถ.10120) is that of the register of local roads.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: one province, no lines'
+- id: th_ayutthaya_rural_road_surface
+  name: 'โครงข่ายทางหลวงชนบท (rural roads of Phra Nakhon Si Ayutthaya, with surface)'
+  publisher: แขวงทางหลวงชนบทพระนครศรีอยุธยา (Phra Nakhon Si Ayutthaya Rural Roads District, Department of Rural Roads)
+  region: 'Thailand, Phra Nakhon Si Ayutthaya'
+  kind:
+  - road_attribute
+  landing_url: https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/2568
+  data_url: https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/7907bbcf-a347-4aae-9cc6-c129ff52a772/resource/16ffe4b9-af4e-4b92-97c1-778ea73de120/download/untitled.csv
+  format: CSV, XLSX
+  license:
+    name: Open Data Common (class G0 of the Thai government data catalogue)
+    spdx: LicenseRef-TH-GDCatalog-G0
+    url: https://standard.dga.or.th/wp-content/uploads/2023/11/ประกาศ-มสพร.-1-2566.pdf
+    dataset_terms_url: https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/2568
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: 'Phra Nakhon Si Ayutthaya Rural Roads District, Department of Rural Roads, Thailand (credit not required)'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: >-
+      The record of the data set: "สัญญาอนุญาตให้ใช้ข้อมูล: Open Data Common" [EN: license for the use of the data]. What that means stands in standard มสพร. 1-2566 of the Digital Government Development Agency, table 1, printed p. 25-26:
+      "G0 Open Data Common อนุญาตให้ผู้อื่นสามารถนำผลงานไปใช้ ทำซ้ำ แจกจ่าย หรือดัดแปลงงานนั้นได้ โดยไม่มีข้อจำกัด" [EN: permits others to use, reproduce, distribute or modify the work, without restriction]; its second table answers commercial use with
+      yes and credit with not required. Against: the province's portal does not link to the definition, and the standard is a recommendation to agencies, as for th_drr_aadt. It is not the Open Data Commons license.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: on the record in the search, and again on the record and in the PDF of the standard before the conversion'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The district's report on its network ("รายงานโครงข่ายทางหลวงชนบท"), by the record.
+    url: https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/2568
+    read_on: '2026-12-24'
+  geometry: none; road code, both ends in words and as coordinates
+  fields: 'รหัสสายทาง (code), ชื่อสายทาง (name), อำเภอ, จังหวัด, ชนิดผิวจราจร (surface), ระยะทาง (km), ตำแหน่ง and พิกัดสายทาง (coordinates of both ends), ปริมาณจราจร (PCU), ชั้นทางหลวง (class)'
+  size:
+    rows: 70
+    rows_how: pairs of road and surface, counted with csv; the file has 471 lines
+    road_km: 562
+    road_km_by_attribute:
+      surface: 562
+    road_km_how: sum of the km that the table gives, each road and surface once
+  populated_pct: 100
+  updated: '2025-08-18'
+  cadence: yearly
+  coverage_notes: >-
+    The 51 roads of the district, which also cross into the provinces of Ang Thong, Saraburi and Suphan Buri.
+  quality_notes: >-
+    Where on a road of two kinds each lies is not said. The volume is in passenger car units and without a year, so it stands in extra as volume_pcu and is not offered as traffic.
+  match_notes: The code (อย 4001) is that of the Department of Rural Roads, as in th_drr_aadt, there with a dot.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: one province, no lines'
+- id: th_ayothaya_municipal_roads
+  name: 'ข้อมูลคมนาคม-ถนนที่อยู่ในความรับผิดชอบของเทศบาลเมืองอโยธยา (streets of the town of Ayothaya)'
+  publisher: เทศบาลเมืองอโยธยา (Ayothaya Town Municipality)
+  region: 'Thailand, Phra Nakhon Si Ayutthaya, Ayothaya'
+  kind:
+  - road_attribute
+  landing_url: https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/roads
+  data_url: https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/209ed6aa-1d90-4ca9-a9db-7e9e16245be4/resource/f7c6ab09-56f7-471a-92a5-86ddc9034ad4/download/untitled.csv
+  format: CSV, XLS
+  license:
+    name: Open Data Common (class G0 of the Thai government data catalogue)
+    spdx: LicenseRef-TH-GDCatalog-G0
+    url: https://standard.dga.or.th/wp-content/uploads/2023/11/ประกาศ-มสพร.-1-2566.pdf
+    dataset_terms_url: https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: 'Ayothaya Town Municipality, Thailand (credit not required)'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: >-
+      The record of the data set: "สัญญาอนุญาตให้ใช้ข้อมูล: Open Data Common" [EN: license for the use of the data]. What that means stands in standard มสพร. 1-2566 of the Digital Government Development Agency, table 1, printed p. 25-26:
+      "G0 Open Data Common อนุญาตให้ผู้อื่นสามารถนำผลงานไปใช้ ทำซ้ำ แจกจ่าย หรือดัดแปลงงานนั้นได้ โดยไม่มีข้อจำกัด" [EN: permits others to use, reproduce, distribute or modify the work, without restriction]; its second table answers commercial use with
+      yes and credit with not required. Against: the province's portal does not link to the definition, and the standard is a recommendation to agencies, as for th_drr_aadt. It is not the Open Data Commons license.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: on the record in the search, and again on the record and in the PDF of the standard before the conversion'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The municipality's own list, by its public works division ("ฝ่ายแบบแผนและก่อสร้าง กองช่าง").
+    url: https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/roads
+    read_on: '2026-12-24'
+  geometry: none; street name in words
+  fields: 'จังหวัด, อำเภอ, อปท., ชื่อถนน (name), ทะเบียนทางหลวงท้องถิ่น (registered), เลขรหัสทางหลวงท้องถิ่น (code), ประเภทสายทาง (kind), จำนวนเลน (lanes), ระยะทาง (km)'
+  size:
+    rows: 90
+    rows_how: lines of the file, counted with csv
+    road_km: 28
+    road_km_by_attribute:
+      lanes: 28
+    road_km_how: sum of the km that the table gives; one row has 0 km
+  populated_pct: 100
+  updated: '2026-09-04'
+  cadence: yearly
+  coverage_notes: >-
+    The 90 streets and pieces of side streets of the town.
+  quality_notes: >-
+    No date in the table; the one here is that of the record. Names repeat for several pieces of one side street, and only five rows have a code.
+  match_notes: Names in words, with the side of the main road and the village number; hard to put on a map.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: 28 km of one town, no lines'
+- id: th_mae_hong_son_rural_road_surface
+  name: 'โครงข่ายสายทางกรมทางหลวงชนบท (rural roads of Mae Hong Son, with surface)'
+  publisher: แขวงทางหลวงชนบทแม่ฮ่องสอน (Mae Hong Son Rural Roads District, Department of Rural Roads)
+  region: 'Thailand, Mae Hong Son'
+  kind:
+  - road_attribute
+  landing_url: https://maehongson.gdcatalog.go.th/dataset/dataset_7_02_01
+  data_url: https://maehongson.gdcatalog.go.th/dataset/d06556c5-6683-456b-b73a-c6a71aa46830/resource/7727b9ec-f267-4dba-9374-4cd33e8569cb/download/.csv
+  format: CSV
+  license:
+    name: Open Data Common (class G0 of the Thai government data catalogue)
+    spdx: LicenseRef-TH-GDCatalog-G0
+    url: https://standard.dga.or.th/wp-content/uploads/2023/11/ประกาศ-มสพร.-1-2566.pdf
+    dataset_terms_url: https://maehongson.gdcatalog.go.th/dataset/dataset_7_02_01
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: 'Mae Hong Son Rural Roads District, Department of Rural Roads, Thailand (credit not required)'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: >-
+      The record of the data set: "สัญญาอนุญาตให้ใช้ข้อมูล: Open Data Common" [EN: license for the use of the data]. What that means stands in standard มสพร. 1-2566 of the Digital Government Development Agency, table 1, printed p. 25-26:
+      "G0 Open Data Common อนุญาตให้ผู้อื่นสามารถนำผลงานไปใช้ ทำซ้ำ แจกจ่าย หรือดัดแปลงงานนั้นได้ โดยไม่มีข้อจำกัด" [EN: permits others to use, reproduce, distribute or modify the work, without restriction]; its second table answers commercial use with
+      yes and credit with not required. Against: the province's portal does not link to the definition, and the standard is a recommendation to agencies, as for th_drr_aadt. It is not the Open Data Commons license.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: on the record in the search, and again on the record and in the PDF of the standard before the conversion'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The district's report on its network ("รายงานข้อมูลโครงข่ายการบำรุงสายทาง"), by the record.
+    url: https://maehongson.gdcatalog.go.th/dataset/dataset_7_02_01
+    read_on: '2026-12-24'
+  geometry: none; road code and both ends in words
+  fields: 'รหัสสายทาง (code), ชื่อสายทาง (name), ตำบล, อำเภอ, จังหวัด, km, km of gravel, asphalt and concrete'
+  size:
+    rows: 28
+    rows_how: roads of the file, counted with csv; 17 have a surface
+    road_km: 893
+    road_km_by_attribute:
+      surface: 383
+    road_km_how: sum of the km that the table gives
+  populated_pct: 61
+  updated: '2025-03-14'
+  cadence: yearly
+  coverage_notes: >-
+    The 28 roads of the district; seven of them have no code yet.
+  quality_notes: >-
+    Where on a mixed road each kind lies is not said, so 11 roads with gravel on a part have no surface of their own but the km of each kind.
+  match_notes: The code (มส.4001) is that of the Department of Rural Roads, as in th_drr_aadt.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: one province, no lines'

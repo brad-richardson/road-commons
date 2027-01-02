@@ -1,0 +1,175 @@
+# Main roads of 35 African countries with traffic volumes, collected for the World Bank's Africa Infrastructure Country
+# Diagnostic (AICD), 2007 to 2009. One file per country in one of two layouts, by the contractors Africon and Tecsult; every
+# area here has its own catalogue record, and its files carry that record's id. The columns are explained in the metadata
+# inside the zips and in a PDF on most country pages; units, years and basis below come from there. Côte d'Ivoire is left
+# out: its file has only classes of traffic (AADT_CODE), no numbers.
+id: africa_wb_aicd_roads
+
+collection:                               # what describes the 35 files together
+  name: African main roads with traffic volumes (AICD), 35 countries
+  region: Africa, 35 countries
+  landing_url: https://datacatalog.worldbank.org/search?q=AICD%20roads
+  updated: 2007 to 2009, when the series was put together; the traffic is of 1998 to 2008
+  coverage_notes: >-
+    Classified main roads. Only rows with a volume above 0 are here; 0, -1 and -99 stand for none. No speed limits. Two units, never
+    to be added up. Vehicles a day: 29 countries, 13,018 rows, 211,678 km, of which 7 countries
+    with 529 rows and 15,427 km have the flag unit_unclear. Passenger car units a day: Benin, Burkina Faso, Cameroon,
+    Mali, Niger and Rwanda, 2,528 rows, 40,200 km. Year of the traffic, vehicles: Nigeria 1998; Senegal and Togo 2002; Guinea 2002, 2004
+    and 2005; DR Congo, Tanzania and Uganda 2004; Kenya 2005; Ethiopia 2005 and 2006; Madagascar, Malawi, Mauritania, Namibia, South
+    Africa and Zambia 2006; Lesotho 2007; Burundi, Congo and Gabon 2008. Passenger car units: Rwanda 2003; Cameroon 2005; Burkina
+    Faso 2006; Niger 1999 to 2006, Benin 2001 to 2006 and Mali 2005 or 2008, by row. Not known for Angola, Botswana, Eritrea,
+    Gambia, Liberia, Sierra Leone, South Sudan, Sudan, Swaziland and Zimbabwe.
+  quality_notes: >-
+    Old, and of mixed worth. The metadata says that data of the national road agencies "were reviewed and transport experts were
+    consulted in an effort to derive estimates for all of the primary and secondary road network". Files by Africon define the
+    volume as "Estimated average annual daily traffic", so their basis is estimated; Sudan and Angola say of most rows that it was
+    assumed from the kind of road. Files by Tecsult take the agency's figure and name "Tecsult estimate" where they filled a gap;
+    their other rows have basis unknown. In Benin, Burkina Faso, Cameroon, Mali, Niger and Rwanda the volume is in passenger car
+    units, a heavy vehicle of 5 tons or more counting as 2: see aadt_unit, and do not mix them with the others.
+    For Burundi, Congo, DR Congo, Gabon, Guinea, Mauritania and Togo the metadata names passenger car units and then says "Sum of
+    all vehicles"; they are given as vehicles with the flag unit_unclear. Files with at most
+    12 different volumes have the flag few_distinct_values. Whether a volume is for both directions is not stated. Exact copies of
+    a row are left out; Kenya's file has 287.
+
+fetch:
+  method: file
+  files:
+    roads.zip: https://datacatalogfiles.worldbank.org/ddh-published/{path}.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  public_licenses.html: {url: "https://datacatalog.worldbank.org/public-licenses", says: ['allows users to copy, modify and distribute data in any format for any purpose, including commercial use']}
+  ao.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041996/angola-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  bf.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041083/burkina-faso-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  bi.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040699/burundi-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  bj.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041170/benin-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  bw.html: {url: "https://datacatalog.worldbank.org/search/dataset/0042056/botswana-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  cd.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040251/congo-dem-rep-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  cg.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039608/congo-rep-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  cm.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040245/cameroon-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  er.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039076/eritrea-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  et.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039933/ethiopia-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ga.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040793/gabon-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  gm.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039489/roads-in-gambia", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  gn.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040284/guinea-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ke.html: {url: "https://datacatalog.worldbank.org/search/dataset/0042061/kenya-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  lr.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041708/liberia-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ls.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041429/lesotho-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  mg.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041447/roads-madagascar", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ml.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041434/mali-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  mr.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040460/mauritania-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  mw.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039932/malawi-road-network", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  na.html: {url: "https://datacatalog.worldbank.org/search/dataset/0042020/namibia-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ne.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040195/niger-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ng.html: {url: "https://datacatalog.worldbank.org/search/dataset/0042080/nigeria-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  rw.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040262/rwanda-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  sd.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039328/sudan-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  sl.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041442/sierra-leone-road-network-layer", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  sn.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041164/senegal-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ss.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041705/south-sudan-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  sz.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039077/swaziland-road-network-layer", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  tg.html: {url: "https://datacatalog.worldbank.org/search/dataset/0042280/togo-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  tz.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041099/tanzania-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ug.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041482/uganda-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  za.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039617/south-africa-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  zm.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040693/zambia-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  zw.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040273/zimbabwe-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+
+# Three roads in Malawi and one in Nigeria have parts of a single point, which are left out of the line.
+# The columns differ from file to file, so each row is read as JSON, where a missing column is null.
+read: >-
+  select *, {year}::int as year_in_metadata, count(distinct volume) over () <= 12 as few from (select '{record}'[:2].upper() || '-' || (j->>'OGC_FID') as row_id, *,
+  coalesce(j->>'AADT_VALUE', j->>'ADDT_VALUE', j->>'AADT') as volume,
+  row_number() over (partition by json_merge_patch(j, '{"OGC_FID": null}')::varchar, line order by (j->>'OGC_FID')::int) as copy
+  from (select json_merge_patch(to_json(t), '{"geom": null}') as j, case when list_bool_or(list_transform(ST_Dump(geom), lambda d: ST_NPoints(d.geom) < 2))
+  then ST_Collect(list_transform(list_filter(ST_Dump(ST_Force2D(geom)), lambda d: ST_NPoints(d.geom) > 1), lambda d: d.geom)) else ST_Force2D(geom) end as line from ST_Read('/vsizip/{dir}/roads.zip/{shp}.shp') t))
+  where copy = 1 and try_cast(volume as double) > 0
+
+columns:
+  source_record_id: row_id                # country and position in the file; the publisher's own ids repeat
+  road_ref: "case when coalesce(j->>'ROADNO', j->>'ROAD_NAME') not in ('Unknown', 'Unclassified', '-99', '0') then coalesce(j->>'ROADNO', j->>'ROAD_NAME') end"
+  route_id: coalesce(j->>'LINKNO', j->>'LINK_NO', j->>'UNIFORM_ID')
+  route_from: try_cast(coalesce(j->>'STARTKM', j->>'START_KM') as double)
+  route_to: try_cast(coalesce(j->>'ENDKM', j->>'END_KM') as double)
+  direction: "'unknown'"
+  functional_class: >-
+    case when coalesce(j->>'CLASS_', j->>'CLASS') ilike 'primary%' or j->>'CLASS' = 'FEDERAL' then 'primary'
+    when coalesce(j->>'CLASS_', j->>'CLASS') ilike 'secondary%' then 'secondary' when coalesce(j->>'CLASS_', j->>'CLASS') ilike 'tertiary%' then 'tertiary' end
+  functional_class_original: coalesce(j->>'CLASS', j->>'ROADCLASS', j->>'RD_TYPE', j->>'ROAD_TYPE')
+  length_source_m: nullif(try_cast(coalesce(j->>'LENGTHKM', j->>'Length_km', j->>'LENGTH') as double), 0) * 1000
+  year: "coalesce(nullif(try_cast(j->>'AADT_YEAR' as double)::int, -99), try_cast(right(j->>'AADT_DATE', 4) as int), year_in_metadata)"
+  geometry: line
+
+extra:
+  section: "case when j->>'LINK_NAME' not like 'Unknown%' then j->>'LINK_NAME' end"
+  from: "nullif(nullif(coalesce(j->>'STARTDESC', j->>'STRATDESC', j->>'START_NODE'), 'Unknown'), '*')"
+  to: "nullif(nullif(coalesce(j->>'ENDDESC', j->>'END_NODE'), 'Unknown'), '*')"
+  region: "nullif(coalesce(j->>'REGION', j->>'REGIONS', j->>'ADM2_NAME'), 'Unknown')"
+  surface: "nullif(nullif(coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end), 'Unknown'), '-99')"
+  condition: >-
+    nullif(coalesce(j->>'CONDITION', case when try_cast(j->>'ROAD_COND1' as double) is null then j->>'ROAD_COND1' end,
+    case when try_cast(j->>'ROAD_COND_' as double) is null then j->>'ROAD_COND_' end), 'Unknown')
+  width_m: "case when try_cast(coalesce(j->>'WIDTH', j->>'ROAD_WIDTH') as double) > 0 then coalesce(j->>'WIDTH', j->>'ROAD_WIDTH')::double end"
+  lanes: "case when try_cast(coalesce(j->>'LANES', j->>'LANE_NB') as double) > 0 then coalesce(j->>'LANES', j->>'LANE_NB')::double::int end"
+  volume_source: "case when j->>'AADT_SOURC' not ilike 'not applicable' then j->>'AADT_SOURC' end"
+  volume_month: j->>'AADT_DATE'
+  comment: j->>'COMMENT'
+
+tables:
+  traffic:
+    where: "true"
+    unit: "{unit}"
+    value: volume
+    basis: "case when j->>'AADT' is not null or j->>'AADT_SOURC' ilike '%estimate%' or j->>'COMMENT' ilike '%assum%' then 'estimated' else 'unknown' end"
+    valid_range: [1, 500000]
+    flags:
+      few_distinct_values: few
+      estimate_without_count: "j->>'COMMENT' ilike '%assum%' and (j->>'COMMENT' ilike '%traffic%' or j->>'COMMENT' ilike '%aadt%')"      # "Assumed a maximum of 20 cars for all track roads with no traffic information available."
+      # "expressed in terms of number of Unit of Passenger Vehicle", and then "Sum of all vehicles"
+      unit_unclear: area in ('BI', 'CD', 'CG', 'GA', 'GN', 'MR', 'TG')
+
+areas:
+  AO: {record: ao_wb_aicd_roads, path: 0041996/1/DR0052465/angola_roads, shp: Angola_Roads, rows: 408, unit: vehicles/day, year: 'null'}
+  BF: {record: bf_wb_aicd_roads, path: 0041083/1/DR0051247/burkina-faso_roads, shp: Burkina Faso_Roads, rows: 487, unit: passenger car units/day, year: 2006}
+  BI: {record: bi_wb_aicd_roads, path: 0040699/1/DR0050779/burundi_roads, shp: Burundi_Roads, rows: 84, unit: vehicles/day, year: 2008}
+  BJ: {record: bj_wb_aicd_roads, path: 0041170/1/DR0051385/benin_roads, shp: Benin_Roads, rows: 346, unit: passenger car units/day, year: 'null'}
+  BW: {record: bw_wb_aicd_roads, path: 0042056/1/DR0052587/botswana_roads, shp: Botswana_Roads, rows: 258, unit: vehicles/day, year: 'null'}
+  CD: {record: cd_wb_aicd_roads, path: 0040251/2/DR0050161/Democratic_of_Congo_Roads, shp: Democratic Republic of Congo_Roads, rows: 5, unit: vehicles/day, year: 2004}
+  CG: {record: cg_wb_aicd_roads, path: 0039608/2/DR0049241/ReofCongo_Roads, shp: Republic of Congo_Roads, rows: 3, unit: vehicles/day, year: 2008}
+  CM: {record: cm_wb_aicd_roads, path: 0040245/1/DR0050141/cameroon_roads, shp: Cameroon_Roads, rows: 673, unit: passenger car units/day, year: 2005}
+  ER: {record: er_wb_aicd_roads, path: 0039076/1/DR0048498/eritrea_roads, shp: Final_Eritrea_Roads_Version01, rows: 143, unit: vehicles/day, year: 'null'}
+  ET: {record: et_wb_aicd_roads, path: 0039933/1/DR0049698/ethiopia_roads, shp: Ethiopia_Roads, rows: 76, unit: vehicles/day, year: 'null'}
+  GA: {record: ga_wb_aicd_roads, path: 0040793/1/DR0050928/gabon_roads, shp: Gabon_Roads, rows: 160, unit: vehicles/day, year: 2008}
+  GM: {record: gm_wb_aicd_roads, path: 0039489/1/DR0049034/final_the_gambia_roads_version01, shp: Final_The_Gambia_Roads_Version01, rows: 34, unit: vehicles/day, year: 'null'}
+  GN: {record: gn_wb_aicd_roads, path: 0040284/1/DR0050232/guinea_roads, shp: Guinea_Roads, rows: 163, unit: vehicles/day, year: 'null'}
+  KE: {record: ke_wb_aicd_roads, path: 0042061/1/DR0052599/kenya_roads, shp: Kenya_Roads, rows: 468, unit: vehicles/day, year: 2005}
+  LR: {record: lr_wb_aicd_roads, path: 0041708/1/DR0052111/liberia_roads, shp: Liberia_Roads, rows: 145, unit: vehicles/day, year: 'null'}
+  LS: {record: ls_wb_aicd_roads, path: 0041429/1/DR0051695/lesotho_roads, shp: Lesotho_Roads, rows: 454, unit: vehicles/day, year: 2007}
+  MG: {record: mg_wb_aicd_roads, path: 0041447/1/DR0051741/madagascar_roads_version4, shp: madagascar_roads_version4, rows: 782, unit: vehicles/day, year: 2006}
+  ML: {record: ml_wb_aicd_roads, path: 0041434/1/DR0051709/mali_roads, shp: Mali_Roads, rows: 548, unit: passenger car units/day, year: 'null'}
+  MR: {record: mr_wb_aicd_roads, path: 0040460/1/DR0050454/mauritania_roads, shp: Mauritania_Roads, rows: 12, unit: vehicles/day, year: 2006}
+  MW: {record: mw_wb_aicd_roads, path: 0039932/1/DR0049696/malawi_roads_version2, shp: Malawi_roads_version2, rows: 618, unit: vehicles/day, year: 2006}
+  "NA": {record: na_wb_aicd_roads, path: 0042020/1/DR0052511/namibia_roads, shp: Namibia_Roads, rows: 1065, unit: vehicles/day, year: 2006}
+  NE: {record: ne_wb_aicd_roads, path: 0040195/1/DR0050011/niger_roads, shp: Niger_Roads, rows: 308, unit: passenger car units/day, year: 'null'}
+  NG: {record: ng_wb_aicd_roads, path: 0042080/1/DR0052649/nigeria_roads, shp: Nigeria_Roads, rows: 901, unit: vehicles/day, year: 1998}
+  RW: {record: rw_wb_aicd_roads, path: 0040262/1/DR0050181/rwanda_roads, shp: Rwanda_Roads, rows: 166, unit: passenger car units/day, year: 2003}
+  SD: {record: sd_wb_aicd_roads, path: 0039328/1/DR0048820/north-sudan_roads, shp: North Sudan_Roads, rows: 314, unit: vehicles/day, year: 'null'}
+  SL: {record: sl_wb_aicd_roads, path: 0041442/1/DR0051727/final_sierra_leone_roads_version01, shp: Final_Sierra_Leone_Roads_Version01, rows: 85, unit: vehicles/day, year: 'null'}
+  SN: {record: sn_wb_aicd_roads, path: 0041164/1/DR0051365/senegal_roads, shp: Senegal_Roads, rows: 573, unit: vehicles/day, year: 2002}
+  SS: {record: ss_wb_aicd_roads, path: 0041705/1/DR0052097/south-sudan_roads, shp: South Sudan_Roads, rows: 104, unit: vehicles/day, year: 'null'}
+  SZ: {record: sz_wb_aicd_roads, path: 0039077/1/DR0048500/final_swaziland_roads_version01, shp: Final_Swaziland_Roads_Version01, rows: 440, unit: vehicles/day, year: 'null'}
+  TG: {record: tg_wb_aicd_roads, path: 0042280/1/DR0052895/togo_roads, shp: Togo_Roads, rows: 102, unit: vehicles/day, year: 2002}
+  TZ: {record: tz_wb_aicd_roads, path: 0041099/1/DR0051276/tanzania_roads, shp: Tanzania_Roads, rows: 518, unit: vehicles/day, year: 2004}
+  UG: {record: ug_wb_aicd_roads, path: 0041482/1/DR0051828/uganda_roads, shp: Uganda_Roads, rows: 87, unit: vehicles/day, year: 2004}
+  ZA: {record: za_wb_aicd_roads, path: 0039617/1/DR0049257/south-africa_roads, shp: South Africa_Roads, rows: 1511, unit: vehicles/day, year: 2006}
+  ZM: {record: zm_wb_aicd_roads, path: 0040693/1/DR0050756/zambia_roads, shp: Zambia_Roads, rows: 1656, unit: vehicles/day, year: 2006}
+  ZW: {record: zw_wb_aicd_roads, path: 0040273/1/DR0050208/zimbabwe_roads, shp: Zimbabwe_Roads, rows: 1849, unit: vehicles/day, year: 'null'}
+
+expected:                                 # rows with a volume, counted straight from the .dbf and .shp bytes with other software
+  traffic: {rows: "select {rows}"}
+
+sample:
+  against: the publisher's second copy of the files, read live from its other address
+  max_offset_m: 0.01
+  sql: >-
+    select '{record}'[:2].upper() || '-' || (j->>'OGC_FID'), coalesce(j->>'AADT_VALUE', j->>'ADDT_VALUE', j->>'AADT'), line
+    from (select json_merge_patch(to_json(t), '{"geom": null}') as j, ST_Force2D(geom) as line from ST_Read('/vsizip//vsicurl/https://datacatalogfiles.worldbank.org/ddh-published-v2/{path}.zip/{shp}.shp') t)

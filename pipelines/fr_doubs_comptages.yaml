@@ -1,0 +1,53 @@
+# Doubs, mean daily traffic on the department's roads, both directions together: the newest count at each place, with the share of lorries. ODbL: share-alike, so kept apart. No positions, only road, marker point and place names.
+# Counted for some days with a counter laid on the road (6 days in the middle); the publisher calls the result the mean of the year and does not say how it was worked out.
+id: fr_doubs_comptages
+
+fetch:
+  method: file
+  by_hand: https://opendata.doubs.fr/explore/dataset/comptages/
+  files:
+    counts.csv: "file://$RST_DATA/raw/fr_doubs_comptages/by_hand/comptages.csv"
+
+licence_evidence:
+  dataset.html: {url: "https://opendata.doubs.fr/explore/dataset/comptages/", says: ['"license": "http://opendatacommons.org/licenses/odbl/"']}
+
+read: >-
+  select *, "Trafic moyen journalier annuel tout véhicules 2 sens"::double as v, "Date depose compteur"::double - "Date pose compteur"::double as days from read_csv('{dir}/counts.csv', delim=';', header=true, all_varchar=true)
+  where "Trafic moyen journalier annuel tout véhicules 2 sens"::double > 0 and "Année" is not null
+  qualify row_number() over (partition by "Route", "Point de Repère routier et abscisse", "Localisation" order by "Année"::int desc, "Date pose compteur"::double desc nulls last, v desc) = 1
+
+columns:
+  source_record_id: concat_ws(':', "Route", "Point de Repère routier et abscisse", "Localisation")
+  road_ref: "\"Route\""
+  route_id: "\"Route\""
+  direction: "'both'"
+  functional_class_original: "\"Catégorie\""
+  year: "\"Année\"::int"
+
+geometry: none
+
+flags:
+  short_count_not_annual_average: days between 0 and 60
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: v::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      marker_point: "\"Point de Repère routier et abscisse\""
+      place: "\"Localisation\""
+      heavy_share_pct: "round(100 * \"Pourcentage poids lourd\"::double, 2)"
+      days_counted: "case when days between 0 and 400 then days::int end"
+
+areas: {FR-25: }
+
+expected:                                 # counted with Python's csv
+  traffic: {rows: select 937}
+
+sample:
+  against: the same file read as plain lines, the newest year of each place (one download by hand)
+  sql: >-
+    select id, max(v)::int::varchar, null from (select f[1] || ':' || f[3] || ':' || f[4] as id, f[6]::int as y, f[7]::double as v from (select string_split(line, ';') as f from (select unnest(string_split(replace(content, chr(13), ''), chr(10))) as line from read_text('{dir}/counts.csv')) where line not like '%Route;%' and line <> '') where try_cast(f[7] as double) > 0) where id in ({ids}) group by id, y qualify y = max(y) over (partition by id)

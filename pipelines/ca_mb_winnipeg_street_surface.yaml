@@ -1,0 +1,48 @@
+# Winnipeg, surface of the streets that the city keeps up, from its rating of 2023. Where a street has two roadways, each has a row (NB, SB). The condition stands beside it.
+id: ca_mb_winnipeg_street_surface
+
+fetch:
+  method: file
+  files:
+    roads.geojson: "https://data.winnipeg.ca/resource/enpg-8cug.geojson?$select=:id,surface_type,description,street_name,general_condition,from_street,to_street,location&$order=:id&$limit=100000"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://data.winnipeg.ca/api/views/enpg-8cug.json", says: ['Open Government Licence - Winnipeg']}
+  licence.html: {url: "https://data.winnipeg.ca/open-data-licence", says: []}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=400000000)))
+  where p->>'surface_type' is not null
+
+columns:
+  source_record_id: p->>':id'
+  road_name: nullif(trim(p->>'street_name'), '')
+  direction: "'unknown'"
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'surface_type'", codes: {Asphalt: asphalt, Asphalt over Concrete: asphalt, Concrete: concrete, Chip Seal: chipseal, Gravel: gravel, Brick: paving_stones}, one_value: false}
+    extra:
+      from_street: nullif(trim(p->>'from_street'), '')
+      to_street: nullif(trim(p->>'to_street'), '')
+      what: nullif(trim(p->>'description'), '')
+      condition: nullif(trim(p->>'general_condition'), '')
+
+areas: {CA-MB: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  road_attributes: {rows: select 11285, values: {surface: select 11285}}
+
+sample:
+  against: the portal, asked for the rows by id
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: "'''' || source_record_id || ''''"
+      url: https://data.winnipeg.ca/resource/enpg-8cug.geojson
+      params: {$select: ":id,surface_type,location", $where: ":id in ({ids})", $limit: 5000}
+  sql: >-
+    select p->>':id', concat_ws('; ', 'surface=' || (p->>'surface_type')), ST_Force2D(ST_GeomFromGeoJSON(g)) from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{rows}', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=400000000)))

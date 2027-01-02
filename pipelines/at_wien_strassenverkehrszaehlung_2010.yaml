@@ -1,0 +1,51 @@
+# Vienna, the road traffic census of 2010: 184 places that were counted beside the permanent counters, mean daily traffic of the year. A place with a value for each direction gets their sum.
+# -1 stands for a direction that was not counted there (42 places have one direction, one of them with -99 for the other), -99 for a value that is missing (41 of 226 places have no value at all, one has 0).
+id: at_wien_strassenverkehrszaehlung_2010
+
+fetch:
+  method: file
+  files:
+    counts.zip: https://www.wien.gv.at/stadtentwicklung/ogd/strassenverkehrszaehlung-2010.zip
+
+licence_evidence:                         # the city's record on the national portal, with the address of the file
+  dataset_record.json: {url: "https://www.data.gv.at/api/hub/search/datasets/a0279fdf-230e-493d-bd50-3865ad29f825", says: ['https://creativecommons.org/licenses/by/4.0/', 'strassenverkehrszaehlung-2010.zip']}
+
+# the file has no .prj: the numbers are those of MGI / Austria GK East, as in the city's other files
+read: >-
+  select * exclude geom, ST_Transform(geom::geometry, 'EPSG:31256', 'EPSG:4326') as place, R1JDTVGES > 0 as one, R2JDTVGES > 0 as two from ST_Read('/vsizip/{dir}/counts.zip/StrVZ-2010.shp')
+
+columns:
+  source_record_id: vpk_ID
+  road_name: LageZSt
+  direction: "case when one and two then 'both' else 'one_way' end"
+  year: "2010"
+  geometry: place
+
+flags:
+  one_direction_counted: "coalesce(not (one and two), false)"     # the file does not say if the street is one-way
+
+tables:
+  traffic:
+    where: "one or two"
+    unit: vehicles/day                    # "JDTV", all days of the year
+    value: "((case when one then R1JDTVGES else 0 end) + (case when two then R2JDTVGES else 0 end))::int::varchar"
+    basis: "'counted'"
+    valid_range: [1, 300000]
+    extra:
+      direction_1: "case when one then R_1 end"
+      direction_2: "case when two then R_2 end"
+      volume_direction_1: "case when one then R1JDTVGES::int end"
+      volume_direction_2: "case when two then R2JDTVGES::int end"
+      heavy_vehicles_per_day: "((case when one then greatest(R1JDTVSV, 0) else 0 end) + (case when two then greatest(R2JDTVSV, 0) else 0 end))::int"   # "SV", Schwerverkehr
+      weekday_volume: "((case when one then greatest(R1JDTVwGES, 0) else 0 end) + (case when two then greatest(R2JDTVwGES, 0) else 0 end))::int"
+
+areas: {AT-9: }
+
+expected:                                 # counted in Python in the publisher's table, without GDAL
+  traffic: {rows: select 184}
+
+sample:
+  against: the same file, read again (there is no second copy open to scripts)
+  max_offset_m: 0.05
+  sql: >-
+    select vpk_ID, list_sum(list_filter([R1JDTVGES, R2JDTVGES], lambda v: v > 0))::int::varchar, ST_Transform(geom::geometry, 'EPSG:31256', 'EPSG:4326') from ST_Read('/vsizip/{dir}/counts.zip/StrVZ-2010.shp') where vpk_ID in ({ids})

@@ -1,0 +1,23 @@
+{
+ "dir": "pt",
+ "lang": "pt-BR",
+ "og": "pt_BR",
+ "alternates": [
+  [
+   "en",
+   "license-request.html"
+  ],
+  [
+   "pt-BR",
+   "pt/license-request.html"
+  ],
+  [
+   "x-default",
+   "license-request.html"
+  ]
+ ],
+ "more_brackets": {
+  "069-pre": 2,
+  "072-pre": 2
+ }
+}

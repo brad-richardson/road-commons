@@ -1,0 +1,44 @@
+# Napa County, California, lanes of the same roads as us_napa_county_ca_roads (limits), also of those without a limit. Trails are left out.
+# `lanes` has no definition. 2 stands on 87% of the km, so part of it is probably filled in.
+id: us_napa_county_ca_roads_attributes
+
+raw_of: us_napa_county_ca_roads                 # the same pages, downloaded once
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where coalesce(try_cast(p->>'lanes' as int), 0) > 0 and coalesce(p->>'roadclass', '') <> 'Recreation' and coalesce(upper(p->>'fullname'), '') not like '%VINE TRAIL%'
+
+columns:
+  source_record_id: p->>'objectid'
+  county: "'Napa County'"
+  road_name: nullif(trim(p->>'fullname'), '')
+  direction: "case trim(p->>'onewaydir') when 'From-To' then 'forward' when 'To-From' then 'backward' else 'unknown' end"
+  road_type: "case when trim(p->>'onewaydir') in ('From-To', 'To-From') then 'one_way' end"
+  functional_class_original: nullif(trim(p->>'roadclass'), '')
+  geometry: line
+
+flags:
+  # 4 lanes or more on one side of a divided road is probably the number of both sides together.
+  lanes_doubtful: coalesce(trim(p->>'onewaydir') in ('From-To', 'To-From') and try_cast(p->>'lanes' as int) >= 4, false)
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "nullif(trim(p->>'lanes'), '')", valid_range: [1, 16]}
+    extra:
+      functional_class: nullif(trim(p->>'functionalclass'), '')
+      owner: nullif(trim(p->>'owned_by'), '')
+
+areas: {US-CA: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 11375, values: {lanes: select 11375}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 1.0
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services1.arcgis.com/Ko5rxt00spOfjMqj/arcgis/rest/services/Road_Centerlines1/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "objectid,lanes", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'objectid', concat_ws('; ', 'lanes=' || nullif(trim(p->>'lanes'), '')), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

@@ -1,0 +1,95 @@
+# Vietnam, more road sections with the width of the carriageway, from three decisions that vn_road_decisions.yaml does not have: Cà Mau (merged with Bạc Liêu in 2025) of 2026, Quảng Ninh of 2020
+# (the newest with a file that can be had) and the provincial roads that Hà Tĩnh added in October 2026. The law, the form and the two readings are as there; rst/orders.py explains how.
+# No lines: road number and kilometer posts are the key for a later join, for streets the name and the ward.
+#
+# Cà Mau prints a road and then its parts; only the parts are here, so that no stretch counts twice, and no bridges, which lie within the roads. The column head says lanes "by each direction", but many cells
+# speak of the whole road ("14 m, 04 làn xe"). Only cells that name the direction themselves give lanes; the rest stands in extra.text.
+# Hà Tĩnh: nine of the 17 roads are in decision 726 (vn_road_decisions, area VN-23) with finer sections; only the others and the new branch of ĐT.550 are here.
+id: vn_road_decisions_2
+geometry: none
+converter: rst.orders
+
+collection:                               # what describes the three files together
+  name: Vietnam, road sections with width, lanes, surface and roadbed from three more official decisions, 2020 and 2026
+  region: Vietnam, the provinces of Cà Mau, Hà Tĩnh and Quảng Ninh
+  landing_url: https://drvn.gov.vn/
+
+fetch:
+  method: file
+  files:
+    decision.pdf: "{url}"
+
+licence_evidence:                         # the law, not a license: consolidated text of 2026, Article 15(2), and its decree, Article 8(2)
+  law.pdf: {url: "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf", sha256: 839e0991f12273e3414b0a5f9f373d5e701953f0a5113c2b642e88e9a125e06c}
+  decree.pdf: {url: "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/6154-vbhn-bvhttdl.signed.pdf", sha256: abbf2f46f55f8194783ff9d1880fd6da829c142b3a1ee55c45b76cac9306ceee}
+
+orders: {of: sections}                    # the rest stands with each area; no lanes are taken where the cell does not say that they are by direction
+
+read: select 1 as nothing                 # the converter puts the rows here
+
+columns:
+  source_record_id: id
+  road_name: road
+  road_ref: road_ref
+  route_id: road_ref
+  route_from: km_from
+  route_to: km_to
+  direction: "'unknown'"                  # not said
+  functional_class: "case when road_ref like 'QL.%' or road like 'Quốc lộ %' then 'national' when road_ref like 'ĐT.%' then 'provincial_road' end"
+  functional_class_original: class        # technical class, đồng bằng (plain) or miền núi (mountains), or what stands in its place: Đường đô thị and ĐT (urban), GTNT (rural), A to D (rural, TCVN 10380)
+  length_source_m: "coalesce(length_km, case when area = 'VN-13' then km_to - km_from end) * 1000"    # Quảng Ninh prints no lengths: the difference of the posts
+  year: left(order_date, 4)
+
+flags:
+  geometry_missing: "true"
+  length_not_read: length_printed is not null and length_km is null
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: surface
+        # bê tông nhựa, BTN, BTNN: asphalt concrete. BTCT: reinforced concrete. BTXM: cement concrete. láng nhựa: bitumen sprayed on and covered with chippings ("lán nhựa" is printed so on two rows).
+        # nhựa (bitumen, no more said), đá dăm nhựa (bitumen macadam) and thấm nhập nhựa (penetration macadam) are given as paved
+        codes: {bê tông nhựa: asphalt, BTN: asphalt, BTNN: asphalt, BTCT: concrete, BTXM: concrete, láng nhựa: chipseal, lán nhựa: chipseal, nhựa: paved, đá dăm nhựa: paved, thấm nhập nhựa: paved}
+      lanes_one_direction:
+        value: lanes_per_direction        # "mỗi chiều 1 làn xe", "mỗi bên 01 làn xe", "02 làn theo từng chiều"
+        valid_range: [1, 8]
+      carriageway_width_m:
+        value: width                      # a range, "8x2" and "7,5m+4m+7,5m" (two carriageways) are kept as they are and give no number
+        unit: m
+        valid_range: [1, 60]
+    extra:
+      order: '"order"'
+      order_date: order_date
+      order_kind: order_kind              # decision; the letters are in vn_road_letters.yaml
+      page: page
+      number: number
+      section: section
+      branch: branch
+      place: place
+      note: note
+      text: text
+      roadbed_width_m: roadbed            # nền đường: carriageway and shoulders
+      width_from_m: width_from
+      width_to_m: width_to
+      length_as_printed: case when length_km is null then length_printed end
+      km_between_posts: "case when abs(abs(km_to - km_from) - length_km) > greatest(0.15, 0.2 * length_km) then round(abs(km_to - km_from), 3) end"    # where it does not fit the printed length
+
+areas:
+  VN-59: {record: vn_ca_mau_road_attributes, table: vn_59_827_2026, url: "https://files-vnportalcmu.camau.gov.vn/cmu-chinhquyen/2696/FileVanBanChiDao/PL%20I%20827.639106292931089479.pdf", order: 827/QĐ-UBND, date: '2026-03-26', lanes: one_direction, sha256: 6ebc54473b738a0595bb86e00a77eda34d36436a4d3fdfa9f6bfe69cda9e88b6}
+  VN-23: {record: vn_ha_tinh_added_roads_road_attributes, table: vn_23_2611_2026, url: "https://cdn.hatinh.gov.vn/Files/Others/f063c1fc-ecf1-4fcd-a2cd-17c573fd0c64/QDpheduyetdieuchinhbosunghethongduongtinhV1_tranxuanhung27102026_09h23p5127.10.2026_15h19p22_signed.pdf", order: 2611/QĐ-UBND, date: '2026-10-27', lanes: not_said, sha256: fdaead8ceb71200e778cf44b982488e99d1f55422be45869c0608bc874aac789}
+  VN-13: {record: vn_quang_ninh_road_attributes, table: vn_13_2770_2020, url: "https://drvn.gov.vn/upload/2006538/20240110/Quang_Ninh_DT_6a503.pdf", order: 2770/QĐ-SGTVT, date: '2020-06-15', lanes: not_said, sha256: 500b3509dcff9fbdb1bda8c196515162f1168a16c78aa9f5c72b5e7d81e72d26}
+
+expected:                                 # the second reading, turned into our values by the same rules
+  road_attributes:
+    rows: select count(*) from second_reading where value is not null
+    values:
+      surface: select count(surface) from second_reading
+      lanes_one_direction: select count(lanes_one_direction) from second_reading
+      carriageway_width_m: select count(carriageway_width) from second_reading
+
+sample:
+  against: the second reading of the same page, made without seeing the first
+  max_offset_m: 0
+  sql: select id, value, null::geometry from second_reading where id in ({ids})

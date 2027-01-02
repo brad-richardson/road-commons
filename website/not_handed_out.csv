@@ -1,0 +1,62 @@
+id,reason,place,kinds
+africa_wb_aicd_roads,data_unclear,"Africa, 35 countries",traffic_volumes
+au_act_speed_zones_2020,newer_exists,Australian Capital Territory,speed_limits
+au_ga_national_roads,terms_unclear,Australia,speed_limits
+au_ga_national_roads_attributes,terms_unclear,Australia,road_attributes
+be_vlg_afgeleide_snelheidsregimes,terms_unclear,"Flanders, all roads, Belgium",speed_limits
+ca_ab_grande_prairie_county,data_unclear,"Canada, Alberta, County of Grande Prairie",speed_limits
+ca_bc_prince_george_roads,terms_unclear,"Canada, British Columbia, Prince George",speed_limits
+ca_mb_winnipeg_speed_limits,terms_unclear,"Winnipeg, Manitoba, Canada",speed_limits
+ca_ns_traffic_volumes,terms_unclear,"Nova Scotia, Canada",traffic_volumes
+ca_on_durham_region_aadt,terms_unclear,"Canada, Ontario, Durham Region",traffic_volumes
+ch_fr_limitations_vitesse,terms_unclear,"Canton Fribourg, cantonal roads, Switzerland",speed_limits
+ch_zh_strassenlaerm_emission,data_unclear,"Kanton Zürich, Switzerland",traffic_volumes
+de_bw_svz_2024,terms_unclear,"Baden-Württemberg, Germany, state and county roads",traffic_volumes
+de_ka_geschwindigkeiten,terms_unclear,"Karlsruhe, Germany",speed_limits
+es_bizkaia_imd_2019,terms_unclear,"Bizkaia, Spain, roads of the province",traffic_volumes
+es_cyl_imd,terms_unclear,"Castilla y León, Spain, regional roads",traffic_volumes
+es_mitma_mapa_trafico_2022,terms_unclear,"Spain, state roads (Red de Carreteras del Estado) and others in the national count plan",traffic_volumes
+fr_ain_bdr_axe,data_unclear,"Ain, département roads, France",speed_limits
+fr_cotes_d_armor_trafics,terms_unclear,"Côtes-d'Armor, département roads, France",traffic_volumes
+fr_isere_trafics,data_unclear,"Isère, département roads, with the motorways and national roads, France",traffic_volumes
+fr_nantes_limitations_vitesse,terms_unclear,"Nantes Métropole, France",speed_limits
+ie_dlr_special_limits_2024,terms_unclear,"Dún Laoghaire-Rathdown, Ireland",speed_limits
+is_vegagerdin_umferd,data_unclear,"Iceland, national roads",traffic_volumes
+it_piemonte_svr_2024,newer_exists,"Piedmont, Italy",traffic_volumes
+lt_vialietuva_vmpei_pub,terms_unclear,"Lithuania, state roads",traffic_volumes
+lu_major_roads_noise_2020,data_unclear,Luxembourg,traffic_volumes
+nc_bdroute,data_unclear,"New Caledonia, all roads, tracks and paths",speed_limits
+nc_dittt_speed_limits,terms_unclear,"New Caledonia, territorial roads RT1 to RT4 and some link roads",speed_limits
+nz_rca_carriageway_attributes,data_unclear,New Zealand,road_attributes
+nz_rca_carriageway_volumes,data_unclear,New Zealand,traffic_volumes
+pe_sutran_speed_cameras,terms_unclear,"Peru, national highways",speed_limits
+sk_ttsk_scitanie_2022_2023,terms_unclear,"Slovakia, all eight regions",traffic_volumes
+tw_freeway_daily_volume_reference,terms_unclear,"national freeways, Taiwan",traffic_volumes
+uk_edinburgh_speed_limits,terms_unclear,"Edinburgh, Scotland, United Kingdom",speed_limits
+uk_nh_srn_speed_limits_2017,newer_exists,"England, strategic road network, United Kingdom",speed_limits
+uk_nh_srn_speed_limits_2025,data_unclear,"England, strategic road network, United Kingdom",speed_limits
+uk_ni_traffic_counts,data_unclear,"Northern Ireland, United Kingdom",traffic_volumes
+us_boulder_county_co_streets,terms_unclear,"Boulder County, Colorado, with parts of Weld, Broomfield, Larimer, Gilpin and Jefferson counties",speed_limits
+us_citrus_county_fl_streets,data_unclear,"Citrus County, Florida",speed_limits
+us_clay_county_mn_roads,terms_unclear,"Clay County, Minnesota",speed_limits
+us_clay_county_mn_roads_attributes,terms_unclear,"Clay County, Minnesota",road_attributes
+us_dc_ddot_roadway_block,data_unclear,District of Columbia,speed_limits
+us_johns_creek_streets,data_unclear,"Johns Creek, Georgia",speed_limits
+us_ky_911_centerlines,terms_unclear,"Kentucky, statewide",speed_limits
+us_longview_tx_streets,terms_unclear,"Longview, Texas",speed_limits
+us_mclean_county_il_streets,data_unclear,"McLean County, Illinois",speed_limits
+us_mclean_county_il_streets_attributes,data_unclear,"McLean County, Illinois",road_attributes
+us_md_aadt,terms_unclear,"Maryland, USA",traffic_volumes
+us_md_aadt_attributes,terms_unclear,"Maryland, USA",road_attributes
+us_medford_or_roads,data_unclear,"Medford area and the wider network around it, Oregon",speed_limits
+us_medford_or_roads_attributes,data_unclear,"Medford area and the wider network around it, Oregon",road_attributes
+us_mn_metro_road_centerlines,terms_unclear,"Minnesota: Anoka, Carver, Chisago, Hennepin, Isanti, Ramsey, Scott, Sherburne and Washington counties",speed_limits
+us_mn_metro_road_centerlines_attributes,terms_unclear,"Minnesota: Anoka, Carver, Chisago, Hennepin, Isanti, Ramsey, Scott, Sherburne and Washington counties",road_attributes
+us_nyc_atvc,terms_unclear,"New York City, USA",traffic_volumes
+us_nyc_vzv_speed_limits,terms_unclear,New York City,speed_limits
+us_odessa_tx_roads,terms_unclear,"Odessa, Texas",speed_limits
+us_ottawa_county_mi_streets,terms_unclear,"Ottawa County, Michigan",speed_limits
+us_renville_county_mn_roads,terms_unclear,"Renville County, Minnesota",speed_limits
+us_santa_monica_ca_streets,terms_unclear,"Santa Monica, California",speed_limits
+us_sd_aadt,terms_unclear,"South Dakota, USA",traffic_volumes
+us_stonecrest_ga_posted_limits,data_unclear,"Stonecrest, Georgia",speed_limits

@@ -1,0 +1,50 @@
+# Kielce, surface of the streets from the city's register of its roads: 750 of 2,648 axes have one. "bitumiczne" is asphalt, "z kostki" paving stones, "kruszywowe" crushed stone, "nieutwardzone" not paved,
+# "ulepszone spoiwem" ground made firm with a binder (given as `compacted`). The rest of the axes have no surface, and nobody says why; the limit field holds one value and is not used.
+# The interface also gives sections that are no longer valid: they are left out (one, without a surface).
+id: pl_kielce_osie_jezdni
+
+fetch:
+  method: file
+  files:
+    axes.0.json: "https://dane.kielce.eu/api/public/infrastruktura-drogowa/axes?version=v1&limit=1000&offset=0"
+    axes.1.json: "https://dane.kielce.eu/api/public/infrastruktura-drogowa/axes?version=v1&limit=1000&offset=1000"
+    axes.2.json: "https://dane.kielce.eu/api/public/infrastruktura-drogowa/axes?version=v1&limit=1000&offset=2000"
+
+licence_evidence:                         # the page of this interface, with the license of its data
+  page.html: {url: "https://dane.kielce.eu/en/api/infrastruktura-drogowa?version=v1", says: ['Creative Commons Attribution 4.0 International', 'infrastruktura-drogowa']}
+
+read: >-
+  select p, ST_Force2D(ST_GeomFromGeoJSON(g)) as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/axes.*.json', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'nawierzchnia' is not null and p->>'obowiazuje_do' is null
+
+columns:
+  source_record_id: p->>'id'
+  road_name: nullif(trim(p->>'ulica'), '')
+  road_ref: nullif(trim(p->>'numer_drogi'), '')
+  direction: "'unknown'"
+  functional_class_original: p->>'kategoria'
+  length_source_m: (p->>'dlugosc_m')::double
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'nawierzchnia'", codes: {bitumiczne: asphalt, z kostki: paving_stones, kruszywowe: gravel, nieutwardzone: unpaved, ulepszone spoiwem: compacted}, one_value: false}
+    extra:
+      condition: p->>'stan_nawierzchni'
+      one_way: case when (p->>'jednokierunkowa')::boolean then true end
+
+areas: {PL: }
+
+expected:                                 # counted in Python in the publisher's answers, without `read`
+  road_attributes: {rows: select 750, values: {surface: select 750}}
+
+sample:
+  against: the city's WFS, asked for the axes in the Polish grid (EPSG:2178) instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    p0.gml: {url: "https://dane.kielce.eu/api/public/wfs/2.0.0/infrastruktura_drogowa", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "app:infrastructure_axes", srsName: "EPSG:2178", count: 1000, startIndex: 0}}
+    p1.gml: {url: "https://dane.kielce.eu/api/public/wfs/2.0.0/infrastruktura_drogowa", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "app:infrastructure_axes", srsName: "EPSG:2178", count: 1000, startIndex: 1000}}
+    p2.gml: {url: "https://dane.kielce.eu/api/public/wfs/2.0.0/infrastruktura_drogowa", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "app:infrastructure_axes", srsName: "EPSG:2178", count: 1000, startIndex: 2000}}
+  sql: >-
+    select id, 'surface=' || nawierzchnia, ST_Transform(ST_Force2D(geometria::geometry), 'EPSG:2178', 'EPSG:4326') from (select id, nawierzchnia, geometria from ST_Read('{p0.gml}') union all select id, nawierzchnia, geometria from ST_Read('{p1.gml}') union all select id, nawierzchnia, geometria from ST_Read('{p2.gml}')) where id in ({ids})

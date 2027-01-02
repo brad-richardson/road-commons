@@ -1,0 +1,98 @@
+# Sweden, annual average daily traffic (ÅDT) of the state roads, as the national road database had it on 24 December 2026. Fields and method: Trafikverket, "Dataproduktspecifikation - Trafik" 4.0, 2022-11-02.
+# A person downloads the file, because Lastkajen needs an account: an own order at lastkajen.trafikverket.se/orderdata/vag, all of Sweden, GeoPackage, EPSG:3006, with the products "Trafik" and "Vägbredd", all attributes.
+# Lastkajen made it twice on 2026-12-24 (..._95893.zip and ..._95894.zip) with the same content; this is the first. With a new file the number of the order in `read` and the rows in `expected` change.
+# Until 2026-12-24 this source read the order of 2026-12-23 (..._90428.zip), which had the volume and its year only and which se_trafikverket_korfalt and se_nvdb_slitlager still need. The volumes are the same on all 106,562 km but 6 m: handback/sweden-order.md.
+id: se_trafikverket_adt
+extensions: [sqlite]
+
+fetch:
+  method: file
+  by_hand: https://lastkajen.trafikverket.se/orderdata/vag
+  files:
+    width_and_traffic.zip: "file://$RST_DATA/raw/se_trafikverket_adt/by_hand/Sverige_V*gbredd_och_Trafik_Geopackage_95893.zip"      # the "ä" can be two characters on a disk
+
+# In the zip itself, Licensinformation.txt: "Genom att öppna och använda datat som levereras med denna fil godkänner ni avtalet i helhet som finns på: https://creativecommons.org/publicdomain/zero/1.0/deed.sv"
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  metadata_2155.rdf: {url: "https://metadata.trafikverket.se/store/1/metadata/2155?recursive=dcat", says: ['creativecommons.org/publicdomain/zero/1.0/', 'lastkajen.trafikverket.se/orderdata/vag']}
+  specification.pdf: {url: "https://bransch.trafikverket.se/TrvSeFiler/Dataproduktspecifikationer/V%C3%A4gdataprodukter/DPS_S-T/1050Trafik.pdf", sha256: 5a029ec3a2ccd6fbd457ff53fdf92dfe1ae5e2a4583037b81f7decd3418424ab}     # "Användningsrestriktioner Creative commons CC0 1.0 Universiell"
+  cc0.html: {url: "https://creativecommons.org/publicdomain/zero/1.0/deed.sv", says: ['CC0 1.0']}
+
+unpack: [width_and_traffic.zip]      # 0.8 GB
+
+# `direction` is unknown on every row, because the publisher does not say what a volume covers (DECISIONS.md, ruled by the owner on 2026-12-24). The specification of Trafik says of the volume, page 10: "Avser totalt trafikflöde, räknat för alla fordonsklasser" (the total over
+# all classes of vehicles) and "ÅDT som redovisas är ett flöde för hela mätavsnittet" (one flow for the whole counting section), and of its kind of object "Riktning: Nej" (no direction). It has no word on one or both directions, or on the carriageways of a divided road.
+# The file's column DIRECTION, Med or Mot, is not the traffic's: it is "Med" on 91,959 km where the speed limits of the same database hold both ways. It is left out, so that nobody takes it for that.
+# Note on ROLE (`link_role`): Trafikverket's introduction to NVDB (chapter 3.1.7) calls "Syskon fram" and "Syskon bak" links of a road whose directions run on separate carriageways, and "Normal" one with both directions on one carriageway. But by the speed limits about 1,842 km of
+# "Normal" are one-way too. So do not halve or add up volumes by the role alone.
+# Ferry routes are in the file ("Färjeled: Ja") and not marked in it: about 59 km, by our finding, have neither a speed limit nor a width in NVDB. No flag says so, because `ferry` takes a row out of the km of road.
+read: >-
+  with t as (select * exclude (SHAPE), ST_Force2D(SHAPE) as line from ST_Read('{unpacked}/Sverige_Vägbredd_och_Trafik_95893.gpkg', layer='TRAFIK_DK_O_105_Trafik')),
+  ends as (select id, Adt_samtliga_fordon as v, unnest([ST_StartPoint(line), ST_EndPoint(line)]) as p from t),
+  lone_ones as (select o.id from (select id, ST_Buffer(p, 0.1) as near from ends where v = 1) o join (from t where Adt_samtliga_fordon >= 100) n on ST_Intersects(o.near, n.line)
+  union select o.id from (select id, ST_Buffer(line, 0.1) as near from t where Adt_samtliga_fordon = 1) o join (from ends where v >= 100) n on ST_Intersects(o.near, n.p))
+  select *, ST_Transform(line, 'EPSG:3006', 'EPSG:4326') as geom4326, id in (from lone_ones) as one_beside_many from t
+
+columns:
+  source_record_id: "concat_ws(':', ELEMENT_ID, round(START_MEASURE, 9), round(END_MEASURE, 9), Avsnittsidentitet)"      # element of the reference road network, start and end on it, counting section
+  route_id: ELEMENT_ID                    # the same as in se_nvdb_hastighetsgrans
+  route_from: START_MEASURE               # share of the element's length, 0 to 1
+  route_to: END_MEASURE
+  direction: "'unknown'"                  # see above; the line runs along the element
+  length_source_m: EXTENT_LENGTH
+  year: left(Matarsperiod::varchar, 4)    # Mätårsperiod, 202501: "mätår eller det år bedömningen avser" and the month
+  geometry: geom4326
+
+flags:
+  # 1 vehicle a day stands on 3,430 rows, 28 km: most are links of some 8 m inside junctions. Flagged where an end of it lies on (within 0.1 m of) a row with 100 or more, or an end of such a row on it. The number stays.
+  source_error_likely: one_beside_many
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: Adt_samtliga_fordon::varchar   # all vehicles; whether of both directions is not said, see above
+    # "Mätmetod anger om trafikflödet är mätt eller bedömt": measured all year, or by 2 to 6 sample counts at one point of the section (its uncertainty is in `extra`); or, on sections that are not counted, judged, with or without a supporting count.
+    basis: "case when Matmetod in ('Helårsmätning', 'Stickprovsmätning') then 'counted' when Matmetod like 'Bedömt flöde%' then 'estimated' else 'unknown' end"
+    valid_range: [1, 200000]
+    flags:
+      estimate_without_count: coalesce(Matmetod = 'Bedömt flöde utan stödmätning', false)
+      estimate_unexplained: coalesce(Matmetod = 'Bedömt flöde med stödmätning', false)      # the specification does not say where or how the supporting count is made
+      trucks_exceed_total: coalesce(Adt_tunga_fordon > Adt_samtliga_fordon, false)
+    extra:
+      count_period: Matarsperiod::varchar
+      method: Matmetod
+      uncertainty_pct: Osakerhet_samtliga_fordon      # "0-99 %", only for sample counts; "för bedömningar måste osäkerheten anses vara stor även om inget värde angetts": judged volumes are to be taken as very uncertain
+      heavy_vehicles_per_day: Adt_tunga_fordon        # over 3.5 t
+      uncertainty_heavy_pct: Osakerhet_tunga_fordon
+      axle_pairs_per_day: Adt_axelpar
+      uncertainty_axle_pairs_pct: Osakerhet_axelpar
+      light_06_18: Adt_latta_fordon_06_18             # under 3.5 t, by time of day
+      light_18_22: Adt_latta_fordon_18_22
+      light_22_06: Adt_latta_fordon_22_06
+      heavy_two_axles_06_18: Adt_medeltunga_fordon_06_18      # over 3.5 t, two axles, no trailer
+      heavy_two_axles_18_22: Adt_medeltunga_fordon_18_22
+      heavy_two_axles_22_06: Adt_medeltunga_fordon_22_06
+      heavy_more_axles_06_18: Adt_tunga_fordon_06_18          # over 3.5 t, more than two axles
+      heavy_more_axles_18_22: Adt_tunga_fordon_18_22
+      heavy_more_axles_22_06: Adt_tunga_fordon_22_06
+      motorcycles_summer_per_day: "nullif(Mc_floden, 'Uppgift saknas')"      # a class, "11 - 50"
+      section_id: Avsnittsidentitet                   # counting section, "del av vägnät som bedöms ha samma flöde"
+      link_role: ROLE                                 # Normal, Syskon fram or Syskon bak: see the note above
+      valid_from: strftime(strptime(VALID_FROM::varchar, '%Y%m%d'), '%Y-%m-%d')
+      valid_to: case when VALID_TO < 99990000 then strftime(strptime(VALID_TO::varchar, '%Y%m%d'), '%Y-%m-%d') end
+      RLID: ELEMENT_ID                        # the publisher's own names in its other products
+      STARTAVST: START_MEASURE
+      SLUTAVST: END_MEASURE
+
+areas: {SE: }
+
+expected:                                 # counted with SQLite
+  traffic: {rows: select 67185}
+
+sample:                                   # the .gpkg of the second order is unpacked by hand beside the zips for this, as second_95894.gpkg
+  against: the second order of the same products (95894), made on the same day; the value read as an SQLite database, not with GDAL
+  max_offset_m: 0.01
+  sql: >-
+    with a as (select concat_ws(':', ELEMENT_ID, round(START_MEASURE, 9), round(END_MEASURE, 9), Avsnittsidentitet) as rid, id, Adt_samtliga_fordon::varchar as v from sqlite_scan('{dir}/../by_hand/second_95894.gpkg', 'TRAFIK_DK_O_105_Trafik')),
+    b as (select id, ST_Transform(ST_Force2D(SHAPE), 'EPSG:3006', 'EPSG:4326') as line from ST_Read('{dir}/../by_hand/second_95894.gpkg', layer='TRAFIK_DK_O_105_Trafik'))
+    select rid, v, line from a join b using (id) where rid in ({ids})

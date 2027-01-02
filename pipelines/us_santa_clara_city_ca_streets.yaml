@@ -1,0 +1,77 @@
+# Santa Clara, California (the city), streets with a speed limit, also many in San José, Sunnyvale and Cupertino. Left out: streets the city calls
+# retired, proposed or permanently closed. STRSPEED is only named "Speed Limit", so the basis is unknown.
+# The same streets in the city's open data service have no speed; this is its base map, which the terms cover ("any of the data that is available
+# through City of Santa Clara Open Data Portal (map.santaclaraca.gov)").
+id: us_santa_clara_city_ca_streets
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://map.santaclaraca.gov/maps/rest/services/LAYERS/BaseMap/MapServer/3
+      columns: OBJECTID,SEGMENTID,FULLNAME,STRCITYL,STRCITYR,STRCLASS,STRTYPE,STRSURFC,STROWNER,STRSPEED,STRONEWY,CartoRep,CADSTRACCESS,Street_Status,AADT,DATELASTINSPECT,STRNOTES,LASTUPDATE
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms_of_use.json: {url: "https://www.arcgis.com/sharing/rest/content/items/bf37dab0c4f34905bc96007b6bf9404f/data?f=json", says: ['Data is made available under the Public Domain Dedication and License v1.0', 'map.santaclaraca.gov']}
+
+# `one_value` marks the most common limit of the county, or of a road class in it (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, SEGMENTID BIGINT, FULLNAME VARCHAR, STRCITYL VARCHAR, STRCITYR VARCHAR, STRCLASS VARCHAR, STRTYPE VARCHAR, STRSURFC VARCHAR, STROWNER VARCHAR, STRSPEED INTEGER, STRONEWY VARCHAR, CartoRep VARCHAR, CADSTRACCESS VARCHAR, Street_Status VARCHAR, AADT INTEGER, DATELASTINSPECT INTEGER, STRNOTES VARCHAR, LASTUPDATE BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(STRCLASS), '') as class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where STRSPEED > 0 and line is not null and coalesce(Street_Status, 'A') <> 'R' and coalesce(CADSTRACCESS, '') not in ('Proposed', 'Permanently Closed')),
+  shares as (select *, sum(m) over () as county_m, sum(m) over (partition by STRSPEED) as county_value_m,
+  sum(m) over (partition by class) as class_m, sum(m) over (partition by class, STRSPEED) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: "'Santa Clara County'"
+  road_name: nullif(trim(FULLNAME), '')
+  direction: "case trim(STRONEWY) when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"   # empty on the others
+  road_type: "case when STRTYPE = 'RP' or CartoRep in ('RHW', 'REX') then 'ramp' when trim(STRONEWY) in ('FT', 'TF') then 'one_way' end"
+  functional_class_original: class
+  year: "null"                            # the publisher names none: the live layer; the date of each line is in extra
+  geometry: line
+
+extra:
+  section_id: SEGMENTID
+  city_left: nullif(trim(STRCITYL), '')
+  city_right: nullif(trim(STRCITYR), '')
+  owner: "case STROWNER when 'PUB' then 'public' when 'PVT' then 'private' end"
+  surface: "case STRSURFC when 'PAV' then 'paved' when 'DRT' then 'dirt' end"
+  access: nullif(trim(CADSTRACCESS), '')
+  city_aadt: nullif(AADT, 0)              # named "Annual Average Daily Traffic"; on ramps it is the main road's. Not a count of ours
+  city_aadt_year: nullif(DATELASTINSPECT, 0)   # named "Date of Last Inspection", 1982 to 2023
+  notes: nullif(trim(STRNOTES), '')
+  last_edited: case when LASTUPDATE is not null then strftime(epoch_ms(LASTUPDATE), '%Y-%m-%d') end
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: (STRSPEED::int)::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-CA: }
+
+expected:                                 # counted in the downloaded pages with plain Python on 2026-12-22, not at the server
+  speed_limits: {rows: select 10747}
+
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://map.santaclaraca.gov/maps/rest/services/LAYERS/BaseMap/MapServer/3/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,STRSPEED", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'STRSPEED')::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

@@ -1,0 +1,57 @@
+# Speed limits of Stonecrest, Georgia, drawn from "street sign locations collected by Stantec in 2109" (so the item, meaning
+# 2019; only regulatory signs, code R2-1; no school zones). So the basis is posted, and no test for filled-in values is made.
+# Every row has differs_from_hpms: 28% of 33 shared km has the limit HPMS 2025 gives. 24 of those km are one Interstate, 70 here and 65 there.
+id: us_stonecrest_ga_posted_limits
+
+fetch:
+  method: arcgis
+  page_rows: 500
+  layers:
+    roads:
+      url: https://services8.arcgis.com/2Oj4p0oK7rnTYNHA/arcgis/rest/services/Posted_Speed_Limits/FeatureServer/0
+      columns: FULLNAME,ROADCLASS,SpeedLimit
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/44142139e1784d64a034f3ebc1ab2daa?f=json", says: ['creativecommons.org/licenses/by/4.0/']}
+
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, FULLNAME VARCHAR, ROADCLASS VARCHAR, SpeedLimit DOUBLE))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages)
+  select *, 'DeKalb County' as county_name, nullif(trim(ROADCLASS), '') as class from roads where SpeedLimit > 0
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(FULLNAME), '')
+  direction: "'unknown'"
+  functional_class_original: class
+  geometry: line
+
+flags:
+  differs_from_hpms: "true"
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when SpeedLimit = floor(SpeedLimit) then SpeedLimit::int::varchar else SpeedLimit::varchar end"
+    basis: "'posted'"
+    valid_range: [5, 85]
+
+areas: {US-GA: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 412}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services8.arcgis.com/2Oj4p0oK7rnTYNHA/arcgis/rest/services/Posted_Speed_Limits/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SpeedLimit", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SpeedLimit::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SpeedLimit DOUBLE))[]'}))

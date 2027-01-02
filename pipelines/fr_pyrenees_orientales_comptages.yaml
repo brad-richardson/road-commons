@@ -1,0 +1,48 @@
+# Pyrénées-Orientales, mean daily traffic of the year on the sections of the department's roads, from permanent loops in the road and temporary counters with tubes; each section with the year of its count, 2014 to 2024.
+# MJA is the mean of the year, both directions; MJE, the mean of the summer, is there for a quarter of the sections. The field POURCENTAG is not explained and is in extra under its name; most likely it is the share of heavy vehicles. 0 on 60% of the rows is no value.
+# The same file has the counters as points. On 354 of 413 pairs the section has its counter's number, else that of another counter in it, so the points are left out.
+# Two sections without a line are left out. How a rotating count became a mean of the year is not said.
+id: fr_pyrenees_orientales_comptages
+
+fetch:
+  method: file
+  by_hand: https://www.data.gouv.fr/datasets/donnees-sig-de-comptages-routiers-sur-la-voirie-departementale-des-pyrenees-orientales-en-2024
+  files:
+    counts.zip: "file://$RST_DATA/raw/fr_pyrenees_orientales_comptages/by_hand/donnees-comptage-cd66-2024.zip"
+
+licence_evidence:
+  dataset.json: {url: "https://www.data.gouv.fr/api/1/datasets/donnees-sig-de-comptages-routiers-sur-la-voirie-departementale-des-pyrenees-orientales-en-2024/", says: ['"license": "lov2"', 'boucles \u00e9lectromagn\u00e9tiques permanentes']}
+
+read: "select * exclude geom, geom::geometry as line from ST_Read('/vsizip/{dir}/counts.zip/Section_comptage_CD66_2024L93.shp') where geom is not null"
+
+columns:
+  source_record_id: ID_RO_GL_C
+  road_ref: AXE
+  route_id: AXE
+  route_from: CUMULD
+  route_to: CUMULF
+  direction: "'both'"
+  year: "nullif(ANNEE_COMP, '0')"
+  geometry: "ST_Transform(line, 'EPSG:2154', 'EPSG:4326')"
+
+tables:
+  traffic:
+    where: MJA_CUMUL > 0
+    unit: vehicles/day
+    value: MJA_CUMUL::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      pourcentag: nullif(POURCENTAG, 0)
+      summer_mean: nullif(MJE_CUMUL, 0)
+      section_number: NUM_SECTIO::bigint
+
+areas: {FR-66: }
+
+expected:
+  traffic: {rows: "select count(*) from ST_Read('/vsizip/{dir}/counts.zip/Section_comptage_CD66_2024L93.shp') where MJA_CUMUL is not null and geom is not null"}
+
+sample:
+  against: the same file (one download by hand); a second reading without GDAL is in handback/byhand3.md
+  max_offset_m: 0.05
+  sql: "select ID_RO_GL_C, MJA_CUMUL::varchar, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') from ST_Read('/vsizip/{dir}/counts.zip/Section_comptage_CD66_2024L93.shp') where ID_RO_GL_C in ({ids})"

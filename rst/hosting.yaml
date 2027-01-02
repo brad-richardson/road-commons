@@ -1,0 +1,13 @@
+# The one place for our addresses, read by rst/hosting.py for everything that writes or looks for them. No slash at the end.
+# After a change build and check again; tables that are out keep their place.
+site: https://roadcommons.org
+# In front of <edition>/, latest/ and map/: `url` in the index, the README of an edition, the links of the website and the tiles of its map. Empty: `rst.release check` fails.
+base: https://data.roadcommons.org
+# Finds places by name, for the search field of the site: a project of its own, https://github.com/brad-richardson/overture-geocoder. Without it the search has our regions and sources only.
+geocoder: https://geocoder.bradr.dev
+# The addresses until December 2026. They keep working: the first forwards to `site`, the second is the same bucket.
+# Only these editions, which do not change any more, may hold them; both checks complain about them anywhere else.
+before:
+  site: https://brad-richardson.github.io/road-commons
+  base: https://roads.bradr.dev
+  editions: ["2026-12", "2026-12-22"]

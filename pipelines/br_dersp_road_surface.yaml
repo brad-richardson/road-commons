@@ -1,0 +1,64 @@
+# São Paulo state, surface of the state's road network: the register "Sistema Rodoviário Estadual" of the road department (DER-SP), file of 2026-12-04. It has
+# the roads the department runs itself, those of the concessionaires, and the federal roads in the state. Slip roads and interchanges ("dispositivos",
+# 4,463 km in the department's own summary) are not in it, nor are the roads of the municipalities.
+#
+# TipoPista has three words. The department's summary (Extensão do Sistema Rodoviário, 2026-11-24) uses the same three without explaining them. PAV is short for
+# "pavimentada" and is given as paved. DUP and IMP are codes that nobody explains, so they have no surface here (1,663 rows, 6,592 km, and 141 rows, 926 km): the code stays in
+# surface_original. What we found out: DUP looks like a road with two carriageways, which the department's rules call "via rural pavimentada"; IMP looks like "implantada", a built
+# road without pavement, for the rules give 13,155 km with 12,188 km paved, so 967 km unpaved.
+id: br_dersp_road_surface
+
+fetch:
+  method: file
+  files:
+    register.zip: https://dersp.der.sp.gov.br/WebSite/Arquivos/DadosAbertos/MalhaRodoviariaEstadual/MalhaRodoviariaEstadual/Sistema%20Rodovi%C3%A1rio%20Estadual.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://dadosabertos.sp.gov.br/dataset/sistema-rodoviario-estadual", says: ['Creative Commons Attribution 4.0', 'Informações sobre a malha rodoviária sob jurisdição do DER-SP']}
+
+# The folder and the file carry the edition's name, so a new edition needs a new path here.
+read: >-
+  select *, ST_Transform(ST_Force2D(geom), 'EPSG:5880', 'EPSG:4326', always_xy := true) as line
+  from ST_Read('/vsizip/{dir}/register.zip/040503 2611_2 Sistema Rodoviário Estadual shp_2/040503 2611_2 Sistema Rodoviário Estadual shp_2.shp')
+
+columns:
+  source_record_id: Subtrecho
+  county: Municipio                       # municipality
+  road_name: Denominaca
+  road_ref: Rodovia
+  route_from: KmInicial
+  route_to: KmFinal
+  direction: "'unknown'"
+  length_source_m: Extensao * 1000
+  year: "'2026'"                         # the edition in the file's name, 2611, and in its own metadata "26 11 Novembro 26": November 2026
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: TipoPista
+        codes: {PAV: paved}               # DUP and IMP: flag surface_unknown_code
+        one_value: false                  # the register tells kinds apart; only one of them has a word that we may give
+    extra:
+      kind: TipoRodovi                    # Eixo: main line; Acesso: access road; Interligação: link
+      jurisdiction: Jurisdicao
+      operator: Administra
+      runs_over: Sobreposic               # the road whose lane this section shares
+      from: DescricaoI
+      to: DescricaoF
+
+areas: {BR: }
+
+expected:                                 # counted in the publisher's two other copies, the KMZ and the XLSX, with Python: PAV 2,812, DUP 1,663, IMP 141
+  road_attributes:
+    rows: select 4616
+    values: {surface: select 2812 + 1663 + 141}
+
+sample:
+  against: the publisher's KMZ of the same register, read live
+  max_offset_m: 1
+  by_shape: true                          # the KMZ draws the same lines the other way round
+  sql: >-
+    select regexp_extract(Description, '<td>Subtrecho</td>\s*<td>([^<]*)</td>', 1), 'surface=' || regexp_extract(Description, '<td>TipoPista</td>\s*<td>([^<]*)</td>', 1), ST_Force2D(geom)
+    from ST_Read('/vsizip//vsicurl/https://dersp.der.sp.gov.br/WebSite/Arquivos/DadosAbertos/MalhaRodoviariaEstadual/MalhaRodoviariaEstadual/Sistema%20Rodovi%C3%A1rio%20Estadual.kmz/doc.kml')

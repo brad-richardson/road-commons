@@ -1,0 +1,57 @@
+# Not from an agency: read by a program from open street pictures. A trial only, with a hold (handback/p-panoramax.md). Fields: SCHEMA.md.
+- id: fr_panoramax_b14_detections
+  name: Export de test de panneaux détecté dans les photos de Panoramax, file "Panneaux type B14 - vitesse limitée"
+  publisher: Panoramax
+  region: France, where contributors drove; 79 départements have a sign
+  kind:
+  - speed_limit
+  landing_url: https://www.data.gouv.fr/datasets/export-de-test-de-panneaux-detecte-dans-les-photos-de-panoramax
+  data_url: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/16a20f4e-0c06-40ff-adda-54f214099e5f.parquet
+  format: "csv.gz; Parquet made by data.gouv.fr. The csv itself lies under /resources/ of static.data.gouv.fr, which robots.txt closes to programs"
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/export-de-test-de-panneaux-detecte-dans-les-photos-de-panoramax
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Panoramax, mise à jour du 19/11/2023"
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: >-
+      Made from pictures on two servers, IGN (Licence Ouverte 2.0) and OpenStreetMap France (CC BY-SA 4.0 for pictures, with leave to make other data from them under Licence Ouverte 2.0, CC BY 4.0 or ODbL 1.0). No row
+      names its server; by place and time about 69% of the detections come from OpenStreetMap France and 25% from IGN, and 6% were not found.
+    evidence: >-
+      Record and page of the data set: "Licence Ouverte / Open Licence version 2.0" ("lov2"). IGN's terms: "La licence de publication des photos ainsi que des métadonnées et tags sémantiques est la Licence Ouverte 2.0."
+      Text for the terms of the OpenStreetMap France server, in the project's own tracker (https://gitlab.com/panoramax/server/website/-/issues/147): pictures "sous licence Creative Commons CC-BY-SA 4.0 pour toute diffusion des photos
+      originales ou de photos dérivées", and "utilisables pour la création d'autres données dérivées (y compris des modèles d'IA) sous Licence Ouverte 2.0, CC-BY 4.0 ou ODbL 1.0". The project's catalog says the same of all its CC BY-SA
+      pictures (https://api.panoramax.xyz/llms.txt).
+    read_on: '2026-12-24'
+    how: "read twice: the record, then the page of the data set. The terms page of the OpenStreetMap France server itself was not read, as its robots.txt closes it to Claude's agents"
+    hold: not from an agency; the owner has not decided whether such data goes in
+  origin_of_values:
+    verdict: own
+    said: >-
+      A program of the project found and read the signs in street pictures that contributors gave to Panoramax. The classifier was trained on signs from Panoramax's own pictures; what the detector was trained on is not said.
+      The project calls the file a test and names no accuracy for it.
+    url: https://huggingface.co/datasets/Panoramax/classified_fr_road_signs
+    read_on: '2026-12-24'
+  geometry: point
+  fields: "SourceFile (B14-<number>, km/h), GPSLatitude and GPSLongitude (of the camera, not the sign), DateTimeOriginal (local time), GPSImgDirection (of the picture), Model, ProjectionType (equirectangular = 360 degrees). No id of the picture, no server, no confidence, no place in the picture"
+  size:
+    rows: 71491
+    rows_how: all rows of the Parquet copy counted; 70,489 lie in metropolitan France, about 27,400 signs after grouping (20,000 to 36,000 by the rule taken)
+    km: null
+    km_how: null
+  populated_pct: 100
+  updated: '2023-11-19'
+  cadence: none; a single test
+  coverage_notes: "By our grouping 33% of the signs say 30, 24% say 70, 22% say 50, 10% say 90 and 6% say 110. Pictures of 2014 to November 2023."
+  quality_notes: see handback/p-panoramax.md
+  match_notes: "Hard: the position is the camera's, by our estimates about 45 m before the sign in flat pictures and 25 m from it in 360-degree ones, where the sign may face the other way (14 of 32 looked at)."
+  checked:
+    'on': '2026-12-24'
+    how: probed
+  priority: 'low: on hold; an old test of a program that has since been replaced'

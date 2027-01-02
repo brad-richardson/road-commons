@@ -1,0 +1,197 @@
+# The road maps of four Australian states, each from the state itself: sealed or unsealed. The originals of most of au_ga_national_roads_attributes.
+- id: au_qld_roads_and_tracks
+  name: Queensland roads and tracks
+  publisher: Queensland Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development
+  region: Australia, Queensland
+  kind:
+  - road_attribute
+  landing_url: https://www.data.qld.gov.au/dataset/queensland-roads-and-tracks
+  data_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/RoadsAndTracks/MapServer/10
+  format: arcgis_rest
+  license:
+    name: Creative Commons Attribution 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.data.qld.gov.au/dataset/queensland-roads-and-tracks
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development), Queensland roads and tracks, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: The publisher prescribes no wording for the credit; this one names the state, the department and the data set. Say that changes were made.
+    third_party: null
+    evidence: 'Page of the data set: "License Creative Commons Attribution 4.0", linked to creativecommons.org/licenses/by/4.0/. The data dictionary of November 2025 adds a disclaimer ("Users ... accept all responsibility and risk associated with the use of the
+      Information") and no indemnity.'
+    read_on: '2026-12-24'
+    how: page of the data set and the dictionary, read twice on 2026-12-24 before the rows
+  origin_of_values:
+    verdict: own
+    said: 'The state''s own map of its roads. Its dictionary says it is "maintained using information from various sources, including Local Governments, the Department of Transport and Main Roads, Queensland Parks and Wildlife Service, other relevant state departments, aerial
+      imagery".'
+    url: https://www.qld.gov.au/__data/assets/pdf_file/0030/563457/roads-tracks-data-dictionary.pdf
+    read_on: '2026-12-24'
+  geometry: line
+  fields: surface_type (Sealed, Unsealed), class, sub_class, op_status_ind, user_access, trafficability, travel_direction, route numbers, segment_id. lane_count only says whether two vehicles can pass and is not taken
+  size:
+    rows: 538780
+    rows_how: 'rows converted; counted a second time in Python in the pages of the service, which had 566,795'
+    road_km: 288466
+    road_km_how: 'length of the converted lines on the ellipsoid; 286,094 km with each stretch of road once (areas/new_km.py)'
+  populated_pct: 99.7
+  updated: '2026-12-24'
+  cadence: daily
+  coverage_notes: 'Whole state. 157,247 km sealed, 131,017 km unsealed, 202 km other. Left out: walkways, bikeways, malls, ferries, tracks not for vehicles, roads that are closed, proposed or being built (26,359 rows), and 1,656 rows without a surface.'
+  quality_notes: 'On local roads "Sealed" is often wrong away from the cities. Against the councils'' own registers (midpoint of each council row, nearest line within 12 m): of 938 km that Rockhampton gives as unsealed the state has 428 km as sealed, and no field marks those rows; Moreton Bay 70 of 151 km, Logan 59 of 77, Gold Coast 58 of 59. Where the council says sealed, the state agrees on 99% of the km in all four but Rockhampton (95%). Where a council''s own register is held, take that. 82,221 km are flagged surface_one_value: motorways, highways and busways (sealed) and tracks (unsealed). The direction is unknown on 129,976 km.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: sealed or unsealed for a whole state, with a license of its own'
+- id: au_vic_vicmap_road_line
+  name: Vicmap Transport - Road Line
+  publisher: Department of Transport and Planning, Victoria
+  region: Australia, Victoria
+  kind:
+  - road_attribute
+  landing_url: https://discover.data.vic.gov.au/dataset/vicmap-transport-road-line
+  data_url: https://opendata.maps.vic.gov.au/geoserver/wfs
+  format: wfs
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://discover.data.vic.gov.au/dataset/vicmap-transport-road-line
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © State of Victoria (Department of Transport and Planning), Vicmap Transport - Road Line, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: The publisher prescribes no wording for the credit; this one names the state, the department and the data set. Say that changes were made.
+    third_party: 'The layer also has roads of New South Wales and South Australia near the border, "made available to Vicmap under Cross Border agreements". They are left out here.'
+    evidence: 'Page of the data set: "License Creative Commons Attribution 4.0 International", linked to creativecommons.org/licenses/by/4.0/. The metadata record of the layer: "Access Constraint: Creative Commons Attribution 4.0 (CC-BY)". No indemnity on
+      either, nor on the portal''s pages on copyright and disclaimer.'
+    read_on: '2026-12-24'
+    how: page of the data set and the metadata record, read twice on 2026-12-24 before the rows
+  origin_of_values:
+    verdict: own
+    said: 'The state''s own map. Its metadata say that the lines come from the state''s topographic and property maps and were "updated using aerial photography" and satellite pictures; who entered sealed or unsealed is not said.'
+    url: https://metashare.maps.vic.gov.au/geonetwork/srv/api/records/61f633ae-c18c-5967-a546-84ceb44273f6/formatters/sdm-html?root=div-sdm
+    read_on: '2026-12-24'
+  geometry: line
+  fields: road_seal (1 sealed, 2 unsealed, 3 unknown, 4 natural), class_code, direction_code, route_no, div_rd, road_status, ufi. width_m is above 0 on 159 rows only; height_limit and load_limit were not read
+  size:
+    rows: 938670
+    rows_how: 'rows converted; counted a second time in Python in the pages of the service, which had 1,275,777'
+    road_km: 306239
+    road_km_how: 'length of the converted lines on the ellipsoid; 303,830 km with each stretch of road once (areas/new_km.py)'
+  populated_pct: 100
+  updated: '2026-12-19'
+  cadence: continual
+  coverage_notes: 'Whole state. 93,116 km sealed, 213,123 km unsealed. Left out: 260,507 rows across the border in New South Wales and South Australia, walking and cycling trails, connectors, roads that are proposed or closed, and 121 rows without a surface.'
+  quality_notes: 'Against Wodonga''s own register (midpoint of each council row, nearest line within 12 m): of 105 km that the council gives as unsealed the state has 44 km as sealed; where the council says sealed, the state agrees on all but 1 of 486 km. 44,700 km are flagged surface_one_value: freeways and highways (sealed), tracks (unsealed). Of class 6 (minor access roads and forest roads) 98% is unsealed, 115,024 km, just below the line for that flag: it may be filled in by class.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: sealed or unsealed for a whole state, with a license of its own'
+- id: au_tas_transport_segments
+  name: LIST Transport Segments
+  publisher: Land Tasmania, State of Tasmania
+  region: Australia, Tasmania
+  kind:
+  - road_attribute
+  landing_url: https://services.thelist.tas.gov.au/arcgis/rest/services/Public/OpenDataWFS/MapServer/42
+  data_url: https://services.thelist.tas.gov.au/arcgis/rest/services/Public/OpenDataWFS/MapServer/42
+  format: arcgis_rest
+  license:
+    name: Creative Commons Attribution 3.0 Australia
+    spdx: CC-BY-3.0-AU
+    url: https://creativecommons.org/licenses/by/3.0/au/
+    dataset_terms_url: https://services.thelist.tas.gov.au/arcgis/rest/services/Public/OpenDataWFS/MapServer/42
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: LIST Transport Segments from theLIST ©State of Tasmania
+    share_alike: 'no'
+    other_conditions: 'The wording of the credit is the publisher''s, for digital products ("insert dataset/service name" from theLIST ©State of Tasmania); no hint that Land Tasmania endorses the user. It also asks for the Creative Commons logo "as applied at the
+      source" (CC BY). Say that changes were made.'
+    third_party: null
+    evidence: 'Copyright text of the layer: "Creative common Attribution 3.0 Australia", linked to creativecommons.org/licenses/by/3.0/au/. The terms of the web services (December 2014) send the reader to that text for the license, exclude liability and ask
+      for no indemnity. The Data Attribution Guidelines (May 2015) prescribe the credit.'
+    read_on: '2026-12-24'
+    how: the layer, the terms of the web services and the attribution guidelines, read twice on 2026-12-24 before the rows
+  origin_of_values:
+    verdict: own
+    said: The state's own map of its transport routes. Who entered the surface of a road is not said.
+    url: https://services.thelist.tas.gov.au/arcgis/rest/services/Public/OpenDataWFS/MapServer/42
+    read_on: '2026-12-24'
+  geometry: line
+  fields: SURFACE_TY (Sealed, Unsealed, 4WD required), TRAN_CLASS, USER_TYPE, STATUS, TRAFF_DIR, PRI_NAME, AUTHORITY, COMP_LEN, TRANSEG_ID
+  size:
+    rows: 272876
+    rows_how: 'rows converted; counted a second time in Python in the pages of the service, which had 275,186 with TRANS_TYPE = Road'
+    road_km: 77746
+    road_km_how: 'length of the converted lines on the ellipsoid; 77,441 km with each stretch of road once (areas/new_km.py)'
+  populated_pct: 100
+  updated: '2026-12-24'
+  cadence: live service; no rhythm stated
+  coverage_notes: 'Whole state. 13,743 km sealed, 61,061 km unsealed, 2,942 km for four-wheel drives only (counted as unsealed). Left out: roads that are closed or proposed, malls, arcades, and road connectors.'
+  quality_notes: 'Against Launceston''s own register (midpoint of each council row, nearest line within 12 m): the state agrees on 711 of 714 km that the council gives as sealed and on 231 of 248 km that it gives as unsealed. 33,728 km are private roads (USER_TYPE), flagged private_road. 2,065 km of highways are flagged surface_one_value. Tracks for vehicles are unsealed or "4WD required" on all 28,055 km, which says what the class means: flagged surface_suspected_default. Without both flags 47,610 km are left.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: sealed or unsealed for a whole state, with a license of its own'
+- id: au_nsw_transport_theme_roads
+  name: NSW Transport Theme, road segments
+  publisher: Spatial Services, Department of Customer Service, New South Wales
+  region: Australia, New South Wales
+  kind:
+  - road_attribute
+  landing_url: https://portal.spatial.nsw.gov.au/portal/home/item.html?id=54d5e60231fd420d9fa66df7e187efcd
+  data_url: https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Transport_Theme_multiCRS/FeatureServer/5
+  format: arcgis_rest
+  license:
+    name: Creative Commons Attribution 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://portal.spatial.nsw.gov.au/portal/apps/sites/#/homepage/pages/terms-of-service
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © State of New South Wales (DCS Spatial Services)
+    share_alike: 'no'
+    other_conditions: 'The wording of the credit is that of clause 7.2 of the portal''s terms. Say that changes were made. Clause 11.3: "You must indemnify and keep indemnified the State of New South Wales against any costs, loss, damage or injury which it may incur to
+      the extent that they arise from any breach by you of this Agreement." It covers only the user''s own breach of the portal''s terms.'
+    third_party: null
+    evidence: 'The record of the layer: "Data Access Policy: Open", "Terms and Conditions: Creative Commons", with a link to the portal''s Terms of Service. There, clause 7.2: "Unless stated otherwise, Open Data available via the Portal is licensed by the relevant Data
+      Custodian in accordance with the Creative Commons Attribution By 4.0 (CC BY 4.0) Licence." The second link, Copyright, leads to the state''s page: "All material on this website is licensed under the Creative Commons Attribution 4.0 licence". The
+      indemnity of clause 5.2.3 is for data custodians, who publish on the portal, and not for users.'
+    read_on: '2026-12-24'
+    how: the record of the layer, the whole terms of the portal and the copyright page, read twice on 2026-12-24 before the rows
+  origin_of_values:
+    verdict: own
+    said: 'The state''s own map. Its record says that public roads are kept up "using information provided by the state and local government road authorities, the land registration process, latest available imagery and other source information", and private roads by imagery.'
+    url: https://portal.spatial.nsw.gov.au/portal/home/item.html?id=54d5e60231fd420d9fa66df7e187efcd
+    read_on: '2026-12-24'
+  geometry: line
+  fields: surface, functionhierarchy, classsubtype, roadontype, operationalstatus, roadname, capturesourcecode, topoid. lanecount says only one lane, or two or more, and stands in extra
+  size:
+    rows: 1284043
+    rows_how: 'rows converted; counted a second time in Python in the pages of the service. The whole table had 1,376,395 rows'
+    road_km: 698182
+    road_km_how: 'length of the converted lines on the ellipsoid; 695,613 km with each stretch of road once (areas/new_km.py)'
+  populated_pct: 100
+  updated: '2026-12-24'
+  cadence: daily
+  coverage_notes: 'Whole state. 117,967 km sealed, 525,098 km unsealed, 55,117 km unsealed for four-wheel drives only. Left out: paths, continuity lines, roads that are not operational, 193 rows without a surface, and 7,810 rows from the ACT government. About 2,600 km that the national table has in the Australian Capital Territory are in it, without a mark.'
+  quality_notes: '475,699 km are tracks, unsealed but for 4 lines, which says what the class means: flagged surface_suspected_default. 18,876 km of motorways, primary and distributor roads, busways and access ways are flagged surface_one_value. Without both 203,607 km are left. No council register was at hand to compare with; in Queensland the same kind of map has many unsealed local roads as sealed. The table is changed while one reads it: a first download on 2026-12-24 was refused for that.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: sealed or unsealed for a whole state, with a license of its own'

@@ -1,0 +1,155 @@
+# Surface of the main roads of 38 African countries, and their width in nine of them, collected for the World Bank's Africa Infrastructure Country Diagnostic
+# (AICD) in 2007 to 2009. OLD: the values are of about 1998 to 2009. The same files as africa_wb_aicd_roads, which has the volumes of 35 of the countries, and three
+# files without volumes: Cote d'Ivoire (classes of traffic only), Ghana and Mozambique. source_record_id is the same, so the two can be joined.
+#
+# What is not taken as a value, only kept in `extra`:
+#   lanes    23 of the 38 files have 2 on every row, 5 have none, and 6 of the 10 others have 2 on 97% or more of the rows that have a number: filled in.
+#            South Africa has five widths, each with one number of lanes: one follows from the other.
+#   width    where a file has fewer than ten different widths, most often one for paved and one for unpaved roads (Angola, Kenya, Tanzania, Zimbabwe ...).
+#            The nine others have 12 to 191 different widths: ('ER', 'GH', 'LS', 'MG', 'NA', 'NG', 'SZ', 'UG', 'ZM').
+#   surface  Kenya, Ethiopia, Sudan and South Sudan have a second column with finer words, used where the word is clear (Premix, Surface Dressing, Asphalt, Gravel, Earth ...). Not used: AC, ST, AMG, AMA, STG, JPCC, CRCP and FLEX, which
+#            the metadata does not explain; Gambia and Sierra Leone, where the two columns contradict each other; Angola, whose gravel is read from a map; Zimbabwe, where the second column only repeats the first.
+#   condition  words such as Good, Fair, Poor, of a road as it was then.
+id: africa_wb_aicd_road_attributes
+
+fetch:
+  method: file
+  files:
+    roads.zip: https://datacatalogfiles.worldbank.org/ddh-published/{path}.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  public_licenses.html: {url: "https://datacatalog.worldbank.org/public-licenses", says: ['allows users to copy, modify and distribute data in any format for any purpose, including commercial use']}
+  ao.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041996/angola-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  bf.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041083/burkina-faso-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  bi.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040699/burundi-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  bj.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041170/benin-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  bw.html: {url: "https://datacatalog.worldbank.org/search/dataset/0042056/botswana-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  cd.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040251/congo-dem-rep-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  cg.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039608/congo-rep-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ci.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039320/roads-in-the-ivory-coast", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  cm.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040245/cameroon-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  er.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039076/eritrea-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  et.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039933/ethiopia-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ga.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040793/gabon-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  gh.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039327/ghana-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  gm.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039489/roads-in-gambia", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  gn.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040284/guinea-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ke.html: {url: "https://datacatalog.worldbank.org/search/dataset/0042061/kenya-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  lr.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041708/liberia-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ls.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041429/lesotho-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  mg.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041447/roads-madagascar", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ml.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041434/mali-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  mr.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040460/mauritania-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  mw.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039932/malawi-road-network", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  mz.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041724/mozambique-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  na.html: {url: "https://datacatalog.worldbank.org/search/dataset/0042020/namibia-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ne.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040195/niger-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ng.html: {url: "https://datacatalog.worldbank.org/search/dataset/0042080/nigeria-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  rw.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040262/rwanda-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  sd.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039328/sudan-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  sl.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041442/sierra-leone-road-network-layer", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  sn.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041164/senegal-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ss.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041705/south-sudan-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  sz.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039077/swaziland-road-network-layer", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  tg.html: {url: "https://datacatalog.worldbank.org/search/dataset/0042280/togo-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  tz.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041099/tanzania-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  ug.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041482/uganda-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  za.html: {url: "https://datacatalog.worldbank.org/search/dataset/0039617/south-africa-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  zm.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040693/zambia-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+  zw.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040273/zimbabwe-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+
+# Three roads in Malawi and one in Nigeria have parts of a single point, which are left out of the line. The columns differ from file to file, so each row is
+# read as JSON, where a missing column is null. Exact copies of a row are left out (287 in Kenya's file, 1 in Madagascar's).
+read: >-
+  select *, {surf} as surface_word, {year}::int as year_in_metadata, try_cast(coalesce(j->>'WIDTH', j->>'ROAD_WIDTH') as double) as width from (select '{cc}' || '-' || (j->>'OGC_FID') as row_id, *,
+  row_number() over (partition by json_merge_patch(j, '{"OGC_FID": null}')::varchar, line order by (j->>'OGC_FID')::int) as copy
+  from (select json_merge_patch(to_json(t), '{"geom": null}') as j, case when list_bool_or(list_transform(ST_Dump(geom), lambda d: ST_NPoints(d.geom) < 2))
+  then ST_Collect(list_transform(list_filter(ST_Dump(ST_Force2D(geom)), lambda d: ST_NPoints(d.geom) > 1), lambda d: d.geom)) else ST_Force2D(geom) end as line from ST_Read('/vsizip/{dir}/roads.zip/{shp}.shp') t))
+  where copy = 1
+
+columns:
+  source_record_id: row_id                # country and position in the file; the publisher's own ids repeat
+  road_ref: "case when coalesce(j->>'NEWNO', j->>'ROADNO', j->>'ROAD_NAME') not in ('Unknown', 'Unclassified', '-99', '0') then coalesce(j->>'NEWNO', j->>'ROADNO', j->>'ROAD_NAME') end"
+  route_id: coalesce(j->>'LINKNO', j->>'LINK_NO', j->>'UNIFORM_ID')
+  route_from: try_cast(coalesce(j->>'STARTKM', j->>'START_KM') as double)
+  route_to: try_cast(coalesce(j->>'ENDKM', j->>'END_KM') as double)
+  direction: "'unknown'"
+  functional_class: >-
+    case when coalesce(j->>'CLASS_', j->>'CLASS', j->>'TYPE') ilike 'primary%' or j->>'CLASS' = 'FEDERAL' then 'primary'
+    when coalesce(j->>'CLASS_', j->>'CLASS') ilike 'secondary%' then 'secondary' when coalesce(j->>'CLASS_', j->>'CLASS') ilike 'tertiary%' then 'tertiary' end
+  functional_class_original: coalesce(j->>'CLASS', j->>'ROADCLASS', j->>'RD_TYPE', j->>'ROAD_TYPE', j->>'TYPE')
+  year: year_in_metadata                  # that the file's metadata says the data is of; for Cote d'Ivoire and 15 more it names none, or several
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "case when surface_word not in ('Unknown', 'Unknow', '-99', '0', 'Ferry', '') then surface_word end"
+        codes: {Paved: paved, Unpaved: unpaved, Asphalt: asphalt, Asphalt Road: asphalt, Flexible Asphalt: asphalt, Concrete: concrete, Surface Treatment: chipseal, Bituminous Surface Treated: chipseal, Gravel: gravel, Gravel Road: gravel, Gravel surfaced: gravel, Earth: dirt, Earth Road: dirt, Earth road: dirt, Premix: asphalt, Surface Dressing: chipseal, Concrete Block: paving_stones, Sand: unpaved}
+      carriageway_width_m: {value: "case when area in ('ER', 'GH', 'LS', 'MG', 'NA', 'NG', 'SZ', 'UG', 'ZM') and width > 0 then width end", unit: m, valid_range: [2.5, 30]}   # "Width of road (m)"; whether shoulders are in it is not said
+    extra:
+      section: "case when j->>'LINK_NAME' not like 'Unknown%' then j->>'LINK_NAME' end"
+      from: "nullif(nullif(coalesce(j->>'STARTDESC', j->>'STRATDESC', j->>'START_NODE', j->>'LOCAL_I'), 'Unknown'), '*')"
+      to: "nullif(nullif(coalesce(j->>'ENDDESC', j->>'END_NODE', j->>'LOCAL_F'), 'Unknown'), '*')"
+      region: "nullif(coalesce(j->>'REGION', j->>'REGIONS', j->>'ADM2_NAME', j->>'PROVINCIA'), 'Unknown')"
+      condition: >-
+        nullif(nullif(coalesce(j->>'CONDITION', case when try_cast(j->>'ROAD_COND1' as double) is null then j->>'ROAD_COND1' end,
+        case when try_cast(j->>'ROAD_COND_' as double) is null then j->>'ROAD_COND_' end), 'Unknown'), 'Unknow')
+      surface_code: "case when area = 'NG' then j->>'SURFTYPE' end"        # AC, ST, OVSA, RSST, GR, ER: not explained in the metadata
+      width_in_file_m: "case when area not in ('ER', 'GH', 'LS', 'MG', 'NA', 'NG', 'SZ', 'UG', 'ZM') and width > 0 then width end"
+      lanes_in_file: "case when try_cast(coalesce(j->>'LANES', j->>'LANE_NB') as double) > 0 then coalesce(j->>'LANES', j->>'LANE_NB')::double::int end"
+      surface_source: "case when j->>'SURF_TYP_1' not ilike 'not applicable' then j->>'SURF_TYP_1' end"
+
+areas:
+  AO: {cc: "AO", path: 0041996/1/DR0052465/angola_roads, shp: Angola_Roads, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 408, n_surface: 408, n_width: 0}
+  BF: {cc: "BF", path: 0041083/1/DR0051247/burkina-faso_roads, shp: Burkina Faso_Roads, year: 2006, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 507, n_surface: 507, n_width: 0}
+  BI: {cc: "BI", path: 0040699/1/DR0050779/burundi_roads, shp: Burundi_Roads, year: 2008, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 278, n_surface: 278, n_width: 0}
+  BJ: {cc: "BJ", path: 0041170/1/DR0051385/benin_roads, shp: Benin_Roads, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 747, n_surface: 747, n_width: 0}
+  BW: {cc: "BW", path: 0042056/1/DR0052587/botswana_roads, shp: Botswana_Roads, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 258, n_surface: 258, n_width: 0}
+  CD: {cc: "CD", path: 0040251/2/DR0050161/Democratic_of_Congo_Roads, shp: Democratic Republic of Congo_Roads, year: 2004, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 767, n_surface: 767, n_width: 0}
+  CG: {cc: "CG", path: 0039608/2/DR0049241/ReofCongo_Roads, shp: Republic of Congo_Roads, year: 2008, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 245, n_surface: 245, n_width: 0}
+  CI: {cc: "CI", path: 0039320/1/DR0048793/civ-roads_0, shp: CI_Roads, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 2053, n_surface: 2053, n_width: 0}
+  CM: {cc: "CM", path: 0040245/1/DR0050141/cameroon_roads, shp: Cameroon_Roads, year: 2005, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 1443, n_surface: 1443, n_width: 0}
+  ER: {cc: "ER", path: 0039076/1/DR0048498/eritrea_roads, shp: Final_Eritrea_Roads_Version01, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 143, n_surface: 143, n_width: 143}
+  ET: {cc: "ET", path: 0039933/1/DR0049698/ethiopia_roads, shp: Ethiopia_Roads, year: 'null', surf: {sql: "case when j->>'PAVEMTYPE' in ('Asphalt', 'Gravel', 'Earth') then j->>'PAVEMTYPE' else j->>'SURFTYPE' end"}, rows: 76, n_surface: 76, n_width: 0}
+  GA: {cc: "GA", path: 0040793/1/DR0050928/gabon_roads, shp: Gabon_Roads, year: 2008, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 164, n_surface: 164, n_width: 0}
+  GH: {cc: "GH", path: 0039327/1/DR0048818/roads, shp: GHA_roads, year: 2008, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 1232, n_surface: 1228, n_width: 1142}
+  GM: {cc: "GM", path: 0039489/1/DR0049034/final_the_gambia_roads_version01, shp: Final_The_Gambia_Roads_Version01, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 140, n_surface: 140, n_width: 0}
+  GN: {cc: "GN", path: 0040284/1/DR0050232/guinea_roads, shp: Guinea_Roads, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 178, n_surface: 178, n_width: 0}
+  KE: {cc: "KE", path: 0042061/1/DR0052599/kenya_roads, shp: Kenya_Roads, year: 2005, surf: {sql: "j->>'TYPE'"}, rows: 686, n_surface: 686, n_width: 0}
+  LR: {cc: "LR", path: 0041708/1/DR0052111/liberia_roads, shp: Liberia_Roads, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 150, n_surface: 150, n_width: 0}
+  LS: {cc: "LS", path: 0041429/1/DR0051695/lesotho_roads, shp: Lesotho_Roads, year: 2007, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 454, n_surface: 454, n_width: 454}
+  MG: {cc: "MG", path: 0041447/1/DR0051741/madagascar_roads_version4, shp: madagascar_roads_version4, year: 2006, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 1283, n_surface: 1283, n_width: 553}
+  ML: {cc: "ML", path: 0041434/1/DR0051709/mali_roads, shp: Mali_Roads, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 1462, n_surface: 1462, n_width: 0}
+  MR: {cc: "MR", path: 0040460/1/DR0050454/mauritania_roads, shp: Mauritania_Roads, year: 2006, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 196, n_surface: 196, n_width: 0}
+  MW: {cc: "MW", path: 0039932/1/DR0049696/malawi_roads_version2, shp: Malawi_roads_version2, year: 2006, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 619, n_surface: 619, n_width: 0}
+  MZ: {cc: "MZ", path: 0041724/1/DR0052139/mozambique_roads, shp: Mozambique_Roads, year: 2005, surf: {sql: "j->>'PAVEDTYPE'"}, rows: 313, n_surface: 313, n_width: 0}
+  "NA": {cc: "NA", path: 0042020/1/DR0052511/namibia_roads, shp: Namibia_Roads, year: 2006, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 1073, n_surface: 1073, n_width: 811}
+  NE: {cc: "NE", path: 0040195/1/DR0050011/niger_roads, shp: Niger_Roads, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 450, n_surface: 450, n_width: 0}
+  NG: {cc: "NG", path: 0042080/1/DR0052649/nigeria_roads, shp: Nigeria_Roads, year: 1998, surf: {sql: "j->>'PAVETYPE'"}, rows: 901, n_surface: 901, n_width: 773}
+  RW: {cc: "RW", path: 0040262/1/DR0050181/rwanda_roads, shp: Rwanda_Roads, year: 2003, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 202, n_surface: 202, n_width: 0}
+  SD: {cc: "SD", path: 0039328/1/DR0048820/north-sudan_roads, shp: North Sudan_Roads, year: 'null', surf: {sql: "case when j->>'PAVEMTYPE' in ('Asphalt', 'Gravel', 'Earth') then j->>'PAVEMTYPE' else j->>'SURFTYPE' end"}, rows: 314, n_surface: 314, n_width: 0}
+  SL: {cc: "SL", path: 0041442/1/DR0051727/final_sierra_leone_roads_version01, shp: Final_Sierra_Leone_Roads_Version01, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 153, n_surface: 153, n_width: 0}
+  SN: {cc: "SN", path: 0041164/1/DR0051365/senegal_roads, shp: Senegal_Roads, year: 2002, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 1140, n_surface: 1140, n_width: 0}
+  SS: {cc: "SS", path: 0041705/1/DR0052097/south-sudan_roads, shp: South Sudan_Roads, year: 'null', surf: {sql: "case when j->>'PAVEMTYPE' in ('Asphalt', 'Gravel', 'Earth') then j->>'PAVEMTYPE' else j->>'SURFTYPE' end"}, rows: 104, n_surface: 104, n_width: 0}
+  SZ: {cc: "SZ", path: 0039077/1/DR0048500/final_swaziland_roads_version01, shp: Final_Swaziland_Roads_Version01, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 665, n_surface: 665, n_width: 422}
+  TG: {cc: "TG", path: 0042280/1/DR0052895/togo_roads, shp: Togo_Roads, year: 2002, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 145, n_surface: 145, n_width: 0}
+  TZ: {cc: "TZ", path: 0041099/1/DR0051276/tanzania_roads, shp: Tanzania_Roads, year: 2004, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 518, n_surface: 518, n_width: 0}
+  UG: {cc: "UG", path: 0041482/1/DR0051828/uganda_roads, shp: Uganda_Roads, year: 2004, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 87, n_surface: 82, n_width: 87}
+  ZA: {cc: "ZA", path: 0039617/1/DR0049257/south-africa_roads, shp: South Africa_Roads, year: 2006, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 1718, n_surface: 1718, n_width: 0}
+  ZM: {cc: "ZM", path: 0040693/1/DR0050756/zambia_roads, shp: Zambia_Roads, year: 2006, surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 1656, n_surface: 1656, n_width: 1656}
+  ZW: {cc: "ZW", path: 0040273/1/DR0050208/zimbabwe_roads, shp: Zimbabwe_Roads, year: 'null', surf: {sql: "coalesce(j->>'SURF_TYPE1', j->>'SURFTYPE', case when try_cast(j->>'SURF_TYPE_' as double) is null then j->>'SURF_TYPE_' end)"}, rows: 1849, n_surface: 1849, n_width: 0}
+
+expected:                                 # counted straight from the .dbf and .shp bytes with other software (Python's struct), exact copies left out
+  road_attributes:
+    rows: "select {rows}"
+    values: {surface: "select {n_surface}", carriageway_width_m: "select {n_width}"}
+
+sample:
+  against: the publisher's second copy of the files, read live from its other address
+  max_offset_m: 0.01
+  sql: >-
+    select '{cc}' || '-' || (j->>'OGC_FID'), concat_ws('; ', 'surface=' || case when {surf} not in ('Unknown', 'Unknow', '-99', '0', 'Ferry', '') then {surf} end,
+    'carriageway_width=' || case when '{cc}' in ('ER', 'GH', 'LS', 'MG', 'NA', 'NG', 'SZ', 'UG', 'ZM') and try_cast(coalesce(j->>'WIDTH', j->>'ROAD_WIDTH') as double) > 0 then try_cast(coalesce(j->>'WIDTH', j->>'ROAD_WIDTH') as double) end), line
+    from (select json_merge_patch(to_json(t), '{"geom": null}') as j, ST_Force2D(geom) as line from ST_Read('/vsizip//vsicurl/https://datacatalogfiles.worldbank.org/ddh-published-v2/{path}.zip/{shp}.shp') t)

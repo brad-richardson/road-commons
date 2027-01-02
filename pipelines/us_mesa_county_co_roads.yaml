@@ -1,0 +1,66 @@
+# Roads of Mesa County, Colorado, with parts of Garfield and Grand counties.
+# SPEED has no definition, so the basis is unknown. Roads of class UNDEVELOPED are left out.
+id: us_mesa_county_co_roads
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://mcgis.mesacounty.us/arcgis/rest/services/maps/Open_Data/FeatureServer/71
+      columns: FULL_NAME,CLASS,ONE_WAY,SPEED,COUNTY,TRUCKROUTE
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/551a6095147e40e6b99e2e1c384f24bc?f=json", says: ['CC BY']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, FULL_NAME VARCHAR, CLASS VARCHAR, ONE_WAY VARCHAR, SPEED DOUBLE, COUNTY VARCHAR, TRUCKROUTE VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(COUNTY), '') as county_name, nullif(trim(CLASS), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where SPEED > 0 and coalesce(trim(CLASS), '') not in ('UNDEVELOPED')),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, SPEED) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, SPEED) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(FULL_NAME), '')
+  direction: "case trim(ONE_WAY) when 'FT' then 'forward' when 'TF' then 'backward' when 'B' then 'both' else 'unknown' end"
+  road_type: "case when trim(ONE_WAY) in ('FT', 'TF') then 'one_way' when trim(ONE_WAY) = 'B' then 'two_way' end"
+  functional_class_original: class
+  geometry: line
+
+extra:
+  truck_route: nullif(trim(TRUCKROUTE), '')
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when SPEED = floor(SPEED) then SPEED::int::varchar else SPEED::varchar end"
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-CO: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 14819}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://mcgis.mesacounty.us/arcgis/rest/services/maps/Open_Data/FeatureServer/71/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPEED", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SPEED::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SPEED DOUBLE))[]'}))

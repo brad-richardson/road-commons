@@ -1,0 +1,51 @@
+# New Caledonia: paved or not for every road for cars, and lanes where somebody entered them, from the files of nc_bdroute. What the words mean: Spec_contenu_BDROUTE_v2.pdf of the publisher, pages 12 to 14 (sig-public.gouv.nc).
+#
+# seg_revetement is required: R "Route revêtue", NR "Route non revêtue"; the network has a node wherever it changes. Which cover it is, is not said.
+# seg_nb_voie is required too and 1 on 99% of the rows, two-way main roads among them, so 1 is what stands there when nobody entered anything: it is no value here. Kept are 2, 3 and 4 (399 rows, 358 of them one-way).
+# seg_largeur is no measurement anywhere: every row says LS, "Largeur supposée", with the default by kind of road that page 14 lists (6 m, for expressways 10 m ...). Not converted.
+id: nc_bdroute_attributes
+raw_of: nc_bdroute
+
+read: >-
+  select unnest(from_json(f->'properties', '{"objectid":"BIGINT","seg_type":"VARCHAR","seg_revetement":"VARCHAR","seg_sens_circulation":"VARCHAR","seg_nb_voie":"INTEGER",
+  "seg_origine":"VARCHAR","seg_vitesse_max":"INTEGER","seg_vitesse_qual":"VARCHAR","seg_fonction":"VARCHAR","seg_guid":"VARCHAR","seg_largeur":"INTEGER","seg_largeur_qual":"VARCHAR","last_edited_date":"BIGINT"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/segments.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: objectid::varchar
+  direction: "case seg_sens_circulation when 'D' then 'both' when 'SV' then 'forward' when 'SO' then 'backward' else 'unknown' end"
+  road_type: "case when seg_type = 'B' then 'ramp' when seg_sens_circulation = 'D' then 'two_way' when seg_sens_circulation in ('SV', 'SO') then 'one_way' end"
+  functional_class_original: seg_type
+  year: "null"                            # the publisher names none
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: seg_revetement, codes: {R: paved, NR: unpaved}}
+      lanes: {value: "case when seg_nb_voie > 1 and seg_sens_circulation = 'D' then seg_nb_voie end", valid_range: [1, 8]}
+      lanes_forward: {value: "case when seg_nb_voie > 1 and seg_sens_circulation = 'SV' then seg_nb_voie end", valid_range: [1, 8]}
+      lanes_backward: {value: "case when seg_nb_voie > 1 and seg_sens_circulation = 'SO' then seg_nb_voie end", valid_range: [1, 8]}
+    extra:
+      segment_guid: seg_guid
+      origin: seg_origine                 # DITTT, the two provinces (PN, PS) or SERAIL
+
+areas: {NC: }
+
+expected:                                 # counted in the publisher's pages with Python, without `read`
+  road_attributes: {rows: select 83055, values: {surface: select 83055, lanes: select 41, lanes_forward: select 338, lanes_backward: select 20}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Nom_ReseauRoutier/FeatureServer/6/query
+      params: {where: "objectid in ({ids})", outFields: "objectid,seg_revetement,seg_nb_voie,seg_sens_circulation", outSR: 3857, f: geojson}
+  sql: >-
+    select p->>'objectid', concat_ws('; ', 'surface=' || (p->>'seg_revetement'), case when (p->>'seg_nb_voie')::int > 1 then case p->>'seg_sens_circulation' when 'D' then 'lanes=' when 'SV' then 'lanes_forward=' else 'lanes_backward=' end || (p->>'seg_nb_voie') end),
+    ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

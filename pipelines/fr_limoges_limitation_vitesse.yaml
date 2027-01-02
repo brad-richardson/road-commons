@@ -1,0 +1,47 @@
+# Limoges, speed limits from the city's own street data base, kept up to date all the time: zones 30, 20 km/h zones, single limits, and some streets with the general limit ("Régime général").
+# The layer lists the exceptions: a street that is not in it is not covered. Footways ("Voie piétonne", limit 0, 64 lines) are left out.
+id: fr_limoges_limitation_vitesse
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://geo.limoges.fr/services2/rest/services/OpenData/WS_publication_limitation_vitesse/FeatureServer/2
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/638ba7566f26423995057b9c03645bca?f=json", says: ['LICENCE OUVERTE / OPEN LICENCE Version 2.0', 'WS_publication_limitation_vitesse']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where (p->>'vitesse')::int > 0
+
+columns:
+  source_record_id: p->>'objectid'
+  route_id: p->>'id_voie'                 # number of the street in the city's list
+  direction: "'unknown'"
+  geometry: line
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    valid_range: [5, 130]
+    value: p->>'vitesse'
+    basis: "case when p->>'typelimitation' = 'Régime général' then 'statutory_default' else 'posted' end"
+    extra:
+      kind_of_limit: p->>'typelimitation'
+
+areas: {FR-87: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  speed_limits: {rows: select 1122}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://geo.limoges.fr/services2/rest/services/OpenData/WS_publication_limitation_vitesse/FeatureServer/2/query", params: {objectIds: "{ids}", outFields: "objectid,vitesse", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'objectid', p->>'vitesse', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

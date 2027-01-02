@@ -1,0 +1,84 @@
+# France, road signs that set, change or end a speed limit, on "axes routiers d'intérêt" that the state's regional offices chose, state of November 2025: 11 regions, 86 départements, without Île-de-France and Corsica.
+# The older edition is fr_signalisation_vma_2024: mostly the same signs, do not add the two up.
+# A SIGN IS A POINT, not a stretch: it tells where a limit starts or ends, not how far it reaches, and which way it faces is not given. The publisher calls the places estimated; they have four decimals, so they lie on a grid of 11 by 8 metres.
+# One row per line of the file, which is one post with one main sign and its plates ("Liste des panneaux présents sur le poteau"). Codes, by the annex of the publisher's description (vma_description.pdf):
+#   B14 a limit, with its number: the only rows with a speed_limit here;
+#   B33 the end of a limit, with the number that ends (extra.ended_limit), and B31 the end of all bans: what holds after them is not said;
+#   EB10 and EB20 begin and end of a town, C207 and C208 of a motorway, C107 and C108 of a road for motor vehicles only: general limits may follow from them, and we do not fill them in.
+# Zone signs (B30, B51, B52, B54) are not in the publisher's list, and it does not say whether they are missing or were taken for B14 and B33.
+# Plates: M1 distance to the place, M2 length of the stretch, M3 lane or side, M4 kind of vehicle the limit is for, M9z words, nearly all "rappel" (a reminder of a limit that holds already).
+# How the signs were found is not said. Misread words such as "SAUFDESS" show that a program read them from pictures. See origin_of_values in the catalogue.
+# robots.txt closes static.data.gouv.fr to scripts, so a person downloaded the zip and the description at the `by_hand` page into raw/fr_signalisation_vma/by_hand/ (2026-12-23).
+id: fr_signalisation_vma
+
+fetch:
+  method: file
+  by_hand: https://www.data.gouv.fr/datasets/donnees-de-signalisation-routiere-determinant-la-vitesse-maximale-autorisee
+  files:
+    signs.zip: "file://$RST_DATA/raw/fr_signalisation_vma/by_hand/signalisation-vma-112025.zip"
+    vma_description.pdf: "file://$RST_DATA/raw/fr_signalisation_vma/by_hand/vma_description.pdf"
+unpack: [signs.zip]
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/donnees-de-signalisation-routiere-determinant-la-vitesse-maximale-autorisee/", says: ['"license": "lov2"', 'signalisation-vma-112025.zip']}
+
+read: >-
+  with lines as (select filename, line, row_number() over () as n from read_csv('{unpacked}/sign_extract_*.csv', columns={'line': 'VARCHAR'}, header=false, delim='\x01', quote='', escape='', filename=true, parallel=false)),
+  rows as (select regexp_extract(filename, 'sign_extract_([A-Z]+)_', 1) as region, n - min(n) over (partition by filename) + 1 as line_no, replace(line, chr(34) || chr(34), chr(34)) as line from lines),
+  parts as (select region, line_no, regexp_extract(line, '(-?[0-9.]+), (-?[0-9.]+(?:e-[0-9]+)?)"?\s*$', ['lat', 'lon']) as spot, regexp_extract_all(line, '"([A-Z]+[0-9]+[A-Za-z]*)"=>', 1) as codes,
+  list_transform(regexp_extract_all(line, '"[A-Z]+[0-9]+[A-Za-z]*"=>(NULL|"[^"]*")', 1), lambda v: nullif(trim(v, '" '), 'NULL')) as vals from rows where line_no > 1),
+  signs as (select region, line_no, spot.lat::double as lat, spot.lon::double as lon, codes, vals, list_filter(list_zip(codes, vals), lambda x: x[1][1] not in ('M', 'X'))[1] as main,
+  list_filter(list_zip(codes, vals), lambda x: x[1][1] in ('M', 'X')) as plates from parts)
+  select region, line_no, lat, lon, main[1] as code, main[2] as val, list_transform(plates, lambda x: x[1] || coalesce(' ' || x[2], '')) as plates, list_transform(plates, lambda x: upper(x[1])) as kinds,
+  list_filter(plates, lambda x: upper(x[1]) = 'M9Z')[1][2] as words, list_filter(plates, lambda x: x[1] = 'M1')[1][2] as distance, list_filter(plates, lambda x: x[1] = 'M2')[1][2] as extent,
+  list_aggregate(list_transform(list_filter(plates, lambda x: upper(x[1]) like 'M4%'), lambda x: case upper(x[1]) when 'M4A' then 'vehicles under 3.5 t' when 'M4B' then 'buses' when 'M4C' then 'motorcycles' when 'M4F' then 'vehicles over ' || coalesce(regexp_replace(replace(lower(x[2]), ',', '.'), '^([0-9.]+) *t *$', '\1 t'), 'a weight not given')
+  when 'M4G' then 'goods vehicles' when 'M4K' then 'vehicles with explosive or inflammable goods' when 'M4L' then 'vehicles with goods that pollute water' when 'M4M' then 'vehicles with dangerous goods' when 'M4X' then 'vehicles with a caravan or trailer over 250 kg, up to 3.5 t in all' else 'a kind of vehicle not explained (' || x[1] || ')' end), 'string_agg', '; ') as vehicles,
+  row_number() over (partition by lat, lon, codes, vals order by region, line_no) as copy_no from signs
+
+columns:
+  source_record_id: region || '-' || line_no      # file and line; the publisher gives no number, so the next edition has other ones
+  direction: "'unknown'"
+  year: "'2025'"                         # the edition in the file's name, signalisation-vma-112025, and in the tables in it, 2025-11
+  geometry: ST_Point(lon, lat)
+
+extra:
+  sign: code
+  ended_limit: case when code = 'B33' then val::int end      # km/h
+  town: case when code in ('EB10', 'EB20') then nullif(val, 'AGGLO') end
+  plates: nullif(array_to_string(plates, '; '), '')          # the publisher's code and text
+  reminder: case when words ilike '%ppel' then true end       # M9z "rappel"
+  distance: distance                      # M1, to the place where the limit begins
+  extent: extent                          # M2, how far the limit reaches from here
+  region: region                          # the publisher's file
+  edition: "'2025-11'"
+
+flags:
+  position_estimated: "true"
+  sign_without_limit: code <> 'B14'
+  other_vehicles_only: vehicles is not null
+  advance_sign: distance is not null or list_contains(kinds, 'M1')
+  for_another_road: list_contains(kinds, 'M3A') or list_contains(kinds, 'M3D')
+  exceptions_on_plate: coalesce(words ilike 'sauf%', false)
+  plate_not_read: coalesce(words not ilike '%ppel' and words not ilike 'sauf%', false)
+  repeated_row: copy_no > 1               # the same sign at the same place again: another sign on the other side of the road, or a copy
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: case when code = 'B14' then val end
+    basis: "'posted'"
+    valid_range: [5, 130]
+    applies_when: vehicles
+
+areas: {FR: }
+
+expected:                                 # counted with Python's csv and re, without DuckDB: lines of the 11 files; of them with a B14 265,967
+  speed_limits: {rows: select 482627}
+
+sample:
+  against: the same file, read with GDAL (there is no second copy; the older edition is compared in handback/fr-signs.md)
+  where: "extra->>'sign' = 'B14'"
+  max_offset_m: 0.01
+  sql: >-
+    select r || '-' || n, regexp_extract(code, '"B14"=>"([^"]*)"', 1), ST_Point(split_part(coords, ', ', 2)::double, split_part(coords, ', ', 1)::double) from (select 'ARA' as r, row_number() over () + 1 as n, code, coords from ST_Read('/vsizip/{dir}/signs.zip/sign_extract_ARA_2025-11.csv') union all select 'BFC' as r, row_number() over () + 1 as n, code, coords from ST_Read('/vsizip/{dir}/signs.zip/sign_extract_BFC_2025-11.csv') union all select 'BZH' as r, row_number() over () + 1 as n, code, coords from ST_Read('/vsizip/{dir}/signs.zip/sign_extract_BZH_2025-11.csv') union all select 'CVL' as r, row_number() over () + 1 as n, code, coords from ST_Read('/vsizip/{dir}/signs.zip/sign_extract_CVL_2025-11.csv') union all select 'GE' as r, row_number() over () + 1 as n, code, coords from ST_Read('/vsizip/{dir}/signs.zip/sign_extract_GE_2025-11.csv') union all select 'HDF' as r, row_number() over () + 1 as n, code, coords from ST_Read('/vsizip/{dir}/signs.zip/sign_extract_HDF_2025-11.csv') union all select 'NAQ' as r, row_number() over () + 1 as n, code, coords from ST_Read('/vsizip/{dir}/signs.zip/sign_extract_NAQ_2025-11.csv') union all select 'NMD' as r, row_number() over () + 1 as n, code, coords from ST_Read('/vsizip/{dir}/signs.zip/sign_extract_NMD_2025-11.csv') union all select 'OCC' as r, row_number() over () + 1 as n, code, coords from ST_Read('/vsizip/{dir}/signs.zip/sign_extract_OCC_2025-11.csv') union all select 'PAC' as r, row_number() over () + 1 as n, code, coords from ST_Read('/vsizip/{dir}/signs.zip/sign_extract_PAC_2025-11.csv') union all select 'PDL' as r, row_number() over () + 1 as n, code, coords from ST_Read('/vsizip/{dir}/signs.zip/sign_extract_PDL_2025-11.csv')) where r || '-' || n in ({ids})

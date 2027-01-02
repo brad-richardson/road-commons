@@ -1,0 +1,63 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the city gives counts by day and hour; the mean of the days is ours, with a rule of ours for which days count. No mean of the publisher's own was found in the file or on its saved page.
+# The config stays, so that the raw counts can be collected.
+# St.Gallen, the city's permanent counters of motor traffic, one row for each station and direction number: the mean of the counted days of its newest year with at least 90 of them (else of the year with the most), 2018 to 2024.
+# The file has days by hour, checked by the city ("bereits plausibilisiert"). A day with 0 is left out: the publisher uses all zeros for a direction number that the station does not use, and single ones look like a failure.
+# THE DIRECTION NUMBERS (Richtungsnummer) MEAN A STREAM AT A JUNCTION OR A SIDE OF A STREET, by the plans of the stations, which we do not hold. Do not add the rows of a station up: on Rötelibrücke 4 and 5 are 5,770 and 10,759.
+# Five stations have no position in the file and are left out (11262, 11287, 11406, 11539, 11540). 327 days stand twice with the same number and count once. The names' broken umlauts are mended.
+# The rule of 90 days is ours, not the city's; `extra.days` has the number.
+id: ch_sg_stgallen_miv
+
+fetch:
+  method: file
+  by_hand: https://daten.stadt.sg.ch/explore/dataset/verkehrszahlung-miv-stadt-stgallen/
+  files:
+    days.csv: "file://$RST_DATA/raw/ch_sg_stgallen_miv/by_hand/verkehrszahlung-miv-stadt-stgallen.csv"
+
+licence_evidence:                         # the page's label is "CC BY" without a version; the link stands in its own record, whose creator is the publisher
+  dataset_page.html: {url: "https://daten.stadt.sg.ch/explore/dataset/verkehrszahlung-miv-stadt-stgallen/", says: ['"license": "https://creativecommons.org/licenses/by/4.0/"']}
+  portal_terms.html: {url: "https://daten.stadt.sg.ch/terms/terms-and-conditions/", says: ['Dateneigner sind die Daten']}
+
+read: >-
+  with d as (select distinct ort_id, bezeichnung, standort, datum::date as datum, richtung, tagestotal from read_csv('{dir}/days.csv', delim=';', header=true, quote='"') where tagestotal > 0 and standort is not null),
+  y as (select ort_id, richtung, year(datum) as y, the_one(bezeichnung) as name, the_one(standort) as place, count(*) as days, count(distinct month(datum)) as months, round(avg(tagestotal))::int as aadt, round(median(tagestotal))::int as middle, round(avg(tagestotal) filter (isodow(datum) < 6))::int as working_day from d group by all)
+  select *, replace(replace(replace(replace(name, 'Ã¼', 'ü'), 'Ã¶', 'ö'), 'Ã¤', 'ä'), 'St.Gallen Stadt ', '') as site from y qualify row_number() over (partition by ort_id, richtung order by days >= 90 desc, case when days >= 90 then y else days end desc, y desc) = 1
+
+columns:
+  source_record_id: ort_id || ':' || richtung
+  direction: "'one_way'"
+  year: y::varchar
+  geometry: ST_Point(split_part(place, ', ', 2)::double, split_part(place, ', ', 1)::double)
+
+flags:
+  few_days: days < 90
+  uneven_days: abs(aadt - middle) > greatest(20, 0.5 * middle)
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: aadt::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      station: ort_id
+      place: site
+      direction_number: richtung
+      days: days
+      months: months
+      median_day: middle
+      monday_to_friday: working_day
+
+areas: {CH-SG: }
+
+expected:                                 # counted with Python's csv
+  traffic: {rows: select 190}
+
+sample:
+  against: the same file read as plain lines, with the hours of each day added up instead of the day's total (one download by hand)
+  max_offset_m: 0.05
+  sql: >-
+    with l as (select string_split(line, ';') as f from (select unnest(string_split(replace(content, chr(13), ''), chr(10))) as line from read_text('{dir}/days.csv')) where regexp_matches(line, '^[0-9]')),
+    h as (select distinct f[2] || ':' || f[9] as id, f[5] as d, list_sum(list_transform(f[11:34], lambda x: try_cast(x as int))) as v, f[4] as p from l where f[4] <> ''),
+    m as (select id, left(d, 4) as y, count(*) as n, avg(v) as v, min(p) as p from h where v > 0 group by 1, 2)
+    select id, round(v)::int::varchar, ST_Point(split_part(p, ', ', 2)::double, split_part(p, ', ', 1)::double) from m where id in ({ids}) qualify row_number() over (partition by id order by n >= 90 desc, case when n >= 90 then y::int else n end desc, y desc) = 1

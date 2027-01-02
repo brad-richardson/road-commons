@@ -1,0 +1,67 @@
+# Kenya, secondary and tertiary roads (classes C, D, E and the smaller ones): surface of each section and a volume on part of them, from the larger of the two road files that the World Bank publishes (dataset 0041430, "From the 2008 AICD report"). OLD: about 2005. The page of this file names no year but that of the report, so `year` is empty; the metadata of the smaller file say "200512".
+#
+# The 973 trunk rows (classes A and B) are left out: they are line for line those of the smaller file (0042061), which is KE in africa_wb_aicd_road_attributes and in africa_wb_aicd_roads.
+# 50 rows without a World Bank class are left out too: they were added later and belong to no road list. One is a single row of 6,846 km without any attribute, six more have no surface either, and 43 (381 km) have a surface word but no number, name or source.
+# 14 rows are exact copies of another row but for their position in the file.
+#
+# Not taken as a value, only kept in `extra`:
+#   width   follows from the class and from paved or not: 6.0 m on C, 5.5 m on unpaved D and E, 4.5 m on R and U.
+#   lanes   2 on 84% of the km, also on roads that the file makes 4.5 m wide; 1 on most of the rest. Not told apart from a default.
+# The surface is no rule: it changes from section to section along a road, and each class and province has several kinds. "Gap" is a piece without a road and has no value.
+#
+# The volume is a whole number on each link, 1 to 8,004 a day, and 0 where there is none. The metadata of the smaller file, which has the same columns, calls it "Estimated average annual daily traffic", so the basis is `estimated` on all rows.
+id: ke_wb_roads
+
+fetch:
+  method: file
+  files:
+    roads.zip: https://datacatalogfiles.worldbank.org/ddh-published/0041430/1/DR0051698/kenya_roads.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  public_licenses.html: {url: "https://datacatalog.worldbank.org/public-licenses", says: ['allows users to copy, modify and distribute data in any format for any purpose, including commercial use']}
+  dataset.html: {url: "https://datacatalog.worldbank.org/search/dataset/0041430/kenya-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+
+read: >-
+  select 'KE2-' || OGC_FID as row_id, * exclude (geom, copy), ST_Force2D(geom) as line
+  from (select *, row_number() over (partition by ST_AsWKB(geom), LINKNO, ROADNO, "TYPE", AADT, WIDTH, LANES, "CONDITION" order by OGC_FID) as copy from ST_Read('/vsizip/{dir}/roads.zip/Kenya_roads_version2.shp') where geom is not null and "CLASS" not like 'Primary%')
+  where copy = 1
+
+columns:
+  source_record_id: row_id                # position in the file
+  road_ref: ROADNO
+  route_id: LINKNO
+  direction: "'unknown'"
+  functional_class: lower(split_part("CLASS", ' ', 1))
+  functional_class_original: ROADCLASS    # C, D, E, and R, S, G, L, T, U, W
+  geometry: line
+
+extra:
+  from: STRATDESC
+  to: ENDDESC
+  region: REGION
+  length_in_file_km: LENGTHKM
+  condition: nullif("CONDITION", 'Unknown')
+  width_in_file_m: nullif(WIDTH, 0)
+  lanes_in_file: nullif(LANES, 0)
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "nullif(\"TYPE\", 'Gap')"
+        codes: {Earth: dirt, Gravel: gravel, Surface Dressing: chipseal, Premix: asphalt, Concrete (Jt-Plain): concrete, Concrete Block: paving_stones, Set Stone: sett, Sand: unpaved}
+  traffic:
+    where: AADT > 0
+    unit: vehicles/day
+    value: AADT::varchar
+    basis: "'estimated'"
+    valid_range: [1, 500000]
+
+flags:
+  older_than_five_years: "true"
+
+areas: {KE: }
+
+expected:                                 # counted from the bytes of the file with pyshp, without GDAL: 14,024 rows, less 973 trunk rows, 50 without a class and 14 copies; 63 of the rest say Gap
+  road_attributes: {rows: select 12924, values: {surface: select 12924}}
+  traffic: {rows: select 4554}

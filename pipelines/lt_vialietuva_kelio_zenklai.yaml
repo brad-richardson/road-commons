@@ -1,0 +1,80 @@
+# Lithuania, state roads: the signs with code 329, maximum speed, in the register of road signs of the road agency (layer "KELIO ŽENKLAI"), one point a sign. A sign tells where a limit starts, not how far it reaches.
+#
+# The number is free text ("70", "Greičio ribojimas 70 km/h" [speed limit 70 km/h], "110 Kintamos informacijos ženklas" [variable message sign]). It is read where the text has one number and otherwise is known wording;
+# "?", "-", "." and empty texts give no value, and neither do numbers that are codes of signs (612, 329, 801). `put_up_in` is called preliminary by the publisher, and 638 signs have 1980, which looks filled in.
+# `kryptis` is not explained by the publisher. What we found: 1 may be the traffic that drives with rising km, 2 against it, 3 both, as it fits the side: of the signs with a way, 99% at the right edge have 1 and 93% at the left edge 2.
+# Additional plates (codes 801 to 857) on the same post, that is with the same road, km, side and direction, are only named (extra.plates): what each code means was not read, as the pages with the traffic rules answered 403 on 2026-12-24.
+# Not taken: 636 signs for the end of a limit (330), 6,296 and 6,273 at the start and end of settlements (550, 551), where the limit comes from the law, and 399 signs for weight, height, width and length (314 to 318), until the rules can be read.
+id: lt_vialietuva_kelio_zenklai
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    limits:                               # without the fields that name the person who measured or edited a row
+      url: "https://gis.ktvis.lt/arcgis/rest/services/PUB/PUB_KELIO_ELEMENTAI/MapServer/0"
+      where: "ketkodas = '329'"
+      columns: kelionr, vietakm, vaz_dal, kelio_puse, kryptis, ketkodas, info, mat_data, duomenusaltinis, ireng_data, galiojimopradzia, galiojimopabaiga, valdytojas, globalid, last_edited_date
+    plates:                               # the additional plates (800 to 857), for those that hang on the same post
+      url: "https://gis.ktvis.lt/arcgis/rest/services/PUB/PUB_KELIO_ELEMENTAI/MapServer/0"
+      where: "ketkodas like '8%'"
+      columns: kelionr, vietakm, vaz_dal, kelio_puse, kryptis, ketkodas, info, globalid
+
+licence_evidence:                         # pages of the national access point: its licence, and the one that links this layer as open data
+  rights.json: {url: "https://maps.eismoinfo.lt/portal/sharing/rest/content/items/6a6df7bcd9d542a29bd81add2d06a57f/data?f=json", says: ['Creative Commons Attribution 4.0', 'AB Via Lietuva']}
+  network.json: {url: "https://maps.eismoinfo.lt/portal/sharing/rest/content/items/a4566d379d3843f9a951ba5452da7597/data?f=json", says: ['PUB_KELIO_ELEMENTAI/MapServer/0', 'Atviri erdviniai duomenys', 'Kelio ženklai']}
+
+read: >-
+  with signs as (select unnest(f.properties), ST_GeomFromGeoJSON(f.geometry) as place from (select unnest(features) as f from read_json('{dir}/limits.*.json.gz', maximum_object_size=200000000))),
+  plates as (select kelionr, vietakm, kelio_puse, kryptis, string_agg(ketkodas || coalesce(' "' || nullif(trim(info), '') || '"', ''), ', ' order by ketkodas, info, globalid) as plates
+  from (select unnest(f.properties) from (select unnest(features) as f from read_json('{dir}/plates.*.json.gz', maximum_object_size=200000000))) group by all)
+  select signs.*, plates.plates, nullif(trim(info), '') as said, regexp_extract(trim(info), '^(?:Greičio ribojim(?:as|o pradžia|ų pradžia) |Pavojingas ruožas |Geltonas fonas )?([0-9]+)(?: ?km/(?:h|val))?(?: Kintamos informacijos (?:kelio )?ženklas| su radaru| Jūsų greitis)?$', 1) as number_said
+  from signs left join plates on signs.kelionr = plates.kelionr and signs.vietakm = plates.vietakm and signs.kelio_puse = plates.kelio_puse and signs.kryptis = plates.kryptis
+
+columns:
+  source_record_id: "trim(globalid, '{}')"
+  road_ref: "case when length(kelionr) < 10 then kelionr end"
+  route_id: kelionr
+  route_from: vietakm                     # km from the start of the road
+  route_to: vietakm
+  # `kryptis` (direction) has 1, 2 and 3, and the publisher does not say what they mean; the code is in `extra`.
+  direction: "'unknown'"
+  functional_class: "case when kelionr like 'A%' then 'main' when length(kelionr) = 3 then 'national' when length(kelionr) = 4 then 'district' end"
+  year: "null"                           # the publisher names none: a live service
+  geometry: place
+
+extra:
+  sign: ketkodas
+  text: said
+  direction_code: kryptis
+  side: "case when kelio_puse in (1, 25) then 'left' when kelio_puse in (2, 26) then 'right' end"
+  carriageway: nullif(vaz_dal, 0)         # first or second
+  plates: plates
+  variable_sign: "case when said ilike '%kintamos informacijos%' or said ilike 'KIŽ%' then 'yes' end"
+  yellow_ground: "case when said ilike 'Geltonas fonas%' then 'yes' end"       # the color of signs at road works
+  found_by: "case duomenusaltinis when 1 then 'records of finished works' when 2 then 'cadastral survey' when 3 then 'investigation' when 4 then 'corrected from photos' when 5 then 'other sources' when 6 then 'inventory of Via Lietuva' end"
+  seen_in: "case when mat_data > 0 then year(make_timestamp(mat_data::bigint * 1000)) end"
+  put_up_in: "case when ireng_data > 0 then year(make_timestamp(ireng_data::bigint * 1000)) end"
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: "coalesce(nullif(number_said, ''), case when regexp_matches(said, '[0-9]') then said end)"
+    basis: "'posted'"
+    valid_range: [10, 130]
+    flags:
+      value_missing: said is null or not regexp_matches(said, '[0-9]')
+      plate_not_read: plates is not null
+
+areas: {LT: }
+
+expected: {speed_limits: {rows: select 10328}}    # the server's own count on 2026-12-24
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://gis.ktvis.lt/arcgis/rest/services/PUB/PUB_KELIO_ELEMENTAI/MapServer/0/query", params: {where: "globalid in ({ids})", outFields: "globalid,info", outSR: 4326, f: geojson}, key: "chr(39) || '{' || source_record_id || '}' || chr(39)"}
+  sql: >-
+    select trim(f.properties.globalid, '{}'), nullif(regexp_extract(f.properties.info, '([0-9]+)', 1), ''), ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

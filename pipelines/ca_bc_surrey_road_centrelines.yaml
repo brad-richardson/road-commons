@@ -1,0 +1,68 @@
+# Surrey, British Columbia, every road with a limit. 1,589 lines have none: access lanes, railways and a few others.
+id: ca_bc_surrey_road_centrelines
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    rows:
+      url: https://services5.arcgis.com/YRpe0VKTJytZSSIB/arcgis/rest/services/Road%20Centrelines/FeatureServer/0
+      where: SPEED IS NOT NULL
+      columns: OBJECTID,FACILITYID,ROAD_NAME,ROAD_CENTRELINE_TYPE2,RD_CLASS,NO_LANE,SPEED,TRUCK_ROUTE,STATUS,MAINTENANCE_RESPONSIBILITY,SHAPE__Length
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/cb1701e13d244ef0bbb3405e672d8ed0?f=json", says: ['55089a19491a4fe59a41e059fd8af708']}
+  licence_page.json: {url: "https://www.arcgis.com/sharing/rest/content/items/55089a19491a4fe59a41e059fd8af708/data?f=json", says: ['distribute or otherwise use the Information in any medium, mode or format for any lawful purpose']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "FACILITYID":"VARCHAR", "ROAD_NAME":"VARCHAR", "ROAD_CENTRELINE_TYPE2":"VARCHAR", "RD_CLASS":"VARCHAR", "NO_LANE":"INTEGER", "SPEED":"VARCHAR", "TRUCK_ROUTE":"VARCHAR", "STATUS":"VARCHAR", "MAINTENANCE_RESPONSIBILITY":"VARCHAR", "SHAPE__Length":"DOUBLE"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(ROAD_NAME), '')
+  route_id: FACILITYID
+  # The publisher does not say whether the limit holds for one or both directions.
+  direction: "'unknown'"
+  road_type: case when ROAD_CENTRELINE_TYPE2 = 'Highway Interchange' then 'ramp' end
+  functional_class_original: RD_CLASS
+  length_source_m: SHAPE__Length
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  kind_of_road: ROAD_CENTRELINE_TYPE2
+  lanes: NO_LANE
+  truck_route: TRUCK_ROUTE
+  maintained_by: MAINTENANCE_RESPONSIBILITY
+
+flags:
+  # 50 is the general limit in British Columbia's towns; it stands on 99% and 98% of these two classes, and the city does not say where it is signed
+  suspected_class_default: RD_CLASS in ('Local', 'Collector') and trim(SPEED) = '50'
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: trim(SPEED)
+    basis: "'unknown'"                     # the publisher does not say where its limits come from
+    valid_range: [10, 110]
+
+areas: {CA-BC: }
+
+expected:                                 # the server's counts on 2026-12-22
+  speed_limits: {rows: select 12009}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services5.arcgis.com/YRpe0VKTJytZSSIB/arcgis/rest/services/Road%20Centrelines/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SPEED", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'SPEED', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

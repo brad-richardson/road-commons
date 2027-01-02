@@ -1,0 +1,52 @@
+# Slovakia, national traffic census of 2015 (celoštátne sčítanie dopravy) on motorways and roads of class I to III: one row for each direction of a section,
+# with the line drawn twice (four sections have both rows marked 1). Add both rows for the two-way volume.
+id: sk_ttsk_scitanie_2015
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    traffic: {url: "https://services-eu1.arcgis.com/WhQc2QZAmyA40edq/arcgis/rest/services/scitanieDopravy_intenzity_2015/FeatureServer/0"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  arcgis_item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/54bf4686351e4031a76b5aa971f9f0fe?f=json", says: ['Creative Commons Attribution 4.0 International', 'scitanieDopravy_intenzity_2015']}
+
+read: >-
+  select unnest(f.properties), ST_GeomFromGeoJSON(f.geometry) as line from (select unnest(features) as f from read_json('{dir}/traffic.*.json.gz', maximum_object_size=100000000))
+
+columns:
+  source_record_id: "FID"
+  road_ref: "ltrim(cisloCk, '0')"
+  route_id: cisloSU                       # number of the census section
+  direction: "'one_way'"                  # smer 1 or 2; not said which way along the line
+  year: rok
+  geometry: line
+
+extra:
+  section: cisloSU
+  direction_code: smer
+
+tables:
+  traffic:
+    where: S > 0
+    unit: vehicles/day
+    value: S::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      aadt_heavy: T
+      aadt_cars: O
+      aadt_motorcycles: M
+
+areas: {SK: }
+
+expected:                                 # rows with a total above 0, counted by the server
+  traffic: {rows: select 5359}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://services-eu1.arcgis.com/WhQc2QZAmyA40edq/arcgis/rest/services/scitanieDopravy_intenzity_2015/FeatureServer/0/query", params: {where: "FID in ({ids})", outFields: "*", outSR: 4326, f: geojson}}
+  sql: >-
+    select f.properties.FID, f.properties.S::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

@@ -1,0 +1,55 @@
+# Peru, region of Ayacucho: surface of 17 sections of 16 regional roads, from the regional government's road inventory ("Inventario vial departamental", published on 2026-09-04). No lines and no lengths: the road's code (AY-101), the section in words
+# with its km posts, and both ends as coordinates (UTM zone 18 south, metres, in `extra`). The table names the sections that the region works on, so a road is not whole here: a row is good for its section only (`section`).
+# "AFIRMADO" is a gravel road with a laid and rolled surface. The state of the road is "REGULAR" (fair) on every row. The other lines of the file, three headings of emergency works, have no road.
+id: pe_ayacucho_road_surface
+geometry: none
+
+fetch:
+  method: file
+  files:
+    roads.csv: https://www.datosabiertos.gob.pe/sites/default/files/INVENTARIA%20VIAL%20DEPARTAMENTAL.csv
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://www.datosabiertos.gob.pe/dataset/infraestructura-y-estado-de-la-red-vial-departamental-de-ayacucho", says: ['opendefinition.org/licenses/odc-by', 'Open Data Commons Attribution License', 'Gobierno Regional de Ayacucho']}
+
+read: >-
+  select *, trim(regexp_replace(code, '\s+', ' ', 'g')) as ref, regexp_replace(trim(route), '\s+', ' ', 'g') as whole, regexp_replace(trim(section), '\s+', ' ', 'g') as part, regexp_replace(upper(trim(surface)), 'AFIRMADA', 'AFIRMADO') as kind
+  from read_csv('{dir}/roads.csv', skip=1, header=true, all_varchar=true, delim=';', quote='"', escape='"', parallel=false, strict_mode=false, names=['n', 'code', 'province', 'route', 'section', 'x1', 'y1', 'x2', 'y2', 'surface', 'state']) where code like 'AY-%'
+
+columns:
+  source_record_id: concat_ws(':', n, ref)
+  road_name: whole
+  road_ref: "split_part(ref, ' / ', 1)"
+  route_id: "split_part(ref, ' / ', 1)"
+  county: "'Ayacucho'"
+  direction: "'unknown'"
+  functional_class: "'regional'"
+  year: "null"                            # the publisher names none
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: kind
+        codes: {ASFALTADO: asphalt, AFIRMADO: gravel}
+    extra:
+      section: part
+      provinces: trim(province)
+      national_code: nullif(split_part(ref, ' / ', 2), '')
+      state: lower(trim(state))
+      start_utm_18s: concat_ws(' ', x1, y1)
+      end_utm_18s: concat_ws(' ', x2, y2)
+
+flags:
+  geometry_missing: "true"
+
+areas: {PE: }
+
+expected:                                 # counted in the file with Python's csv
+  road_attributes: {rows: select 17, values: {surface: select 17}}
+
+sample:
+  against: the same file cut with a pattern as text (the publisher has no second format)
+  sql: >-
+    with t as (select unnest(regexp_extract_all(content, '(?s)\n(\d+;AY-[^;]*;.*?;)(?:AFIRMAD[OA]|ASFALTADO) *;', 0)) as r from read_text('{dir}/roads.csv'))
+    select regexp_extract(r, '^\n(\d+);', 1) || ':' || regexp_replace(trim(split_part(r, ';', 2)), '\s+', ' ', 'g') as id, 'surface=' || case when contains(r, ';ASFALTADO') then 'ASFALTADO' else 'AFIRMADO' end, null::geometry from t where id in ({ids})

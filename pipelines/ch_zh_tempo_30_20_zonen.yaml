@@ -1,0 +1,44 @@
+# Canton of Zürich without the cities of Zürich and Winterthur, areas for which the cantonal police ordered a 30 km/h zone or a 20 km/h encounter zone (Begegnungszone), with the date of the order.
+# The layer says expressly that it does not tell whether and when a zone was built; every row is "verfuegt" (ordered). So the basis is `unknown` and not `posted`.
+id: ch_zh_tempo_30_20_zonen
+
+fetch:
+  method: file
+  files:
+    zones.geojson: "https://maps.zh.ch/wfs/OGDZHWFS?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ms:ogd-0065_giszhpub_ogd_tempo_30_20_f&OUTPUTFORMAT=application/json;%20subtype=geojson&SRSNAME=EPSG:2056"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  opendata.html: {url: "https://www.zh.ch/de/politik-staat/opendata.html", says: ['vervielfältigen, verbreiten', 'anreichern und bearbeiten', 'kommerziell nutzen']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom::geometry, 'EPSG:2056', 'EPSG:4326') as shape from ST_Read('{dir}/zones.geojson')
+
+columns:
+  source_record_id: geodb_oid::varchar
+  # The publisher does not say whether the limit holds for one or both directions. These are areas.
+  direction: "'unknown'"
+  year: nullif(left(vfg_dat, 4), '')
+  geometry: shape
+
+tables:
+  speed_limit_areas:
+    where: "true"
+    unit: km/h
+    valid_range: [5, 130]
+    value: "case zone_kt when 'Tempo30' then '30' when 'Begegnungszone' then '20' end"
+    basis: "'unknown'"                    # ordered; whether signs stand there is not said
+    extra:
+      place: nullif(ort_kt, '')
+      municipality: gemeindename
+      order_date: replace(vfg_dat, '_', '-')
+
+areas: {CH-ZH: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  speed_limit_areas: {rows: select 710}
+
+sample:
+  against: the same file, read as JSON
+  max_offset_m: 0.05
+  sql: >-
+    select f->'properties'->>'geodb_oid', case f->'properties'->>'zone_kt' when 'Tempo30' then '30' else '20' end, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:2056', 'EPSG:4326') from (select unnest(features) as f from read_json('{dir}/zones.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=200000000)) where (f->'properties'->>'geodb_oid') in ({ids})

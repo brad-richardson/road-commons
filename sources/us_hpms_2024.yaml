@@ -1,0 +1,63 @@
+- id: us_fhwa_hpms_2024
+  name: HPMS Spatial All Sections 2024, speed limits of ten states
+  publisher: Federal Highway Administration (FHWA)
+  region: 'United States: Missouri, Maine, Wisconsin, Alabama, Arkansas, South Dakota, Michigan, Wyoming, Idaho and Arizona'
+  kind:
+  - speed_limit
+  landing_url: https://data.transportation.gov/d/42um-tgh5
+  data_url: https://data.transportation.gov/resource/42um-tgh5.json
+  format: socrata_api, geojson
+  license:
+    name: Public Domain U.S. Government
+    spdx: LicenseRef-US-Government-Work
+    url: https://www.usa.gov/government-works
+    dataset_terms_url: https://data.transportation.gov/d/42um-tgh5
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'U.S. Department of Transportation, Federal Highway Administration, Office of Highway Policy Information: 2024 Highway Performance Monitoring System (HPMS)'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: Rows are submitted by the states; the federal label covers the whole file and no state terms are mentioned.
+    evidence: 'Dataset record (api/views/42um-tgh5.json): "Public Domain U.S. Government" (USGOV_WORKS). README of the 2024 file: "All data contained in the described file are
+      in the public domain and may be used without special permission; citation as to source is required."'
+    read_on: '2026-12-22'
+    how: read twice, in the publisher's dataset record and in its README; first read 2026-12-21 for us_fhwa_hpms_2024_traffic
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The states report their limits to the Federal Highway Administration. The federal file does not say where a state took them from.
+    url: https://data.transportation.gov/d/42um-tgh5
+    read_on: '2026-12-22'
+  geometry: line
+  fields: 'speed_limit (mph, "The posted speed limit." in the README), sectionlength (miles), f_system (1 to 7, 7 = local), route_id, begin_point, end_point, stateid'
+  size:
+    rows: 1011125
+    rows_with_speed: 1011125
+    rows_how: rows with a limit in the ten states, all of them between 5 and 85 mph; the publisher's count is the same
+    road_km: null
+    road_km_with_speed: 148480
+    road_km_how: 'section lengths of one side of the road, recounted from the raw files: Missouri 11,162, Maine 10,202, Wisconsin 10,579,
+      Alabama 29,160, Arkansas 6,560, South Dakota 44,638, Michigan 15,655, Wyoming 2,673, Idaho 8,814, Arizona 9,039. With the other side of divided roads 159,931'
+  updated: '2025-11-12'
+  cadence: yearly
+  coverage_notes: 'Km with a limit here and none in HPMS 2025, by route and milepoint and then by position (no 2025 limit within 20 m); in brackets the part with a value that
+    stands on 90% of a county''s km in that road class, Interstates left out, which may be a default (flagged). South Dakota 35,333 (10,709), Alabama 15,707 (2,204), Arkansas 4,599
+    (295), Michigan 1,396 (180), Wyoming 938 (127), Idaho 593 (120), Arizona 543 (0), Wisconsin 449 (2).'
+  quality_notes: 'Use instead of HPMS 2025 in Missouri, in Maine, and on principal arterials and other freeways in Wisconsin; elsewhere 2025 first. Missouri: 87% of the shared km has another
+    value in 2025; on 53 routes (6,272 km) the mix of limits is that of the Missouri DOT''s own table on 95% of the km here and on 17% in 2025. Maine: the years differ on 22%
+    of the km, and there the posted limits of MaineDOT match 2024 at 65 of 70 random spots and 2025 at one. Wisconsin: they differ on 24%; on principal arterials the 911
+    road file matches 2024 at 58 spots and 2025 at 15, on other freeways at 157 places against 48. Same value as 2025 on shared km: Alabama, Michigan and Idaho 100%, Arizona and South Dakota 97%, Wyoming 86%,
+    Arkansas 75%. A limit that stands on at least 90% of the km of a road class in a county (20 km or more, Interstates left out) has the flag suspected_class_default:
+      South Dakota 14,064 km on one side of the road, Alabama 4,324, Michigan 2,431, Idaho 904, Wisconsin 294, Arizona 365, Arkansas 317, Wyoming 236, Maine none. It is a
+      suspicion only: on main roads the common limit can be the true one, as probably on 1,562 km in Missouri and on 898 km of principal arterials in Wisconsin, which are not flagged for that reason. South Dakota''s
+      65 mph on minor arterials (1,741 km that 2025 lacks) is flagged and may be true as well.'
+  match_notes: Own line geometry on DOT centerlines, so it needs a spatial and heading match to Overture segments. The route ids are the same as in us_fhwa_hpms_2025 only
+    where a state did not renumber.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority:
+    level: high
+    reason: Right limits for Missouri, Maine and part of Wisconsin, and limits that 2025 leaves empty in seven other states.

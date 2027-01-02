@@ -1,0 +1,55 @@
+# Iceland, average daily traffic of 2025 on every section of the national roads, worked out by the road administration from its counters.
+id: is_vegagerdin_umferd
+
+fetch:
+  method: file
+  files:
+    traffic.geojson: "https://gagnaveita.vegagerdin.is/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=gis:test_umferd&outputFormat=application/json"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.html: {url: "https://www.vegagerdin.is/vegagerdin/gagnasafn/vefthjonustur/terms-and-conditions", says: ['CC BY 4.0']}
+
+read: >-
+  select * exclude geom, ST_Transform(ST_Force2D(geom), 'EPSG:3057', 'EPSG:4326') as line from ST_Read('{dir}/traffic.geojson')
+
+columns:
+  source_record_id: "concat_ws(':', VEGNR, KAFLANR, UPPH_STOD, ENDA_STOD, OBJECTID)"
+  road_name: nullif(VEGHEITI, '')
+  road_ref: VEGNR
+  route_id: "concat_ws(':', VEGNR, KAFLANR)"
+  route_from: UPPH_STOD                   # metres in the road section
+  route_to: ENDA_STOD
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  length_source_m: abs(ENDA_STOD - UPPH_STOD)
+  year: AR
+  geometry: line
+
+extra:
+  section: KAFLANR
+
+tables:
+  traffic:
+    where: ADU > 0
+    unit: vehicles/day
+    value: ADU::varchar                   # ársdagsumferð: average day of the year
+    basis: "'estimated'"                  # a value for every section, not a count on each
+    valid_range: [1, 200000]
+    extra:
+      aadt_summer: SDU                    # SDU
+      aadt_winter: nullif(VDU, 0)         # VDU
+
+areas: {IS: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  traffic:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/traffic.geojson')) where (p->>'ADU')::int > 0"
+
+sample:
+  against: the same layer as CSV from the same map service
+  max_offset_m: 0.5
+  requests:
+    csv: {url: "https://gagnaveita.vegagerdin.is/geoserver/wfs", params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: csv, typeNames: "gis:test_umferd"}}
+  sql: >-
+    select concat_ws(':', VEGNR, KAFLANR, UPPH_STOD, ENDA_STOD, OBJECTID) as i, ADU, ST_Transform(ST_Force2D(ST_GeomFromText("SHAPE")), 'EPSG:3057', 'EPSG:4326') from read_csv('{csv}', all_varchar=true, max_line_size=20000000)
+    where concat_ws(':', VEGNR, KAFLANR, UPPH_STOD, ENDA_STOD, OBJECTID) in ({ids})

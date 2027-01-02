@@ -1,0 +1,68 @@
+# Street centerlines of Citrus County, Florida. SPEED has no definition; the layer also has travel costs, so the basis is unknown.
+id: us_citrus_county_fl_streets
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services7.arcgis.com/G6NDVglwRcrz6l7N/arcgis/rest/services/STREET_CENTERLINES/FeatureServer/0
+      columns: RCL_NGUID,UNITID,UNITID2,FullStreetName,OneWay,SPEED,FT_COST,TF_COST,FUNC_CL,SHIELD,County_L,IncMuni_L,LAST_EDITED_DATE,Open_
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/4107933554994fd3a17ea0e1a6cd3744?f=json", says: ['are not subject to copyright protection', 'Creative Commons CC BY 4.0 license']}
+
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, RCL_NGUID VARCHAR, UNITID VARCHAR, UNITID2 VARCHAR, FullStreetName VARCHAR,
+  OneWay VARCHAR, SPEED INT, FT_COST DOUBLE, TF_COST DOUBLE, FUNC_CL VARCHAR, SHIELD VARCHAR, County_L VARCHAR, IncMuni_L VARCHAR,
+  LAST_EDITED_DATE BIGINT, Open_ VARCHAR))[]'}))
+  select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: coalesce(nullif(trim(County_L), ''), 'CITRUS')
+  road_name: nullif(trim(FullStreetName), '')
+  road_ref: nullif(trim(SHIELD), '')
+  direction: "case trim(OneWay) when 'B' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  road_type: "case when trim(OneWay) in ('FT', 'TF') then 'one_way' when trim(OneWay) = 'B' then 'two_way' end"
+  functional_class: >-
+    case trim(FUNC_CL) when 'MAJOR COLLECTOR' then 'major_collector' when 'MINOR COLLECTOR' then 'minor_collector' when 'MINOR ARTERIAL' then 'minor_arterial'
+    when 'LOCAL' then 'local' end
+  functional_class_original: nullif(trim(FUNC_CL), '')
+  geometry: line
+
+extra:
+  source_id: nullif(trim(RCL_NGUID), '')
+  unit: nullif(concat_ws('-', nullif(trim(UNITID), ''), nullif(trim(UNITID2), '')), '')
+  closed: case when Open_ = 'NO' then true end
+  updated_on: case when LAST_EDITED_DATE > 0 then strftime(epoch_ms(LAST_EDITED_DATE), '%Y-%m-%d') end
+
+tables:
+  speed_limits:
+    where: SPEED > 0
+    unit: mph
+    value: SPEED::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+flags:
+  # On the 153 km that could be compared with HPMS 2025, only 38% has the same limit (measured 2026-12-22).
+  differs_from_hpms: "coalesce(nullif(trim(County_L), ''), 'CITRUS') = 'CITRUS'"
+
+areas: {US-FL: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 21931}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services7.arcgis.com/G6NDVglwRcrz6l7N/arcgis/rest/services/STREET_CENTERLINES/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPEED", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SPEED::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SPEED INT))[]'}))

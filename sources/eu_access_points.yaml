@@ -1,0 +1,449 @@
+- id: nl_ienw_hoofdwegen_geluid_2022
+  name: Hoofdwegen volgens Richtlijn Omgevingslawaai 2022 (INSPIRE), major roads with their volumes for the noise maps
+  publisher: Ministerie van Infrastructuur en Waterstaat, by way of PDOK
+  region: Netherlands
+  kind:
+  - traffic_volume
+  landing_url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/metadata/4f1247e9-e5c0-43fb-8449-271fd02a5219
+  data_url: https://service.pdok.nl/ienw/hoofdwegen-omgevingslawaai-geharmoniseerd/atom/downloads/DF1_5_major_road_source.gpkg
+  format: GeoPackage, 89 MB; also WFS and OGC API Features
+  license:
+    name: Public Domain Mark 1.0
+    spdx: CC-PDM-1.0
+    url: https://creativecommons.org/publicdomain/mark/1.0/
+    dataset_terms_url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&version=2.0.2&request=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=4f1247e9-e5c0-43fb-8449-271fd02a5219
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Ministerie van Infrastructuur en Waterstaat, Hoofdwegen volgens Richtlijn Omgevingslawaai 2022
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Record of the ministry: "Geen beperkingen" with a link to the Public Domain Mark 1.0, and "Geen beperkingen voor publieke toegang". The feed that gives the file has the same link as its rights.'
+    read_on: '2026-12-23'
+    how: read twice, in the ministry's record and in the feed of the file
+  origin_of_values:
+    verdict: own
+    said: >-
+      Supplied by the authorities that keep the roads, for the noise maps of 2022. Which volumes were counted and which calculated is not said.
+    url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/metadata/4f1247e9-e5c0-43fb-8449-271fd02a5219
+    read_on: '2026-12-23'
+  geometry: line
+  fields: annualtrafficflow (vehicles a year), roadnationalcode, roadnameLocalname, length
+  size:
+    rows: 88254
+    rows_how: count of the map service, and of the file
+    road_km: 4093
+    road_km_how: 'measured on 2026-12-23: provincial roads, a road drawn as two or more lines counted once. All lines together are 14,280 km, of which 7,791 km are state roads, one line for each direction'
+
+  populated_pct: 98.6
+  updated: '2026-02-03'
+  cadence: every five years
+  coverage_notes: State and provincial roads of all provinces, also below the 3 million vehicles a year of the directive. No municipal roads. 7,711 of the 7,791 km of state roads lie on the lines of nl_rws_inweva_2025, which is newer.
+  quality_notes: >-
+    What a value stands for depends on the drawing. Compared with the national air quality data of 2021: a provincial road drawn as one line has the volume of both directions (median 1.04 times, 1,886 rows), one drawn as two lines
+    has the volume of one direction on each (0.53 to 0.55 times). The file does not say which, so direction is `unknown`; the number of lines that a cut across the road meets is in extra.lines_across. On four lines of one road the same volume can stand
+    more than once, so do not add them up. State roads: 0.86 times INWEVA 2025 for the same line, in a year of little traffic. Volumes are those the noise was calculated with; not said which were counted. The reference year is
+    2021, but Drenthe says it took the volumes of 2019. 1,243 rows (50 km, 1,199 of them state roads) have less than half a vehicle a day and are null.
+  match_notes: Lines with road number, near the centre of the carriageway or of the road. The ministry says the lines are not meant to show where exactly the road is.
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: high
+    reason: The first volumes for the provincial roads of the whole country, about 4,050 km beyond INWEVA.
+  superseded_by:
+  - id: nl_rws_inweva_2025
+    why: the same state roads, newer and with the counted stretches named
+    keep: functional_class = 'provincial_road'
+    kept: the provincial roads
+  - id: nl_zh_verkeersintensiteit
+    why: the province's own counts of its roads, newer
+    keep: functional_class is distinct from 'provincial_road'
+    keep_rows: true
+    kept: the state roads, and the provincial roads for which Zuid-Holland has no count of its own
+  - id: nl_ze_verkeerstellingen
+    why: the province's own counts of its roads, newer
+    keep: functional_class is distinct from 'provincial_road'
+    keep_rows: true
+    kept: the state roads, and the provincial roads for which Zeeland has no count of its own
+
+- id: nl_zh_verkeersintensiteit
+  name: Verkeersintensiteit Provinciale wegen weekdag (2010 en later)
+  publisher: Provincie Zuid-Holland
+  region: Zuid-Holland, Netherlands
+  kind:
+  - traffic_volume
+  landing_url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/metadata/6DCF70ED-5440-4DEB-A6FC-D4D6A20EB9A8
+  data_url: https://geodata.zuid-holland.nl/geoserver/verkeer/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=verkeer:VERKEERSINTENSITEIT_MEETVAKKEN_PZH_WEEKDAG&outputFormat=application/json
+  format: WFS (GeoJSON, CSV), 18 MB; a second layer has the working days
+  license:
+    name: Public Domain Mark 1.0
+    spdx: CC-PDM-1.0
+    url: https://creativecommons.org/publicdomain/mark/1.0/
+    dataset_terms_url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&version=2.0.2&request=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=6DCF70ED-5440-4DEB-A6FC-D4D6A20EB9A8
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Provincie Zuid-Holland, Verkeersintensiteit Provinciale wegen
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Record of the province in the national register: "Geen gebruiksbeperkingen" and "Geen beperkingen" with a link to the Public Domain Mark 1.0. The record of the layer for working days says the same.'
+    read_on: '2026-12-23'
+    how: read twice, in the records of the two layers
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the province's own counters beside the road.
+    url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/metadata/6DCF70ED-5440-4DEB-A6FC-D4D6A20EB9A8
+    read_on: '2026-12-23'
+  geometry: line
+  fields: totaal_, heen_, terug_ with the year 2010 to 2025 (vehicles a day, both directions, there, back); Meetpunt, TELP_ID (counter), Wegnummer, Wegvak_hmp_oplopend (from junction to junction), Meetsoort (kind of counter)
+  size:
+    rows: 332
+    rows_how: count of the map service; two rows repeat others and are left out, two have no volume since 2023
+    road_km: 690
+    road_km_how: measured on the lines, 2026-12-23
+
+  populated_pct: 98.8
+  updated: '2026-08-13'
+  cadence: yearly
+  coverage_notes: Provincial roads of Zuid-Holland. About 432 km of them are also in nl_ienw_hoofdwegen_geluid_2022, with volumes of the noise maps.
+  quality_notes: Mean of all days of the week, both directions together; each direction is in extra. 2025, or 2024 where 2025 is missing (28 rows; one has 2023). The volumes of 2025 have fractions in the file, those of earlier years do not. One value holds for a whole stretch between junctions. Kind of counter as published in Meetsoort; one row is named as a stretch without a counter and is marked as estimated.
+  match_notes: Lines with road number and names of the junctions.
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: high
+    reason: Counted volumes with lines for the provincial roads of the busiest province.
+
+- id: nl_ze_verkeerstellingen
+  name: Verkeerstellingen vanaf 2023 (jaarlijkse gemiddelden)
+  publisher: Provincie Zeeland
+  region: Zeeland, Netherlands
+  kind:
+  - traffic_volume
+  landing_url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/metadata/9dc4f2b0-b143-4e5e-b8b1-e137113c5f19
+  data_url: https://opengeodata.zeeland.nl/geoserver/Infra/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Infra:geocst_vrktellinjarvln&outputFormat=application/json
+  format: WFS (GeoJSON, CSV), 0.8 MB
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&version=2.0.2&request=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=9dc4f2b0-b143-4e5e-b8b1-e137113c5f19
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Provincie Zeeland, Verkeerstellingen
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Record of the province in the national register: "Geen gebruiksbeperkingen", "Geen beperkingen" with a link to CC0 1.0, and "Er zijn geen condities voor toegang en gebruik". The record of the counts of 2020 to 2022 says the same.'
+    read_on: '2026-12-23'
+    how: read twice, in the records of the two layers of counts
+  origin_of_values:
+    verdict: own
+    said: >-
+      Counted by the province, also on roads of the water board and of towns.
+    url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/metadata/9dc4f2b0-b143-4e5e-b8b1-e137113c5f19
+    read_on: '2026-12-23'
+  geometry: line
+  fields: weekdag_totaal, werkdag_totaal, weekend_totaal (all days, working days, weekend; the unit is not said), the same for three classes of length, jaar, wegnr, hm, beheerder (who keeps the road)
+  size:
+    rows: 415
+    rows_how: count of the map service, one row for each stretch and year; 145 stretches
+    road_km: 308
+    road_km_how: measured on the lines, newest year of each stretch, 2026-12-23
+
+  populated_pct: 100
+  updated: '2025-07-28'
+  cadence: yearly
+  coverage_notes: Counted stretches of provincial roads, of roads of the water board (104 km), and a few of towns, the port and the state. About 67 km are also in nl_ienw_hoofdwegen_geluid_2022.
+  quality_notes: >-
+    The layer does not say in which unit its volumes are. They look like hundredths of a vehicle, so the volume is empty (flag unit_unclear) and the numbers are in extra as published. The point layer of the same counters (Infra:geocst_vrkteljarvpn) has the same means as decimals: divided by 100, 30 of
+    53 pairs with the same counter in 2023 and 33 of 36 in 2024 are the same to one vehicle. The others differ, by up to a factor of two, and those of 2025 by 3% in the median (the point layer is renewed during the year). The two
+    carriageways of the A256 are rows of their own. Counters that stand only for some weeks are not marked.
+    The publisher does not say whether a volume is that of one or both directions.
+  match_notes: Lines from the national road network with road number and km of the counter.
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: medium
+    reason: Small, but counted, and with roads of the water board, which no other layer has.
+- id: nl_fl_verkeersintensiteiten
+  name: Verkeersintensiteiten provinciale wegen Flevoland
+  publisher: Provincie Flevoland
+  region: Flevoland, Netherlands
+  kind:
+  - traffic_volume
+  landing_url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/metadata/bbfa291f-805f-419b-87a1-cad342b8ed30
+  data_url: https://stdlcuropendataprod.blob.core.windows.net/obi/mobiliteit/ndw/verkeersintensiteit_etmaal_weekdag.csv?SIGNED-BY-THE-PUBLISHER
+  format: CSV files, volumes and counters apart, 0.4 MB; also by hour, for working days and for the parts of the day used for noise
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&version=2.0.2&request=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=bbfa291f-805f-419b-87a1-cad342b8ed30
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Provincie Flevoland, Verkeersintensiteiten provinciale wegen
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Record of the province in the national register: "Geen gebruiksbeperkingen", "Geen beperkingen" with a link to CC0 1.0; "Deze datasets delen we graag met het algemene publiek".'
+    read_on: '2026-12-23'
+    how: read twice, in two readings of the same record, the only page that states terms
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the province's own counters, which count by the hour. The province leaves out large road works and outliers.
+    url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/metadata/bbfa291f-805f-419b-87a1-cad342b8ed30
+    read_on: '2026-12-23'
+  geometry: point
+  fields: id_meetlocatie (counter, one direction), lengteklasse (class of length, 0 for all), jaar, etmaalintensiteit (vehicles a day); counters with road, direction in degrees, name with km, x and y
+  size:
+    rows: 190
+    rows_how: counters with a volume and a place; 1,370 yearly values
+    road_km: null
+    road_km_how: points
+  populated_pct: 100
+  updated: '2026-09-28'
+  cadence: yearly
+  coverage_notes: The province's own roads only. Most of these roads also have a volume in nl_ienw_hoofdwegen_geluid_2022.
+  quality_notes: Each point is one direction, so add the two of a place for the road. A year is the mean of the hours that were measured, with no correction for hours that are missing, as the publisher says. The file was last changed on 2026-09-28 and has 2025 for 188 of the 190 counters; aadt_2024 is in extra.
+  match_notes: Points beside the road with road number, bearing and km.
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: medium
+    reason: Few places, but counted all year, by direction and length of vehicle.
+
+- id: be_vlg_hoofdwegen_geluid_2021
+  name: Belangrijke wegen met meer dan 3 miljoen voertuigpassages per jaar in kader van RL 2002/49/EG - referentiejaar 2021
+  publisher: Departement Omgeving and Agentschap Wegen en Verkeer, Flanders
+  region: Flanders, regional roads and motorways above 3 million vehicles a year
+  kind:
+  - traffic_volume
+  landing_url: https://metadata.vlaanderen.be/srv/api/records/aee99a80-8c38-5e4a-86e7-99d1fd4d4454
+  data_url: https://dataplatform.omgeving.vlaanderen.be/public/mercatornet/hh_belangrijke_wegen_2021
+  format: GeoPackage in a zip, EPSG:3035
+  license:
+    name: Modellicentie voor gratis hergebruik v1.0 (Flanders)
+    spdx: LicenseRef-Modellicentie-Gratis-Hergebruik-1.0
+    url: https://data.vlaanderen.be/id/licentie/modellicentie-gratis-hergebruik/v1.0
+    dataset_terms_url: https://metadata.vlaanderen.be/srv/api/records/aee99a80-8c38-5e4a-86e7-99d1fd4d4454/formatters/xml
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Bron: Departement Omgeving en Agentschap Wegen en Verkeer (Vlaamse overheid), Belangrijke wegen, referentiejaar 2021'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'The publisher''s record: "In uitvoering van het Vlaamse decreet voor hergebruik van overheidsinformatie, is het hergebruik geregeld d.m.v. de Modellicentie voor gratis hergebruik. Dit betekent
+      dat elk commercieel of niet-commercieel hergebruik voor onbepaalde duur is toegelaten [...] Als enige gebruiksvoorwaarde geldt een bronvermeldingsplicht" [any commercial or non-commercial re-use is
+      allowed for an unlimited time; the only condition is to name the source].'
+    read_on: '2026-12-23'
+    how: the publisher's record of this data set, read twice
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      Reported by Flanders to the European Commission for the noise maps of 2021. How the volumes were made is not said.
+    url: https://metadata.vlaanderen.be/srv/api/records/aee99a80-8c38-5e4a-86e7-99d1fd4d4454
+    read_on: '2026-12-23'
+  geometry: line
+  fields: annualTrafficFlow (vehicles a year), roadNationalCode, length
+  size:
+    rows: 9164
+    rows_how: whole file, counted with sqlite3
+    road_km: 4336
+    road_km_how: 'measured on 2026-12-23: sum of the lines; each road is drawn on one side only. 4,100 km are main roads, 236 km slip roads, connecting roads and other parts'
+  populated_pct: 100.0
+  updated: '2026-08-24'
+  cadence: every five years
+  coverage_notes: Only roads above 3 million vehicles a year (8,219 a day), and only those the agency keeps; no municipal roads.
+  quality_notes: >-
+    The file does not say whether a volume is that of both directions, so direction is `unknown`. By comparison it is both together: with the agency's own count posts of 2013 to 2016, at eight places with a post for each direction: 0.94 to 1.25 times their sum at seven, 1.56 times at one (N26,
+    Mechelen). Compared at ten border crossings with both directions of the Dutch noise layer
+    of the same year, 2021: 0.81 to 1.23 times at eight, 0.68 at the N423. The A25 (one row, RD_BE_FL_2021_6781, 494 m near Voeren) is wrong, probably one direction or less: 8,337 a day, but the stretch north of it has 9,689 + 10,193 in the
+    Dutch layer of 2021, and the stretch south of it 25,518 in Wallonia's layer of 2020. The three lines meet and there is no junction between them. The value is kept as published, with the flag source_error_likely. The year is 2021, a year of less traffic than usual. Not said which volumes were
+    counted and which come from a model, so basis is unknown. The direction of slip roads and other parts of a road is unknown.
+  match_notes: The codes are the agency's road numbers (ident8), as in its other layers. The lines run along one side of the road, the way the km go up.
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: high
+    reason: The first volumes on lines for Flanders; before there were 57 count posts.
+
+- id: fr_ain_trafics
+  name: RD trafic (layer "trafic tv" of the road data base)
+  publisher: Département de l'Ain
+  region: Ain, département roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/rd-trafic
+  data_url: https://geodata.ain.fr/server/rest/services/Hosted/externe_BDR_RD_AXE/FeatureServer/11
+  format: arcgis_rest
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.arcgis.com/sharing/rest/content/items/de0be83a674f460694558b4d623d4fc0?f=json
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Département de l'Ain, RD trafic, mise à jour du 15/04/2026
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: 'The publisher''s own item for this layer: "Licence ouverte étalab version 2.0 - Copyright", and "Les données sont misent à disposition sans aucune garantie" [without any guarantee]. The record on the
+      national portal has the same licence (lov2).'
+    read_on: '2026-12-23'
+    how: read twice, in the publisher's item and in its record on the national portal
+  origin_of_values:
+    verdict: own
+    said: >-
+      The yearly mean of the département's last count on each section, with its year and place.
+    url: https://www.data.gouv.fr/datasets/rd-trafic
+    read_on: '2026-12-23'
+  geometry: line
+  fields: mja (all vehicles a day, both directions), annee (year of the count), observations (place of the count), section, nom_voie; lorries in layer 12
+  size:
+    rows: 1138
+    rows_how: count of the server
+    road_km: 4433
+    road_km_how: by the publisher's metres along each road, each road once; the lines are 4,413 km (measured 2026-12-23)
+  populated_pct: 100.0
+  updated: '2026-04-15'
+  cadence: annual
+  coverage_notes: All département roads, also small ones (median 1,399 vehicles a day). No state roads, motorways or streets of the towns.
+  quality_notes: >-
+    Counted, one place for each section, both directions together. The counts are of different years: 2025 190 sections (804 km), 2024 183 (666 km), 2021 to 2023 493 (1,924 km), 2013 to 2020 272 (1,040 km). How long each
+    count lasted is not said.
+  match_notes: The same road lines and metres as fr_ain_bdr_axe (limits).
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: high
+    reason: Counted volumes on the whole network of a département; before there were only its limits.
+
+- id: lt_vialietuva_attributes
+  name: Kelio viršutinė danga (top layer of the carriageway, with its width)
+  publisher: AB Via Lietuva
+  region: Lithuania, state roads
+  kind:
+  - road_attribute
+  landing_url: https://maps.eismoinfo.lt/portal/apps/sites/#/npp/pages/surface
+  data_url: https://gis.ktvis.lt/arcgis/rest/services/PUB/PUB_KELIO_PARAMETRAI/MapServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://maps.eismoinfo.lt/portal/apps/sites/#/npp/pages/rights
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: AB Via Lietuva
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Page of the national access point on its data: "Duomenų naudojimo licencija: Creative Commons Attribution 4.0" [licence for the use of the data]. Its page on road parameters calls the layers "Atviri
+      erdviniai duomenys" [open spatial data], links this very layer first, and points to the licence page. The licence page goes on that all rights in the service belong to Via Lietuva and that maps of other
+      suppliers are protected by contracts; the layer itself is the agency''s own register. The service has no licence text of its own.'
+    read_on: '2026-12-23'
+    how: read twice, in the text of the access point's page and beside its page on road parameters
+  origin_of_values:
+    verdict: own
+    said: >-
+      Each row says where the surface was found: in finished works, cadastral surveys or the agency's inventory, or in "other sources", which is so on about two of
+      three rows.
+    url: https://gis.ktvis.lt/arcgis/rest/services/PUB/PUB_KELIO_PARAMETRAI/MapServer/0
+    read_on: '2026-12-23'
+  geometry: line
+  fields: dks_tipas1 (kind of surface), plotis (width), kelionr (road), pr_km and pab_km, vaz_dal (carriageway), duomenusaltinis (where found)
+  size:
+    rows: 23014
+    rows_how: count of the server
+    road_km: 21487
+    road_km_how: by the publisher's km along each road, without the second carriageway of divided roads (772 km); measured 2026-12-23
+  populated_pct: 99.9
+  updated: '2026-12-21'
+  cadence: continuous
+  coverage_notes: All state roads, with 406 km of slip and connecting roads. No streets of the towns.
+  quality_notes: >-
+    Asphalt, gravel (5,244 km), and a few km of concrete, cobbles and slabs. The unit of the width is not named; the values are those of metres. Seven rows have 600 to 10,880, which cannot be metres, and one has 1.07; they are left empty. One row has no line and is left out. 12,322 km have
+    exactly 6 m, so many widths are nominal, not measured. 15,561 rows come from "other sources". On paved roads the width is that of all that is paved, on gravel roads that of the gravel. The date a surface was laid is called
+    preliminary (7,252 rows say 1999) and is not taken over.
+  match_notes: The same road numbers and km as lt_vialietuva_vmpei_pub (volumes).
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: medium
+    reason: Surface and width of a whole national network, which no other source here has.
+
+- id: de_ka_tempozonen
+  name: Tempozonen (zones of 30 and 20 km/h and home zones), Karlsruhe and five towns around it
+  publisher: Stadt Karlsruhe, Tiefbauamt
+  region: Karlsruhe, Stutensee, Rheinstetten, Ettlingen, Rastatt, Baden-Baden
+  kind:
+  - speed_limit
+  landing_url: https://transparenz.karlsruhe.de/dataset/tempozonen
+  data_url: https://mobil.trk.de/geoserver/TBA/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=TBA:tempozonen
+  format: WFS (GeoJSON, shapefile, CSV)
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://transparenz.karlsruhe.de/dataset/tempozonen
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Datensatz "Tempozonen", Stadt Karlsruhe (https://transparenz.karlsruhe.de/dataset/tempozonen), CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'Dataset page: "Dieser Datensatz wurde unter der Lizenz Creative Commons Namensnennung - 4.0 International (CC-BY 4.0) veröffentlicht" [this dataset was published under CC BY 4.0].'
+    read_on: '2026-12-23'
+    how: read twice on the dataset's page, in the licence field and in the wording for the attribution
+  origin_of_values:
+    verdict: own
+    said: >-
+      The city's own map of its zones and of those of five neighboring towns.
+    url: https://transparenz.karlsruhe.de/dataset/tempozonen
+    read_on: '2026-12-23'
+  geometry: line
+  fields: tempozone, strasse, gemeinde, stadtteil, stand (date)
+  size:
+    rows: 11128
+    rows_how: rows of the file
+    road_km: 860
+    road_km_how: 890.5 km of line, less half of the 59.8 km that run beside another line of the same street (2 to 25 m away over their whole length); measured 2026-12-23
+  populated_pct: 100
+  updated: '2026-11-12'
+  cadence: null
+  coverage_notes: Baden-Baden has only its home zones (3.5 km) in the file.
+  quality_notes: >-
+    812 km of zone 30, 1.4 km of zone 20, 77 km of home zones. A home zone has no number in the file; its limit is walking pace, so the limit is empty and the word is in speed_limit_original. Most rows are dated February 2024. One row has a remark where the zone should be.
+  match_notes: Lines of a road network, each about 80 m long. 0.2 km lie on the main-road lines of de_ka_geschwindigkeiten.
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: medium
+    reason: Side streets of six towns, which the state's sign register does not give as lines.

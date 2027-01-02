@@ -1,0 +1,52 @@
+# Logan City, Queensland, surface and width of each road block (a stretch between two streets) in the network that the council made for its pavement system (SMEC PMS). The layer is called "Pre 2020" and was last edited in July 2017.
+# Way_Code is not explained: the direction is unknown, and the code stands in `extra.way_code`. By our reading A is one line for both directions, B and C the two sides of a divided road, each with a volume of its own, P and Q service roads, U not built: no block with U has a seal, nearly none a width or a volume, 344 of the 596 blocks
+# with the surface R lie more than 20 m from any road of the national map, and many have no name. Those (608 rows, 221 km) are left out.
+# Surface has the letters S, U, E and A, which are not explained: they stay in `surface_original`, and our `surface` is empty but for the one row that says SEALED. Most likely S is sealed, U unsealed and E earth: the national map says paved beside 98% of the blocks with S. PAV_Width is the width of the pavement in meters; 1 on 116 blocks is a placeholder. Lanes are 2 on 90% and are left out as probably filled in.
+id: au_qld_logan_road_blocks_attributes
+
+raw_of: au_qld_logan_road_blocks                 # the same pages, downloaded once
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where coalesce(p->>'Way_Code', '') <> 'U' and (p->>'Surface' is not null or p->>'PAV_Width' is not null)
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'Road_Name'), '')  # the kind of road stands apart in `road_kind`
+  route_id: p->>'STR_IDX'
+  route_from: p->>'BLK_IDX'
+  direction: "'unknown'"                  # see Way_Code above
+  functional_class_original: nullif(trim(p->>'Road_Hierarchy'), '')
+  year: "null"                            # the publisher names none: the layer is called "Pre 2020"; last edited in July 2017
+  geometry: line
+
+flags:
+  private_road: "p->>'Road_CAT' = 'PRV'"
+  older_than_five_years: "true"
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(trim(p->>'Surface'), '')", codes: {SEALED: paved}}
+      paved_width_m: {value: "nullif((p->>'PAV_Width')::double, 0)", unit: m, valid_range: [2, 40]}
+    extra:
+      road_kind: nullif(trim(p->>'Road_Type'), '')
+      from_street: nullif(trim(p->>'BLK_FRM_ST'), '')
+      to_street: nullif(trim(p->>'BLK_TO_STR'), '')
+      suburb: nullif(trim(p->>'Suburb'), '')
+      owner: nullif(trim(p->>'Road_CAT'), '')
+      way_code: nullif(trim(p->>'Way_Code'), '')
+
+areas: {AU-QLD: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 8982, values: {surface: select 8982, paved_width_m: select 8381}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services/Logan_City_Council_Road_Blocks/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,Surface,PAV_Width", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (nullif(trim(p->>'Surface'), '')), 'paved_width=' || (nullif((p->>'PAV_Width')::double, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

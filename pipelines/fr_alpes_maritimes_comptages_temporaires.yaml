@@ -1,0 +1,52 @@
+# Alpes-Maritimes, mean daily traffic at the places of the département's temporary counts, 2004 to 2026; of a place counted more than once the newest count. Most counts lasted one week: `period` says which.
+# The publisher calls the value "trafic moyen journalier" and names no adjustment to the year.
+id: fr_alpes_maritimes_comptages_temporaires
+
+fetch:
+  method: file
+  files:
+    counts.gpkg: "https://www.datasud.fr/fr/dataset/datasets/3894/resource/6729/download/"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/68108b06b49b7c6c559e6b76/", says: ['"license": "lov2"', '3894/resource/6729']}
+
+read: >-
+  select * exclude geom, ST_Transform(ST_Force2D(geom), 'EPSG:2154', 'EPSG:4326') as line from (select * replace (geom::geometry as geom) from ST_Read('{dir}/counts.gpkg')) where tmj_tv > 0 and annee is not null
+  qualify row_number() over (partition by route, round(ST_X(geom)), round(ST_Y(geom)) order by annee desc, id desc) = 1
+
+columns:
+  source_record_id: id::varchar
+  road_ref: regexp_replace(route, '^RD ?', 'D')
+  route_id: route
+  direction: "case when tmj_tv_s1 > 0 and tmj_tv_s2 > 0 then 'both' else 'unknown' end"
+  year: annee::varchar
+  geometry: line
+
+flags:
+  short_count_not_annual_average: "true"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: tmj_tv::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      period: periode
+      municipality: commune
+      heavy_vehicles_per_day: nb_pl::int
+      volume_direction_1: tmj_tv_s1::int
+      volume_direction_2: tmj_tv_s2::int
+      lanes_direction_1: nbre_voies_s1::int
+      lanes_direction_2: nbre_voies_s2::int
+
+areas: {FR-06: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  traffic: {rows: select 1368}
+
+sample:
+  against: the same file, read again (there is no second copy open to scripts)
+  max_offset_m: 0.05
+  sql: select id::varchar, tmj_tv::int::varchar, ST_Transform(ST_Point(ST_X(geom), ST_Y(geom)), 'EPSG:2154', 'EPSG:4326') from ST_Read('{dir}/counts.gpkg') where id::varchar in ({ids})

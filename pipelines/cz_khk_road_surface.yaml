@@ -1,0 +1,50 @@
+# Czechia, Hradec Králové Region, its roads of class II and III: kind of surface, from the road maintenance company of the region (Údržba silnic Královéhradeckého kraje). Values are for the year in `rok`.
+# asfaltobetonový is asphalt concrete, penetrace a macadam bound with bitumen poured over it (here just paved), dlažba paving (sett or blocks; the source does not say which). 87% of the km are asphalt concrete, but no row is empty and no class of road has one kind only.
+id: cz_khk_road_surface
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services6.arcgis.com/ogJAiK65nXL1mXAW/arcgis/rest/services/Stav_povrchu_silnic/FeatureServer/0
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/311df195461541069a5690e9491eb092?f=json", says: ['"licenseInfo":"CC0"', 'ÚDRŽBA SILNIC']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_ref: p->>'ozn_sil'
+  route_id: p->>'ozn_sil_usek'
+  county: p->>'nazev_okresu'
+  direction: "'unknown'"
+  functional_class_original: p->>'ozn_trida'
+  length_source_m: (p->>'delka')::double
+  year: p->>'rok'
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'typ_povrchu'", codes: {asfaltobetonový: asphalt, penetrace: paved, dlažba: paving_stones}, one_value: false}
+    extra:
+      condition: p->>'stav_sil'
+
+areas: {CZ: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 4888, values: {surface: select 4888}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines: {key: source_record_id, url: "https://services6.arcgis.com/ogJAiK65nXL1mXAW/arcgis/rest/services/Stav_povrchu_silnic/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,typ_povrchu", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (p->>'typ_povrchu')), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

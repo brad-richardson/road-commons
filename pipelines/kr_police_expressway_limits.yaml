@@ -1,0 +1,73 @@
+# South Korea, the 13 expressway sections with a limit of 110 or 120 km/h by two orders of the National Police Agency (경찰청고시 제2024-10호 and 제2024-11호, both of 2024-12-31 and in force since that day).
+# There is no license: Article 7 of the Copyright Act leaves notices, announcements and orders of the state out of copyright. The orders came from the ministry's law portal (law.go.kr).
+#
+# A section has two rows: one for cars and all others, one for the vehicles with a limit of 90 km/h (flag other_vehicles_only). Both orders say that where safety signs give another limit, the sign holds (item 2 다), so a stretch inside a section can
+# be lower. Sections go from interchange to interchange as the order names them; three roads are named whole, with only their first and last district. NO LINES, and no length: Korea's road lines are on hold (Spatial Data Act, kr_standard_node_link).
+# The general limit of expressways (Road Traffic Act) is not here.
+id: kr_police_expressway_limits
+geometry: none
+converter: rst.orders
+
+fetch:
+  method: file
+  files:
+    order_2024_11.html: https://www.law.go.kr/admRulLsInfoR.do?admRulSeq=2100000252696      # 110 km/h
+    order_2024_10.html: https://www.law.go.kr/admRulLsInfoR.do?admRulSeq=2100000252700      # 120 km/h
+
+licence_evidence:                         # the law, not a license
+  copyright_act_7.html: {url: "https://www.law.go.kr/lsLinkProc.do?lsClsCd=L&lsNm=%EC%A0%80%EC%9E%91%EA%B6%8C%EB%B2%95&joNo=000700&mode=11", says: ['보호받지 못하는 저작물', '국가 또는 지방자치단체의 고시ㆍ공고ㆍ훈령 그 밖에 이와 유사한 것']}
+
+orders:
+  table: kr_police_expressway_limits
+  of: limits
+  pdf:                                    # the pages as they were read; another text stops the conversion
+    order_2024_11.html: 5379c17f13a91153b5814d4ddc0b2a7675f040245f3de91e6cf99725474344a8
+    order_2024_10.html: b34d695fc57db73c6aa68a9600d7e5b7a5bdd283908b429a6e7d107ee8f793b8
+
+read: select 1 as nothing                 # the converter puts the rows here
+
+columns:
+  source_record_id: id
+  road_name: road
+  road_ref: road_ref
+  route_id: road_ref
+  # The publisher does not say whether the limit holds for one or both directions. The text names the road and no direction.
+  direction: "'unknown'"
+  functional_class: "'expressway'"
+  year: "2024"
+
+extra:
+  road_en: road_en
+  section_from: section_from
+  section_to: section_to
+  place_from: place_from
+  place_to: place_to
+  vehicles: vehicles_en
+  vehicles_original: vehicles
+  minimum_speed: minimum
+  signs_prevail: "true"
+  order: '"order"'
+  order_date: order_date
+  item: item
+
+flags:
+  geometry_missing: "true"
+  other_vehicles_only: for_cars = 'no'
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: '"limit"'
+    basis: "'unknown'"                    # set by order for this road; whether signs say the same is not known
+    valid_range: [80, 120]
+
+areas: {KR: }
+
+expected:                                 # the second reading
+  speed_limits: {rows: select count(*) from second_reading}
+
+sample:
+  against: the second reading of the same pages, by a program
+  max_offset_m: 0
+  sql: select id, value, null::geometry from second_reading where id in ({ids})

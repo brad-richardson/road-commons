@@ -1,0 +1,172 @@
+- id: us_fhwa_nbi_2025
+  name: 'National Bridge Inventory 2025: volume of the road on each bridge'
+  publisher: US Federal Highway Administration (FHWA); distributed by the Bureau of Transportation Statistics (BTS)
+  region: United States, with the US Virgin Islands; the publisher also has Puerto Rico, which is not converted
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=bd1b6ee967134ea68fac351cef461b5e
+  data_url: https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0
+  format: ArcGIS feature service
+  license:
+    name: US government work (NTAD statement)
+    spdx: LicenseRef-US-Government-Work
+    url: https://www.usa.gov/government-works
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=bd1b6ee967134ea68fac351cef461b5e
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Federal Highway Administration (FHWA) and the Bureau of Transportation Statistics (BTS)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: The states and federal agencies collect the values and hand them in every year; the federal copy is the one used. Its places were tested against county outlines of the US Census Bureau.
+    evidence: 'Terms of the publisher''s item, read on 2026-12-24 before any row: "This NTAD dataset is a work of the United States government as defined in 17 U.S.C. § 101 and as such are not protected by any U.S. copyrights. This work is available for unrestricted public use." The credit line asks for an "Acknowledgment of the Federal Highway Administration (FHWA) and the Bureau of Transportation Statistics (BTS) [distributor]".'
+    read_on: '2026-12-24'
+    how: 'publisher''s item page and the layer''s own description, read twice on 2026-12-24 by one reader; a second reader read the same words there on the same day'
+  origin_of_values:
+    verdict: own
+    said: The states, federal agencies and tribal governments that look after the bridges send in the values every year, by the coding guide of the Federal Highway Administration. The guide asks for the most recent counts of traffic and also takes estimates, and no field says which of the two a number is.
+    url: https://iowadot.gov/siims/fhwa_coding_guide.pdf
+    read_on: '2026-12-24'
+  geometry: point
+  fields: ADT_029 and YEAR_ADT_030 (volume and its year), TRAFFIC_DIRECTION_102, PARALLEL_STRUCTURE_101, PERCENT_ADT_TRUCK_109
+  size: 624,193 bridges, 619,303 converted with a volume, counted in the pages on 2026-12-24
+  populated_pct: 99.7
+  updated: '2025-06-20'
+  cadence: yearly
+  coverage_notes: Bridges over 20 feet long on public roads, as of June 2025. Only the roads on the bridges; the roads below them have no row. 70% of the volumes are for 2019 or later, 9% are from before 2010.
+  quality_notes: Whether a volume was counted or estimated is not said. On local roads 21% are 10, 25, 50, 100 or 200, and single numbers stand on up to half of a state's local bridges (100 in Montana). Beside the volumes of HPMS and the states on the same road 55% are within 25%, and 78% within 2 times. Bridges for one direction mostly have half of the road's volume; in Georgia, Maryland, Nebraska, New Mexico, Tennessee, Utah and Vermont mostly the whole. The share of trucks is filled in by kind of road in many states. 0.6% of the points have no coordinates, and are left out, or lie more than 0.5 km outside their own county (Alaska 5%, Maryland 5% without any), and Kentucky's are whole seconds of arc, about 30 m.
+  match_notes: A point on or at the bridge. The number or name of the road tells it from a road below. `route_id` and `route_from` are the state's route and km for HPMS, where given.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: volumes at bridges of small roads'
+- id: us_fhwa_nbi_2025_attributes
+  name: 'National Bridge Inventory 2025: lanes on each bridge and width of the road before it'
+  publisher: US Federal Highway Administration (FHWA); distributed by the Bureau of Transportation Statistics (BTS)
+  region: United States, with the US Virgin Islands; the publisher also has Puerto Rico, which is not converted
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=bd1b6ee967134ea68fac351cef461b5e
+  data_url: https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0
+  format: ArcGIS feature service
+  license:
+    name: US government work (NTAD statement)
+    spdx: LicenseRef-US-Government-Work
+    url: https://www.usa.gov/government-works
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=bd1b6ee967134ea68fac351cef461b5e
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Federal Highway Administration (FHWA) and the Bureau of Transportation Statistics (BTS)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: The states and federal agencies collect the values and hand them in every year; the federal copy is the one used. Its places were tested against county outlines of the US Census Bureau.
+    evidence: 'Terms of the publisher''s item, read on 2026-12-24 before any row: "This NTAD dataset is a work of the United States government as defined in 17 U.S.C. § 101 and as such are not protected by any U.S. copyrights. This work is available for unrestricted public use." The credit line asks for an "Acknowledgment of the Federal Highway Administration (FHWA) and the Bureau of Transportation Statistics (BTS) [distributor]".'
+    read_on: '2026-12-24'
+    how: 'publisher''s item page and the layer''s own description, read twice on 2026-12-24 by one reader; a second reader read the same words there on the same day'
+  origin_of_values:
+    verdict: own
+    said: The states, federal agencies and tribal governments that look after the bridges send in the values every year, by the coding guide of the Federal Highway Administration. The record does not say how a value was measured.
+    url: https://iowadot.gov/siims/fhwa_coding_guide.pdf
+    read_on: '2026-12-24'
+  geometry: point
+  fields: TRAFFIC_LANES_ON_028A (lanes on the bridge), APPR_WIDTH_MT_032 (approach roadway width, m), TRAFFIC_DIRECTION_102, ROADWAY_WIDTH_MT_051 and SURFACE_TYPE_108A (of the bridge, in extra)
+  size: 621,005 bridges with lanes or a width, counted in the pages on 2026-12-24
+  populated_pct: 99.9
+  updated: '2025-06-20'
+  cadence: yearly
+  coverage_notes: Bridges over 20 feet long on public roads, as of June 2025. Only the roads on the bridges; the roads below them have no row.
+  quality_notes: The width is that of the lanes and the usable shoulders before the bridge, without medians, and the narrower of the two ends. The lanes are those on the bridge. 0.6% of the points have no coordinates, and are left out, or lie more than 0.5 km outside their own county (Alaska 5%, Maryland 5% without any), and Kentucky's are whole seconds of arc, about 30 m.
+  match_notes: A point on or at the bridge. The number or name of the road tells it from a road below. `route_id` and `route_from` are the state's route and km for HPMS, where given.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: width of roads where nearly none is held'
+- id: us_fhwa_nbi_2025_clearances
+  name: 'National Bridge Inventory 2025: heights over and under bridges'
+  publisher: US Federal Highway Administration (FHWA); distributed by the Bureau of Transportation Statistics (BTS)
+  region: United States, with the US Virgin Islands; the publisher also has Puerto Rico, which is not converted
+  kind:
+  - restriction
+  landing_url: https://www.arcgis.com/home/item.html?id=bd1b6ee967134ea68fac351cef461b5e
+  data_url: https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0
+  format: ArcGIS feature service
+  license:
+    name: US government work (NTAD statement)
+    spdx: LicenseRef-US-Government-Work
+    url: https://www.usa.gov/government-works
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=bd1b6ee967134ea68fac351cef461b5e
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Federal Highway Administration (FHWA) and the Bureau of Transportation Statistics (BTS)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: The states and federal agencies collect the values and hand them in every year; the federal copy is the one used. Its places were tested against county outlines of the US Census Bureau.
+    evidence: 'Terms of the publisher''s item, read on 2026-12-24 before any row: "This NTAD dataset is a work of the United States government as defined in 17 U.S.C. § 101 and as such are not protected by any U.S. copyrights. This work is available for unrestricted public use." The credit line asks for an "Acknowledgment of the Federal Highway Administration (FHWA) and the Bureau of Transportation Statistics (BTS) [distributor]".'
+    read_on: '2026-12-24'
+    how: 'publisher''s item page and the layer''s own description, read twice on 2026-12-24 by one reader; a second reader read the same words there on the same day'
+  origin_of_values:
+    verdict: own
+    said: The states, federal agencies and tribal governments that look after the bridges send in the values every year, by the coding guide of the Federal Highway Administration. The record does not say how a value was measured.
+    url: https://iowadot.gov/siims/fhwa_coding_guide.pdf
+    read_on: '2026-12-24'
+  geometry: point
+  fields: VERT_CLR_OVER_MT_053, VERT_CLR_UND_REF_054A, VERT_CLR_UND_054B (m)
+  size: 8,279 heights over the road on a bridge, 89,916 over a highway below one, counted in the pages on 2026-12-24
+  populated_pct: null
+  updated: '2025-06-20'
+  cadence: yearly
+  coverage_notes: Bridges over 20 feet long on public roads, as of June 2025; also railway and foot bridges that states list. Railways below are left out.
+  quality_notes: A height in the inventory is no sign. The road below a bridge is named only in the text of what the bridge crosses. 0.6% of the points have no coordinates, and are left out, or lie more than 0.5 km outside their own county (Alaska 5%, Maryland 5% without any), and Kentucky's are whole seconds of arc, about 30 m.
+  match_notes: The point is that of the bridge, not of the road below.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: 98,195 heights, private until the owner decides'
+- id: us_fhwa_nbi_2025_postings
+  name: 'National Bridge Inventory 2025: bridges with a posted load limit, and closed bridges'
+  publisher: US Federal Highway Administration (FHWA); distributed by the Bureau of Transportation Statistics (BTS)
+  region: United States, with the US Virgin Islands; the publisher also has Puerto Rico, which is not converted
+  kind:
+  - restriction
+  landing_url: https://www.arcgis.com/home/item.html?id=bd1b6ee967134ea68fac351cef461b5e
+  data_url: https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0
+  format: ArcGIS feature service
+  license:
+    name: US government work (NTAD statement)
+    spdx: LicenseRef-US-Government-Work
+    url: https://www.usa.gov/government-works
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=bd1b6ee967134ea68fac351cef461b5e
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Federal Highway Administration (FHWA) and the Bureau of Transportation Statistics (BTS)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: The states and federal agencies collect the values and hand them in every year; the federal copy is the one used. Its places were tested against county outlines of the US Census Bureau.
+    evidence: 'Terms of the publisher''s item, read on 2026-12-24 before any row: "This NTAD dataset is a work of the United States government as defined in 17 U.S.C. § 101 and as such are not protected by any U.S. copyrights. This work is available for unrestricted public use." The credit line asks for an "Acknowledgment of the Federal Highway Administration (FHWA) and the Bureau of Transportation Statistics (BTS) [distributor]".'
+    read_on: '2026-12-24'
+    how: 'publisher''s item page and the layer''s own description, read twice on 2026-12-24 by one reader; a second reader read the same words there on the same day'
+  origin_of_values:
+    verdict: own
+    said: The states, federal agencies and tribal governments that look after the bridges send in the values every year, by the coding guide of the Federal Highway Administration. The record does not say how a value was measured.
+    url: https://iowadot.gov/siims/fhwa_coding_guide.pdf
+    read_on: '2026-12-24'
+  geometry: point
+  fields: OPEN_CLOSED_POSTED_041 (P posted for load, K closed), POSTING_EVAL_070
+  size: 61,842 bridges posted for load, 3,558 closed, counted in the pages on 2026-12-24
+  populated_pct: null
+  updated: '2025-06-20'
+  cadence: yearly
+  coverage_notes: Bridges over 20 feet long on public roads, as of June 2025. Only the roads on the bridges; the roads below them have no row.
+  quality_notes: The number on the sign is not in the inventory. The status is that of the last report to the federal agency. 0.6% of the points have no coordinates, and are left out, or lie more than 0.5 km outside their own county (Alaska 5%, Maryland 5% without any), and Kentucky's are whole seconds of arc, about 30 m.
+  match_notes: A point on or at the bridge. The number or name of the road tells it from a road below. `route_id` and `route_from` are the state's route and km for HPMS, where given.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: tells where a load limit stands, not which; private until the owner decides'

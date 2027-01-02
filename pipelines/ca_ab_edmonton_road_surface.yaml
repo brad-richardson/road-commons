@@ -1,0 +1,50 @@
+# Edmonton, surface of the roads and alleys: the uppermost of the layers that the city's road network names ("Asphalt;Soil Cement;Gravel" is asphalt). Alleys can be told by functional_class_original; railways are left out.
+# Where the kind of an alley says "Unpaved - Gravel" and the layers say asphalt, the layers are followed and both texts are kept.
+id: ca_ab_edmonton_road_surface
+
+fetch:
+  method: file
+  files:
+    roads.geojson: "https://data.edmonton.ca/resource/9j8t-zm52.geojson?$select=centerlineid,centerline_type,road_segment_type_description,functional_class_code,responsible_party_description,street_name_full,digitizing_code_description,surface_layer_type,surface_layer_thickness,geometry&$order=:id&$limit=200000"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://data.edmonton.ca/api/views/9j8t-zm52.json", says: ['See Terms of Use']}
+  licence.html: {url: "https://data.edmonton.ca/stories/s/msh8-if28", says: []}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=400000000)))
+  where p->>'centerline_type' <> 'Railway' and p->>'surface_layer_type' is not null
+
+columns:
+  source_record_id: p->>'centerlineid'
+  road_name: nullif(trim(p->>'street_name_full'), '')
+  # "2-way Road Segment (Default)"; "1-way" or "True 1-way", "(Drawn in Travel Direction)" or "(Drawn opposite Travel Direction)"; "Unknown". Whether "Default" was filled in is not said.
+  direction: "case when p->>'digitizing_code_description' like '2-way%' then 'both' when p->>'digitizing_code_description' like '%1-way%Drawn in Travel%' then 'forward' when p->>'digitizing_code_description' like '%1-way%opposite Travel%' then 'backward' else 'unknown' end"
+  road_type: "case when p->>'digitizing_code_description' like '2-way%' then 'two_way' when p->>'digitizing_code_description' like '%1-way%' then 'one_way' end"
+  functional_class_original: "p->>'centerline_type'"
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "split_part(p->>'surface_layer_type', ';', 1)", codes: {Asphalt: asphalt, Concrete: concrete, Gravel: gravel, Oil/Cold Mix: paved, Paving Stone: paving_stones}, one_value: false}
+    extra:
+      layers: nullif(trim(p->>'surface_layer_type'), '')
+      kind: nullif(trim(p->>'road_segment_type_description'), '')
+
+areas: {CA-AB: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  road_attributes: {rows: select 28790, values: {surface: select 28790}}
+
+sample:
+  against: the portal, asked for the rows by id
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: "'''' || source_record_id || ''''"
+      url: https://data.edmonton.ca/resource/9j8t-zm52.geojson
+      params: {$select: "centerlineid,surface_layer_type,geometry", $where: "centerlineid in ({ids})", $limit: 5000}
+  sql: >-
+    select p->>'centerlineid', concat_ws('; ', 'surface=' || (split_part(p->>'surface_layer_type', ';', 1))), ST_Force2D(ST_GeomFromGeoJSON(g)) from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{rows}', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=400000000)))

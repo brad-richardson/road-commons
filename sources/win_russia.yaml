@@ -1,0 +1,77 @@
+# Russia, found on 24 December 2026 while the owner's network was open for it. handback/win-russia.md has the search.
+- id: ru_novgorod_bridge_speed_limits
+  name: 'Russia, Novgorod region: speed limits at bridges on regional roads, May 2024 to May 2026 (order no. 214-рг of the regional government)'
+  publisher: Правительство Новгородской области (Government of the Novgorod Region)
+  region: Russia, Novgorod Region, regional and intermunicipal roads
+  kind:
+  - speed_limit
+  landing_url: https://mintrans.novreg.ru/activity/roadinfrastructure/
+  data_url: https://mintrans.novreg.ru/upload/iblock/330/hx4tbyleoikvk9v1fpakhyne0axibnd1/29.03.2024%20%E2%84%96%20214-%D1%80%D0%B3.pdf
+  format: pdf
+  license: &order
+    name: 'No license, but a law: Article 1259(6) of Russia''s Civil Code leaves official documents of state bodies out of copyright'
+    spdx: LicenseRef-RU-Civil-Code-Art-1259
+    url: https://legalacts.ru/kodeks/GK-RF-chast-4/razdel-vii/glava-70/statja-1259/
+    dataset_terms_url: https://legalacts.ru/kodeks/GK-RF-chast-4/razdel-vii/glava-70/statja-1259/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Government of the Novgorod Region, order no. 214-рг of 2024-03-29 (распоряжение Правительства Новгородской области от 29.03.2024 № 214-рг)'
+    share_alike: 'no'
+    other_conditions: Name the order and its date
+    third_party: None. The PDF is the signed order on the website of the region's transport ministry; its item 5 has it published on the state's portal of legal information.
+    evidence: >-
+      Civil Code, Article 1259(6): "Не являются объектами авторских прав: 1) официальные документы государственных органов и органов местного самоуправления муниципальных образований, в том числе законы, другие нормативные акты, судебные решения, иные
+      материалы законодательного, административного и судебного характера" [EN, in the translation at the WTO: "The following are not objects of copyright rights: 1) official documents of state bodies and bodies of local government or municipalities, including
+      statutes, other legal acts, judicial decisions, other materials of a legislative, administrative and judicial nature"]. The text is headed РАСПОРЯЖЕНИЕ, is signed by the governor, and the list of bridges is its annex. The state's own portal
+      of laws (pravo.gov.ru) is noted as not answering and was not asked; the Russian text is from legalacts.ru, a private collection of laws.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: the Russian text at legalacts.ru, and the English translation at www.wto.org/english/thewto_e/acc_e/rus_e/wtaccrus54_leg_1.pdf'
+    hold: the law, not a license, allows this, and the order ended on 2026-05-01. Nothing goes out until the owner has decided
+  origin_of_values: &signed
+    verdict: own
+    said: The regional government that restricts the traffic signs the order and has the signs put up.
+    url: https://mintrans.novreg.ru/activity/roadinfrastructure/
+    read_on: '2026-12-24'
+  geometry: none; road name and kilometer of the bridge
+  fields: road name, kilometer, river or other obstacle, district, road signs with their numbers
+  size: '79 speed limits at 79 of the 106 bridges in the order. A bridge is a point, so there is no length'
+  populated_pct: 100
+  updated: '2024-03-29'
+  cadence: null
+  coverage_notes: >-
+    Bridges with a restriction on regional and intermunicipal roads of the Novgorod Region; one of them (no. 26) lies on a stretch in the Leningrad Region. Not the limits of the roads themselves.
+  quality_notes: >-
+    The order held from 2024-05-01 to 2026-05-01, so these are not today's limits (flag order_ended). By the press (53.ru, 2026-11-12) order no. 1142-рз of 2026-11-06 restricts traffic on bridges again; its text was not found. Limits go from 5 to 60 km/h. Two
+    programs read the PDF and agree on every cell; two pages were also compared with the picture. Whether the signs stood was not checked.
+  match_notes: The road names are those of the region's road list, with both ends. No line and no coordinates; none was guessed.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: few places and an order that has ended, but the only set speed limits found for Russia that a law lets us pass on'
+- id: ru_novgorod_bridge_weight_limits
+  name: 'Russia, Novgorod region: limits of weight, axle load and width at bridges on regional roads, May 2024 to May 2026 (order no. 214-рг of the regional government)'
+  publisher: Правительство Новгородской области (Government of the Novgorod Region)
+  region: Russia, Novgorod Region, regional and intermunicipal roads
+  kind:
+  - restriction
+  landing_url: https://mintrans.novreg.ru/activity/roadinfrastructure/
+  data_url: https://mintrans.novreg.ru/upload/iblock/330/hx4tbyleoikvk9v1fpakhyne0axibnd1/29.03.2024%20%E2%84%96%20214-%D1%80%D0%B3.pdf
+  format: pdf
+  license: *order
+  origin_of_values: *signed
+  geometry: none; road name and kilometer of the bridge
+  fields: road name, kilometer, river or other obstacle, district, road signs with their numbers
+  size: '130 limits: 82 of weight (sign 3.11), 47 of axle load (3.12), 1 of width (3.14), among the 106 bridges in the order'
+  populated_pct: 100
+  updated: '2024-03-29'
+  cadence: null
+  coverage_notes: The same bridges as in ru_novgorod_bridge_speed_limits. Bridges without a restriction are not in the order.
+  quality_notes: >-
+    The order held from 2024-05-01 to 2026-05-01 (valid_from, valid_to), and a later one was not found; see ru_novgorod_bridge_speed_limits. Two programs read the PDF and agree on every cell. No limit was compared with a sign.
+  match_notes: Road name and kilometer. No line and no coordinates; none was guessed.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: few places and an order that has ended'

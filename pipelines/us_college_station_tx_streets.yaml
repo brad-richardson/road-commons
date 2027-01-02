@@ -1,0 +1,80 @@
+# College Station, Texas, streets with a speed limit, with the state's and the university's. Left out: 0, empty and three rows of 1 mph.
+# SPD_LIMIT has no definition, so the basis is unknown.
+id: us_college_station_tx_streets
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://gis.cstx.gov/csgis/rest/services/_OpenData/OpenData_PWS/FeatureServer/1
+      columns: OBJECTID,FULL_NAME,FSC,SPD_LIMIT,ONE_WAY,FacilityID,Surface,FT_Lanes,TF_Lanes,Owner,Paved_Width,TXDOT_NAME,last_edited_date
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/84e449c1748e47d69b04579e66359666?f=json", says: ['Creative Commons Attribution 4.0 International Public License']}
+
+# `one_value` marks the most common limit of the county, or of a road class in it (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, FULL_NAME VARCHAR, FSC VARCHAR, SPD_LIMIT INTEGER, ONE_WAY VARCHAR, FacilityID VARCHAR, Surface INTEGER, FT_Lanes INTEGER, TF_Lanes INTEGER, Owner VARCHAR, Paved_Width INTEGER, TXDOT_NAME VARCHAR, last_edited_date BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(FSC), '') as class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where SPD_LIMIT >= 5 and line is not null),
+  shares as (select *, sum(m) over () as county_m, sum(m) over (partition by SPD_LIMIT) as county_value_m,
+  sum(m) over (partition by class) as class_m, sum(m) over (partition by class, SPD_LIMIT) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: "'Brazos County'"
+  road_name: nullif(trim(FULL_NAME), '')
+  # F and T are not explained, so which way is left open. Read as along and against the line, 703 of 723 pairs of opposite carriageways keep to the right, which makes that reading likely.
+  direction: "case upper(trim(ONE_WAY)) when 'B' then 'both' when 'F' then 'one_way' when 'T' then 'one_way' else 'unknown' end"
+  road_type: "case upper(trim(ONE_WAY)) when 'B' then 'two_way' when 'F' then 'one_way' when 'T' then 'one_way' end"
+  functional_class: >-
+    case FSC when 'MAJOR COLLECTOR' then 'major_collector' when 'MINOR COLLECTOR' then 'minor_collector' when 'MINOR ARTERIAL' then 'minor_arterial'
+    when 'LOCAL STREET' then 'local' end
+  functional_class_original: class
+  year: "null"                            # the publisher names none: edited continuously; the date of each line is in extra
+  geometry: line
+
+extra:
+  section_id: nullif(trim(FacilityID), '')
+  owner: nullif(trim(Owner), '')          # COCS the city, TAMU the university
+  state_road: nullif(trim(TXDOT_NAME), '')
+  surface: "case Surface when 0 then 'asphalt' when 1 then 'concrete' when 2 then 'gravel' end"
+  lanes_forward: FT_Lanes
+  lanes_backward: TF_Lanes
+  paved_width: nullif(Paved_Width, 0)     # the layer does not state the unit
+  last_edited: case when last_edited_date is not null then strftime(epoch_ms(last_edited_date), '%Y-%m-%d') end
+
+flags:
+  suspected_class_default: one_value
+  differs_from_hpms: "true"              # 46% of 125 shared km have the limit HPMS 2025 gives, 84% within 5 mph
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: (SPD_LIMIT::int)::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-TX: }
+
+expected:                                 # the live service, counted on 2026-12-22 with the same condition
+  speed_limits: {rows: select 6513}
+
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  # the city draws bends as arcs, and the service cuts them at other points in each projection: 0.7 m apart at most in 60 lines; lines without arcs agree exactly
+  max_offset_m: 1.0
+  by_shape: true
+  requests:
+    lines:
+      key: source_record_id
+      url: https://gis.cstx.gov/csgis/rest/services/_OpenData/OpenData_PWS/FeatureServer/1/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPD_LIMIT", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'SPD_LIMIT')::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

@@ -1,0 +1,86 @@
+# Massachusetts, the state's road inventory at the end of 2025. "Speed Limit Posted" is by direction; "Speed Limit Regulation" fills roads where no
+# posted limit is known. 999 means not known. Field names and codes: the service's own aliases and value lists.
+# The robots.txt of the map server behind the hub's download button closes this table to scripts, so a person opens the `by_hand` page, presses Download, then "GeoJSON", and puts the
+# file where `files` says.
+id: us_ma_massdot_road_inventory_2025
+
+fetch:
+  method: file
+  by_hand: https://hub.arcgis.com/datasets/8229299cfba240b89fdbbca333db0a00_11/about
+  files:
+    roads.geojson: "file://$RST_DATA/raw/us_ma_massdot_road_inventory_2025/by_hand/*.geojson"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/8229299cfba240b89fdbbca333db0a00?f=json", says: ['This data is in the public domain and therefore can be used by anyone for any purpose']}
+
+# `own` is the way of a one-way line. The publisher's metadata: Oneway "indicates the travel direction of the roadway for one-way and dual carriage operations, in reference to the geometric direction",
+# FT "with line digitization direction", TF "against" it.
+# posted and opposing are the two posted limits. A two-way road gets a row per direction when they differ, or when the other one is 999; otherwise one: `both` if the two are the same, `unknown` if the other one is empty.
+# Of a limit by regulation on a two-way road the publisher does not say whether it is of one or both directions.
+read: >-
+  with r as (select *, case when Speed_Lim between 1 and 100 then Speed_Lim end as posted, case when Operation = 2 and Op_Dir_SL between 1 and 100 then Op_Dir_SL end as opposing,
+  case when Speed between 1 and 100 then Speed end as regulation,
+  case when Operation = 2 then null when Operation in (1, 3) then case Oneway when 'FT' then 'forward' when 'TF' then 'backward' else 'one_way' end else 'unknown' end as own from (
+  select * exclude geom, case when not ST_IsEmpty(geom) then ST_Force2D(geom) end as line from ST_Read('{dir}/roads.geojson')))
+  select *, unnest(case when posted is null and opposing is null then [{'mph': regulation, 'way': coalesce(own, 'unknown'), 'kind': 'regulation'}]
+  when posted is null then [{'mph': opposing, 'way': 'backward', 'kind': 'posted'}]
+  when opposing <> posted then [{'mph': posted, 'way': 'forward', 'kind': 'posted'}, {'mph': opposing, 'way': 'backward', 'kind': 'posted'}]
+  else [{'mph': posted, 'way': coalesce(own, case when opposing = posted then 'both' when Op_Dir_SL = 999 then 'forward' else 'unknown' end), 'kind': 'posted'}] end, recursive := true) from r
+
+columns:
+  source_record_id: OBJECTID || if(way = 'backward' and Operation = 2, ':opposing', '')
+  road_ref: "case Route_System when 'I' then 'I-' || Route_Number when 'US' then 'US-' || Route_Number when 'SR' then 'MA-' || Route_Number end"
+  route_id: route_id
+  route_from: from_measure                # miles
+  route_to: to_measure
+  direction: way
+  road_type: "case when Operation in (1, 3) then 'one_way' when Operation = 2 then 'two_way' end"      # Facility 15 and 18, by their places ramps, are in no code list; the code is in extra
+  functional_class: >-
+    case F_F_Class when 1 then 'interstate' when 2 then 'other_freeway_expressway' when 3 then 'other_principal_arterial' when 4 then 'minor_arterial'
+    when 5 then 'major_collector' when 6 then 'minor_collector' when 7 then 'local' end
+  functional_class_original: F_F_Class::varchar
+  length_source_m: Length * 1609.344
+  year: "2025"                            # the file of the end of the year
+  geometry: line
+
+extra:
+  limit_source: kind
+  regulation_mph: case when kind = 'posted' then regulation end
+  segment_id: Rd_Seg_ID
+  facility_code: Facility
+  route_direction: nullif(Route_Direction, '')
+  lanes: nullif(Num_Lanes, 0)
+  opposing_lanes: nullif(Opp_Lanes, 0)
+  jurisdiction_code: nullif(Jurisdictn, '')
+  surface_code: Surface_Tp
+  surface_width_ft: nullif(Surface_Wd, 0)
+  median_code: Med_Type
+
+flags:
+  # No posted limit is known and the row has the regulation's. Where the file has both, on 52,002 rows, they differ on 19,161
+  regulation_only: kind = 'regulation'
+
+tables:
+  speed_limits:
+    where: mph is not null and line is not null    # the server draws no line for sections of a few millimetres
+    unit: mph
+    value: mph::varchar
+    # "Speed limit as posted on signs", and "Regulatory speed limit", by the state's regulations: an order for the road, which `posted` includes. It is no general limit: it has 10 to 65 mph on every class of road. extra.limit_source tells the two apart, and so does the flag regulation_only
+    basis: "'posted'"
+    valid_range: [5, 65]
+
+areas: {US-MA: }
+
+expected:                                 # counted in the file with Python: lines with a posted limit, plus those with another one the other way, with only that, with only a regulation, less the 279 rows of sections of a few millimetres that have no line
+  speed_limits: {rows: select 91962 + 2516 + 29 + 31082 - 279}
+
+# There is no second open copy of this edition; the state's GIS office offers one of 2017. On 2026-12-22 the file was compared whole with the
+# rows that the department's map server had given a day earlier: 123,177 of 123,177 lines have the same limits, and the server had 2 more.
+sample:
+  where: "source_record_id not like '%:%' and extra->>'limit_source' = 'posted'"
+  against: the same file read as text, without GDAL (see the comment in the config)
+  max_offset_m: 0.05
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'Speed_Lim', ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) from (select rtrim(l, ',')::json as f
+    from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')
+    where f->'properties'->>'OBJECTID' in ({ids})

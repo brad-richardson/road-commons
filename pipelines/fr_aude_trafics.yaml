@@ -1,0 +1,53 @@
+# Aude, mean daily traffic of 2025 (MJA) on the counted sections of the département's roads, all vehicles. The file has every year since 2014; only
+# the newest is converted.
+id: fr_aude_trafics
+
+# data.gouv.fr's own exports, linked in its record: of the publisher's csv, and of its GeoJSON as map tiles. The département's portal closes /api/ to scripts.
+fetch:
+  method: file
+  files:
+    sections.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/0743e7a3-a2df-49fb-8ff2-706dd22f1bc9.parquet
+    second.pmtiles: https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/6d8c5d77-a683-45fc-b766-f576a22e5d53.pmtiles
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/comptages-routiers-sur-section-de-voirie-departementale-de-laude/", says: ['"license": "lov2"', '0743e7a3-a2df-49fb-8ff2-706dd22f1bc9', '6d8c5d77-a683-45fc-b766-f576a22e5d53']}
+  publisher_page.html: {url: "https://opendata.aude.fr/explore/dataset/cd11_comptage_sections/", says: ['ETALAB-Licence-Ouverte-v2.0.pdf', 'cd11_comptage_sections']}
+
+read: select *, ST_GeomFromGeoJSON("Geo Shape") as line from '{dir}/sections.parquet' where "Annee_comptage" = 2025
+
+columns:
+  source_record_id: "\"SECTION_INDICE\"::int"
+  road_ref: "regexp_replace(\"Route\", '^\\d+ ([A-Z]+)0*', '\\1')"
+  route_id: "\"Route\""
+  # The publisher does not say whether this is one or both directions. The file has a code, Sens, and nobody explains it; it is in `extra`.
+  direction: "'unknown'"
+  year: "\"Annee_comptage\"::int"
+  geometry: line
+
+extra:
+  from_point: "concat_ws('+', \"PR début\", \"ABS début\"::int)"   # reference point + metres
+  to_point: "concat_ws('+', \"PR fin\", \"ABS fin\"::int)"
+  sens_code: "\"Sens\""
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: "\"MJA\"::int::varchar"
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      heavy_share_pct: "\"Poids_lourds\""
+
+areas: {FR-11: }
+
+expected:
+  traffic: {rows: "select count(distinct section_indice) from ST_Read('{dir}/second.pmtiles') where annee_comptage = 2025"}
+
+sample:                                   # map tiles cut the lines at their edges and round them to about 2 m
+  against: the map tiles made from the publisher's GeoJSON file
+  max_offset_m: 5
+  by_shape: true
+  sql: >-
+    select section_indice::varchar as id, any_value(mja)::varchar, ST_Transform(ST_Collect(flatten(list(list_transform(ST_Dump(geom::geometry), lambda d: d.geom)))), 'EPSG:3857', 'EPSG:4326') from ST_Read('{dir}/second.pmtiles')
+    where annee_comptage = 2025 and section_indice::varchar in ({ids}) group by 1

@@ -1,0 +1,84 @@
+# United States, National Bridge Inventory as of June 2025: lanes on each bridge (item 28A) and the width of the road that leads to it (item 32), at a point. A second table of the pages of us_fhwa_nbi_2025; the guide, and what was found about the places, stand there.
+# Item 28A, lanes: all lanes "striped or otherwise operated as a full width traffic lane for the entire length of the structure", "independent of directionality of usage (i.e., a 1-lane bridge carrying 2-directional traffic is still considered to carry only one lane)".
+# On a bridge with one way of traffic (item 102 = 1) they are the lanes of that direction. It is the bridge that has them; the road beside it can have more or fewer. Two-way bridges have the number of lanes that we have for the road on 90% of 361,762.
+# Item 32, approach roadway width, m: "the normal width of usable roadway approaching the structure", with "the width of traffic lanes and the widths of shoulders" that carry traffic, without medians, and without "unstabilized grass or dirt". So it is
+# the road's width and not the bridge's: road_width_m. Where HPMS has lanes and lane width for the same two-way road (90,540 bridges) it is between their product and 7.5 m more on 79%, 90% on collectors, and less on 9%.
+# The width of the bridge itself, curb to curb (item 51; 0 where the road runs on fill over a culvert), is only in `extra`, and so is what the bridge's deck is covered with (item 108A): neither is the road's.
+# Weights and heights are in tables of their own, which stay private: us_fhwa_nbi_2025_postings and us_fhwa_nbi_2025_clearances.
+id: us_fhwa_nbi_2025_attributes
+
+raw_of: us_fhwa_nbi_2025                 # the same pages, downloaded once
+
+read: >-
+  with pages as (select from_json(f->'properties', '{"OBJECTID":"BIGINT","STATE_CODE_001":"VARCHAR","STRUCTURE_NUMBER_008":"VARCHAR","ROUTE_PREFIX_005B":"VARCHAR","SERVICE_LEVEL_005C":"VARCHAR","ROUTE_NUMBER_005D":"VARCHAR","COUNTY_CODE_003":"VARCHAR",
+  "FEATURES_DESC_006A":"VARCHAR","FACILITY_CARRIED_007":"VARCHAR","LOCATION_009":"VARCHAR","MIN_VERT_CLR_010":"DOUBLE","KILOPOINT_011":"DOUBLE","LRS_INV_ROUTE_013A":"VARCHAR","OWNER_022":"VARCHAR","FUNCTIONAL_CLASS_026":"VARCHAR","YEAR_BUILT_027":"INTEGER",
+  "TRAFFIC_LANES_ON_028A":"VARCHAR","TRAFFIC_LANES_UND_028B":"VARCHAR","ADT_029":"BIGINT","YEAR_ADT_030":"INTEGER","APPR_WIDTH_MT_032":"DOUBLE","MEDIAN_CODE_033":"VARCHAR","OPEN_CLOSED_POSTED_041":"VARCHAR","SERVICE_ON_042A":"VARCHAR","SERVICE_UND_042B":"VARCHAR",
+  "STRUCTURE_LEN_MT_049":"DOUBLE","ROADWAY_WIDTH_MT_051":"DOUBLE","DECK_WIDTH_MT_052":"DOUBLE","VERT_CLR_OVER_MT_053":"DOUBLE","VERT_CLR_UND_REF_054A":"VARCHAR","VERT_CLR_UND_054B":"DOUBLE","POSTING_EVAL_070":"VARCHAR","DATE_OF_INSPECT_090":"VARCHAR","PARALLEL_STRUCTURE_101":"VARCHAR",
+  "TRAFFIC_DIRECTION_102":"VARCHAR","YEAR_RECONSTRUCTED_106":"INTEGER","SURFACE_TYPE_108A":"VARCHAR","PERCENT_ADT_TRUCK_109":"INTEGER"}') as p, (f->'geometry'->'coordinates'->>0)::double as x, (f->'geometry'->'coordinates'->>1)::double as y
+  from (select unnest(features) as f from read_json('{dir}/bridges.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  counties as (select f->'properties'->>'GEOID' as fips, ST_GeomFromGeoJSON(f->'geometry') as outline from (select unnest(features) as f from read_json('{dir}/counties.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  b as (select p.*, case when abs(x) > 1 and abs(y) > 1 then ST_Point(x, y) end as geom, row_number() over (partition by p.STRUCTURE_NUMBER_008 order by p.OBJECTID) as nth from pages),
+  near as (select OBJECTID, coalesce(bool_or(fips = STATE_CODE_001 || COUNTY_CODE_003), false) as in_own from b join counties on ST_DWithin(geom, outline, 0.005) group by 1),
+  known as (select list(fips order by fips) as all_fips from counties)
+  select b.*, nullif(ltrim(ROUTE_NUMBER_005D, '0'), '') as number, geom is not null and (in_own is null or (not in_own and list_contains(all_fips, STATE_CODE_001 || COUNTY_CODE_003))) as out_of_place
+  from b left join near using (OBJECTID), known where geom is not null and SERVICE_ON_042A not in ('2', '3') and OPEN_CLOSED_POSTED_041 <> 'G'
+
+columns:
+  source_record_id: concat_ws(':', STATE_CODE_001, trim(STRUCTURE_NUMBER_008), case when nth > 1 then nth end)
+  county: STATE_CODE_001 || COUNTY_CODE_003
+  road_name: nullif(trim(FACILITY_CARRIED_007), '')
+  road_ref: "case ROUTE_PREFIX_005B when '1' then 'I-' || number when '2' then 'US-' || number when '3' then right(area, 2) || '-' || number end"   # item 5B and 5D
+  route_id: "case when regexp_matches(LRS_INV_ROUTE_013A, '[1-9A-Za-z]') then trim(LRS_INV_ROUTE_013A) end"      # item 13, the state's route in HPMS
+  route_from: "case when regexp_matches(LRS_INV_ROUTE_013A, '[1-9A-Za-z]') and KILOPOINT_011 > 0 then KILOPOINT_011 end"   # item 11, km
+  direction: "case TRAFFIC_DIRECTION_102 when '1' then 'one_way' when '2' then 'both' when '3' then 'both' else 'unknown' end"
+  road_type: "case when SERVICE_LEVEL_005C = '7' then 'ramp' end"
+  functional_class: >-
+    case when FUNCTIONAL_CLASS_026 in ('01', '11') then 'interstate' when FUNCTIONAL_CLASS_026 = '12' then 'other_freeway_expressway' when FUNCTIONAL_CLASS_026 in ('02', '14') then 'other_principal_arterial'
+    when FUNCTIONAL_CLASS_026 in ('06', '16') then 'minor_arterial' when FUNCTIONAL_CLASS_026 = '07' then 'major_collector' when FUNCTIONAL_CLASS_026 = '08' then 'minor_collector' when FUNCTIONAL_CLASS_026 = '17' then 'collector'
+    when FUNCTIONAL_CLASS_026 in ('09', '19') then 'local' end
+  functional_class_original: FUNCTIONAL_CLASS_026     # item 26: 01 to 09 rural, 11 to 19 urban
+  year: "2025"
+  geometry: geom
+
+flags:
+  place_doubtful: out_of_place
+  closed: OPEN_CLOSED_POSTED_041 = 'K'
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "case when TRAFFIC_DIRECTION_102 in ('2', '3') then nullif(try_cast(TRAFFIC_LANES_ON_028A as int), 0) end", valid_range: [1, 20], one_value: false}   # two lanes are the plain truth on most roads
+      lanes_one_direction: {value: "case when TRAFFIC_DIRECTION_102 = '1' then nullif(try_cast(TRAFFIC_LANES_ON_028A as int), 0) end", valid_range: [1, 12], one_value: false}
+      road_width_m: {value: "nullif(APPR_WIDTH_MT_032, 0)", unit: m, valid_range: [2, 60], one_value: false}
+    extra:
+      bridge: trim(STRUCTURE_NUMBER_008)
+      crosses: nullif(trim(FEATURES_DESC_006A), '')
+      place: nullif(trim(LOCATION_009), '')
+      inspected: "case when regexp_matches(DATE_OF_INSPECT_090, '^[0-9]{3,4}$') and DATE_OF_INSPECT_090[:-3]::int between 1 and 12 then '20' || right(DATE_OF_INSPECT_090, 2) || '-' || lpad(DATE_OF_INSPECT_090[:-3], 2, '0') end"   # item 90, month and year
+      bridge_width_curb_to_curb_m: nullif(ROADWAY_WIDTH_MT_051, 0)    # item 51
+      bridge_deck_width_m: nullif(DECK_WIDTH_MT_052, 0)               # item 52, from edge to edge
+      bridge_length_m: nullif(STRUCTURE_LEN_MT_049, 0)
+      bridge_wearing_surface: "case SURFACE_TYPE_108A when '0' then 'none, bare deck' when '1' then 'monolithic concrete' when '2' then 'integral concrete' when '3' then 'latex concrete' when '4' then 'low slump concrete' when '5' then 'epoxy' when '6' then 'bituminous' when '7' then 'wood' when '8' then 'gravel' when '9' then 'other' end"
+      bridge_median: "case MEDIAN_CODE_033 when '1' then 'open' when '2' then 'closed, no barrier' when '3' then 'closed, barrier' end"   # item 33
+      one_lane_for_both_ways: "case when TRAFFIC_DIRECTION_102 = '3' then true end"
+      side_of_pair: "case PARALLEL_STRUCTURE_101 when 'R' then 'right' when 'L' then 'left' end"
+      built: YEAR_BUILT_027
+      rebuilt: nullif(YEAR_RECONSTRUCTED_106, 0)
+
+areas: {US-AL: '01', US-AK: '02', US-AZ: '04', US-AR: '05', US-CA: '06', US-CO: '08', US-CT: '09', US-DE: '10', US-DC: '11', US-FL: '12', US-GA: '13', US-HI: '15', US-ID: '16', US-IL: '17', US-IN: '18', US-IA: '19', US-KS: '20', US-KY: '21', US-LA: '22', US-ME: '23', US-MD: '24', US-MA: '25', US-MI: '26', US-MN: '27', US-MS: '28', US-MO: '29', US-MT: '30', US-NE: '31', US-NV: '32', US-NH: '33', US-NJ: '34', US-NM: '35', US-NY: '36', US-NC: '37', US-ND: '38', US-OH: '39', US-OK: '40', US-OR: '41', US-PA: '42', US-RI: '44', US-SC: '45', US-SD: '46', US-TN: '47', US-TX: '48', US-UT: '49', US-VT: '50', US-VA: '51', US-WA: '53', US-WV: '54', US-WI: '55', US-WY: '56', US-VI: '78'}
+
+expected:   # all states together: 621,005, 524,736, 95,881, 620,069 (rows, and in range lanes, lanes_one_direction, road_width_m; below, with those out of range), counted with Python alone in the same pages, handback/p-bridges/count.py
+  road_attributes:
+    rows: "select count(*) from (select f->'properties' as p, f->'geometry'->'coordinates' as g from (select unnest(features) as f from read_json('{dir}/bridges.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where abs((g->>0)::double) > 1 and abs((g->>1)::double) > 1 and p->>'OPEN_CLOSED_POSTED_041' <> 'G' and (try_cast(p->>'TRAFFIC_LANES_ON_028A' as int) > 0 and p->>'TRAFFIC_DIRECTION_102' in ('1', '2', '3') or (p->>'APPR_WIDTH_MT_032')::double > 0)"
+    values:
+      lanes: "select count(*) from (select f->'properties' as p, f->'geometry'->'coordinates' as g from (select unnest(features) as f from read_json('{dir}/bridges.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where abs((g->>0)::double) > 1 and abs((g->>1)::double) > 1 and p->>'OPEN_CLOSED_POSTED_041' <> 'G' and try_cast(p->>'TRAFFIC_LANES_ON_028A' as int) > 0 and p->>'TRAFFIC_DIRECTION_102' in ('2', '3')"
+      lanes_one_direction: "select count(*) from (select f->'properties' as p, f->'geometry'->'coordinates' as g from (select unnest(features) as f from read_json('{dir}/bridges.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where abs((g->>0)::double) > 1 and abs((g->>1)::double) > 1 and p->>'OPEN_CLOSED_POSTED_041' <> 'G' and try_cast(p->>'TRAFFIC_LANES_ON_028A' as int) > 0 and p->>'TRAFFIC_DIRECTION_102' = '1'"
+      road_width_m: "select count(*) from (select f->'properties' as p, f->'geometry'->'coordinates' as g from (select unnest(features) as f from read_json('{dir}/bridges.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where abs((g->>0)::double) > 1 and abs((g->>1)::double) > 1 and p->>'OPEN_CLOSED_POSTED_041' <> 'G' and (p->>'APPR_WIDTH_MT_032')::double > 0"
+
+sample:
+  against: the publisher's live service, asked again by the number of the bridge
+  max_offset_m: 0.01
+  requests:
+    live: {key: "'''' || (extra->>'bridge') || ''''", url: https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0/query, params: {f: geojson, outSR: 4326, outFields: "STATE_CODE_001,STRUCTURE_NUMBER_008,TRAFFIC_LANES_ON_028A,TRAFFIC_DIRECTION_102,APPR_WIDTH_MT_032", where: "STRUCTURE_NUMBER_008 in ({ids})"}}
+  sql: >-
+    select * from (select concat_ws(':', p->>'STATE_CODE_001', trim(p->>'STRUCTURE_NUMBER_008')) as id, concat_ws('; ', case when p->>'TRAFFIC_DIRECTION_102' in ('2', '3') then 'lanes=' || nullif(try_cast(p->>'TRAFFIC_LANES_ON_028A' as int), 0) end, case when p->>'TRAFFIC_DIRECTION_102' = '1' then 'lanes_one_direction=' || nullif(try_cast(p->>'TRAFFIC_LANES_ON_028A' as int), 0) end, 'road_width=' || nullif((p->>'APPR_WIDTH_MT_032')::double, 0)), case when abs((g->'coordinates'->>0)::double) > 1 then ST_GeomFromGeoJSON(g) end from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) f from read_json('{live}', columns={features: 'JSON[]'})))) where id in ({ids})

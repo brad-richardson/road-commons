@@ -1,0 +1,75 @@
+# Sao Paulo state, mean daily volume at the permanent counters of the roads department, drawn on the road section each counter stands in. The file
+# is still named 2024 but holds 2020 to 2025. A row is one counter with its newest year; the years before are in extra.
+# Technical note: loops in the road, readings every 15 minutes; motorcycles are left out, missing or odd readings are replaced by the site's mean.
+id: br_dersp_vdm
+extensions: [excel]
+
+fetch:
+  method: file
+  files:
+    sections.zip: https://dersp.der.sp.gov.br/WebSite/Arquivos/DadosAbertos/VDM/VDM/Shapefiles%20-%20VDM%202024.zip
+    table.xlsx: https://dersp.der.sp.gov.br/WebSite/Arquivos/DadosAbertos/VDM/VDM/VDM_2024.xlsx
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://dadosabertos.sp.gov.br/dataset/volume-diario-medio-das-rodovias-vdm", says: ['Creative Commons Attribution 4.0']}
+
+# Volumes come from the workbook, lines from the shapefile, joined by road and km of the counter: the shapefile lacks some totals, and its commercial
+# column of 2020 holds the name of the operator. The counter at km 117 of SP055 has the code and kilometres of its neighbour in the workbook; it gets the
+# shapefile's code and no kilometres.
+read: >-
+  with t as (select *, [try_cast(c12 as int), try_cast(c15 as int), try_cast(c18 as int), try_cast(c21 as int), try_cast(c24 as int), try_cast(c27 as int)] as total,
+  [try_cast(c11 as int), try_cast(c14 as int), try_cast(c17 as int), try_cast(c20 as int), try_cast(c23 as int), try_cast(c26 as int)] as heavy
+  from read_xlsx('{dir}/table.xlsx', all_varchar=true, header=false, range='A3:AA71') x(c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c23, c24, c25, c26, c27))
+  select total, heavy, replace(c1, ' ', '') as road, c2 as name, c3::double as counter_km, c4 as between_towns, Subtrecho as section,
+  case when c3::double < c7::double + 1 then c6::double end as from_km, case when c3::double < c7::double + 1 then c7::double end as to_km,
+  c8 as operator, ST_Force2D(s.geom) as line, list_max(list_filter([1, 2, 3, 4, 5, 6], lambda y: total[y] is not null)) as last
+  from t left join ST_Read('/vsizip/{dir}/sections.zip/090201 Shapefiles VDM/subtrechos_VDM2025.shp') s on replace(s.SP, ' ', '') = replace(c1, ' ', '') and abs(s.Km - c3::double) < 0.1
+
+columns:
+  source_record_id: section
+  road_name: name
+  road_ref: road
+  route_id: section
+  route_from: from_km
+  route_to: to_km
+  direction: "'unknown'"                  # not stated; at three places the state's other counters give this much for both directions together
+  length_source_m: (to_km - from_km) * 1000
+  year: 2019 + last
+  geometry: line
+
+extra:
+  counter_km: round(counter_km, 2)
+  between: between_towns
+  operator: operator                    # DER or a concessionaire
+  commercial_vehicles_per_day: heavy[last]
+  volume_2020: total[1]
+  volume_2021: total[2]
+  volume_2022: total[3]
+  volume_2023: total[4]
+  volume_2024: total[5]
+  without_motorcycles: "true"
+
+flags:
+  previous_year: last < 6                 # nine of 2024 and one of 2022
+
+tables:
+  traffic:
+    where: last is not null
+    unit: vehicles/day
+    value: total[last]::varchar
+    basis: "'counted'"
+    valid_range: [1, 300000]
+
+areas: {BR-SP: }
+
+expected:                                 # rows of the workbook with a volume
+  traffic: {rows: select 69}
+
+sample:
+  against: the attribute table of the publisher's shapefile (light and commercial vehicles added up); the lines are only read a second time
+  max_offset_m: 0.05
+  where: source_record_id <> '324SPE6211'   # its volumes of 2025 are missing in the shapefile
+  sql: >-
+    select Subtrecho, coalesce(try_cast("2025_Passe" as int) + try_cast("2025_Comer" as int), try_cast("2024_Passe" as int) + try_cast("2024_Comer" as int),
+    try_cast("2022_Passe" as int) + try_cast("2022_Comer" as int))::varchar, ST_Force2D(geom)
+    from ST_Read('/vsizip/{dir}/sections.zip/090201 Shapefiles VDM/subtrechos_VDM2025.shp')

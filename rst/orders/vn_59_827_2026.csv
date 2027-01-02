@@ -1,0 +1,716 @@
+page,number,road,road_ref,branch,section,place,class_plain,class_mountain,class_other,length_km,width_m,roadbed_m,lanes,surface,note,text,second
+1,I.1,Quốc lộ 1,,,Đoạn: Km2215+261-Km2217+546,,III,,,2.285,"7,70-14,50",,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,"2.285|7,70-14,50|1||"
+1,I.2,Quốc lộ 1,,,Đoạn: Km2239+770-Km2253+347 (đã có tuyến tránh thành phố Cà Mau cũ),,III,,,13.577,"11,00-14,00",,2,,"Đường 2 chiều, mỗi chiều 2 làn xe",,"13.577|11,00-14,00|2||"
+2,II.1,Quốc lộ Quản lộ Phụng Hiệp,,,Đoạn từ: Km51+950 - Km101+954,,,,,46.27,"9,0-11,0",,2,,"Đường 2 chiều, mỗi chiều 2 làn xe",,"46.27|9,0-11,0|2||"
+2,II.2,Quốc lộ Quản lộ Phụng Hiệp,,,Nút giao Ninh Quới,,,,,1.42,7.00,,,,,,1.42|7.00|||
+2,II.3,Quốc lộ Quản lộ Phụng Hiệp,,,Đoạn từ: Km101+954 - Km111+740,,,,,9.79,"9,0-22,0",,2,,"Đường 2 chiều, mỗi chiều 2 làn xe",,"9.79|9,0-22,0|2||"
+8,III.1,Quốc lộ 63,,,Đoạn: Km110+100-Km114+629,,III,,,3.880,15.0,,,,,,3.880|15.0|||
+8,III.2,Quốc lộ 63,,,"Đoạn: Km110+323,27-Km112+782,59 (tuyến tránh thành phố Cà Mau cũ)",,III,,,3.335,15.0,,,,,,3.335|15.0|||
+8,IV.1,Quốc lộ Hành lang ven biển phía Nam,,,Đoạn: Km10+000-Km52+138,,III,,,42.138,"8,0-14,0",,2,,"Đường 2 chiều, mỗi chiều 2 làn xe",,"42.138|8,0-14,0|2||"
+10,V.1,Tuyến đường Võ Văn Kiệt (ĐT.984B),ĐT.984B,,,,III,,,10.620,11,12,,BTN,Không lắp đặt biển hạn chế tải trọng,"Điểm đầu giao đường Mậu Thân (Vòng xoay Vành đai 2 (tỉnh Cà Mau), điểm cuối cổng KCN Khí điện đạm, mặt đường BTN rộng 11m (bao gồm cả lề gia cố mỗi bên rộng 2m), nền đường rộng 12m",10.620|11||BTN|12
+10,V.2.1,Tuyến đường Bờ Nam Sông Đốc (ĐT.985D),ĐT.985D,,Đoạn 1: Km0+000- Km16+604,,IV,,,16.604,"7,0","9,0",,,,"Mặt đường rộng 7,0m (lề gia cố mỗi bên rộng 0,5m), nền đường rộng 9,0m, đạt tiêu chuẩn đường cấp IV","16.604|7,0|||9,0"
+10,V.2.2,Tuyến đường Bờ Nam Sông Đốc (ĐT.985D),ĐT.985D,,"Đoạn 2: Km16+604- Km20+630,48",,,,Đường phố chính đô thị,4.026,"10,5x2",,,,,"Mặt đường mỗi bên rộng 10,5m x 2 bên + dãy phân cách giữa rộng 3m + vỉa hè mỗi bên rộng 8m x 2 bên - Đường phố chính đô thị","4.026|10,5x2|||"
+11,V.2.3,Tuyến đường Bờ Nam Sông Đốc (ĐT.985D),ĐT.985D,,"Đoạn 3: Km20+630,48- Km23+146",,,,Đường phố chính đô thị,2.516,"7,5x2",,,,,"Mặt đường mỗi bên rộng 7,5m x 2 bên + vỉa hè mỗi bên rộng 8m x 2 bên - Đường phố chính đô thị","2.516|7,5x2|||"
+11,V.3,Tuyến đường Trục Đông Tây (ĐT.988B),ĐT.988B,,,,IV,,,43.952,"5,5","9,0",,láng nhựa,Không lắp đặt biển hạn chế tải trọng,"Điểm đầu Quốc lộ 1 (Rau Dừa - xã Hưng Mỹ), điểm cuối xã Tân Thuận, mặt đường láng nhựa rộng 5,5m (lề gia cố mỗi bên rộng 0,5m), nền đường rộng 9,0m","43.952|5,5||láng nhựa|9,0"
+11,V.4,Tuyến đường Tắc Thủ - Vàm Đá Bạc (ĐT.985C),ĐT.985C,,,,IV,,,29.152,"7,0","9,0",,láng nhựa,Không lắp đặt biển hạn chế tải trọng,"Điểm đầu giao đường Võ Văn Kiệt, điểm cuối giao đường ven biển (cống Đá Bạc), mặt đường láng nhựa rộng 7,0m (lề gia cố mỗi bên rộng 0,5m), nền đường rộng 9,0m","29.152|7,0||láng nhựa|9,0"
+11,V.5,Tuyến đường giao thông kết nối Đầm Thị Tường (ĐT.985E),ĐT.985E,,,,IV,,,2.937,"7,0","9,0",,láng nhựa,Không lắp đặt biển hạn chế tải trọng,"Điểm đầu giao đường Bờ Nam Sông Đốc, điểm cuối Đầm Thị Tường, mặt đường láng nhựa rộng 7,0m (lề gia cố mỗi bên rộng 0,5m), nền đường rộng 9,0m","2.937|7,0||láng nhựa|9,0"
+11,V.6,Cầu sông Ông Đốc và đường vào cầu,,,,,,,Đường phố chính đô thị,1.429,,,,,Không lắp đặt biển hạn chế tải trọng,"Điểm đầu giao đường Bờ Nam Sông Đốc, điểm cuối bờ Bắc Sông Đốc, bắc qua sông Ông Đốc thuộc xã Sông Đốc tỉnh Cà Mau kết nối giao thông bờ Nam với bờ Bắc Sông Đốc; chiều rộng mặt cầu 13m,",1.429||||
+11,V.7.1,Tuyến đường Cà Mau - Đầm Dơi (Từ đường Hải Thượng Lãn Ông đến cầu Hòa Trung),,,Đoạn 1: Km0+000- Km2+700,,,,Đường chính khu vực,2.700,8x2,,,,,"Mặt đường mỗi bên rộng 8m x 02 bên + dãy phân cách giữa rộng 3m + vỉa hè 01 bên rộng 5,5m + 01 bên rộng 3m",2.700|8x2|||
+11,V.7.2,Tuyến đường Cà Mau - Đầm Dơi (Từ đường Hải Thượng Lãn Ông đến cầu Hòa Trung),,,Đoạn 2: Km2+700 - Km8+760,,IV,,,6.060,"7,0","9,0",,đá dăm nhựa,,"Mặt đường đá dăm nhựa, rộng 7,0m (lề gia cố mỗi bên rộng 0,5m), nền đường rộng 9,0m","6.060|7,0||đá dăm nhựa|9,0"
+12,V.8,Tuyến đường từ đường hành lang ven biển phía Nam đến cầu 7 Kênh (ĐT.984D),ĐT.984D,,,,V,,,7.877,"5,5","7,5",,láng nhựa,- Tải trọng khai thác đường trục 10 tấn - Tải trọng khai thác cầu trên tuyến 13 tấn (tải trọng toàn phần),"Điểm đầu giao đường Hành lang ven biển phía Nam, điểm cuối cầu kênh 7 kênh, mặt đường láng nhựa rộng 5,5m (lề gia cố mỗi bên rộng 0,5m), nền đường rộng 7,5m","7.877|5,5||láng nhựa|7,5"
+12,V.9,Tuyến đường Hai Mùa dọc Kênh Bảy Kênh (ĐT.984D),ĐT.984D,,,,VI,,,6.120,"4,5","6,0",,BTCT,- Tải trọng khai thác đường trục 10 tấn Không có cầu trên tuyến,"Điểm đầu giao đường T11 (ĐT.984C), điểm cuối giao với tuyến đường từ đường hành lang ven biển phía Nam đến Cầu Kênh Bảy Kênh, mặt đường BTCT rộng 4,5m, nền đường rộng 6,0m","6.120|4,5||BTCT|6,0"
+12,V.10.1,Tuyến đường Tắc Thủ - Rạch Ráng - Sông Đốc (ĐT.985B),ĐT.985B,,Đoạn 1: Km0+000- Km0+750,,III,,,0.750,9,12,,,Không lắp đặt biển hạn chế tải trọng,Mặt đường rộng 9m (bao gồm lề gia cố mỗi bên 1m) nền đường rộng 12m,0.750|9|||12
+12,V.10.2,Tuyến đường Tắc Thủ - Rạch Ráng - Sông Đốc (ĐT.985B),ĐT.985B,,Đoạn 2: Km0+750 - Km2+610,,VI,,,1.860,"5,5","6,5",,,Tải Trọng khai thác đường trục 10 tấn,"Mặt đường rộng 5,5m (Khi đưa vào sử dụng, mặt đường rộng 3,5m, trong quá trình khai thác, phần lề đường gia cố được sửa chữa mỗi bên rộng 1m) nền đường rộng 6,5m","1.860|5,5|||6,5"
+13,V.10.3,Tuyến đường Tắc Thủ - Rạch Ráng - Sông Đốc (ĐT.985B),ĐT.985B,,Đoạn 3: Km2+610 - Km21+000,,VI,,,18.390,"5,5","6,5",,,- Tải trọng khai thác đường toàn phần 13 tấn - Tải trọng khai thác cầu trên tuyến 13 tấn (tải trọng toàn phần),"Mặt đường rộng 5,5m (Khi đưa vào sử dụng, mặt đường rộng 3,5m, trong quá trình khai thác, phần lề đường gia cố được sửa chữa mỗi bên rộng 1m) nền đường rộng 6,5m","18.390|5,5|||6,5"
+13,V.10.4,Tuyến đường Tắc Thủ - Rạch Ráng - Sông Đốc (ĐT.985B),ĐT.985B,,Đoạn 4: Km21+000 - Km21+873,,,,Đường chính khu vực,0.873,16,,,,Không lắp đặt biển hạn chế tải trọng,"Mặt đường rộng 16m (đường đôi, mặt đường rộng mỗi bên 8m x 2 bên + dãy phân cách giữa rộng 2m + vĩa hè mỗi bên rộng 4m x 2 bên) đường chính khu vực",0.873|16|||
+13,V.10.5,Tuyến đường Tắc Thủ - Rạch Ráng - Sông Đốc (ĐT.985B),ĐT.985B,,Đoạn 5: Km21+873 - Km33+000,,VI,,,11.127,"5,5","6,5",,,- Tải trọng khai thác đường toàn phần 13 tấn - Tải trọng khai thác cầu trên tuyến 13 tấn (tải trọng toàn phần),"Mặt đường rộng 5,5m (Khi đưa vào sử dụng, mặt đường rộng 3,5m, trong quá trình khai thác, phần lề đường gia cố được sửa chữa mỗi bên rộng 1m) nền đường rộng 6,5m","11.127|5,5|||6,5"
+13,V.10.6,Tuyến đường Tắc Thủ - Rạch Ráng - Sông Đốc (ĐT.985B),ĐT.985B,,Đoạn 6: Km33+000 - Km36+671,,VI,,,3.670,"5,5","6,5",,,- Tải trọng khai thác đường trục 10 tấn (cấm Ô tô lớn hơn 13 tấn lưu thông trong khoảng thời gian từ 5h đến 21h),"Mặt đường rộng 5,5m (Khi đưa vào sử dụng, mặt đường rộng 3,5m, trong quá trình khai thác, phần lề đường gia cố được sửa chữa mỗi bên rộng 1m) nền đường rộng 6,5m","3.670|5,5|||6,5"
+14,V.11.1,Tuyến đường Tắc Thủ - U Minh - Khánh Hội (ĐT.984),ĐT.984,,Đoạn 1: Km0+000 - Km2+500,,VI,,,2.500,"5,5","6,5",,,- Tải trọng khai thác đường toàn phần 13 tấn - Tải trọng khai thác cầu trên tuyến 8 tấn (tải trọng toàn phần),"Mặt đường rộng 5,5m (Khi đưa vào sử dụng, mặt đường rộng 3,5m, trong quá trình khai thác, phần lề đường gia cố được sửa chữa mỗi bên rộng 1m) nền đường rộng 6,5m","2.500|5,5|||6,5"
+14,V.11.2,Tuyến đường Tắc Thủ - U Minh - Khánh Hội (ĐT.984),ĐT.984,,Đoạn 2: Km2+500- Km5+050,,IV,,,2.550,"7,0",9,,,Không lắp đặt biển hạn chế tải trọng,"Mặt đường rộng 7,0m ( lề gia cố mỗi bên 0,5m) nền đường rộng 9m (trùng với tuyến đường ĐT.985C).","2.550|7,0|||9"
+14,V.11.3,Tuyến đường Tắc Thủ - U Minh - Khánh Hội (ĐT.984),ĐT.984,,Đoạn 3: Km5+050 - Km9+130,,V,,,4.080,"6,0",8,,,- Tải trọng khai thác đường trục 10 tấn; cầu HL93,"Mặt đường rộng 6,0m nền đường rộng 8m. .","4.080|6,0|||8"
+14,V.11.4,Tuyến đường Tắc Thủ - U Minh - Khánh Hội (ĐT.984),ĐT.984,,Đoạn 4: Km9+130 - Km12+080,,IV,,,2.950,"8,0",10,,,- Tải trọng khai thác đường trục 10 tấn,"Mặt đường rộng 8,0m nền đường rộng 10m. .","2.950|8,0|||10"
+15,V.11.5,Tuyến đường Tắc Thủ - U Minh - Khánh Hội (ĐT.984),ĐT.984,,Đoạn 5: Km12+080 - Km18+100,,V,,,6.020,"5,5","7,5",,,- Tải trọng khai thác đường trục 10 tấn; cầu HL93,"Mặt đường rộng 5,5m nền đường rộng 7,5m. .","6.020|5,5|||7,5"
+15,V.11.6,Tuyến đường Tắc Thủ - U Minh - Khánh Hội (ĐT.984),ĐT.984,,Đoạn 6: Km18+100 - Km29+710,,V,,,11.610,"5,5","7,5",,,- Tải trọng khai thác đường toàn phần 13 tấn - Tải trọng khai thác cầu trên tuyến từ 8- 13 tấn (tải trọng toàn phần),"Mặt đường rộng 5,5m (bao gồm lề gia cố mỗi bên 0,5m) nền đường rộng 7,5m","11.610|5,5|||7,5"
+15,V.11.7,Tuyến đường Tắc Thủ - U Minh - Khánh Hội (ĐT.984),ĐT.984,,Đoạn 7: Km29+710 - Km46+665,,VI,,,16.955,"5,5","6,5",,,"- Tải trọng khai thác đường toàn phần 13 tấn - Tải trọng khai thác cầu trên tuyến từ 8- 13 tấn (tải trọng toàn phần) - Đang thi công nâng cấp, mở rộng đoạn từ Km31+547 đến cuối tuyến đạt tiêu chuẩn đường cấp IV đồng bằng.","Mặt đường rộng 5,5m (Khi đưa vào sử dụng, mặt đường rộng 3,5m, trong quá trình khai thác, phần lề đường gia cố được sửa chữa mỗi bên rộng 1m) nền đường rộng 6,5m","16.955|5,5|||6,5"
+16,V.12.1,Tuyến đường Đầm Dơi - Cái Nước - Cái Đôi Vàm (ĐT.986),ĐT.986,Đoạn Cái Nước - Cái Đôi Vàm (nhánh 1),,,V,,,22.330,"5,5","7,5",,láng nhựa,"- Tải trọng khai thác đường toàn phần 13 tấn - Tải trọng khai thác cầu trên tuyến 13 tấn (tải trọng toàn phần) - Đang thi công nâng cấp, mở rộng đạt tiêu chuẩn đường cấp IV đồng bằng.","Điểm đầu Quốc lộ 1, điểm cuối xã Cái Đôi Vàm, mặt đường láng nhựa rộng 5,5m, nền đường rộng 7,5m","22.330|5,5||láng nhựa|7,5"
+16,V.12.2*,Tuyến đường Đầm Dơi - Cái Nước - Cái Đôi Vàm (ĐT.986),ĐT.986,Đoạn Cái Nước - Đầm Dơi (nhánh 2),Đoạn 1: Km0+000 - Km0+400,,,,đường phố khu vực,0.400,14,,,,Không lắp đặt biển hạn chế tải trọng,"Mặt đường rộng 14m (đường đôi, mặt đường rộng mỗi bên 7m x 2 bên + dãy phân cách giữa rộng 2m + vĩa hè mỗi bên rộng 4m x 2 bên) đường phố gom",0.400|14|||
+17,V.12.2*,Tuyến đường Đầm Dơi - Cái Nước - Cái Đôi Vàm (ĐT.986),ĐT.986,Đoạn Cái Nước - Đầm Dơi (nhánh 2),Đoạn 2 Km0+400 - Km2+186,,VI,,,1.786,"5,5","6,5",,,- Tải trọng khai thác đường toàn phần 10 tấn - Tải trọng khai thác cầu trên tuyến 8 tấn (tải trọng toàn phần),"Mặt đường rộng 5,5m (Khi đưa vào sử dụng, mặt đường rộng 3,5m, trong quá trình khai thác, phần lề đường gia cố được sửa chữa mỗi bên rộng 1m) nền đường rộng 6,5m","1.786|5,5|||6,5"
+17,V.12.2*,Tuyến đường Đầm Dơi - Cái Nước - Cái Đôi Vàm (ĐT.986),ĐT.986,Đoạn Cái Nước - Đầm Dơi (nhánh 2),Đoạn 3: Km1+686 (lý trình cũ) - Km21+000,,VI,,,19.314,"3,5","6,5",,,- Tải trọng khai thác đường toàn phần 10 tấn - Tải trọng khai thác cầu trên tuyến từ 10 tấn đến 13 tấn (tải trọng toàn phần),"Mặt đường rộng từ 3,5m, nền đường rộng 6,5m","19.314|3,5|||6,5"
+18,V.13.1*,Tuyến đường Cà Mau - Thới Bình - U Minh (ĐT.983B),ĐT.983B,Đoạn Láng Trâm - Thới Bình,Đoạn 1: Km0+000 - Km0+180,,VI,,,0.180,"3,5","6,5",,láng nhựa,- Tải trọng khai thác đường toàn phần 10 tấn - Tải trọng khai thác cầu trên tuyến 8 tấn (tải trọng toàn phần),"Mặt đường láng nhựa rộng từ 3,5m, nền đường rộng 6,5m","0.180|3,5||láng nhựa|6,5"
+18,V.13.1*,Tuyến đường Cà Mau - Thới Bình - U Minh (ĐT.983B),ĐT.983B,Đoạn Láng Trâm - Thới Bình,Đoạn 2: Km0+180 - Km0+340,,VI,,,0.160,"5,5","7,5",,BTCT,- Tải trọng khai thác đường toàn phần 10 tấn,"Mặt đường BTCT rộng từ 5,5m, nền đường rộng 7,5m","0.160|5,5||BTCT|7,5"
+19,V.13.1*,Tuyến đường Cà Mau - Thới Bình - U Minh (ĐT.983B),ĐT.983B,Đoạn Láng Trâm - Thới Bình,Đoạn 3: Km0+340 - Km13+175,,VI,,,12.835,"3,5","6,5",,láng nhựa,- Tải trọng khai thác đường toàn phần 10 tấn - Tải trọng khai thác cầu trên tuyến 13 tấn (tải trọng toàn phần),"Mặt đường láng nhựa rộng từ 3,5m, nền đường rộng 6,5m","12.835|3,5||láng nhựa|6,5"
+19,V.13.1*,Tuyến đường Cà Mau - Thới Bình - U Minh (ĐT.983B),ĐT.983B,Đoạn Láng Trâm - Thới Bình,Đoạn 4: Km13+175- Km14+200,,VI,,,1.025,"5,5","6,5",,,- Tải trọng khai thác đường toàn phần 13 tấn,"Mặt đường rộng 5,5m (Khi đưa vào sử dụng, mặt đường rộng 3,5m, trong quá trình khai thác, phần lề đường gia cố được sửa chữa mỗi bên rộng 1m) nền đường rộng 6,5m","1.025|5,5|||6,5"
+19,V.13.1*,Tuyến đường Cà Mau - Thới Bình - U Minh (ĐT.983B),ĐT.983B,Đoạn Láng Trâm - Thới Bình,Đoạn 5: Km14+200- Km14+600,,,,đường phố khu vực,0.400,12,,,,Không lắp đặt biển hạn chế tải trọng,"Mặt đường rộng 12m (đường đôi, mặt đường rộng mỗi bên 6m x 2 bên + dãy phân cách giữa rộng 2m + vĩa hè mỗi bên rộng 4m x 2 bên) đường phố gom",0.400|12|||
+19,V.13.2,Tuyến đường Cà Mau - Thới Bình - U Minh (ĐT.983B),ĐT.983B,Đoạn Thới Bình - U Minh,,,V,,,10.776,"5,5","7,5",,láng nhựa,- Tải trọng khai thác đường toàn phần 13 tấn - Tải trọng khai thác cầu trên tuyến từ 8 tấn đến 18 tấn (tải trọng toàn phần),"Điểm đầu giao đường Hành lang ven biển phía Nam, điểm cuối giao nhau với đường Tắc Thủ - U Minh - Khánh Hội ĐT.984 tại Km18+000, mặt đường láng nhựa rộng 5,5m, lề gia cố mỗi bên rộng 0,5m, nền đường rộng từ 7,5m","10.776|5,5||láng nhựa|7,5"
+20,V.13.3*,Tuyến đường Cà Mau - Thới Bình - U Minh (ĐT.983B),ĐT.983B,Đoạn T29 - Đê Biển Tây,Đoạn 1: Km0+000 - Km8+300,,VI,,,8.300,"4,5","6,0",,BTCT,- Tải trọng khai thác đường toàn phần 13 tấn - Tải trọng khai thác cầu trên tuyến 13 tấn (tải trọng toàn phần),"Chiều rộng mặt đường BTCT rộng 4,5 m, nền đường rộng 6,0m","8.300|4,5||BTCT|6,0"
+20,V.13.3*,Tuyến đường Cà Mau - Thới Bình - U Minh (ĐT.983B),ĐT.983B,Đoạn T29 - Đê Biển Tây,Đoạn 2: Km8+300 - Km19+772,,VI,,,11.472,"4,5","6,0",,BTCT,- Tải trọng khai thác đường toàn phần 5 tấn - Tải trọng khai thác cầu trên tuyến 5 tấn (tải trọng toàn phần),"Chiều rộng mặt đường BTCT rộng 4,5 m, nền đường rộng 6,0m","11.472|4,5||BTCT|6,0"
+21,V.14.1,Tuyến đường Trí Phải - Thới Bình (ĐT983),ĐT.983,,Đoạn 1: Km0+000 - Km0+440,,VI,,,0.440,6,,,láng nhựa,- Tải trọng khai thác đường toàn phần 10 tấn,Mặt đường láng nhựa rộng từ 6m,0.440|6||láng nhựa|
+21,V.14.2,Tuyến đường Trí Phải - Thới Bình (ĐT983),ĐT.983,,Đoạn 2: Km0+440 - Km0+900,,VI,,,0.460,5,,,láng nhựa,- Tải trọng khai thác đường toàn phần 10 tấn,Mặt đường láng nhựa rộng từ 5m,0.460|5||láng nhựa|
+21,V.14.3,Tuyến đường Trí Phải - Thới Bình (ĐT983),ĐT.983,,Đoạn 3: Km0+900 - Km1+280,,VI,,,0.380,6,,,BTNN,- Tải trọng khai thác đường toàn phần 10 tấn,Mặt đường BTNN rộng từ 6m,0.380|6||BTNN|
+21,V.14.4,Tuyến đường Trí Phải - Thới Bình (ĐT983),ĐT.983,,Đoạn 4: Km1+280- Km1+500,,VI,,,0.220,"3,5-6",,,,- Tải trọng khai thác cầu toàn phần 8 tấn,"Đường vào cầu Cống Lầu mặt đường rộng từ 3,5m - 6m, mặt cầu Cống Lầu rộng 3,5m","0.220|3,5-6|||"
+21,V.14.5,Tuyến đường Trí Phải - Thới Bình (ĐT983),ĐT.983,,Đoạn 5: Km1+500- Km7+020,,VI,,,5.520,5,,,láng nhựa,- Tải trọng khai thác đường toàn phần 10 tấn - Tải trọng khai thác cầu trên tuyến từ 8 tấn đến 13 tấn (tải trọng toàn phần),Mặt đường láng nhựa rộng từ 5m,5.520|5||láng nhựa|
+22,V.14.6,Tuyến đường Trí Phải - Thới Bình (ĐT983),ĐT.983,,Đoạn 6: Km7+020- Km9+500,,VI,,,2.480,6,,,BTNN,- Tải trọng khai thác đường toàn phần 10 tấn - Tải trọng khai thác cầu trên tuyến 13 tấn (tải trọng toàn phần),Mặt đường BTNN rộng từ 6m,2.480|6||BTNN|
+22,V.15.1,Tuyến đường T11 (ĐT984C),ĐT.984C,,Đoạn 1: Km0+000 - Km0+800,,,,Đường phố khu vực,0.800,16,,,,Không lắp đặt biển hạn chế tải trọng,"Mặt đường rộng 16m (đường đôi, mặt đường rộng mỗi bên 8m x 2 bên + dãy phân cách giữa rộng 2m + vĩa hè mỗi bên rộng 4m x 2 bên) đường phố gom",0.800|16|||
+22,V.15.2,Tuyến đường T11 (ĐT984C),ĐT.984C,,Đoạn 2: Km0+800- Km1+380,,V,,,0.580,"5,5","7,5",,láng nhựa,- Tải trọng khai thác đường toàn phần 8 tấn - Tải trọng khai thác cầu trên tuyến 13 tấn (tải trọng toàn phần),"Mặt đường láng nhựa rộng 5,5m, nền đường rộng 7,5m","0.580|5,5||láng nhựa|7,5"
+22,V.15.3,Tuyến đường T11 (ĐT984C),ĐT.984C,,Đoạn 3: Km1+380- Km9+050,,VI,,,7.670,"4,5",6,,BTCT,Tải trọng khai thác đường trục 6T,"Chiều rộng mặt đường BTCT rộng 4,5m, nền đường rộng 6m","7.670|4,5||BTCT|6"
+23,V.15.4,Tuyến đường T11 (ĐT984C),ĐT.984C,,Đoạn 4: Km9+050- Km10+760,,VI,,,1.710,"4,0",6,,BTCT,Tải trọng thác đường toàn phần 5T,"Chiều rộng mặt đường BTCT rộng 4,0m, nền đường rộng 6m","1.710|4,0||BTCT|6"
+23,V.16,Tuyến đường Cống Đá - Kênh Tư - Giáp Nước (ĐT.985F),ĐT.985F,,,,VI,,,17.547,"3,5","6,5",,láng nhựa,- Tải trọng khai thác đường toàn phần 8 tấn - Tải trọng khai thác cầu trên tuyến 8 tấn (tải trọng toàn phần),"Điểm đầu Quốc lộ 1, điểm cuối bến Phà Vàm Xáng xã Phú Mỹ, mặt đường láng nhựa rộng 3,5m, nền đường rộng 6,5m","17.547|3,5||láng nhựa|6,5"
+23,V.17,Tuyến đường Rau Dừa - Rạch Ráng (ĐT.985),ĐT.985,,,,VI,,,7.372,"4,5","6,5",,láng nhựa,- Tải trọng khai thác đường toàn phần 10 tấn - Tải trọng khai thác cầu trên tuyến 10 tấn (tải trọng toàn phần),"Điểm đầu Quốc lộ 1, điểm cuối giao với đường về trung tâm xã Lợi An cũ, mặt đường láng nhựa rộng 4,5m, nền đường rộng 6,5m","7.372|4,5||láng nhựa|6,5"
+24,V.18.1,Tuyến đường Lương Thế Trân - Đầm Dơi (ĐT.988),ĐT.988,,Đoạn 1: Km0+000 - Km5+871,,V,,,5.871,"5,5","7,5",,,- Tải trọng khai thác đường trục 10 tấn - Tải trọng khai thác cầu trên tuyến 20 tấn (tải trọng toàn phần),"Mặt đường rộng 5,5m, nền đường rộng 7,5m","5.871|5,5|||7,5"
+24,V.18.2,Tuyến đường Lương Thế Trân - Đầm Dơi (ĐT.988),ĐT.988,,Đoạn 2: Km5+871- Km6+100,,VI,,,0.229,"5,0","6,5",,,"Bến phà cũ (Hiện tại đã đầu tư Cầu Hòa Trung (BOT) do Nhà đầu tư quản lý), tải trọng khai thác toàn phần 10 tấn.","Mặt đường rộng 5,0m, nền đường rộng 6,5m","0.229|5,0|||6,5"
+24,V.18.3,Tuyến đường Lương Thế Trân - Đầm Dơi (ĐT.988),ĐT.988,,Đoạn 3: Km6+100 - Km16+587,,IV,,,10.487,7,"9,0",,láng nhựa,Không lắp đặt biển hạn chế tải trọng,"Mặt đường láng nhựa rộng 7m, lề gia cố mỗi bên 0,5m, nền đường 9,0m","10.487|7||láng nhựa|9,0"
+24,V.18.4,Tuyến đường Lương Thế Trân - Đầm Dơi (ĐT.988),ĐT.988,,Đoạn 4: Km16+587- Km19+950,,,,Đường chính khu vực,3.363,9,,,láng nhựa,Không lắp đặt biển hạn chế tải trọng,Mặt đường láng nhựa rộng 9m + vĩa hè 01 bên rộng 8m,3.363|9||láng nhựa|
+24,V.18.5,Tuyến đường Lương Thế Trân - Đầm Dơi (ĐT.988),ĐT.988,,Đoạn 5: Km19+950 - Km20+230,,V,,,0.280,"5,5","9,0",,láng nhựa,Tải trọng thác đường toàn phần 10T,"Mặt đường láng nhựa rộng 5,5m, lề gia cố mỗi bên 0,5m, nền đường 9,0m","0.280|5,5||láng nhựa|9,0"
+25,VI.1,Tuyến đường ĐT.976 (Bạc Liêu - Hưng Thành),,,,,V,,,12.95,5.50,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,12.95|5.50|1||
+25,VI.2,Tuyến đường ĐT.977 (Hiệp Thành - Xiêm Cán),,,,,V,,,10.4,6.00,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,10.4|6.00|1||
+25,VI.3.1,"Tuyến đường ĐT.977 (Giồng Nhãn - Gành Hào, đoạn từ Km0+000 đến Km19+500)",,,đoạn từ Km0+000 đến Km19+500,,V,,,19.50,5.50,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,19.50|5.50|1||
+25,VI.3.2,"Tuyến đường ĐT.977 (Giồng Nhãn - Gành Hào, đoạn từ Km9+500 đến Km30+194)",,,đoạn từ Km9+500 đến Km30+194,,VI,,,10.694,3.50,,,,,,10.694|3.50|||
+25,VI.3.3,"Tuyến đường ĐT.977 (Giồng Nhãn - Gành Hào, đoạn từ Km30+94 đến Km40+644)",,,đoạn từ Km30+94 đến Km40+644,,IV,,,10.45,8.00,,,,,,10.45|8.00|||
+26,VI.4,Tuyến đường ĐT.977B (Thuận Hoà - Xiêm Cán),,,,,V,,,6.141,5.50,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,6.141|5.50|1||
+26,VI.5.1,"Tuyến đường ĐT.978 (Cầu Sập - Ninh Quới - Ngan Dừa - Quốc lộ 63, đoạn từ Km0+000 đến Km1+250)",,,đoạn từ Km0+000 đến Km1+250,,IV,,,1.25,7.00,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,1.25|7.00|1||
+26,VI.5.2,"Tuyến đường ĐT.978 (Cầu Sập - Ninh Quới - Ngan Dừa - Quốc lộ 63, đoạn từ Km1+250 đến Km28+135)",,,đoạn từ Km1+250 đến Km28+135,,V,,,26.885,5.50,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,26.885|5.50|1||
+26,VI.5.3,"Tuyến đường ĐT.978 ( Cầu Sập - Ninh Quới - Ngan Dừa - Quốc lộ 63, đoạn từ Km28+135 đến Km38+230)",,,đoạn từ Km28+135 đến Km38+230,,IV,,,10.795,"6,00-7,00",,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,"10.795|6,00-7,00|1||"
+26,VI.5.4,"Tuyến đường ĐT.978 (Cầu Sập - Ninh Quới - Ngan Dừa - Quốc lộ 63, đoạn từ Km38+230 đến Km38+930) (đường dẫn cầu Ngan Dừa)",,,đoạn từ Km38+230 đến Km38+930,,III,,,0.7,10.00,,2,,"Đường 2 chiều, mỗi chiều 2 làn xe",,0.7|10.00|2||
+26,VI.5.5,"Tuyến đường ĐT.978 (Cầu Sập - Ninh Quới - Ngan Dừa - Quốc lộ 63, đoạn từ Km38+930 đến Km52+500)",,,đoạn từ Km38+930 đến Km52+500,,V,,,13.57,5.50,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,13.57|5.50|1||
+27,VI.6,Tuyến đường ĐT.978B (Hòa Bình - Vĩnh Hậu),,,,,V,,,12.1,5.50,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,12.1|5.50|1||
+27,VI.7.1,"Tuyến đường ĐT.979 (Vĩnh Mỹ - Phước Long,đoạn từ Km0+000 đến Km20+800)",,,đoạn từ Km0+000 đến Km20+800,,IV,,,20.8,7.00,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,20.8|7.00|1||
+27,VI.7.2,"Tuyến đường ĐT.979 (Vĩnh Mỹ - Phước Long, đoạn từ Km20+800 đến Km23+000)",,,đoạn từ Km20+800 đến Km23+000,,III,,,2.2,11.00,,2,,"Đường 2 chiều, mỗi chiều 2 làn xe",,2.2|11.00|2||
+27,VI.7.3,"Tuyến đường ĐT.979 (Vĩnh Mỹ - Phước Long, đoạn đường dẫn cầu Phước Long 2)",,,đoạn đường dẫn cầu Phước Long 2,,III,,,2.8,11.00,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,2.8|11.00|1||
+27,VI.8.1,Tuyến đường ĐT.980 (Giá Rai - Gành Hào),,,,,III,,,18.15,8.00,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,18.15|8.00|1||
+28,VI.8.2,"Tuyến đường ĐT.980 (Giá Rai - Phó Sinh, đoạn từ Km0+000 đến Km2+480)",,,đoạn từ Km0+000 đến Km2+480,,VI,,,2.48,3.50,,,,,,2.48|3.50|||
+28,VI.8.3,"Tuyến đường ĐT.980 (Giá Rai - Phó Sinh, đoạn từ Km2+480 đến Km4+280)",,,đoạn từ Km2+480 đến Km4+280,,V,,,1.8,6.00,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,1.8|6.00|1||
+28,VI.8.4,"Tuyến đường ĐT.980 (Giá Rai - Phó Sinh, đoạn từ Km4+280 đến Km16+493)",,,đoạn từ Km4+280 đến Km16+493,,VI,,,12.213,3.50,,,,,,12.213|3.50|||
+28,VI.8.5,"Tuyến đường ĐT.980 (Giá Rai - Phó Sinh, đoạn đường dẫn cầu Phó Sinh 2)",,,đoạn đường dẫn cầu Phó Sinh 2,,III,,,2.34,11.00,,2,,"Đường 2 chiều, mỗi chiều 2 làn xe",,2.34|11.00|2||
+29,VI.9,Tuyến đường ĐT.981 (Hộ Phòng - Chủ Chí),,,,,VI,,,12.763,4.50,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,12.763|4.50|1||
+29,VI.10,Tuyến đường ĐT.981B (Hộ Phòng - Gành Hào),,,,,IV,,,20.306,7.00,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,20.306|7.00|1||
+30,VI.11.1,"Tuyến đường ĐT.982 (An Trạch - Định Thành - An Phúc - Gành Hào, đoạn từ Km0+000 đến Km18+400)",,,đoạn từ Km0+000 đến Km18+400,,V,,,18.4,5.50,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,18.4|5.50|1||
+30,VI.11.2,"Tuyến đường ĐT.982 (An Trạch - Định Thành - An Phúc - Gành Hào, đoạn từ Km18+400 đến Km26+000)",,,đoạn từ Km18+400 đến Km26+000,,VI,,,7.6,3.50,,,,,,7.6|3.50|||
+30,VI.11.3,Tuyến đường ĐT.982 An Trạch - Định Thành - An Phúc - Gành Hào (Đoạn từ Km26+000 đến Km30+488),,,Đoạn từ Km26+000 đến Km30+488,,IV,,,4.488,7.00,,1,,"Đường 2 chiều, mỗi chiều 1 làn xe",,4.488|7.00|1||
+30,VI.12,Tuyến Phước Long - Ninh Quới,,,,,VI,,,8.4,3.50,,,,,,8.4|3.50|||
+30,VI.13,Tuyến Xóm Lung - Cái Cùng,,,,,,,,,,,,,,,||||
+30,VII.1,Đường Nguyễn Văn Cừ,,,,Phường Bạc Liêu,III,,,1.420,"7,5m+4m+7,5m",,,,Dải phân cách: 4m,"7,5m+4m+7,5m","1.420|7,5m+4m+7,5m|||"
+31,VII.2,Đường Võ Chí Công,,,,Phường Bạc Liêu,III,,,1.376,"7,5m+6m+7,5m",,,,Dải phân cách: 6m,"7,5m+6m+7,5m","1.376|7,5m+6m+7,5m|||"
+31,VII.3,Đường 3 tháng 2,,,,Phường Bạc Liêu,III,,,1.104,"7,5m",,,,Dải phân cách: 3m,,"1.104|7,5m|||"
+31,VII.4,Đường Nguyễn Văn Linh,,,,Phường Bạc Liêu,III,,,0.539,"10,5m+7m+10,5m",,,,Dải phân cách: 7m,"10,5m+7m+10,5m","0.539|10,5m+7m+10,5m|||"
+31,VII.5,Đường 19 tháng 5,,,,Phường Bạc Liêu,III,,,0.462,"7,5m+3m",,,,,"7,5m+3m","0.462|7,5m+3m|||"
+31,VII.6,Đường Thị Chậm,,,,Phường Bạc Liêu,IV,,,0.223,8,,,,,,0.223|8|||
+31,VII.7,Đường Huỳnh Thị Lãnh,,,,Phường Bạc Liêu,IV,,,0.1485,8,,,,,,0.1485|8|||
+31,VII.8,Đường Nguyễn Khuyến,,,,Phường Bạc Liêu,III,,,0.592,"7,5m+5m+7,5m",,,,Dải phân cách: 5m,"7,5m+5m+7,5m","0.592|7,5m+5m+7,5m|||"
+31,VII.9,Đường Lê Thi Bảy,,,,Phường Bạc Liêu,IV,,,0.256,8,,,,,,0.256|8|||
+31,VII.10,Đường Hồ Tùng Mậu,,,,Phường Bạc Liêu,III,,,0.51,10.6,,,,,,0.51|10.6|||
+31,VII.11,Đường Trương Thị Phụng,,,,Phường Bạc Liêu,IV,,,0.1026,8,,,,,,0.1026|8|||
+31,VII.12,Đường Võ Thị Tứ,,,,Phường Bạc Liêu,IV,,,0.0968,8,,,,,,0.0968|8|||
+31,VII.13,Đường Lê Thi Nhơn,,,,Phường Bạc Liêu,IV,,,0.1386,7,,,,,,0.1386|7|||
+31,VII.14,Đường Đào Thị Thanh,,,,Phường Bạc Liêu,IV,,,0.121,7,,,,,,0.121|7|||
+31,VII.15,Đường Trần Thị Chính,,,,Phường Bạc Liêu,IV,,,0.15,8,,,,,,0.15|8|||
+31,VII.16,Đường Thị Chậm,,,,Phường Bạc Liêu,IV,,,0.2722,8,,,,,,0.2722|8|||
+31,VII.17,Đường Trần Thị Lang,,,,Phường Bạc Liêu,IV,,,0.077,8,,,,,,0.077|8|||
+31,VII.18,Đường Trần Thị Thanh Hương,,,,Phường Bạc Liêu,IV,,,0.077,8,,,,,,0.077|8|||
+31,VII.19,Đường Huỳnh Thị Đề,,,,Phường Bạc Liêu,IV,,,0.132,8,,,,,,0.132|8|||
+31,VII.20,Đường Nguyễn Thị Đương,,,,Phường Bạc Liêu,IV,,,0.0272,8,,,,,,0.0272|8|||
+31,VII.21,Đường Nguyễn Thị Sen,,,,Phường Bạc Liêu,IV,,,0.124,8,,,,,,0.124|8|||
+31,VII.22,Đường Nguyễn Thị Huệ,,,,Phường Bạc Liêu,IV,,,0.124,8,,,,,,0.124|8|||
+31,VII.23,Đường Nguyễn Thị Hải,,,,Phường Bạc Liêu,IV,,,0.132,8,,,,,,0.132|8|||
+31,VII.24,Đường Nguyễn Thị Cầu,,,,Phường Bạc Liêu,IV,,,0.132,8,,,,,,0.132|8|||
+31,VII.25,Đường Trần Thị Hạnh,,,,Phường Bạc Liêu,IV,,,0.065,8,,,,,,0.065|8|||
+31,VII.26,Đường Đường Phạm Thị Chữ,,,,Phường Bạc Liêu,IV,,,0.3339,8,,,,,,0.3339|8|||
+31,VII.27,Đường Nguyễn Thị Thêm,,,,Phường Bạc Liêu,IV,,,0.1927,8,,,,,,0.1927|8|||
+31,VII.28,Đường Mai Thị Đáng,,,,Phường Bạc Liêu,IV,,,0.1899,8,,,,,,0.1899|8|||
+31,VII.29,Đường Nguyễn Tiệm,,,,Phường Bạc Liêu,IV,,,1.34969,8,,,,,,1.34969|8|||
+31,VII.30,Đường Nguyễn Thị Đủ,,,,Phường Bạc Liêu,IV,,,0.1699,8,,,,,,0.1699|8|||
+32,VII.31,Đường Hồ Xuân Hương,,,,Phường Bạc Liêu,IV,,,0.51082,8,,,,,,0.51082|8|||
+32,VII.32,Đường Trương Thị Cương,,,,Phường Bạc Liêu,IV,,,0.1677,7,,,,,,0.1677|7|||
+32,VII.33,Đường Lê Thị Đồng,,,,Phường Bạc Liêu,IV,,,0.4156,8,,,,,,0.4156|8|||
+32,VII.34,Đường Nguyễn Thị Cúc,,,,Phường Bạc Liêu,IV,,,0.2358,8,,,,,,0.2358|8|||
+32,VII.35,Đường Lê Thị Nga,,,,Phường Bạc Liêu,IV,,,0.336,8,,,,,,0.336|8|||
+32,VII.36,Đường Nguyễn Thị Nhụt,,,,Phường Bạc Liêu,IV,,,0.465,8,,,,,,0.465|8|||
+32,VII.37,Đường Lê Thị Quý,,,,Phường Bạc Liêu,IV,,,0.175,8,,,,,,0.175|8|||
+32,VII.38,Đường Dương Thị Hai,,,,Phường Bạc Liêu,IV,,,0.1607,8,,,,,,0.1607|8|||
+32,VII.39,Đường Nguyễn Chánh Tâm,,,,Phường Bạc Liêu,IV,,,0.2899,8,,,,,,0.2899|8|||
+32,VII.40,Đường Gom,,,,Phường Bạc Liêu,IV,,,1.03852,4,,,,,,1.03852|4|||
+32,VIII.1,Đường số 8,,,,Phường Bạc Liêu,III,,,0.785,18m,,,,Dải phân cách: 3m,,0.785|18m|||
+32,VIII.2,Đường số 11,,,,Phường Bạc Liêu,III,,,0.832,18m,,,,Dải phân cách: 3m,,0.832|18m|||
+32,VIII.3,Đường Tô Vĩnh Diện (số 19 cũ),,,,Phường Bạc Liêu,III,,,0.947,10,,,,,,0.947|10|||
+32,VIII.4,Đường Hoàng Thế Thiện (số 25 cũ),,,,Phường Bạc Liêu,III,,,0.756,9,,,,,,0.756|9|||
+32,VIII.5,Đường Ngô Văn Ngộ (số 27 cũ),,,,Phường Bạc Liêu,III,,,0.742,9,,,,,,0.742|9|||
+32,VIII.6,Đường số 2,,,,Phường Bạc Liêu,IV,,,0.248,8,,,,,,0.248|8|||
+32,VIII.7,Đường số 3,,,,Phường Bạc Liêu,IV,,,0.697,6,,,,,,0.697|6|||
+32,VIII.8,Đường số 4,,,,Phường Bạc Liêu,IV,,,0.393,8,,,,,,0.393|8|||
+32,VIII.9,Đường Tô Vĩnh Diện (số 4B cũ),,,,Phường Bạc Liêu,IV,,,0.118,8,,,,,,0.118|8|||
+32,VIII.10,Đường số 5,,,,Phường Bạc Liêu,IV,,,0.7,6,,,,,,0.7|6|||
+32,VIII.11,Đường số 5A,,,,Phường Bạc Liêu,IV,,,0.7,6,,,,,,0.7|6|||
+32,VIII.12,Đường số 6,,,,Phường Bạc Liêu,IV,,,0.472,8,,,,,,0.472|8|||
+32,VIII.13,Đường Đỗ Thị Bông (số 6A cũ),,,,Phường Bạc Liêu,IV,,,0.69,6,,,,,,0.69|6|||
+32,VIII.14,Đường số 7,,,,Phường Bạc Liêu,IV,,,0.7,6,,,,,,0.7|6|||
+32,VIII.15,Đường Thạch Thị Nương (số 8A cũ),,,,Phường Bạc Liêu,IV,,,0.89,6,,,,,,0.89|6|||
+32,VIII.16,Đường Hồ Thị Nghi (số 8B cũ),,,,Phường Bạc Liêu,IV,,,0.168,6,,,,,,0.168|6|||
+32,VIII.17,Đường số 9,,,,Phường Bạc Liêu,IV,,,0.703,6,,,,,,0.703|6|||
+32,VIII.18,Đường Ngô Thị Ba (số 10 cũ),,,,Phường Bạc Liêu,IV,,,0.788,8,,,,,,0.788|8|||
+33,VIII.19,Đường Trần Văn Lắm (số 12 cũ),,,,Phường Bạc Liêu,IV,,,0.791,8,,,,,,0.791|8|||
+33,VIII.20,Đường Lý Thị Hui (số 13 cũ),,,,Phường Bạc Liêu,IV,,,0.622,6,,,,,,0.622|6|||
+33,VIII.21,Đường Lê Thị Mạnh (số 13A cũ),,,,Phường Bạc Liêu,IV,,,0.97,6,,,,,,0.97|6|||
+33,VIII.22,Đường Hứa Thị Quán (số 14 cũ),,,,Phường Bạc Liêu,IV,,,0.174,8,,,,,,0.174|8|||
+33,VIII.23,Đường số 14A,,,,Phường Bạc Liêu,IV,,,0.87,8,,,,,,0.87|8|||
+33,VIII.24,Đường số 14B,,,,Phường Bạc Liêu,IV,,,0.87,8,,,,,,0.87|8|||
+33,VIII.25,Đường Nguyễn Thị Lượm (số 15 cũ),,,,Phường Bạc Liêu,IV,,,0.616,6,,,,,,0.616|6|||
+33,VIII.26,Đường Nguyễn Thị Đẹt (số 16 cũ),,,,Phường Bạc Liêu,IV,,,0.174,6,,,,,,0.174|6|||
+33,VIII.27,Đường Nguyễn Việt Khái (số 17 cũ),,,,Phường Bạc Liêu,IV,,,0.62,6,,,,,,0.62|6|||
+33,VIII.28,Đường Huỳnh Thị Bút (số 18 cũ),,,,Phường Bạc Liêu,IV,,,0.152,8,,,,,,0.152|8|||
+33,VIII.29,Đường Nguyễn Thị Dần (số 19A cũ),,,,Phường Bạc Liêu,IV,,,0.97,6,,,,,,0.97|6|||
+33,VIII.30,Đường Trần Thị Viên (số 19B cũ),,,,Phường Bạc Liêu,IV,,,0.97,6,,,,,,0.97|6|||
+33,VIII.31,Đường Huỳnh Thị Hoa (số 19C cũ),,,,Phường Bạc Liêu,IV,,,0.97,6,,,,,,0.97|6|||
+33,VIII.32,Đường Nguyễn Thị Tiền (số 19D cũ),,,,Phường Bạc Liêu,IV,,,0.246,8,,,,,,0.246|8|||
+33,VIII.33,Đường Trương Thị Tròn (số 23 cũ),,,,Phường Bạc Liêu,IV,,,0.267,8,,,,,,0.267|8|||
+33,VIII.34,Đường Lê Thị Đối (số 29 cũ),,,,Phường Bạc Liêu,IV,,,0.175,6,,,,,,0.175|6|||
+33,VIII.35,Đường Nguyễn Thị Nở (số 31 cũ),,,,Phường Bạc Liêu,IV,,,0.242,8,,,,,,0.242|8|||
+33,VIII.36,Đường Lươn Thị Tài (số 31A cũ),,,,Phường Bạc Liêu,IV,,,0.166,8,,,,,,0.166|8|||
+33,VIII.37,Đường Mạc Thị Nhân (số 33 cũ),,,,Phường Bạc Liêu,IV,,,0.193,6,,,,,,0.193|6|||
+33,VIII.38,Đường Nguyễn Thị Hoa (số 33A cũ),,,,Phường Bạc Liêu,IV,,,0.184,6,,,,,,0.184|6|||
+33,IX.1,Đường số 1,,,,Phường An Xuyên,III,,,0.816,6,,,,,"Rộng mặt đường:6m, số làn 1",0.816|6|||
+33,IX.2,Đường Dương Văn Thà,,,,Phường An Xuyên,III,,,0.787,8,,,,,"Rộng mặt đường:8m, số làn 1",0.787|8|||
+33,IX.3,Đường Hồ Thị Kỷ,,,,Phường An Xuyên,III,,,0.549,6,,,,,"Rộng mặt đường:6m, số làn 1",0.549|6|||
+33,IX.4,Đường Trần Ngọc Hy,,,,Phường An Xuyên,III,,,0.522,8,,,,,"Rộng mặt đường:8m, số làn 1",0.522|8|||
+33,IX.5,Đường Phó Đức Chính,,,,Phường An Xuyên,III,,,0.333,8,,,,,"Rộng mặt đường:8m, số làn 1",0.333|8|||
+33,IX.6,Đường Võ Văn Ngân,,,,Phường An Xuyên,III,,,0.540,8,,,,,"Rộng mặt đường:8m, số làn 1",0.540|8|||
+33,IX.7,Đường Cao Lỗ,,,,Phường An Xuyên,III,,,0.232,6,,,,,"Rộng mặt đường:6m, số làn 1",0.232|6|||
+33,IX.8,Đường Bùi Hữu My,,,,Phường An Xuyên,III,,,0.199,6,,,,,"Rộng mặt đường:6m, số làn 1",0.199|6|||
+33,IX.9,Đường Nguyễn Thị Sáu,,,,Phường An Xuyên,III,,,0.168,6,,,,,"Rộng mặt đường:6m, số làn 1",0.168|6|||
+33,IX.10,Đường Thái Văn Lung,,,,Phường An Xuyên,III,,,0.348,6,,,,,"Rộng mặt đường:6m, số làn 1",0.348|6|||
+34,IX.11,Đường Đường số 12,,,,Phường An Xuyên,III,,,0.318,6,,,,,"Rộng mặt đường:6m, số làn 1",0.318|6|||
+34,IX.12,Đường Nguyễn Vĩnh Nghiệp,,,,Phường An Xuyên,III,,,0.605,6,,,,,"Rộng mặt đường:6m, số làn 1",0.605|6|||
+34,IX.13,Đường Tô Thị Tẻ,,,,Phường An Xuyên,III,,,0.605,6,,,,,"Rộng mặt đường:6m, số làn 1",0.605|6|||
+34,IX.14,Đường Lê Thị Bái,,,,Phường An Xuyên,III,,,0.605,6,,,,,"Rộng mặt đường:6m, số làn 1",0.605|6|||
+34,IX.15,Đường Tố Hữu,,,,Phường An Xuyên,III,,,0.605,8,,,,,"Rộng mặt đường:8m, số làn 1",0.605|8|||
+34,IX.16,Đường Lâm Văn Lích,,,,Phường An Xuyên,III,,,0.325,6,,,,,"Rộng mặt đường:6m, số làn 1",0.325|6|||
+34,IX.17,Đường Phạm Thị Đồng,,,,Phường An Xuyên,III,,,0.490,8,,,,,"Rộng mặt đường:8m, số làn 1",0.490|8|||
+34,IX.18,Đường Huỳnh Thị Kim Liên,,,,Phường An Xuyên,III,,,0.746,6,,,,,"Rộng mặt đường:6m, số làn 1",0.746|6|||
+34,IX.19,Đường Võ Văn Tần,,,,Phường An Xuyên,III,,,0.801,2x8,,,,,"Rộng mặt đường:2x8m, số làn 2",0.801|2x8|||
+34,IX.20,Đường Nguyễn Cư Trinh,,,,Phường An Xuyên,III,,,0.726,2x8,,,,,"Rộng mặt đường:2x8m, số làn 2",0.726|2x8|||
+34,IX.21,Đường Châu Văn Liêm,,,,Phường An Xuyên,III,,,0.650,2x8,,,,,"Rộng mặt đường:2x8m, số làn 2",0.650|2x8|||
+34,X.1,Tuyến đường trục chính Khu kinh tế Năm Căn (giai đoạn 1),,,,Xã Năm Căn,II,,,3.556,"7,0","11,0",,,,"Chiều rộng nền đường: 11,0m, trong đó: - Chiều rộng mặt đường: 2x3,5m = 7,0m. - Chiều rộng lề gia cố: 2x2,0m = 4,0m.","3.556|7,0|||11,0"
+34,X.2,Tuyến đường trục chính Bắc - Nam Khu kinh tế Năm Căn (giai đoạn 1),,,,Xã Năm Căn,II,,,4.22,"7,0","9,0",,,,"Chiều rộng nền đường: 9,0m, trong đó: - Chiều rộng mặt đường: 1x7,0m = 7,0m. - Chiều rộng lề gia cố: 2x0,5m = 1,0m. - Chiều rộng lề đất: 2x0,5m = 1,0m.","4.22|7,0|||9,0"
+34,X.3,Tuyến đường số 02 Khu tái định cư Khu kinh tế Năm Căn,,,,Xã Năm Căn,III,,,0.398,"18,0","30,0",,,,"Chiều rộng nền đường: 30,0m, trong đó: - Chiều rộng mặt đường: 2x9,0m = 18,0m. - Chiều rộng vỉa hè: 2x6,0m = 12,0m.","0.398|18,0|||30,0"
+34,X.4,Tuyến đường số 03 Khu tái định cư Khu kinh tế Năm Căn,,,,Xã Năm Căn,III,,,0.337,"14,0","26,0",,,,"Chiều rộng nền đường: 26,0m, trong đó: - Chiều rộng mặt đường: 2x7,0m = 14,0m. - Chiều rộng vỉa hè: 2x6,0m = 12,0m.","0.337|14,0|||26,0"
+34,X.5,Tuyến đường số 8-3 Khu tái định cư Khu kinh tế Năm Căn,,,,Xã Năm Căn,III,,,0.192,"14,0","26,0",,,,"Chiều rộng nền đường: 26,0m, trong đó: - Chiều rộng mặt đường: 2x7,0m = 14,0m. - Chiều rộng vỉa hè: 2x6,0m = 12,0m.","0.192|14,0|||26,0"
+35,X.6,Tuyến đường số 04 Khu tái định cư Khu kinh tế Năm Căn,,,,Xã Năm Căn,III,,,0.282,"7,0","17,0",,,,"Chiều rộng nền đường: 17,0m, trong đó: - Chiều rộng mặt đường: 2x3,5m = 7,0m. - Chiều rộng vỉa hè: 2x5,0m = 10,0m.","0.282|7,0|||17,0"
+35,X.7,Tuyến đường số 17 Khu tái định cư Khu kinh tế Năm Căn,,,,Xã Năm Căn,III,,,0.192,"7,0","17,0",,,,"Chiều rộng nền đường: 17,0m, trong đó: - Chiều rộng mặt đường: 2x3,5m = 7,0m. - Chiều rộng vỉa hè: 2x5,0m = 10,0m.","0.192|7,0|||17,0"
+35,X.8,Tuyến đường số 18 Khu tái định cư Khu kinh tế Năm Căn,,,,Xã Năm Căn,III,,,0.143,"7,0","17,0",,,,"Chiều rộng nền đường: 17,0m, trong đó: - Chiều rộng mặt đường: 2x3,5m = 7,0m. - Chiều rộng vỉa hè: 2x5,0m = 10,0m.","0.143|7,0|||17,0"
+35,X.9,Tuyến đường số 19 Khu tái định cư Khu kinh tế Năm Căn,,,,Xã Năm Căn,III,,,0.245,"7,0","17,0",,,,"Chiều rộng nền đường: 17,0m, trong đó: - Chiều rộng mặt đường: 2x3,5m = 7,0m. - Chiều rộng vỉa hè: 2x5,0m = 10,0m.","0.245|7,0|||17,0"
+35,X.10,Tuyến đường Năm Căn – Hàng Vịnh Khu tái định cư Khu kinh tế Năm Căn,,,,Xã Năm Căn,III,,,0.28,"9,0","15,0",,,,"Chiều rộng nền đường: 15,0m, trong đó: - Chiều rộng mặt đường: 2x4,5m = 9,0m. - Chiều rộng vỉa hè: 1x6,0m = 6,0m.","0.28|9,0|||15,0"
+35,XI.1,Tuyến đường giao thông trục chính D6 Khu công nghiệp Khánh An (giai đoạn 1),,,,Xã Khánh An,II,,,1.694,"16,0",,,,,"Chiều rộng lộ giới: 32,0m, trong đó: - Chiều rộng mặt đường: 2x8,0m = 16,0m. - Chiều rộng dải phân cách: 4,0m. - Chiều rộng vỉa hè: 6x2,0m = 12,0m.","1.694|16,0|||"
+35,XI.2,Tuyến đường N1 Khu công nghiệp Khánh An.,,,,Xã Khánh An,III,,,1.95,"16,0",,,,,"Chiều rộng lộ giới: 36,0m, trong đó: - Chiều rộng mặt đường: 2x8,0m = 16,0m. - Chiều rộng dải phân cách: 4,0m. - Chiều rộng vỉa hè: 8x2,0m = 16,0m.","1.95|16,0|||"
+35,XII.1,Đường D1,,,,Phường Bạc Liêu,II,,,0.96,,,02,,,"Chiều rộng 29m, đường đôi, 02 làn theo từng chiều",0.96||02||
+36,XII.2,Đường N1,,,,Phường Bạc Liêu,III,,,0.44,,,01,,,"Chiều rộng 17,5m, đường 2 chiều, 01 làn theo từng chiều",0.44||01||
+36,XII.3,Đường N2,,,,Phường Bạc Liêu,III,,,1.12,,,01,,,"Chiều rộng 17,5m, đường 2 chiều, 01 làn theo từng chiều",1.12||01||
+36,XII.4,Đường song hành,,,,Phường Bạc Liêu,III,,,1.54,,,01,,,"Chiều rộng 15,5m, đường 2 chiều, 01 làn theo từng chiều",1.54||01||
+36,XIII.1,Đường Trần Phú,,,,Phường Bạc Liêu,III,,,2.985,"18,0",,,bê tông nhựa,,"Mặt đường bê tông nhựa rộng 18,0m","2.985|18,0||bê tông nhựa|"
+36,XIII.2,Đường Cao Văn Lầu,,,,Phường Bạc Liêu,III,,,6.32,"10,5",,,nhựa,,"Mặt đường nhựa rộng 10,5m","6.32|10,5||nhựa|"
+36,XIII.3,Đường Bạch Đằng,,,,Phường Bạc Liêu,III,,,2.38,"10,5",,,nhựa,,"Mặt đường nhựa rộng 10,5m","2.38|10,5||nhựa|"
+36,XIII.4,Đường Hoà Bình,,,,Phường Bạc Liêu,III,,,2.187,"9,0-17,0",,,nhựa,"Đoạn từ: Đường Lê Duẩn đến đường Tôn Đức Thắng mặt đường nhựa rộng 9,0m Chưa công bố tải trọng đề xuất tải trọng cho phép không hạn chế","Mặt đường nhựa rộng 9,0-17,0m","2.187|9,0-17,0||nhựa|"
+36,XIII.5,Đường Hai Bà Trưng,,,,Phường Bạc Liêu,III,,,1.00,"12,0",,,nhựa,,"Mặt đường nhựa rộng 12,0m","1.00|12,0||nhựa|"
+36,XIII.6,Đường Thủ Khoa Huân,,,,Phường Bạc Liêu,IV,,,0.07,"5,0",,,nhựa,,"Mặt đường nhựa rộng 5,0m","0.07|5,0||nhựa|"
+36,XIII.7,Đường Điện Biên Phủ,,,,Phường Bạc Liêu,IV,,,1.52,"5,0-7,5",,,nhựa,,"Mặt đường nhựa rộng 5,0-7,5m","1.52|5,0-7,5||nhựa|"
+36,XIII.8,Đường Mai Thanh Thế,,,,Phường Bạc Liêu,IV,,,0.085,"10,0",,,nhựa,,"Mặt đường nhựa rộng 10,0m","0.085|10,0||nhựa|"
+36,XIII.9,Đường Tôn Đức Thắng (đoạn từ: đường Trần Phú - đường Võ Văn Kiệt),,,,Phường Bạc Liêu,III,,,2.078,"28,0",,,nhựa,,"Mặt đường nhựa rộng 28,0m","2.078|28,0||nhựa|"
+36,XIII.10,Đường Lê Duẩn,,,,Phường Bạc Liêu,III,,,1.345,"7,0-12,0",,,nhựa,,"Mặt đường nhựa rộng 7,0-12,0m","1.345|7,0-12,0||nhựa|"
+36,XIII.11,Đường Lộc Ninh,,,,Phường Bạc Liêu,IV,,,0.143,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","0.143|6,0||nhựa|"
+37,XIII.12,Đường Hoàng Diệu,,,,Phường Bạc Liêu,IV,,,1.235,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","1.235|6,0||nhựa|"
+37,XIII.13,Đường Cách Mạng,,,,Phường Bạc Liêu,IV,,,1.355,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","1.355|6,0||nhựa|"
+37,XIII.14,Đường Trần Huỳnh,,,,Phường Bạc Liêu,III,,,2.398,"18,0",,,nhựa,,"Mặt đường nhựa rộng 18,0m","2.398|18,0||nhựa|"
+37,XIII.15,Đường Nguyễn Đình Chiểu,,,,Phường Bạc Liêu,IV,,,0.39,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.39|7,0||nhựa|"
+37,XIII.16,Đường Võ Thị Sáu,,,,Phường Bạc Liêu,IV,,,2.35,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","2.35|7,0||nhựa|"
+37,XIII.17,Đường Nguyễn Huệ,,,,Phường Bạc Liêu,IV,,,0.395,"5,0-6,0",,,nhựa,,"Mặt đường nhựa rộng 5,0-6,0m","0.395|5,0-6,0||nhựa|"
+37,XIII.18,Đường Bà Triệu,,,,Phường Bạc Liêu,IV,,,1.01,"6,5-10,0",,,nhựa,,"Mặt đường nhựa rộng 6,5-10,0m","1.01|6,5-10,0||nhựa|"
+37,XIII.19,Đường Lý Thường Kiệt,,,,Phường Bạc Liêu,IV,,,0.4,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","0.4|6,0||nhựa|"
+37,XIII.20,Đường Hà Huy Tập,,,,Phường Bạc Liêu,IV,,,0.435,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","0.435|6,0||nhựa|"
+37,XIII.21,Đường Phan Đình Phùng,,,,Phường Bạc Liêu,IV,,,0.35,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","0.35|6,0||nhựa|"
+37,XIII.22,Đường Lê Văn Duyệt,,,,Phường Bạc Liêu,IV,,,0.465,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","0.465|6,0||nhựa|"
+37,XIII.23,Đường 30/4,,,,Phường Bạc Liêu,III,,,0.48,"7,0-10,5",,,nhựa,,"Mặt đường nhựa rộng 7,0-10,5m","0.48|7,0-10,5||nhựa|"
+37,XIII.24,Đường Ngô Gia Tự,,,,Phường Bạc Liêu,III,,,0.215,"12,0",,,nhựa,,"Mặt đường nhựa rộng 12,0m","0.215|12,0||nhựa|"
+37,XIII.25,Đường Phùng Ngọc Liêm,,,,Phường Bạc Liêu,IV,,,0.205,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","0.205|6,0||nhựa|"
+37,XIII.26,Đường Đoàn Thị Điểm,,,,Phường Bạc Liêu,IV,,,0.255,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","0.255|6,0||nhựa|"
+37,XIII.27,Đường Hoàng Văn Thụ,,,,Phường Bạc Liêu,IV,,,0.645,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","0.645|6,0||nhựa|"
+37,XIII.28,Đường Phan Ngọc Hiển,,,,Phường Bạc Liêu,IV,,,0.33,"6,0-10,5",,,nhựa,,"Mặt đường nhựa rộng 6,0-10,5m","0.33|6,0-10,5||nhựa|"
+37,XIII.29,Đường Trương Chính Thanh,,,,Phường Bạc Liêu,IV,,,0.12,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","0.12|6,0||nhựa|"
+37,XIII.30,Đường Bà Huyện Thanh Quan,,,,Phường Bạc Liêu,IV,,,0.365,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.365|7,0||nhựa|"
+37,XIII.31,Đường Nguyễn Chí Thanh,,,,Phường Bạc Liêu,IV,,,0.66,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.66|7,0||nhựa|"
+37,XIII.32,Đường 23/8,,,,Phường Bạc Liêu,,,,4,"13,0",,,nhựa,,"Mặt đường nhựa rộng 13,0m","4|13,0||nhựa|"
+37,XIII.33,Đường Võ Văn Kiệt (đoạn từ Vòng xoay ngã năm đến đường Trần Huỳnh),,,,Phường Bạc Liêu,III,,,1.95,"18,0",,,nhựa,,"Mặt đường nhựa rộng 18,0m","1.95|18,0||nhựa|"
+37,XIII.34,Đường Nguyễn Thị Cầm,,,,Phường Bạc Liêu,IV,,,0.13,"7,5",,,nhựa,,"Mặt đường nhựa rộng 7,5m","0.13|7,5||nhựa|"
+37,XIII.35,Đường Nguyễn Thị Năm,,,,Phường Bạc Liêu,IV,,,0.7,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","0.7|6,0||nhựa|"
+37,XIII.36,Đường Trần Hồng Dân,,,,Phường Bạc Liêu,IV,,,0.346,"8,0",,,nhựa,,"Mặt đường nhựa rộng 8,0m","0.346|8,0||nhựa|"
+37,XIII.37,Đường Trần Văn Bỉnh,,,,Phường Bạc Liêu,IV,,,0.365,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.365|7,0||nhựa|"
+37,XIII.38,Đường Lê Văn Năm,,,,Phường Bạc Liêu,IV,,,0.207,"6,5",,,nhựa,,"Mặt đường nhựa rộng 6,5m","0.207|6,5||nhựa|"
+37,XIII.39,Đường Tào Văn Tỵ,,,,Phường Bạc Liêu,IV,,,0.207,"6,5",,,nhựa,,"Mặt đường nhựa rộng 6,5m","0.207|6,5||nhựa|"
+37,XIII.40,Đường Trần Thanh Viết,,,,Phường Bạc Liêu,IV,,,0.781,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.781|7,0||nhựa|"
+37,XIII.41,Đường Phạm Thị Út,,,,Phường Bạc Liêu,IV,,,0.207,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.207|7,0||nhựa|"
+37,XIII.42,Đường Châu Thị Tám,,,,Phường Bạc Liêu,IV,,,0.273,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.273|7,0||nhựa|"
+37,XIII.43,Đường Nguyễn Thị Bùi,,,,Phường Bạc Liêu,IV,,,0.334,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.334|7,0||nhựa|"
+38,XIII.44,Đường Trần Văn Mẫn,,,,Phường Bạc Liêu,IV,,,0.164,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.164|7,0||nhựa|"
+38,XIII.45,Đường Đoàn Thị Huê,,,,Phường Bạc Liêu,IV,,,0.164,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.164|7,0||nhựa|"
+38,XIII.46,Đường Trương Hán Siêu,,,,Phường Bạc Liêu,IV,,,0.325,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.325|7,0||nhựa|"
+38,XIII.47,Đường số 4B,,,,Phường Bạc Liêu,IV,,,0.042,"6,0",,,nhựa,,"Mặt đường nhựa rộng 6,0m","0.042|6,0||nhựa|"
+38,XIII.48,Đường Nguyễn Thị Nho,,,,Phường Bạc Liêu,IV,,,0.326,"8,0",,,nhựa,,"Mặt đường nhựa rộng 8,0m","0.326|8,0||nhựa|"
+38,XIII.49,Đường số 5B,,,,Phường Bạc Liêu,IV,,,0.042,"8,0",,,nhựa,,"Mặt đường nhựa rộng 8,0m","0.042|8,0||nhựa|"
+38,XIII.50,Đường Phan Văn Xoàn,,,,Phường Bạc Liêu,IV,,,0.309,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.309|7,0||nhựa|"
+38,XIII.51,Đường Phan Thị Khá,,,,Phường Bạc Liêu,IV,,,0.227,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.227|7,0||nhựa|"
+38,XIII.52,Đường Nguyễn Công Thượng,,,,Phường Bạc Liêu,IV,,,0.227,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.227|7,0||nhựa|"
+38,XIII.53,Đường Nguyễn Hồng Khanh,,,,Phường Bạc Liêu,IV,,,0.227,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.227|7,0||nhựa|"
+38,XIII.54,Đường Hoa Lư,,,,Phường Bạc Liêu,IV,,,0.273,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.273|7,0||nhựa|"
+38,XIII.55,Đường Lê Hồng Phong,,,,Phường Bạc Liêu,III,,,1.487,"12,0",,,nhựa,,"Mặt đường nhựa rộng 12,0m","1.487|12,0||nhựa|"
+38,XIII.56,Đường Trần Văn Đại,,,,Phường Bạc Liêu,III,,,0.305,"12,0",,,nhựa,,"Mặt đường nhựa rộng 12,0m","0.305|12,0||nhựa|"
+38,XIII.57,Đường Lê Thị Mười,,,,Phường Bạc Liêu,III,,,0.12,"12,0",,,nhựa,,"Mặt đường nhựa rộng 12,0m","0.12|12,0||nhựa|"
+38,XIII.58,Đường số 9A,,,,Phường Bạc Liêu,IV,,,0.42,"8,0",,,nhựa,,"Mặt đường nhựa rộng 8,0m","0.42|8,0||nhựa|"
+38,XIII.59,Đường số 10,,,,Phường Bạc Liêu,IV,,,0.42,"8,0",,,nhựa,,"Mặt đường nhựa rộng 8,0m","0.42|8,0||nhựa|"
+38,XIII.60,Đường Nguyễn Vĩnh Nghiệp,,,,Phường Bạc Liêu,III,,,0.225,"12,0",,,nhựa,,"Mặt đường nhựa rộng 12,0m","0.225|12,0||nhựa|"
+38,XIII.61,Đường Tạ Thị Huê,,,,Phường Bạc Liêu,IV,,,0.169,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.169|7,0||nhựa|"
+38,XIII.62,Đường Lê Thị Huỳnh,,,,Phường Bạc Liêu,IV,,,0.169,"7,0",,,nhựa,,"Mặt đường nhựa rộng 7,0m","0.169|7,0||nhựa|"
+38,XIII.63,Đường Nguyễn Lương Bằng,,,,Phường Bạc Liêu,III,,,0.618,"12,0",,,nhựa,,"Mặt đường nhựa rộng 12,0m","0.618|12,0||nhựa|"
+38,XIII.64,Đường Nguyễn Bá Tụi,,,,Phường Bạc Liêu,IV,,,0.2,"8,0",,,nhựa,,"Mặt đường nhựa rộng 8,0m","0.2|8,0||nhựa|"
+38,XIII.65,Đường Ninh Bình,,,,Phường Bạc Liêu,III,,,2,"12,0",,,nhựa,,"Mặt đường nhựa rộng 12,0m","2|12,0||nhựa|"
+38,XIV.1,Tuyến đường Phan Ngọc Hiển,,,,Phường An Xuyên,,,Đường đô thị,1.100,18,,,,Từ cầu PNH đến Quảng trường PNH,Chiều rộng 18m; Số làn xe 06,1.100|18|||
+39,XIV.2,Đường Ngô Quyền,,,,Phường An Xuyên,,,Đường đô thị,4.000,"16,5",,,,Từ vòng xoay Ngô Quyền đến nút giao cầu Cà Mau,"Bề rộng mặt đường 16,5m; số làn xe 04","4.000|16,5|||"
+39,XIV.3,Đường Nguyễn Trãi,,,,Phường An Xuyên,,,Đường đô thị,0.550,"10,5",,,,Từ đường Lý Văn Lâm - PNH,"Bề rộng mặt đường 10,5m ; số làn xe 02","0.550|10,5|||"
+39,XIV.4,Quốc Lộ 63 (Nguyễn Trãi),,,,Phường An Xuyên,,,Đường đô thị,2.500,14,,,,Từ Phan Ngọc Hiển- Cống kinh Mới),Bề rộng mặt đường 14m ; số làn xe 04,2.500|14|||
+39,XIV.5,Quốc Lộ 63,,,,Phường An Xuyên,,,Đường đô thị,9.000,,,,,Từ Cống Kinh Mới đến Cầu số 3),Bề rộng mặt đường m ; số làn xe 02,9.000||||
+39,XV.1,Đường số 9,,,,Phường An Xuyên,III,,,0.10819,9x2,,,,,Rộng mặt đường: (9x2)m,0.10819|9x2|||
+39,XV.2,Đường số 9 (1/2 đường),,,,Phường An Xuyên,III,,,0.47600,,,,,,,0.47600||||
+39,XV.3,Đường số 13,,,,Phường An Xuyên,III,,,0.80815,8x2,,,,,Rộng mặt đường: (8x2)m,0.80815|8x2|||
+39,XV.4,Đường số 13 (1/2 đường),,,,Phường An Xuyên,III,,,0.38285,,,,,,,0.38285||||
+39,XV.1,Đường số 1,,,,Phường An Xuyên,III,,,0.52000,8,,,,,Rộng mặt đường: 8m,0.52000|8|||
+39,XV.2,Đường số 01 (1/2 đường),,,,Phường An Xuyên,III,,,0.15210,8,,,,,Rộng mặt đường: 8m,0.15210|8|||
+39,XV,Đường số 01 (1/2 đường),,,,Phường An Xuyên,,,,0.28388,15,,,,,Rộng mặt đường: 15m,0.28388|15|||
+39,XV.3,Đường số 2,,,,Phường An Xuyên,III,,,0.15650,15,,,,,Rộng mặt đường: 15m,0.15650|15|||
+39,XV.4,Đường số 3,,,,Phường An Xuyên,III,,,0.85717,8x2,,,,,Rộng mặt đường: (8x2)m,0.85717|8x2|||
+39,XV.5,Đường số 4,,,,Phường An Xuyên,III,,,0.18920,15,,,,,Rộng mặt đường: 15m,0.18920|15|||
+39,XV.6,Đường số 5,,,,Phường An Xuyên,III,,,0.42180,8,,,,,Rộng mặt đường: 8m,0.42180|8|||
+39,XV.7,Đường số 6,,,,Phường An Xuyên,III,,,0.14980,8,,,,,Rộng mặt đường: 8m,0.14980|8|||
+40,XV.8,Đường số 7,,,,Phường An Xuyên,III,,,0.39900,15,,,,,Rộng mặt đường: 15m,0.39900|15|||
+40,XV.9,Đường số 8,,,,Phường An Xuyên,III,,,0.37880,6,,,,,Rộng mặt đường: 6m,0.37880|6|||
+40,XV.10,Đường số 10,,,,Phường An Xuyên,III,,,0.37672,8,,,,,Rộng mặt đường: 8m,0.37672|8|||
+40,XV,Đường số 10,,,,Phường An Xuyên,III,,,0.18628,15,,,,,Rộng mặt đường: 15m,0.18628|15|||
+40,XV.11,Đường số 11,,,,Phường An Xuyên,III,,,0.65477,15,,,,,Rộng mặt đường: 15m,0.65477|15|||
+40,XV.12,Đường số 11,,,,Phường An Xuyên,III,,,0.13805,"10,5",,,,,"Rộng mặt đường: 10,5m","0.13805|10,5|||"
+40,XV.13,Đường số 12,,,,Phường An Xuyên,III,,,0.11226,8,,,,,Rộng mặt đường: 8m,0.11226|8|||
+40,XV.14,Đường số 14,,,,Phường An Xuyên,III,,,0.18797,8,,,,,Rộng mặt đường: 8m,0.18797|8|||
+40,XV.15,Đường số 15,,,,Phường An Xuyên,III,,,0.50078,8,,,,,Rộng mặt đường: 8m,0.50078|8|||
+40,XV.16,Đường số 16 (1/2 đường),,,,Phường An Xuyên,III,,,0.27940,8,,,,,Rộng mặt đường: 8m,0.27940|8|||
+40,XV.17,Đường số 17,,,,Phường An Xuyên,III,,,0.17520,8,,,,,Rộng mặt đường: 8m,0.17520|8|||
+40,XV.18,Đường số 18 (1/2 đường),,,,Phường An Xuyên,III,,,0.29100,"10,5",,,,,"Rộng mặt đường: 10,5m","0.29100|10,5|||"
+40,XV.19,Đường số 20,,,,Phường An Xuyên,III,,,0.10670,8,,,,,Rộng mặt đường: 8m,0.10670|8|||
+40,XVI.1,Đường số 1 (1/2 đường),,,,Phường An Xuyên,III,,,0.12622,8,,,,,Rộng mặt đường: 8m,0.12622|8|||
+40,XVI.2,Đường số 11,,,,Phường An Xuyên,III,,,0.11848,"10,5",,,,,"Rộng mặt đường: 10,5m","0.11848|10,5|||"
+40,XVI.3,Đường số 13 (1/2 đường),,,,Phường An Xuyên,III,,,0.11563,8x2,,,,,Rộng mặt đường: (8x2)m,0.11563|8x2|||
+40,XVI.6,Đường số 19,,,,Phường An Xuyên,III,,,0.12027,7,,,,,Rộng mặt đường: 7m,0.12027|7|||
+40,XVI.7,Đường số 21,,,,Phường An Xuyên,III,,,0.12198,7,,,,,Rộng mặt đường: 7m,0.12198|7|||
+40,XVI.8,Đường số 23,,,,Phường An Xuyên,III,,,0.12366,7,,,,,Rộng mặt đường: 7m,0.12366|7|||
+40,XVI.1,Đường số H1,,,,Phường An Xuyên,III,,,0.6825,4,,,,,Rộng mặt đường: 4m,0.6825|4|||
+40,XVI.2,Đường số H2,,,,Phường An Xuyên,III,,,0.4275,4,,,,,Rộng mặt đường: 4m,0.4275|4|||
+40,XVI.3,Đường số H3,,,,Phường An Xuyên,III,,,0.4200,4,,,,,Rộng mặt đường: 4m,0.4200|4|||
+40,XVI.4,Đường số H4,,,,Phường An Xuyên,III,,,0.4200,4,,,,,Rộng mặt đường: 4m,0.4200|4|||
+40,XVI.5,Đường số H5,,,,Phường An Xuyên,III,,,0.4562,4,,,,,Rộng mặt đường: 4m,0.4562|4|||
+41,XVII,Đường số 1,,,,,III,,,0.134,8,,,,,Rộng mặt đường: 8m,0.134|8|||
+41,XVII,Đường số 2,,,,,III,,,0.105,6,,,,,Rộng mặt đường: 6m,0.105|6|||
+41,XVII,Đường số 3,,,,,III,,,0.105,6,,,,,Rộng mặt đường: 6m,0.105|6|||
+41,XVIII.1,Tuyến đường cấp khu vực,,,,Phường Lý Văn Lâm,,,,,,,,,,,||||
+41,XVIII,Đường số 01,,,,Phường Lý Văn Lâm,,,40,0.3517,18-20,,,,Theo hồ sơ TKBVTC,"Rộng mặt đường: 18-20m, số làn đường 1",0.3517|18-20|||
+41,XVIII,Đường số 06,,,,Phường Lý Văn Lâm,,,40,0.34,30,,,,Theo hồ sơ TKBVTC,"Rộng mặt đường: 30m, số làn đường 2",0.34|30|||
+41,XVIII.2,Tuyến đường nội bộ khu dân cư,,,,Phường Lý Văn Lâm,,,30,,4-18,,,,Theo hồ sơ TKBVTC,"Rộng mặt đường: 4-18m, số làn đường 1",|4-18|||
+41,XIX.1,Tuyến đường cấp khu vực,,,,Phường Lý Văn Lâm,,,,,,,,,,,||||
+41,XIX,Đường số 06,,,,Phường Lý Văn Lâm,,,50,0.235,30,,,,Theo hồ sơ TKBVTC,"Rộng mặt đường: 30m, số làn đường 2",0.235|30|||
+41,XIX.2,Tuyến đường nội bộ khu dân cư,,,,Phường Lý Văn Lâm,,,30,,6-18,,,,Theo hồ sơ TKBVTC,"Rộng mặt đường: 6-18m, số làn đường 1",|6-18|||
+41,XX.1,Đường Nguyễn Đình Chiểu,,,,Phường Lý Văn Lâm,,,Đường đô thị,1.070,12,,,,,Chiều rộng MĐ: 12m; Số làn xe: 4 làn.,1.070|12|||
+41,XX.2 (1),Đường Lê Anh Xuân,,,,Phường Lý Văn Lâm,,,Đường đô thị,"0,12",6,,,,,Rộng MĐ: 6m; 02 làn xe;,"0,12|6|||"
+41,XX.2 (2),Đường Lê Anh Xuân,,,,Phường Lý Văn Lâm,,,Đường đô thị,"0,30",8,,,,,Rộng MĐ: 8m; 02 làn xe;,"0,30|8|||"
+41,XX.2 (3),Đường Lê Anh Xuân,,,,Phường Lý Văn Lâm,,,Đường đô thị,"0,30",4,,,,,Rộng MĐ: 4m; 02 làn xe.,"0,30|4|||"
+42,XX.3,Đường Nguyễn Bỉnh Khiêm,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.590,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.590|8|||
+42,XX.4,Đường Lưu Hữu Phước,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.460,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.460|8|||
+42,XX.5 (1),Đường Lê Hồng Phong,,,,Phường Lý Văn Lâm,,,Đường đô thị,"0,24",12,,,,,Rộng MĐ: 12m; 04 làn xe,"0,24|12|||"
+42,XX.5 (2),Đường Lê Hồng Phong,,,,Phường Lý Văn Lâm,,,Đường đô thị,"1,45",13,,,,,Rộng MĐ: 13m; 04 làn xe,"1,45|13|||"
+42,XX.6,Đường Cao Thắng,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.620,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.620|8|||
+42,XX.7,Đường Nguyễn Công Trứ,,,,Phường Lý Văn Lâm,,,Đường đô thị,1.080,15,,,,,Rộng MĐ: 15m; 04 làn xe,1.080|15|||
+42,XX.8,Đường Quách Văn Phẩm,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.280,6,,,,,Rộng MĐ: 6m; 02 làn xe,0.280|6|||
+42,XX.9,Đường Trần Văn Ơn,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.360,6,,,,,Rộng MĐ: 6m; 02 làn xe,0.360|6|||
+42,XX.10,Đường Lê Vĩnh Hoà,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.460,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.460|8|||
+42,XX.11,Đường Nguyễn Mai,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.710,6,,,,,Rộng MĐ: 6m; 02 làn xe,0.710|6|||
+42,XX.12,Đường Nguyễn Ngọc Cung,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.510,6,,,,,Rộng MĐ: 6m; 02 làn xe,0.510|6|||
+42,XX.13,Đường Xí nghiệp gỗ khóm 7,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.420,6,,,,,Rộng MĐ: 6m; 02 làn xe,0.420|6|||
+42,XX.14,Đường Ba Đoàn khóm 7,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.310,6,,,,,Rộng MĐ: 6m; 02 làn xe,0.310|6|||
+42,XX.15 (1),Đường Nguyễn Trung Trực,,,,Phường Lý Văn Lâm,,,Đường đô thị,"0,22",7,,,,,Rộng MĐ: 7m; 02 làn xe;,"0,22|7|||"
+42,XX.15 (2),Đường Nguyễn Trung Trực,,,,Phường Lý Văn Lâm,,,Đường đô thị,"0,59",12,,,,,Rộng MĐ: 12m; 4 làn xe.,"0,59|12|||"
+42,XX.16 (1),Đường Trương Phùng Xuân,,,,Phường Lý Văn Lâm,,,Đường đô thị,"0,70",7,,,,,Rộng MĐ: 7m; 02 làn xe;,"0,70|7|||"
+42,XX.16 (2),Đường Trương Phùng Xuân,,,,Phường Lý Văn Lâm,,,Đường đô thị,"2,25",5,,,,,Rộng MĐ: 5m; 02 làn xe.,"2,25|5|||"
+42,XX.17,Đường Đường Lê Văn Tám,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.530,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.530|8|||
+43,XXI.1,Đường Nguyễn Thị Minh Khai,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.907,14,,,,,Rộng MĐ: 14m; 04 làn xe,0.907|14|||
+43,XXI.2,Đường số 2,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.411,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.411|8|||
+43,XXI.3,Đường số 3,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.716,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.716|8|||
+43,XXI.4,Đường số 4,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.232,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.232|8|||
+43,XXI.5,Đường số 5,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.167,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.167|8|||
+43,XXI.6,Đường số 6,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.726,16,,,,,Rộng MĐ: 16m; 04 làn xe,0.726|16|||
+43,XXI.7,Đường số 7,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.138,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.138|8|||
+43,XXI.8,Đường số 8,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.370,6,,,,,Rộng MĐ: 6m; 02 làn xe,0.370|6|||
+43,XXI.9,Đường số 9,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.184,6,,,,,Rộng MĐ: 6m; 02 làn xe,0.184|6|||
+43,XXI.10,Đường số 10,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.768,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.768|8|||
+43,XXI.11,Đường số 11,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.326,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.326|8|||
+43,XXI.12,Đường số 12,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.197,7,,,,,Rộng MĐ: 7m; 02 làn xe,0.197|7|||
+43,XXI.13,Đường số 13,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.181,7,,,,,Rộng MĐ: 7m; 02 làn xe,0.181|7|||
+43,XXI.14,Đường số 14,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.162,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.162|8|||
+43,XXI.15,Đường số 15,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.100,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.100|8|||
+43,XXI.16,Đường số 16,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.270,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.270|8|||
+44,XXI.17,Đường số 17,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.789,2x10,,03,,,Rộng MĐ: 2x10m; 03 làn xe mỗi chiều đường,0.789|2x10|03||
+44,XXI.18,Đường số 18,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.270,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.270|8|||
+44,XXI.19,Đường số 19,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.212,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.212|8|||
+44,XXI.20,Đường số 20,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.414,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.414|8|||
+44,XXI.21,Đường số 21,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.100,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.100|8|||
+44,XXI.22,Đường số 22,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.404,8,,,,,Rộng MĐ: 8m; 02 làn xe,0.404|8|||
+44,XXI.23,Đường số 23,,,,Phường Lý Văn Lâm,,,Đường đô thị,0.033,6,,,,,Rộng MĐ: 6m; 02 làn xe,0.033|6|||
+44,XXII.1,Đường Phan Ngọc Hiển,,,,Phường Tân Thành,,,Đường đô thị,1.40,22,,,,,Bề rộng mặt đường 22m,1.40|22|||
+44,XXII.2.1,Đường Trần Hưng Đạo,,,Đoạn từ Lý Thường Kiệt đến Nguyễn Du,Phường Tân Thành,,,Đường đô thị,1.20,"10,5",,,,,"Bề rộng mặt đường 10,5m","1.20|10,5|||"
+44,XXII.2.2,Đường Trần Hưng Đạo,,,Đoạn từ Nguyễn Du đến Đường 3/2,Phường Tân Thành,,,Đường đô thị,0.50,16,,,,,Bề rộng mặt đường 16m,0.50|16|||
+44,XXII.2.3,Đường Trần Hưng Đạo,,,Đoạn từ Đường 3/2 đến Vàm cầu Cái nhúc,Phường Tân Thành,,,Đường đô thị,2.30,25,,,,,Bề rộng mặt đường 25m,2.30|25|||
+44,XXII.3,Đường Nguyễn Du,,,,Phường Tân Thành,,,Đường đô thị,0.90,8,,,,,Bề rộng mặt đường 8m,0.90|8|||
+44,XXII.4.1,Đường Tôn Đức Thằng,,,Đoạn từ Trần Quang Khải đến Trần Hưng Đạo,Phường Tân Thành,,,Đường đô thị,0.35,18,,,,,Bề rộng mặt đường 18m,0.35|18|||
+45,XXII.4.2,Đường Tôn Đức Thằng,,,Đoạn từ Trần Hưng Đạo đến đường 3/2,Phường Tân Thành,,,Đường đô thị,0.30,"10,5",,,,,"Bề rộng mặt đường 10,5m","0.30|10,5|||"
+45,XXII.4.3,Đường Tôn Đức Thằng,,,Đoạn từ đường 3/2 đến Danh Thị Tươi,Phường Tân Thành,,,Đường đô thị,0.35,20,,,,,Bề rộng mặt đường 20m,0.35|20|||
+45,XXII.5,Đường Bùi Thị Trường,,,,Phường Tân Thành,,,Đường đô thị,0.85,"10,5",,,,,"Bề rộng mặt đường 10,5m","0.85|10,5|||"
+45,XXII.6,Đường Nguyễn Ngọc Sanh,,,,Phường Tân Thành,,,Đường đô thị,0.7,8,,,,,Bề rộng mặt đường 8m,0.7|8|||
+45,XXII.7,Đường Trần Văn Thời,,,,Phường Tân Thành,,,Đường đô thị,0.6,"10,5",,,,,"Bề rộng mặt đường 10,5m","0.6|10,5|||"
+45,XXII.8,Đường Lưu Tấn Tài,,,,Phường Tân Thành,,,Đường đô thị,0.374,7,,,,,Bề rộng mặt đường 7m,0.374|7|||
+45,XXII.9,Đường 30/4,,,,Phường Tân Thành,,,Đường đô thị,0.25,8,,,,,Bề rộng mặt đường 8m,0.25|8|||
+45,XXII.10,Đường 1/5,,,,Phường Tân Thành,,,Đường đô thị,0.217,8,,,,,Bề rộng mặt đường 8m,0.217|8|||
+45,XXII.11,Đường số 1,,,,Phường Tân Thành,,,Đường đô thị,0.1,,,,,,,0.1||||
+45,XXII.12,Đường số 2,,,,Phường Tân Thành,,,Đường đô thị,0.1,,,,,,,0.1||||
+45,XXII.13,Đường số 3,,,,Phường Tân Thành,,,Đường đô thị,0.1,,,,,,,0.1||||
+45,XXII.14,Đường Trần Văn Bỉnh,,,,Phường Tân Thành,,,Đường đô thị,0.404,4,,,,,Bề rộng mặt đường 4m,0.404|4|||
+45,XXII.15,Đường số 1,,,,Phường Tân Thành,,,Đường đô thị,0.25,4,,,,,Bề rộng mặt đường 4m,0.25|4|||
+45,XXII.16,Đường Châu Văn Đặng,,,,Phường Tân Thành,,,Đường đô thị,0.267,4,,,,,Bề rộng mặt đường 4m,0.267|4|||
+45,XXII.17,Đường Ngô Gia Tự,,,,Phường Tân Thành,,,Đường đô thị,1.45,6,,,,,Bề rộng mặt đường 6m,1.45|6|||
+45,XXII.18,Đường số 1,,,,Phường Tân Thành,,,Đường đô thị,0.15,6,,,,,Bề rộng mặt đường 6m,0.15|6|||
+46,XXII.19,Đường Huỳnh Ngọc Điệp,,,,Phường Tân Thành,,,Đường đô thị,0.45,6,,,,,Bề rộng mặt đường 6m,0.45|6|||
+46,XXII.20,Đường Trần Quang Khải,,,,Phường Tân Thành,,,Đường đô thị,0.44,4,,,,,Bề rộng mặt đường 4m,0.44|4|||
+46,XXII.21,Đường Nguyễn Thái Bình,,,,Phường Tân Thành,,,Đường đô thị,0.35,"3,5",,,,,"Bề rộng mặt đường 3,5m","0.35|3,5|||"
+46,XXII.22.1,Đường 3/2,,,Đoạn từ Quang Trung đến Trần Hưng Đạo,Phường Tân Thành,,,Đường đô thị,0.38,8,,,,,Bề rộng mặt đường 8m,0.38|8|||
+46,XXII.22.2,Đường 3/2,,,Đoạn từ Trần Hưng Đạo đến Lý Thường Kiệt,Phường Tân Thành,,,Đường đô thị,1.11,12,,,,,Bề rộng mặt đường 12m,1.11|12|||
+46,XXII.23,Đường Tô Hiến Thành,,,,Phường Tân Thành,,,Đường đô thị,0.46,6,,,,,Bề rộng mặt đường 6m,0.46|6|||
+46,XXII.24,Đường Bông Văn Dĩa,,,,Phường Tân Thành,,,Đường đô thị,0.257,4,,,,,Bề rộng mặt đường 4m,0.257|4|||
+46,XXII.25,Đường Phạm Ngũ Lão,,,,Phường Tân Thành,,,Đường đô thị,0.2,6,,,,,Bề rộng mặt đường 6m,0.2|6|||
+46,XXII.26.1,Đường Quang Trung,,,Đoạn từ Cầu Cà Mau đến Cầu Bùng Binh,Phường Tân Thành,,,Đường đô thị,1.175,8,,,,,Bề rộng mặt đường 8m,1.175|8|||
+46,XXII.26.2,Đường Quang Trung,,,Đoạn từ Cầu Bùng Binh đến Giáp lộ xi măng,Phường Tân Thành,,,Đường đô thị,1.75,5,,,,,Bề rộng mặt đường 5m,1.75|5|||
+46,XXII.26.3,Đường Quang Trung,,,Đoạn từ Giáp lộ xi măng đến Cầu Cái Nhúc,Phường Tân Thành,,,Đường đô thị,0.95,3,,,,,Bề rộng mặt đường 3m,0.95|3|||
+46,XXII.27,Đường Trần Văn Phú,,,,Phường Tân Thành,,,Đường đô thị,0.363,4,,,,,Bề rộng mặt đường 4m,0.363|4|||
+46,XXII.28,Đường Trần Bình Trọng,,,,Phường Tân Thành,,,Đường đô thị,0.36,6,,,,,Bề rộng mặt đường 6m,0.36|6|||
+46,XXII.29,Đường số 3,,,,Phường Tân Thành,,,Đường đô thị,0.075,4,,,,,Bề rộng mặt đường 4m,0.075|4|||
+47,XXII.30,Đường Mạc Đỉnh Chi,,,,Phường Tân Thành,,,Đường đô thị,0.316,4,,,,,Bề rộng mặt đường 4m,0.316|4|||
+47,XXII.31,Đường Lê Hoàng Thá,,,,Phường Tân Thành,,,Đường đô thị,0.349,4,,,,,Bề rộng mặt đường 4m,0.349|4|||
+47,XXII.32,Đường Tôn Thất Tùng,,,,Phường Tân Thành,,,Đường đô thị,0.162,6,,,,,Bề rộng mặt đường 6m,0.162|6|||
+47,XXII.33,Đường Nguyễn Văn Trỗi,,,,Phường Tân Thành,,,Đường đô thị,0.1,6,,,,,Bề rộng mặt đường 6m,0.1|6|||
+47,XXII.34,Đường số 7,,,,Phường Tân Thành,,,Đường đô thị,0.256,6,,,,,Bề rộng mặt đường 6m,0.256|6|||
+47,XXII.35,Đường nội bộ,,,,Phường Tân Thành,,,Đường đô thị,0.045,3,,,,,Bề rộng mặt đường 3m,0.045|3|||
+47,XXII.36,Đường Nguyễn Việt Khái,,,,Phường Tân Thành,,,Đường đô thị,0.259,4,,,,,Bề rộng mặt đường 4m,0.259|4|||
+47,XXII.37,Đường số 8,,,,Phường Tân Thành,,,Đường đô thị,0.195,4,,,,,Bề rộng mặt đường 4m,0.195|4|||
+47,XXII.38,Đường số 45A,,,,Phường Tân Thành,,,Đường đô thị,0.081,4,,,,,Bề rộng mặt đường 4m,0.081|4|||
+47,XXII.39,Đường số 45B,,,,Phường Tân Thành,,,Đường đô thị,0.073,4,,,,,Bề rộng mặt đường 4m,0.073|4|||
+47,XXII.40,Đường Nguyễn Việt Khái (nối dài),,,,Phường Tân Thành,,,Đường đô thị,0.1,3,,,,,Bề rộng mặt đường 3m,0.1|3|||
+47,XXII.41,Đường Lê Công Nhân,,,,Phường Tân Thành,,,Đường đô thị,0.155,3,,,,,Bề rộng mặt đường 3m,0.155|3|||
+47,XXII.42,Đường Nguyễn Đình Thi,,,,Phường Tân Thành,,,Đường đô thị,0.24,6,,,,,Bề rộng mặt đường 6m,0.24|6|||
+47,XXII.43.1,Đường Lý Thường Kiệt,,,Đoạn từ Cầu Cà Mau đến Hùng Vương,Phường Tân Thành,,,Đường đô thị,0.15,10,,,,,Bề rộng mặt đường 10m,0.15|10|||
+47,XXII.43.2,Đường Lý Thường Kiệt,,,Đoạn từ Hùng Vương đến Trần Hưng Đạo,Phường Tân Thành,,,Đường đô thị,0.2,18,,,,,Bề rộng mặt đường 18m,0.2|18|||
+48,XXII.43.3,Đường Lý Thường Kiệt,,,Đoạn từ Trần Hưng Đạo đến Giáp ranh Bạc Liêu (cũ),Phường Tân Thành,,,Đường đô thị,13.95,14,,,,,Bề rộng mặt đường 14m,13.95|14|||
+48,XXII.44,Đường Lê Khắc Xương,,,,Phường Tân Thành,,,Đường đô thị,0.4,7,,,,,Bề rộng mặt đường 7m,0.4|7|||
+48,XXII.45,Đường Lê Đại Hành,,,,Phường Tân Thành,,,Đường đô thị,0.304,7,,,,,Bề rộng mặt đường 7m,0.304|7|||
+48,XXII.46.1,Đường Hùng Vương,,,Đoạn từ Phan Bội Châu đến Phan Ngọc Hiển,Phường Tân Thành,,,Đường đô thị,0.73,24,,,,,Bề rộng mặt đường 24m,0.73|24|||
+48,XXII.46.2,Đường Hùng Vương,,,Đoạn từ Phan Ngọc Hiển đến Bùi Thị Trường,Phường Tân Thành,,,Đường đô thị,0.32,14,,,,,Bề rộng mặt đường 14m,0.32|14|||
+48,XXII.46.3,Đường Hùng Vương,,,Đoạn từ Bùi Thị Trường đến Bông Văn Dĩa,Phường Tân Thành,,,Đường đô thị,0.28,8,,,,,Bề rộng mặt đường 8m,0.28|8|||
+48,XXII.47,Đường Phan Bội Châu,,,,Phường Tân Thành,,,Đường đô thị,0.6,7,,,,,Bề rộng mặt đường 7m,0.6|7|||
+48,XXII.48,Đường Quang Trung,,,,Phường Tân Thành,,,Đường đô thị,0.24,7,,,,,Bề rộng mặt đường 7m,0.24|7|||
+48,XXII.49.1,Đường An Dương Vương,,,Đoạn từ Lý Thường Kiệt đến Hùng Vương,Phường Tân Thành,,,Đường đô thị,0.30,13,,,,,Bề rộng mặt đường 13m,0.30|13|||
+48,XXII.49.2,Đường An Dương Vương,,,Đoạn từ Hùng Vương đến phía sau siêu thị,Phường Tân Thành,,,Đường đô thị,0.15,"10,5",,,,,"Bề rộng mặt đường 10,5m","0.15|10,5|||"
+48,XXII.49.3,Đường An Dương Vương,,,Đoạn từ Lý Thường Kiệt đến phía sau siêu thị,Phường Tân Thành,,,Đường đô thị,0.65,10,,,,,Bề rộng mặt đường 10m,0.65|10|||
+48,XXII.50,Đường Lạc Long Quân,,,,Phường Tân Thành,,,Đường đô thị,0.152,8,,,,,Bề rộng mặt đường 8m,0.152|8|||
+48,XXII.51,Đường Âu Cơ,,,,Phường Tân Thành,,,Đường đô thị,0.156,8,,,,,Bề rộng mặt đường 8m,0.156|8|||
+48,XXII.52,Bên hông cầu HTK,,,,Phường Tân Thành,,,Đường đô thị,0.322,"3,5",,,,,"Bề rộng mặt đường 3,5m","0.322|3,5|||"
+49,XXII.53,Đường Đoàn Thị Điểm,,,,Phường Tân Thành,,,Đường đô thị,0.1,8,,,,,Bề rộng mặt đường 8m,0.1|8|||
+49,XXII.54,Đường Hồ Trung Thành,,,,Phường Tân Thành,,,Đường đô thị,0.254,8,,,,,Bề rộng mặt đường 8m,0.254|8|||
+49,XXII.55,Đường số 11,,,,Phường Tân Thành,,,Đường đô thị,0.104,6,,,,,Bề rộng mặt đường 6m,0.104|6|||
+49,XXII.56,Hẻm 43 (Nguyễn Thái Học),,,,Phường Tân Thành,,,Đường đô thị,0.215,6,,,,,Bề rộng mặt đường 6m,0.215|6|||
+49,XXII.57,Hẻm 27 (Nguyễn Khuyến),,,,Phường Tân Thành,,,Đường đô thị,0.155,6,,,,,Bề rộng mặt đường 6m,0.155|6|||
+49,XXII.58,Đường Sư Vạn hạnh,,,,Phường Tân Thành,,,Đường đô thị,0.13,6,,,,,Bề rộng mặt đường 6m,0.13|6|||
+49,XXII.59,Đường La Văn Cầu,,,,Phường Tân Thành,,,Đường đô thị,0.063,6,,,,,Bề rộng mặt đường 6m,0.063|6|||
+49,XXII.60,Đường Triệu Thị Trinh,,,,Phường Tân Thành,,,Đường đô thị,0.95,8-12,,,,,Bề rộng mặt đường 8-12m,0.95|8-12|||
+49,XXII.61,Đường Danh Thị Tươi,,,,Phường Tân Thành,,,Đường đô thị,0.724,8-12,,,,,Bề rộng mặt đường 8-12m,0.724|8-12|||
+49,XXII.62,Đường Mậu Thân,,,,Phường Tân Thành,,,Đường đô thị,0.834,25,,,,,Bề rộng mặt đường 25m,0.834|25|||
+49,XXII.63,Đường Phạm Ngọc Thạch,,,,Phường Tân Thành,,,Đường đô thị,0.962,8,,,,,Bề rộng mặt đường 8m,0.962|8|||
+49,XXII.64,Đường Thoại Ngọc Hầu,,,,Phường Tân Thành,,,Đường đô thị,0.6,8,,,,,Bề rộng mặt đường 8m,0.6|8|||
+49,XXII.65,Đường Huyền Trân Công Chúa,,,,Phường Tân Thành,,,Đường đô thị,0.289,20,,,,,Bề rộng mặt đường 20m,0.289|20|||
+49,XXII.66,Đường Lê Thị Riêng,,,,Phường Tân Thành,,,Đường đô thị,0.289,20,,,,,Bề rộng mặt đường 20m,0.289|20|||
+49,XXII.67,Đường Tạ An Khương,,,,Phường Tân Thành,,,Đường đô thị,0.43,8,,,,,Bề rộng mặt đường 8m,0.43|8|||
+49,XXII.68,Đường số 4,,,,Phường Tân Thành,,,Đường đô thị,0.22,18,,,,,Bề rộng mặt đường 18m,0.22|18|||
+50,XXII.69,Đường Dương Thị Cẩm Vân,,,,Phường Tân Thành,,,Đường đô thị,0.72,8,,,,,Bề rộng mặt đường 8m,0.72|8|||
+50,XXII.70,Đường Ngô Gia Tự,,,,Phường Tân Thành,,,Đường đô thị,0.72,8,,,,,Bề rộng mặt đường 8m,0.72|8|||
+50,XXII.71,Đường số 3,,,,Phường Tân Thành,,,Đường đô thị,0.736,,,,,,,0.736||||
+50,XXII.72,Đường số 11,,,,Phường Tân Thành,,,Đường đô thị,1.022,,,,,,,1.022||||
+50,XXII.73,Đường vào UBND phường Tân Thành (Hoàng Văn Thụ),,,,Phường Tân Thành,,,Đường đô thị,0.3,"3,5",,,,,"Bề rộng mặt đường 3,5m","0.3|3,5|||"
+50,XXII.74,Đường Nguyễn văn Biên,,,,Phường Tân Thành,,,Đường đô thị,0.27,6,,,,,Bề rộng mặt đường 6m,0.27|6|||
+50,XXII.75,Đường Phạm Chí Hiền,,,,Phường Tân Thành,,,Đường đô thị,0.04,4,,,,,Bề rộng mặt đường 4m,0.04|4|||
+50,XXII.76,Đường Nguyễn Chánh Tâm,,,,Phường Tân Thành,,,Đường đô thị,0.04,4,,,,,Bề rộng mặt đường 4m,0.04|4|||
+50,XXII.77,Đường Chung Thành Châu,,,,Phường Tân Thành,,,Đường đô thị,0.14,6,,,,,Bề rộng mặt đường 6m,0.14|6|||
+50,XXII.78,Đường Trần Nguyên Đán,,,,Phường Tân Thành,,,Đường đô thị,0.15,20,,,,,Bề rộng mặt đường 20m,0.15|20|||
+50,XXIII.1,Đường Nam Kỳ Khởi Nghĩa,,,,Phường Vĩnh Trạch,,,ĐT,0.524,"5,5",,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 5,5m, đường hai chiều mỗi bên 01 làn xe","0.524|5,5|01|bê tông nhựa|"
+50,XXIII.2,Đường Duy Tân,,,,Phường Vĩnh Trạch,,,ĐT,0.665,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.665|6|01|bê tông nhựa|
+50,XXIII.3,Đường Nguyễn Viết Xuân,,,,Phường Vĩnh Trạch,,,ĐT,0.656,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.656|6|01|bê tông nhựa|
+51,XXIII.4,Đường Nhạc Khị,,,,Phường Vĩnh Trạch,,,ĐT,0.336,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.336|6|01|bê tông nhựa|
+51,XXIII.5,Đường Phạm Văn Kiết,,,,Phường Vĩnh Trạch,,,ĐT,0.088,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.088|6|01|bê tông nhựa|
+51,XXIII.6,Đường Trần Thị Thơm,,,,Phường Vĩnh Trạch,,,ĐT,0.134,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.134|6|01|bê tông nhựa|
+51,XXIII.7,Đường Bùi Thị Trường,,,,Phường Vĩnh Trạch,,,ĐT,0.580,"10,5",,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 10,5m, đường hai chiều mỗi bên 01 làn xe","0.580|10,5|01|bê tông nhựa|"
+51,XXIII.8,Đường Lê Quý Đôn,,,,Phường Vĩnh Trạch,,,ĐT,0.634,"10,5",,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 10,5m, đường hai chiều mỗi bên 01 làn xe","0.634|10,5|01|bê tông nhựa|"
+51,XXIII.9,Đường Đồng Khởi,,,,Phường Vĩnh Trạch,,,ĐT,0.700,"10,5",,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 10,5m, đường hai chiều mỗi bên 01 làn xe","0.700|10,5|01|bê tông nhựa|"
+51,XXIII.10,Đường Lê Thị Sáu,,,,Phường Vĩnh Trạch,,,ĐT,0.124,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.124|6|01|bê tông nhựa|
+51,XXIII.11,Đường Lê Đại Hành,,,,Phường Vĩnh Trạch,,,ĐT,0.661,"10,5",,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 10,5m, đường hai chiều mỗi bên 01 làn xe","0.661|10,5|01|bê tông nhựa|"
+51,XXIII.12,Đường Hồ Minh Luông,,,,Phường Vĩnh Trạch,,,ĐT,0.134,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.134|6|01|bê tông nhựa|
+51,XXIII.13,Đường Bông Văn Dĩa,,,,Phường Vĩnh Trạch,,,ĐT,0.476,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.476|6|01|bê tông nhựa|
+51,XXIII.14,Đường Nguyễn Trung Trực,,,,Phường Vĩnh Trạch,,,ĐT,0.816,7,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 7m, đường hai chiều mỗi bên 01 làn xe",0.816|7|01|bê tông nhựa|
+52,XXIII.15,Đường Tôn Thất Tùng,,,,Phường Vĩnh Trạch,,,ĐT,0.554,7,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 7m, đường hai chiều mỗi bên 01 làn xe",0.554|7|01|bê tông nhựa|
+52,XXIII.16,Đường Phó Đức Chính,,,,Phường Vĩnh Trạch,,,ĐT,0.158,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.158|6|01|bê tông nhựa|
+52,XXIII.17,Đường Mười Chức,,,,Phường Vĩnh Trạch,,,ĐT,0.476,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.476|6|01|bê tông nhựa|
+52,XXIII.18,Đường Nguyễn Tri Phương,,,,Phường Vĩnh Trạch,,,ĐT,0.843,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.843|6|01|bê tông nhựa|
+52,XXIII.19,Đường Hàm Nghi,,,,Phường Vĩnh Trạch,,,ĐT,0.851,12,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 12m, đường hai chiều mỗi bên 01 làn xe",0.851|12|01|bê tông nhựa|
+52,XXIII.20,Đường Trần Văn Trà,,,,Phường Vĩnh Trạch,,,ĐT,0.788,7,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 7m, đường hai chiều mỗi bên 01 làn xe",0.788|7|01|bê tông nhựa|
+52,XXIII.21,Đường Lê Thị Thê,,,,Phường Vĩnh Trạch,,,ĐT,0.096,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.096|6|01|bê tông nhựa|
+52,XXIII.22,Đường Cao Văn Lầu (đoạn từ cầu Kim Sơn đến đường Ninh Bình),,,,Phường Vĩnh Trạch,,,ĐT,0.900,"10,5",,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 10,5m, đường hai chiều mỗi bên 01 làn xe","0.900|10,5|01|bê tông nhựa|"
+52,XXIII,"- Hẻm 3, đường Cao Văn Lầu,phường 5.",,,,Phường Vĩnh Trạch,,,GTNT,0.480,"2,5-4",,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2,5 - 4m,","0.480|2,5-4||BTXM|"
+52,XXIII,"- Hẻm 4, đường Cao Văn Lầu, phường 5.",,,,Phường Vĩnh Trạch,,,GTNT,0.480,"2,5-3",,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2,5 - 3m,","0.480|2,5-3||BTXM|"
+52,XXIII,"- Hẻm 5, đường Cao Văn Lầu, phường 5",,,,Phường Vĩnh Trạch,,,GTNT,0.154,2-3,,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2 -3m,",0.154|2-3||BTXM|
+52,XXIII,"- Hẻm 7, đường Cao Văn Lầu, phường 5",,,,Phường Vĩnh Trạch,,,GTNT,0.400,2-3,,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2 -3m,",0.400|2-3||BTXM|
+52,XXIII.23,Đường Nguyễn Thị Minh Khai,,,,Phường Vĩnh Trạch,,,,,,,,,,,||||
+53,XXIII,Đường Nguyễn Thị Minh Khai,,,- Đoạn từ cầu Tôn Đức Thắng đến đường Lò Rèn,Phường Vĩnh Trạch,,,ĐT,1.130,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",1.130|6|01|bê tông nhựa|
+53,XXIII,Đường Nguyễn Thị Minh Khai,,,- Đoạn từ đường Lò Rèn đến cầu Nguyễn Thị Minh Khai,Phường Vĩnh Trạch,,,ĐT,1.520,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",1.520|6|01|bê tông nhựa|
+53,XXIII,"- Hẻm 1, Nguyễn Thị Minh Khai",,,,Phường Vĩnh Trạch,,,GTNT,0.230,"2,5-3",,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2,5 - 3m,","0.230|2,5-3||BTXM|"
+53,XXIII,"- Hẻm 2, Nguyễn Thị Minh Khai",,,,Phường Vĩnh Trạch,,,GTNT,0.230,"2,5-3",,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2,5 - 3m,","0.230|2,5-3||BTXM|"
+53,XXIII,"- Hẻm 3, Nguyễn Thị Minh Khai",,,,Phường Vĩnh Trạch,,,GTNT,0.190,"2,5-3",,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2,5 - 3m,","0.190|2,5-3||BTXM|"
+53,XXIII,"- Hẻm 4, Nguyễn Thị Minh Khai",,,,Phường Vĩnh Trạch,,,GTNT,0.240,"2,5-3",,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2,5 - 3m,","0.240|2,5-3||BTXM|"
+53,XXIII,"- Hẻm 5, Nguyễn Thị Minh Khai",,,,Phường Vĩnh Trạch,,,GTNT,0.190,"2,5-3",,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2,5 - 3m,","0.190|2,5-3||BTXM|"
+53,XXIII.24,Đường Thống Nhất,,,,Phường Vĩnh Trạch,,,ĐT,0.800,3-6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 3-6m, đường hai chiều mỗi bên 01 làn xe",0.800|3-6|01|bê tông nhựa|
+53,XXIII.25,Đường Đống Đa,,,,Phường Vĩnh Trạch,,,ĐT,1.090,5-6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 5-6m, đường hai chiều mỗi bên 01 làn xe",1.090|5-6|01|bê tông nhựa|
+53,XXIII.26,Đường Nguyễn Du,,,,Phường Vĩnh Trạch,,,ĐT,0.250,6,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 6m, đường hai chiều mỗi bên 01 làn xe",0.250|6|01|bê tông nhựa|
+53,XXIII.27,Đường Hồ Thị Kỷ,,,,Phường Vĩnh Trạch,,,ĐT,0.250,5,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 5m, đường hai chiều mỗi bên 01 làn xe",0.250|5|01|bê tông nhựa|
+53,XXIII.28,Đường Phạm Ngũ Lão,,,,Phường Vĩnh Trạch,,,ĐT,0.245,5,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 5m, đường hai chiều mỗi bên 01 làn xe",0.245|5|01|bê tông nhựa|
+54,XXIII.29,Đường Lý Văn Lâm,,,,Phường Vĩnh Trạch,,,ĐT,0.245,5,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 5m, đường hai chiều mỗi bên 01 làn xe",0.245|5|01|bê tông nhựa|
+54,XXIII.30,Đường Lê Thị Hồng Gấm,,,,Phường Vĩnh Trạch,,,GTNT,1.000,2,,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2m",1.000|2||BTXM|
+54,XXIII.31,Đường Lò Rèn,,,,Phường Vĩnh Trạch,,,ĐT,3.000,7,,01,bê tông nhựa,,"Đường đô thị, kết cấu bê tông nhựa, bề rộng mặt đường 7m, đường hai chiều mỗi bên 01 làn xe",3.000|7|01|bê tông nhựa|
+54,XXIII.32,Đường Rạch Thăng,,,,Phường Vĩnh Trạch,,,GTNT,3.590,"2,5",,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2,5m,","3.590|2,5||BTXM|"
+54,XXIII.33,Đường phía tây Rạch Ông Bổn (từ cầu Ông Bổn đến Cầu Ba Nhan),,,,Phường Vĩnh Trạch,,,GTNT,0.367,"2,7",,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2,7m","0.367|2,7||BTXM|"
+54,XXIII.34,Đường phía đông Rạch Ông Bổn (từ Cầu số 3 đến đường Lò Rèn),,,,Phường Vĩnh Trạch,,,GTNT,1.720,2,,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2m",1.720|2||BTXM|
+54,XXIII.35,Đường phía tây Rạch Ông Bổn (từ đường Hàm Nghi đến hộ […]),,,,Phường Vĩnh Trạch,,,GTNT,0.900,"2,5",,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2,5m","0.900|2,5||BTXM|"
+54,XXIII.36,Hẻm ngang Chùa Tường Vân (từ hẻm 1 đến đường Lê Thị Hồng Gấm),,,,Phường Vĩnh Trạch,,,GTNT,0.413,"2,5",,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 2,5m","0.413|2,5||BTXM|"
+54,XXIII.37,Đường dân sinh dọc 2 bên Cầu Tôn Đức Thắng,,,,Phường Vĩnh Trạch,,,GTNT,0.200,3,,,BTXM,,"Đường GTNT, kết cấu BTXM,rộng mặt đường 3m",0.200|3||BTXM|
+54,XXIII.38,Đường Vĩnh An - Cây Dong,,,,Phường Vĩnh Trạch,,,ĐH35,3.600,3,,,láng nhựa,,"Đường GTNT, kết cấu láng nhựa,rộng mặt đường 3m",3.600|3||láng nhựa|
+54,XXIII.39,"Đường Thào Lạng - Bờ Xáng (từ đường Nam Sông Hậu đến kênh bờ ven),",,,,Phường Vĩnh Trạch,,,GTNT,2.000,3,,,BTXM,,"Đường GTNT, kết cấu BTXM ,rộng mặt đường 3m",2.000|3||BTXM|
+54,XXIII.40,Đường phía đông kênh Bờ Xáng (từ đường Nam Sông Hậu đến kênh bờ ven),,,,Phường Vĩnh Trạch,,,GTNT,2.200,3,,,BTXM,,"Đường GTNT, kết cấu BTXM ,rộng mặt đường 3m",2.200|3||BTXM|
+54,XXIII.41,"Đường phía nam sông Giáp Nước (từ cầu Xóm Lá đến cầu Ông Tấn),",,,,Phường Vĩnh Trạch,,,GTNT,1.200,3,,,BTXM,,"Đường GTNT, kết cấu BTXM ,rộng mặt đường 3m",1.200|3||BTXM|
+54,XXIII.42,"Đường phía tây lộ xóm làng (từ đường Nam Sông Hậu đến cầu chợ An Trạch Đông),",,,,Phường Vĩnh Trạch,,,GTNT,1.800,3,,,BTXM,,"Đường GTNT, kết cấu BTXM ,rộng mặt đường 3m",1.800|3||BTXM|
+54,XXIII.43,Đường phía đông sông Công Điền,,,,Phường Vĩnh Trạch,,,GTNT,2.860,"2,5",,,BTXM,,"Đường GTNT, kết cấu BTXM ,rộng mặt đường 2,5m","2.860|2,5||BTXM|"
+55,XXIII.44,"Đường khu dân cư B (từ đường Nam Sông Hậu đến Cầu Cù Lao),",,,,Phường Vĩnh Trạch,,,GTNT,0.590,"2,5",,,BTXM,,"Đường GTNT, kết cấu BTXM ,rộng mặt đường 2,5m","0.590|2,5||BTXM|"
+55,XXIII.45,Đường từ đường Nam Sông Hậu đến Cầu Kim Cấu - Công Điền,,,,Phường Vĩnh Trạch,,,GTNT,0.470,"2,5",,,BTXM,,"Đường GTNT, kết cấu BTXM ,rộng mặt đường 2,5m","0.470|2,5||BTXM|"
+55,XXIII.46,Đường từ Quốc lộ Nam Sông Hậu đến Kênh Vĩnh An - Kim Cấu.,,,,Phường Vĩnh Trạch,,,GTNT,0.800,"2,5",,,BTXM,,"Đường GTNT, kết cấu BTXM ,rộng mặt đường 2,5m","0.800|2,5||BTXM|"
+55,XXIII.47,"Đường từ Cầu Ông Ghịch đến cầu Ông Ba Lái,",,,,Phường Vĩnh Trạch,,,GTNT,2.700,"2,5",,,BTXM,,"Đường GTNT, kết cấu BTXM ,rộng mặt đường 2,5m","2.700|2,5||BTXM|"
+55,XXIII.48,Đường từ Quốc lộ Nam Sông Hậu đi kênh Bờ ven sông Bạc Liêu.,,,,Phường Vĩnh Trạch,,,GTNT,1.700,3,,,BTXM,,"Đường GTNT, kết cấu BTXM ,rộng mặt đường 3m",1.700|3||BTXM|
+55,XXIV.1,Tuyến ô tô về Trung tâm Xã Trần Hợi (Từ Trung tâm xã đến Kênh Kiểm Lâm giáp xã Đá Bạc),,,,Xã Trần Văn Thời,VI,,,12,"3,5",,,lán nhựa,,"Mặt đường rộng 3,5 mét; mặt đường lán nhựa; số làn đường 01","12|3,5||lán nhựa|"
+55,XXIV.2,Tuyến Đường ô tô đến trung tâm xã Phong Điền (đoạn từ cầu treo đến Bà Kẹo),,,,Xã Trần Văn Thời,VI,,,8.7,"3,5",,,lán nhựa,,"Mặt đường rộng 3,5 mét; mặt đường lán nhựa; số làn đường 01","8.7|3,5||lán nhựa|"
+55,XXIV.3,Tuyến đường ven sông Bà Kẹo đến Đầm Thị Tường,,,,Xã Trần Văn Thời,VI,,,4.5,4.5,,,BTCT,,Mặt đường rộng 4.5 mét; mặt đường BTCT; số làn đường 01,4.5|4.5||BTCT|
+55,XXIV.4,Tuyến đường ô tô về trung tâm xã Lợi An (đoạn đến cầu Phát Thạnh giáp ranh xã Lương Thế Trân,,,,Xã Trần Văn Thời,VI,,,2,4,,,,,"Mặt đường rộng 4 mét; mặt đường lán nhựa; số làn đường 01 (trong đó: có 757m mới nâng cấp, rộng 4 m bằng BTCT; cấp IV)",2|4|||
+55,XXV.1,Đường Phước Long - Ninh Quới (ĐH.09),,,,Xã Phước Long,V,,,4.4,"4,5",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 4,5 mét tải trọng cho phép khai thác 8 tấn","4.4|4,5||BTNN|"
+55,XXV.2,Đường Phước Long - Phong Thạnh Tây B (ĐH.09),,,,Xã Phước Long,V,,,1.2,"6,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 6,0 mét tải trọng cho phép khai thác 10 tấn","1.2|6,0||BTNN|"
+56,XXV.3,Tuyến nối công ty dược - nối QLPH (Trần Hồng Dân),,,,Xã Phước Long,IV-V,,,2.2,"7,0-12,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 7,0-12,0 mét tải trọng cho phép khai thác 08 tấn","2.2|7,0-12,0||BTCT|"
+56,XXV.4,Đường Nho Quan,,,,Xã Phước Long,IV-V,,,0.6,"7,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 7,0 mét tải trọng cho phép khai thác 08 tấn","0.6|7,0||BTCT|"
+56,XXV.5,Tuyến đường kênh 250 (Yên Mô ),,,,Xã Phước Long,IV,,,0.7,"12,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 12,0 mét tải trọng cho phép khai thác 08 tấn","0.7|12,0||BTNN|"
+56,XXV.6,Tuyến đấu nối QLPH - Trung tâm thương mại,,,,Xã Phước Long,IV,,,0.3,"9,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 9,0 mét tải trọng cho phép khai thác 10 tấn","0.3|9,0||BTCT|"
+56,XXV.7,Tuyến Hoa Rô,,,,Xã Phước Long,IV,,,0.3,"7,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 7,0 mét tải trọng cho phép khai thác 11 tấn","0.3|7,0||BTCT|"
+56,XXV.8,Đường Bác sĩ Đức - Trung tâm thương mại,,,,Xã Phước Long,IV,,,0.4,"7,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 7,0 mét tải trọng cho phép khai thác 5 tấn","0.4|7,0||BTNN|"
+56,XXV.9,Đường từ TTTM đến ba rô,,,,Xã Phước Long,IV,,,0.4,"7,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 7,0 mét tải trọng cho phép khai thác 5 tấn","0.4|7,0||BTNN|"
+56,XXV.10,Đường đức thành 1 - trường tiểu học B,,,,Xã Phước Long,IV,,,0.4,"5,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 5,0 mét tải trọng cho phép khai thác 4 tấn","0.4|5,0||BTNN|"
+56,XXV.11,Đường đức thành 1 - nga nghi - ba rô,,,,Xã Phước Long,IV,,,0.8,"5,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 5,0 mét tải trọng cho phép khai thác 4 tấn","0.8|5,0||BTNN|"
+56,XXV.12,Đường cầu 30/4 - kênh 1000,,,,Xã Phước Long,IV,,,1,"3,5-8,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 3,5-8,0 mét tải trọng cho phép khai thác 4 tấn","1|3,5-8,0||BTNN|"
+56,XXV.13,Đường Hành chính 1,,,,Xã Phước Long,IV,,,0.3,"4,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 4,0 mét tải trọng cho phép khai thác 4 tấn","0.3|4,0||BTNN|"
+57,XXV.14,Đường Hành chính 2,,,,Xã Phước Long,IV,,,0.3,"4,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 4,0 mét tải trọng cho phép khai thác 4 tấn","0.3|4,0||BTNN|"
+57,XXV.15,Đường Hành chính 3,,,,Xã Phước Long,IV,,,0.3,"4,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 4,0 mét tải trọng cho phép khai thác 4 tấn","0.3|4,0||BTNN|"
+57,XXV.16,Đường cầu tài chính - yên mô,,,,Xã Phước Long,IV,,,0.35,"9,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 9,0 mét tải trọng cho phép khai thác 8 tấn","0.35|9,0||BTNN|"
+57,XXV.17,Tuyến 3 Rô – Vĩnh Phú Đông,,,,Xã Phước Long,IV,,,1.4,"3,5",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 3,5 mét tải trọng cho phép khai thác 4 tấn","1.4|3,5||BTNN|"
+57,XXV.18,Tuyến Kênh 1000 – Ông Bửng,,,,Xã Phước Long,,,C,3.3,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 2,5 tấn","3.3|3,0||BTCT|"
+57,XXV.19,Tuyến kênh 2000 Nông trường Công an giáp Vĩnh Phú Tây ấp Long Thành,,,,Xã Phước Long,,,D,2,"2,5",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 2,5 mét tải trọng cho phép khai thác 2,5 tấn","2|2,5||BTCT|"
+57,XXV.20,Tuyến Hòa Bình – Hồng Dân,,,,Xã Phước Long,,,C,4.2,"3,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 3 tấn","4.2|3,0||BTNN|"
+57,XXV.21,Tuyến Cty Dược - Cầu 2 Niệm,,,,Xã Phước Long,,,C,2,"3,0-4",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 3,0-4 mét tải trọng cho phép khai thác 3 tấn","2|3,0-4||BTNN|"
+57,XXV.22,Tuyến Cầu 2 Niệm- ấp Huê III xã Vĩnh Phú Đông,,,,Xã Phước Long,,,C,1.2,"3,0",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 3 tấn","1.2|3,0||BTNN|"
+57,XXV.23,Tuyến từ 1000 đến 4000 giáp xã Phước Long (Cũ),,,,Xã Phước Long,,,C,3,"3,5",,,BTNN,,"Kết cấu mặt đường BTNN, mặt đường rộng 3,5 mét tải trọng cho phép khai thác 3 tấn","3|3,5||BTNN|"
+57,XXV.24,Tuyến đường kênh 750 (ấp Hành Chính),,,,Xã Phước Long,,,C,1.2,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 3 tấn","1.2|3,0||BTCT|"
+58,XXV.25,Tuyến đường kênh 500 nhà 9 tường (ấp hành Chính),,,,Xã Phước Long,,,C,0.5,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 3 tấn","0.5|3,0||BTCT|"
+58,XXV.26,Tuyến đường từ Yên mô - cầu 750 (ấp hành Chính),,,,Xã Phước Long,,,C,0.5,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 3 tấn","0.5|3,0||BTCT|"
+58,XXV.27,Tuyến kênh 1000 (ấp Hành chính),,,,Xã Phước Long,,,C,1.3,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 2,5 tấn","1.3|3,0||BTCT|"
+58,XXV.28,Tuyến từ Trung tâm xã - Ninh Quới,,,,Xã Phước Long,,,C,5,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 3 tấn","5|3,0||BTCT|"
+58,XXV.29,Tuyến kênh 8 Ngọ - Trường Tiểu học “B”,,,,Xã Phước Long,,,,4.1,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 2,5 tấn","4.1|3,0||BTCT|"
+58,XXV.30,Tuyến ngã tư Hòa Bình - Mỹ Tân,,,,Xã Phước Long,,,A,5.93,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 2,5 tấn","5.93|3,0||BTCT|"
+58,XXV.31,Tuyến ngã tư kênh xáng Hòa Bình – Hưng Phú (cầu treo),,,,Xã Phước Long,,,A,9,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 2,5 tấn","9|3,0||BTCT|"
+58,XXV.32,Tuyến giáp Thị trấn Phước Long – Hưng Phú (Huê 3),,,,Xã Phước Long,,,A,5.44,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 2,5 tấn","5.44|3,0||BTCT|"
+58,XXV.33,Tuyến Kiểm Đê – Chùa Đìa Muồn,,,,Xã Phước Long,,,A,2.3,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 2,5 tấn","2.3|3,0||BTCT|"
+58,XXV.34,Tuyến cầu Thầy Thép – ngã tư kênh xáng Mười Khịch,,,,Xã Phước Long,,,A,1.65,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 2,5 tấn","1.65|3,0||BTCT|"
+58,XXV.35,Tuyến Chùa Đìa Muồn - Quốc lộ 63,,,,Xã Phước Long,,,A,1.7,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 2,5 tấn","1.7|3,0||BTCT|"
+59,XXV.36,Tuyến từ Trung tâm xã - ngã tư kênh xáng Hòa Bình,,,,Xã Phước Long,,,A,0.8,"3,0",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,0 mét tải trọng cho phép khai thác 2,5 tấn","0.8|3,0||BTCT|"
+59,XXVI.1,ĐH.27 (Đường Đông Nàng Rền),,,,Xã Vĩnh Lợi,V,,,9.297,"5,5",,,,,"- Chiều rộng mặt đường: 5,5m; - Số làn đường: 02 làn.","9.297|5,5|||"
+59,XXVI.2,Đường ô đê bao Thạnh Long (Đoạn từ cầu Năm Trọng đến cống Sáu Sách),,,,Xã Vĩnh Lợi,VI,,,4.454,"3,5",,,,,"- Chiều rộng mặt đường: 3,5m; - Số làn đường: 01 làn.","4.454|3,5|||"
+59,XXVI.3.1,ĐH.28B (Cái Dầy - Nhà Thờ hay đường Trương Thị Cương),,,Đoạn giáp Quốc lộ 1 đến nhà ông […],Xã Vĩnh Lợi,,,,4.700,"3,5",,,,,"- Chiều rộng mặt đường: 3,5m; - Số làn đường: 01 làn.","4.700|3,5|||"
+59,XXVI.3.2,ĐH.28B (Cái Dầy - Nhà Thờ hay đường Trương Thị Cương),,,Đoạn nhà ông […] đến giáp tuyến đường ĐH.28,Xã Vĩnh Lợi,,,,4.300,"3,0",,,,,"- Chiều rộng mặt đường: 3,0m; - Số làn đường: 01 làn.","4.300|3,0|||"
+59,XXVI.4,ĐH.29 (Hưng Thành - Châu Hưng hay đường Xẻo Lá hay đường Lê Thị Mạnh),,,,Xã Vĩnh Lợi,VI,,,3.810,"3,5",,,,,"- Chiều rộng mặt đường: 3,5m; - Số làn đường: 01 làn.","3.810|3,5|||"
+59,XXVI.5,Đường số 01 (Ngô Quang Nhã),,,,Xã Vĩnh Lợi,,,ĐT,0.264,"10,0",,,,,"- Chiều rộng mặt đường: 10,0m; - Số làn đường: 02 làn.","0.264|10,0|||"
+59,XXVI.6,Đường số 02 (Nguyễn Phúc Nguyên),,,,Xã Vĩnh Lợi,,,ĐT,0.983,"14,0",,,,,"- Chiều rộng mặt đường: 14,0m; - Số làn đường: 04 làn.","0.983|14,0|||"
+59,XXVI.7,Đường số 03 (Ngô Văn Ngộ),,,,Xã Vĩnh Lợi,,,ĐT,0.253,"10,0",,,,,"- Chiều rộng mặt đường: 10,0m; - Số làn đường: 02 làn.","0.253|10,0|||"
+59,XXVI.8,Đường số 04 (Hoa Lư),,,,Xã Vĩnh Lợi,,,ĐT,0.836,"14,0",,,,,"- Chiều rộng mặt đường: 14,0m; - Số làn đường: 04 làn.","0.836|14,0|||"
+59,XXVI.9,Đường số 05 (Phạm Thị Chữ),,,,Xã Vĩnh Lợi,,,ĐT,0.228,"6,0",,,,,"- Chiều rộng mặt đường: 6,0m; - Số làn đường: 02 làn.","0.228|6,0|||"
+59,XXVI.10,Đường số 06 (Lê Thị Quý),,,,Xã Vĩnh Lợi,,,ĐT,0.510,"14,0",,,,,"- Chiều rộng mặt đường: 14,0m; - Số làn đường: 04 làn.","0.510|14,0|||"
+60,XXVI.11,Đường số 08 (Nguyễn Thị Dần),,,,Xã Vĩnh Lợi,,,ĐT,0.537,"14,0",,,,,"- Chiều rộng mặt đường: 14,0m; - Số làn đường: 04 làn.","0.537|14,0|||"
+60,XXVI.12,Đường số 13 (Đường 19/5),,,,Xã Vĩnh Lợi,,,ĐT,1.700,"7,0",,,,,"- Chiều rộng mặt đường: 7,0m; - Số làn đường: 02 làn.","1.700|7,0|||"
+60,XXVI.13,Đường số 14 (Bùi Văn Quyết),,,,Xã Vĩnh Lợi,,,ĐT,0.600,"10,0",,,,,"- Chiều rộng mặt đường: 10,0m; - Số làn đường: 02 làn.","0.600|10,0|||"
+60,XXVI.14,Đường số 15 (Võ Văn Kiệt),,,,Xã Vĩnh Lợi,,,ĐT,0.310,"17,0",,,,,"- Chiều rộng mặt đường: 17,0m; - Số làn đường: 04 làn.","0.310|17,0|||"
+60,XXVI.15,Đường số 16 (Nguyễn Thị Tiền),,,,Xã Vĩnh Lợi,,,ĐT,0.190,"14,0",,,,,"- Chiều rộng mặt đường: 14,0m; - Số làn đường: 04 làn.","0.190|14,0|||"
+60,XXVI.16,Đường vào Thông Lưu B (Trương Thị Cương),,,,Xã Vĩnh Lợi,,,ĐT,4.700,"3,5",,,,,"- Chiều rộng mặt đường: 3,5m; - Số làn đường: 01 làn.","4.700|3,5|||"
+60,XXVI.17,Đường vào Xẻo Lá (Lê Thị Mạnh),,,,Xã Vĩnh Lợi,,,ĐT,4.500,"3,5",,,,,"- Chiều rộng mặt đường: 3,5m; - Số làn đường: 01 làn.","4.500|3,5|||"
+60,XXVI.18,Đường vào trường Lê Văn Đẩu (Huỳnh Thị Hoa),,,,Xã Vĩnh Lợi,,,ĐT,4.500,"3,5",,,,,"- Chiều rộng mặt đường: 3,5m; - Số làn đường: 01 làn.","4.500|3,5|||"
+60,XXVI.19,Đường vào Chùa Giác Hoa (Huỳnh Thị Ngó (Cô Hai Ngó)),,,,Xã Vĩnh Lợi,,,ĐT,0.320,"3,5",,,,,"- Chiều rộng mặt đường: 3,5m; - Số làn đường: 01 làn.","0.320|3,5|||"
+60,XXVI.20,Đường vào bãi rác (Tân Tạo),,,,Xã Vĩnh Lợi,,,ĐT,1.300,"7,0",,,,,"- Chiều rộng mặt đường: 7,0m; - Số làn đường: 02 làn.","1.300|7,0|||"
+60,XXVI.21,Đường nội bộ khu hành chính huyện N9,,,,Xã Vĩnh Lợi,,,ĐT,0.152,"7,0",,,,,"- Chiều rộng mặt đường: 7,0m; - Số làn đường: 02 làn.","0.152|7,0|||"
+60,XXVII.1,Tuyến đường Ngọc Điền,,,,Xã Gành Hào,,,ĐT,0.808,"7,0",,,,,"Chiều rộng 7,0m; Số làn xe 02","0.808|7,0|||"
+60,XXVII.2,Tuyến đường Phan Ngọc Hiển,,,,Xã Gành Hào,,,ĐT,3.2,"7,0",,,,,"Chiều rộng 7,0m; Số làn xe 02","3.2|7,0|||"
+60,XXVIII.1,Tuyến lộ bắc kênh Nước Phèn,,,,Xã Khánh Lâm,IV,,,3.000,"3,0",,,,,"Rộng MĐ: 3,0m","3.000|3,0|||"
+60,XXVIII.2,Tuyến lộ tây Mười Quân,,,,Xã Khánh Lâm,IV,,,1.000,"3,0",,,,,"Rộng MĐ: 3,0m","1.000|3,0|||"
+60,XXVIII.3,Tuyến lộ kênh Đứng- bờ bao,,,,Xã Khánh Lâm,IV,,,0.800,"3,0",,,,,"Rộng MĐ: 3,0m","0.800|3,0|||"
+61,XXVIII.4,Tuyến lộ nam Dớn Hàng Gòn,,,,Xã Khánh Lâm,IV,,,3.200,"3,0",,,,,"Rộng MĐ: 3,0m","3.200|3,0|||"
+61,XXVIII.5,Tuyến lộ sáu Tiếng – T29,,,,Xã Khánh Lâm,IV,,,6.500,"3,0",,,,,"Rộng MĐ: 3,0m","6.500|3,0|||"
+61,XXVIII.6,Tuyến lộ Nam lung Chùa,,,,Xã Khánh Lâm,IV,,,4.000,"3,0",,,,,"Rộng MĐ: 3,0m","4.000|3,0|||"
+61,XXVIII.7,Tuyến lộ Nam Kênh 8 Đức,,,,Xã Khánh Lâm,IV,,,4.200,"3,0",,,,,"Rộng MĐ: 3,0m","4.200|3,0|||"
+61,XXVIII.8,Tuyến lộ đông kênh 89,,,,Xã Khánh Lâm,IV,,,1.800,"3,0",,,,,"Rộng MĐ: 3,0m","1.800|3,0|||"
+61,XXVIII.9,Tuyến lộ tây kênh 87,,,,Xã Khánh Lâm,IV,,,1.000,"3,0",,,,,"Rộng MĐ: 3,0m","1.000|3,0|||"
+61,XXVIII.10,Tuyến lộ đông kênh Chệt Tửng,,,,Xã Khánh Lâm,IV,,,2.500,"3,0",,,,,"Rộng MĐ: 3,0m","2.500|3,0|||"
+61,XXVIII.11,Tuyến lộ Tây kênh Chệt Tửng,,,,Xã Khánh Lâm,IV,,,3.000,"3,0",,,,,"Rộng MĐ: 3,0m","3.000|3,0|||"
+61,XXVIII.12,Tuyến lộ 93-T29,,,,Xã Khánh Lâm,IV,,,5.800,"3,0",,,,,"Rộng MĐ: 3,0m","5.800|3,0|||"
+61,XXVIII.13,Tuyến lộ Tây kênh Xáng Mới,,,,Xã Khánh Lâm,IV,,,3.200,"3,0",,,,,"Rộng MĐ: 3,0m","3.200|3,0|||"
+61,XXIX.1,Tuyến đường số: 48 Long Điền Đông - Long Điền Tây (đoạn từ Kinh Tư - Cống Xìa),,,,Xã Long Điền,VI,,,6.400,"3,5",,,,Liên xã Long Điền – Đông Hải,"Chiều rộng 3,5m; Số làn xe 02","6.400|3,5|||"
+61,XXIX.2,Tuyến đường số: 48 Long Điền Đông - Long Điền Tây (đoạn từ Kinh Tư - Khâu),,,,Xã Long Điền,VI,,,7.000,"3,5",,,,Liên xã Long Điền – Đông Hải,"Chiều rộng 3,5m; Số làn xe 02","7.000|3,5|||"
+61,XXIX.3,Tuyến đường số: 51 Long Điền - An Trạch (đoạn từ Hòa II - ngã ba Long Điền Tiến - Cây Dương),,,,Xã Long Điền,VI,,,11.000,"3,0-3,5",,,,,"Chiều rộng 3,0m - 3,5m; Số làn xe 02","11.000|3,0-3,5|||"
+61,XXIX.4,Tuyến đường số: 47 Long Điền Đông A - Long Điền (đoạn từ Rạch Rắn - Cầu Vịnh - Đầu Lá),,,,Xã Long Điền,VI,,,7.300,"3,5",,,,,"Chiều rộng 3,5m; Số làn xe 02","7.300|3,5|||"
+61,XXIX.5,Tuyến đường số: 47 Long Điền Đông A - Long Điền (đoạn từ Cây Giang - Hiệp Điền),,,,Xã Long Điền,VI,,,9.300,"3,5",,,,Liên xã Long Điền – Đông Hải,"Chiều rộng 3,5m; Số làn xe 02","9.300|3,5|||"
+61,XXIX.6,Tuyến đường số: 49 Long Điền - Long Điền Tây (đoạn từ HTX Long Hà - Khâu),,,,Xã Long Điền,VI,,,4.600,"3,0",,,,Liên xã Long Điền – Đông Hải,"Chiều rộng 3,0m; Số làn xe 02","4.600|3,0|||"
+62,XXX.1,Đường 13/12,,,,Xã Phan Ngọc Hiển,IV,,,5.600,"3,5-7",,1,,,"Chiều rộng mặt đường 3,5 – 7m, số làn 1 đường theo từng chiều đường","5.600|3,5-7|1||"
+62,XXX.2,Đường Bông Văn Dĩa,,,,Xã Phan Ngọc Hiển,IV,,,6.200,"3,5-5,5",,1,,,"Chiều rộng mặt đường 3,5 – 5,5m, số làn 1 đường theo từng chiều đường","6.200|3,5-5,5|1||"
+62,XXX.3,Đường từ cầu Rạch Gốc đến TT xã trường Mầm non Hạnh Phúc,,,,Xã Phan Ngọc Hiển,IV,,,3.700,"3,5",,1,,,"Chiều rộng mặt đường 3,5 m, số làn 1 đường theo từng chiều đường","3.700|3,5|1||"
+62,XXX.4,Đường từ cầu Ông Như đến cầu Ông Thuộc,,,,Xã Phan Ngọc Hiển,IV,,,11.000,"3,5",,1,,,"Chiều rộng mặt đường 3,5 m, số làn 1 đường theo từng chiều đường","11.000|3,5|1||"
+62,XXXI.1,Tuyến Phước Long - Phong Thạnh Tây B,,,,Xã Phong Hiệp,IV -V,,,12.500,"3,5-6",,,BTNN,Cầu tải trọng theo đường,"Kết cấu mặt đường BTNN, mặt đường rộng 3,5 – 6 mét tải trọng cho phép khai thác 8 tấn","12.500|3,5-6||BTNN|"
+62,XXXI.2,Tuyến số 2 - Số 8,,,,Xã Phong Hiệp,,,C,7.800,"2,5-3",,,BTCT,"Cầu rộng 2,8 mét tải trọng 3 tấn","Kết cấu mặt đường BTCT, mặt đường rộng 2,5 - 3 mét tải trọng cho phép khai thác 2,5 tấn","7.800|2,5-3||BTCT|"
+62,XXXI.3,Tuyến Chủ chí - Chợ Hội (Bờ Tây),,,,Xã Phong Hiệp,,,C,8.010,3,,,BTCT,"Cầu rộng 2,8 mét tải trọng 3 tấn","Kết cấu mặt đường BTCT, mặt đường rộng 3 mét tải trọng cho phép khai thác 2,5 tấn",8.010|3||BTCT|
+62,XXXI.4,Tuyến lộ kênh 4000 ấp 9B - 8000 ấp 9C,,,,Xã Phong Hiệp,,,C,4.450,3,,,BTCT,"Cầu tải trọng 2,5 tấn","Kết cấu mặt đường BTCT, mặt đường rộng 3 mét tải trong cho phép khai thác 2,5 tấn",4.450|3||BTCT|
+62,XXXI.5,Tuyến ấp 12 giáp ấp 25 xã Phong Thạnh,,,,Xã Phong Hiệp,,,C,6.661,3,,,BTCT,"Cầu rộng 2,8 mét tải trọng 3 tấn","Kết cấu mặt đường BTCT, mặt đường rộng 3 mét tải trọng cho phép khai thác 2,5 tấn",6.661|3||BTCT|
+62,XXXI.6,Tuyến lộ ấp 9B - Kênh 4000 ấp 9B,,,,Xã Phong Hiệp,,,C,4.000,3,,,BTCT,"Cầu tải trọng 2,5 tấn","Kết cấu mặt đường BTCT, mặt đường rộng 3 mét tải trọng cho phép khai thác 2,5 tấn",4.000|3||BTCT|
+62,XXXI.7,Tuyến lộ kênh huyện đội ấp 4,,,,Xã Phong Hiệp,,,C,1.790,3,,,BTCT,Cầu tải trọng 3 tấn,"Kết cấu mặt đường BTCT, mặt đường rộng 3 mét tải trọng cho phép khai thác 2,5 tấn",1.790|3||BTCT|
+63,XXXI.8,Lộ trung Tâm Hành chính xã Phong Thạnh Tây B,,,,Xã Phong Hiệp,,,C,0.520,"3,5",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 3,5 mét tải trọng cho phép khai thác 3 tấn","0.520|3,5||BTCT|"
+63,XXXI.9,Tuyến kênh 6000 ấp 9C,,,,Xã Phong Hiệp,,,D,3.210,"2,5",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 2,5 mét tải trọng cho phép khai thác 1 tấn","3.210|2,5||BTCT|"
+63,XXXI.10,Tuyến kênh 4000 ấp 9,,,,Xã Phong Hiệp,,,D,1.100,"2,5",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 2,5 mét tải trọng cho phép khai thác 1 tấn","1.100|2,5||BTCT|"
+63,XXXI.11,Tuyến Kênh 2000 ấp 9 - kênh Lung Mướp ấp 4,,,,Xã Phong Hiệp,,,D,3.600,"2,5",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 2,5 mét tải trọng cho phép khai thác 1 tấn","3.600|2,5||BTCT|"
+63,XXXI.12,Tuyến cầu 3 Lửa – Kênh 1000 ấp 2A,,,,Xã Phong Hiệp,,,D,1.100,"2,5",,,BTCT,,"Kết cấu mặt đường BTCT, mặt đường rộng 2,5 mét tải trọng cho phép khai thác 1 tấn","1.100|2,5||BTCT|"
+63,XXXI.13,Tuyến đường ấp 1B- ấp 3,,,,Xã Phong Hiệp,,,C,5.500,3,,,BTCT,Cầu tải trọng 3 tấn,"Kết cấu mặt đường BTCT, mặt đường rộng 3 mét tải trọng cho phép khai thác 2,5 tấn",5.500|3||BTCT|
+63,XXXI.14,Tuyến Trung Tâm Xã Phong Hiệp – Kênh 3000,,,,Xã Phong Hiệp,,,C,3.000,"2,5",,,BTCT,Cầu tải trọng 1 tấn,"Kết cấu mặt đường BTCT, mặt đường rộng 2,5 mét tải trọng cho phép khai thác 2,5 tấn","3.000|2,5||BTCT|"
+63,XXXI.15,Đường Quản lộ Phụng Hiệp đến trung tâm xã Phong Hiệp,,,,Xã Phong Hiệp,VI,,,0.886,"4,5",,,BTNN,Đồng bộ với tuyến PL - PTTB đấu nói vào 8 tấn,"Kết cấu mặt đường BTNN, mặt đường rộng 4,5 mét tải trọng cho phép khai thác 8 tấn","0.886|4,5||BTNN|"
+63,XXXI.16,Tuyến trung tâm xã ấp 9B – kênh 8000 ấp 9C (Bờ đông),,,,Xã Phong Hiệp,,,C,8.500,3,,,BTCT,"Cầu rộng 2,8 mét tải trọng 3 tấn","Kết cấu mặt đường BTCT, mặt đường rộng 3 mét tải trọng cho phép khai thác 3 tấn",8.500|3||BTCT|
+64,XXXIII.1,Tuyến đường ôtô Đầm Dơi - Thanh Tùng,,,,Xã Thanh Tùng,VI (theo TCVN 4054:2005),,,9.3,"4,5",,,BTCT,,"Lộ BTCT. Chiều rộng mặt đường: 4,5m; 01 làn đường một chiều","9.3|4,5||BTCT|"
+64,XXXIII.2,Tuyến đường ôtô Thanh Tùng - Hiệp Tùng,,,,Xã Thanh Tùng,VI (theo TCVN 4054:2005),,,4,"4,5",,,BTCT,,"Lộ BTCT. Chiều rộng mặt đường: 4,5m; 01 làn đường một chiều","4|4,5||BTCT|"
+64,XXXIII.3,Tuyến đường ôtô Thanh Tùng - Tam Giang,,,,Xã Thanh Tùng,VI (theo TCVN 4054:2005),,,8,"4,5",,,BTCT,,"Lộ BTCT. Chiều rộng mặt đường: 4,5m; 01 làn đường một chiều","8|4,5||BTCT|"
+64,XXXIV.1,Tuyến Tram Giao Thông-Cầu Sắt- Chợ Ninh Quới,,,,Xã Ninh Quới,,,D,10.200,"3,6",,,,Xuống cấp,"Chiều rộng 3,6m","10.200|3,6|||"
+64,XXXIV.2,Tuyến Cống Âu thuyền - Cầu 10 Sộp,,,,Xã Ninh Quới,,,D,5.200,"3,5",,,,,"Chiều rộng 3,5m","5.200|3,5|||"
+64,XXXIV.3,Tuyến Từ Chợ Ninh Quới - Cầu Ngan Kè,,,,Xã Ninh Quới,,,D,2.200,"3,5",,,,,"Chiều rộng 3,5m","2.200|3,5|||"
+64,XXXIV.4,Tuyến Đông Cô Cai (Cầu Cô Cai - Đình),,,,Xã Ninh Quới,,,D,3.100,"3,5",,,,,"Chiều rộng 3,5m","3.100|3,5|||"
+64,XXXIV.5,Đường Ninh Chài - Ninh Tiến - Ninh Tân - Ngọn - Vàm (Cầu Le Le đến Cống Láy Viết Vàm),,,,Xã Ninh Quới,,,D,13.500,"3,5-2,5",,,,,"Chiều rộng 3,5m - 2,5m","13.500|3,5-2,5|||"
+64,XXXIV.6,Tuyến ô đê bao bờ phải Xẻo Chít,,,,Xã Ninh Quới,,,D,12.780,"3,5",,,,,"Chiều rộng 3,5m","12.780|3,5|||"
+64,XXXIV.7,Tuyến Ngan Dừa - Ninh Hòa - Ninh Quới,,,,Xã Ninh Quới,,,D,9.320,"3,5",,,,Xấu,"Chiều rộng 3,5m","9.320|3,5|||"
+64,XXXIV.8,Tuyến UBND xã Ninh Quới - Cầu Ngan Kè,,,,Xã Ninh Quới,,,D,2.240,"3,5",,,,,"Chiều rộng 3,5m","2.240|3,5|||"
+65,XXXV.1,Tuyến Tường Thắng A - Tường Thắng B - Tường 3B - Nhà 10 Trí,,,,Xã Vĩnh Thanh,,,C,6.23,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",6.23|3||BTCT|
+65,XXXV.2,Tuyến 2 Tiệm - 3 Tàng - Huê 2A - Vĩnh Đông,,,,Xã Vĩnh Thanh,,,C,1.16,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",1.16|3||BTCT|
+65,XXXV.3,Tuyến Xã Tá - Bình Thiện,,,,Xã Vĩnh Thanh,,,C,5.90,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",5.90|3||BTCT|
+65,XXXV.4,Tuyến Cây Nhâm - nhà […] - Tường 3A,,,,Xã Vĩnh Thanh,,,C,5.46,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",5.46|3||BTCT|
+65,XXXV.5,Tuyến chợ Tường 3B- Huê 2A - 9 Chánh,,,,Xã Vĩnh Thanh,,,C,3.51,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",3.51|3||BTCT|
+65,XXXV.6,Tuyến Cống Tư Quán – Vĩnh Bình B,,,,Xã Vĩnh Thanh,,,C,4.43,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",4.43|3||BTCT|
+65,XXXV.7,Tuyến Huê 2B - Huê I,,,,Xã Vĩnh Thanh,,,C,1.12,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",1.12|3||BTCT|
+65,XXXV.8,Tuyến 2 Kiệt - nhà […],,,,Xã Vĩnh Thanh,,,C,1.84,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",1.84|3||BTCT|
+65,XXXV.9,Tuyến Kênh 8000,,,,Xã Vĩnh Thanh,,,C,1.90,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",1.90|3||BTCT|
+65,XXXV.10,Tuyến đường 10 Trí - Vĩnh Phong,,,,Xã Vĩnh Thanh,,,C,2.24,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",2.24|3||BTCT|
+65,XXXV.11,Tuyến Nguyễn Thị Mười,,,,Xã Vĩnh Thanh,,,C,10.50,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",10.50|3||BTCT|
+65,XXXV.12,Tuyến nhà ông […] giáp Vĩnh Phú Đông (cũ) xã Phước Long,,,,Xã Vĩnh Thanh,,,C,2.20,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",2.20|3||BTCT|
+65,XXXV.13,Tuyến 3 Nhân – Vĩnh Phú Đông (cũ) xã Phước Long,,,,Xã Vĩnh Thanh,,,C,2.20,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",2.20|3||BTCT|
+65,XXXV.14,Tuyến Đất phèn – Cầu ông Quân,,,,Xã Vĩnh Thanh,,,C,5.60,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",5.60|3||BTCT|
+65,XXXV.15,Tuyến Hai nam – Hai thiết,,,,Xã Vĩnh Thanh,,,C,2.95,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",2.95|3||BTCT|
+66,XXXV.16,Tuyến 3 Thu – ông Bol,,,,Xã Vĩnh Thanh,,,C,1.50,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",1.50|3||BTCT|
+66,XXXV.17,Tuyến Tư hảo – Năm Thủy,,,,Xã Vĩnh Thanh,,,C,2.45,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",2.45|3||BTCT|
+66,XXXV.18,Tuyến Kênh sáng Phước Long – Vĩnh Mỹ,,,,Xã Vĩnh Thanh,,,C,5.88,3,,,BTCT,,"Mặt đường BTCT, mặt đường rộng 3m, tải trọng cho phép 2,5 tấn",5.88|3||BTCT|
+66,XXXVI.1,Đường từ cầu Ông Thuộc đến đấu nối đường Hồ Chí Minh,,,,Xã Đất Mũi,VI,,,19.18,"3,5",,1,,,"Chiều rộng mặt đường 3,5 m, số làn 1 đường theo từng chiều đường","19.18|3,5|1||"
+66,XXXVII.1,Tuyến đường Đầm Dơi - Thanh Tùng,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),8.4,"4,5",,,BTCT,,"Lộ BTCT. Chiều rộng mặt đường: 4,5m, 01 làn đường một chiều","8.4|4,5||BTCT|"
+66,XXXVII.2,Tuyến đường ô tô về TT xã Tân Dân,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),9.8,"3,5",,,nhựa,,"Lộ nhựa. Chiều rộng mặt đường: 3,5m, 01 làn đường một chiều","9.8|3,5||nhựa|"
+66,XXXVII.2,Tuyến đường Cỏ Óng - Tân Duyệt - Bảy Thi - Cống đá - Nhà cũ,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),9.2,"3,5",,,nhựa,,"Lộ nhựa. Chiều rộng mặt đường: 3,5 m, 01 làn đường một chiều","9.2|3,5||nhựa|"
+66,XXXVII.3,Tuyến đường ô tô về TT xã Tạ An Khương,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),0.3,"3,5",,,nhựa,,"Lộ nhựa. Chiều rộng mặt đường: 3,5 m, 01 làn đường một chiều","0.3|3,5||nhựa|"
+66,XXXVII.3,tuyến đường ô tô về TAK Nam - TAK Đông,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),1.7,"3,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,5 m, 01 làn đường một chiều","1.7|3,5||nhựa|"
+67,XXXVII.4,Dương Thị Cẩm Vân,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),2,"10,0",,,nhựa,,"Lộ nhựa. Chiều rộng mặt đường: 10,0 m, 02 làn đường","2|10,0||nhựa|"
+67,XXXVII.4,Khu dân cư,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),1.2,"5,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 5,0 m, 01 làn đường một chiều","1.2|5,0||nhựa|"
+67,XXXVII.5,Đường 19/5,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),0.45,"10,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 10,0 m, 01 làn đường một chiều","0.45|10,0||nhựa|"
+67,XXXVII.5,Đường Phan Thị Đẹt,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),1.2,"9,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 9,0 m, 01 làn đường một chiều","1.2|9,0||nhựa|"
+67,XXXVII.6,Đường Ngô Bình An,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),0.435,"8,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 8,0 m, 01 làn đường một chiều","0.435|8,0||nhựa|"
+67,XXXVII.6,Đường Trần Văn Hy,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),0.4,"7,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 7,0 m, 01 làn đường một chiều","0.4|7,0||nhựa|"
+67,XXXVII.7,Đường Tô Thị Tẻ,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),1.15,"6,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 6,5 m, 01 làn đường một chiều","1.15|6,5||nhựa|"
+67,XXXVII.7,Đường 30/4 khu dân cư ấp Tân Khánh,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),0.185,"4,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 4,0 m, 01 làn đường một chiều","0.185|4,0||nhựa|"
+68,XXXVII.8,Đường Nguyễn Tạo,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),0.91,"7,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 7,0 m, 01 làn đường một chiều","0.91|7,0||nhựa|"
+68,XXXVII.8,Đường số 6,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),0.24,"7,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 7,0 m, 01 làn đường một chiều","0.24|7,0||nhựa|"
+68,XXXVII.9,Đường Thái Thanh Hòa,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),0.43,"5,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 5,5 m, 01 làn đường một chiều","0.43|5,5||nhựa|"
+68,XXXVII.9,Xây dựng tuyến Đường Phan Thị Đẹt nối dài,,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),0.8,"7,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 7,0 m, 01 làn đường một chiều","0.8|7,0||nhựa|"
+68,XXXVII.10,"Tuyến lộ khóm 5, thị trấn Đầm Dơi (từ Đường Trương Phùng Xuân, khóm 5 - Đường Phan Ngọc Hiển, khóm 2)",,,,Xã Đầm Dơi,,,B (theo TCVN 10380:2014),0.1,"5,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 5,0 m, 01 làn đường một chiều","0.1|5,0||nhựa|"
+68,XXXVII.10,Lộ Cây Mét lớn,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),0.5,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","0.5|3,0||nhựa|"
+68,XXXVII.11,Tuyến đường Trương Phùng Xuân,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),1.5,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","1.5|3,0||nhựa|"
+69,XXXVII.11,Lộ khóm 1 (Cầu Thầy Chương đến cầu Rạch Sao),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),3.1,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","3.1|3,0||nhựa|"
+69,XXXVII.12,Tuyến đường từ cầu Thầy Chương đến cầu Sông Đầm,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),2.1,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","2.1|3,0||nhựa|"
+69,XXXVII.12,Lộ khóm 2 (đoạn từ Cầu Sông Đầm đến cầu Cả Bát),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),4.5,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","4.5|3,0||nhựa|"
+69,XXXVII.13,Tuyến lộ U Minh,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),0.9,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","0.9|3,0||nhựa|"
+69,XXXVII.13,Tuyến Đường Nguyễn Thị Cứ,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),1.5,"4,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 4,0 m, 01 làn đường một chiều","1.5|4,0||nhựa|"
+69,XXXVII.14,Tuyến lộ khóm 5 (từ cầu lô 17 đến giáp xã Tạ An Khương Nam),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),1.3,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","1.3|3,0||nhựa|"
+70,XXXVII.14,Tuyến lộ khóm 5 (từ cầu Cây Dương đến Cầu Lô 18),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),0.4,"4,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 4,0 m, 01 làn đường một chiều","0.4|4,0||nhựa|"
+70,XXXVII.15,Lộ Giáp Nước,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),1.2,"4,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 4,0 m, 01 làn đường một chiều","1.2|4,0||nhựa|"
+70,XXXVII.15,Lộ Lê Khắc Xương,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),1,"4,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 4,0 m, 01 làn đường một chiều","1|4,0||nhựa|"
+70,XXXVII.16,Tuyến lộ khóm 6,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),3,"4,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 4,0 m, 01 làn đường một chiều","3|4,0||nhựa|"
+70,XXXVII.16,Tuyến lộ khóm 6 (đoạn từ đất bà […] đến cầu qua ấp Tân Khánh),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),0.3,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","0.3|3,0||nhựa|"
+70,XXXVII.17,Lộ Cây Mét nhỏ,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),0.8,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","0.8|3,0||nhựa|"
+71,XXXVII.17,Tuyến lộ khóm 5 (đoạn từ nghĩa trang đến giáp xã Tạ An Khương),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),3,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","3|3,0||nhựa|"
+71,XXXVII.18,Lộ Cặp nghĩa trang,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),0.306,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","0.306|3,0||nhựa|"
+71,XXXVII.18,Tuyến lộ khóm 4 (gần khu vực chùa Long Khánh),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),0.247,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","0.247|3,0||nhựa|"
+71,XXXVII.19,Tuyến Lô 1,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),3.5,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","3.5|2,5||nhựa|"
+71,XXXVII.19,Tuyến Lô 1(bên trái),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),2.5,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","2.5|2,5||nhựa|"
+71,XXXVII.20,Tuyến Lô 3,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),3.5,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","3.5|2,5||nhựa|"
+72,XXXVII.20,Tuyến Lô 4,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),3.5,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","3.5|3,0||nhựa|"
+72,XXXVII.21,Tuyến Kênh 6,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),4,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","4|2,5||nhựa|"
+72,XXXVII.21,Tuyến Cả Kiến,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),4.5,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","4.5|2,5||nhựa|"
+72,XXXVII.22,Tuyến Lô 21,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),2.5,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","2.5|2,5||nhựa|"
+72,XXXVII.22,Tuyến Đầm Dơi - Tân Tiến,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),5,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","5|2,5||nhựa|"
+72,XXXVII.23,Tuyến Vũ Đức - kênh Chống Mỹ,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),12,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","12|2,5||nhựa|"
+73,XXXVII.23,Tuyến Lô 4 - kênh Chống Mỹ,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),6.053,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","6.053|3,0||nhựa|"
+73,XXXVII.24,Tuyến kênh Chống Mỹ đến vuông tôm xã,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),0.9,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","0.9|3,0||nhựa|"
+73,XXXVII.24,"Nâng cấp, mở rộng tuyến Cả Kiến (đoạn từ hộ […] đến hộ […]), ấp Tân Long B, xã Tân Dân",,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),1.215,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","1.215|3,0||nhựa|"
+73,XXXVII.25,Đường ngã ba Xóm ruộng -Dân Quân - lộ Đầm Dơi - Cà Mau,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),5.515,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","5.515|2,5||nhựa|"
+73,XXXVII.25,Đường từ cầu Dân Quân - cầu Lung Gừa (đi qua địa phận ấp Tân Khánh),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),2.3,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","2.3|2,5||nhựa|"
+73,XXXVII.26,Đường từ cầu Lung Gừa - Cầu Rạch sao (đi qua địa phận ấp Tân trung,,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),0.8,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","0.8|3,0||nhựa|"
+74,XXXVII.26,Đường từ cầu Chín Dư - Kênh Thầy Trương (đi qua địa phận ấp Tân Thành),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),1.5,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","1.5|2,5||nhựa|"
+74,XXXVII.27,Đường bờ Nam kênh Thầy Trương (đi qua địa phận ấp Tân Long),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),2.65,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","2.65|2,5||nhựa|"
+74,XXXVII.27,Đường Cỏ Ống - Bà Bèo (đi qua bộ phận ấp Tân Long),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),1.45,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","1.45|2,5||nhựa|"
+74,XXXVII.28,"Đường bờ Bắc Kênh xáng ấp 10 Bá Huê (đi qua địa phận ấp Đồng Tâm A, ấp Bá Huê)",,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),3.7,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","3.7|3,0||nhựa|"
+74,XXXVII.28,"Đường bờ Bắc Kênh Xuôi (đi qua địa phận ấp Đồng Tâm A. Đồng Tâm B. Hiện trạng đã có lộ 3m đoạn từ kênh Ngang đến trường Mẫu Giáo, còn lại hiện trạng lộ 1,5m)",,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),2.1,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","2.1|3,0||nhựa|"
+74,XXXVII.29,Đường Lung Gạo - Sông Cây Kè ( đi qua bộ phận ấp Tân Thành),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),2.181,"2,5",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 2,5 m, 01 làn đường một chiều","2.181|2,5||nhựa|"
+75,XXXVII.29,"Đường bờ Bắc Kênh ấp 9 Bàu Sen (đia qua địa phận ấp Đồng Tâm A, ấp Bàu sen)",,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),3.2,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","3.2|3,0||nhựa|"
+75,XXXVII.30,Đường bờ Đông sông Nhị Nguyệt (đi qua địa phận ấp Tân Điền),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),2.4,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","2.4|3,0||nhựa|"
+75,XXXVII.30,Đường bờ Bắc kênh Dân Quân (đi qua địa phận ấp Tân Điền),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),1.35,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","1.35|3,0||nhựa|"
+75,XXXVII.31,Đường bờ Bắc sông Cây Trâm (đi qua địa phận ấp Tân Khánh),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),3.3,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","3.3|3,0||nhựa|"
+75,XXXVII.31,Đường bờ Bắc rạch Lung Gừa (đi qua địa phận ấp Tân Trung),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),3.3,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","3.3|3,0||nhựa|"
+75,XXXVII.32,Đường bờ Đông kênh Miên (đi qua địa phận ấp Đồng Tâm A),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),2.8,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","2.8|3,0||nhựa|"
+76,XXXVII.32,Đường bờ Đông kênh Chín Chày (đi qua địa phận ấp Đồng Tâm B),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),2.4,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","2.4|3,0||nhựa|"
+76,XXXVII.33,Đường bờ Đông sông Cây Kè (đi qua địa phận ấp Đồng Tâm B),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),2.5,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","2.5|3,0||nhựa|"
+76,XXXVII.33,Đường bờ Nam kênh Xuôi (đi qua địa phận ấp Đồng Tâm A và ấp Đồng Tâm B),,,,Xã Đầm Dơi,,,C (theo TCVN 10380:2014),2.2,"3,0",,,nhựa,,"Lộ Nhựa. Chiều rộng mặt đường: 3,0 m, 01 làn đường một chiều","2.2|3,0||nhựa|"
+76,XXXVIII.1,Tuyến đường ĐH.52 (Phường Giá Rai – xã Định Thành),,,,Xã An Trạch,VI,,,12.6,"3,5",,,,,"Chiều rộng 3,5m","12.6|3,5|||"
+76,XXXVIII.2,Tuyến đường ĐH.52B (Đình Thần Nguyễn Trung Trực – UBND xã An Trạch),,,,Xã An Trạch,VI,,,4,"3,5",,,,,"Chiều rộng 3,5m","4|3,5|||"

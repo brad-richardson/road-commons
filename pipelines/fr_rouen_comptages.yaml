@@ -1,0 +1,63 @@
+# Rouen city region, volumes of motor traffic at 2,568 places from the permanent sensors and the temporary counts of the city region, 2013 to 2026: the newest year of each place, the others only as a number.
+# aadt is the publisher's own mean of the year (tv_tmja, "trafic moyen journalier annuel"). For the temporary counts it does not say how the few counted days became a year, so they have `short_count_not_annual_average`, which is our reading.
+# A place is one way ("1 sens" of a street with two, or "Sens unique", a one-way street) or both ("2 sens").
+# SOME PERMANENT SENSORS WATCH ONLY PART OF THE LANES, such as "(Tourne-à-gauche)" or "(Voie de droite)" at the end of the street name: `part_of_the_lanes` marks them, and the bus lanes. Do not take them for the street.
+# Left out: bicycles, turns at crossings, car parks and other surveys. robots.txt closes the exports to scripts, so a person downloaded the file at the `by_hand` page into raw/fr_rouen_comptages/by_hand/ (2026-12-23).
+id: fr_rouen_comptages
+
+fetch:
+  method: file
+  by_hand: https://data.metropole-rouen-normandie.fr/explore/dataset/comptages-et-enquetes-sur-le-reseau-routier/
+  files:
+    counts.geojson: "file://$RST_DATA/raw/fr_rouen_comptages/by_hand/comptages-et-enquetes-sur-le-reseau-routier.geojson"
+
+licence_evidence:
+  dataset_page.html: {url: "https://data.metropole-rouen-normandie.fr/explore/dataset/comptages-et-enquetes-sur-le-reseau-routier/", says: ['ETALAB-Licence-Ouverte-v2.0.pdf', 'comptages-et-enquetes-sur-le-reseau-routier']}
+
+read: >-
+  select * exclude geom, geom as place, count(*) over (partition by id_sig) as years, min(annee) over (partition by id_sig) as first_year, regexp_extract(voie_rue, '\((.*)\)', 1) as part,
+  type = 'Comptage permanent en section' as permanent from ST_Read('{dir}/counts.geojson') where type in ('Comptage permanent en section', 'Comptage ponctuel en section') and tv_tmja > 0
+  qualify row_number() over (partition by id_sig order by annee desc) = 1
+
+columns:
+  source_record_id: id_sig
+  road_name: "nullif(trim(regexp_replace(voie_rue, '^[ADN][0-9]+[A-Z]?\\s*(-|$)', '')), '')"
+  road_ref: "nullif(regexp_extract(voie_rue, '^([AND][0-9]+[A-Z]?)\\b', 1), '')"
+  direction: "case when nb_sens = '2 sens' then 'both' else 'one_way' end"
+  road_type: "case nb_sens when 'Sens unique' then 'one_way' when '1 sens' then 'two_way' when '2 sens' then 'two_way' end"
+  year: annee::varchar
+  geometry: place
+
+flags:
+  short_count_not_annual_average: not permanent
+  part_of_the_lanes: "coalesce(regexp_matches(part, '(?i)tourne|tout.droit|voies? de |voies? vers|voie bus|voies? m[ée]diane|[0-9] voies? |^[0-9] voies$|bus uniquement|shunt') and not regexp_matches(part, '(?i)^(flux global|dont voie bus|quais hauts avec voie bus|quais hauts - avec voie bus)'), false)"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: tv_tmja::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      town: commune
+      way: nullif(orientation, 'x')       # such as "Nord-Sud", from north to south
+      count_kind: "case when permanent then 'permanent' else 'temporary' end"
+      heavy_vehicles_pct: pl_pct_tmja
+      working_day: tv_tmjo
+      morning_peak_hour_volume: tv_hpm
+      evening_peak_hour_volume: tv_hps
+      years_counted: years
+      first_year: first_year
+
+areas: {FR-76: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  traffic: {rows: "select count(distinct p->>'id_sig') from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/counts.geojson')) where p->>'type' like 'Comptage p%en section' and (p->>'tv_tmja')::int > 0"}
+
+sample:
+  against: the same file read as JSON, not with GDAL, with the publisher's own coordinate columns (one download by hand; the portal has no second copy open to scripts)
+  max_offset_m: 0.5
+  sql: >-
+    select p->>'id_sig', p->>'tv_tmja', ST_Point((p->>'x_84')::double, (p->>'y_84')::double) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/counts.geojson'))
+    where p->>'id_sig' in ({ids}) and p->>'type' like 'Comptage p%en section' and (p->>'tv_tmja')::int > 0 qualify row_number() over (partition by p->>'id_sig' order by (p->>'annee')::int desc) = 1

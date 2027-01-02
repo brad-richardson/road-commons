@@ -1,0 +1,49 @@
+# Sarthe, mean daily traffic of the year (TMJA) at 1,442 count sites on the département's roads, the newest count of each: 1996 to 2025, 855 of them from 2021 on.
+id: fr_sarthe_trafics
+
+# data.gouv.fr's own exports, linked in its record: of the publisher's csv, and as map tiles. The département's portal closes /api/ to scripts.
+fetch:
+  method: file
+  files:
+    counts.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/59cf45eb-3394-45b1-8123-01d05d3a31e5.parquet
+    second.pmtiles: https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/d28ba312-b17d-4242-b095-dba386982271.pmtiles
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/68d6684e372546ccfac0bcdc/", says: ['"license": "lov2"', '227200029_trafic-moyen-journalier-annuel', '59cf45eb-3394-45b1-8123-01d05d3a31e5']}
+  publisher_page.html: {url: "https://data.sarthe.fr/explore/dataset/227200029_trafic-moyen-journalier-annuel/", says: ['Licence Ouverte v2.0 (Etalab)']}
+
+read: >-
+  select *, "Année" as counted_in, "Tous véhicules" as aadt, "Type de comptage" as method, "Poids Lourds" as heavy, ST_GeomFromGeoJSON(geo_shape) as place from '{dir}/counts.parquet'
+
+columns:
+  source_record_id: loc_txt
+  road_ref: "'D' || regexp_replace(regexp_replace(rd, '^72_D', ''), '^0+', '')"
+  route_id: rd
+  direction: "'unknown'"                  # the page does not say whether both ways are together
+  year: counted_in
+  geometry: place
+
+extra:
+  place: "regexp_extract(loc_txt, 'Au (.*)$', 1)"           # distance mark + metres
+  count_method: "case method when 'Permanent' then 'permanent counter' when 'Tournant' then 'temporary counter, in turn' when 'Ponctuel' then 'temporary counter, once' end"
+
+tables:
+  traffic:
+    where: aadt > 0
+    unit: vehicles/day
+    value: aadt::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      heavy_vehicles_per_day: heavy
+
+areas: {FR-72: }
+
+expected:
+  traffic: {rows: "select count(distinct loc_txt) from ST_Read('{dir}/second.pmtiles') where tv_last > 0"}
+
+sample:                                   # map tiles round the places, here by up to 145 m
+  against: the map tiles made from the publisher's file
+  max_offset_m: 150
+  sql: >-
+    select loc_txt, any_value(tv_last)::varchar, any_value(ST_Transform(ST_Centroid(geom::geometry), 'EPSG:3857', 'EPSG:4326')) from ST_Read('{dir}/second.pmtiles') where loc_txt in ({ids}) group by 1

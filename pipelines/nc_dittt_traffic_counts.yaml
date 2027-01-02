@@ -1,0 +1,60 @@
+# New Caledonia, mean daily traffic at the government's count stations on the main roads, a point per station. The newest count of each: 2025 at 41 stations, 2019 at the 5 that have none for 2025; those of 2010, 2012 and 2019 stay in `extra`.
+#
+# Counted with rubber tubes for two weeks ("pendant une période de 2 semaines"; in 2019 from 12 to 25 July), so it is no mean of the year. The tubes count axles, and the counter works out the kind of vehicle from their distance. The item does not
+# say whether both directions are in the number. TV is all vehicles, PL the heavy ones.
+id: nc_dittt_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    sites:
+      url: https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Comptage_trafic_routier_public/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/ce95d6b409934a638856baf48735470f?f=json", says: ['Licence Ouverte', 'alliance.numerique.gouv.fr/licence-ouverte-open-licence', 'Gouvernement de la Nouvelle-Calédonie / D.I.T.T.T.']}
+
+read: >-
+  select f->'properties' as p, ST_GeomFromGeoJSON(f->'geometry') as place, f->'properties'->>'TMJ__TV_2025' is not null as new
+  from (select unnest(features) as f from read_json('{dir}/sites.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000))
+
+columns:
+  source_record_id: p->>'Poste_comptage'
+  road_ref: "case when regexp_matches(p->>'Voie', '^R[A-Z]+[0-9]+$') then p->>'Voie' end"
+  road_name: "case when not regexp_matches(p->>'Voie', '^R[A-Z]+[0-9]+$') then p->>'Voie' end"
+  route_id: "case when regexp_matches(p->>'Voie', '^R[A-Z]+[0-9]+$') then p->>'Voie' end"
+  route_from: &post "coalesce(try_cast(regexp_replace(p->>'PR', '^([0-9]+)[+]([0-9]+)$', '\\1.\\2') as double), try_cast(replace(regexp_replace(p->>'PR', '^PR ', ''), ',', '.') as double))"     # 008+600 and "PR 9,6" are km
+  route_to: *post
+  direction: "'unknown'"
+  year: if(new, 2025, 2019)::varchar
+  geometry: place
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: if(new, p->>'TMJ__TV_2025', p->>'TMJ___TV_2019')
+    basis: "'counted'"
+    valid_range: [1, 100000]
+    flags:
+      short_count_not_annual_average: "true"
+    extra:
+      place: p->>'Localisation'
+      heavy_vehicles_per_day: if(new, p->>'TMJ__PL_2025', p->>'TMJ___PL_2019')::int
+      volume_2019: (p->>'TMJ___TV_2019')::int
+      volume_2012: (p->>'TMJ___TV_2012')::int
+      volume_2010: (p->>'TMJ___TV_2010')::int
+
+areas: {NC: }
+
+expected:                                 # counted in Python in the publisher's page
+  traffic: {rows: select 46}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Comptage_trafic_routier_public/FeatureServer/0/query", params: {where: "1=1", outFields: "*", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'Poste_comptage', coalesce(p->>'TMJ__TV_2025', p->>'TMJ___TV_2019'), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}))) where p->>'Poste_comptage' in ({ids})

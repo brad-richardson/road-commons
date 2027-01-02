@@ -1,0 +1,301 @@
+test,place,city,section,limit,unit,situation,vehicle,weight_over_t,weight_to_t,conditions,applies
+last test,US-TX,,545.355(c),70,mph,county_road,all,,,any,cap_for_posting
+last test,DE,,"3(3) no. 2 c, sentence 3",,,rural_multilane,car,,3.5,any,without_sign
+last test,US-MI,,257.627(10),55,mph,unpaved,all,,,any,needs_sign
+last test,GB,,sch. 6 part I item 7,18,mph,motorway,other,,,any,without_sign
+last test,US-NC,,20-141(d)(2),70,mph,motorway,all,,,any,cap_for_posting
+last test,US-AZ,,28-701(B)(1),15,mph,school_zone,all,,,any,without_sign
+last test,US-GA,,40-6-160(a)(2),55,mph,motorway,school_bus,,,any,without_sign
+last test,IT,,art. 117(2),90,km/h,expressway,all,,,novice,without_sign
+last test,US-CA,,22406(a),55,mph,general,truck_trailer,,,any,without_sign
+last test,US-IA,,262.68(1),45,mph,other,all,,,any,without_sign
+last test,DE,,20(2),,walking_pace,stopped_vehicle,all,,,other,without_sign
+last test,US-IN,,9-21-5-14(a)(1),60,mph,state_highway,school_bus,,,any,without_sign
+last test,DE,,3(3) no. 2 b bb,60,km/h,rural,truck_trailer,3.5,,any,without_sign
+last test,US-MD,,21-803.1(f),35,mph,school_zone,all,,,children,cap_for_posting
+last test,US-OK,,11-801(F)(1),55,mph,county_road,all,,,any,without_sign
+last test,ES,,50.3,50,km/h,built_up,all,,,any,cap_for_posting
+last test,US-MN,,169.14 subd. 2(a)(1),30,mph,built_up,all,,,any,without_sign
+last test,GB,,sch. 6 part I item 5(2)(a),60,mph,motorway,truck_trailer,,7.5,any,without_sign
+last test,US-MT,,61-8-303(2),35,mph,overtaking,all,,,any,without_sign
+last test,US-MO,,304.032.3,45,mph,general,other,,,any,without_sign
+last test,US-CO,,42-4-1101(8)(d),75,mph,general,all,,,any,cap_for_posting
+last test,US-TX,,622.052(a)(2),50,mph,general,other,,,any,without_sign
+last test,SE,,4 kap. 20 § 2 st. 1 b,80,km/h,general,truck_trailer,,,any,without_sign
+last test,US-ME,,2075(3)(E)(1),25,mph,residence_district,all,,,any,cap_for_posting
+last test,US-NJ,,39:4-128.4,15,mph,stopped_vehicle,all,,,any,without_sign
+last test,GB,,sch. 6 part I item 5(2)(b),60,mph,motorway,truck_trailer,7.5,,any,without_sign
+last test,US-KY,,189.390(3)(a),65,mph,motorway,all,,,any,without_sign
+last test,US-ND,,39-09-02(1)(a),20,mph,railway_crossing,all,,,any,without_sign
+last test,US-IA,,321.285(2)(a)(2),25,mph,residence_district,all,,,any,without_sign
+last test,US-WI,,346.57(4)(i),15,mph,park,all,,,children,needs_sign
+last test,US-VA,,46.2-873(B),25,mph,school_zone,all,,,children,needs_sign
+last test,US-OR,,810.180(3),70,mph,motorway,all,,,any,cap_for_posting
+last test,US-DE,,4169(a)(2),20,mph,residence_district,all,,,any,floor_for_posting
+last test,US-MO,,304.010.5,55,mph,county_road,all,,,any,cap_for_posting
+last test,US-CA,,22406(f),55,mph,general,bus,,,any,without_sign
+last test,US-AL,,32-5A-171(4),65,mph,multilane_any,all,,,any,without_sign
+last test,GB-ENG,,sch. 6 part III item 6,40,mph,general,other,,,any,without_sign
+last test,US-PA,,3362(a)(2),55,mph,general,all,,,any,without_sign
+last test,US-CA,,22409,15,mph,general,solid_tires,7.257,9.979,any,without_sign
+last test,US-OH,,4511.21(B)(16),65,mph,motorway_urban,all,,,any,without_sign
+last test,US-OR,,811.111(4) to (11),65,mph,state_highway,all,,,named_place,without_sign
+last test,GB,,sch. 6 part I item 7,18,mph,undivided_any,other,,,any,without_sign
+last test,JP,,Art. 11 item 2,30,km/h,no_centerline,all,,,any,without_sign
+last test,FI,,99 §; liite 5.1 p,45,km/h,general,moped,,,any,without_sign
+last test,JP,,Art. 27(2),100,km/h,motorway,other,,,any,without_sign
+last test,GB,,sch. 6 part I item 5(1),50,mph,undivided_any,truck,,7.5,any,without_sign
+last test,IN-PY,,Table,60,km/h,general,hazmat,,,any,without_sign
+last test,DE,,Annex 2 no. 50 (sign 274.1),30,km/h,zone_30,all,,,any,needs_sign
+last test,SE,,3 kap. 17 § 3 st.,70,km/h,rural,all,,,any,without_sign
+last test,DE,,18(5) no. 2 a,60,km/h,expressway,other,,,any,without_sign
+last test,US-MI,,257.627(2)(e),25,mph,residence_district,all,,,any,without_sign
+last test,US-CO,,42-4-1101(2)(b),25,mph,business_district,all,,,any,without_sign
+last test,DE,,3(3) no. 2 a dd,80,km/h,rural,bus,,,any,without_sign
+last test,US-KS,,8-1558(a)(3),55,mph,county_road,all,,,any,without_sign
+last test,GB,,sch. 6 part I item 1(i),70,mph,motorway,motorhome,3.05,,any,without_sign
+last test,US-CO,,42-4-1101(2)(g),65,mph,motorway,all,,,any,without_sign
+last test,FI,,99 §; liite 5.1 l,20,km/h,general,other,,,any,without_sign
+last test,ES,,41.1,80,km/h,other,motorcycle,,,any,needs_sign
+last test,GB,,sch. 6 part III item 1,20,mph,general,other,,,any,without_sign
+last test,GB,,art. 2,70,mph,divided_any,all,,,any,without_sign
+last test,US-CA,,22356,70,mph,state_highway,all,,,any,needs_sign
+last test,US-SC,,56-5-1570(b),10,mph,general,solid_tires,,,any,without_sign
+last test,US-SD,,32-32-6,15,mph,stopped_vehicle,all,,,any,without_sign
+last test,US-VA,,46.2-914(A),35,mph,general,moped,,,any,without_sign
+last test,US-AZ,,28-702.04(C),75,mph,motorway_rural,all,,,any,needs_sign
+last test,US-WA,,46.61.415(1)(c),20,mph,county_road,all,,,any,floor_for_posting
+last test,IN,,reg. 16(5),25,km/h,school_zone,all,,,any,needs_sign
+last test,US-TX,,545.352(b)(6),15,mph,beach_road,all,,,any,needs_sign
+last test,US-HI,,13-233-5(a)(2)(A),10,mph,parking,all,,,any,without_sign
+last test,US-OR,,811.111(3)(a),65,mph,state_highway,truck,4.536,,named_place,without_sign
+last test,US-CA,,22349(a),65,mph,general,all,,,any,without_sign
+last test,US-MD,,21-801.1(b)(3),35,mph,built_up_divided,all,,,any,without_sign
+last test,BR,,Art. 8,45,km/h,rural,bicycle,,,any,without_sign
+last test,GB-SCT,,"sch. 6 part I, words after the table",50,mph,undivided_any,truck,7.5,,named_place,without_sign
+last test,SE,,8 kap. 1 § 1 st. 1,,walking_pace,living_street,all,,,any,needs_sign
+last test,US-KY,,189.390(3)(c),35,mph,business_district,all,,,any,without_sign
+last test,US-VA,,46.2-875,35,mph,built_up,all,,,any,without_sign
+last test,FI,,99 §; liite 5.1 o,80,km/h,general,motorhome,3.5,,any,without_sign
+last test,US-MA,,c. 90 sec. 17(4),20,mph,school_zone,all,,,any,needs_sign
+last test,US-HI,,13-233-5(a)(2)(C),25,mph,general,all,,,any,without_sign
+last test,US-DE,,4169(a)(4),50,mph,undivided_any,all,,,any,without_sign
+last test,US-NE,,"60-6,187(2)(b)",35,mph,general,moped,,,night,without_sign
+last test,US-IA,,461A.36,35,mph,park,all,,,any,without_sign
+last test,US-NV,,484D.705(3)(b),30,mph,general,other,,,any,without_sign
+last test,DE,,18(5) no. 2 a,60,km/h,expressway,motorcycle,,,any,without_sign
+last test,SE,,4 kap. 20 § 2 st. 5,50,km/h,general,other,,,any,without_sign
+last test,US-FL,,316.187(2)(b),65,mph,rural_divided,all,,,any,cap_for_posting
+last test,US-WA,,46.61.400(2)(c),60,mph,state_highway,all,,,any,without_sign
+last test,US-MT,,61-8-312(2),65,mph,general,oversize,,,any,without_sign
+last test,GB,,sch. 6 part I item 5(2)(a),50,mph,undivided_any,truck_trailer,,7.5,any,without_sign
+last test,US-MN,,169.14 subd. 2(a)(4),70,mph,motorway_rural,all,,,any,without_sign
+last test,US-CA,,22406(a),55,mph,general,truck,,,any,without_sign
+last test,DE,,18(5) no. 1 a,80,km/h,expressway,all,3.5,,any,without_sign
+last test,SE,,4 kap. 20 § 2 st. 2 and 3 st.,80,km/h,general,truck_trailer,,,any,without_sign
+last test,SE,,4 kap. 20 § 1 st. 9,45,km/h,general,moped,,,any,without_sign
+last test,US-RI,,31-14-2(a)(2),50,mph,general,all,,,day,without_sign
+last test,GB-WLS,,sch. 6 part I item 5(2)(b),60,mph,divided_any,truck_trailer,7.5,,any,without_sign
+last test,US-OK,,11-801(B)(2),65,mph,motorway,school_bus,,,any,without_sign
+last test,SE,,4 kap. 20 § 1 st. 2,90,km/h,general,bus,3.5,,any,without_sign
+last test,US-OR,,811.111(1)(d)(D),25,mph,residence_district,all,,,any,without_sign
+last test,US-WI,,NR 45.05(1)(a)2.,25,mph,other,all,,,any,without_sign
+last test,IT,,art. 117(2),100,km/h,motorway,all,,,novice,without_sign
+last test,DE,,45(8),120,km/h,rural,car,,,any,needs_sign
+last test,GB-ENG,,sch. 6 part I item 5(2)(b),60,mph,divided_any,truck_trailer,7.5,,any,without_sign
+last test,US-KS,,8-1558(a)(2),75,mph,divided_any,all,,,any,needs_sign
+last test,GB,,sch. 6 part I item 5(2)(c),20,mph,divided_any,truck_trailer,,,any,without_sign
+last test,US-NM,,66-7-306(A),10,mph,general,solid_tires,,,any,without_sign
+last test,SE,,8 kap. 1 a § 1,30,km/h,bicycle_street,all,,,any,needs_sign
+last test,JP,,Art. 11 item 1(c),60,km/h,other,all,,,any,without_sign
+last test,GB,,sch. 6 part I item 3,60,mph,divided_any,motorhome,,,any,without_sign
+last test,US-NV,,484B.363(2),25,mph,school_zone,all,,,children,needs_sign
+last test,US-NE,,"60-6,381(2)",20,mph,general,other,,,any,without_sign
+last test,US-VA,,46.2-1300(A)(4),15,mph,residence_district,all,,,any,floor_for_posting
+last test,DE,,18(5) no. 1 a,80,km/h,motorway,all,3.5,,any,without_sign
+last test,BR,,Art. 61 §1 I d,30,km/h,built_up_other,all,,,any,without_sign
+last test,US-MT,,61-8-310(1)(d),15,mph,school_zone,all,,,any,floor_for_posting
+last test,GB,,sch. 6 part II item 2,5,mph,general,solid_tires,,,any,without_sign
+last test,FI,,99 §; liite 5.1 j,40,km/h,general,other,,,any,without_sign
+last test,US-SD,,32-25-6.2,10,mph,general,solid_tires,,,any,without_sign
+last test,US-NJ,,39:4-98(a)(1),25,mph,school_zone,all,,,children,without_sign
+last test,US-WI,,"346.57(4)(e), (6)(a)",25,mph,built_up,all,,,any,needs_sign
+last test,US-AR,,27-51-201(b)(1)(A),75,mph,motorway_rural,all,,,any,without_sign
+last test,US-MS,,37-41-47,65,mph,motorway,school_bus,,,any,without_sign
+last test,US-OR,,811.111(1)(b)(D) to (F),55,mph,general,other,,,any,without_sign
+last test,US-FL,,316.183(2),55,mph,general,all,,,any,without_sign
+last test,US-VT,,"1007(a)(1)(A), (a)(2)",35,mph,unpaved,all,,,any,floor_for_posting
+last test,US-WV,,17C-6-1(b)(3),55,mph,rural,all,,,any,without_sign
+last test,US-OR,,811.806(1)(b),45,mph,general,all,,,other,without_sign
+last test,US-PA,,"3362(a)(1.1), (b)(2)",65,mph,motorway,all,,,any,floor_for_posting
+last test,US-MN,,169.14 subd. 5a,15,mph,school_zone,all,,,children,floor_for_posting
+last test,IT,,art. 142(3)(f),100,km/h,motorway,bus,8,,any,without_sign
+last test,US-WI,,346.57(4)(b),15,mph,school_zone,all,,,children,needs_sign
+last test,US-OH,,4511.21(B)(12),60,mph,expressway,all,,,any,without_sign
+last test,ES,,48.1 a 1.º,100,km/h,rural_divided,motorhome,,3.5,any,needs_sign
+last test,US-WA,,46.61.400(2)(b),50,mph,county_road,all,,,any,without_sign
+last test,US-NC,Durham,20-141(e2),20,mph,built_up_other,all,,,named_place,floor_for_posting
+last test,US-PA,,"3362(a)(1), (b)(1)",35,mph,built_up,all,,,any,needs_sign
+last test,ES,,50.1 c,50,km/h,built_up_divided,all,,,any,without_sign
+last test,US-AR,,27-51-201(c)(2),50,mph,general,truck,,,any,without_sign
+last test,US-NM,,66-7-301(A)(1),15,mph,school_zone,all,,,children,needs_sign
+last test,US-ID,,49-654(2)(a)(iii),65,mph,state_highway,all,,,any,without_sign
+last test,US-VT,,1081(b),50,mph,general,all,,,any,without_sign
+last test,FI,,99 §; liite 5.1 a,80,km/h,general,truck,,,any,without_sign
+last test,US-ME,,2075(3)(E)(1),20,mph,built_up_other,all,,,any,floor_for_posting
+last test,US-NC,,20-141.1,20,mph,school_zone,all,,,children,floor_for_posting
+last test,US-NC,,20-218(b),55,mph,general,school_bus,,,any,without_sign
+last test,US-OK,,11-801(B)(2),55,mph,undivided_any,school_bus,,,any,without_sign
+last test,US-OH,,4511.21(B)(11),55,mph,motorway_urban,all,,,any,without_sign
+last test,GB-ENG,,sch. 6 part I item 5(2)(b),60,mph,divided_any,truck,7.5,,any,without_sign
+last test,GB,,sch. 6 part I item 4,40,mph,motorway,motorhome,,,any,without_sign
+test of the expansion,LU,,139(4)(a),45,km/h,general,moped,,,any,without_sign
+test of the expansion,SK,,16(3),90,km/h,general,all,3.5,,any,without_sign
+test of the expansion,LU,,139(2)(d),110,km/h,motorway,all,,,rain,without_sign
+test of the expansion,CA-NS,,"62(2)(b), 63",40,km/h,general,tractor,,,any,without_sign
+test of the expansion,AT,,58(1) no. 1 a,80,km/h,motorway,all,3.5,,any,without_sign
+test of the expansion,CA-NS,,23(4),80,km/h,county_road,all,,,any,cap_for_posting
+test of the expansion,EE,,§ 190^14 lg 4,10,km/h,general,other,,,any,floor_for_posting
+test of the expansion,DK,,§ 43 stk. 5,30,km/h,general,tractor,,,any,without_sign
+test of the expansion,AU-QLD,,"s 151A(2), (3)(b)",30,km/h,other,motorcycle,,,any,without_sign
+test of the expansion,EE,,§ 15 lg 1 p 11,25,km/h,general,moped,,,any,without_sign
+test of the expansion,CA-NB,,142.01(1)(c),80,km/h,work_zone,all,,,workers,without_sign
+test of the expansion,CA-NS,,64(3)(c),50,km/h,other,all,,,other,without_sign
+test of the expansion,LU,,139(2)(d),90,km/h,tunnel,all,,,any,needs_sign
+test of the expansion,AU-SA,,reg 30A(4)(b),10,km/h,other,other,,,any,without_sign
+test of the expansion,HR,,55(1) no. 1,80,km/h,rural,truck_trailer,,,any,without_sign
+test of the expansion,AU-NT,,reg 13(3),80,km/h,general,motorcycle,,,novice,without_sign
+test of the expansion,LU,,139(2)(c),75,km/h,rural,bus,,,any,without_sign
+test of the expansion,LV,,101,20,km/h,parking,all,,,any,without_sign
+test of the expansion,HR,,55(1) no. 4,50,km/h,expressway,other,,,any,without_sign
+test of the expansion,AT,,58(1) no. 2 e,80,km/h,motorway,car_trailer,3.5,,any,without_sign
+test of the expansion,IE,,4(b),80,km/h,general,truck_trailer,,,any,without_sign
+test of the expansion,CA-NB,,146(1),20,km/h,general,solid_tires,,,any,without_sign
+test of the expansion,AU-QLD,,s 22(1),,,zone_30,all,,,any,needs_sign
+test of the expansion,CA-NS,,"92(1), (2), (5)(a)",60,km/h,stopped_vehicle,all,,,any,without_sign
+test of the expansion,GR,,"24(2), table",70,km/h,expressway,bus,,,any,without_sign
+test of the expansion,EE,,§ 15 lg 1 p 10,40,km/h,general,other,,,any,without_sign
+test of the expansion,HR,,55(1) no. 3,70,km/h,rural,bus,,,any,without_sign
+test of the expansion,GB-NIR,,"reg. 2(1), sch. part I item 3",60,mph,divided_any,motorhome,,,any,without_sign
+test of the expansion,LV,,103.4,100,km/h,expressway,other,,,winter,without_sign
+test of the expansion,IE,,4(a)(ii),80,km/h,general,truck_trailer,3.5,,any,without_sign
+test of the expansion,CH,,4a(1) c,100,km/h,expressway,all,,,any,without_sign
+test of the expansion,DK,,§ 43 stk. 2,80,km/h,general,truck_trailer,3.5,,any,without_sign
+test of the expansion,AU-SA,,s 82(1),25,km/h,stopped_vehicle,all,,,any,without_sign
+test of the expansion,IS,,10,10,km/h,pedestrian_street,all,,,any,needs_sign
+test of the expansion,GB-NIR,,"reg. 2(1), sch. part I item 2(a)",70,mph,motorway,car,3.05,,any,without_sign
+test of the expansion,XK,,53(1) no. 1.3,100,km/h,rural_divided,all,,,any,without_sign
+test of the expansion,SK,,55b(2),6,km/h,other,other,,,any,without_sign
+test of the expansion,LV,,103.4,120,km/h,expressway,truck,,7.5,any,without_sign
+test of the expansion,CA-ON,,"1(d), Schedules",70,km/h,state_highway,all,,,named_place,without_sign
+test of the expansion,HR,,55(1) no. 4,50,km/h,rural,other,,,any,without_sign
+test of the expansion,GB-NIR,,"reg. 2(1), sch. part I item 4",40,mph,motorway,car_trailer,,,any,without_sign
+test of the expansion,TR,,"md. 100, table",50,km/h,built_up,car,,,any,without_sign
+test of the expansion,CA-ON,,"76(1), (2), (6.1)",40,km/h,general,tractor,,,any,without_sign
+test of the expansion,GB-NIR,,"reg. 2(1), sch. part I item 1",70,mph,motorway,car,,,any,without_sign
+test of the expansion,LI,,6(1) a,50,km/h,built_up,all,,,any,without_sign
+test of the expansion,LI,,6(1) b,80,km/h,rural,all,,,any,without_sign
+test of the expansion,CA-ON,,"128(1)(b), (1.1)",80,km/h,rural,all,,,any,without_sign
+test of the expansion,CH,,5(2),100,km/h,motorway,bus,,,any,without_sign
+test of the expansion,LV,,103.4,110,km/h,expressway,bus,,,any,without_sign
+test of the expansion,LU,,139(4)(c),75,km/h,general,all,12,,any,without_sign
+test of the expansion,IE,,8(1),120,km/h,motorway,all,,,any,without_sign
+test of the expansion,IE,,4(b),80,km/h,general,car_trailer,,,any,without_sign
+test of the expansion,LV,,103.4,120,km/h,expressway,motorcycle,,,any,without_sign
+test of the expansion,LI,,7(1) a no. 2,80,km/h,general,truck_trailer,,,any,without_sign
+test of the expansion,AU-NT,,r 21(2),100,km/h,general,all,12,,other,without_sign
+test of the expansion,HR,,55(1) no. 6,20,km/h,rural,other,,,any,without_sign
+test of the expansion,AU-TAS,,r 25(3)(b),80,km/h,unpaved,all,,,any,without_sign
+test of the expansion,CA-ON,,"1(f), Schedules",50,km/h,state_highway,all,,,named_place,without_sign
+test of the expansion,AT,,42(8),60,km/h,general,truck,7.5,,night,without_sign
+test of the expansion,AT,,58(1) no. 1 c,80,km/h,general,truck_trailer,,,chains,without_sign
+test of the expansion,GR,,"24(2), table",70,km/h,motorway_rural,bus,,,any,without_sign
+test of the expansion,TR,,"md. 100, table and fifth paragraph",80,km/h,rural_undivided,car_trailer,,,any,without_sign
+test of the expansion,CH,,5(1) a no. 2,80,km/h,general,truck_trailer,,,any,without_sign
+test of the expansion,CH,,5(1) b,60,km/h,general,tractor,,,any,without_sign
+test of the expansion,AU-SA,,r 25(3)(a),100,km/h,general,all,12,,any,without_sign
+test of the expansion,PT,,27(1),80,km/h,general,truck_trailer,3.5,,any,without_sign
+test of the expansion,GR,,44(7),20,km/h,bicycle_street,all,,,any,needs_sign
+test of the expansion,GR,,"24(2), table",80,km/h,motorway_rural,school_bus,,,any,without_sign
+test of the expansion,IE,,3(1)(a)(i),100,km/h,divided_any,bus,,,any,without_sign
+test of the expansion,GR,,"24(2), table",80,km/h,motorway_rural,bus,,,any,without_sign
+test of the expansion,AT,,58(1) no. 1 c,100,km/h,motorway,all,,,chains,without_sign
+test of the expansion,LU,,139(4)(d),90,km/h,motorway,all,,,chains,without_sign
+test of the expansion,TR,,"md. 100, table",50,km/h,built_up,truck_trailer,3.5,,any,without_sign
+test of the expansion,XK,,54(1) no. 1.4,40,km/h,general,other,,,any,without_sign
+test of the expansion,AU-SA,,"reg 8(1), (4)(c)",90,km/h,general,truck_trailer,,,any,without_sign
+test of the expansion,CH,,24(2),,walking_pace,railway_crossing,other,,,any,without_sign
+test of the expansion,CH,,108(5) b,100,km/h,expressway,all,,,any,cap_for_posting
+test of the expansion,AT,,20(2),130,km/h,motorway,all,,,any,without_sign
+test of the expansion,CA-ON,,"128(5), (11)",,,school_zone,all,,,children,needs_sign
+test of the expansion,PT,,27(1),100,km/h,motorway,bus,,,any,without_sign
+test of the expansion,AU-TAS,,r 24(1),,,living_street,all,,,any,needs_sign
+test of the expansion,AU-TAS,,r 373(1),90,km/h,general,all,,,novice,without_sign
+test of the expansion,PT,,27(1),40,km/h,built_up,motorcycle,,,any,without_sign
+test of the expansion,CA-NS,,"64(2); Traffic Safety Act, s. 179(b), 180",80,km/h,general,all,,,any,without_sign
+test of the expansion,XK,,54(1) no. 1.2,70,km/h,general,truck_trailer,,,any,without_sign
+test of the expansion,CH,,22c(1),,walking_pace,pedestrian_street,all,,,any,needs_sign
+test of the expansion,LI,,7(1) a no. 4,80,km/h,general,all,,,chains,without_sign
+test of the expansion,GB-NIR,,"reg. 2(1), sch. part I item 2(b)",50,mph,undivided_any,bus,,,any,without_sign
+test of the expansion,AU-NT,,reg 77(2),60,km/h,built_up,all,,,any,without_sign
+test of the expansion,AU-SA,,"s 20(3), (10)(b)",25,km/h,work_zone,all,,,any,needs_sign
+test of the expansion,TR,,"md. 100, table",40,km/h,motorway,other,,,any,without_sign
+test of the expansion,LI,,22b(2),20,km/h,living_street,all,,,any,needs_sign
+test of the expansion,AU-QLD,,s 25(2)(b),100,km/h,rural,all,,,any,without_sign
+test of the expansion,SK,,55b(2),20,km/h,other,other,,,any,without_sign
+test of the expansion,AU-TAS,,r 21(2),100,km/h,general,bus,5,,other,without_sign
+test of the expansion,IE,,3(1)(a)(i),100,km/h,motorway,bus,,,any,without_sign
+test of the expansion,XK,,54(2) no. 2.3,80,km/h,expressway,truck_trailer,,,any,without_sign
+test of the expansion,XK,,54(2) no. 2.1,100,km/h,motorway,bus,12,,any,without_sign
+test of the expansion,GB-NIR,,"reg. 2(1), sch. part I item 3",60,mph,motorway,car_trailer,,,any,without_sign
+test of the expansion,XK,,54(1) no. 1.3,50,km/h,general,bus,,,any,without_sign
+test of the expansion,AU-SA,,"r 151A(2), (3)(b)",30,km/h,other,motorcycle,,,any,without_sign
+test of the expansion,GR,,24(5),15,km/h,general,solid_tires,,,any,without_sign
+test of the expansion,TR,,"md. 100, table",45,km/h,rural_undivided,bicycle,,,any,without_sign
+test of the expansion,LI,,"22(3a); SVG 30(2), 30(3)",40,km/h,built_up_other,all,,,any,cap_for_posting
+test of the expansion,CA-ON,,2(b),20,km/h,park,all,,,any,needs_sign
+test of the expansion,TR,,"md. 100, table",20,km/h,rural_divided,other,,,any,without_sign
+test of the expansion,PT,,27(1),50,km/h,built_up,bus,,,any,without_sign
+test of the expansion,SK,,16(3),90,km/h,general,car_trailer,,,any,without_sign
+test of the expansion,LV,,103.4,110,km/h,expressway,car,,,winter,without_sign
+test of the expansion,HR,,55(2) no. 2,90,km/h,motorway,truck_trailer,,,any,without_sign
+test of the expansion,AT,,58(1) no. 1 a,80,km/h,motorway,truck_trailer,3.5,,any,without_sign
+test of the expansion,TR,,"md. 100, table and fifth paragraph",40,km/h,built_up,truck_trailer,,3.5,any,without_sign
+test of the expansion,LV,,103.4,100,km/h,expressway,bus,,,winter,without_sign
+test of the expansion,TR,,"md. 100, table",50,km/h,rural_undivided,oversize,,,any,without_sign
+test of the expansion,GR,,"24(2), table",70,km/h,expressway,motorcycle,,,any,without_sign
+test of the expansion,SK,,16(2),90,km/h,general,bus,,,any,without_sign
+test of the expansion,DK,,§ 42 stk. 1 nr. 1,50,km/h,built_up,all,,,any,without_sign
+test of the expansion,CA-NB,,140(1)(a)(ii),50,km/h,built_up,all,,,any,without_sign
+test of the expansion,GB-NIR,,"reg. 2(1), sch. part I item 5(2)(b)(i), (iii)",50,mph,divided_any,truck_trailer,7.5,,any,without_sign
+test of the expansion,SK,,59(3),10,km/h,pedestrian_street,all,,,any,needs_sign
+test of the expansion,CA-NS,,"62(2)(a), 63",40,km/h,general,other,,,any,without_sign
+test of the expansion,CH,,22b(2),20,km/h,living_street,all,,,any,needs_sign
+test of the expansion,DK,,§ 43 a,45,km/h,general,moped,,,any,without_sign
+test of the expansion,PT,,27(1),40,km/h,built_up,other,,,any,without_sign
+test of the expansion,PT,,27(1),90,km/h,expressway,bus,,,any,without_sign
+test of the expansion,AT,,58(1) no. 2 f,100,km/h,motorway,truck_trailer,,3.5,any,without_sign
+test of the expansion,HR,,54(1) no. 2,110,km/h,expressway,all,,,any,without_sign
+test of the expansion,PT,,27(1),90,km/h,expressway,bus,,,any,without_sign
+test of the expansion,LU,,139(2)(b),50,km/h,built_up,all,,,any,without_sign
+test of the expansion,PT,,27(1),80,km/h,general,truck,,3.5,any,without_sign
+test of the expansion,BA-SRP,,90(2),50,km/h,school_zone,all,,,other,needs_sign
+test of the expansion,HR,,55(1) no. 1,80,km/h,expressway,car_trailer,,,any,without_sign
+test of the expansion,LI,,7(1) a no. 1,80,km/h,general,all,3.5,,any,without_sign
+test of the expansion,IE,,10(1),20,km/h,work_zone,all,,,any,floor_for_posting
+test of the expansion,IE,,4(a)(i),90,km/h,motorway,truck,3.5,,any,without_sign
+test of the expansion,AU-NT,,reg 77A(2),130,km/h,general,all,,,any,needs_sign
+test of the expansion,CA-ON,,"128(2.1), (11)",50,km/h,zone_30,all,,,any,cap_for_posting
+test of the expansion,CA-NS,,132(2),32,km/h,county_road,other,,,any,without_sign
+test of the expansion,CA-ON,,"6, par. 1",40,km/h,general,other,,,any,without_sign
+test of the expansion,LI,,19(2),,walking_pace,other,all,,,any,without_sign
+test of the expansion,LV,,103.9,60,km/h,general,tractor,,,any,without_sign
+test of the expansion,AU-QLD,,s 24D(1)(c),12,km/h,other,bicycle,,,any,without_sign
+test of the expansion,XK,,54(1) no. 1.1,80,km/h,general,bus,,,any,without_sign
+test of the expansion,EE,,§ 15 lg 1 p 7,60,km/h,general,bus_standing,,,any,without_sign
+test of the expansion,GR,,24(3),40,km/h,unpaved,all,,,any,without_sign
+test of the expansion,AD,,8(1)(c); annex I no. 96,30,km/h,zone_30,all,,,any,needs_sign
+test of the expansion,GB-NIR,,"reg. 2(1), sch. part I item 6(b)",20,mph,divided_any,tractor,,,any,without_sign
+test of the expansion,XK,,54(1) no. 1.3,50,km/h,general,bus_standing,,,any,without_sign
+test of the expansion,AU-TAS,,r 373(3),80,km/h,general,motorcycle,,,novice,without_sign
+test of the expansion,LU,,139(2)(c),75,km/h,rural,truck_trailer,,,any,without_sign

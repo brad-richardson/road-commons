@@ -1,0 +1,51 @@
+# Spokane County, Washington: the county's road log with lines.
+- id: us_spokane_county_wa_roads_attributes
+  name: 'Engineering Roads: surface, lanes and pavement width'
+  publisher: Spokane County Public Works, Washington
+  region: Spokane County, Washington
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=be28331d99c146bfb568833480d3b9c3
+  data_url: https://gismo.spokanecounty.org/arcgis/rest/services/OpenData/Transportation/MapServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY (no version named)
+    spdx: LicenseRef-Spokane-County-CC-BY
+    url: https://www.arcgis.com/home/item.html?id=be28331d99c146bfb568833480d3b9c3
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=be28331d99c146bfb568833480d3b9c3
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Spokane County Public Works
+    share_alike: 'no'
+    other_conditions: 'A text without warranty and without liability; no duty to indemnify.'
+    third_party: null
+    evidence: 'License field of the layer''s item: "CC-BY, We are pleased to give you online access to mapping information." Then "Neither Spokane County nor any County Department or Entity makes any warranty" and "Any person or entity that relies on any information obtained from this system, does so at his or her own risk." Credit field: "Spokane County Public Works".'
+    read_on: '2026-12-23'
+    how: publisher's own item
+  geometry: line
+  fields: ThruLaneSurface, ThruLanes, PavementWidth (feet), OperationalWidth, CrossSectionWidth, ADT with ADTYear, FFCDesc (functional class), JurDesc (whose road), BeginMP and EndMP
+  origin_of_values:
+    verdict: own
+    said: >-
+      The county's own road log. How surface and widths were found is not said.
+    url: https://www.arcgis.com/home/item.html?id=be28331d99c146bfb568833480d3b9c3
+    read_on: '2026-12-23'
+  size:
+    rows: 8123
+    rows_how: public roads with a line, counted twice in different ways
+    road_km_by_attribute: {surface: 4836, lanes: 4836, carriageway_width: 2995}
+    road_km_without_one_value: {surface: 4836, lanes: 1012, carriageway_width: 2995}
+    road_km_how: measured on the lines, each stretch once
+  populated_pct: 100
+  updated: '2026-11'
+  coverage_notes: County roads and the streets of the county's towns that are in its road log. Private and projected roads are left out.
+  quality_notes: Lanes are 2 on nearly all roads and may be filled in. ADT is of many years, some from 1977, and stays in extra.
+  match_notes: source_record_id is the layer's OBJECTID, which can change when the county loads the layer again; RoadNumber with BeginMP and EndMP is the county's own key.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: medium
+    reason: Gravel or paved for the roads of a large county, in a state whose own files have unclear terms.

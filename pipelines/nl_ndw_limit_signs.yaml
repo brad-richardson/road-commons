@@ -1,0 +1,92 @@
+# The Netherlands, the national register of road signs (Verkeersborden) of NDW, edition of 5 December 2026: the signs C7 and C7b (no trucks) and C17 to C21 (length, width, height, axle load, weight).
+# The fields: https://docs.ndw.nu/data-uitwisseling/interface-beschrijvingen/verkeersborden-api/v4/. A sign is a point beside the road. Two of three were last seen in 2022 or before: extra.last_seen_on.
+id: nl_ndw_limit_signs
+
+fetch:                                    # NDW's open data portal, renewed once a month. The API at data.ndw.nu closes everything to scripts in its robots.txt
+  method: file
+  files:
+    signs.csv.gz: https://opendata.ndw.nu/verkeersborden_actueel_beeld.csv.gz
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.html: {url: "https://docs.ndw.nu/algemeen/data-gebruiksvoorwaarden/", says: ['Creative Commons Zero (CC0 1.0) licentie', 'zowel voor commerciële als niet-commerciële', 'Bronvermelding is niet verplicht']}
+
+# Left out: 418 signs that end a zone (ZE); C7a, no buses; and all other signs. textSigns is `TYPE(text);TYPE(text)`: UIT exception, TIJD time, VOOR distance, RICH direction, VRIJ free text.
+# The publisher's type is not always right ("VOOR(22-06h)", "VRIJ(langer dan 10 m)"), so a text is also judged by its words. Read this way, C17 to C21 have the same plates as in the API's lists (15,951 signs).
+read: >-
+  select *, list_filter(plates, lambda p: p.type = 'UIT' or regexp_matches(p.said, 'uite?gez|\bm\.?u\.?v\b|behalve|bestemmings', 'i')) as lets_through,
+  list_filter(plates, lambda p: regexp_matches(p.said, '[0-9]') and regexp_matches(p.said, 'langer|breder|zwaarder|hoogte|hoog\b|gewicht|massa|asdruk|aslast|\bmax|>|[0-9] ?(ton|kg|t([^/a-z]|$))', 'i')) as numbers,
+  list_filter(plates, lambda p: (p.type = 'TIJD' or regexp_matches(p.said, '[0-9] ?(h|u|uur)\b|geldt (alleen |uitsluitend )?voor|^alleen voor .*verkeer', 'i')) and p.said <> '' and not regexp_matches(p.said, '^(uite?gez|m\.?u\.?v)|camera|geopend|gesloten', 'i') and not list_contains(numbers, p)) as times,
+  list_filter(plates, lambda p: (p.type = 'VOOR' or regexp_matches(p.said, '^"?(na|ná|over)?\.? ?[0-9][0-9., ]* ?(m|km|mtr|meter)\b', 'i')) and regexp_matches(p.said, '[0-9] ?(m|km|mtr|meter)\b', 'i') and not list_contains(numbers, p)) as distances,
+  list_filter(plates, lambda p: p.type = 'RICH' or regexp_matches(p.said, 'rechtsaf|linksaf|naar rechts|naar links', 'i')) as arrows
+  from (select *, coalesce(list_transform(string_split(regexp_replace(textSigns, '\);(VOOR|VRIJ|UIT|TIJD|RICH|KEN|EMIS)\(', ')¦\1(', 'g'), '¦'),
+  lambda p: {'type': regexp_extract(p, '^([A-Z]+)\(', 1), 'said': coalesce(trim(regexp_extract(p, '(?s)^[A-Z]+\((.*)\)$', 1)), '')}), []) as plates
+  from read_csv('{dir}/signs.csv.gz', header = true, all_varchar = true)
+  where rvvCode in ('C7', 'C7b', 'C17', 'C18', 'C19', 'C20', 'C21') and status = 'PLACED' and coalesce(zoneCode, '') <> 'ZE')
+
+columns:
+  source_record_id: id
+  county: right(countyCode, 4)            # municipality code
+  road_name: roadName
+  route_id: roadSectionId                 # section of the national road network (NWB), as in nl_wkd_maximumsnelheden
+  # H is along the section as it is drawn, T against it. Checked on 23 December 2026 with `bearing` and the lines of nl_wkd_maximumsnelheden: of 13,373 H, 13,352 look along the line; of 10,182 T, 10,140 against it
+  direction: case drivingDirection when 'H' then 'forward' when 'T' then 'backward' else 'unknown' end
+  year: left(lastSeenOn, 4)
+  geometry: ST_Point(longitude::double, latitude::double)
+
+tables:
+  restrictions:
+    signs_compared: {places: 13, equal: 13, note: "Of 7 suspicious numbers whose sign was seen, 2 were right."}
+    where: "true"
+    columns:
+      kind: case rvvCode when 'C17' then 'length' when 'C18' then 'width' when 'C19' then 'height' when 'C20' then 'axle_weight' when 'C21' then 'weight' else 'ban' end
+      limit_original: blackCode           # "zwarte code", the number on the sign
+      limit_unit: case when rvvCode in ('C17', 'C18', 'C19') then 'm' when rvvCode in ('C20', 'C21') then 't' end
+      # C21 is about "totaalmassa of de som van de aslasten", found by weighing (https://zoek.officielebekendmakingen.nl/stb-2022-413.html), and for a vehicle with its trailer; C20 about the axle load itself
+      weight_meaning: case when rvvCode in ('C20', 'C21') then 'actual' end
+      vehicles: case when rvvCode in ('C7', 'C7b') then 'truck' end
+      vehicles_original: case rvvCode when 'C7' then 'goods vehicles' when 'C7b' then 'buses and lorries' when 'C17' then 'vehicles and combinations of vehicles' when 'C21' then 'vehicles or combinations of vehicles' end   # the government's English booklet
+      exceptions: "nullif(array_to_string(list_filter(list_transform(lets_through, lambda p: p.said), lambda s: s <> ''), '; '), '')"
+      applies_when: "nullif(array_to_string(list_transform(times, lambda p: replace(p.said, ')(', ' = ')), '; '), '')"
+      basis: "'posted'"
+      drawn_at: "'sign'"
+      bearing_deg: bearing::double        # the way the road user looks, 0 is north; mostly given as one of the four quarters
+    extra:
+      sign: rvvCode
+      plates: textSigns                   # as published, with the publisher's type of each plate
+      zone: case zoneCode when 'ZB' then 'begins' when 'ZH' then 'repeated' when 'ZO' then 'unknown' end
+      placement: case placement when 'L' then 'beside the road' when 'B' then 'above the road' end
+      first_seen_on: firstSeenOn
+      last_seen_on: lastSeenOn
+      placed_on: placedOn
+      removed_on: removedOn
+      expected_removal_on: expectedRemovedOn
+      traffic_order: trafficOrderUrl      # number of the order in the official gazette
+      checked_by_authority: case when validated = 'j' then true end
+      road_number: nullif(roadNumber, '0')
+      picture: imageUrl                   # for signs with a number a drawing, with the number as it was read before; not always the same as limit_original
+
+flags:
+  zone_sign: coalesce(zoneCode in ('ZB', 'ZH'), false)
+  zone_part_unknown: coalesce(zoneCode = 'ZO', false)
+  advance_sign: len(distances) > 0
+  for_another_road: len(arrows) > 0
+  exceptions_on_plate: len(lets_through) > 0
+  number_on_plate: len(numbers) > 0       # above all "no trucks" for those longer than so many metres
+  plate_not_read: "len(list_filter(plates, lambda p: p.said = '' or regexp_matches(p.said, 'onleesbaar', 'i'))) > 0"
+  temporary: expectedRemovedOn is not null
+  removal_date_given: removedOn is not null
+  face_unknown: bearing is null
+
+areas: {NL: }
+
+expected: {restrictions: {rows: select 31672}}   # counted line by line with Python's csv reader, without DuckDB
+
+sample:                                   # the API, with the same signs, is closed to scripts
+  against: the publisher's file, downloaded again, and its other pair of coordinates (rdX, rdY in the Dutch grid)
+  url: https://opendata.ndw.nu/verkeersborden_actueel_beeld.csv.gz
+  params: {}
+  max_offset_m: 0.5
+  sql: >-
+    select id, concat_ws(' ', case rvvCode when 'C17' then 'length' when 'C18' then 'width' when 'C19' then 'height' when 'C20' then 'axle_weight' when 'C21' then 'weight' else 'ban' end, blackCode,
+    case when rvvCode in ('C17', 'C18', 'C19') then 'm' when rvvCode in ('C20', 'C21') then 't' end), ST_Transform(ST_Point(rdX::double, rdY::double), 'EPSG:28992', 'EPSG:4326')
+    from read_csv('{file}', header = true, all_varchar = true, compression = 'gzip') where id in ({ids})

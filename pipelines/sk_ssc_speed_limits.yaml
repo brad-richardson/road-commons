@@ -1,0 +1,100 @@
+# Slovakia, motorways and roads of class I to III: the limit for each direction, from the central register of roads (CTEPK), state of 1 January 2026.
+# The Slovak Road Administration works the table out from the signs in its register ("Platnosť dopravnej značky"). Two of its kinds are limits:
+#   "obmedzenie rýchlosti": from a limit sign to the sign that ends it or to the next junction;
+#   "maximálna povolená rýchlosť": the limit of every meter, by its page 130 on motorways and expressways, 90 on other roads, in towns 90 and 50, and changed where the first kind says so.
+# We take the second, which covers the network without gap or overlap, and use the first to tell where the number comes from a sign:
+#   posted: the first kind has the same number on at least half of the stretch;
+#   unknown: 50, 90 or 130 and no such sign. By the law that is the general limit, but the register marks no row as one: flag `general_limit_likely`;
+#   unknown too: another number with no sign of the first kind behind it. No general limit is 70, so somebody set it, but the register's own stretches do not reach so far.
+# Sides: the publisher says "vpravo" (right) and "vľavo" (left) and not which way the traffic goes, so `direction` is `unknown` and the side is in `extra.side`. "vpravo" is most likely the traffic along the section. Its stretches begin at a limit sign on 94% of the 4,155 rows and those of "vľavo" end at one on 97% of the 3,043, as it has to be if the left side is the traffic against it.
+# Not taken: least speeds, bans on overtaking, and the town stretches. Limits of zones (sign 268, 315 signs) are not named on the publisher's page and may be missing.
+id: sk_ssc_speed_limits
+
+fetch:
+  method: file
+  files:
+    useky.zip: https://www.cdb.sk/files/documents/cestna-databanka/na-stiahnutie/20260101/shp_rs_usek.zip
+    platnost.csv: https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/sr_ontp_platnost_dz_2026-01-01.csv
+    znacky.csv: https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/sr_ntp_dz_zvisla_2026-01-01.csv              # all signs, for the plates under the limit signs and for the comparison
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  outputs_2026.html: {url: "https://www.cdb.sk/sk/statisticke-vystupy/2026.alej", says: ['Licencia pre všetky datasety', 'Creative Commons Attribution']}
+  vectors_2026.html: {url: "https://www.cdb.sk/sk/poskytovanie-udajov/poskytovanie-vektorovych-udajov-CTEPK/na-stiahnutie/2026-01-01.alej", says: ['CC-BY 4.0', 'vo formáte csv']}
+  copyright.html: {url: "https://www.cdb.sk/sk/Autorske-prava.alej", says: ['môžu byť ďalej šírené a distribuované']}
+
+extensions: [encodings]                   # the tables are in Windows-1250
+
+read: >-
+  with
+  sections as (select usekId, evDlzka, nullif(trim(ulica), '') as street, cisloPK, triedaPK, typ, doprSmer, smer, Kraj, Okres, Obec, vlSkratka, geom
+  from ST_Read('/vsizip/{dir}/useky.zip/RS_Usek.shp')),
+  stretches as (select "Úsek ID"::int as id, "Typ platnosti DZ" as kind, "Umiestnenie" as side, trim("Údaj na značke") as v, "úsekové staničenie začiatku javu/ m"::int as a, "úsekové staničenie konca javu/ m"::int as b
+  from read_csv('{dir}/platnost.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false) where "Typ platnosti DZ" in ('maximálna povolená rýchlosť', 'obmedzenie rýchlosti') and "úsekové staničenie konca javu/ m"::int > "úsekové staničenie začiatku javu/ m"::int),
+  signs as (select "Úsek ID"::int as id, "Číslo značky / kód" as code, "Číslo značky / popis" as words, trim("Údaj na značke") as v, "Umiestnenie" as side, "Úsekové staničenie javu (m)"::int as at from read_csv('{dir}/znacky.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false)),
+  plates as (select s.id, s.side, s.at, s.v, string_agg(distinct p.words || coalesce(': ' || p.v, ''), '; ' order by p.words || coalesce(': ' || p.v, '')) as plate, bool_or(p.code in ('50500', '50600', '50683', '50700', '50800')) as for_some
+  from signs s join signs p on p.id = s.id and p.side = s.side and p.at = s.at and p.code in ('50500', '50600', '50683', '50700', '50800', '50900', '52200') where s.code = '25300' group by all),
+  general as (select * exclude (kind) from stretches where kind = 'maximálna povolená rýchlosť'),
+  signed as (select g.id, g.side, g.a, coalesce(sum(least(g.b, s.b) - greatest(g.a, s.a)) filter (s.v = g.v), 0) as same_m, string_agg(distinct s.v, ', ' order by s.v) filter (s.v <> g.v) as others
+  from general g join stretches s on s.kind = 'obmedzenie rýchlosti' and s.id = g.id and s.side = g.side and least(g.b, s.b) > greatest(g.a, s.a) group by all)
+  select g.*, sections.*, coalesce(same_m, 0) as same_m, others, plate, for_some, 2 * coalesce(same_m, 0) >= g.b - g.a as by_sign, ST_Transform(case when g.a = 0 and g.b = evDlzka then geom else ST_LineSubstring(geom, g.a / evDlzka, g.b / evDlzka) end, 'EPSG:25834', 'EPSG:4326') as line
+  from general g join sections on usekId = g.id left join signed s on s.id = g.id and s.side = g.side and s.a = g.a
+  left join plates p on p.id = g.id and p.side = g.side and p.v = g.v and p.at = case when g.side = 'vpravo' then g.a else g.b end
+
+columns:
+  source_record_id: id || ':' || case side when 'vpravo' then 'R' else 'L' end || ':' || a || '-' || b      # section, side, first and last meter
+  county: Okres
+  road_name: street
+  road_ref: "case when triedaPK in ('diaľnica', 'cesta I. triedy', 'cesta II. triedy', 'cesta III. triedy') then cisloPK end"
+  route_id: usekId::varchar               # section of the reference network
+  route_from: a                           # meters from the start of the section
+  route_to: b
+  direction: "'unknown'"                  # see `side`
+  road_type: "case when typ = 'vetva' then 'ramp' when doprSmer like 'oba %' then 'two_way' when doprSmer like 'smer dopravy %' then 'one_way' end"
+  functional_class: "case triedaPK when 'diaľnica' then 'motorway' when 'cesta I. triedy' then 'primary' when 'cesta II. triedy' then 'secondary' when 'cesta III. triedy' then 'tertiary' end"
+  functional_class_original: triedaPK
+  length_source_m: b - a
+  year: "2026"                            # the register as it stood on 1 January 2026
+  geometry: line
+
+extra:
+  side: side                              # vpravo right, vľavo left; each side has a row on the same line
+  other_signed_limit: others              # km/h, of the publisher's stretches behind a sign, on a part of this row
+  plate: plate                            # what hangs under the sign at the beginning, in the register's words
+  region: Kraj
+  section_kind: typ                       # medzikrižovatkový between junctions, lúč in a junction, vetva ramp, privádzač feeder
+
+flags:
+  general_limit_likely: not by_sign and v in ('50', '90', '130')
+  signed_limit_differs: not by_sign and others is not null
+  differs_from_general_limit: v::int not in (20, 50, 90, 130)      # act 8/2009, sections 16 (2), 16 (4) and 59 (3); 20 in home, pedestrian and school zones
+  exceptions_on_plate: for_some
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: v
+    basis: "if(by_sign, 'posted', 'unknown')"
+    valid_range: [5, 130]
+
+areas: {SK: }
+
+expected:
+  speed_limits:
+    rows: >-
+      select count(*) from read_csv('{dir}/platnost.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false) where "Typ platnosti DZ" like 'maxim%' and "úsekové staničenie konca javu/ m" <> "úsekové staničenie začiatku javu/ m"
+
+sample:
+  against: "the publisher's live map service for the lines, and its register of signs or, where no sign is meant, the class of road and the town signs, for the values"
+  max_offset_m: 0.5
+  by_shape: true
+  requests:
+    live: {url: "https://ismcs.cdb.sk/inspire/rest/services/FREE/WFS_ReferencnaSiet/MapServer/2/query", key: source_record_id, params: {where: "usekId in ({ids})", outFields: "usekId,evidencnaDlzka", outSR: 25834, f: geojson}}
+  sql: >-
+    with wanted as (select unnest([{ids}]) as id), w as (select id, split_part(id, ':', 1) as s, case split_part(id, ':', 2) when 'R' then 'vpravo' else 'vľavo' end as side, split_part(split_part(id, ':', 3), '-', 1)::int as a, split_part(id, '-', 2)::int as b from wanted),
+    live as (select f->'properties'->>'usekId' as s, (f->'properties'->>'evidencnaDlzka')::double as len, ST_GeomFromGeoJSON(f->'geometry') as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+    sign as (select w.id, trim("Údaj na značke") as v from w join read_csv('{dir}/znacky.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false) z on "Úsek ID" = w.s and "Umiestnenie" = w.side and "Číslo značky / kód" = '25300' and "Úsekové staničenie javu (m)"::int = case w.side when 'vpravo' then w.a else w.b end),
+    town as (select distinct w.id from w join read_csv('{dir}/platnost.csv', delim=';', header=true, all_varchar=true, encoding='CP1250', quote='"', parallel=false) on "Úsek ID" = w.s and "Typ platnosti DZ" in ('intravilán obce', 'miestna časť obce') and least("úsekové staničenie konca javu/ m"::int, w.b) > greatest("úsekové staničenie začiatku javu/ m"::int, w.a)),
+    class as (select usekId::varchar as s, triedaPK = 'diaľnica' as fast from ST_Read('/vsizip/{dir}/useky.zip/RS_Usek.shp'))
+    select w.id, coalesce((select min(v) from sign where sign.id = w.id), case when town.id is not null then case when fast then '90' else '50' end when fast then '130' else '90' end), ST_Transform(ST_LineSubstring(g, a / len, b / len), 'EPSG:25834', 'EPSG:4326')
+    from w join live using (s) join class using (s) left join town on town.id = w.id

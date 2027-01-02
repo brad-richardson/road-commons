@@ -1,0 +1,54 @@
+# Australian Capital Territory, the speed zones on the government's open data portal (last changed 2021-11-25). The 2025 edition
+# (au_act_speed_zones) refers to conditions on a page that programs cannot open, so this older one is used until they are read.
+id: au_act_speed_zones_2020
+
+fetch:
+  method: file
+  files:
+    zones.geojson: https://www.data.act.gov.au/resource/hy95-2hum.geojson?$select=:id,the_geom,road_name,link_betwe,speed_zone,ial_meanin&$order=:id&$limit=50000
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://www.data.act.gov.au/api/views/hy95-2hum.json", says: ['Creative Commons Attribution 4.0 International', 'licenses/by/4.0']}
+
+read: >-
+  select p->>':id' as row_id, p->>'road_name' as road_name, p->>'link_betwe' as link_betwe, p->>'speed_zone' as speed_zone, p->>'ial_meanin' as ial_meanin, line from (
+  select f->'properties' as p,
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/zones.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+columns:
+  source_record_id: row_id
+  road_name: nullif(replace(trim(road_name), '"', ''''), '')
+  direction: "case ial_meanin when 'BOTH' then 'both' when 'ASCENDING' then 'one_way' when 'DESCENDING' then 'one_way' else 'unknown' end"   # ascending along what is not said; the word is in extra. Beside an open map ASCENDING goes with the drawn line on 96% of 177 one-way streets, and DESCENDING against it on 2 of 11 only
+  year: "2020"
+  geometry: line
+
+extra:
+  direction_published: "case when ial_meanin <> 'BOTH' then ial_meanin end"
+  section: nullif(trim(link_betwe), '')
+
+flags:
+  suspected_class_default: speed_zone = '50'    # the Territory's general limit in built-up areas; the file does not say where it is signed
+
+tables:
+  speed_limits:
+    where: speed_zone <> 'SCHOOL ZONE' and line is not null    # one line has no geometry; school zones lie on top of the line with the limit outside school hours, and have no number
+    unit: km/h
+    value: speed_zone
+    basis: "'unknown'"                     # the portal does not say whether a zone is signed
+    valid_range: [10, 110]
+
+areas: {AU-ACT: }
+
+expected:                                 # the portal's counts on 2026-12-22: 21,669 lines, 765 of them school zones; one other has no geometry (counted in the file with Python)
+  speed_limits: {rows: select 21669 - 765 - 1}
+
+sample:
+  against: the portal's CSV export
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: "'''' || source_record_id || ''''"
+      url: https://www.data.act.gov.au/resource/hy95-2hum.csv
+      params: {$select: ":id,speed_zone,the_geom", $where: ":id in ({ids})"}
+  sql: select ":id", speed_zone, ST_GeomFromText(the_geom) from read_csv('{lines}', all_varchar=true)

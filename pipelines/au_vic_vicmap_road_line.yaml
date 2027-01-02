@@ -1,0 +1,59 @@
+# Victoria, the state's own map of its roads (Vicmap Transport): sealed or unsealed. The original of the Victorian part of au_ga_national_roads_attributes; pfi is its `contributor_id`.
+# road_seal: 1 sealed, 2 unsealed, 3 unknown, 4 natural. The publisher's papers with the code lists are closed to scripts: the meanings are from the national table, joined by pfi (1 paved, 2 and 4 unpaved on all but 198 of 970,209 rows), and from what a web
+# search quotes of them. Left out: walking and cycling trails, ferries and paper roads (class 9 and up), connectors (short pseudo lines, which
+# the national table leaves out too), roads that are proposed or closed (road_status P and C; the letters are not explained where we could read, S is taken for closed in a season and stays in), and the roads across the
+# border, whose place names end in (NSW), (SA) or (ACT): copies of 2017 and 2020, by the metadata. width_m is filled on 159 rows only and not taken.
+# The service writes latitude first.
+id: au_vic_vicmap_road_line
+
+fetch:
+  method: wfs
+  url: https://opendata.maps.vic.gov.au/geoserver/wfs
+  page_rows: 5000
+  layers:
+    roads: {type: "open-data-platform:tr_road", key: ufi, columns: "ufi,pfi,feature_type_code,ezi_road_name_label,class_code,direction_code,route_no,road_seal,div_rd,road_status,vehicular_access,restrictions,responsible_auth_code,construction_material,width_m,urban,left_locality,right_locality,ufi_created,geom"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://discover.data.vic.gov.au/dataset/vicmap-transport-road-line", says: ['Creative Commons Attribution 4.0 International', 'https://creativecommons.org/licenses/by/4.0/']}
+  metadata.html: {url: "https://metashare.maps.vic.gov.au/geonetwork/srv/api/records/61f633ae-c18c-5967-a546-84ceb44273f6/formatters/sdm-html?root=div-sdm", says: ['Creative Commons Attribution 4.0 (CC-BY)']}
+
+read: >-
+  select *, ST_Force2D(ST_FlipCoordinates(ST_GeomFromText(geom))) as line from read_csv('{dir}/roads.*.csv.gz', header=true, all_varchar=true, max_line_size=4000000, parallel=false)
+  where class_code::int < 9 and feature_type_code <> 'connector' and coalesce(road_status, '') not in ('P', 'C') and not regexp_matches(coalesce(left_locality, '') || coalesce(right_locality, ''), '\((NSW|SA|ACT)\)')
+
+columns:
+  source_record_id: pfi
+  road_name: nullif(trim(ezi_road_name_label), '')
+  road_ref: nullif(trim(route_no), '')
+  # The list of the codes (TR_ROAD_DIRECTION) is not open to scripts, so what B, F and R mean is not known from the publisher; the code is in `extra`.
+  direction: "'unknown'"
+  road_type: "case when regexp_matches(ezi_road_name_label, ' - .* Ramp( On| Of| Off)?$') then 'ramp' end"
+  functional_class: "case class_code::int when 0 then 'freeway' when 1 then 'highway' when 2 then 'arterial' when 3 then 'sub_arterial' when 4 then 'collector' when 5 then 'local' when 6 then 'access' when 7 then 'track' when 8 then 'track' end"
+  functional_class_original: class_code
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(road_seal, '3')", codes: {1: paved, 2: unpaved, 4: unpaved}}
+    extra:
+      direction_code: direction_code
+      object_id: ufi                      # number of this version of the row
+      feature_type: nullif(feature_type_code, 'road')
+      status: nullif(road_status, 'O')
+      locality: nullif(trim(left_locality), '')
+      record_date: left(ufi_created, 10)
+
+areas: {AU-VIC: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 938670, values: {surface: select 938670}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator and as GeoJSON instead of CSV
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: "extra->>'object_id'", url: "https://opendata.maps.vic.gov.au/geoserver/wfs", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "open-data-platform:tr_road", outputFormat: application/json, srsName: "EPSG:3857", propertyName: "ufi,pfi,road_seal,geom", cql_filter: "ufi in ({ids})"}}
+  sql: >-
+    select p->>'pfi', 'surface=' || nullif(p->>'road_seal', '3'), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

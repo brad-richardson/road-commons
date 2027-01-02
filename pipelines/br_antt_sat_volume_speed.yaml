@@ -1,0 +1,114 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the agency gives volumes by month; the median of the months is ours. Whether the publisher has a mean of its own was not looked up: the files were not at hand on that day, and our notes know of none.
+# The config stays, so that the raw counts can be collected.
+# Brazil, automatic counters on the federal highways run by concessionaires: monthly volumes by lane, class and speed band, one file per
+# concession. A row is one site and direction: the median, over its latest twelve months with data, of the month's vehicles per day.
+id: br_antt_sat_volume_speed
+
+fetch:
+  method: file
+  files:
+    volume-sat-_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/254b448e-d8be-4511-9037-0ccc11f2cc15/download/volume-sat-_mensal_consolidado.csv
+    volume-sat-aco_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/2978cb6c-67be-4f85-9bd6-865284fb0f4f/download/volume-sat-aco_mensal_consolidado.csv
+    volume-sat-af_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/2789ddd0-8e2d-4266-8155-74d944d401c1/download/volume-sat-af_mensal_consolidado.csv
+    volume-sat-afd_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/daf84955-86f9-4652-849f-a35e9938703a/download/volume-sat-afd_mensal_consolidado.csv
+    volume-sat-als_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/e55f55cd-e488-448a-a1dd-796c0e8d56f1/download/volume-sat-als_mensal_consolidado.csv
+    volume-sat-aps_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/09061b30-0132-4957-be16-0732c5317a57/download/volume-sat-aps_mensal_consolidado.csv
+    volume-sat-arb_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/83f89fb9-6bff-4aac-a2ac-921a7bde1f8f/download/volume-sat-arb_mensal_consolidado.csv
+    volume-sat-concebra_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/4443a39e-6edd-4ea9-8e40-59b2ef355b92/download/volume-sat-concebra_mensal_consolidado.csv
+    volume-sat-cro_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/f3d79d96-9e9e-47af-b7b9-14abb11fac36/download/volume-sat-cro_mensal_consolidado.csv
+    volume-sat-eco-101_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/6fea3a01-b609-4c10-b060-c7a90c4fd4ab/download/volume-sat-eco-101_mensal_consolidado.csv
+    volume-sat-eco050_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/4072ca4d-3e41-475c-9b8b-35a2e74e87ee/download/volume-sat-eco050_mensal_consolidado.csv
+    volume-sat-ecoponte_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/b797cc36-9430-4749-80e2-338cb0174bb2/download/volume-sat-ecoponte_mensal_consolidado.csv
+    volume-sat-ecoriominas_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/526ffe96-b29e-4c6c-8730-9b9c72791061/download/volume-sat-ecoriominas_mensal_consolidado.csv
+    volume-sat-ecoviasaraguaia_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/a0fd0e17-02b8-4414-a97b-0b3b42e43206/download/volume-sat-ecoviasaraguaia_mensal_consolidado.csv
+    volume-sat-ecoviasdocerrado_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/d2c5810c-b034-44e6-b892-b840cb03270a/download/volume-sat-ecoviasdocerrado_mensal_consolidado.csv
+    volume-sat-msvia_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/0291253c-2972-4efe-beaf-9c29eb10093d/download/volume-sat-msvia_mensal_consolidado.csv
+    volume-sat-pantanal_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/91c2db83-7b09-418d-8f68-60a93929cf99/download/volume-sat-pantanal_mensal_consolidado.csv
+    volume-sat-riosp_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/e6622221-cc90-4397-a7ee-51ebecf3bec2/download/volume-sat-riosp_mensal_consolidado.csv
+    volume-sat-trans_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/6aba827f-7534-499b-bc88-da1f2ddc10cc/download/volume-sat-trans_mensal_consolidado.csv
+    volume-sat-via040_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/998c9d1c-98b1-4ca5-8477-b0c08eb2665c/download/volume-sat-via040_mensal_consolidado.csv
+    volume-sat-viacosteira_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/c386158d-d738-4e6f-bf96-23a49697f820/download/volume-sat-viacosteira_mensal_consolidado.csv
+    volume-sat-viamineira_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/cb5a5fb2-347c-49c2-ab52-a0e150cd2a03/download/volume-sat-viamineira_mensal_consolidado.csv
+    volume-sat-viasul_mensal_consolidado.csv: https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/8d350e8b-7ec2-41f5-86cc-8b8f4528268b/download/volume-sat-viasul_mensal_consolidado.csv
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://dados.antt.gov.br/dataset/volume-sat", says: ['Creative Commons Atribuição', 'http://www.opendefinition.org/licenses/cc-by']}
+
+# A concession that changed hands is in two files with the same sites; of two totals for one site and month the larger is taken, because the
+# smaller one lacks days. A month's total does not say how many days were counted: hence the median, not the mean.
+read: >-
+  with r as (select upper(rodovia) as road, uf, municipio, tipo_de_pista as pista, round(km_m::double, 3) as km, sentido_da_passagem as way, concessionaria as con,
+  strptime('01/' || data_de_passagem, '%d/%m/%Y')::date as mon, volume_total::double as v, tipo_de_veiculo as class, latitude::double as lat, longitude::double as lon,
+  case when faixa_de_velocidade like '<=%' then 0 when faixa_de_velocidade like '>%' then 160 else split_part(faixa_de_velocidade, ' ', 1)::int - 1 end as above
+  from read_csv('{dir}/volume-sat*_mensal_consolidado.csv', delim=';', all_varchar=true, union_by_name=true, encoding='latin-1')),
+  m as (select road, uf, pista, km, way, con, mon, the_one(municipio) as town, min(lat) as y, min(lon) as x, sum(v) as total,
+  sum(v) filter (class = 'Veículo pesado') as heavy, sum(v) filter (class = 'Moto') as moto, sum(v) filter (class <> 'Não Identificado') as known,
+  sum(v) filter (above >= 80) as over80, sum(v) filter (above >= 100) as over100, sum(v) filter (above >= 120) as over120 from r group by all),
+  one as (select *, total / day(last_day(mon)) as d from m qualify row_number() over (partition by road, uf, pista, km, way, mon order by total desc, con) = 1),
+  last12 as (select * from one qualify row_number() over (partition by road, uf, pista, km, way order by mon desc) <= 12)
+  select road, uf, pista, km, way, arg_max(con, mon) as operator, the_one(town) as place_name, median(d) as aadt, count(*) as months, list(d order by mon) as daily, min(mon) as first, max(mon) as last,
+  min(d) as low, max(d) as high, sum(heavy) / nullif(sum(known), 0) as heavy_share, sum(moto) / nullif(sum(known), 0) as moto_share, sum(over80) / sum(total) as share80, sum(over100) / sum(total) as share100,
+  sum(over120) / sum(total) as share120, ST_Point(arg_max(x, mon), arg_max(y, mon)) as place from last12 group by road, uf, pista, km, way
+
+columns:
+  source_record_id: concat_ws(':', road, uf, km, pista, way)
+  road_ref: road
+  route_from: km
+  route_to: km
+  direction: "if(way = 'Crescente/Decrescente', 'both', 'one_way')"
+  year: year(last)::varchar
+  geometry: place
+
+extra:
+  state: uf
+  municipality: place_name
+  concessionaire: operator
+  carriageway: "case pista when 'Principal' then 'main' when 'Marginal' then 'service road' end"
+  chainage_direction: "case way when 'Crescente' then 'increasing' when 'Decrescente' then 'decreasing' end"
+  months: months
+  first_month: strftime(first, '%Y-%m')
+  last_month: strftime(last, '%Y-%m')
+  lowest_month: round(low)::int
+  highest_month: round(high)::int
+  heavy_vehicles_pct: round(100 * heavy_share, 1)
+  motorcycles_pct: round(100 * moto_share, 1)
+  over_80_kmh_pct: round(100 * share80, 1)
+  over_100_kmh_pct: round(100 * share100, 1)
+  over_120_kmh_pct: round(100 * share120, 1)
+
+flags:
+  few_months: months < 6
+  uneven_months: "len(list_filter(daily, lambda x: x < aadt / 2 or x > 2 * aadt)) >= 3"    # days are missing, or the counter failed
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: round(aadt)::int::varchar
+    basis: "'counted'"
+    valid_range: [100, 300000]            # less than 100 a day on these highways is a broken counter
+
+areas: {BR: }
+
+expected:                                 # sites and directions, counted in the files with Python
+  traffic: {rows: select 933}
+
+sample:
+  against: the JSON edition of the files of five concessions, aggregated in the same way
+  max_offset_m: 0.05
+  where: "extra->>'concessionaire' in ('AUTOPISTA PLANALTO SUL', 'AUTOPISTA LITORAL SUL', 'RODOVIA DO AÇO', 'VIA COSTEIRA', 'CONCEBRA')"
+  requests:
+    aps: {url: "https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/b9f47a54-5b66-4e2f-84aa-8637bf89d5c7/download/volume-sat-aps_mensal_consolidado.json", params: {}}
+    als: {url: "https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/53f0fea1-d21e-416c-bbde-1ec07b26affd/download/volume-sat-als_mensal_consolidado.json", params: {}}
+    aco: {url: "https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/edc54e33-b332-48d9-bffe-ec826a53dce9/download/volume-sat-aco_mensal_consolidado.json", params: {}}
+    viacosteira: {url: "https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/80db84d1-5659-4578-9b4c-e78c1846bed4/download/volume-sat-viacosteira_mensal_consolidado.json", params: {}}
+    concebra: {url: "https://dados.antt.gov.br/dataset/aed27116-0c17-4eba-8e06-3fbe824cfed5/resource/a6ec401b-7cff-46d3-8069-6f89cbb8fd3d/download/volume-sat-concebra_mensal_consolidado.json", params: {}}
+  sql: >-
+    with r as (select unnest(volume_sat, recursive := true) from read_json(['{aps}', '{als}', '{aco}', '{viacosteira}', '{concebra}'],
+    columns={volume_sat: 'STRUCT(rodovia VARCHAR, uf VARCHAR, km_m DOUBLE, tipo_de_pista VARCHAR, latitude DOUBLE, longitude DOUBLE, data_de_passagem VARCHAR,
+    sentido_da_passagem VARCHAR, volume_total DOUBLE)[]'}, maximum_object_size=100000000)),
+    m as (select rodovia, uf, km_m, tipo_de_pista, sentido_da_passagem, strptime('01/' || data_de_passagem, '%d/%m/%Y')::date as mon, sum(volume_total) as v, min(latitude) as y, min(longitude) as x
+    from r group by all),
+    l as (select *, v / day(last_day(mon)) as d from m qualify row_number() over (partition by rodovia, uf, km_m, tipo_de_pista, sentido_da_passagem order by mon desc) <= 12)
+    select concat_ws(':', upper(rodovia), uf, round(km_m, 3), tipo_de_pista, sentido_da_passagem), round(median(d))::int::varchar, ST_Point(arg_max(x, mon), arg_max(y, mon)) from l
+    group by rodovia, uf, km_m, tipo_de_pista, sentido_da_passagem

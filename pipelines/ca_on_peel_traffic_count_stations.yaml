@@ -1,0 +1,64 @@
+# Peel Region, Ontario, the count stations of the regional roads. One row per station: the newest year with both directions, added up.
+id: ca_on_peel_traffic_count_stations
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    rows:
+      url: https://services6.arcgis.com/ONZht79c8QWuX759/arcgis/rest/services/Traffic_Count_Stations/FeatureServer/0
+      columns: "*"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/844846e93de64ddd910c2b6e964105f1?f=json", says: ['https://data.peelregion.ca/pages/license', 'collected by an Automated Traffic Recorder']}
+  licence_page.json: {url: "https://www.arcgis.com/sharing/rest/content/items/a03e28df41e5423abea4beb34d975961/data?f=json", says: ['exploit the Information commercially']}
+
+read: >-
+  with s as (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  y as (select (p->>'OBJECTID')::bigint as id, unnest(range(1996, 2025)) as yr, p from s),
+  v as (select id, yr, (p->>('Y_' || yr || '_NE'))::int as ne, (p->>('Y_' || yr || '_SW'))::int as sw from y),
+  n as (select id, max(yr) as newest, arg_max(ne, yr) as ne, arg_max(sw, yr) as sw, count(*) as years from v where ne > 0 and sw > 0 group by id)
+  select n.*, p->>'STATION_ID' as station, p->>'ROAD_NAME' as road, p->>'LOCATION' as place, p->>'DIR' as dir, p->>'COUNT_TYPE' as count_type, (p->>'NUM_LANES')::double::int as lanes,
+  ST_Force2D(ST_GeomFromGeoJSON(g)) as point from n join s on (p->>'OBJECTID')::bigint = n.id
+
+columns:
+  source_record_id: id::varchar
+  road_name: road
+  route_id: station
+  direction: "'both'"
+  year: newest::varchar
+  geometry: point
+
+extra:
+  site: place
+  north_or_eastbound: ne
+  south_or_westbound: sw
+  axis: dir
+  count_type: lower(count_type)
+  years_counted: years
+  lanes: lanes
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: (ne + sw)::varchar
+    basis: "'counted'"                    # "calculated from raw data which is collected by an Automated Traffic Recorder", one to seven days
+    valid_range: [1, 200000]
+
+areas: {CA-ON: }
+
+expected:                                 # counted from the service's JSON with Python, outside this pipeline
+  traffic: {rows: select 521}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services6.arcgis.com/ONZht79c8QWuX759/arcgis/rest/services/Traffic_Count_Stations/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "*", outSR: 3857, f: geojson}
+  sql: >-
+    select oid, ((p->>('Y_' || year || '_NE'))::int + (p->>('Y_' || year || '_SW'))::int)::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties'->>'OBJECTID' as oid, f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))) join mine on source_record_id = oid

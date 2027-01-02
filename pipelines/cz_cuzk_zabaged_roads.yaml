@@ -1,0 +1,54 @@
+# Czechia, maintained tracks and minor roads: surface, from the base map database ZABAGED 1:10,000 (layer Cesta). Not the numbered roads and not the streets: their layers have no surface.
+#
+# "Cesta" (catalogue of objects, 2.03) is a "local or special-purpose road" that came from driving over a strip of land, improved here and there, or was built with only the most necessary earthworks. Read here is only
+# the kind "cesta udržovaná" (maintained, 026), whose surface is known for all but 142 lines. Of the unmaintained ones (025) it is known for one line in ten, and those in parks and graveyards (099) are for walking.
+# The surface has five kinds: asphalt or concrete; slabs or paving stones; firm ground, crushed stone or metalling; wood, metal or another construction; not firm enough (grass, clay, sand, stones).
+#
+# Read from the map service: the whole file (5.8 GB) came at 0.2 MB a second.
+id: cz_cuzk_zabaged_roads
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://ags.cuzk.gov.cz/arcgis/rest/services/ZABAGED_POLOHOPIS/MapServer/83
+      columns: OBJECTID,fid_zbg,typcesty_k,povrch_k,povrch_p,jmeno
+      where: typcesty_k='026'
+
+licence_evidence:                         # the dataset's record
+  record.html: {url: "https://geoportal.cuzk.gov.cz/?mode=TextMeta&side=zabaged&metadataID=CZ-CUZK-ZABAGED-VP", says: ['CC BY 4.0']}
+
+read: >-
+  select * from (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","fid_zbg":"VARCHAR","typcesty_k":"VARCHAR","povrch_k":"VARCHAR","povrch_p":"VARCHAR","jmeno":"VARCHAR"}')), ST_GeomFromGeoJSON(f->'geometry') as line
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+columns:
+  source_record_id: fid_zbg
+  road_name: nullif(trim(jmeno), '')
+  direction: "'unknown'"
+  functional_class: "'track'"             # maintained tracks and minor roads outside the road network
+  functional_class_original: "'cesta udržovaná'"
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(povrch_k, 'O')", codes: {Z: paved, P: paved, T: compacted, H: unpaved, K: other}}      # P: slabs or paving, not told apart; O: not determined
+    extra:
+      surface_said: povrch_p              # the publisher's words for the code
+      object_id: OBJECTID                 # row number in the service
+
+areas: {CZ: }
+
+expected:                                 # counted by the service: 393,921 lines, less 138 with O (not determined) and 4 without a code
+  road_attributes: {rows: select 393779, values: {surface: select 393779}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS 84
+  requests:
+    live: {url: "https://ags.cuzk.gov.cz/arcgis/rest/services/ZABAGED_POLOHOPIS/MapServer/83/query", key: "extra->>'object_id'", params: {objectIds: "{ids}", outFields: "fid_zbg,povrch_k", outSR: 3857, f: geojson}}
+  max_offset_m: 0.05
+  sql: >-
+    select f->'properties'->>'fid_zbg', 'surface=' || (f->'properties'->>'povrch_k'), ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326', always_xy := true) from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+

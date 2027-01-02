@@ -1,0 +1,66 @@
+# Roads of Waupaca County, Wisconsin, with a few rows of the counties around it.
+# speed has no definition, so the basis is unknown. 55 mph stands on 73% of the km: also the general limit of Wisconsin outside villages.
+id: us_waupaca_county_wi_roads
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://public1.co.waupaca.wi.us/arcgis/rest/services/Public/OpenData/MapServer/26
+      columns: name,road_class,speed,oneway,road_hierarchy,county_l
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/c3e0cc8b687b45839ee4365f2eaae804?f=json", says: ['Creative Commons Attribution 4.0 International']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(objectid BIGINT, name VARCHAR, road_class VARCHAR, speed DOUBLE, oneway VARCHAR, road_hierarchy INT, county_l VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(county_l), '') as county_name, nullif(trim(road_class), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where speed > 0),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, speed) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, speed) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: objectid::varchar
+  county: county_name
+  road_name: nullif(trim(name), '')
+  direction: "case trim(oneway) when 'FT' then 'forward' when 'TF' then 'backward' when 'B' then 'both' else 'unknown' end"
+  road_type: "case when trim(oneway) in ('FT', 'TF') then 'one_way' when trim(oneway) = 'B' then 'two_way' end"
+  functional_class_original: class
+  geometry: line
+
+extra:
+  road_hierarchy: road_hierarchy
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when speed = floor(speed) then speed::int::varchar else speed::varchar end"
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-WI: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 10737}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://public1.co.waupaca.wi.us/arcgis/rest/services/Public/OpenData/MapServer/26/query
+      params: {objectIds: "{ids}", outFields: "objectid,speed", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.objectid::bigint::varchar, f.properties.speed::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(objectid DOUBLE, speed DOUBLE))[]'}))

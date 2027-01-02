@@ -1,0 +1,66 @@
+# France, state roads and motorways, conceded ones too: number of lanes on each side, 1 January 2025, by the road agency Cerema from the ministry's road reference.
+# `cote`: D and G are the two carriageways of a divided road, I a road with one carriageway. The page calls them "une chaussée séparée droite (D) ou gauche (G)", so `direction` is `one_way` and the side stays in `extra.side`.
+# Which way the traffic runs is not said: both are drawn towards rising kilometre posts and D lies on the right, so that of D most likely runs with the line and that of G against it (seen on A6, A10 and N10).
+# On D and G `lanes` is the number of that carriageway. On I it is both sides together, with each in `extra`. 0 and 0 is no value: 6,216 rows, most of them ramps (names that end in CD).
+# The rows of Mayotte are not in Lambert-93, as the file says, but in UTM 38S. The 34 rows of Guyane and Saint-Pierre-et-Miquelon have 0 everywhere and are left out; Guadeloupe, Martinique and Réunion have none.
+# A row has no number: the id is road, side, and the place where it starts.
+id: fr_rrn_nombre_voies
+
+fetch:
+  method: file
+  by_hand: https://www.data.gouv.fr/datasets/voies-par-chaussee-sur-le-reseau-routier-national/
+  files:
+    lanes.zip: "file://$RST_DATA/raw/fr_rrn_nombre_voies/by_hand/nbvoies-rrn-2025-shp.zip"
+
+licence_evidence:
+  dataset.json: {url: "https://www.data.gouv.fr/api/1/datasets/voies-par-chaussee-sur-le-reseau-routier-national/", says: ['"license": "fr-lo"']}
+
+read: "select * exclude geom, ST_Transform(geom::geometry, '{crs}', 'EPSG:4326') as line, nBVoiesDro + nBVoiesGau as total from ST_Read('/vsizip/{dir}/lanes.zip/NbVoies_RRN_2025_shp.shp') where geom is not null and case when depPrD in ('973', '975', '976') then depPrD else 'FR' end = '{zone}'"
+
+columns:
+  source_record_id: "concat_ws(':', route, cote, depPrD, prD, absD, cumulD)"
+  road_ref: "case when regexp_matches(route, '^[AN]0*[1-9][0-9]*$') then regexp_replace(route, '^([AN])0*', '\\1') end"
+  route_id: route
+  route_from: cumulD
+  route_to: cumulF
+  direction: "case when cote in ('D', 'G') then 'one_way' when cote = 'I' then 'both' else 'unknown' end"
+  road_type: "case when route like '%CD' then 'ramp' when cote = 'G' then 'non_inventory_direction' when cote = 'I' then 'two_way' when cote = 'D' then 'one_way' end"
+  functional_class: "case when route like 'A%' then 'motorway' else 'state' end"
+  functional_class_original: "case when route like 'A%' then 'A' when route like 'N%' then 'N' when route like '%CD' then 'ramp' else 'other' end"
+  length_source_m: longueur
+  year: year(dateRefere::date)
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "nullif(total, 0)", valid_range: [1, 12]}
+    extra:
+      side: cote
+      # "nombre de voies par chaussée (nBVoiesDroite/nBVoiesGauche)", right and left; which of them runs with the line the publisher does not say
+      lanes_right: "case when cote = 'I' and total > 0 then nBVoiesDro end"
+      lanes_left: "case when cote = 'I' and total > 0 then nBVoiesGau end"
+      conceded: concession = 'C'
+      from_marker: "concat_ws('+', concat_ws('PR', depPrD, prD), absD::int)"
+
+areas:
+  FR: {crs: "EPSG:2154", zone: FR}
+  FR-976: {crs: "EPSG:4471", zone: "976"}
+
+whole:
+  rows: "select count(*) from ST_Read('/vsizip/{dir}/FR/lanes.zip/NbVoies_RRN_2025_shp.shp')"
+  left_out:
+    without a line: "select count(*) from ST_Read('/vsizip/{dir}/FR/lanes.zip/NbVoies_RRN_2025_shp.shp') where geom is null"
+    in Guyane or Saint-Pierre-et-Miquelon, which have no number on any road: "select count(*) from ST_Read('/vsizip/{dir}/FR/lanes.zip/NbVoies_RRN_2025_shp.shp') where geom is not null and depPrD in ('973', '975')"
+
+expected:
+  road_attributes:
+    rows: &n "select count(*) from ST_Read('/vsizip/{dir}/lanes.zip/NbVoies_RRN_2025_shp.shp') where geom is not null and (nBVoiesDro > 0 or nBVoiesGau > 0) and case when depPrD in ('973', '975', '976') then depPrD else 'FR' end = '{zone}'"
+    values: {lanes: *n}
+
+sample:
+  against: the same file (one download by hand); a second reading without GDAL is in handback/byhand3.md
+  max_offset_m: 0.05
+  sql: >-
+    select id, concat_ws('; ', 'lanes=' || nullif(d + g, 0)), ST_Transform(line, '{crs}', 'EPSG:4326')
+    from (select concat_ws(':', route, cote, depPrD, prD, absD, cumulD) as id, cote, nBVoiesDro as d, nBVoiesGau as g, geom::geometry as line from ST_Read('/vsizip/{dir}/lanes.zip/NbVoies_RRN_2025_shp.shp')) where id in ({ids})

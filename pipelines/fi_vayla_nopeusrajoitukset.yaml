@@ -1,0 +1,70 @@
+# Finland, speed limits of the state roads from Väylävirasto's road register (Tievelho), as it stands on the day of the download. A row per limit and side of the
+# road. It overlaps Digiroad, which has all roads, but only this one says of each limit whether it is a set one or the general one; Digiroad's config reads it for that.
+# The eight classes are named in "Yleisrajoitusteiden ajonopeudet", Traficom's report 2/2024, table 1, as "Nopeusrajoituksen luokka" (class of the speed limit):
+# https://traficom.fi/sites/default/files/media/publication/Yleisrajoitusteiden_ajonopeudet%20tutkimus%202024.pdf
+id: fi_vayla_nopeusrajoitukset
+
+fetch:
+  method: file
+  cookies: true                           # the file host's redirect sets one for this download; no login, terms or check (looked at on 2026-12-22)
+  files:
+    nopeusrajoitukset.gpkg: https://aineistot.vayla.fi/api/download/ava/Tie/Paikkatieto/nopeusrajoitukset.gpkg
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  file_page.html: {url: "https://aineistot.vayla.fi/spa/?path=/ava/Tie/Paikkatieto", says: ['https://creativecommons.org/licenses/by/4.0/deed.fi', 'Creative Commons Lisenssi']}
+
+read: >-
+  select * exclude geom, tyyppi like 'Talvi%' as winter, coalesce(nopeusrajoitus, talven_ja_pimean_nopeusrajoitus) as kmh,
+  ST_Transform(ST_Force2D(case when len(ST_Dump(geom::geometry)) = 1 then (ST_Dump(geom::geometry))[1].geom else geom::geometry end), 'EPSG:3067', 'EPSG:4326') as line
+  from ST_Read('{dir}/nopeusrajoitukset.gpkg')
+
+columns:
+  source_record_id: oid
+  road_ref: "case when alkusijainti_tie < 20000 then alkusijainti_tie::int::varchar end"
+  route_id: "concat_ws('/', alkusijainti_tie::int, alkusijainti_osa::int)"   # road number and road part; the end can lie in a later part
+  route_from: alkusijainti_etaisyys       # metres from the start of the part
+  route_to: "case when alkusijainti_osa = loppusijainti_osa then loppusijainti_etaisyys end"
+  # Right (oikea) is the side of those who drive the way the road's address grows, left (vasen) the other. Both are drawn on the same line, in that way.
+  direction: "case sijaintitarkenne_puoli when 'Oikea' then 'forward' when 'Vasen' then 'backward' else 'unknown' end"
+  road_type: "case when alkusijainti_tie >= 20000 then 'ramp' end"
+  # By road number: 1-39 main roads class I, 40-99 class II, 100-999 regional roads, 1000-19999 connecting roads.
+  functional_class: "case when alkusijainti_tie < 40 then 'main_1' when alkusijainti_tie < 100 then 'main_2' when alkusijainti_tie < 1000 then 'regional' when alkusijainti_tie < 20000 then 'connecting' end"
+  length_source_m: "case when alkusijainti_osa = loppusijainti_osa then loppusijainti_etaisyys::int - alkusijainti_etaisyys::int end"
+  year: "null"                           # the publisher names none: the file has the periods of the limits; which of them hold was asked for the day of the download
+  geometry: line
+
+extra:
+  limit_class: &class >-
+    case when tyypin_tarkennus like '%,%' then 'set, two classes' else case tyypin_tarkennus when 'Yleisrajoitus taajaman ulkopuolella' then 'general, outside built-up areas'
+    when 'Yleisrajoitus taajamassa' then 'general, in built-up areas' when 'Tiekohtainen rajoitus' then 'set for the road' when 'Paikallinen rajoitus' then 'set locally'
+    when 'Pistekohtainen rajoitus' then 'set for a point' when 'Nopeusrajoitusalue' then 'speed limit zone' when 'Porrastettu nopeusrajoitus' then 'step down to a lower limit'
+    when 'Vaihtuva nopeusrajoitus' then 'variable' end end
+  limit_class_original: tyypin_tarkennus
+  route_to_part: "case when alkusijainti_osa <> loppusijainti_osa then loppusijainti_osa::int end"
+  route_to_part_m: "case when alkusijainti_osa <> loppusijainti_osa then loppusijainti_etaisyys::int end"
+  minimum_speed_kmh: nopeusrajoitus_minimi::int
+  valid_from: strftime(alkaen at time zone 'UTC', '%Y-%m-%d')
+  region: elinvoimak
+
+tables:
+  speed_limits:
+    where: coalesce(paattyen at time zone 'UTC', timestamp '9999-12-31') > timestamp '2026-12-22' and kmh is not null   # the day of the download
+    unit: km/h
+    value: kmh::int::varchar
+    # Winter limits rest on decisions ("perustuvat ELY-keskusten tekemiin päätöksiin", Digiroad's "Tietolajien kuvaus 2/2026", 4.4.18).
+    basis: "case when winter then 'posted' when tyypin_tarkennus like 'Yleisrajoitus%' then 'statutory_default' when tyypin_tarkennus is null then 'unknown' else 'posted' end"
+    valid_range: [5, 120]
+    applies_when: case when winter then 'winter and dark time of the year; dates are set every year' end
+    other_limits: true
+
+areas: {FI: }
+
+expected:                                 # counted with Python's sqlite3: 78,984 rows less the 53 that have ended
+  speed_limits: {rows: select 78931}
+
+sample:                                   # the publisher's other copy is a WFS service whose robots.txt answers with an error, so scripts stay away from it
+  against: the same file, its values read as a plain SQLite table instead of through GDAL
+  max_offset_m: 0.01
+  sql: >-
+    select oid, coalesce(s.nopeusrajoitus, s.talven_ja_pimean_nopeusrajoitus)::int::varchar, ST_Transform(ST_Force2D(g.geom::geometry), 'EPSG:3067', 'EPSG:4326')
+    from sqlite_scan('{dir}/nopeusrajoitukset.gpkg', 'nopeusrajoitukset') s join ST_Read('{dir}/nopeusrajoitukset.gpkg') g using (oid) where oid in ({ids})

@@ -1,0 +1,79 @@
+# Longview, Texas, streets of the city and of towns and counties around it. speed_limit has no definition, but a second field travel_spd stands beside it;
+# the basis is unknown. The county is left empty: the roads lie in several.
+id: us_longview_tx_streets
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://cloud.longviewtexas.gov/arcgis/rest/services/Hosted/ArcGISHub_OpenData2/FeatureServer/19
+      columns: objectid,assetid,fullname,road_class,funct_class,city_l,city_r,divided_route,maint_dist,one_way,travel_dir,travel_spd,speed_limit,pavement_type,int_route,us_route,st_route,fm_road,last_edited_date
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  portal.json: {url: "https://www.arcgis.com/sharing/rest/content/items/c01b8fc3d83b46019d24d9bc15b737e9/data?f=json", says: ['freely available to everyone to use and republish as they wish, without restrictions from copyright']}
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/6766cc100367444499ca76c1ef51ffae?f=json", says: ['Creation of this dataset utilized source data from the City of Longview']}
+
+# `one_value` marks the most common limit of the county, or of a road class in it (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(objectid BIGINT, assetid VARCHAR, fullname VARCHAR, road_class INTEGER, funct_class INTEGER, city_l VARCHAR, city_r VARCHAR, divided_route INTEGER, maint_dist INTEGER, one_way INTEGER, travel_dir VARCHAR, travel_spd INTEGER, speed_limit INTEGER, pavement_type INTEGER, int_route VARCHAR, us_route VARCHAR, st_route VARCHAR, fm_road VARCHAR, last_edited_date BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(case when road_class = 27 then 'city street, ' || coalesce(map {1: 'principal arterial', 2: 'minor arterial', 3: 'collector', 4: 'local', 5: 'interstate highway', 6: 'alley'}[funct_class], 'no class') else map {1: 'ramp', 2: 'connector', 4: 'interstate highway', 5: 'US highway', 8: 'state highway', 15: 'frontage', 16: 'farm to market', 26: 'county road', 29: 'private road', 40: 'oil lease road', 99: 'unknown'}[road_class] end), '') as class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where speed_limit > 0 and line is not null),
+  shares as (select *, sum(m) over () as county_m, sum(m) over (partition by speed_limit) as county_value_m,
+  sum(m) over (partition by class) as class_m, sum(m) over (partition by class, speed_limit) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: objectid::varchar
+  road_name: nullif(trim(fullname), '')
+  direction: "case when one_way = 2 then 'both' when one_way = 1 and travel_dir = 'FT' then 'forward' when one_way = 1 and travel_dir = 'TF' then 'backward' when one_way = 1 then 'one_way' else 'unknown' end"
+  road_type: "case when road_class = 1 then 'ramp' when one_way = 1 then 'one_way' when one_way = 2 then 'two_way' end"
+  functional_class: "case funct_class when 5 then 'interstate' when 1 then 'other_principal_arterial' when 2 then 'minor_arterial' when 4 then 'local' end"
+  functional_class_original: class
+  year: "null"                            # the publisher names none: edited continuously; the date of each line is in extra
+  geometry: line
+
+extra:
+  section_id: nullif(trim(assetid), '')
+  travel_speed_mph: nullif(travel_spd, 0)   # a second field of the city, not a limit
+  maintained_by: "case maint_dist when 1 then 'City of Longview' when 2 then 'Gregg County' when 3 then 'TxDOT' when 7 then 'private' when 9 then 'other county' when 10 then 'other city' end"
+  city_left: nullif(trim(city_l), '')
+  city_right: nullif(trim(city_r), '')
+  divided: "case divided_route when 1 then true when 2 then false end"
+  interstate: nullif(trim(int_route), '')
+  us_route: nullif(trim(us_route), '')
+  state_route: nullif(trim(st_route), '')
+  farm_road: nullif(trim(fm_road), '')
+  last_edited: case when last_edited_date is not null then strftime(epoch_ms(last_edited_date), '%Y-%m-%d') end
+
+flags:
+  # 30 mph too: it is what Texas law gives for a street in a town without a sign, and it stands on 74% of the 2,241 km beyond HPMS, while only 28% of the 287 shared km agree with HPMS.
+  suspected_class_default: one_value or speed_limit = 30
+  differs_from_hpms: "true"              # 28% of 287 shared km have the limit HPMS 2025 gives; I-20 is 55 here and 70 or 75 there
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: (speed_limit::int)::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-TX: }
+
+expected:                                 # the live service, counted on 2026-12-22 with the same condition
+  speed_limits: {rows: select 11494}
+
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://cloud.longviewtexas.gov/arcgis/rest/services/Hosted/ArcGISHub_OpenData2/FeatureServer/19/query
+      params: {objectIds: "{ids}", outFields: "objectid,speed_limit", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'objectid', (f->'properties'->>'speed_limit')::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

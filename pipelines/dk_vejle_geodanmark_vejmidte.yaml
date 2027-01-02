@@ -1,0 +1,51 @@
+# Denmark, paved or unpaved for the roads of GeoDanmark (the common map of the state and the municipalities), from the copy on Vejle's map server. The copy is not the whole country: it is complete in 12 municipalities of Central and South Jutland and Funen
+# (0410, 0530, 0575, 0607, 0615, 0621, 0630, 0657, 0740, 0746, 0756, 0766), and elsewhere it has the motorways and a few other roads. The whole file is given out by the state's data service with a free key.
+# Left out: paths (Vejmidtetype "Sti"), roads planned, being built or given up, and rows without a surface.
+id: dk_vejle_geodanmark_vejmidte
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://kortservice.vejle.dk/gis/rest/services/VEJE/Geodanmark_veje/MapServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.html: {url: "https://www.geodanmark.dk/home/vejledninger/vilkaar-for-data-anvendelse/", says: ['CC BY 4.0 licens gælder for GeoDanmark grunddata']}
+  service.json: {url: "https://kortservice.vejle.dk/gis/rest/services/VEJE/Geodanmark_veje/MapServer/0?f=json", says: ['GeoDanmark Vejmidte']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'vejmidtetype' = 'Vej' and p->>'status' = 'Anlagt' and p->>'virkningtil' is null and p->>'overflade' in ('Befæstet', 'Ubefæstet')
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: coalesce(nullif(trim(p->>'NAVN'), ''), nullif(trim(p->>'navn'), ''))
+  route_id: p->>'id_lokalid'
+  direction: "'unknown'"
+  functional_class_original: p->>'vejkategori'
+  road_type: "case when (p->>'rundkoersel')::int = 1 then 'roundabout' when (p->>'tilogfrakoersel')::int = 1 then 'ramp' end"
+  length_source_m: (p->>'SHAPE.STLength()')::double
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'overflade'", codes: {Befæstet: paved, Ubefæstet: unpaved}, one_value: false}
+    extra:
+      municipality_code: p->>'kommunekode'
+      traffic_kind: p->>'trafikart'
+
+areas: {DK: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 355259, values: {surface: select 355259}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://kortservice.vejle.dk/gis/rest/services/VEJE/Geodanmark_veje/MapServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,overflade", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (p->>'overflade')), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

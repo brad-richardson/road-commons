@@ -1,0 +1,58 @@
+# New South Wales, the state's own map of its roads (Transport Theme, road segments): sealed or unsealed. The original of the part of au_ga_national_roads_attributes that lies in the state; topoid is its `contributor_id`.
+# The names of the codes stand at https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Transport_Theme/MapServer/5?f=json. Left out in the question to the server: paths, continuity lines (pseudo lines through crossings), roads that are not "Operational" (under construction, proposed,
+# notional, "RestrictPublication"), and lines captured from the Penguin road atlas (capturesourcecode 3), as that is a company's map. Left out here: capturesourcecode 12, data of the ACT government. Surface 3 and 4 are unsealed roads for four-wheel drives.
+# Every track (Track-Vehicular) is unsealed but for 4 lines, so "unsealed" says there what the class means: suspected default. The automatic test does not see it, as the class has two codes for unsealed.
+# lanecount only says one lane, or two or more, so it stands in extra and not under `lanes`. A dual carriageway has a line for each side; which way each runs is not said.
+id: au_nsw_transport_theme_roads
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Transport_Theme_multiCRS/FeatureServer/5
+      columns: OBJECTID,topoid,classsubtype,operationalstatus,roadnamebase,roadnametype,roadnamesuffix,functionhierarchy,roadontype,surface,lanecount,featuremoddate,attributereliabilitydate,capturesourcecode,capturemethodcode,urbanity
+      where: "functionhierarchy <> 9 and classsubtype not in (6, 8) and operationalstatus = 1 and capturesourcecode <> 3 and surface <> 0"      # the server adds rows at times: fewer rows, fewer changes on the way
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.json: {url: "https://portal.spatial.nsw.gov.au/portal/sharing/rest/content/items/cea14cc9368047d3888665389ed0d34a/data?f=json", says: ['Creative Commons Attribution By 4.0 (CC BY 4.0) Licence', 'to the extent that they arise from any breach by you of this Agreement']}
+  item.json: {url: "https://portal.spatial.nsw.gov.au/portal/sharing/rest/content/items/54d5e60231fd420d9fa66df7e187efcd?f=json", says: ['pages/terms-of-service', 'Creative Commons']}
+  copyright.html: {url: "https://www.nsw.gov.au/nsw-government/about-website/copyright", says: ['Creative Commons Attribution 4.0', 'https://creativecommons.org/licenses/by/4.0/']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where (p->>'capturesourcecode')::int <> 12
+
+columns:
+  source_record_id: p->>'topoid'
+  road_name: nullif(trim(concat_ws(' ', trim(p->>'roadnamebase'), trim(p->>'roadnametype'), trim(p->>'roadnamesuffix'))), '')
+  direction: "case when (p->>'classsubtype')::int in (3, 4) then 'one_way' else 'unknown' end"
+  road_type: "case (p->>'classsubtype')::int when 2 then 'ramp' when 3 then 'one_way' when 4 then 'one_way' end"
+  functional_class: "case (p->>'functionhierarchy')::int when 1 then 'motorway' when 2 then 'highway' when 3 then 'arterial' when 4 then 'sub_arterial' when 5 then 'collector' when 6 then 'local' when 7 then 'service_lane' when 8 then 'track' when 10 then 'busway' when 11 then 'access' end"
+  functional_class_original: "case (p->>'functionhierarchy')::int when 1 then 'Motorway' when 2 then 'PrimaryRoad' when 3 then 'ArterialRoad' when 4 then 'SubArterialRoad' when 5 then 'DistributorRoad' when 6 then 'LocalRoad' when 7 then 'UrbanServiceLane' when 8 then 'Track-Vehicular' when 10 then 'DedicatedBusWay' when 11 then 'AccessWay' end"
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(p->>'surface', '0')", codes: {1: paved, 2: unpaved, 3: unpaved, 4: unpaved}, suspected_default: "(p->>'functionhierarchy')::int = 8 and p->>'surface' <> '1'"}
+    extra:
+      object_id: p->>'OBJECTID'           # row number in the service
+      four_wheel_drive_only: case when (p->>'surface')::int in (3, 4) then true end
+      lanes_in_words: "case (p->>'lanecount')::int when 1 then 'one' when 2 then 'two or more' end"
+      kind: "case (p->>'classsubtype')::int when 1 then 'StandardRoad' when 2 then 'OnOffRamp' when 3 then 'DualCarriageway' when 4 then 'Roundabout' when 5 then 'VehicularTrack' end"
+      attributes_checked_on: strftime(epoch_ms((p->>'attributereliabilitydate')::bigint), '%Y-%m-%d')
+
+areas: {AU-NSW: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 1284043, values: {surface: select 1284043}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: "extra->>'object_id'", url: "https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Transport_Theme_multiCRS/FeatureServer/5/query", params: {objectIds: "{ids}", outFields: "topoid,surface", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'topoid', 'surface=' || nullif(p->>'surface', '0'), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

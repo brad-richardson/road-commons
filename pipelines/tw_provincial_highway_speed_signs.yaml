@@ -1,0 +1,80 @@
+# Taiwan, provincial highways and expressways: every maximum speed sign (kind 限5) in the Highway Bureau's road inventory, a point per sign, with road, kilometre post, side and the day it was surveyed (2015 to 2026).
+# A SIGN IS A POINT, not a stretch: the limit holds from there on, in the direction given in extra.facing (with or against the kilometre posts), and how far is not said.
+# Users report on the page that some signs stand at a wrong place. Tested here: `place_doubtful` marks a sign that lies farther from more than half of its six nearest signs along the same road than the kilometre posts allow
+# (by over 5% and 500 m), or whose two pairs of coordinates (WGS84 and TWD97) are over 50 m apart, or that shares a point used for signs at more than two different posts: 17 signs from all over the island stand at one point in Taoyuan.
+# robots.txt and a bot check close the file to scripts, so a person downloaded it at the `by_hand` page into raw/tw_provincial_highway_speed_signs/by_hand/ (2026-12-23).
+id: tw_provincial_highway_speed_signs
+extensions: [encodings]                   # Big5
+
+fetch:
+  method: file
+  by_hand: https://data.gov.tw/dataset/105021
+  files:
+    signs.csv: "file://$RST_DATA/raw/tw_provincial_highway_speed_signs/by_hand/*.csv"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://data.gov.tw/dataset/105021", says: ['政府資料開放授權條款']}
+  licence.html: {url: "https://data.gov.tw/license", says: ['不限目的、時間及地域', '改作']}
+
+read: >-
+  with a as (select row_number() over () as line_no_0, * from read_csv('{dir}/signs.csv', header=false, skip=1, auto_detect=false, delim=',', quote='"', encoding='BIG5', parallel=false,
+  columns={'road': 'VARCHAR', 'road_code': 'VARCHAR', 'county': 'VARCHAR', 'office': 'VARCHAR', 'section_office': 'VARCHAR', 'surveyed': 'VARCHAR', 'x': 'VARCHAR', 'y': 'VARCHAR', 'lon': 'VARCHAR', 'lat': 'VARCHAR',
+  'post': 'VARCHAR', 'town': 'VARCHAR', 'village': 'VARCHAR', 'z': 'VARCHAR', 'side': 'VARCHAR', 'sign_no': 'VARCHAR', 'kind': 'VARCHAR', 'code': 'VARCHAR', 'words': 'VARCHAR', 'state': 'VARCHAR', 'ours': 'VARCHAR', 'note': 'VARCHAR', 'facing': 'VARCHAR', 'e1': 'VARCHAR', 'e2': 'VARCHAR', 'e3': 'VARCHAR', 'e4': 'VARCHAR'})),
+  b as (select *, line_no_0 + 1 as line_no, regexp_extract(post, '(\d+)K', 1)::double + coalesce(try_cast(regexp_extract(post, '\+(\d+)', 1) as double), 0) / 1000 as km, lon::double as e, lat::double as n,
+  ST_Transform(ST_Point(x::double, y::double), 'EPSG:3826', 'EPSG:4326') as other from a),
+  near as (select p.line_no, 111.195 * sqrt(((p.e - q.e) * cos(radians(p.n))) ** 2 + (p.n - q.n) ** 2) as apart, abs(p.km - q.km) as posts from b p join b q on p.road_code = q.road_code and p.line_no <> q.line_no and abs(p.km - q.km) < 5
+  qualify row_number() over (partition by p.line_no order by abs(p.km - q.km), q.line_no) <= 6),
+  tested as (select line_no, count(*) as neighbors, count(*) filter (apart > posts * 1.05 + 0.5) as too_far from near group by 1)
+  select b.*, 111195 * sqrt(((e - ST_X(other)) * cos(radians(n))) ** 2 + (n - ST_Y(other)) ** 2) as between_pairs, coalesce(neighbors >= 2 and too_far > neighbors / 2, false) as far_from_neighbors,
+  count(distinct (road_code, km)) over (partition by lon, lat) as posts_here, row_number() over (partition by road_code, post, facing, words, lon, lat, coalesce(note, '') order by line_no) as copy_no from b left join tested using (line_no)
+
+columns:
+  source_record_id: line_no               # row of the file, with the heading as 1; the publisher's sign number repeats, also on one road
+  county: county
+  road_ref: road
+  route_id: road_code
+  route_from: km                          # kilometre post
+  route_to: km
+  direction: "case when facing in ('順向', '逆向') then 'one_way' when facing = '雙向' then 'both' else 'unknown' end"
+  road_type: "case when note like '%匝道%' then 'ramp' end"
+  year: year(strptime(surveyed, '%Y/%m/%d'))
+  geometry: ST_Point(e, n)
+
+extra:
+  facing: "case facing when '順向' then 'with the posts' when '逆向' then 'against the posts' when '雙向' then 'both' end"
+  sign_no: sign_no
+  side: side                              # 左側 left, 右側 right, 中央 middle
+  state: state                            # 良好 good, 尚佳 fair, 陳舊 old, 損壞 damaged
+  surveyed_on: strftime(strptime(surveyed, '%Y/%m/%d'), '%Y-%m-%d')
+  note: note                              # 側車道 side lane, 匝道限速 ramp limit, 慢車道 slow lane, 可變性標誌 variable sign
+  township: town
+
+flags:
+  place_doubtful: far_from_neighbors or between_pairs > 50 or posts_here > 2
+  other_vehicles_only: coalesce(note like '%大貨車%' or note like '%公車%' or note like '%聯結車%' or note like '%其他車種%', false)
+  temporary: coalesce(note like '%工區%', false)       # works
+  sign_not_in_use: coalesce(note like '%未使用%', false)
+  repeated_row: copy_no > 1
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: words
+    no_value_codes: {'0': value_missing}
+    basis: "'posted'"
+    valid_range: [5, 110]
+    applies_when: "case when note like '%大貨車%' then 'lorries over 20 t' when note like '%公車%' then 'buses' when note like '%聯結車%' then 'articulated lorries, sharp bends' when note like '%其他車種%' then 'other vehicles, not said which' end"
+
+areas: {TW: }
+
+expected:                                 # rows of the file, counted with Python's csv; of them 11,985 with a limit
+  speed_limits: {rows: select 11989}
+
+sample:
+  against: the same file, with the publisher's other pair of coordinates (TWD97) for the place
+  where: "not list_contains(flags, 'place_doubtful')"
+  max_offset_m: 6
+  sql: >-
+    select n::varchar, words, ST_Transform(ST_Point(x::double, y::double), 'EPSG:3826', 'EPSG:4326') from (select row_number() over () + 1 as n, column06 as x, column07 as y, column18 as words
+    from read_csv('{dir}/signs.csv', header=false, skip=1, all_varchar=true, delim=',', quote='"', encoding='BIG5', parallel=false)) where n::varchar in ({ids})

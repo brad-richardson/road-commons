@@ -1,0 +1,92 @@
+# United States, roads on land of the Bureau of Land Management in Alaska and ten western states that are open to motor vehicles, the road itself: the surface as seen on the ground. The layers "Public Motorized
+# Roads" and "Limited Public Motorized Roads" (open with limits, such as a season) of its Ground Transportation Linear Features. One area for each state office (ADMIN_ST); Montana's also has land in the
+# Dakotas, Oregon's in Washington, New Mexico's in Oklahoma, Kansas and Texas. Alaska has only roads with limits. GIS_MILES is not used: in California it adds up to almost three times the length
+# of the lines, and Oregon's rows lack it.
+id: us_blm_public_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    open:
+      url: https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Motorized_Roads/FeatureServer/3
+      where: "{rows}"
+      columns: PLAN_ASSET_CLASS,PLAN_OHV_ROUTE_DSGNTN,OHV_ROUTE_DSGNTN_LIM,PLAN_ALLOW_MODE_TRNSPRT,PLAN_ACCESS_RSTRCT,PLAN_SEASON_RSTRCT_CODE,OBSRVE_SRFCE_TYPE,OBSRVE_ROUTE_USE_CLASS,ROUTE_PRMRY_NM,ROUTE_SPCL_DSGNTN_TYPE,COORD_SRC_TYPE,GlobalID,OBJECTID,GIS_MILES
+    limited:
+      url: https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Limited_Public_Motorized_Roads/FeatureServer/0
+      where: "{rows}"
+      columns: PLAN_ASSET_CLASS,PLAN_OHV_ROUTE_DSGNTN,OHV_ROUTE_DSGNTN_LIM,PLAN_ALLOW_MODE_TRNSPRT,PLAN_ACCESS_RSTRCT,PLAN_SEASON_RSTRCT_CODE,OBSRVE_SRFCE_TYPE,OBSRVE_ROUTE_USE_CLASS,ROUTE_PRMRY_NM,ROUTE_SPCL_DSGNTN_TYPE,COORD_SRC_TYPE,GlobalID,OBJECTID,GIS_MILES
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/f94999eb674d4085be0c86729fe4a151?f=json", says: ['The BLM should be cited as the data source in any products derived from these data']}
+  item_limited.json: {url: "https://www.arcgis.com/sharing/rest/content/items/4a2d788c46804bfbb7288d05184e2936?f=json", says: ['The BLM should be cited as the data source in any products derived from these data']}
+  doi_copyright.html: {url: "https://www.doi.gov/copyright", says: ['materials produced by federal agencies are in the public domain and may be reproduced without permission']}
+
+# Alaska has no file of the first layer, so both are read by one pattern.
+read: >-
+  select file_name, unnest(from_json(f->'properties', '{"PLAN_ASSET_CLASS":"VARCHAR","PLAN_OHV_ROUTE_DSGNTN":"VARCHAR","OHV_ROUTE_DSGNTN_LIM":"VARCHAR","PLAN_ALLOW_MODE_TRNSPRT":"VARCHAR","PLAN_ACCESS_RSTRCT":"VARCHAR","PLAN_SEASON_RSTRCT_CODE":"VARCHAR","OBSRVE_SRFCE_TYPE":"VARCHAR","OBSRVE_ROUTE_USE_CLASS":"VARCHAR","ROUTE_PRMRY_NM":"VARCHAR","ROUTE_SPCL_DSGNTN_TYPE":"VARCHAR","COORD_SRC_TYPE":"VARCHAR","GlobalID":"VARCHAR","OBJECTID":"BIGINT","GIS_MILES":"DOUBLE"}')), ST_GeomFromGeoJSON(f->'geometry') as line
+  from (select unnest(features) as f, if(filename like '%/open.%', 'open', 'limited') as file_name from read_json('{dir}/[ol]*.json.gz', filename=true, columns={features: 'JSON[]'}, maximum_object_size=100000000))
+  where (f->'geometry'->'coordinates'->0) is not null
+
+columns:
+  source_record_id: GlobalID
+  road_name: nullif(trim(ROUTE_PRMRY_NM), '')
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(PLAN_ASSET_CLASS), '')
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "nullif(nullif(upper(trim(OBSRVE_SRFCE_TYPE)), ''), 'UNKNOWN')"
+        codes: {NATURAL: dirt, NATURAL IMPROVED: unpaved, AGGREGATE: gravel, GRAVEL/AGGREGATE: gravel, SOLID SURFACE: paved, SOLID: paved, PAVED: paved, OTHER: other}
+    extra:
+      object_id: OBJECTID                 # row number in the service
+      limited: "file_name = 'limited'"    # open only with limits
+      limited_by: nullif(trim(OHV_ROUTE_DSGNTN_LIM), '')
+      use_class: nullif(nullif(trim(OBSRVE_ROUTE_USE_CLASS), ''), 'Unknown')   # the vehicle that the road needs
+      allowed: nullif(trim(PLAN_ALLOW_MODE_TRNSPRT), '')
+      access: nullif(trim(PLAN_ACCESS_RSTRCT), '')
+      byway: nullif(trim(ROUTE_SPCL_DSGNTN_TYPE), '')
+      line_source: nullif(trim(COORD_SRC_TYPE), '')
+
+areas:
+  US-AK: {rows: "ADMIN_ST='AK'"}
+  US-AZ: {rows: "ADMIN_ST='AZ'"}
+  US-CA: {rows: "ADMIN_ST='CA'"}
+  US-CO: {rows: "ADMIN_ST='CO'"}
+  US-ID: {rows: "ADMIN_ST='ID' or ADMIN_ST is null"}   # the 65 rows without a state office lie in Idaho
+  US-MT: {rows: "ADMIN_ST='MT'"}
+  US-NV: {rows: "ADMIN_ST='NV'"}
+  US-NM: {rows: "ADMIN_ST='NM'"}
+  US-OR: {rows: "ADMIN_ST='OR'"}
+  US-UT: {rows: "ADMIN_ST='UT'"}
+  US-WY: {rows: "ADMIN_ST='WY'"}
+
+whole:                                    # a state office that no area lists would show here
+  rows: "select 110567 + 25824"           # count queries for the two layers, all rows, 2026-12-23
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/[ol]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null) where ((nullif(nullif(upper(trim((p->>'OBSRVE_SRFCE_TYPE'))), ''), 'UNKNOWN')) is not null)
+    values:
+      surface: >-
+        select count(nullif(nullif(upper(trim((p->>'OBSRVE_SRFCE_TYPE'))), ''), 'UNKNOWN')) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/[ol]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    open:
+      key: extra->>'object_id'
+      url: https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Motorized_Roads/FeatureServer/3/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,GlobalID,OBSRVE_SRFCE_TYPE", outSR: 3857, f: geojson}
+    limited:
+      key: extra->>'object_id'
+      url: https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Limited_Public_Motorized_Roads/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,GlobalID,OBSRVE_SRFCE_TYPE", outSR: 3857, f: geojson}
+  sql: >-
+    select p->>'GlobalID', concat_ws('; ', 'surface=' || nullif(nullif(upper(trim((p->>'OBSRVE_SRFCE_TYPE'))), ''), 'UNKNOWN')), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{open}', columns={features: 'JSON[]'}) union all select unnest(features) as f from read_json('{limited}', columns={features: 'JSON[]'})))

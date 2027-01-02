@@ -1,0 +1,43 @@
+# Madrid, number of lanes of the streets in the city's traffic model (Simulador de Transportes), files of May 2021.
+# The page does not say whether a number is that of one direction or of the whole street, so it stands in `lanes` with the flag `lanes_directions_not_stated`, and the direction is `unknown`.
+# It looks like one direction: most lines have a second one drawn the other way beside them.
+# Seen on the lines (2026-12-24): where the other direction of a street with the same name lies beside a line, it is on the left of 5,765 lines and on the right of 11, as if they were drawn with the traffic.
+# By the page the number is that of the lanes "de circulación" in the model's network, not a survey; a model has the main streets and leaves out most small ones.
+# There is no number for a row: the id is the row's place in the file. 25 rows without a line are left out. Two rows have 14 lanes.
+id: es_madrid_carriles
+
+fetch:
+  method: file
+  by_hand: https://datos.madrid.es/dataset/300723-0-carriles-mapas
+  files:
+    lanes.zip: "file://$RST_DATA/raw/es_madrid_carriles/by_hand/numero_carriles_calle.zip"
+
+licence_evidence:
+  dataset_page.html: {url: "https://datos.madrid.es/dataset/300723-0-carriles-mapas", says: ['CC BY 4.0']}
+
+read: "select * exclude geom, geom::geometry as line from ST_Read('/vsizip/{dir}/lanes.zip/numero_carriles_calle.shp') where geom is not null"
+
+columns:
+  source_record_id: OGC_FID
+  road_name: Calle
+  direction: "'unknown'"
+  length_source_m: Longitud
+  year: "'2021'"
+  geometry: "ST_Transform(line, 'EPSG:25830', 'EPSG:4326')"
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: N_CARRILES, valid_range: [1, 14], one_value: false}
+    flags:
+      lanes_directions_not_stated: "true"          # of one direction or of both: not said
+
+areas: {ES-MD: }
+
+expected:
+  road_attributes: {rows: &n "select count(*) from ST_Read('/vsizip/{dir}/lanes.zip/numero_carriles_calle.shp') where Longitud > 0 and N_CARRILES is not null and geom is not null", values: {lanes: *n}}
+
+sample:
+  against: the same file (one download by hand); a second reading without GDAL is in handback/byhand3.md
+  max_offset_m: 0.05
+  sql: "select OGC_FID, 'lanes=' || N_CARRILES, ST_Transform(geom::geometry, 'EPSG:25830', 'EPSG:4326') from ST_Read('/vsizip/{dir}/lanes.zip/numero_carriles_calle.shp') where OGC_FID in ({ids})"

@@ -1,0 +1,57 @@
+# Upper Austria, permanent counters on the state roads (B and L), a point per counter: the newest count that covers a whole calendar year, 1 January to 31 December.
+#
+# The file has a row per period of counting, 27,560 of them for days, months or a year from 2000 to 2026. 1,222 cover a whole calendar year, one per counter and year. 147 of the 152 counters have such a row, 146 of them a point too: of 2025 at 92, of 2024 at 16, and at
+# the other 39 of an older year, back to 2006 (see `year`). DTV_GESAMT is the mean over all days, DTV_WERK the mean over workdays; the field JDTV_WERK repeats one number on all rows of a counter and is not read.
+# Whether a number is for both directions is not said. Counter 4560 (B310 Wullowitz) has no point in the file and is left out.
+id: at_ooe_punktuelle_verkehrszaehlungen
+
+fetch:
+  method: file
+  files:
+    counts.zip: https://e-gov.ooe.gv.at/at.gv.ooe.dorisdaten/DORIS_V/VERKEHRSZAEHLUNGEN_GEO.zip
+
+licence_evidence:                         # the state's record in the national catalog
+  record.json: {url: "https://www.data.gv.at/api/hub/search/datasets/0c9b0365-dba6-44cb-ac33-5d7720ea42fa", says: ['https://creativecommons.org/licenses/by/4.0/', 'VERKEHRSZAEHLUNGEN_GEO.zip', 'Land Oberösterreich']}
+
+read: >-
+  select *, ST_Transform(ST_Force2D(geom), 'EPSG:31255', 'EPSG:4326') as place, right(ZAEHLUNGVO, 4)::int as counted
+  from ST_Read('/vsizip/{dir}/counts.zip/VERKEHRSZAEHLUNGEN_GEO.shp')
+  where DZNR <> '4560' and ZAEHLUNGVO like '01.01.%' and ZAEHLUNGBI = '31.12.' || right(ZAEHLUNGVO, 4)
+  qualify row_number() over (partition by DZNR order by right(ZAEHLUNGVO, 4) desc) = 1
+
+columns:
+  source_record_id: DZNR
+  road_ref: STRASSENNR
+  road_name: STRASSENNA
+  route_id: STRASSENNR
+  route_from: round(TAFERLNATU + "OFFSET" / 1000, 3)                      # the km sign and the metres after it
+  route_to: round(TAFERLNATU + "OFFSET" / 1000, 3)
+  county: "'Oberösterreich'"
+  direction: "'unknown'"
+  year: counted::varchar
+  geometry: place
+
+tables:
+  traffic:
+    where: DTV_GESAMT > 0
+    unit: vehicles/day
+    value: DTV_GESAMT::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 100000]
+    extra:
+      place: DZNAME
+      municipality: GEMEINDE
+      workday_volume: DTV_WERK::int
+      heavy_vehicles_pct: round(SV_GESAMT, 2)
+      counter: "regexp_extract(ZAEHLTYP, '^([A-Za-z]+):', 1)"
+
+areas: {AT-4: }
+
+expected:                                 # counted in Python in the publisher's shapefile
+  traffic: {rows: select 146}
+
+sample:
+  against: the publisher's own table, the .dbf in the archive, and the point as the file has it
+  max_offset_m: 0.05
+  sql: >-
+    select DZNR, max_by(DTV_GESAMT::int, right(ZAEHLUNGVO, 4)::int)::varchar, ST_Transform(max_by(ST_Force2D(geom), right(ZAEHLUNGVO, 4)::int), 'EPSG:31255', 'EPSG:4326') from ST_Read('/vsizip/{dir}/counts.zip/VERKEHRSZAEHLUNGEN_GEO.shp') where DAUEREINHE = 'Jahr(e)' and ZAEHLUNGVO like '01.01.%' and DZNR in ({ids}) group by 1

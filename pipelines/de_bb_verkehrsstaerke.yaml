@@ -1,0 +1,56 @@
+# Brandenburg, traffic count of 2021 on motorways, federal, state and county roads, with a line for every section. The values of motorways and federal roads
+# are those of the national count (de_bast_svz_2021), which has only points; do not add the two up.
+id: de_bb_verkehrsstaerke
+
+fetch:
+  method: file
+  files:
+    sections.geojson: https://ogc-api.geobasis-bb.de/datasets/zaehlstellen/collections/verkehrsstaerke_2021/items?f=json&limit=10000
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://ogc-api.geobasis-bb.de/datasets/zaehlstellen?f=json", says: ['dl-de/by-2-0', 'Datenlizenz Deutschland Namensnennung 2.0']}
+
+read: >-
+  select * exclude geom, case when ST_Length(geom::geometry) = 0 then null when len(ST_Dump(geom::geometry)) = 1 then (ST_Dump(geom::geometry))[1].geom else geom::geometry end as line from ST_Read('{dir}/sections.geojson')
+
+columns:
+  source_record_id: id
+  road_ref: strasse
+  route_id: "concat_ws('-', anfangsnetzknoten, endnetzknoten)"         # network nodes at both ends
+  # Definition of the count program, the national road traffic count (SVZ): "DTV durchschnittliche tägliche Verkehrsstärke aller Tage des Jahres in beiden Fahrtrichtungen [Fz/24 h]"
+  # (BASt, Verkehrstechnik V 326, page 10 of the text, 11 of the file, https://bast.opus.hbz-nrw.de/frontdoor/deliver/index/docId/2352/file/V326.pdf); the same in V 327, page 12 of the file. The state itself does not repeat it.
+  direction: "'both'"
+  functional_class: "case klasse when 'A' then 'autobahn' when 'B' then 'bundesstrasse' when 'L' then 'landesstrasse' when 'K' then 'kreisstrasse' end"
+  functional_class_original: klasse
+  length_source_m: gesamtabschnittslaenge
+  year: jahr
+  geometry: line
+
+extra:
+  count_site: zaehlstellennummer          # one counter can stand for several sections
+
+tables:
+  traffic:
+    where: KFZ > 0
+    unit: vehicles/day
+    value: KFZ::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 300000]
+    extra:
+      aadt_heavy: DTV_SV::int
+      heavy_share_pct: round(SV_KFZ, 1)
+    flags:
+      in_national_count: klasse in ('A', 'B')         # also in de_bast_svz_2021
+
+areas: {DE-BB: }
+
+expected:                                 # 2,315 sections, 21 without a value, counted with Python's json module
+  traffic: {rows: select 2294}
+
+sample:
+  against: the same collection fetched again
+  max_offset_m: 0.5
+  requests:
+    live: {url: "https://ogc-api.geobasis-bb.de/datasets/zaehlstellen/collections/verkehrsstaerke_2021/items", params: {f: json, limit: 10000}}
+  sql: >-
+    select id, KFZ::int::varchar, geom::geometry from ST_Read('{live}') where id in ({ids})

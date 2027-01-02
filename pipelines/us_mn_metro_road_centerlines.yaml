@@ -1,0 +1,86 @@
+# Twin Cities road centerlines, nine of the ten counties, put together every night by MetroGIS. Field definitions: "Road Centerline Data Standard" of the
+# Minnesota Geospatial Advisory Council. ROUTESPEED is "The posted or estimated speed limit in miles per hour (MPH) for the road segment for
+# purposes of routing. Where no speed limit is posted or where speed limit information is not available, MN Statute 169.14 Subd. 2 may be
+# used as guidance". SPEED_IMP is not a limit: it "may be used in transportation modeling to force a specific result".
+id: us_mn_metro_road_centerlines
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://arcgis.metc.state.mn.us/data2/rest/services/transportation/Road_Centerlines/FeatureServer/0
+      # Dakota County's own copy of its roads names ODbL, and nothing shows that it agreed to "public domain" for this file.
+      where: "(CO_NAME_L is null or CO_NAME_L <> 'Dakota') and (CO_NAME_R is null or CO_NAME_R <> 'Dakota')"
+      columns: ROADSEG_ID,ROUTE_ID,ST_CONCAT,CTU_NAME_L,CTU_NAME_R,CO_NAME_L,CO_NAME_R,STATUS,ONEWAY,ROUTESPEED,ROUTE_NUM,FUNCLS_FED,CARTOCLASS,SURF_TYPE,NUM_LANES,EDIT_ORG,EDIT_DATE
+
+licence_evidence:
+  item.json: {url: "https://arcgis.metc.state.mn.us/portal/sharing/rest/content/items/614698911771452c8f75e28619c91b75?f=json", says: ['This dataset is public domain under the Minnesota Government Data Practices Act', 'transportation/Road_Centerlines/FeatureServer/0']}
+  metadata.xml: {url: "https://arcgis.metc.state.mn.us/portal/sharing/rest/content/items/614698911771452c8f75e28619c91b75/info/metadata/metadata.xml", says: ['This dataset is public domain under the Minnesota Government Data Practices Act']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, ROADSEG_ID VARCHAR, ROUTE_ID VARCHAR, ST_CONCAT VARCHAR, CTU_NAME_L VARCHAR,
+  CTU_NAME_R VARCHAR, CO_NAME_L VARCHAR, CO_NAME_R VARCHAR, STATUS VARCHAR, ONEWAY VARCHAR, ROUTESPEED INT, ROUTE_NUM VARCHAR, FUNCLS_FED VARCHAR,
+  CARTOCLASS VARCHAR, SURF_TYPE VARCHAR, NUM_LANES INT, EDIT_ORG VARCHAR, EDIT_DATE BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, coalesce(nullif(trim(CO_NAME_L), ''), nullif(trim(CO_NAME_R), '')) as county_name, nullif(trim(CARTOCLASS), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where ROUTESPEED > 0),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, ROUTESPEED) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, ROUTESPEED) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(ST_CONCAT), '')
+  road_ref: nullif(trim(ROUTE_NUM), '')
+  route_id: nullif(trim(ROUTE_ID), '')
+  direction: "case ONEWAY when 'B' then 'both' when 'F' then 'forward' when 'T' then 'backward' else 'unknown' end"
+  road_type: "case when ONEWAY in ('F', 'T') then 'one_way' when ONEWAY = 'B' then 'two_way' end"
+  functional_class: >-
+    case FUNCLS_FED when '1' then 'interstate' when '2' then 'other_freeway_expressway' when '3' then 'other_principal_arterial'
+    when '4' then 'minor_arterial' when '5' then 'major_collector' when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: class
+  geometry: line
+
+extra:
+  segment_id: ROADSEG_ID
+  lanes: nullif(NUM_LANES, 0)
+  surface: nullif(nullif(trim(SURF_TYPE), ''), 'Unknown')
+  town: nullif(trim(CTU_NAME_L), '')
+  out_of_service: case when STATUS = 'Out of Service' then true end
+  edited_on: case when EDIT_DATE > 0 then strftime(epoch_ms(EDIT_DATE), '%Y-%m-%d') end
+
+flags:
+  suspected_class_default: one_value
+  # Counties where at least 20 km could be compared with HPMS 2025 and less than 60% of it has the same limit (measured 2026-12-22).
+  differs_from_hpms: >-
+    county_name in ('Carver', 'Hennepin', 'Ramsey', 'Sherburne', 'Washington')
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: ROUTESPEED::varchar
+    basis: "'unknown'"                    # posted, or estimated from the statute; the file does not say which
+    valid_range: [5, 85]
+
+areas: {US-MN: }
+
+expected:                                 # count of the live service on 2026-12-22, without Dakota County
+  speed_limits: {rows: select 160885}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://arcgis.metc.state.mn.us/data2/rest/services/transportation/Road_Centerlines/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,ROUTESPEED", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.ROUTESPEED::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, ROUTESPEED INT))[]'}))

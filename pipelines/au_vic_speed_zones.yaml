@@ -1,0 +1,77 @@
+# Victoria, November 2026 release. Field definitions: the resource's attribute list at
+# https://opendata.transport.vic.gov.au/api/3/action/package_show?id=speed-zones
+# 1,239 rows (419 km) have the line, limit, direction of travel and conditions of another row under an id of their own; all but the first of each carry `repeated_row`.
+id: au_vic_speed_zones
+
+fetch:
+  method: file
+  files:
+    speed_zones_november_2026.geojson: https://opendata.transport.vic.gov.au/dataset/975b80b9-e530-46e2-80a5-54002765e81a/resource/1c3de5e6-f131-407a-974a-94a8ee45dcfd/download/speed_zones_november_2026.geojson
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://opendata.transport.vic.gov.au/api/3/action/package_show?id=speed-zones", says: ['CC-BY-4.0']}
+
+read: >-
+  select * exclude (geom, suburbs, regions), geom as line, row_number() over (partition by speed_limit, direction, array_to_string(zone_conditions, ', '), ST_AsWKB(geom) order by id) as copy_no, array_to_string(zone_conditions, ', ') as conditions,
+  case when json_valid(suburbs::varchar) then suburbs::varchar::json else to_json(suburbs::varchar) end as suburbs,
+  case when json_valid(regions::varchar) then regions::varchar::json else to_json(regions::varchar) end as regions
+  from ST_Read('{dir}/speed_zones_november_2026.geojson')
+
+columns:
+  source_record_id: id
+  road_name: road_name                    # filled on 0.3% of rows
+  # "Direction of travel the speed zone relates to", as a compass word. A two-way road is two rows with the same line, one
+  # per direction, both drawn the same way, so the drawing order alone says nothing; the line's bearing against the word does.
+  # All 164,787 such pairs with a clear bearing come out as one forward and one backward. Lines in parts that do not join stay `one_way`.
+  direction: "case when direction is null then 'unknown' else coalesce(compass(line, direction), 'one_way') end"
+  length_source_m: zone_length            # "Length of the speed zone segment, expressed in metres"
+  year: "2026"                            # the portal's reporting period for this file is November 2026
+  geometry: line                          # published in WGS84
+
+extra:
+  direction_of_travel: direction
+  zone_conditions: conditions
+  change_request: speed_zone_change_request_id   # MOA-... or GCR-..., see basis
+  zone_conditions_other: zone_conditions_other
+  road_type: road_type                    # free text, filled on 0.3%
+  local_government_areas: lgas
+  suburbs: "case when suburbs::varchar <> '[ null ]' then suburbs end"    # text or a list, as published
+  regions: "case when regions::varchar <> '[ null ]' then regions end"
+  postcodes: "nullif(regexp_extract_all(postcodes::varchar, '[0-9]{4}'), [])"
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(try_cast(speed_limit as double) between 5 and 130 and try_cast(speed_limit as double) not in (50, 100), false)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: speed_limit
+    # The definition is only "Speed limit for the section of road". speed_zone_change_request_id is the "Identifier for a speed zone change workflow associated
+    # with the zone segment"; what an empty one means is not said. MOA is a Memorandum of Authorisation, which a road authority needs to put up a speed limit
+    # sign (Speed Zoning Policy, edition 3, 5.1), so a zone with such a number and another limit than 50 or 100 was most likely set by a sign: 8,827 rows, 3,033 km of road. No field says so, and so
+    # the basis is unknown on all rows; the number stands in extra.change_request. The numbers that begin with GCR are explained nowhere.
+    basis: "'unknown'"
+    valid_range: [5, 130]
+    # The publisher: "always the lowest value at any point in time throughout the 24 hour period". The limit for the rest
+    # of the day is not in the file. zone_conditions: "conditions under which the speed zone is operational".
+    applies_when: "case when conditions <> 'Normal Operation' then lower(conditions) || '; times not given' end"
+    other_limits: true
+    flags: {repeated_row: copy_no > 1}
+
+areas: {AU-VIC: }
+
+expected:
+  speed_limits:                           # features in the file, read as JSON instead of through GDAL
+    rows: >-
+      select len(features) from read_json('{dir}/speed_zones_november_2026.geojson', format='unstructured', records=true,
+      columns={features: 'JSON[]'}, maximum_object_size=1000000000)
+
+sample:
+  against: the original file, read as JSON instead of through GDAL
+  max_offset_m: 0.001
+  sql: >-
+    select f->>'id', f->'properties'->>'speed_limit', ST_GeomFromGeoJSON(f->'geometry') from (select unnest(features) f
+    from read_json('{dir}/speed_zones_november_2026.geojson', format='unstructured', records=true,
+    columns={features: 'JSON[]'}, maximum_object_size=1000000000)) where f->>'id' in ({ids})

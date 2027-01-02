@@ -1,0 +1,51 @@
+# Lozère, mean daily traffic of the year (TMJA) on the sections of the department's and state's roads, from permanent stations (SIREDO) and counts by turns (tubes and plates), each section with the year of its count, 2010 to 2025.
+# The metadata call `tmjatv` "tous véhicules (hors pl)", all vehicles without lorries. That is unlikely: the file's own share of lorries is tmjapl / tmjatv, and on the A75 and N88 tmjatv is the state's own total (fr_tmja_rrn, 0.95 to 1.05 of it on 8 of 9 sections; with the lorries added it would be 1.1 to 1.2). So it is most likely the total, lorries included; `extra.vehicles_as_described` has the publisher's words.
+# The 13 sections of the A75, N88 and N106 are also in fr_tmja_rrn, from the state, which counts there.
+# One count "ponctuel" is not in the file. One year reads "#VALEUR !" and is left empty.
+id: fr_lozere_comptages
+
+fetch:
+  method: file
+  by_hand: https://www.data.gouv.fr/datasets/trafic-moyen-journalier-annuel
+  files:
+    sections.gpkg: "file://$RST_DATA/raw/fr_lozere_comptages/by_hand/trafic-troncon-cd48.gpkg"
+
+licence_evidence:
+  dataset.json: {url: "https://www.data.gouv.fr/api/1/datasets/trafic-moyen-journalier-annuel/", says: ['"license": "lov2"', 'tous sens confondus']}
+
+read: "select * exclude geom, geom::geometry as line, try_cast(annee as int) as y from ST_Read('{dir}/sections.gpkg', layer='trafic_troncon_cd48')"
+
+columns:
+  source_record_id: id
+  road_ref: "case when regexp_matches(route, '^48[A-Z]') then regexp_replace(route, '^48([A-Z])0*', '\\1') else route end"
+  route_id: route
+  route_from: cumuld
+  route_to: cumulf
+  # "la moyenne sur une année du nombre de véhicules circulant sur cette section, tous sens confondus, au cours d'une journée" (https://www.data.gouv.fr/datasets/trafic-moyen-journalier-annuel)
+  direction: "'both'"
+  functional_class: "case catadmin when 'A' then 'motorway' when 'N' then 'state' when 'D' then 'departmental' end"
+  functional_class_original: "coalesce(categorie_route, catadmin)"
+  year: y
+  geometry: "ST_Transform(ST_Force2D(line), 'EPSG:2154', 'EPSG:4326')"
+
+tables:
+  traffic:
+    where: tmjatv > 0
+    unit: vehicles/day
+    value: tmjatv::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      heavy_vehicles: tmjapl
+      vehicles_as_described: "'tous véhicules (hors pl)'"
+      count_kind: "case type when 'SIREDO' then 'permanent' when 'TOURNANT' then 'by turns' end"
+
+areas: {FR-48: }
+
+expected:                                 # the points of the same data set, one for each section
+  traffic: {rows: "select count(*) from ST_Read('{dir}/sections.gpkg', layer='trafic_troncon_cd48') where tmjatv is not null"}
+
+sample:
+  against: the same file (one download by hand); compared with the points of the same data set in handback/byhand3.md
+  max_offset_m: 0.05
+  sql: "select id, tmjatv::varchar, ST_Transform(ST_Force2D(geom::geometry), 'EPSG:2154', 'EPSG:4326') from ST_Read('{dir}/sections.gpkg', layer='trafic_troncon_cd48') where id in ({ids})"

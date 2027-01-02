@@ -1,0 +1,52 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the publisher gives the place of each sign and not its number. The numbers were read off its photographs by us, so they do not go out.
+# Ecuador, the speed limit signs on the state roads of three provinces, one point per sign, surveyed in 2016: the places, without a limit. Code R4-1 is the sign for a speed limit.
+# What we read off the photographs stays in pipelines/readings/ec_mtop_speed_limit_signs_2016.csv and is not used here. People can be seen on the photographs, so none is kept or passed on.
+id: ec_mtop_speed_limit_signs_2016
+
+fetch:
+  method: file
+  files:
+    signs.csv: https://zenodo.org/records/24056167/files/signs_Cotopaxi_Pastaza_Tungurahua_2016.csv?download=1
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  record.html: {url: "https://zenodo.org/records/24056167", says: ['Creative Commons Attribution 4.0 International', 'written authorization']}
+
+read: select * from read_csv('{dir}/signs.csv', header=true, all_varchar=true, nullstr='') where inen_code = 'R4-1' and latitude is not null
+
+columns:
+  source_record_id: record_id
+  road_ref: road
+  direction: "'one_way'"
+  year: "2016"
+  geometry: ST_Point(longitude::double, latitude::double)
+
+extra:
+  province: province
+  section: section
+  subsection: subsection                  # _DEC: the sign stands for the direction of falling kilometres
+  metres_along_subsection: chainage_m::double
+  photographed_on: date_photo
+
+flags:
+  value_missing: "true"                   # the table has no number
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: "null::varchar"
+    basis: "'posted'"
+    valid_range: [10, 100]
+
+areas: {EC: }
+
+expected:                                 # counted in the file with Python
+  speed_limits: {rows: select 595}
+
+sample:
+  against: version 1.0 of the same record, for the place
+  max_offset_m: 0.05
+  requests:
+    old: {url: "https://zenodo.org/records/24047824/files/signs_Cotopaxi_Pastaza_Tungurahua_2016.csv", params: {download: 1}}
+  sql: >-
+    select record_id, null::varchar, ST_Point(longitude::double, latitude::double) from read_csv('{old}', header=true, all_varchar=true, nullstr='') where record_id in ({ids})

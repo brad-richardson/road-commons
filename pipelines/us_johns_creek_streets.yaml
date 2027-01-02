@@ -1,0 +1,75 @@
+# Johns Creek, Georgia, street centre lines with a speed limit. Left out: aisles of car parks (class Parking, nearly all 5 mph) and streets the city
+# calls inactive. SpeedLimit is only named "Speed Limit (mph)", so the basis is unknown.
+id: us_johns_creek_streets
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services1.arcgis.com/bqfNVPUK3HOnCFmA/arcgis/rest/services/Street_Centerlines/FeatureServer/0
+      columns: OBJECTID,FeatureID,Label,FuncClass,SpeedLimit,Surface,DirTravel,CardDirTrvl,Lanes,StHwyNum,Ownership,Jurisdiction,Divided,Status,Source,EditDate
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/fba81fd855da406fbcae13f159df7b54?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+# `one_value` marks the most common limit of the county, or of a road class in it (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, FeatureID VARCHAR, Label VARCHAR, FuncClass VARCHAR, SpeedLimit VARCHAR, Surface VARCHAR, DirTravel VARCHAR, CardDirTrvl VARCHAR, Lanes VARCHAR, StHwyNum VARCHAR, Ownership VARCHAR, Jurisdiction VARCHAR, Divided VARCHAR, Status VARCHAR, Source VARCHAR, EditDate BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(FuncClass), '') as class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where try_cast(SpeedLimit as int) > 0 and coalesce(FuncClass, '') <> 'Parking' and coalesce(Status, '') <> 'Inactive'),
+  shares as (select *, sum(m) over () as county_m, sum(m) over (partition by SpeedLimit) as county_value_m,
+  sum(m) over (partition by class) as class_m, sum(m) over (partition by class, SpeedLimit) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: "'Fulton County'"
+  road_name: nullif(trim(Label), '')
+  road_ref: "'GA-' || nullif(trim(StHwyNum), '')"
+  direction: "case DirTravel when 'Both' then 'both' when 'To' then 'one_way' when 'From' then 'one_way' else 'unknown' end"
+  road_type: "case when DirTravel in ('To', 'From') then 'one_way' when DirTravel = 'Both' then 'two_way' end"
+  functional_class_original: class
+  year: "null"                            # the publisher names none: edited continuously; the date of each line is in extra
+  geometry: line
+
+extra:
+  section_id: nullif(trim(FeatureID), '')
+  bound: nullif(trim(CardDirTrvl), '')
+  owner: nullif(trim(Ownership), '')
+  place: nullif(trim(Jurisdiction), '')
+  status: Status                          # Active or Preliminary
+  surface: Surface
+  lanes: nullif(trim(Lanes), '')
+  data_source: nullif(trim(Source), '')
+  last_edited: case when EditDate is not null then strftime(epoch_ms(EditDate), '%Y-%m-%d') end
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: (SpeedLimit::int)::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-GA: }
+
+expected:                                 # the live service, counted on 2026-12-22 with the same condition
+  speed_limits: {rows: select 4995}
+
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services1.arcgis.com/bqfNVPUK3HOnCFmA/arcgis/rest/services/Street_Centerlines/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SpeedLimit", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'SpeedLimit')::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

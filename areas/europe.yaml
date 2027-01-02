@@ -1,0 +1,2241 @@
+# Collection plan, Europe. primary: broadest usable source; fill: in order, sources that add roads the primary lacks.
+# status is for the primary; each fill has its own. ready = redistribution allowed, checked twice; share_alike = the same, but the license is share-alike, so the data is not republished (DECISIONS.md, 3);
+# check_licence = the terms are not clear; blocked = see blocked_by.
+# New km is a source's km minus the primary's, so it assumes the primary's roads are inside the source.
+- area: 'NO'
+  name: Norway
+  themes:
+    speed_limit:
+      primary:
+        id: no_nvdb_fartsgrense
+        coverage: 249,555 km; 96,073 km of public roads, 33,031 km of them signed and 63,036 km at 50 or 80, which can also be the general
+          limit; the rest private and forest roads
+        coverage_from: converted file, 2026-12-22
+      status: ready
+      note: 'Take public roads (E, R, F, K). Most private-road values are probably statutory. Broadest record confirmed (953,635
+        objects on 2026-12-21). Same database: 1,163,554 sign plates, 30,438 crosswalks, 4,849 height limits, 129,341 load
+        classes.'
+    traffic_volume:
+      primary:
+        id: no_nvdb_trafikkmengde
+        coverage: 59,727 km, all E, R and F roads and 4,571 km of municipal roads; 19,257 km counted, 39,694 km estimated
+        coverage_from: converted file, 2026-12-22
+      status: ready
+      fill:
+      - id: no_trafikkdata_api
+        adds: 10,783 count points
+        why: the counts behind the AADT, for checking and hourly profiles
+        status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: SE
+  name: Sweden
+  themes:
+    speed_limit:
+      primary:
+        id: se_nvdb_hastighetsgrans
+        coverage: 649,231 km of state, municipal and private roads, each stretch once; about 86,900 of them not a general limit
+        coverage_from: measured
+      status: ready
+      skipped:
+      - id: se_skane_nvdb_hastighet
+        reason: a region's copy of the same database, without a licence
+    traffic_volume:
+      primary:
+        id: se_trafikverket_adt
+        coverage: 106,209 km of state roads, divided roads as two lines
+        coverage_from: measured
+      status: ready
+      fill:
+      - id: se_malmo_trafikmatning
+        adds: streets of Malmö, 13,435 rows of counts
+        why: city streets
+        status: ready
+      - id: se_gavle_bilfloden
+        adds: streets of Gävle, 272 rows
+        why: city streets
+        status: ready
+      skipped:
+      - id: se_skane_adt
+        reason: a region's copy of the same volumes, without a licence
+      - id: se_stockholm_trafikflode
+        reason: 2014-2015 data behind an API key
+    observed_speed:
+      primary: null
+      status: none
+- area: FI
+  name: Finland
+  themes:
+    speed_limit:
+      primary:
+        id: fi_digiroad_nopeusrajoitus
+        coverage: 155,225 km, state roads, streets and private roads; 32,923 km set and 42,344 km general are told apart, all on state roads
+        coverage_from: measured on the converted table, each stretch once
+      status: ready
+      skipped:
+      - id: fi_vayla_nopeusrajoitukset
+        reason: state roads already in Digiroad; its class of each limit is joined to Digiroad by road address
+      note: Broadest record confirmed. Digiroad also holds signs, widths, lanes, paving, truck limits, signals.
+    traffic_volume:
+      primary:
+        id: fi_vayla_liikennemaarat
+        coverage: 80,450 km, the whole state network but 539 km of ramps
+        coverage_from: measured on the converted table, each road once, 2026-12-22
+      status: ready
+      skipped:
+      - id: fi_helsinki_liikennemaarat
+        reason: 54 sites, and the city's portal answers 403 to us
+      - id: fi_digiroad_liikennemaara
+        reason: about 67,000 km, no year or method, row read was from 2020; mostly the state roads
+    observed_speed:
+      primary: null
+      status: none
+- area: DK
+  name: Denmark
+  themes:
+    speed_limit:
+      primary:
+        id: dk_vd_hastighedsgraenser
+        coverage: state roads 98% by rows; 54.2% of all rows, in a layer of about 113,600 km
+        coverage_from: 'catalogue; km sampled: mean length of 1,440 features times the row count, 2026-12-21'
+      status: check_licence
+      note: CC BY 4.0 is stated for state roads only. The municipal rows need an answer from Vejdirektoratet.
+      fill:
+      - id: dk_vd_state_road_limits
+        adds: 4,819 km of state roads, of the same layer
+        why: CC BY 4.0 on the page of the national access point, read by a person on 2026-12-23
+        status: ready
+      - id: dk_vd_mastra_noegletal
+        adds: 33,006 counting sites with the limit there
+        why: open, points only
+        status: ready
+    traffic_volume:
+      primary:
+        id: dk_vd_trafiktal_aadt
+        coverage: '19,184 km: 4,834 km state roads, 14,350 km municipal of which 10,978 km dates from before 2015'
+        coverage_from: measured on the full download
+      status: check_licence
+      fill:
+      - id: dk_kobenhavn_trafiktal
+        adds: Copenhagen count sites
+        why: newer city counts
+        status: ready
+      - id: dk_vd_mastra_noegletal
+        adds: 34,446 counting sites on state and municipal roads, no lines
+        why: open, and the only volumes for most municipalities
+        status: ready
+      note: Replaces Copenhagen as primary.
+    observed_speed:
+      primary: null
+      status: none
+- area: EE
+  name: Estonia
+  themes:
+    speed_limit:
+      primary:
+        id: ee_teeregister_kiiruspiirang
+        coverage: 16,960 km, all national roads
+        coverage_from: measured on the full download, in the catalogue
+      status: check_licence
+      note: 'Broadest record confirmed: the register has no municipal streets. It also holds paving, junctions, level crossings,
+        crashes.'
+      fill:
+      - id: ee_tallinn_liikluspiirangud
+        adds: 819 km in Tallinn that differ from 50
+        why: city streets, which the register lacks
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: ee_teeregister_liiklussagedus
+        coverage: 16,717 km, all national roads
+        coverage_from: measured on the full download, in the catalogue
+      status: check_licence
+      fill:
+      - id: ee_tartu_liikluskoormus
+        adds: 602 km of streets in Tartu, modelled
+        why: city streets
+        status: ready
+    observed_speed:
+      primary:
+        id: ee_liiklusloendus
+        coverage: count sites on national roads, km not applicable
+        coverage_from: catalogue
+      status: share_alike
+- area: LV
+  name: Latvia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: data.gov.lv, the National Access Point catalogue and ArcGIS Online searched.
+    traffic_volume:
+      primary:
+        id: lv_lvc_satiksmes_intensitate
+        coverage: 19,914 km of state roads; 17,343 km with a number, 2,565 km with only 'at most 100'
+        coverage_from: measured on the newer workbook, 2026-12-22
+      status: ready
+      fill:
+      - id: lv_lvc_kilometru_stabini
+        adds: no traffic; 20,850 km posts that place the table
+        why: geometry
+        status: ready
+      note: licence seen only as a national portal label
+    observed_speed:
+      primary: null
+      status: none
+      note: NAP lists "Satiksmes intensitāte un ātrums" (volume and speed); access looks to need a login.
+- area: LT
+  name: Lithuania
+  themes:
+    speed_limit:
+      primary:
+        id: lt_vialietuva_greicio_rezimai
+        coverage: 21,095 km, the whole state network, both directions
+        coverage_from: measured on all rows
+      status: check_licence
+      note: Licence is the only gap. The access point gives CC BY 4.0 for its open data and links five other layers of this service, not this one.
+      fill:
+      - id: lt_vialietuva_kelio_zenklai
+        adds: 10,328 limit signs as points
+        why: converted; 9,721 have a number; the access point names this layer as open data under CC BY 4.0
+        status: ready
+    traffic_volume:
+      primary:
+        id: lt_vialietuva_vmpei_pub
+        coverage: 21,066 km, every section of the state roads, 2025
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+      fill:
+      - id: lt_eismoinfo_intensity
+        adds: 888 live counters
+        why: hourly profiles
+        status: ready
+      skipped:
+      - id: lt_vialietuva_vmpei
+        reason: the same data in another folder of the map server, which no licence names
+    observed_speed:
+      primary:
+        id: lt_vialietuva_vidutinis_greitis
+        coverage: 1,087 posts standing for 6,530 km, 2021
+        coverage_from: measured on all rows
+      status: check_licence
+      fill:
+      - id: lt_eismoinfo_intensity
+        adds: 888 live counters
+        why: live speeds
+        status: ready
+- area: IS
+  name: Iceland
+  themes:
+    speed_limit:
+      primary:
+        id: is_kopavogur_samgongukerfi
+        coverage: 183 km of streets in Kópavogur with a limit
+        coverage_from: measured on all rows
+      status: ready
+      note: 'One town. Full GeoServer layer list of Vegagerðin read: no limit layer.'
+    traffic_volume:
+      primary:
+        id: is_vegagerdin_umferd
+        coverage: 10,299 km, 4,974 sections of national roads
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: NL
+  name: Netherlands
+  themes:
+    speed_limit:
+      primary:
+        id: nl_wkd_maximumsnelheden
+        coverage: 152,734 km with a limit, of 196,562 km that include cycle paths and footpaths
+        coverage_from: measured on the full file, in the catalogue
+      status: ready
+      skipped:
+      - id: nl_ndw_verkeersborden
+        reason: signs on the same roads; use as a check
+    traffic_volume:
+      primary:
+        id: nl_rws_inweva_2025
+        coverage: 3,065 km of the state's motorways and national roads, each road once; 1,971 km of slip and connecting roads more
+        coverage_from: measured on the converted table, 2026-12-22
+      status: ready
+      fill:
+      - id: nl_zh_verkeersintensiteit
+        adds: 690 km, 432 km of them also in the noise maps' volumes
+        why: counted, 2025, provincial roads of Zuid-Holland
+        status: ready
+      - id: nl_ze_verkeerstellingen
+        adds: 308 km, 67 km of them also in the noise maps' volumes
+        why: counted, 2025, provincial and water board roads of Zeeland
+        status: blocked
+        blocked_by: the province does not say what its numbers are; they are about 100 times too high for vehicles a day
+      - id: nl_ov_verkeersintensiteit
+        adds: 591 km, 585 km of them also in the noise maps' volumes
+        why: counted, 2025, provincial roads of Overijssel
+        status: ready
+      - id: nl_ut_verkeersintensiteit_milieu
+        adds: 303 km, all of them also in the noise maps' volumes
+        why: 2025, provincial roads of Utrecht; not said whether counted or modelled
+        status: ready
+      - id: nl_fl_verkeersintensiteiten
+        adds: about 95 places, points without length
+        why: counted, 2025, provincial roads of Flevoland
+        status: ready
+      - id: nl_ienw_hoofdwegen_geluid_2022
+        adds: 4,093 km of provincial roads, 2,652 km without about 50 km on the primary's lines and 1,387 km in the provinces' own volumes (Zuid-Holland, Zeeland, Overijssel, Utrecht)
+        why: provincial roads of the whole country, 2021; volumes the noise maps were calculated with, not said which are counted
+        status: ready
+      - id: nl_ndw_verkeersgegevens
+        adds: provincial and main urban roads, km not measured
+        why: other roads; live sensors, no yearly average
+        status: ready
+      skipped:
+      - id: nl_amsterdam_verkeersintensiteiten
+        reason: a model, and a download means accepting the city's own terms
+      - id: nl_utrecht_verkeersintensiteiten
+        reason: one province, licence page unread
+    observed_speed:
+      primary:
+        id: nl_ndw_verkeersgegevens
+        coverage: the same sensors, live
+        coverage_from: catalogue
+      status: ready
+- area: BE-VLG
+  name: 'Belgium: Flanders'
+  themes:
+    speed_limit:
+      primary:
+        id: be_vlg_afgeleide_snelheidsregimes
+        coverage: 66,588 km, every segment has a value; 27,418 km worked out from signs, 39,170 km the limit by law
+        coverage_from: measured on the converted table, each stretch once
+      status: ready
+      skipped:
+      - id: be_vlg_snelheidsregimes
+        reason: about 12,200 km of numbered roads already in the derived layer
+      - id: be_vlg_tn_its
+        reason: change feed, no full baseline seen
+      note: The licence text allows re-use; what is missing is an AWV page that ties it to this layer.
+    traffic_volume:
+      primary:
+        id: be_vlg_hoofdwegen_geluid_2021
+        coverage: 4,336 km of main roads, 2021, input of the noise maps
+        coverage_from: measured on the converted table, 2026-12-23
+      status: ready
+      fill:
+      - id: be_vlg_telposten
+        adds: 57 count posts
+        why: counted, and by day; the main-road layer does not say how its values were made
+        status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: BE-BRU
+  name: 'Belgium: Brussels'
+  themes:
+    speed_limit:
+      primary:
+        id: be_bru_ville30
+        coverage: 2,025 km, the whole region
+        coverage_from: measured on the converted table, 2026-12-22
+      status: ready
+    traffic_volume:
+      primary:
+        id: be_bru_traffic_counts
+        coverage: 89 sites
+        coverage_from: catalogue
+      status: ready
+    observed_speed:
+      primary:
+        id: be_bru_traffic_counts
+        coverage: 89 sites; that speeds are returned is not verified
+        coverage_from: catalogue
+      status: ready
+- area: BE-WAL
+  name: 'Belgium: Wallonia'
+  themes:
+    speed_limit:
+      primary:
+        id: be_liege_vitesses
+        coverage: 605 km, one city, given as an indication
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+      note: 'SPW mobility services listed in full: no limits.'
+      fill:
+      - id: be_la_louviere_voiries
+        adds: 430 km, La Louvière, 368 of them at the general limit
+        why: another town
+        status: ready
+    traffic_volume:
+      primary:
+        id: be_wal_bruitmroadso_2020
+        coverage: 3,066 km of main roads above 3 million vehicles a year, 2021
+        coverage_from: measured on the converted file, 2026-12-23
+      status: ready
+      note: 'The publisher calls the download files a draft (Brouillon), the map service with the same rows not. Not said whether counted or modelled.'
+    observed_speed:
+      primary: null
+      status: none
+- area: LU
+  name: Luxembourg
+  themes:
+    speed_limit:
+      primary:
+        id: lu_cita_traffic_regulations
+        coverage: 34 km of lines, mostly in tunnels
+        coverage_from: measured on all rows
+      status: ready
+      note: Seven hits for vitesse in the national catalogue, none of them a layer of limits.
+      fill:
+      - id: lu_bettembourg_axes_rues
+        adds: 130 km in Bettembourg
+        why: city streets
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: lu_pch_comptage
+        coverage: 272 posts on state roads, every day of 2025
+        coverage_from: converted file, 2026-12-22
+      status: blocked
+      blocked_by: the mean of the days would be ours, and we pass on no means of our own (2026-12-24)
+      fill:
+      - id: lu_cita_datex
+        adds: motorway counters
+        why: motorways are not state-road stations
+        status: ready
+      - id: lu_major_roads_noise_2020
+        adds: 557 km of roads above 3 million vehicles a year
+        why: lines and sections
+        status: ready
+      note: licence seen only as a national portal label
+    observed_speed:
+      primary:
+        id: lu_cita_datex
+        coverage: motorway counters, live
+        coverage_from: catalogue
+      status: ready
+- area: DE
+  name: Germany
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: No open national layer. BKG's 'Begrenzungen im Straßenverkehr' covers all classes but is HERE data for federal
+        users, so it is ruled out. The EU catalogue was searched on seven German terms; Mobilithek was seen only through that
+        catalogue.
+      fill:
+      - id: de_mv_rostock_verkehrszeichen
+        adds: 547 limit signs in Rostock; its 30 zones are not read
+        why: points on city streets, to be carried along the road
+        status: ready
+    traffic_volume:
+      primary:
+        id: de_bast_svz_2021
+        coverage: 46,065 km of motorway and federal road with a daily volume
+        coverage_from: measured, 2026-12-21
+      status: ready
+      fill:
+      - id: de_bast_dauerzaehlstellen
+        adds: yearly values of 2025 at 1,592 stations
+        why: fresher and counted all year
+        status: ready
+      - id: de_uba_hauptverkehrsstrassen_2022
+        adds: 9,347 km of state, county and city roads, and 1,646 km of modelled or projected volumes
+        why: lines, and state and city roads
+        status: ready
+      - id: de_bw_svz_2024
+        adds: 11,239 km of state and county roads in Baden-Württemberg, 2024
+        why: only the section each counter stands on; mostly older counts brought forward
+        status: ready
+      - id: de_th_svz_2015
+        adds: 3,525 km of state and county roads in Thuringia, 2015
+        why: other road classes than the federal census
+        status: ready
+      - id: de_ni_laermstrassen_2023_plus
+        adds: 1,154 km of state, county and city roads that are not on the federal noise layer
+        why: city and smaller roads
+        status: ready
+      - id: de_sl_svz_2021
+        adds: 1,173 km of state roads in Saarland, 2021
+        why: other road classes than the federal census
+        status: ready
+      - id: de_mv_verkehrsmengen_2015
+        adds: Mecklenburg-Vorpommern, km not measured
+        why: only a map picture, no permission stated
+        status: blocked
+        blocked_by: only a map picture; ask [address held back]
+      skipped:
+      - id: de_sl_verkehrsmengen_2021
+        reason: a map picture of the census that de_sl_svz_2021 has as numbers
+      - id: de_ni_laermstrassen_2022
+        reason: the same roads and values are in the federal layer
+    observed_speed:
+      primary: null
+      status: none
+- area: DE-BE
+  name: 'Germany: Berlin'
+  themes:
+    speed_limit:
+      primary:
+        id: de_be_tempolimits
+        coverage: 4,420 km that differ from 50 km/h, and all motorways; every other street is 50
+        coverage_from: measured on the converted table, 2026-12-22
+      status: ready
+    traffic_volume:
+      primary:
+        id: de_be_dtvw_2023
+        coverage: 1,322 km of the main network, working days
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+      note: licence seen only as a national portal label
+    observed_speed:
+      primary: null
+      status: none
+- area: DE-HH
+  name: 'Germany: Hamburg'
+  themes:
+    speed_limit:
+      primary:
+        id: de_hh_hoechstgeschwindigkeiten
+        coverage: 4,095 km with a limit in numbers, paths included; 2,140 of them in a named zone or with hours
+        coverage_from: measured on the converted table, 2026-12-22
+      status: ready
+    traffic_volume:
+      primary:
+        id: de_hh_verkehrsstaerken
+        coverage: not opened
+        coverage_from: catalogue
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: DE-BB
+  name: 'Germany: Brandenburg'
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      fill:
+      - id: de_bb_neustadt_dosse_verkehrszeichen
+        adds: 292 limit signs in Neustadt (Dosse)
+        why: points on city streets, to be carried along the road
+        status: ready
+      - id: de_bb_michendorf_verkehrszeichen
+        adds: 155 limit signs in Michendorf
+        why: points on city streets, to be carried along the road
+        status: ready
+      - id: de_bb_trebbin_verkehrszeichen
+        adds: 79 limit signs in Trebbin
+        why: points on city streets, to be carried along the road
+        status: ready
+    traffic_volume:
+      primary:
+        id: de_bb_verkehrsstaerke
+        coverage: 7,887 km of federal, state and county roads, 2021
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: DE-BW
+  name: 'Germany: Baden-Württemberg'
+  themes:
+    speed_limit:
+      primary:
+        id: de_bw_verkehrszeichen
+        coverage: 163,504 signs of all types, about 83,300 of them limits
+        coverage_from: counted in the file, 2026-12-24
+      status: blocked
+      blocked_by: "a hold: the signs come from a company's product (Mercedes-Benz Traffic Signs)"
+      fill:
+      - id: de_ka_geschwindigkeiten
+        adds: 317 km of Karlsruhe streets
+        why: ready-made segments
+        status: ready
+      - id: de_ka_tempozonen
+        adds: 860 km of side streets in Karlsruhe and five towns around it
+        why: zones of 30 and 20 km/h and home zones, as segments
+        status: ready
+      - id: de_bw_freiburg_verkehrszeichen
+        adds: 2,624 limit signs in Freiburg
+        why: points on city streets, to be carried along the road
+        status: ready
+      note: Points, so limits must be carried along the road.
+    traffic_volume:
+      primary:
+        id: de_bw_verkehrsmenge
+        coverage: all but motorways, km not measured
+        coverage_from: record
+      status: blocked
+      blocked_by: open licence, but no download is named; ask [address held back]
+    observed_speed:
+      primary: null
+      status: none
+- area: AT
+  name: Austria
+  themes:
+    speed_limit:
+      primary:
+        id: at_gip_ogd
+        coverage: 64,530 km of roads; nearly complete in Lower Austria, Burgenland, Vienna and Vorarlberg, 19% or less in the other states;
+          10,374 km posted, 44,650 km limits by law
+        coverage_from: converted file, 2026-12-22
+      status: ready
+      fill:
+      - id: at_vbg_geschwindigkeit
+        adds: about 4,090 km, all of Vorarlberg
+        why: complete for the state; GIP has 2,750 km of its roads and 1,238 km of tracks, so compare the two first
+        status: ready
+      skipped:
+      - id: at_wien_tempo30
+        reason: zones only; GIP holds Vienna streets
+    traffic_volume:
+      primary:
+        id: at_strassenverkehrszaehlung
+        coverage: motorways and main roads, not opened
+        coverage_from: catalogue
+      status: ready
+      fill:
+      - id: at_wien_dauerzaehlstellen
+        adds: 61 permanent counters in Vienna
+        why: city streets
+        status: ready
+      - id: at_umgebungslaerm_strassen_2025
+        adds: 6,272 km with over 3 million vehicles a year, 2,288 of them motorways and expressways
+        why: the only volumes with lines; not said how they were made
+        status: ready
+      - id: at_wien_strassenverkehrszaehlung_2010
+        adds: 184 places in Vienna, 177 of them away from the permanent counters
+        why: city streets; a count of 2010, so only where nothing newer stands
+        status: ready
+      - id: at_ooe_punktuelle_verkehrszaehlungen
+        adds: 146 counters in Upper Austria, 80 of them on no road of the noise maps
+        why: counted over a whole year
+        status: ready
+      skipped:
+      - id: at_burgenland_dauerzaehlstellen
+        reason: the license line on its page is empty
+      note: licence seen only as a national portal label
+    observed_speed:
+      primary: null
+      status: none
+- area: CH
+  name: Switzerland
+  themes:
+    speed_limit:
+      primary:
+        id: ch_ge_limitations_vitesse
+        coverage: 13,425 segments, all roads of canton Geneva; km not measured
+        coverage_from: catalogue
+      status: blocked
+      blocked_by: 'a hold: the terms carry a duty to indemnify the canton'
+      fill:
+      - id: ch_zh_signalisierte_geschwindigkeit
+        adds: 1,383 km of cantonal roads
+        why: another canton
+        status: ready
+      - id: ch_ur_geschwindigkeit
+        adds: 170 km
+        why: another canton
+        status: ready
+      - id: ch_fr_limitations_vitesse
+        adds: 660 km of cantonal roads
+        why: another canton
+        status: ready
+      - id: ch_lu_geschwindigkeitslimiten
+        adds: 618 sections of cantonal roads
+        why: another canton
+        status: blocked
+        blocked_by: 'the terms do not say that changed copies are allowed: ask'
+      - id: ch_be_bern_hoechstgeschwindigkeit
+        adds: 386 km
+        why: whole city, posted
+        status: blocked
+        blocked_by: 'the terms do not say that changed copies are allowed: ask'
+      - id: ch_sz_geschwindigkeitsbereich
+        adds: 222 km
+        why: whole cantonal network
+        status: check_licence
+      - id: ch_be_biel_geschwindigkeit
+        adds: 159 km
+        why: whole city
+        status: check_licence
+      - id: ch_zh_stadt_geschwindigkeiten
+        adds: City of Zürich, not measured
+        why: largest city
+        status: ready
+      - id: ch_ag_geschwindigkeit
+        adds: Aargau, not measured
+        why: another canton
+        status: check_licence
+      - id: ch_tg_strassenlaerm_emission
+        adds: 739 km in Thurgau
+        why: whole canton
+        status: check_licence
+      - id: ch_sh_strassenlaerm_emission
+        adds: 272 km in Schaffhausen
+        why: whole canton
+        status: check_licence
+      - id: ch_be_biel_strassenlaerm_emission
+        adds: 80 km in Biel
+        why: city streets
+        status: check_licence
+      - id: ch_vd_vitesse_routes_cantonales
+        adds: cantonal roads of Vaud outside places, km not seen
+        why: limits from signs, but passing on is forbidden
+        status: blocked
+        blocked_by: the terms forbid passing on
+      - id: ch_zh_tempo_30_20_zonen
+        adds: 710 areas of 30 and 20 km/h in the canton of Zürich without its two cities
+        why: ordered zones, to be laid over roads
+        status: ready
+      skipped:
+      - id: ch_zh_strassenlaerm_emission
+        reason: its limits are those that the noise is calculated with, not said to be the signed ones; 371 km of them, motorways and city streets, are in no layer of signs. Decided 2026-12-23
+      - id: ch_sg_stgallen_tempo30
+        reason: 90 zones as areas, without streets
+      note: No national layer. Cantons do not overlap. licence seen only as a national portal label.
+    traffic_volume:
+      primary:
+        id: ch_astra_verkehrszaehlung
+        coverage: national and main road counters, number not measured
+        coverage_from: catalogue
+      status: blocked
+      blocked_by: 'the permission is a law, not a licence on the data: the owner decides'
+      fill:
+      - id: ch_zh_stadt_verkehrszaehlung_miv
+        adds: about 210 counters by direction in the city of Zurich
+        why: counted all year; the canton has modelled volumes
+        status: blocked
+        blocked_by: the mean of the days would be ours, and we pass on no means of our own (2026-12-24)
+      - id: ch_zh_strassenlaerm_emission
+        adds: 1,819 km in the canton of Zürich
+        why: lines; national, cantonal and larger municipal roads
+        status: ready
+      - id: ch_tg_strassenlaerm_emission
+        adds: 739 km in Thurgau
+        why: whole canton
+        status: check_licence
+      - id: ch_sh_strassenlaerm_emission
+        adds: 272 km in Schaffhausen
+        why: whole canton
+        status: check_licence
+      - id: ch_be_biel_strassenlaerm_emission
+        adds: 80 km in Biel
+        why: city streets
+        status: check_licence
+      - id: ch_so_verkehrsmodell_2019
+        adds: 843 km in Solothurn, modelled
+        why: another canton
+        status: check_licence
+      - id: ch_be_ksvd
+        adds: 1,407 km of cantonal roads in Bern
+        why: another canton; the terms bind whoever downloads the data and must be passed on, for the owner of this repo to accept or not
+        status: check_licence
+      - id: ch_fr_trafic_journalier_moyen
+        adds: 779 km of cantonal roads in Fribourg, 2025
+        why: another canton
+        status: ready
+      - id: ch_zh_verkehrsmessstellen
+        adds: 343 permanent stations in the canton of Zürich, 2025
+        why: counts on roads that have a modelled volume
+        status: ready
+      - id: ch_bs_dtv_geschwindigkeitsmonitoring
+        adds: 1,685 short counts by direction in Basel-Stadt
+        why: another canton
+        status: ready
+      - id: ch_sg_stgallen_miv
+        adds: 190 streams at 50 permanent counters in St.Gallen
+        why: another city
+        status: blocked
+        blocked_by: the mean of the days would be ours, and we pass on no means of our own (2026-12-24)
+      skipped:
+      - id: ch_bafu_sonbase_2021
+        reason: the network comes from TomTom, the speeds from OpenStreetMap
+    observed_speed:
+      primary:
+        id: ch_bs_geschwindigkeitsmonitoring
+        coverage: 1,179 measurement sites in Basel-Stadt
+        coverage_from: measured, 2026-12-21
+      status: ready
+- area: GB
+  name: Great Britain
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: No national limits under an open licence. See England and Wales.
+    traffic_volume:
+      primary:
+        id: uk_dft_aadf
+        coverage: 51,534 km, every motorway and A road; 13,021 km counted, 38,513 km estimated
+        coverage_from: 'measured: sum of link_length_km for 2025, 2026-12-21'
+      status: ready
+      note: 4,393 minor-road points add counts but no length.
+    observed_speed:
+      primary: null
+      status: none
+- area: GB-ENG
+  name: England
+  themes:
+    speed_limit:
+      primary:
+        id: uk_dft_local_a_link_speeds
+        coverage: 28,103 km of local A road with a limit value
+        coverage_from: measured, 2026-12-21
+      status: check_licence
+      fill:
+      - id: uk_nh_srn_speed_limits_2025
+        adds: 6,977 km of motorway and trunk road, each road once, April 2025 to March 2026
+        why: the only open limits in England until the DfT layer is cleared
+        status: ready
+      - id: uk_bristol_speed_limits
+        adds: minor roads of Bristol, 1,248 km in all
+        why: posted, street by street
+        status: check_licence
+      - id: uk_dtro
+        adds: orders published so far, not measured
+        why: local roads, once publishing is mandatory
+        status: blocked
+        blocked_by: registration
+      - id: uk_hertfordshire_speed_limit
+        adds: 5,435 km in Hertfordshire
+        why: county and city roads
+        status: check_licence
+      - id: uk_bracknell_forest_speed_limits
+        adds: 464 km in Bracknell Forest
+        why: city roads
+        status: check_licence
+      - id: uk_west_berkshire_speed_limits
+        adds: 1,279 km in West Berkshire
+        why: a whole district, age not stated
+        status: check_licence
+      - id: uk_sheffield_20mph_areas
+        adds: 113 zones in Sheffield
+        why: areas, to be laid over roads
+        status: ready
+      skipped:
+      - id: uk_basemap_speed_limits
+        reason: commercial
+      - id: uk_north_somerset_speed_limits
+        reason: one council, no file on the record
+      - id: uk_nh_srn_speed_limits_2017
+        reason: older edition of the trunk roads that are already converted for 2025; it alone has 2,552 km of slip roads
+      - id: uk_dft_srn_link_speeds
+        reason: the same roads as uk_nh_srn_speed_limits_2025, without a licence
+      note: 'One value per link and late on 20 mph changes: 56 of 85 Bristol links agree with the council.'
+    traffic_volume:
+      primary:
+        id: uk_gla_laei_2022_traffic
+        coverage: 5,273 km in London, modelled, 2,739 of them on B, C and unclassified roads
+        coverage_from: measured, 2026-12-22
+      status: check_licence
+      note: Counted volumes are in the GB record uk_dft_aadf.
+      fill:
+      - id: gb_tfwm_survey_counts_2025
+        adds: 589 counts by direction in 2025, mostly Birmingham
+        why: city streets, 233 of them counted all year
+        status: blocked
+        blocked_by: the mean of the days would be ours, and we pass on no means of our own (2026-12-24)
+    observed_speed:
+      primary:
+        id: uk_dft_local_a_link_speeds
+        coverage: 28,220 km of local A road, yearly mean
+        coverage_from: measured, 2026-12-21
+      status: check_licence
+      fill:
+      - id: uk_dft_srn_link_speeds
+        adds: 13,685 directional km of motorway and trunk road
+        why: the rest of the major network
+        status: check_licence
+      - id: uk_nh_webtris
+        adds: speeds by hour at Highways England sites
+        why: finer in time
+        status: ready
+- area: GB-WLS
+  name: Wales
+  themes:
+    speed_limit:
+      primary:
+        id: uk_wales_30mph
+        coverage: 1,273 areas kept at 30 mph; with the 20 mph default this covers most urban streets
+        coverage_from: catalogue
+      status: ready
+    traffic_volume:
+      primary: null
+      status: none
+    observed_speed:
+      primary: null
+      status: none
+- area: GB-NIR
+  name: Northern Ireland
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Not settled: the OpenDataNI search did not answer; nothing on ArcGIS Online.'
+    traffic_volume:
+      primary:
+        id: uk_ni_traffic_counts
+        coverage: 67 permanent counters with a yearly mean for 2023, points
+        coverage_from: measured, 2026-12-22
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: IE
+  name: Ireland
+  themes:
+    speed_limit:
+      primary:
+        id: ie_dublin_speed_limits
+        coverage: 1,338 km, whole city
+        coverage_from: measured, 2026-12-22
+      status: check_licence
+      fill:
+      - id: ie_sdcc_speed_limits_2026
+        adds: 9,244 lines, about 1,030 km
+        why: neighbouring county
+        status: check_licence
+      - id: ie_dlr_special_limits_2024
+        adds: 823 km in Dun Laoghaire-Rathdown
+        why: neighbouring county
+        status: ready
+      - id: ie_tipperary_speed_limits
+        adds: 720 km of special limits in Tipperary
+        why: another county
+        status: check_licence
+      - id: ie_wicklow_speed_limits
+        adds: 519 km of special limits in Wicklow
+        why: another county
+        status: check_licence
+      - id: ie_dlr_speed_signs_2015
+        adds: 743 speed signs in Dún Laoghaire-Rathdown
+        why: points, old
+        status: ready
+      note: No national layer on data.gov.ie; Offaly and Limerick are web pages only.
+    traffic_volume:
+      primary:
+        id: ie_tii_traffic_counters
+        coverage: 308 sites on national roads
+        coverage_from: catalogue
+      status: ready
+      fill:
+      - id: ie_dublin_scats
+        adds: signal loops in Dublin
+        why: city streets
+        status: ready
+      note: licence seen only as a national portal label
+    observed_speed:
+      primary:
+        id: ie_tii_traffic_counters
+        coverage: 308 sites, per-vehicle speeds
+        coverage_from: catalogue
+      status: ready
+- area: FR
+  name: France
+  themes:
+    speed_limit:
+      primary:
+        id: fr_signalisation_vma
+        coverage: 265,967 limit signs in 84 départements, next to none in Yonne and Gers; signs and not km
+        coverage_from: measured on the converted table, 2026-12-23
+      status: ready
+      fill:
+      - id: fr_dialog_limitations
+        adds: 7,132 km in 5,145 places
+        why: orders entered by the authorities themselves in the national register, most of it in Aveyron and Sarthe; overlaps with others here
+        status: ready
+      - id: fr_cannes_vitesse
+        adds: 83 km of streets in 30 and 20 zones, none of them in the lists above and below
+        why: another city
+        status: ready
+      - id: fr_lyon_vitesse
+        adds: 5,249 km
+        why: every street of the city region of Lyon
+        status: ready
+      - id: fr_aveyron_vitesse
+        adds: 5,970 km
+        why: whole département, directional; 533 km of it are the general limit in towns
+        status: ready
+      - id: fr_seine_maritime_vitesse_2026
+        adds: 5,772 km
+        why: whole département
+        status: ready
+      - id: fr_lozere_vitesse
+        adds: 2,057 km
+        why: whole département, every limit by an order
+        status: ready
+      - id: fr_alpes_maritimes_vitesse
+        adds: 1,340 km
+        why: département roads
+        status: ready
+      - id: fr_loir_et_cher_vitesse
+        adds: 892 km
+        why: main axes
+        status: ready
+      - id: re_rn_speed_limits
+        adds: 484 km
+        why: overseas, national roads
+        status: ready
+      - id: fr_charente_maritime_vitesse
+        adds: 744 km
+        why: partial by its own account
+        status: ready
+      - id: fr_alpes_haute_provence_vitesse
+        adds: 102 km
+        why: exceptions
+        status: ready
+      - id: fr_nantes_limitations_vitesse
+        adds: 3,092 km
+        why: all streets of the city region
+        status: ready
+      - id: fr_brest_vitemax
+        adds: 1,411 km
+        why: all streets of the city region
+        status: ready
+      - id: fr_tours_limitation_vitesse
+        adds: 826 km
+        why: streets of the city region
+        status: ready
+      - id: fr_ain_bdr_axe
+        adds: 3,495 km
+        why: whole département, directional
+        status: ready
+      - id: fr_mayenne_limitations
+        adds: 506 km
+        why: exceptions on département roads, by order
+        status: ready
+      - id: fr_finistere_vitesse
+        adds: 1,185 km on département roads, and 2,196 km that are likely the general limit
+        why: the file does not say which limits come from an order; without the roads that Brest has
+        status: ready
+      - id: fr_toulouse_zones_30
+        adds: 1,743 km
+        why: streets in a zone 30, most with the number of the order
+        status: ready
+      - id: fr_mulhouse_zones_30
+        adds: 154 km
+        why: streets in a zone 30, all of Mulhouse with the date of the order
+        status: ready
+      - id: fr_lorient_voirie
+        adds: 1,379 km in the city region of Lorient
+        why: streets and roads of a city region
+        status: ready
+      - id: fr_dordogne_restriction_vitesse
+        adds: 1,198 km of limits by order on the roads of the Dordogne
+        why: each with the number of the order
+        status: ready
+      - id: fr_rennes_vitesse
+        adds: 3,868 km, Rennes city region
+        why: share-alike, so only as a separate data set
+        status: share_alike
+      - id: fr_limoges_limitation_vitesse
+        adds: 290 km in Limoges
+        why: city streets, 250 km with a limit of their own
+        status: ready
+      - id: fr_versailles_grand_parc_zone_30
+        adds: 220 km of streets in a zone 30 in Versailles and the towns around it
+        why: city streets; state of 2017
+        status: ready
+      skipped:
+      - id: fr_signalisation_vma_2024
+        reason: the edition before of the same signs
+      - id: fr_argenteuil_zones_30
+        reason: 43 km of streets in a zone 30, state of 2021
+      - id: fr_rueil_zones30
+        reason: 29 zones as areas, without streets
+      - id: fr_panoramax_b14_detections
+        reason: signs found by a program in street pictures, not from an agency; on hold until the owner decides whether such data goes in
+      note: The ministry publishes only on data.gouv.fr, so its record there may be all there is to confirm.
+    traffic_volume:
+      primary:
+        id: fr_tmja_rrn
+        coverage: 15,091 km, toll roads of 2024 and the rest of the national network of 2019
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+      fill:
+      - id: fr_grand_est_trafics
+        adds: 3,242 count sites of 2025
+        why: a whole region, département and state roads
+        status: ready
+      - id: fr_ile_de_france_trafics
+        adds: 2,906 count sites by direction
+        why: the Paris region without the city
+        status: ready
+      - id: fr_haute_garonne_trafics
+        adds: 3,879 count sites
+        why: département roads
+        status: ready
+      - id: fr_sarthe_trafics
+        adds: 1,442 count sites
+        why: département roads
+        status: ready
+      - id: fr_hauts_de_seine_trafics
+        adds: 338 km
+        why: main roads of a dense area, a number on every section
+        status: ready
+      - id: fr_gard_trafics
+        adds: 194 count sites
+        why: département roads
+        status: ready
+      - id: fr_vaucluse_trafics
+        adds: 111 count sites
+        why: département roads
+        status: ready
+      - id: fr_hautes_pyrenees_trafics
+        adds: 49 count sites
+        why: département roads
+        status: ready
+      - id: fr_loire_atlantique_trafics
+        adds: 531 count sites
+        why: département roads
+        status: ready
+      - id: fr_lyon_comptages
+        adds: 1,704 count sites by direction
+        why: city streets; a working day of the busiest week
+        status: ready
+      - id: fr_toulouse_comptages
+        adds: 60 count places by direction, daily means of 9 to 364 days of 2025, points
+        why: another city
+        status: blocked
+        blocked_by: the mean of the days would be ours, and we pass on no means of our own (2026-12-24)
+      - id: fr_lille_comptages
+        adds: 3,744 stretches, 680 km, mean working day, 2012 to 2024
+        why: another city
+        status: ready
+      - id: fr_rouen_comptages
+        adds: 2,568 count places by direction, 2014 to 2026, points
+        why: another city
+        status: ready
+      - id: fr_bordeaux_comptages
+        adds: 304 loops with a mean for 2025, points
+        why: another city; Licence Ouverte without a version
+        status: check_licence
+      - id: fr_finistere_trafics
+        adds: 3,254 km of département roads
+        why: a different road class
+        status: ready
+      - id: fr_mayenne_trafics
+        adds: 3,695 km
+        why: département roads, newest count per section
+        status: ready
+      - id: fr_eure_et_loir_trafics
+        adds: 3,535 km
+        why: département roads
+        status: ready
+      - id: fr_loiret_trafics
+        adds: 3,504 km
+        why: département roads, counted and estimated told apart
+        status: ready
+      - id: fr_isere_trafics
+        adds: 2,911 km
+        why: département roads; the motorways on the map are in fr_tmja_rrn
+        status: ready
+      - id: fr_alpes_haute_provence_trafics
+        adds: 2,439 km
+        why: département roads
+        status: check_licence
+      - id: fr_cotes_d_armor_trafics
+        adds: 1,351 km
+        why: département roads, counted in 2025
+        status: ready
+      - id: fr_aude_trafics
+        adds: 1,022 km
+        why: main département roads, counted in 2025
+        status: ready
+      - id: fr_ain_trafics
+        adds: 4,433 km
+        why: all département roads, counted, 2013 to 2025
+        status: ready
+      - id: fr_haute_savoie_trafics
+        adds: 1,162 km
+        why: main roads, counted, nearly all in 2025
+        status: ready
+      - id: fr_pas_de_calais_classement_sonore
+        adds: 1,542 km
+        why: roads above 4,750 vehicles a day, mostly 2014 and 2015
+        status: ready
+      - id: fr_indre_et_loire_classement_sonore
+        adds: 651 km
+        why: roads above 4,700 vehicles a day, 2023, with streets of Tours
+        status: ready
+      - id: fr_eure_classement_sonore
+        adds: 579 km
+        why: roads above 4,750 vehicles a day, 2024
+        status: ready
+      - id: fr_loir_et_cher_classement_sonore
+        adds: 426 km
+        why: roads above 4,750 vehicles a day, 2022
+        status: ready
+      - id: fr_vienne_classement_sonore
+        adds: 481 km
+        why: roads above 4,150 vehicles a day, 2010
+        status: ready
+      - id: fr_orne_classement_sonore
+        adds: 328 km
+        why: roads above 5,000 vehicles a day, 2024
+        status: ready
+      - id: fr_seine_maritime_classement_sonore
+        adds: 1,033 km
+        why: roads above 5,000 vehicles a day, not later than 2016, no year given
+        status: ready
+      - id: fr_marne_classement_sonore
+        adds: 527 km
+        why: roads above 5,000 vehicles a day, 2016 to 2021, with streets of Reims, 156 km of it from a model
+        status: ready
+      - id: fr_tarn_classement_sonore
+        adds: 378 km
+        why: roads above 5,000 vehicles a day, 2001 to 2011, half of it estimated
+        status: ready
+      - id: fr_indre_classement_sonore
+        adds: 205 km
+        why: roads above 4,700 vehicles a day, 2022, with streets of Châteauroux
+        status: ready
+      - id: fr_meuse_classement_sonore
+        adds: 201 km
+        why: roads above 5,000 vehicles a day, 2008 to 2021
+        status: ready
+      - id: fr_loiret_classement_sonore
+        adds: 182 km
+        why: streets above 4,750 vehicles a day, 2025; the other roads are in fr_loiret_trafics and fr_tmja_rrn
+        status: ready
+      - id: fr_maine_et_loire_trafics
+        adds: 4,920 km as classes
+        why: a range per section, no number
+        status: ready
+      - id: fr_meuse_trafics
+        adds: 3,232 km in the Meuse
+        why: département roads, counts of a week
+        status: ready
+      - id: fr_indre_et_loire_trafics
+        adds: 1,682 km in Indre-et-Loire
+        why: département roads
+        status: ready
+      - id: fr_seine_maritime_trafics
+        adds: 1,357 km in Seine-Maritime, 2022
+        why: département roads
+        status: ready
+      - id: fr_cotes_d_armor_trafics_2022
+        adds: 1,328 km in Côtes-d'Armor, 2022
+        why: département roads; holds the place until the licence of the newer years is clear
+        status: ready
+      - id: fr_brest_trafics
+        adds: 476 km in Brest
+        why: streets of the city region
+        status: ready
+      - id: fr_alpes_maritimes_comptages_temporaires
+        adds: 1,357 places in the Alpes-Maritimes
+        why: département roads, counts of a week
+        status: ready
+      - id: fr_nievre_trafic
+        adds: 4,285 km, department roads of Nièvre
+        why: another department; not said that they were counted
+        status: blocked
+        blocked_by: the column's name points to light vehicles only, and the department does not say what it holds
+      - id: fr_pyrenees_orientales_comptages
+        adds: 2,026 km, department roads of Pyrénées-Orientales, counted
+        why: another department
+        status: ready
+      - id: fr_lozere_comptages
+        adds: 2,448 km, roads of Lozère, counted
+        why: another department
+        status: ready
+      - id: fr_cantal_comptages_2015
+        adds: 134 places in the Cantal, 126 of them away from fr_tmja_rrn
+        why: département roads; counts of 2013 to 2015
+        status: ready
+      - id: fr_aix_marseille_trafic_2020
+        adds: 2,909 km of lines, about 2,281 km of road, Marseille and Aix
+        why: only the numbers of the road managers; the modelled ones of the file are left out
+        status: ready
+      - id: fr_doubs_comptages
+        adds: 937 count places on department roads of Doubs, no lines
+        why: share-alike, so only as a separate data set
+        status: share_alike
+      skipped:
+      - id: fr_rennes_comptages
+        reason: share-alike
+      - id: fr_montpellier_comptages
+        reason: share-alike
+      - id: fr_grenoble_comptages
+        reason: share-alike
+    observed_speed:
+      primary:
+        id: fr_mi_voitures_radars_vitesses
+        coverage: 12,788,751 vehicles met by radar cars in eight regions in 2023; km not measured
+        coverage_from: catalogue
+      status: ready
+      skipped:
+      - id: fr_bdtopo_vitesse_moyenne
+        reason: modelled speed, neither observed nor posted
+- area: ES
+  name: Spain
+  themes:
+    speed_limit:
+      primary:
+        id: es_dgt_velocidad
+        coverage: about 124,400 km of interurban road, both directions
+        coverage_from: measured, 2026-12-21
+      status: check_licence
+      fill:
+      - id: es_valencia_velocidad_calles
+        adds: 867 km of city streets of Valencia
+        why: urban, which DGT does not target
+        status: ready
+      - id: es_zaragoza_jerarquia_viaria
+        adds: 738 km
+        why: another city
+        status: ready
+      - id: es_san_sebastian_velocidad
+        adds: 7,367 street lines
+        why: urban
+        status: share_alike
+      - id: es_pamplona_velocidad
+        adds: Pamplona streets, size not measured
+        why: urban
+        status: ready
+      - id: es_nap_limites_rce
+        adds: about 2,260 km of changed limits on state roads
+        why: signed limits, but the record links to a notice that forbids copying
+        status: check_licence
+      - id: es_vitoria_red_viaria
+        adds: '349 km, Vitoria-Gasteiz: 40 by sign, 172 by the bylaw, 137 not said'
+        why: another city
+        status: ready
+      skipped:
+      - id: es_barcelona_carrers30
+        reason: 30 km/h streets only
+      - id: es_nap_senales_provincias
+        reason: 71 changed signs in two provinces, licence not read
+      note: Replaces the note that no national or regional layer exists. DGT's terms were not readable from here.
+    traffic_volume:
+      primary:
+        id: es_mitma_mapa_trafico_2022
+        coverage: 26,520 km, every section of the state roads, 2022
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+      fill:
+      - id: es_bizkaia_imd_2019
+        adds: 1,322 km of provincial roads in Bizkaia, 2019
+        why: another owner; the publisher does not say whether counted or modelled
+        status: ready
+      - id: es_ct_imd
+        adds: regional roads of Catalonia, 4,297 station-years
+        why: another region
+        status: check_licence
+      - id: es_vc_aforos
+        adds: 2,853 km of regional roads
+        why: another region
+        status: ready
+      - id: es_madrid_imd
+        adds: 2,151 count places by direction in the city of Madrid, 2019, points
+        why: city streets, the last year before the pandemic
+        status: ready
+      - id: es_madrid_imd_2020
+        adds: 3,522 count places by direction in the city of Madrid, 2020, points
+        why: more places than 2019, but counted in the year of the lockdown
+        status: ready
+      - id: es_aragon_aforos_2024
+        adds: 450 stations in 2024
+        why: a region the others lack
+        status: check_licence
+      - id: es_cyl_imd
+        adds: 11,289 km of regional roads of Castilla y León, 2025, no lines
+        why: another region
+        status: ready
+      - id: es_navarra_imd
+        adds: 2,787 km in Navarra, 2025
+        why: another region; only 35 km are in the state map
+        status: ready
+      - id: es_diba_imd
+        adds: 1,588 km of local roads in the province of Barcelona, 2025
+        why: local roads
+        status: ready
+      - id: es_andalucia_aforos_2024
+        adds: 10,601 km in Andalusia
+        why: another region
+        status: check_licence
+      - id: es_murcia_aforos_2025
+        adds: 2,600 km in Murcia with a volume
+        why: another region
+        status: check_licence
+      - id: es_clm_aforos
+        adds: 8,327 km in Castilla-La Mancha, a PDF table
+        why: another region
+        status: share_alike
+      skipped:
+      - id: es_valencia_imd
+        reason: 2016 to 2022, licence not read
+      - id: es_gipuzkoa_imd
+        reason: one mean value for each whole road (1,322 km), not for sections
+      - id: es_tenerife_imd
+        reason: count stations as points; the files with the volumes did not answer
+    observed_speed:
+      primary:
+        id: es_ct_imd
+        coverage: the same stations, mean speed
+        coverage_from: catalogue
+      status: check_licence
+- area: IT
+  name: Italy
+  themes:
+    speed_limit:
+      primary:
+        id: it_bologna_citta30
+        coverage: 1,004 km, Bologna city
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+      fill:
+      - id: it_pisa_limiti
+        adds: 399 km of provincial roads of Pisa
+        why: another province
+        status: ready
+      - id: it_milano_aree_velocita
+        adds: 1,235 zones below 50 km/h
+        why: another city
+        status: ready
+      note: 'No regional limit layer found: EU catalogue in Italian, ArcGIS Online and web searched. The Tuscany and Friuli
+        road graphs were not opened (Friuli timed out).'
+      skipped:
+      - id: it_firenze_zone30
+        reason: 'areas, not roads: 30 km/h zones of Florence, 5,464 pieces'
+      - id: it_trento_zone30
+        reason: 'areas, not roads: 30 km/h zones of Trento, 27'
+      - id: it_reggio_emilia_zone30
+        reason: 'areas, not roads: 30 km/h zones of Reggio Emilia, 32'
+      - id: it_messina_zone30
+        reason: 'areas, not roads: 30 km/h zones of Messina, 4'
+    traffic_volume:
+      primary:
+        id: it_anas_tgm_2015
+        coverage: ANAS state roads, November 2015, not opened
+        coverage_from: catalogue
+      status: ready
+      fill:
+      - id: it_piemonte_svr_2025
+        adds: 15,366 km of regional and local road in Piedmont
+        why: modelled, but 2025 and open
+        status: ready
+      - id: it_bologna_traffico_spire
+        adds: 767 loops in the streets of Bologna, 2025
+        why: city streets, counted all year
+        status: blocked
+        blocked_by: the mean of the days would be ours, and we pass on no means of our own (2026-12-24)
+      - id: it_bari_flussi
+        adds: 387 lane detectors at the traffic lights of Bari
+        why: another city; a detector is not a street
+        status: blocked
+        blocked_by: the mean of the days would be ours, and we pass on no means of our own (2026-12-24)
+      - id: it_firenze_a1_traffico
+        adds: 4 sections of the A1 at Florence, 2010, no lines
+        why: a motorway, but old
+        status: ready
+      skipped:
+      - id: it_toscana_monitoraggio
+        reason: site locations only, no flows
+      - id: it_emilia_romagna_mts
+        reason: 292 count stations as points; the yearly mean has to be worked out from monthly files
+      - id: it_trentino_traffico_stazioni
+        reason: count stations, up to 2015, licence read once
+      - id: it_puglia_rilievi_2007
+        reason: 430 stations, autumn 2007
+      - id: it_piemonte_svr_2024
+        reason: the same roads as it_piemonte_svr_2025, one year older
+    observed_speed:
+      primary: null
+      status: none
+      skipped:
+      - id: it_piemonte_svr_2024
+        reason: its mean speeds come from a traffic model
+- area: PL
+  name: Poland
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: dane.gov.pl, GDDKiA, ArcGIS Online, data.europa.eu and Zenodo searched. The access point kpd.gddkia.gov.pl needs
+        registration, so its list was not seen.
+    traffic_volume:
+      primary:
+        id: pl_gddkia_sdrr_2025
+        coverage: 18,321 km with a daily volume, the whole national road network
+        coverage_from: measured on the converted table, 2026-12-22
+      status: ready
+      fill:
+      - id: pl_gddkia_gpr2020_dw
+        adds: 27,676 km of voivodeship roads
+        why: a different road class
+        status: check_licence
+      - id: pl_warsaw_comobility_links
+        adds: 4,414 km of directional links in Greater Warsaw, modelled
+        why: city streets
+        status: check_licence
+      - id: pl_mkis_noise_major_roads_2020
+        adds: 2,391 km of provincial, county and city roads above 3 million vehicles a year; lines for 9,302 km of national road
+        why: other road classes, and lines
+        status: ready
+      note: licence seen only as a national portal label (dane.gov.pl, CC0)
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: SI
+  name: Slovenia
+  themes:
+    speed_limit:
+      primary:
+        id: si_nap_tn_its
+        coverage: not stated; TN-ITS set for motorways, regional, urban and local roads
+        coverage_from: dataset page
+      status: blocked
+      blocked_by: free registration at nap.si and approval for the dataset
+      fill:
+      - id: si_nap_dars_road_network
+        adds: motorways, km not seen
+        why: another access point file, also behind a login
+        status: blocked
+        blocked_by: login at the access point
+    traffic_volume:
+      primary:
+        id: si_dri_pldp
+        coverage: 6,604 km, every state-road section, 2025
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+      note: The axis that would place it (podatki.gov.si, digitalna-os-drzavnih-cest) is not open, its record allows re-use for research only. Ask [address held back].
+    observed_speed:
+      primary: null
+      status: none
+      note: The access point lists counters with average speed, behind the same login.
+- area: HR
+  name: Croatia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: geoportal.hrvatske-ceste.hr needs a login; data.gov.hr and the access point have none.
+    traffic_volume:
+      primary:
+        id: hr_hc_brojenje_prometa
+        coverage: 4,838 km, 912 sections with a volume, no lines
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: GR
+  name: Greece
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: Both national portals and Egnatia Odos searched. Egnatia Odos has a "speed limits" layer, but only as map tiles.
+      skipped:
+      - id: gr_papagou_cholargos_signs
+        reason: 125 limit signs as points; origin not clear
+      - id: gr_chania_signs
+        reason: 27 limit signs as points
+    traffic_volume:
+      primary:
+        id: gr_hellastron_tolls
+        coverage: 93 toll station and direction rows on nine motorways, live
+        coverage_from: one snapshot
+      status: ready
+      fill:
+      - id: gr_attiki_odos_vds
+        adds: 600 detectors on one motorway
+        why: denser on Attiki Odos
+        status: share_alike
+      note: Needs polling. Egnatia Odos counts for northern Greece 2009-2021 exist but the layer asks for a token.
+      skipped:
+      - id: gr_chania_svak_volumes
+        reason: 300 km, but for the morning period only, so not a daily average
+      - id: gr_attica_road_traffic
+        reason: one weekend, unit not known, no coordinates
+      - id: gr_egnatia_odos_kpi
+        reason: one value for each motorway, not for commercial use
+    observed_speed:
+      primary:
+        id: gr_attiki_odos_vds
+        coverage: one motorway
+        coverage_from: catalogue
+      status: share_alike
+      fill:
+      - id: gr_thessaloniki_fcd
+        adds: 500 link directions in Thessaloniki
+        why: city streets
+        status: share_alike
+- area: CY
+  name: Cyprus
+  themes:
+    speed_limit:
+      primary:
+        id: cy_dromos_speed_limits
+        coverage: 2,059 limit points on 302 numbered roads
+        coverage_from: measured on all rows
+      status: check_licence
+      skipped:
+      - id: cy_tn_its_speed_limits
+        reason: address returns 404; this set replaces it
+      note: Points, no direction. On hold, because the ministry's page says the limits are derived from Mapillary.
+    traffic_volume:
+      primary:
+        id: cy_dromos_measured_data
+        coverage: live detectors, sites not counted
+        coverage_from: feed opened
+      status: ready
+      fill:
+      - id: cy_traffic_census
+        adds: yearly census, not opened
+        why: yearly averages
+        status: ready
+    observed_speed:
+      primary:
+        id: cy_dromos_measured_data
+        coverage: live detectors
+        coverage_from: feed opened
+      status: ready
+- area: MT
+  name: Malta
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      skipped:
+      - id: mt_streetnetwork
+        reason: posted speed on about 40 km; no licence
+    traffic_volume:
+      primary:
+        id: mt_era_major_roads_noise_2016
+        coverage: 287 km of major roads, 2016
+        coverage_from: measured on the converted file, 2026-12-23
+      status: ready
+      note: 'Worked out, not counted: every value is a multiple of the same number, and it is not said how.'
+    observed_speed:
+      primary: null
+      status: none
+- area: RU
+  name: Russia
+  themes:
+    speed_limit:
+      primary:
+        id: ru_novgorod_bridge_speed_limits
+        coverage: 79 bridges in one region, by an order that ended on 2026-05-01
+        coverage_from: measured on the converted table, 2026-12-24
+      status: check_licence
+      note: 'Searched in Russian on 2026-12-24 with our network open. data.gov.ru: all 7,133 titles read, no limits by road. Orders are free by article 1259(6) of the Civil Code. rosavtodor.gov.ru, mintrans.gov.ru, data.mos.ru and
+        data.gov.spb.ru give no answer from their side. handback/win-russia.md has the list.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: Nothing found by road, also not on data.gov.ru (all titles read on 2026-12-24). global_eth_aadt_extraurban (modelled, 2015) is the only fallback for volumes.
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the same searches.
+- area: BY
+  name: Belarus
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Searched in Russian on 2026-12-24: data.gov.by does not resolve, belavtodor.by closes itself to scripts by robots.txt, opendata.by closes its data sets the same way. Road offices list bridges with weight limits, without terms of use.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: Nothing found. global_eth_aadt_extraurban (modelled, 2015) is the only fallback for volumes.
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the same searches.
+- area: GB-SCT
+  name: Scotland
+  themes:
+    speed_limit:
+      primary:
+        id: uk_aberdeenshire_speed_limit_orders
+        coverage: 1,314 km, one council, area-wide orders only
+        coverage_from: measured, 2026-12-21
+      status: check_licence
+      fill:
+      - id: uk_edinburgh_speed_limits
+        adds: 1,381 km
+        why: capital city
+        status: ready
+      - id: uk_fife_speed_limits
+        adds: 7,456 polygons
+        why: another council, needs an overlay
+        status: check_licence
+      - id: uk_north_ayrshire_road_speeds
+        adds: 1,081 km in North Ayrshire
+        why: another council
+        status: check_licence
+      - id: uk_midlothian_speed_limits
+        adds: 996 km in Midlothian
+        why: another council
+        status: check_licence
+      note: 'No national layer found: ArcGIS Online and data.gov.uk searched; three queries to the Spatial Hub catalogue came
+        back empty.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: Volumes are in the GB record uk_dft_aadf.
+    observed_speed:
+      primary: null
+      status: none
+      note: Searched with the GB queries only.
+- area: DE-BY
+  name: 'Germany: Bavaria'
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: No limit layer in the EU catalogue; the state road information system was not reachable as open data. BAYSIS publishes
+        town sections, lanes and widths, but no limits.
+    traffic_volume:
+      primary:
+        id: de_by_svz_2021
+        coverage: 38,916 km, motorways to county roads; 30,658 km of state and county roads are not in the federal file
+        coverage_from: measured, 2026-12-21
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+      note: Not searched beyond the EU catalogue.
+- area: DE-NI
+  name: 'Germany: Lower Saxony'
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: Not searched beyond the EU catalogue.
+    traffic_volume:
+      primary:
+        id: de_ni_svz_2021
+        coverage: 13,980 km, motorways to state roads; 8,016 km of state roads are not in the federal file
+        coverage_from: measured, 2026-12-22
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+      note: Not searched beyond the EU catalogue.
+- area: DE-ST
+  name: 'Germany: Saxony-Anhalt'
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: Not searched beyond the EU catalogue.
+    traffic_volume:
+      primary:
+        id: de_st_svz_2021
+        coverage: km not measured
+        coverage_from: not seen
+      status: blocked
+      blocked_by: the agency's servers do not answer scripts; someone could download the files in a browser
+    observed_speed:
+      primary: null
+      status: none
+      note: Not searched beyond the EU catalogue.
+- area: DE-NW
+  name: 'Germany: North Rhine-Westphalia'
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked every file in the state road folder: no limits. Köln and Wuppertal publish 30 zones.'
+      fill:
+      - id: de_nw_kreis_recklinghausen_verkehrszeichen
+        adds: 7,999 limit signs in the district of Recklinghausen
+        why: points on city streets, to be carried along the road
+        status: blocked
+        blocked_by: robots.txt of gis.bottrop.de, the only server, closes it to programs
+      - id: de_nw_gelsenkirchen_verkehrszeichen
+        adds: 2,983 limit signs in Gelsenkirchen
+        why: points on city streets, to be carried along the road
+        status: blocked
+        blocked_by: robots.txt of gis.bottrop.de, the only server, closes it to programs
+      - id: de_nw_bottrop_verkehrszeichen
+        adds: 1,759 limit signs in Bottrop
+        why: points on city streets, to be carried along the road
+        status: blocked
+        blocked_by: robots.txt of gis.bottrop.de, the only server, closes it to programs
+      - id: de_nw_koeln_tempo30_zonen
+        adds: 431 zones in Köln
+        why: areas, to be laid over roads
+        status: ready
+      - id: de_nw_herne_tempozonen
+        adds: 224 zones in Herne
+        why: areas, to be laid over roads
+        status: ready
+      skipped:
+      - id: de_nw_sevas_zonen
+        reason: the service stands on OpenStreetMap
+    traffic_volume:
+      primary:
+        id: de_nw_verkehrswerte
+        coverage: 18,317 km with a daily volume; 14,589 km are not in the federal file
+        coverage_from: measured, 2026-12-21
+      status: ready
+      fill:
+      - id: de_nw_duesseldorf_verkehrszaehlung
+        adds: 395 km of city streets in Düsseldorf
+        why: streets that the state does not count
+        status: ready
+    observed_speed:
+      primary: null
+      status: none
+      note: Not searched beyond the EU catalogue.
+- area: DE-SN
+  name: 'Germany: Saxony'
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: A state sign layer is catalogued (GDI-SBV Verkehrszeichen) but has no download link; the guessed file name is
+        a 404.
+      fill:
+      - id: de_sn_leipzig_verkehrszeichen
+        adds: 5,145 limit signs in Leipzig
+        why: points on city streets, to be carried along the road
+        status: ready
+    traffic_volume:
+      primary:
+        id: de_sn_svz_2021
+        coverage: 7,153 km with a daily volume; 4,555 km, state and county roads, are not in the federal file
+        coverage_from: measured, 2026-12-22
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+      note: Not searched beyond the EU catalogue.
+- area: PT
+  name: Portugal
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Nothing found: dados.gov.pt, the EU catalogue, ArcGIS Online and web searches, in Portuguese.'
+      skipped:
+      - id: pt_lisboa_zonas30
+        reason: 'areas, not roads: six 30 km/h zones of Lisbon'
+      - id: pt_alto_tamega_rede_viaria
+        reason: most likely the data of a commercial map
+    traffic_volume:
+      primary:
+        id: pt_imt_rrn_tmda_2018
+        coverage: 11,786 km, whole national network, modelled
+        coverage_from: measured, 2026-12-21
+      status: check_licence
+      fill:
+      - id: pt_imt_rna_tmda
+        adds: 3,137 km of motorway to 2020
+        why: later years, by section
+        status: check_licence
+      - id: pt_lisboa_trafego
+        adds: 6 streets in Lisbon by direction, 2023
+        why: city streets
+        status: blocked
+        blocked_by: the mean of the days would be ours, and we pass on no means of our own (2026-12-24)
+    observed_speed:
+      primary: null
+      status: none
+      note: Same searches as for limits.
+- area: LI
+  name: Liechtenstein
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: Nothing for Geschwindigkeit in opendata.swiss or the EU catalogue.
+    traffic_volume:
+      primary: null
+      status: none
+      note: A count dataset is catalogued (Verkehrsdaten Fahrrad und MIV) but its download, service.geo.llv.li, is a 404.
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found.
+- area: AD
+  name: Andorra
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Barely checked: ArcGIS Online had nothing and the national geoportal answered 503.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: As above.
+    observed_speed:
+      primary: null
+      status: none
+      note: As above.
+- area: CZ
+  name: Czechia
+  themes:
+    speed_limit:
+      primary:
+        id: cz_jmk_silnicni_databaze
+        coverage: 224 km of signed restrictions on 4,430 km in South Moravia
+        coverage_from: measured by query
+      status: check_licence
+      note: The road authority (ŘSD) holds the same field nationally; its servers did not answer from here.
+      fill:
+      - id: cz_ndic_key_traffic_regulations
+        adds: motorways and first-class roads, km not seen
+        why: national
+        status: blocked
+        blocked_by: the access point did not answer; no licence seen
+    traffic_volume:
+      primary:
+        id: cz_praha_tsk_intenzity
+        coverage: 666 km of Prague main roads
+        coverage_from: measured by query
+      status: check_licence
+      fill:
+      - id: cz_brno_pentlogram_2024
+        adds: 379 km in Brno
+        why: another city, open licence
+        status: ready
+      - id: cz_rsd_scitani_dopravy
+        adds: the national census, km not seen
+        why: all state and regional roads
+        status: blocked
+        blocked_by: charged for, authorised users only, by its record
+      note: The national census 2020 (6,465 sections) sits on ŘSD servers that did not answer from here.
+      skipped:
+      - id: cz_most_intenzita
+        reason: 36 lines in one town, share-alike
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found; Most publishes speed camera measurements.
+- area: SK
+  name: Slovakia
+  themes:
+    speed_limit:
+      primary:
+        id: sk_ssc_speed_limits
+        coverage: 18,651 km, every state and regional road; the general limit, filled in, on 34,244 of the 36,838 km of both directions
+        coverage_from: measured on the converted table, 2026-12-23
+      status: check_licence
+      skipped:
+      - id: sk_ssc_dopravne_znacky
+        reason: the signs behind the same limits, shown for one road at a time
+      note: 'ArcGIS Online, the road databank service (ismcs.cdb.sk), data.europa.eu searched: network, bridges and km posts,
+        no limit field.'
+    traffic_volume:
+      primary:
+        id: sk_ttsk_scitanie_2022_2023
+        coverage: 11,939 km, sections of the national census of 2022 and 2023
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+      fill:
+      - id: sk_bbsk_scitanie_2023
+        adds: no new roads; 467 sections with 2023 values
+        why: newer
+        status: check_licence
+      skipped:
+      - id: sk_ttsk_scitanie_2015
+        reason: the census before, on the same roads; converted as well, for changes over time
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: HU
+  name: Hungary
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: The access point (napportal.kozut.hu) and the road databank (kira.kozut.hu) need a login. ArcGIS Online, data.europa.eu
+        and web search empty.
+    traffic_volume:
+      primary:
+        id: hu_kozut_figyelemmel_kiseres_2025
+        coverage: 1,347 count stations on national roads
+        coverage_from: stated in the report
+      status: blocked
+      blocked_by: reproduction and distribution need written permission
+      note: PDF with a text layer.
+      fill:
+      - id: hu_kozut_keresztmetszeti_2025
+        adds: 31,811 km, every section of the national roads
+        why: lengths and a volume for each section, where the primary has only count stations
+        status: blocked
+        blocked_by: copying needs written permission
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: RO
+  name: Romania
+  themes:
+    speed_limit:
+      primary:
+        id: ro_mt_cef_viteza
+        coverage: 5,251 km of main roads, 2019
+        coverage_from: measured on all rows
+      status: check_licence
+      note: No licence on either map layer of the transport ministry, and not said whether the values are the limits. The access point (pna.cestrin.ro) needs an account; ArcGIS Online has nothing else.
+      fill:
+      - id: ro_mt_tentcore_limita_viteza
+        adds: 1,432 km of the core network, partly the same roads
+        why: probably signed limits
+        status: check_licence
+    traffic_volume:
+      primary:
+        id: ro_cestrin_mza_2022
+        coverage: national roads, km not seen
+        coverage_from: publisher web map settings
+      status: blocked
+      blocked_by: layer answers 403 outside the publisher's own web map; ask CESTRIN for the file
+      fill:
+      - id: ro_mmap_zgomot_drumuri_principale
+        adds: 3,869 km of roads above 3 million vehicles a year
+        why: lines and a volume for each section
+        status: check_licence
+      - id: ro_cestrin_recensamant_2022_pdf
+        adds: one mean for each national road, 16,000 km
+        why: can be opened, the primary cannot
+        status: check_licence
+      skipped:
+      - id: ro_timisoara_traffic
+        reason: three points
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: BG
+  name: Bulgaria
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: data.egov.bg answers 403 from here; lima.api.bg and datasheet.api.bg do not connect; ArcGIS Online holds OSM copies
+        only.
+      skipped:
+      - id: bg_sofia_zone_30
+        reason: 28 small zones, licence not stated
+    traffic_volume:
+      primary:
+        id: bg_toll_traffic_intensity
+        coverage: 531 fixed control points of the toll system on the national roads, one direction each, March to December 2026
+        coverage_from: measured on the converted table, 2026-12-24
+      status: blocked
+      blocked_by: the mean of the days would be ours, and we pass on no means of our own (2026-12-24)
+      note: CC BY 4.0 on the page. The files lie in a shared folder closed to scripts; a person downloaded them on 2026-12-24.
+      fill:
+      - id: bg_api_automatic_counts_2017
+        adds: automatic counters, number not seen
+        why: data.egov.bg answers 403 from here, so neither file nor licence was seen
+        status: check_licence
+      skipped:
+      - id: bg_sofia_api_natovarvania
+        reason: 37 points, old years
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: RS
+  name: Serbia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Public road reference layer read in full: axis, settlements, paving, level crossings, no limits. data.gov.rs
+        search returned nothing.'
+    traffic_volume:
+      primary:
+        id: rs_putevi_pgds
+        coverage: 8,691 km of 9,708 km of state roads
+        coverage_from: measured on the five 2025 files
+      status: check_licence
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: BA
+  name: Bosnia and Herzegovina
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: Web search and ArcGIS Online only.
+      skipped:
+      - id: ba_sarajevo_canton_signs
+        reason: on request only, content not seen
+    traffic_volume:
+      primary:
+        id: ba_fbih_brojanje
+        coverage: Federation main roads, km not read
+        coverage_from: search result
+      status: check_licence
+      note: PDF. Nothing found for Republika Srpska.
+      fill:
+      - id: ba_rs_brojanje_vozila
+        adds: 3,824 km of main and regional roads of Republika Srpska, 2022
+        why: the other half of the country
+        status: check_licence
+      skipped:
+      - id: ba_sarajevo_canton_counters
+        reason: 29 places, on request only
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: ME
+  name: Montenegro
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: data.gov.me did not connect; ArcGIS Online empty.
+    traffic_volume:
+      primary:
+        id: me_pgds_2025
+        coverage: state roads, not opened
+        coverage_from: search result
+      status: blocked
+      blocked_by: data.gov.me does not connect from this network; open the page in a browser
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: XK
+  name: Kosovo
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: The open data portal address does not resolve; web and ArcGIS Online searched.
+    traffic_volume:
+      primary: null
+      status: none
+      note: Same searches; no counts found.
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: MK
+  name: North Macedonia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: data.gov.mk searched, web and ArcGIS Online.
+    traffic_volume:
+      primary:
+        id: mk_jpdp_tdps
+        coverage: 71 counters
+        coverage_from: read on the map of the road enterprise
+      status: blocked
+      blocked_by: the data need an access request
+      note: Nothing else found.
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: AL
+  name: Albania
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: Web and ArcGIS Online searched; the open data portal API answered 404.
+    traffic_volume:
+      primary: null
+      status: none
+      note: The national transport plan PDF (arrsh.gov.al, ANTP3 part II) has a count survey chapter, not opened.
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: UA
+  name: Ukraine
+  themes:
+    speed_limit:
+      primary:
+        id: ua_mvs_camera_speed
+        coverage: 425 speed cameras with the limit there
+        coverage_from: rows read
+      status: ready
+      note: Points only. data.gov.ua searched for limits, signs, volumes, signals; the kmplus road portal does not connect.
+    traffic_volume:
+      primary:
+        id: ua_restoration_intensity_2025
+        coverage: 989 km of four state roads, 2025
+        coverage_from: sum of the sections in the reports
+      status: ready
+      note: PDF reports of the restoration agency, estimated from short counts. The report on 2024 is gone (404).
+      skipped:
+      - id: ua_restoration_intensity_2024
+        reason: the file is gone (404); ask [address held back]
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: MD
+  name: Moldova
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'dataset.gov.md searched: road spending reports only. The national geoportal was not opened; the roads layer on
+        ArcGIS Online asks for a token.'
+    traffic_volume:
+      primary:
+        id: md_asd_monitorizare_trafic
+        coverage: 104 counters on national roads, monthly means of 2026
+        coverage_from: rows read
+      status: check_licence
+      note: The portal allows re-use, the record of the map says "Fără Licență".
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.
+- area: FO
+  name: Faroe Islands
+  themes:
+    speed_limit:
+      primary:
+        id: fo_landsverk_ferdsluskelti
+        coverage: 323 signs, points
+        coverage_from: rows read
+      status: check_licence
+      fill:
+      - id: fo_us_vegir
+        adds: 390 km, most of it in Tórshavn
+        why: lines, where the primary has signs
+        status: ready
+    traffic_volume:
+      primary:
+        id: fo_landsverk_ferdsluteljingar
+        coverage: 86 counting places, with the limit there
+        coverage_from: rows read
+      status: check_licence
+    observed_speed:
+      primary: null
+      status: none
+      note: The counting places have speeds too.
+- area: JE
+  name: Jersey
+  themes:
+    speed_limit:
+      primary:
+        id: je_roads_polylines
+        coverage: 812 km, whole island, private roads included
+        coverage_from: measured on all rows
+      status: check_licence
+    traffic_volume:
+      primary: null
+      status: none
+      note: opendata.gov.je searched.
+    observed_speed:
+      primary: null
+      status: none
+      note: Not found.

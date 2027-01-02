@@ -1,0 +1,92 @@
+source_a,row_a,source_b,row_b,area_a,area_b,cause,note
+us_fhwa_hpms_2025,784131227,us_fhwa_hpms_2025,908425391,US-DC,US-VA,error of a publisher,"Virginia: 365 on its short piece at the Key Bridge (370 in the state's own file, which names it Key Brg); its next piece has 16,568, Washington has 49,911 on the bridge"
+us_fhwa_hpms_2025,710141101,us_fhwa_hpms_2025,954763878,US-MT,US-WY,value given to a group,Montana's 69 is a value for a group of local roads and has the flag
+us_fhwa_hpms_2025,784136663,us_fhwa_hpms_2025,908435011,US-DC,US-VA,wrong road matched,"Jones Point Rd passes under the bridge; Virginia's own I-95 has 236,345 beside it, 0.97 of Washington's"
+us_fhwa_hpms_2025,563142018,us_fhwa_hpms_2025,893892679,US-IL,US-WI,publishers disagree,"Wisconsin's 108 on a major collector; Illinois has 5,737, then 8,930 further in"
+us_fhwa_hpms_2025,783779865,us_fhwa_hpms_2025,913313704,US-AZ,US-CA,wrong road matched,"a ramp of Arizona against I-8; Arizona's own I-8 has 23,327 beside it, 0.6 of California's 39,000"
+us_fhwa_hpms_2024_traffic,455285597,us_fhwa_hpms_2024_traffic,351187062,US-IN,US-MI,value given to a group,"Michigan's 315 is a value for a group of roads and has the flag; Indiana's own value fell from 7,042 to 3,571 in 2025"
+us_fhwa_hpms_2025,944803634,us_fhwa_hpms_2025,956713788,US-AR,US-TX,wrong road matched,"a one-way street against US-59; Arkansas has 23,213 on US-71 beside it"
+us_fhwa_hpms_2024_traffic,455292107,us_fhwa_hpms_2024_traffic,350962887,US-IN,US-MI,value given to a group,Michigan's 359 is a value for a group of roads and has the flag
+us_fhwa_hpms_2025,944890528,us_fhwa_hpms_2025,953736385,US-AR,US-LA,publishers disagree,"the same US highway in one town: Louisiana 471, Arkansas 6,458 and 5,077 further in"
+us_fhwa_hpms_2025,934200656,us_fhwa_hpms_2025,641926576,US-FL,US-GA,publishers disagree,"Georgia 730 (720 in 2024), Florida 9,500"
+us_fhwa_hpms_2025,935636706,us_fhwa_hpms_2025,956559093,US-NM,US-TX,publishers disagree,"New Mexico 1,012, then 1,815 further in; Texas 12,805, then 12,228"
+us_fhwa_hpms_2025,923110914,us_fhwa_hpms_2025,732933965,US-IN,US-MI,error of a publisher,"Indiana: 5,452 in 2025, but 1,351 in its own release of 2024 and 1,287 four km further in"
+us_fhwa_hpms_2025,769595653,us_fhwa_hpms_2025,871173130,US-NJ,US-NY,error of a publisher,"New York: 10,893 for the Lincoln Tunnel, about a tenth of New Jersey's 107,868 (10,943 in 2024, so no slip of one year)"
+us_fhwa_hpms_2025,783350138,us_fhwa_hpms_2025,913192751,US-AZ,US-CA,publishers disagree,"Arizona has 11,185 to 14,177 along the road, California 1,121 to 1,179 on the bridge"
+us_fhwa_hpms_2025,784136194,us_fhwa_hpms_2025,907969252,US-DC,US-VA,wrong road matched,a local road of Virginia against the parkway
+us_fhwa_hpms_2024_traffic,459313626,us_fhwa_hpms_2025,958711928,US-MD,US-PA,publishers disagree,"Maryland 10,740 (11,131 in the state's file of 2019), Pennsylvania 1,184"
+us_fhwa_hpms_2025,641888923,us_fhwa_hpms_2025,961293625,US-GA,US-SC,publishers disagree,"Georgia 5,730 (5,500 in 2024), but 1,060 on its own piece 4 km further in; South Carolina 750"
+us_fhwa_hpms_2025,944803858,us_fhwa_hpms_2025,956739067,US-AR,US-TX,road along the border,State Line Avenue in Texarkana; Arkansas has six values on it within 200 m
+us_fhwa_hpms_2025,769616406,us_fhwa_hpms_2025,871501015,US-NJ,US-NY,publishers disagree,"New Jersey 755, then 1,098; New York 5,274 (6,154 in 2024)"
+us_fhwa_hpms_2025,959001544,us_fhwa_hpms_2025,931582765,US-PA,US-WV,publishers disagree,"the same toll road: Pennsylvania 10,024, West Virginia 1,600, then 1,300"
+us_fhwa_hpms_2025,784136379,us_fhwa_hpms_2025,908120016,US-DC,US-VA,wrong road matched,"Memorial Bridge against Memorial Avenue; Washington's own value for the avenue is 9,133"
+us_fhwa_hpms_2025,563151269,us_fhwa_hpms_2025,923530165,US-IL,US-IN,junction or change close by,both sides change several times within 1 km
+us_fhwa_hpms_2025,769578377,us_fhwa_hpms_2025,871195754,US-NJ,US-NY,value given to a group,"New York's 13,860 for the Holland Tunnel is a value for a group of roads and has the flag; New Jersey 73,383"
+us_fhwa_hpms_2025,890043711,us_fhwa_hpms_2024_traffic,459323029,US-DE,US-MD,publishers disagree,"Maryland 5,330 (5,431 in the state's file of 2019), Delaware 1,200 on a local road"
+us_fhwa_hpms_2025,777868712,us_fhwa_hpms_2025,945677602,US-CT,US-MA,publishers disagree,"Connecticut has 2,700 to 5,900 along the road, Massachusetts 15,392"
+us_fhwa_hpms_2025,769592137,us_fhwa_hpms_2025,871166230,US-NJ,US-NY,error of a publisher,"New Jersey: 127,066 on the piece at the bridge, but 39,653 on its own next piece; New York 33,870"
+us_fhwa_hpms_2025,944715277,us_fhwa_hpms_2025,953744652,US-AR,US-LA,publishers disagree,the same US highway
+us_fhwa_hpms_2025,733072787,us_fhwa_hpms_2025,872502705,US-MI,US-OH,publishers disagree,"Ohio 17,496 and more further in, counted over 5 years ago; Michigan 4,681 (4,752 in 2024)"
+us_fhwa_hpms_2025,866099239,us_fhwa_hpms_2025,872648539,US-KY,US-OH,wrong road matched,"one bridge for I-71 and I-75: Kentucky gives all traffic under I-75, Ohio 162,137 under I-71 in the row beside"
+us_fhwa_hpms_2025,945587759,us_fhwa_hpms_2025,624968057,US-MA,US-NH,junction or change close by,a traffic circle at the border
+us_fhwa_hpms_2025,733090202,us_fhwa_hpms_2025,892861684,US-MI,US-WI,junction or change close by,"Wisconsin has 4,610 on its next piece, 100 m on"
+be_vlg_hoofdwegen_geluid_2021,RD_BE_FL_2021_6781,nl_rws_inweva_2025,13530140123570170820,BE,NL,error of a publisher,see the quality notes of be_vlg_hoofdwegen_geluid_2021; flag source_error_likely
+us_fhwa_hpms_2025,935647578,us_fhwa_hpms_2025,956805979,US-NM,US-TX,publishers disagree,the same US highway
+us_fhwa_hpms_2025,935634823,us_fhwa_hpms_2025,956666092,US-NM,US-TX,publishers disagree,
+us_fhwa_hpms_2025,861774245,us_fhwa_hpms_2025,944125044,US-ID,US-UT,publishers disagree,the same US highway
+us_fhwa_hpms_2025,769563788,us_fhwa_hpms_2025,871480924,US-NJ,US-NY,publishers disagree,"New York 15,562 (15,632 in 2024), New Jersey 5,185, then 2,890"
+us_fhwa_hpms_2025,769696357,us_fhwa_hpms_2025,871482061,US-NJ,US-NY,publishers disagree,"New York 8,224 (8,215 in 2024) and more further in"
+us_fhwa_hpms_2025,950842105,us_fhwa_hpms_2025,961542754,US-NC,US-SC,publishers disagree,
+de_uba_hauptverkehrsstrassen_2022,RD_DE_NW_656,nl_ienw_hoofdwegen_geluid_2022,RD_NL_00_121689,DE,NL,one direction against both,"the Dutch row is one carriageway; the two together are 32,217 further in, 0.88 of the German value"
+us_fhwa_hpms_2025,777877164,us_fhwa_hpms_2025,945638525,US-CT,US-MA,publishers disagree,"Connecticut has 2,700 to 4,600 along the road"
+us_fhwa_hpms_2025,923063381,us_fhwa_hpms_2025,732973193,US-IN,US-MI,publishers disagree,
+us_fhwa_hpms_2025,923174694,us_fhwa_hpms_2025,733095876,US-IN,US-MI,junction or change close by,State Line Rd crosses at the border
+us_fhwa_hpms_2024_traffic,455286184,us_fhwa_hpms_2025,733095857,US-IN,US-MI,publishers disagree,
+us_fhwa_hpms_2025,769596011,us_fhwa_hpms_2025,871143029,US-NJ,US-NY,publishers disagree,"New Jersey steady at 9,650 to 9,839; New York 3,701 (3,715 in 2024)"
+us_fhwa_hpms_2025,944803635,us_fhwa_hpms_2025,956726450,US-AR,US-TX,one direction against both,US-67 is a pair of one-way streets in Arkansas; also along State Line Avenue
+us_fhwa_hpms_2025,872661866,us_fhwa_hpms_2025,931474510,US-OH,US-WV,publishers disagree,"probably one bridge under two numbers; West Virginia has 4,700 on its WV-2"
+us_fhwa_hpms_2025,872661867,us_fhwa_hpms_2025,931474509,US-OH,US-WV,publishers disagree,"the same bridge as the row before, second meeting place"
+us_fhwa_hpms_2025,784133188,us_fhwa_hpms_2025,876398930,US-DC,US-MD,junction or change close by,"Eastern Avenue runs along the border and crosses here (12,443)"
+us_fhwa_hpms_2025,821835673,us_fhwa_hpms_2025,862186183,US-AL,US-MS,publishers disagree,"Mississippi 5,169, then 2,495 further in; Alabama 2,094, then 2,328"
+us_fhwa_hpms_2025,872643546,us_fhwa_hpms_2025,931563494,US-OH,US-WV,junction or change close by,"Ohio has a second row beside, 27,498, and 22,693 further in; West Virginia 21,600"
+us_fhwa_hpms_2025,562928484,us_fhwa_hpms_2025,568336330,US-IL,US-MO,one direction against both,"a pair of one-way bridges; Illinois has 9,100 on the other"
+us_fhwa_hpms_2025,872620898,us_fhwa_hpms_2025,931506800,US-OH,US-WV,junction or change close by,"Ohio has 11,046 on its next piece, 200 m on"
+fr_tmja_rrn,2019:A0031:57:343844:348315,lu_major_roads_noise_2020,RD_LU_00_1626,FR,LU,one direction against both,"each Luxembourg row is one carriageway; the two together are 49,435, 0.80 of the French value"
+us_fhwa_hpms_2025,950770754,us_fhwa_hpms_2025,908008630,US-NC,US-VA,junction or change close by,"North Carolina has 4,300 on its next piece, 500 m on"
+us_fhwa_hpms_2025,866229839,us_fhwa_hpms_2025,907154276,US-KY,US-TN,publishers disagree,"Kentucky 9,797 (9,276 counted in 2024), Tennessee 4,089"
+be_vlg_hoofdwegen_geluid_2021,RD_BE_FL_2021_6781,nl_ienw_hoofdwegen_geluid_2022,RD_NL_00_100590,BE,NL,error of a publisher,see the quality notes of be_vlg_hoofdwegen_geluid_2021; flag source_error_likely
+us_fhwa_hpms_2025,950727649,us_fhwa_hpms_2025,907035910,US-NC,US-TN,junction or change close by,US-321 and US-159 part near here
+us_fhwa_hpms_2025,945655114,us_fhwa_hpms_2025,624996973,US-MA,US-NH,junction or change close by,both sides change within 1.5 km
+no_nvdb_trafikkmengde,1026955683,se_trafikverket_adt,1000:119481:0.922330753:1.0,NO,SE,years apart,"Sweden 460 in 2016, Norway 195 counted in 2025; not known which holds"
+us_fhwa_hpms_2025,783385239,us_fhwa_hpms_2025,913313730,US-AZ,US-CA,error of a publisher,"California: a major collector named 8 has the number and the volume of I-8, 39,000"
+us_fhwa_hpms_2025,918485437,us_fhwa_hpms_2025,568114365,US-KS,US-MO,junction or change close by,"State Line Rd crosses at the border (19,554)"
+us_fhwa_hpms_2025,563019308,us_fhwa_hpms_2025,923300219,US-IL,US-IN,junction or change close by,State Line Rd crosses at the border
+de_uba_hauptverkehrsstrassen_2022,RD_DE_RP_739,lu_major_roads_noise_2020,RD_LU_00_6140,DE,LU,one direction against both,"each Luxembourg row is one carriageway; the two together are 27,692, 0.88 of the German value"
+us_fhwa_hpms_2025,889988846,us_fhwa_hpms_2025,876345824,US-DE,US-MD,publishers disagree,"Delaware steady at 11,892 to 13,729; Maryland 6,021 (6,060 in 2024, 6,322 in 2019)"
+de_bb_verkehrsstaerke,vks_2021_982,pl_mkis_noise_major_roads_2020,Pl_a_rd_22001,DE,PL,publishers disagree,"Germany counted 4,237 in 2021; Poland says 9,643 for 2020 and counted 6,742 near the border in 2025"
+us_fhwa_hpms_2025,944715265,us_fhwa_hpms_2025,953862666,US-AR,US-LA,publishers disagree,the same US highway
+us_fhwa_hpms_2025,889995538,us_fhwa_hpms_2025,958622743,US-DE,US-PA,publishers disagree,
+us_fhwa_hpms_2025,653534534,us_fhwa_hpms_2025,944101530,US-NV,US-UT,publishers disagree,one town on both sides
+us_fhwa_hpms_2025,783387986,us_fhwa_hpms_2025,653546772,US-AZ,US-NV,publishers disagree,Arizona's count is over 5 years old
+us_fhwa_hpms_2025,865938776,us_fhwa_hpms_2025,872665441,US-KY,US-OH,one direction against both,"Kentucky has a row for each of the two one-way bridges, 14,055 and 15,404; Ohio 31,546 for both"
+us_fhwa_hpms_2025,769708687,us_fhwa_hpms_2025,871481086,US-NJ,US-NY,publishers disagree,
+us_fhwa_hpms_2025,907143961,us_fhwa_hpms_2025,908436272,US-TN,US-VA,junction or change close by,State Street runs along the border and crosses here
+us_fhwa_hpms_2024_traffic,455292328,us_fhwa_hpms_2025,733024248,US-IN,US-MI,publishers disagree,
+us_fhwa_hpms_2025,862092627,us_fhwa_hpms_2025,907122796,US-MS,US-TN,junction or change close by,Tennessee's values change four times within 3 km
+us_fhwa_hpms_2025,769602674,us_fhwa_hpms_2025,959262664,US-NJ,US-PA,publishers disagree,"New Jersey has 42,675 at the bridge and 75,623 on its next piece; Pennsylvania 93,400"
+us_fhwa_hpms_2025,568520707,us_fhwa_hpms_2025,878855910,US-MO,US-OK,junction or change close by,"Missouri has 4,691 on its next piece, 700 m on"
+us_fhwa_hpms_2025,872722573,us_fhwa_hpms_2025,931659684,US-OH,US-WV,junction or change close by,"Ohio has 14,688 on its next piece"
+us_fhwa_hpms_2025,769597202,us_fhwa_hpms_2025,871090935,US-NJ,US-NY,wrong road matched,"a county road against US-202; New Jersey's own US-202 has 8,832 beside it"
+us_fhwa_hpms_2025,862093129,us_fhwa_hpms_2025,907123684,US-MS,US-TN,value given to a group,Mississippi's value is for a group of roads and has the flag
+us_fhwa_hpms_2025,871449743,us_fhwa_hpms_2025,958560918,US-NY,US-PA,junction or change close by,a junction with NY-17 at the border
+us_fhwa_hpms_2025,641719387,us_fhwa_hpms_2025,961459838,US-GA,US-SC,publishers disagree,"Georgia 9,540 (9,630 in 2024)"
+us_fhwa_hpms_2025,876427781,us_fhwa_hpms_2025,958710988,US-MD,US-PA,publishers disagree,
+us_fhwa_hpms_2025,953731131,us_fhwa_hpms_2025,956765377,US-LA,US-TX,publishers disagree,"Louisiana has rows of 4,750 and 9,647 to 11,429 side by side"
+us_fhwa_hpms_2025,890030363,us_fhwa_hpms_2025,876436585,US-DE,US-MD,publishers disagree,"Delaware's count is over 5 years old and its route is named SR1N, so perhaps northbound only; Maryland 27,423 in 2024"
+us_fhwa_hpms_2025,777853698,us_fhwa_hpms_2025,938545467,US-CT,US-RI,junction or change close by,both sides change several times in the town
+us_fhwa_hpms_2025,783421192,us_fhwa_hpms_2025,944140620,US-AZ,US-UT,publishers disagree,"the same US highway; about half, so perhaps one direction"
+us_fhwa_hpms_2025,784134613,us_fhwa_hpms_2025,876407632,US-DC,US-MD,junction or change close by,"Southern Avenue runs along the border and crosses here (15,897)"
+us_fhwa_hpms_2025,907143958,us_fhwa_hpms_2025,908436118,US-TN,US-VA,junction or change close by,State Street runs along the border and crosses here
+us_fhwa_hpms_2025,769614659,us_fhwa_hpms_2025,871732870,US-NJ,US-NY,publishers disagree,
+us_fhwa_hpms_2025,784136183,us_fhwa_hpms_2025,908044156,US-DC,US-VA,one direction against both,"the George Washington Memorial Parkway; the program found one of Washington's two one-way rows, both together are 59,578, 0.65 of Virginia's value"
+be_vlg_hoofdwegen_geluid_2021,RD_BE_FL_2021_5525,nl_ienw_hoofdwegen_geluid_2022,RD_NL_00_15318,BE,NL,wrong road matched,"an 8 m piece of the N62 is added a second time; the two Dutch directions together are 14,670, 0.68"

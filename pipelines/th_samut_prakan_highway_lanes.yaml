@@ -1,0 +1,58 @@
+# Thailand, province of Samut Prakan: number of lanes on the Department of Highways' roads, by section of kilometer posts, fiscal or calendar year BE 2567 (2024). No lines: road number, control section and posts.
+#
+# 188 rows are the main road (ทางหลัก, 203 km). The others are frontage roads (ทางขนาน, 34), ramps (37 with interchanges) and U-turn bridges (10): lanes of their own, a real length of 0 in the table, so they have no length here, and road_type says ramp or non_mainline.
+# The page promises the kind of surface too ("ลักษณะผิวทาง"), but the file has none. It does not say whether the lanes are those of both directions; hence the flag lanes_directions_not_stated. On the main road 6, 8 and 10 can only be both together, elsewhere it is open.
+id: th_samut_prakan_highway_lanes
+geometry: none
+converter: rst.recode
+recode: {encoding: cp874, columns: [section, status, kind]}
+
+fetch:
+  method: file
+  files:
+    lanes.csv: https://samutprakan.gdcatalog.go.th/dataset/8dbe95b2-38bc-4238-968d-c7185697422c/resource/8e20b89e-a41a-45ad-8d4f-c639d8445ce1/download/-2.csv
+
+licence_evidence:
+  dataset.html: {url: "https://samutprakan.gdcatalog.go.th/dataset/dataset_30_04", says: ['Open Data Common', 'จำนวนช่องจราจร']}
+  standard_1_2566.pdf: {url: "https://standard.dga.or.th/wp-content/uploads/2023/11/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8-%E0%B8%A1%E0%B8%AA%E0%B8%9E%E0%B8%A3.-1-2566.pdf", sha256: d318234c2bdba5faa3b0c0f6369463b82ef8043fac3d0dc5693a7dbd542bf0d7}   # printed p. 25-26: what G0 Open Data Common allows
+
+read: >-
+  select *, split_part(km_from, '+', 1)::double + split_part(km_from, '+', 2)::double / 1000 as a, split_part(km_to, '+', 1)::double + split_part(km_to, '+', 2)::double / 1000 as b
+  from (select row_number() over () as n, * from read_csv('{dir}/lanes.csv', skip=1, header=false, encoding='latin-1', parallel=false, columns={'year_be': 'VARCHAR', 'road': 'VARCHAR', 'control': 'VARCHAR', 'section': 'VARCHAR', 'km_from': 'VARCHAR',
+  'km_to': 'VARCHAR', 'lanes': 'VARCHAR', 'status': 'VARCHAR', 'kind': 'VARCHAR', 'km': 'VARCHAR', 'unit': 'VARCHAR'}))
+
+columns:
+  source_record_id: n::varchar            # the line in the file: posts and kind repeat on ramps
+  road_name: trim(section)
+  road_ref: road
+  route_id: concat_ws('-', road, control)
+  route_from: a
+  route_to: b
+  direction: "'unknown'"
+  road_type: "case when kind in ('Ramp', 'Interchange') then 'ramp' when kind <> 'ทางหลัก' then 'non_mainline' end"
+  functional_class: "'national'"
+  length_source_m: nullif(km::double, 0) * 1000
+  year: "2024"
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: lanes, valid_range: [1, 16]}
+    extra:
+      kind: kind
+      status: status
+
+flags:
+  geometry_missing: "true"
+  lanes_directions_not_stated: nullif(trim(lanes), '') is not null
+
+areas: {TH: }
+
+expected:                                 # counted in the file with Python's csv
+  road_attributes: {rows: select 269, values: {lanes: select 269}}
+
+sample:
+  against: the same file split at the commas as text (the publisher has no second format)
+  sql: >-
+    select n::varchar, 'lanes=' || split_part(l, ',', 7), null::geometry from (select row_number() over () as n, l from read_csv('{dir}/lanes.csv', skip=1, header=false, auto_detect=false, delim='\x01', quote='', escape='', encoding='latin-1', parallel=false,
+    columns={'l': 'VARCHAR'})) where n::varchar in ({ids})

@@ -1,0 +1,43 @@
+# Sandy Springs, Georgia, lanes of the same streets as us_sandy_springs_streets (limits), also of those without a limit. NumberLanes has no definition.
+id: us_sandy_springs_streets_attributes
+
+raw_of: us_sandy_springs_streets                 # the same pages, downloaded once
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where coalesce((p->>'NumberLanes')::int, 0) > 0
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  county: "'Fulton County'"
+  road_name: nullif(trim(p->>'Label'), '')
+  direction: "case trim(p->>'OneWay') when 'FT' then 'forward' when 'TF' then 'backward' when 'Both' then 'both' else 'unknown' end"
+  road_type: "case when p->>'Segment_Type' = 'Ramp' then 'ramp' when trim(p->>'OneWay') in ('FT', 'TF') then 'one_way' when trim(p->>'OneWay') = 'Both' then 'two_way' end"
+  functional_class_original: nullif(trim(p->>'FuncRoadClass'), '')
+  geometry: line
+
+flags:
+  # 4 lanes or more on one side of a divided road is probably the number of both sides together.
+  lanes_doubtful: coalesce(trim(p->>'OneWay') in ('FT', 'TF') and (p->>'NumberLanes')::int >= 4, false)
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "nullif(trim(p->>'NumberLanes'), '0')", valid_range: [1, 16]}
+    extra:
+      segment_type: nullif(trim(p->>'Segment_Type'), '')
+      gate: nullif(trim(p->>'Gate'), '')
+
+areas: {US-GA: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 8033, values: {lanes: select 8033}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 1.0
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://gis2.sandyspringsga.gov/arcgis/rest/services/OpenData/General_Reference/MapServer/101/query", params: {objectIds: "{ids}", outFields: "OBJECTID,NumberLanes", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'lanes=' || nullif(trim(p->>'NumberLanes'), '0')), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

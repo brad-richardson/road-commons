@@ -1,0 +1,79 @@
+# South Korea, the ministry's standard node-link network (표준노드링크). PREPARED, NOT RUN: www.its.go.kr does not answer from here, so a person downloads the
+# file. Tried on a made-up file only. Once the zip is in the raw folder of this source, run all steps as for any source; then
+#  1. put the row count of `ogrinfo -so` under `expected`, 2. see whether MAX_SPD leans on one value per road class, 3. bring size and quality_notes in the record up to date.
+# Column and code meanings: "지능형교통체계 표준 노드·링크 구축기준" (standard for building nodes and links, notice 2007-386, amended 2008-26), 3.1.3 and 5.2.3; copy of 2015:
+# https://web.archive.org/web/20150201234408/http://nodelink.its.go.kr:80/Common/download.aspx?mapPath=/FileData/Intro/&fileName=지능형교통체계표준노드링크구축기준.hwp
+# Assumed, from users' tutorials: the file is called MOCT_LINK.shp, its text is in CP949, its coordinates are EPSG:5186. The numbers of the grid in the .prj are checked below.
+id: kr_standard_node_link
+converter: rst.recode
+recode: {encoding: cp949, columns: [ROAD_NAME, ROAD_NO]}
+
+fetch:
+  method: file
+  by_hand: https://www.its.go.kr/nodelink/nodelinkRef
+  files:
+    NODELINKDATA.zip: "file://$RST_DATA/raw/kr_standard_node_link/*NODELINKDATA.zip"      # [date]NODELINKDATA.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://www.data.go.kr/data/15025526/fileData.do", says: ['이용허락범위 제한 없음', 'https://www.its.go.kr/nodelink/nodelinkRef']}
+
+# One line per direction, drawn beside the centre line, from F_NODE to T_NODE. ROAD_USE 0 is in use, 1 is not.
+read: >-
+  select * exclude geom, case when list_has_all(string_split(crs.proj4, ' '), ['+proj=tmerc', '+lat_0=38', '+lon_0=127', '+x_0=200000', '+y_0=600000'])
+  then ST_Transform(geom, 'EPSG:5186', 'EPSG:4326') else error('the .prj does not say EPSG:5186 but ' || coalesce(crs.proj4, 'nothing')) end as line
+  from ST_Read('{in:NODELINKDATA.zip:MOCT_LINK.shp}', open_options=['ENCODING=ISO-8859-1']),
+  (select layers[1].geometry_fields[1].crs as crs from ST_Read_Meta('{in:NODELINKDATA.zip:MOCT_LINK.shp}'))
+
+columns:
+  source_record_id: LINK_ID::varchar
+  road_name: nullif(nullif(trim(ROAD_NAME), ''), '-')
+  road_ref: nullif(nullif(trim(ROAD_NO), ''), '-')
+  route_id: LINK_ID::varchar
+  direction: "'forward'"                  # "from the node where the flow starts to the node where it ends"
+  road_type: "case when trim(CONNECT) not in ('0', '000', '') then 'ramp' end"
+  functional_class: >-
+    case trim(ROAD_RANK) when '101' then 'national_expressway' when '102' then 'urban_expressway' when '103' then 'national_highway' when '104' then 'metropolitan_city'
+    when '105' then 'state_supported_provincial' when '106' then 'provincial' when '107' then 'municipal' when '108' then 'other' end
+  functional_class_original: trim(ROAD_RANK)
+  geometry: line
+
+flags:
+  restricted: "coalesce(trim(ROAD_USE) = '1', false)"      # not open to traffic
+
+extra:
+  lanes: nullif(LANES, 0)
+  structure: "case trim(ROAD_TYPE) when '001' then 'elevated road' when '002' then 'underpass' when '003' then 'bridge' when '004' then 'tunnel' end"
+  shared_route: "case when trim(MULTI_LINK) = '1' then true end"
+  closed_to: "nullif(array_to_string(list_filter([case when REST_VEH like '%1%' then 'cars' end, case when REST_VEH like '%2%' then 'vans' end, case when REST_VEH like '%3%' then 'buses' end,
+    case when REST_VEH like '%4%' then 'lorries' end, case when REST_VEH like '%5%' then 'motorcycles' end, case when REST_VEH like '%6%' then 'others' end], lambda x: x is not null), ', '), '')"
+  from_node: F_NODE::varchar
+  to_node: T_NODE::varchar
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: MAX_SPD::int::varchar
+    # "the highest limit at which traffic is permitted on the road section (km/h)": not said whether by sign or by the general rules
+    basis: "'unknown'"
+    valid_range: [5, 120]
+    no_value_codes: {'0': value_missing}
+    class_default: {network: rows, classes: ['101', '102', '103', '104', '105', '106', '107', '108'], min_coverage: 0.9, min_share: 0.9, top_values: 1}
+
+areas: {KR: }
+
+expected:
+  speed_limits: {rows: "select layers[1].feature_count from ST_Read_Meta('{in:NODELINKDATA.zip:MOCT_LINK.shp}')"}      # the count in the file's own header
+
+sample:                                   # only looked at, it is not the source: it holds two editions, the newer one with the higher object ids
+  against: Esri Korea's copy of the same network
+  max_offset_m: 1
+  requests:
+    urban: {key: "chr(39) || source_record_id || chr(39)", url: "https://portal.esrikr.com/arcgis/rest/services/ITS_LINK_v2/FeatureServer/0/query", params: {where: "link_id in ({ids})", outFields: "objectid,link_id,max_spd", outSR: 4326, f: json}}
+    rural: {key: "chr(39) || source_record_id || chr(39)", url: "https://portal.esrikr.com/arcgis/rest/services/ITS_LINK_v2/FeatureServer/1/query", params: {where: "link_id in ({ids})", outFields: "objectid,link_id,max_spd", outSR: 4326, f: json}}
+    urban_expressway: {key: "chr(39) || source_record_id || chr(39)", url: "https://portal.esrikr.com/arcgis/rest/services/ITS_LINK_v2/FeatureServer/2/query", params: {where: "link_id in ({ids})", outFields: "objectid,link_id,max_spd", outSR: 4326, f: json}}
+    expressway: {key: "chr(39) || source_record_id || chr(39)", url: "https://portal.esrikr.com/arcgis/rest/services/ITS_LINK_v2/FeatureServer/3/query", params: {where: "link_id in ({ids})", outFields: "objectid,link_id,max_spd", outSR: 4326, f: json}}
+  sql: >-
+    select f->'attributes'->>'link_id', f->'attributes'->>'max_spd', ST_GeomFromGeoJSON(json_object('type', 'LineString', 'coordinates', f->'geometry'->'paths'->0))
+    from (select unnest(features) as f from read_json(['{urban}', '{rural}', '{urban_expressway}', '{expressway}'], columns={features: 'JSON[]'}))
+    qualify row_number() over (partition by f->'attributes'->>'link_id' order by (f->'attributes'->>'objectid')::bigint desc) = 1

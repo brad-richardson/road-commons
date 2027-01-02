@@ -1,0 +1,60 @@
+# Colombia, Casanare: surface of the department's and the municipalities' roads, by whole road, from the department's road plan ("Plan de Vias secundarias"). One row per road with the km of each kind; where on the road each kind lies is
+# not said. So only a road whose km are all of one kind has a surface: 14 paved, 259 "en afirmado" (a layer of gravel) and 99 of earth. The km of each kind of the 112 others stay in `extra`; 15 of them are only "con mejoramiento"
+# (improved, by what is not said). One road without km is left out, and so is the row TOTAL, whose 6,332 km are 91 more than the rows have (the numbers 20, 89 and 260 are missing in the table). No lines. SHARE-ALIKE (CC BY-SA 4.0).
+# ancho_promedio_m is not used: 5 m on 385 of the 443 roads that have one, so it looks filled in.
+id: co_casanare_roads
+geometry: none
+
+fetch:
+  method: file
+  files:
+    roads.json: https://www.datos.gov.co/resource/dxa6-uijc.json?$limit=5000
+    roads.csv: https://www.datos.gov.co/resource/dxa6-uijc.csv?$limit=5000      # the portal's other format, only to compare with
+
+licence_evidence:
+  record.json: {url: "https://www.datos.gov.co/api/views/dxa6-uijc.json", says: ['Creative Commons Attribution | Share Alike 4.0 International', 'Plan de Vias secundarias del Departamento de Casanare']}
+
+read: >-
+  select *, total_pavimentada_km::double as paved, total_afirmado_km::double as gravel, total_tierra_km::double as earth, total_con_mejoramiento_km::double as improved
+  from read_json('{dir}/roads.json') where "no" is not null and longitud_km::double > 0
+
+columns:
+  source_record_id: c_digo_de_la_v_a
+  road_ref: c_digo_de_la_v_a
+  road_name: nombre_de_la_v_a
+  direction: "'unknown'"
+  functional_class: case orden_resoluci_n_0000411 when 'Segundo' then 'secondary' when 'Tercer' then 'tertiary' end
+  functional_class_original: orden_resoluci_n_0000411
+  length_source_m: longitud_km::double * 1000
+  year: "null"                            # the publisher names none: the rows were last changed on 2021-04-22; the survey is not dated
+
+tables:
+  road_attributes:
+    also: [mixed]
+    attributes:
+      surface:
+        value: case when paved > 0 and gravel + earth + improved = 0 then 'pavimentada' when gravel > 0 and paved + earth + improved = 0 then 'afirmado' when earth > 0 and paved + gravel + improved = 0 then 'tierra' end
+        codes: {pavimentada: paved, afirmado: gravel, tierra: dirt}
+    extra:
+      mixed: case when improved > 0 or (paved > 0)::int + (gravel > 0)::int + (earth > 0)::int > 1 then 'parts of several kinds, or improved; their place is not said' end
+      paved_km: paved
+      gravel_km: gravel
+      earth_km: earth
+      improved_km: improved
+      in_charge: competencia
+      municipality: responsable
+
+flags:
+  geometry_missing: "true"
+
+areas: {CO-CAS: }
+
+expected:                                 # counted in the portal's CSV with Python
+  road_attributes: {rows: select 484, values: {surface: select 372}}
+
+sample:
+  against: the portal's CSV of the same table
+  sql: >-
+    select c_digo_de_la_v_a, coalesce('surface=' || case when p > 0 and a + t + m = 0 then 'pavimentada' when a > 0 and p + t + m = 0 then 'afirmado' when t > 0 and p + a + m = 0 then 'tierra' end, ''), null::geometry
+    from (select *, total_pavimentada_km::double as p, total_afirmado_km::double as a, total_tierra_km::double as t, total_con_mejoramiento_km::double as m from read_csv('{dir}/roads.csv', header=true, all_varchar=true))
+    where c_digo_de_la_v_a in ({ids})

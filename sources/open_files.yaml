@@ -1,0 +1,60 @@
+- id: jp_fukuoka_town_roads
+  name: '福岡県 都市計画基礎調査結果, 道路網 (basic survey for city planning of Fukuoka Prefecture: road networks of eleven towns), 2024 and 2025'
+  publisher: '福岡県建築都市部都市計画課 (Fukuoka Prefecture, city planning division), with the eleven towns'
+  region: 'Japan, Fukuoka Prefecture: Nogata, Chikugo, Buzen, Kama, Sue, Keisen, Chikuzen, Hirokawa, Soeda, Kawasaki, Yoshitomi'
+  kind:
+  - road_attribute
+  landing_url: https://data.bodik.jp/dataset/400009_kisocho
+  data_url: https://data.bodik.jp/dataset/c12793c3-c4cf-4f1e-8e1c-326dade90d0b/resource/2ee1e94b-3df6-43f1-826b-727ddcdcc4f3/download/r7kisocho.zip
+  format: shapefiles in zips, one for each town
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://data.bodik.jp/dataset/400009_kisocho
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: '福岡県建築都市部都市計画課「令和６年度・令和７年度福岡県都市計画基礎調査」 https://data.bodik.jp/dataset/400009_kisocho 、CC BY 4.0'
+    share_alike: 'no'
+    other_conditions: >-
+      The portal's terms (article 7) ask for the author's office, the name of the resource and its address. Article 4(3) leaves claims from a user's own breach of the terms, or from a user's own breach of the rights of others, to that user; it is no indemnity.
+      The terms name CC BY 2.1 Japan for the portal as a whole and let a license given on the resource go first.
+    third_party: Article 2 of the terms, data can hold material of others, which the prefecture does not mark. None is named for this data set.
+    evidence: >-
+      The page of the data set: "ライセンス クリエイティブ・コモンズ 表示 4.0 国際", with a link to https://creativecommons.org/licenses/by/4.0/deed.ja. Terms of the portal (https://odcs.bodik.jp/400009/tos/), article 1:
+      "リソースに個別のライセンスが定められている場合は、個別のライセンスを優先するものとします" [a license given on a resource goes first].
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: on the page of the data set before the files were taken, and again on the page and in the terms by the pipeline'
+    hold: >-
+      Two sentences in the files wait for the owner. The metadata of ten towns say that the data are given out on disc only, and nine of them "また配布対象団体に制限があります" [there is also a limit on the bodies that they are given to]; it was
+      most likely written before the prefecture put them on its portal under CC BY 4.0. Those of Nogata, Buzen and Soeda add that whoever copies the survey office's maps needs its approval under the Survey Act; the lines are not those of jp_mlit_n13_roads.
+  origin_of_values:
+    verdict: own
+    said: >-
+      The towns made the road networks for the prefecture's survey, most of them from their road registers; Nogata names its website and Soeda its map of road widths as the source.
+    url: https://data.bodik.jp/dataset/400009_kisocho
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'ROD_W (width of the road, m, one decimal), ROD_WID (class of it), ROD_C (1 national, 2 prefectural, 3 town, 4 other), CITY_CD'
+  size:
+    rows: 15382
+    rows_how: counted in the files' own bytes with Python; 15,378 have a width
+    road_km: 3669
+    road_km_by_attribute:
+      road_width_m: 3669
+    road_km_how: measured on the converted lines; 2,331 km without Nogata, Buzen and Soeda
+  populated_pct: 100
+  updated: '2026-06-03'
+  cadence: 'yearly, with other towns each year'
+  coverage_notes: >-
+    The roads in the area of the town plan, which is the whole town only in some. Okawa is in the edition of 2024 without a road network.
+  quality_notes: >-
+    The width takes in the shoulders and, on larger roads, the sidewalks; it is not that of the roadway. The class beside it does not fit the width on 191 sections. Four sections in Chikugo have a width of 0 and no value here.
+  match_notes: >-
+    jp_mlit_n13_roads has a line with a class of width beside all but 71 of the 3,669 km (within 25 m and 30 degrees). Its class is that of the roadway, so it is the same on 37 to 57% of the places by town, and narrower on nearly all others.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: a measured width for every road of eleven towns, under a standard license'

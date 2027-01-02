@@ -1,0 +1,47 @@
+# Brno, traffic load map of the city's main streets: motor vehicles in 24 hours (in thousands) and the share of lorries and buses, 2025 and 2024. The city's road
+# company works it out for the links between junctions, so the values are estimates.
+id: cz_brno_pentlogram_2024
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    traffic: {url: "https://services6.arcgis.com/fUWVlHWZNxUvTUh8/arcgis/rest/services/intenzita_dopravy_pentlogram_2024/FeatureServer/0"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  arcgis_item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/f5f0b2cf68c349e1a865b704b686fd9c?f=json", says: ['creativecommons.org/licenses/by/4.0', 'intenzita_dopravy_pentlogram_2024']}
+
+read: >-
+  select unnest(f.properties), ST_GeomFromGeoJSON(f.geometry) as line from (select unnest(features) as f from read_json('{dir}/traffic.*.json.gz', maximum_object_size=100000000))
+
+columns:
+  source_record_id: objectid
+  route_id: no
+  direction: "'unknown'"                  # not said whether a line is one or both directions
+  year: "2025"
+  geometry: line
+
+tables:
+  traffic:
+    where: car_25 > 0
+    unit: vehicles/day
+    value: car_25::varchar
+    value_sql: (car_25 * 1000)::varchar            # "počet motorových vozidel (v tisících) za 24hod": in thousands
+    basis: "'estimated'"
+    valid_range: [1, 200000]
+    extra:
+      heavy_share_pct: truc_25
+      aadt_2024: (nullif(car_24, 0) * 1000)::int
+
+areas: {CZ-642: }
+
+expected:                                 # counted by the server
+  traffic: {rows: select 3217}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://services6.arcgis.com/fUWVlHWZNxUvTUh8/arcgis/rest/services/intenzita_dopravy_pentlogram_2024/FeatureServer/0/query", params: {where: "objectid in ({ids})", outFields: "*", outSR: 4326, f: geojson}}
+  sql: >-
+    select f.properties.objectid, f.properties.car_25::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

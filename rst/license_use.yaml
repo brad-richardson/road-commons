@@ -1,0 +1,1380 @@
+# What each license asks, and whether data under it can go into OpenStreetMap. Read by rst/license_use.py for index.csv, SOURCES.csv and the site.
+# Every license of a source that we may pass on has an entry here (tests/test_license_use.py). A license that is missing stops the build of an edition: add it by hand, after reading.
+#
+# name          in plain words
+# url           the text of the license or the page with the terms
+# credit        what has to be printed; [] = nothing is asked. "set sentence": words of the publisher that have to stand as they are. The credit line of a source is in sources/, and can ask for more
+# share_alike   whoever passes on data made from it has to use the same license
+# with_odbl     only for share-alike: may the result be merged with data under ODbL, such as OpenStreetMap's: yes or no
+# osm_import    yes, needs permission, not settled or no. The answer is about the license. A permission a publisher gave for its data is in osm_permissions.yaml
+# basis, quote, read_on   the page the answer rests on, its words, and the day it was read. No quote: neither the Foundation nor the wiki says anything clear
+#
+# How the answers came about, in this order:
+# 1. The pages of the OpenStreetMap Foundation (osmfoundation.org), where they name the license or its kind.
+# 2. A page of the OSM wiki that names the license. Its yes is enough only for a license that asks for nothing. Where credit is due and only the wiki says yes, the answer is "not settled", and the note has the wiki's yes with its link.
+# 3. The Foundation's general rules: terms that ask for credit need a permission, a duty to indemnify the publisher is a no.
+# 4. Otherwise "not settled". Never a yes because a license looks like another one.
+# A wrong yes does harm; a wrong "not settled" costs one question.
+# None of this is legal advice, and a yes does not replace the import guidelines of OpenStreetMap.
+
+CC0-1.0:
+  name: Creative Commons Zero 1.0 (no rights kept)
+  url: https://creativecommons.org/publicdomain/zero/1.0/
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: CC0 licenced material is in general compatible
+  read_on: '2026-12-24'
+  note: The license covers only what the publisher owns. Check whose data are inside.
+
+PDDL-1.0:
+  name: Public Domain Dedication and License 1.0
+  url: https://opendatacommons.org/licenses/pddl/1-0/
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://wiki.openstreetmap.org/wiki/Import/ODbL_Compatibility
+  quote: fully compatible licenses
+  read_on: '2026-12-24'
+  note: The table lists PDDL with OK in both columns.
+
+CC-PDM-1.0:
+  name: Public Domain Mark 1.0
+  url: https://creativecommons.org/publicdomain/mark/1.0/
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+
+LicenseRef-MnGeo-Any-Purpose:
+  name: 'Disclaimer of Minnesota''s Geospatial Information Office: "the right to use it for any purpose"'
+  url: https://mn.gov/mngeo/gis-data-and-maps/disclaimer.jsp
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+LicenseRef-US-Government-Work:
+  name: Work of the US federal government (public domain)
+  url: https://www.usa.gov/government-works
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: for example for data published by the US federal government
+  read_on: '2026-12-24'
+  note: Some files ask for a credit; it is in the credit line of the source.
+
+LicenseRef-Tennessee-public-domain:
+  name: Public domain, by the words of the state of Tennessee
+  url: https://geodata.tn.gov/pages/98c9d6e3333f4f05a68dba3a47b501ff
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+
+LicenseRef-Bend-Public-Domain:
+  name: Public domain, by the terms of Bend, Oregon
+  url: https://www.arcgis.com/home/item.html?id=784b704dfa704635a2ec1e87b1dffec2
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+
+LicenseRef-Clay-County-public-domain:
+  name: Public domain, by the words of Clay County
+  url: https://www.arcgis.com/home/item.html?id=713f9b639b2449f29f5abd2fa3e218e2
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+
+LicenseRef-Hawaii-GIS-Public-Domain:
+  name: Public domain, by the words of the state of Hawaii
+  url: https://www.arcgis.com/home/item.html?id=d90ec964a6a54cb397a58a584243f3ab
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+
+LicenseRef-MassDOT-Public-Domain:
+  name: Public domain, by the words of the Massachusetts Department of Transportation
+  url: https://www.arcgis.com/home/item.html?id=8229299cfba240b89fdbbca333db0a00
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+
+LicenseRef-MetroGIS-public-domain:
+  name: Public domain, by the words of MetroGIS, Minnesota
+  url: https://arcgis.metc.state.mn.us/portal/home/item.html?id=614698911771452c8f75e28619c91b75
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+
+LicenseRef-Newport-News-Public-Domain:
+  name: Public domain, by the policy of Newport News
+  url: https://gis2.nngov.com/downloads/Agol/GeoHub/OpenDataPolicy.pdf
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+
+LicenseRef-Norfolk-Open-Data-Policy:
+  name: Public domain, by the policy of Norfolk, Virginia
+  url: https://www.norfolk.gov/DocumentCenter/View/31912/Open-Data-Policy?bidId=
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+
+LicenseRef-ORS-276A.368:
+  name: Public domain, by Oregon law ORS 276A.368
+  url: https://www.oregonlegislature.gov/bills_laws/ors/ors276A.html
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+
+LicenseRef-Public-Domain-Label:
+  name: Labeled "Public Domain" on a data portal, without a text
+  url: https://data.nj.gov/d/c74r-6c8d
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+  note: A label alone does not show who gave up the rights.
+
+LicenseRef-Tulare-County-public-domain:
+  name: Public domain, by the words of Tulare County
+  url: https://gis-tularecounty.opendata.arcgis.com/pages/disclaimer
+  credit: []
+  share_alike: false
+  osm_import: 'no'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: We cannot indemnify data sources against claims from third parties
+  read_on: '2026-12-24'
+  note: The same page asks users to indemnify the county.
+
+LicenseRef-MD-iMAP-Terms:
+  name: Labeled "Public Domain", with the terms of Maryland iMAP
+  url: https://opendata.maryland.gov/d/ctg2-hcpq
+  credit: [credit line]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+  note: The label and the terms say different things.
+
+LicenseRef-Hartford-CC0-or-CC-BY-1.0:
+  name: Creative Commons, name unclear (CC0 or CC BY 1.0)
+  url: https://creativecommons.org/publicdomain/zero/1.0/
+  credit: [credit line]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+  note: The two licenses it may be have different answers.
+
+CC-BY-4.0:
+  name: Creative Commons Attribution 4.0
+  url: https://creativecommons.org/licenses/by/4.0/
+  credit: [credit line, link to the license, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: all CC BY versions have additional terms that make them incompatible
+  read_on: '2026-12-24'
+
+CC-BY-3.0:
+  name: Creative Commons Attribution 3.0
+  url: https://creativecommons.org/licenses/by/3.0/
+  credit: [credit line, link to the license, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: all CC BY versions have additional terms that make them incompatible
+  read_on: '2026-12-24'
+
+CC-BY-2.1-JP:
+  name: Creative Commons Attribution 2.1 Japan
+  url: https://creativecommons.org/licenses/by/2.1/jp/
+  credit: [credit line, link to the license, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: all CC BY versions have additional terms that make them incompatible
+  read_on: '2026-12-24'
+
+CC-BY-2.5-AR:
+  name: Creative Commons Attribution 2.5 Argentina
+  url: https://creativecommons.org/licenses/by/2.5/ar/
+  credit: [credit line, link to the license, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: all CC BY versions have additional terms that make them incompatible
+  read_on: '2026-12-24'
+
+CC-BY-3.0-AU:
+  name: Creative Commons Attribution 3.0 Australia
+  url: https://creativecommons.org/licenses/by/3.0/au/
+  credit: [credit line, link to the license, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: all CC BY versions have additional terms that make them incompatible
+  read_on: '2026-12-24'
+
+LicenseRef-CC-BY-unversioned:
+  name: Creative Commons Attribution, version not stated
+  url: https://creativecommons.org/licenses/by/4.0/
+  credit: [credit line, link to the license, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: all CC BY versions have additional terms that make them incompatible
+  read_on: '2026-12-24'
+
+LicenseRef-Spokane-County-CC-BY:
+  name: Creative Commons Attribution, version not stated (Spokane County)
+  url: https://www.arcgis.com/home/item.html?id=be28331d99c146bfb568833480d3b9c3
+  credit: [credit line, link to the license, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: all CC BY versions have additional terms that make them incompatible
+  read_on: '2026-12-24'
+
+ODC-By-1.0:
+  name: Open Data Commons Attribution License 1.0
+  url: https://opendatacommons.org/licenses/by/1-0/
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+  note: Not named on the page; it asks for credit on every product made from the data.
+
+CC-BY-SA-4.0:
+  name: Creative Commons Attribution-ShareAlike 4.0
+  url: https://creativecommons.org/licenses/by-sa/4.0/
+  credit: [credit line, link to the license, note of changes]
+  share_alike: true
+  with_odbl: 'no'
+  osm_import: 'no'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: All Creative Commons Share-alike licences (CC BY-SA)
+  read_on: '2026-12-24'
+
+CC-BY-SA-3.0:
+  name: Creative Commons Attribution-ShareAlike 3.0
+  url: https://creativecommons.org/licenses/by-sa/3.0/
+  credit: [credit line, link to the license, note of changes]
+  share_alike: true
+  with_odbl: 'no'
+  osm_import: 'no'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: All Creative Commons Share-alike licences (CC BY-SA)
+  read_on: '2026-12-24'
+
+CC-BY-SA-2.0:
+  name: Creative Commons Attribution-ShareAlike 2.0
+  url: https://creativecommons.org/licenses/by-sa/2.0/
+  credit: [credit line, link to the license, note of changes]
+  share_alike: true
+  with_odbl: 'no'
+  osm_import: 'no'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: All Creative Commons Share-alike licences (CC BY-SA)
+  read_on: '2026-12-24'
+
+LicenseRef-CC-BY-SA-unversioned:
+  name: Creative Commons Attribution-ShareAlike, version not stated
+  url: https://creativecommons.org/licenses/by-sa/4.0/
+  credit: [credit line, link to the license, note of changes]
+  share_alike: true
+  with_odbl: 'no'
+  osm_import: 'no'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: All Creative Commons Share-alike licences (CC BY-SA)
+  read_on: '2026-12-24'
+
+ODbL-1.0:
+  name: Open Database License 1.0
+  url: https://opendatacommons.org/licenses/odbl/1-0/
+  credit: [credit line, link to the license]
+  share_alike: true
+  with_odbl: 'yes'
+  osm_import: 'no'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Licences that require users to only use the data on identical terms
+  read_on: '2026-12-24'
+  note: 'Merging the data with OpenStreetMap data in a work of your own is fine under the ODbL; the no is about adding them to OpenStreetMap itself. OpenStreetMap''s data are under the same license today, but its contributors agree to a possible change of license, which a source under ODbL does not allow. A French page of the wiki says yes, with this limit: https://wiki.openstreetmap.org/wiki/FR:OpenData . The Foundation''s page goes first.'
+
+etalab-2.0:
+  name: Licence Ouverte 2.0 (France)
+  url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+  credit: [credit line, date of the data]
+  share_alike: false
+  osm_import: not settled
+  basis: https://wiki.openstreetmap.org/wiki/FR:OpenData
+  quote: L'ajout de la source sur le changeset permet de respecter la paternité.
+  read_on: '2026-12-24'
+  note: 'The French OpenStreetMap community accepts it, see the wiki page https://wiki.openstreetmap.org/wiki/FR:OpenData . The Foundation''s page does not name this license, and its general rule asks for a permission where credit is due.'
+
+LicenseRef-Licence-Ouverte-1.0:
+  name: Licence Ouverte 1.0 (France)
+  url: https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf
+  credit: [credit line, date of the data]
+  share_alike: false
+  osm_import: not settled
+  basis: https://wiki.openstreetmap.org/wiki/FR:OpenData
+  quote: L'ajout de la source sur le changeset permet de respecter la paternité.
+  read_on: '2026-12-24'
+  note: 'The French OpenStreetMap community accepts it, see the wiki page https://wiki.openstreetmap.org/wiki/FR:OpenData . The Foundation''s page does not name this license, and its general rule asks for a permission where credit is due.'
+
+LicenseRef-Licence-Ouverte-unversioned:
+  name: Licence Ouverte (France), version not stated
+  url: https://www.etalab.gouv.fr/licence-ouverte-open-licence
+  credit: [credit line, date of the data]
+  share_alike: false
+  osm_import: not settled
+  basis: https://wiki.openstreetmap.org/wiki/FR:OpenData
+  quote: L'ajout de la source sur le changeset permet de respecter la paternité.
+  read_on: '2026-12-24'
+  note: 'The French OpenStreetMap community accepts it, see the wiki page https://wiki.openstreetmap.org/wiki/FR:OpenData . The Foundation''s page does not name this license, and its general rule asks for a permission where credit is due.'
+
+DL-DE-BY-2.0:
+  name: Datenlizenz Deutschland, attribution 2.0 (Germany)
+  url: https://www.govdata.de/dl-de/by-2-0
+  credit: [credit line, link to the license, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: the downstream attribution requirement requires obtaining special permission for use in OpenStreetMap
+  read_on: '2026-12-24'
+
+DL-DE-ZERO-2.0:
+  name: Datenlizenz Deutschland, zero 2.0 (Germany, no conditions)
+  url: https://www.govdata.de/dl-de/zero-2-0
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://wiki.openstreetmap.org/wiki/Datenquellen
+  quote: unter der OSM kompatiblen "Datenlizenz Deutschland - Zero"
+  read_on: '2026-12-24'
+  note: Said on the German page of the OSM wiki on sources of data. The Foundation's page does not name this license.
+
+LicenseRef-NLOD:
+  name: Norwegian License for Open Government Data
+  url: https://data.norge.no/nlod/no
+  credit: [credit line, link to the license, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://wiki.openstreetmap.org/wiki/NLOD
+  quote: require explicit permission from the dataset owner
+  read_on: '2026-12-24'
+
+LicenseRef-IODL-2.0:
+  name: Italian Open Data License 2.0
+  url: https://www.dati.gov.it/iodl/2.0/
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Italian Open Data License (IODL) 2.0 is compatible
+  read_on: '2026-12-24'
+
+LicenseRef-Otvorena-dozvola-HR:
+  name: Open License of Croatia
+  url: https://narodne-novine.nn.hr/clanci/sluzbeni/2017_07_67_1577.html
+  credit: [credit line, link to the license, note of changes, date of the data]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: This license is compatible
+  read_on: '2026-12-24'
+  note: Name the data set and its version in the changeset.
+
+OGL-UK-3.0:
+  name: Open Government License 3.0 (United Kingdom)
+  url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: in its 2.0 and 3.0 versions it is compatible with OpenStreetMap
+  read_on: '2026-12-24'
+
+LicenseRef-swisstopo-OGD:
+  name: Terms of use of swisstopo for free geodata (Switzerland)
+  url: https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
+  credit: [credit line]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-ZH-OGD:
+  name: Open data statement of the canton of Zürich (Switzerland)
+  url: https://www.zh.ch/de/politik-staat/opendata.html
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+  note: No condition stated, and no page of the Foundation or the wiki names it.
+
+LicenseRef-GIS-Uri-Nutzungsbestimmungen:
+  name: Terms of use for geodata of the canton of Uri (Switzerland)
+  url: https://documents.lisag.ch/PDF/Nutzungsbestimmungen/Nutzungsbestimmungen_GIS_Uri.pdf
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+  note: Naming the source is recommended, not required. No page of the Foundation or the wiki names these terms.
+
+LicenseRef-opendata-swiss-open:
+  name: Open use, label of opendata.swiss (Switzerland)
+  url: https://opendata.swiss/en/terms-of-use
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+LicenseRef-Bern-Geodaten-1.0:
+  name: Terms of use for geodata of the city of Bern (Switzerland)
+  url: https://map.bern.ch/geoportal/data/Nutzungsbedingungen_Geodaten_Stadt-Bern_1.0.pdf
+  credit: [credit line, set sentence]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-CH-BE-Geodaten:
+  name: Terms of use for geodata of the canton of Bern (Switzerland)
+  url: https://geofiles.be.ch/internet/geo/geodaten/agi-dv-nutzungsbedingungen-de.pdf
+  credit: [credit line, set sentence]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-LU-Geodaten:
+  name: Terms of use for geodata of the canton of Lucerne (Switzerland)
+  url: https://geoportal.lu.ch/nutzungsbedingungen
+  credit: [credit line, set sentence]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-Fribourg-OGD:
+  name: Open data notice of the canton of Fribourg (Switzerland)
+  url: https://maps.fr.ch/portal/sharing/rest/content/items/515e5af714864406afcb2a23966cfa6c?f=json
+  credit: [credit line]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-CH-EMBAG-10:
+  name: Swiss federal law on open data (EMBAG, article 10)
+  url: https://www.fedlex.admin.ch/eli/cc/2023/682/de
+  credit: [credit line]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-SITG-A:
+  name: Terms of use of SITG, level A (Geneva, Switzerland)
+  url: https://sitg.ge.ch/ressources/conditions-utilisation-donnees
+  credit: [credit line, note of changes, date of the data]
+  share_alike: false
+  osm_import: 'no'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: We cannot indemnify data sources against claims from third parties
+  read_on: '2026-12-24'
+  note: The user indemnifies the canton.
+
+LicenseRef-AWV-Gebruiksrecht:
+  name: Open data terms of the Flemish road agency (Belgium)
+  url: https://wegenenverkeer.be/gebruiksrecht
+  credit: [credit line, date of the data]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-Modellicentie-Gratis-Hergebruik-1.0:
+  name: Flemish model license for free re-use 1.0 (Belgium)
+  url: https://data.vlaanderen.be/id/licentie/modellicentie-gratis-hergebruik/v1.0
+  credit: [credit line]
+  share_alike: false
+  osm_import: not settled
+  basis: https://wiki.openstreetmap.org/wiki/Contributors
+  quote: various datasets under open licenses compatible with the ODbL
+  read_on: '2026-12-24'
+  note: Said of one Flemish agency, without the name of a license. The license asks for credit, for which the Foundation wants a permission.
+
+LicenseRef-EE-MaRu-open-data:
+  name: Open data license of the Estonian Land and Spatial Development Board
+  url: https://geoportaal.maaruum.ee/opendata-licence
+  credit: [credit line, link to the license, date of the data]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-ES-MITMA-reuse:
+  name: Legal notice of the Spanish Ministry of Transport
+  url: https://www.transportes.gob.es/ministerio/aviso-legal
+  credit: [credit line, date of the data]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-Zaragoza-Aviso-Legal:
+  name: Legal notice of the city of Zaragoza (Spain)
+  url: https://www.zaragoza.es/sede/portal/aviso-legal#condiciones
+  credit: [credit line, date of the data]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-La-Palma-reutilizacion:
+  name: Terms of re-use of the island council of La Palma (Spain)
+  url: https://www.arcgis.com/home/item.html?id=002f36b250f7493ca92c0c03cb2a787c
+  credit: [credit line, date of the data]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-Foroyakort-terms-2019:
+  name: Terms of use of Føroyakort (Faroe Islands), 2019
+  url: https://www.foroyakort.fo/um-foeroyakort/bruksraettur-og-treytir
+  credit: [credit line, link to the license, set sentence, date of the data]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+  note: 'Whoever passes the publisher''s data on has to pass these terms on with them. The OSM wiki''s page of contributors has a credit line for this publisher, but shows no permission: https://wiki.openstreetmap.org/wiki/Contributors'
+
+LicenseRef-Kopavogur-no-conditions:
+  name: 'Statement of Kópavogur (Iceland): no conditions on re-use'
+  url: https://www.arcgis.com/home/item.html?id=8636d7342e1841aaa33ee6016eec12f6
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+LicenseRef-INSPIRE-noConditionsApply:
+  name: '"No conditions apply", label of the European Union (INSPIRE)'
+  url: http://inspire.ec.europa.eu/metadata-codelist/ConditionsApplyingToAccessAndUse/noConditionsApply
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+OGL-Canada-2.0:
+  name: Open Government License, Canada 2.0
+  url: https://open.canada.ca/en/open-government-licence-canada
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Ontario:
+  name: Open Government License, Ontario 1.0
+  url: https://www.ontario.ca/page/open-government-licence-ontario
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Toronto:
+  name: Open Government License, Toronto
+  url: https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Alberta:
+  name: Open Government License, Alberta
+  url: https://open.alberta.ca/licence
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Winnipeg:
+  name: Open Government License, Winnipeg
+  url: https://data.winnipeg.ca/open-data-licence
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Surrey:
+  name: Open Government License, Surrey
+  url: https://opendata-surrey.hub.arcgis.com/pages/55089a19491a4fe59a41e059fd8af708
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Edmonton-1.0:
+  name: Open Government License, Edmonton
+  url: https://data.edmonton.ca/stories/s/msh8-if28
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-City-of-Calgary:
+  name: Open Government License, Calgary
+  url: https://data.calgary.ca/stories/s/Open-Calgary-Terms-of-Use/u45n-7awa
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-New-Brunswick:
+  name: Open Government License, New Brunswick
+  url: https://www.snb.ca/e/2000/data-E.html
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Vancouver:
+  name: Open Government License, Vancouver
+  url: https://opendata.vancouver.ca/pages/licence/
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-White-Rock:
+  name: Open Government License, White Rock
+  url: https://maps.whiterockcity.ca/Open%20Government%20Licence.html
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Prince-George:
+  name: Open Government License, Prince George
+  url: https://pgmapinfo.princegeorge.ca/opendata/CityofPrinceGeorge_Open_Government_License_Open_Data.pdf
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Victoria:
+  name: Open Government License, Victoria
+  url: https://opendata.victoria.ca/pages/open-data-licence
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Abbotsford:
+  name: Open Government License, Abbotsford
+  url: https://opendata-abbotsford.hub.arcgis.com/pages/city-of-abbotsford-open-data-licence
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Kamloops:
+  name: Open Government License, Kamloops
+  url: https://www.arcgis.com/home/item.html?id=32ca8d59c4634899be3ae0e10e5abdec
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-British-Columbia:
+  name: Open Government License, British Columbia 2.0
+  url: https://www2.gov.bc.ca/gov/content/data/policy-standards/data-policies/open-data/open-government-licence-bc
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Coquitlam-2.0:
+  name: Open Government License, Coquitlam
+  url: https://www.coquitlam.ca/894/Open-Government-Licence
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Burnaby-1.0:
+  name: Open Government License, Burnaby 1.0
+  url: https://data.burnaby.ca/pages/open-government-licence
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Region-of-Waterloo-2.0:
+  name: Open Government License, Region of Waterloo 2.0
+  url: https://www.regionofwaterloo.ca/government-and-council/transparency-and-accountability/open-data/
+  credit: []
+  share_alike: false
+  osm_import: 'yes'
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  quote: The following licences have been officially deemed compatible
+  read_on: '2026-12-24'
+  note: The license says that a credit is not required, and gives the words for those who want to name the region.
+
+LicenseRef-OGL-Barrie:
+  name: Open Government License, Barrie
+  url: https://www.barrie.ca/Online%20Services/PublishingImages/OpenData_Images/COB_DataLicense.pdf
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-OGL-Halifax-1.0:
+  name: Open Government License, Halifax 1.0
+  url: https://data-hrm.hub.arcgis.com/pages/open-data-licence
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-OGL-Leduc:
+  name: Open Government License, Leduc
+  url: https://services2.arcgis.com/vtWYB5FnXRIsEqCM/arcgis/rest/services/Streets/FeatureServer/0
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-OGL-Strathcona-County:
+  name: Open Government License, Strathcona County
+  url: https://opendata-strathconacounty.hub.arcgis.com/pages/licence
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-OGL-Nova-Scotia:
+  name: Open Government License, Nova Scotia
+  url: https://novascotia.ca/opendata/licence.asp
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-OGL-Kitchener:
+  name: Open Government License, Kitchener
+  url: https://www.arcgis.com/home/item.html?id=426089c5166c4f8f8f4000acb2fef840
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-OGL-Greater-Sudbury:
+  name: Open Data License, Greater Sudbury
+  url: https://www.greatersudbury.ca/city-hall/open-government/open-data/licence/
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-OGL-County-of-Grande-Prairie:
+  name: Open Government License, County of Grande Prairie
+  url: https://www.countygp.ab.ca/business-building-development/maps/open-data/open-data-licence/
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-GeoNB-ODL-1.0:
+  name: GeoNB Open Data License 1.0 (New Brunswick)
+  url: https://geonb.snb.ca/documents/license/geonb-odl_en.pdf
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-Cochrane-Open-Data-1.0:
+  name: Open Data License, Cochrane 1.0
+  url: https://geohub.cochrane.ca/pages/open-data-license-agreement
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-Durham-Region-ODL-1.0:
+  name: Open Data License, Durham Region 1.0
+  url: https://www.durham.ca/regional-government/access-to-information/open-data/
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-Peel-ODL-1.0:
+  name: Open Data License, Peel Region 1.0
+  url: https://data.peelregion.ca/pages/license
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-Saskatchewan-Unrestricted-2.0:
+  name: Unrestricted Use Data License, Saskatchewan 2.0
+  url: https://www.arcgis.com/sharing/rest/content/items/4b988b454f8c4b06900a7e24c442ee3f/data
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-OGL-Oshawa-2.0:
+  name: Open Government License, Oshawa 2.0
+  url: https://map.oshawa.ca/OpenData/Open%20Government%20Licence%20version%202.0%20-%20Oshawa.pdf
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-OGL-County-of-Oxford:
+  name: Open Government License, County of Oxford 1.0
+  url: https://webresources.oxfordcounty.ca/documents/mapping/OpenGovernmentLicence-OxfordCounty.pdf
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: Not on the Foundation's list of Canadian licenses it has looked at.
+
+LicenseRef-Open-Data-License-City-of-Grande-Prairie-1.0:
+  name: Open Data License, City of Grande Prairie 1.0
+  url: https://www.arcgis.com/home/item.html?id=6521e0dcd566477f949e0a3a289942f8
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Such variants need to be inspected
+  read_on: '2026-12-24'
+  note: 'Not on the Foundation''s list of Canadian licenses it has looked at. The OSM wiki has it as not accepted, because the name of the license is another one: https://wiki.openstreetmap.org/wiki/Canada'
+
+LicenseRef-Lethbridge-Open-Data-2.0:
+  name: Open Data License, Lethbridge 2.0
+  url: https://opendata.lethbridge.ca/pages/open-data-license
+  credit: []
+  share_alike: false
+  osm_import: 'no'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: We cannot indemnify data sources against claims from third parties
+  read_on: '2026-12-24'
+  note: The Foundation's list has version 1.0 of this license; version 2.0 asks users to indemnify the city without a limit.
+
+LicenseRef-Burlington-ToU:
+  name: Open data terms of Burlington, Ontario
+  url: https://opendata.burlington.ca/opendata-terms-of-use/City%20of%20Burlington%20-%20Open%20Data%20Terms%20of%20Use.pdf
+  credit: []
+  share_alike: true
+  with_odbl: 'no'
+  osm_import: 'no'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: Licences that can be revoked without any reason
+  read_on: '2026-12-24'
+  note: The terms also pass on to whoever gets the data.
+
+LicenseRef-London-ON-ToU:
+  name: Open data terms of London, Ontario
+  url: https://london.maps.arcgis.com/sharing/rest/content/items/e31458fd0c7e41dd9f93144a9550781d/data
+  credit: []
+  share_alike: true
+  with_odbl: 'no'
+  osm_import: 'no'
+  basis: https://wiki.openstreetmap.org/wiki/Canada
+  quote: So far incompatible (liability issues
+  read_on: '2026-12-24'
+  note: The terms pass on to whoever gets the data.
+
+PDL-Japan-1.0:
+  name: Public Data License 1.0 (Japan)
+  url: https://www.digital.go.jp/resources/open_data/public_data_license_v1.0
+  credit: [credit line, note of changes]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/PDL_Japan_and_variants
+  quote: should be reviewed for compatibility on a license by license basis
+  read_on: '2026-12-24'
+  note: The plain text of the license is on the list of compatible ones, but the Foundation wants each data set looked at for terms of its own.
+
+LicenseRef-PDL-1.0:
+  name: Public Data License 1.0 (Japan)
+  url: https://www.digital.go.jp/resources/open_data/public_data_license_v1.0
+  credit: [credit line, note of changes]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/PDL_Japan_and_variants
+  quote: should be reviewed for compatibility on a license by license basis
+  read_on: '2026-12-24'
+  note: The plain text of the license is on the list of compatible ones, but the Foundation wants each data set looked at for terms of its own.
+
+LicenseRef-JARTIC-Open-Data:
+  name: Open data terms of JARTIC (Japan)
+  url: https://www.jartic.or.jp/d/opendata/riyou_kiyaku.pdf
+  credit: [credit line, note of changes, date of the data]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+OGDL-Taiwan-1.0:
+  name: Open Government Data License 1.0 (Taiwan)
+  url: https://data.gov.tw/license
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+  note: The OSM wiki says that it can be turned into CC BY 4.0, which needs permission too.
+
+LicenseRef-KOGL-0:
+  name: Korean public data without a limit on use (type 0)
+  url: https://www.data.go.kr/ugs/selectPortalPolicyView.do
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+LicenseRef-KOGL-1:
+  name: Korea Open Government License, type 1
+  url: https://www.mcst.go.kr/kor/s_open/kogl/koglType.jsp?pTab=01
+  credit: [credit line]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-TH-GDCatalog-G0:
+  name: Open data class G0 of the Thai government catalog
+  url: https://standard.dga.or.th/wp-content/uploads/2023/11/ประกาศ-มสพร.-1-2566.pdf
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+LicenseRef-VN-Law-50-2005-QH11-Art-15:
+  name: Not under copyright, by Vietnamese law 50/2005, article 15
+  url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+  credit: [credit line]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+  note: Whether the law covers these files was not looked at by the Foundation or the wiki.
+
+LicenseRef-INEGI-Libre-Uso:
+  name: Free use terms of INEGI (Mexico)
+  url: https://www.inegi.org.mx/contenidos/inegi/doc/terminos_info.pdf
+  credit: [credit line, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+  note: The OSM wiki's page on the import of INEGI roads shows no permission.
+
+LicenseRef-Libre-Uso-MX:
+  name: Free use terms for open data (Mexico)
+  url: https://datos.pueblacapital.gob.mx/api/1/legacy-page/licencias-de-datos
+  credit: [credit line, date of the data]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-BR-Decreto-8777-2016:
+  name: Brazilian decree 8.777/2016 on open data
+  url: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm
+  credit: [credit line]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+LicenseRef-Uruguay-Datos-Abiertos-0.1:
+  name: Open Data License of Uruguay 0.1
+  url: https://catalogodatos.gub.uy/dataset/intendencia-montevideo-velocidad-promedio-vehicular-en-las-principales-avenidas-de-montevideo1
+  credit: [credit line, link to the license, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-Statistics-Botswana-Terms:
+  name: Terms of use of Statistics Botswana
+  url: https://www.statsbots.org.bw/terms-use
+  credit: [credit line]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-EG-Law-82-2002-Art-141:
+  name: Not under copyright, by Egyptian law 82/2002, article 141
+  url: https://www.wipo.int/wipolex/en/text/190001
+  credit: [credit line]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+  note: Whether the law covers these files was not looked at by the Foundation or the wiki.
+
+LicenseRef-BR-Lei-9610-1998-Art-8:
+  name: Not under copyright, by Brazil's Lei 9.610/1998, article 8
+  url: https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-normaatualizada-pl.html
+  credit: [credit line]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+  note: Whether the law covers these files was not looked at by the Foundation or the wiki.
+
+LicenseRef-KR-Copyright-Act-Art-7:
+  name: Not under copyright, by South Korea's Copyright Act, article 7
+  url: https://www.law.go.kr/lsLinkProc.do?lsClsCd=L&lsNm=%EC%A0%80%EC%9E%91%EA%B6%8C%EB%B2%95&joNo=000700&mode=11
+  credit: [credit line]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+  note: Whether the law covers these files was not looked at by the Foundation or the wiki.
+
+LicenseRef-RU-Civil-Code-Art-1259:
+  name: Not under copyright, by Russia's Civil Code, article 1259(6)
+  url: https://legalacts.ru/kodeks/GK-RF-chast-4/razdel-vii/glava-70/statja-1259/
+  credit: [credit line]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+  note: Whether the law covers these files was not looked at by the Foundation or the wiki.
+
+LicenseRef-Alaska-DOTPF:
+  name: Terms of the Alaska Department of Transportation
+  url: https://www.arcgis.com/home/item.html?id=47f2807d45454bbbb6b9cebf281205a6
+  credit: [credit line, note of changes, date of the data]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-Anaheim-Share-Adapt:
+  name: 'Statement of Anaheim: share and adapt for any purpose'
+  url: https://www.arcgis.com/home/item.html?id=424c92f21b374454a3def87119fdc276
+  credit: [credit line]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+  note: The words are those of CC BY, but no license is named.
+
+LicenseRef-Odessa-Attribution:
+  name: 'Statement of Odessa, Texas: free use with credit'
+  url: https://www.arcgis.com/home/item.html?id=bcb58c613986473eba97a9769cb4028a
+  credit: [credit line]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-Ottawa-County-GIS-Open-Data:
+  name: Open data terms of Ottawa County, Michigan
+  url: https://www.arcgis.com/home/item.html?id=80cd1e825c7a4331b11bdbff60cc5cb8
+  credit: [credit line, note of changes, date of the data]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-South-Dakota-DOT:
+  name: Data terms of the South Dakota Department of Transportation
+  url: https://www.arcgis.com/home/item.html?id=37842d8acb30417f957e6d4cc18bf05a
+  credit: [credit line, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-NJGIN-Data-Policy:
+  name: Data policy of New Jersey (NJGIN)
+  url: https://geoapps.nj.gov/njgin/documents/NJGIN_Disclaimer.pdf
+  credit: [credit line, note of changes]
+  share_alike: false
+  osm_import: needs permission
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: permission for attribution via our central "Contributors" pages needs to be obtained
+  read_on: '2026-12-24'
+
+LicenseRef-Michigan-DOT:
+  name: Terms of the Michigan Department of Transportation
+  url: https://www.arcgis.com/home/item.html?id=36cc271128884e28b8f2e361dc1322e8
+  credit: []
+  share_alike: false
+  osm_import: 'no'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: We cannot indemnify data sources against claims from third parties
+  read_on: '2026-12-24'
+  note: The user has to indemnify the publisher.
+
+LicenseRef-Oakland-County-Open-Data-Terms:
+  name: Open data terms of Oakland County, Michigan
+  url: https://www.oakgov.com/open-data-terms
+  credit: []
+  share_alike: false
+  osm_import: 'no'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: We cannot indemnify data sources against claims from third parties
+  read_on: '2026-12-24'
+  note: The user has to indemnify the publisher.
+
+LicenseRef-Springfield-MO-Use-of-Data:
+  name: Terms of Springfield, Missouri, on the use of data
+  url: https://www.springfieldmo.gov/disclaimer
+  credit: [credit line, set sentence]
+  share_alike: false
+  osm_import: 'no'
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: We cannot indemnify data sources against claims from third parties
+  read_on: '2026-12-24'
+  note: The user has to indemnify the publisher.
+
+LicenseRef-Columbia-County-WI:
+  name: Notice of Columbia County, Wisconsin
+  url: https://www.arcgis.com/home/item.html?id=47824ab24997492f8e14c88147cef2a4
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+LicenseRef-Longview-Open-Data:
+  name: 'Statement of Longview, Texas: use without restrictions'
+  url: https://gisdata-longviewtexas.hub.arcgis.com/
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+LicenseRef-Renville-Open-Data:
+  name: 'Statement of Renville County: free use, re-use and passing on'
+  url: https://hub-renvilleco.hub.arcgis.com/
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+LicenseRef-Shelby-County-911:
+  name: Terms of Shelby County 911, Tennessee
+  url: https://www.arcgis.com/home/item.html?id=6ca0a88180d14265ba87613fb48729cf
+  credit: []
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+LicenseRef-NYC-Open-Data:
+  name: New York City open data, no restrictions
+  url: https://www.nyc.gov/opendata/get-started/FAQs
+  credit: [credit line, note of changes]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+LicenseRef-NYC-Open-Data-Law:
+  name: New York City open data law
+  url: https://intro.nyc/local-laws/2012-11
+  credit: [credit line, note of changes]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  read_on: '2026-12-24'
+
+LicenseRef-OGL-Yukon-2.0:
+  name: Open Government License, Yukon 2.0
+  url: https://yukon.ca/en/your-government/open-government/open-government-licence-yukon
+  credit: [credit line, link to the license]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/OGL_Canada_and_local_variants
+  read_on: '2026-12-24'
+
+LicenseRef-LK-IP-Act-36-2003-s-8:
+  name: Not under copyright, by Sri Lanka's Intellectual Property Act 36 of 2003, section 8
+  url: https://www.wipo.int/wipolex/es/text/597541
+  credit: [credit line]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+  note: Whether the law covers these files was not looked at by the Foundation or the wiki.
+
+LicenseRef-CN-Copyright-Law-Art-5:
+  name: Not under copyright, by China's Copyright Law, article 5
+  url: https://fgw.sh.gov.cn/ys-zscq-1.3.10-h5/20241223/265389bfb11044e7997b1d2ef10d3b3c.html
+  credit: [credit line]
+  share_alike: false
+  osm_import: not settled
+  basis: https://osmfoundation.org/wiki/Licence/Licence_Compatibility
+  quote: '"PD" data is in general compatible with OpenStreetMap however care must be taken'
+  read_on: '2026-12-24'
+  note: Whether the law covers these files was not looked at by the Foundation or the wiki.

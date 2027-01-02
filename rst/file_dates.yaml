@@ -1,0 +1,3 @@
+# The dates that stand in the addresses of downloads. A config writes `${basemap_de}` in its place, so that a new edition changes one line here.
+# The records in sources/ give the address in full; a test holds them to the same date.
+basemap_de: 2026-12-23      # the files by state of basemap.de, for 11 configs of the ATKIS Basis-DLM; the newest one is linked at https://basemap.de/open-data/

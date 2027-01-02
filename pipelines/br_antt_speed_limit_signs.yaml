@@ -1,0 +1,59 @@
+# Brazil, the speed limit signs on the federal highways run by concessionaires: one point per sign. A sign tells where a limit starts, not how far it reaches.
+id: br_antt_speed_limit_signs
+
+fetch:
+  method: file
+  files:
+    signs.csv: https://dados.antt.gov.br/dataset/2243f7f7-9413-4be0-a514-3d5f2bfd36ee/resource/0e12377c-7fca-4895-88e5-d5977f502b9d/download/placas-de-velocidade-maxima-concessionarias.csv
+    dictionary.pdf: https://dados.antt.gov.br/dataset/2243f7f7-9413-4be0-a514-3d5f2bfd36ee/resource/b2865f62-2e4c-4868-a6fa-2ba84d9610ce/download/dicionario-de-dados-placa-de-velocidade-maxima-concessionarias.pdf
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://dados.antt.gov.br/dataset/sinalizacao", says: ['Creative Commons Atribuição', 'http://www.opendefinition.org/licenses/cc-by']}
+
+read: >-
+  select * exclude copy_no from (select *, row_number() over (partition by concessionaria, ano_do_pnv_snv, rodovia, km_m, tipo_de_pista, uf, municipio, sentido, direcao, latitude, longitude,
+  velocidade_regulamentada_veiculos_leves, velocidade_regulamentada_veiculos_pesados order by n) as copy_no, ST_Point(replace(longitude, ',', '.')::double, replace(latitude, ',', '.')::double) as place
+  from (select *, row_number() over () as n from read_csv('{dir}/signs.csv', delim=';', header=true, all_varchar=true, encoding='latin-1', parallel=false))) where copy_no = 1
+
+columns:
+  source_record_id: n::varchar            # the line in the file, which is also _id in the portal's table
+  road_ref: rodovia
+  route_from: replace(km_m, ',', '.')::double     # km
+  route_to: replace(km_m, ',', '.')::double
+  direction: "'one_way'"
+  year: "null"                            # the publisher names none
+  geometry: place
+
+extra:
+  state: uf
+  municipality: municipio
+  concessionaire: concessionaria
+  carriageway: "case tipo_de_pista when 'Principal' then 'main' when 'Marginal' then 'service road' end"
+  chainage_direction: "case sentido when 'Crescente' then 'increasing' when 'Decrescente' then 'decreasing' end"
+  bound: direcao
+  heavy_vehicles_kmh: try_cast(velocidade_regulamentada_veiculos_pesados as int)
+  km_reference_year: ano_do_pnv_snv
+
+tables:
+  speed_limits:
+    where: situacao = 'Ativo'
+    unit: km/h
+    value: velocidade_regulamentada_veiculos_leves
+    basis: "'posted'"
+    valid_range: [10, 120]
+
+areas: {BR: }
+
+expected:                                 # counted in the file with Python: 22,079 lines, 367 of them exact copies
+  speed_limits: {rows: select 22079 - 367}
+
+sample:
+  against: the portal's table of the same data
+  max_offset_m: 0.05
+  requests:                               # the table as the portal's own page offers it for download; the portal closes /api/ to scripts
+    signs:
+      url: https://dados.antt.gov.br/datastore/dump/0e12377c-7fca-4895-88e5-d5977f502b9d
+      params: {format: json}
+  sql: >-
+    select r->>'$[0]', r->>'$[12]', ST_Point((r->>'$[11]')::double, (r->>'$[10]')::double)
+    from (select unnest(from_json(records, '["JSON"]')) as r from read_json('{signs}', columns={records: 'JSON'}, maximum_object_size=100000000)) where r->>'$[0]' in ({ids})

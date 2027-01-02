@@ -1,0 +1,69 @@
+# Netherlands, province of Overijssel, volumes on the provincial roads: one value for each stretch between two junctions, from the counting loop that stands on it. 2025, with 2021 to 2024 beside it.
+# aadt is the mean of all seven days ("weekdag", WEEK1). The working day (WERK1) is about 1.1 times as high and stands in extra, and so do the lorries, which the province gives for working days only.
+# From "elektronische meetlussen op provinciale wegvakken buiten de bebouwde kom", loops outside the towns, turned into means of the year (the province's metadata).
+# The page makes the file on request, so a person downloaded the zip at the `by_hand` page into raw/nl_ov_verkeersintensiteit/by_hand/ (2026-12-23). State of 2026-03-02.
+# 18 of the 238 stretches carry the publisher's own note that the road's kilometre posts matched only in part (extra.location_note): there the line can be shorter than the stretch (at Wesepe, N348, 21 m of 1.2 km).
+id: nl_ov_verkeersintensiteit
+extensions: [sqlite_scanner]
+
+fetch:
+  method: file
+  by_hand: https://download.geoportaaloverijssel.nl/download/vector/fa245d5c-1da4-4086-aa16-f8d847567dc3
+  files:
+    volumes.zip: "file://$RST_DATA/raw/nl_ov_verkeersintensiteit/by_hand/98f61c1b-e3ec-415e-80ab-d39826f84cbb.zip"
+
+unpack: [volumes.zip]
+
+licence_evidence:                         # the province's own metadata, in the zip beside the data
+  leesmij.xml: {in_raw: "NL/volumes.zip#leesmij.xml", says: ['https://creativecommons.org/publicdomain/zero/1.0/deed.nl', 'Geen gebruiksbeperkingen']}
+
+read: >-
+  select * exclude SHAPE, ST_Transform(SHAPE::geometry, 'EPSG:28992', 'EPSG:4326') as line from ST_Read('{unpacked}/B22_Verkeersintensiteit_op_provinciale_wegen.gpkg')
+
+columns:
+  source_record_id: MEETCODE
+  road_name: nullif(trim(WEGVAK), '')     # from junction to junction
+  road_ref: nullif(trim(WEGNR), '')
+  route_id: nullif(trim(WEGNR), '')
+  route_from: HMPVAN                      # kilometre posts
+  route_to: HMPTOT
+  length_source_m: round(LENGTE * 1000)
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  functional_class: "'provincial_road'"
+  year: "'2025'"
+  geometry: line
+
+flags:
+  place_doubtful: LOC_ERROR <> 'NO ERROR'
+
+tables:
+  traffic:
+    where: WEEK1 > 0
+    unit: vehicles/day
+    value: round(WEEK1)::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 300000]
+    extra:
+      counter_km: MEETPUNT
+      working_day: round(WERK1)
+      trucks_working_day: round(VRACHT1)
+      trucks_pct_working_day: round(100 * PERCVR1, 1)
+      aadt_2024: nullif(round(WEEK2), 0)
+      aadt_2023: nullif(round(WEEK3), 0)
+      aadt_2022: nullif(round(WEEK4), 0)
+      aadt_2021: nullif(round(WEEK5), 0)
+      location_note: nullif(LOC_ERROR, 'NO ERROR')
+
+areas: {NL: }
+
+expected:                                 # counted with Python's sqlite3 in the GeoPackage
+  traffic: {rows: select 238}
+
+sample:
+  against: the values in the GeoPackage read as an SQLite table, not with GDAL (one download by hand); the line is from the same file
+  max_offset_m: 0.05
+  sql: >-
+    select s.MEETCODE, s.WEEK1::double::int::varchar, ST_Transform(g.SHAPE::geometry, 'EPSG:28992', 'EPSG:4326')
+    from sqlite_scan('{unpacked}/B22_Verkeersintensiteit_op_provinciale_wegen.gpkg', 'B22_Verkeersintensiteit_op_provinciale_wegen') s
+    join ST_Read('{unpacked}/B22_Verkeersintensiteit_op_provinciale_wegen.gpkg') g on g.MEETCODE = s.MEETCODE where s.MEETCODE in ({ids})

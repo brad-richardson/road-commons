@@ -1,0 +1,92 @@
+# PREPARED, and on hold like us_va_vgin_vdot_speed, whose file it is: the server's robots.txt closes /Download/ and the publisher's link says /download/. The owner decides, see ASKS.md, section 3.
+# Virginia Road Centerlines, 2026 Q4, the road itself: lanes, kind of pavement and widths from the columns of the state's transport department (VDOT_*). The 2016 data standard (OTH 703-00)
+# has them in a table of their own, VDOT_ATTRIBUTE ("Lane Count", "Pavement Type Code", "Surface Width", "Pavement Width"), tied to the lines by the "Unique centerline ID from VDOT"; the column
+# that is partly Navteq's, SPEED_MPH, belongs to the lines of the local governments and is never read. source_record_id is the same as in us_va_vgin_vdot_speed.
+id: us_va_vgin_vdot_speed_attributes
+
+fetch:
+  method: file
+  files:
+    VirginiaRoadCenterline.shp.zip: https://vginmaps.vdem.virginia.gov/download/BaseMapData/SHP/VirginiaRoadCenterline.shp.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.arcgis.com/sharing/rest/content/items/cd9bed71346d4476a0a08d3685cb36ae?f=json", says: ['https://creativecommons.org/publicdomain/zero/1.0/', 'VirginiaRoadCenterline.shp.zip']}
+
+read: >-
+  select * exclude (SPEED_MPH), coalesce(VDOT_RCAT, '') like '%RMP' as ramp, ONE_WAY in ('FT', 'TF') as one_side, ST_Transform(geom, 'EPSG:3968', 'EPSG:4326') as line
+  from ST_Read('/vsizip/{dir}/VirginiaRoadCenterline.shp.zip/VirginiaRoadCenterline.shp')
+
+columns:
+  source_record_id: RCL_ID::bigint::varchar
+  county: MFIPS                           # county or independent city that maintains the line
+  road_name: ST_FULL
+  road_ref: >-
+    case VDOT_RCAT when 'IS' then 'I-' when 'USPRI' then 'US-' when 'STPRI' then 'VA-' when 'SEC' then 'SR-' end || VDOT_RNUM
+  route_id: trim(VDOT_RNAM)
+  direction: "case ONE_WAY when 'B' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  road_type: "case when ramp or MTFCC = 'S1630' then 'ramp' when one_side then 'one_way' when ONE_WAY = 'B' then 'two_way' end"
+  functional_class: >-
+    case VDOT_FC when 'INT' then 'interstate' when 'OFE' then 'other_freeway_expressway' when 'OPA' then 'other_principal_arterial'
+    when 'MIA' then 'minor_arterial' when 'MAC' then 'major_collector' when 'MIC' then 'minor_collector' when 'LOC' then 'local' end
+  functional_class_original: VDOT_FC
+  geometry: line
+
+flags:
+  unit_unclear: "coalesce(greatest(VDOT_SWM, VDOT_PWM) > 0, false)"   # no unit in the data standard; read as feet, see below
+
+tables:
+  road_attributes:
+    attributes:
+      # A two-way line has the lanes of both directions; one side of a divided road, a ramp or a one-way street its own.
+      lanes:
+        value: "case when ONE_WAY = 'B' then nullif(VDOT_LC, 0)::int end"
+        valid_range: [1, 16]
+      lanes_forward:
+        value: "case when ONE_WAY = 'FT' then nullif(VDOT_LC, 0)::int end"
+        valid_range: [1, 12]
+      lanes_backward:
+        value: "case when ONE_WAY = 'TF' then nullif(VDOT_LC, 0)::int end"
+        valid_range: [1, 12]
+      # The codes are explained nowhere we could read. So they stay as they are in `surface_original`, and ours is empty. By their usual meaning BIT is bituminous, JRC and CRC jointed and continuously reinforced concrete, and UNP unpaved.
+      surface:
+        value: "nullif(trim(VDOT_PTYP), '')"
+        codes: {}
+      # "Surface Width", without a unit: 24 on an interstate side of two lanes and 36 on one of three, so feet of the lanes. "Pavement Width" is the same or more: with paved shoulders.
+      carriageway_width_m:
+        value: "nullif(VDOT_SWM, 0)::int"
+        unit: ft
+        valid_range: [6, 200]
+      paved_width_m:
+        value: "nullif(VDOT_PWM, 0)::int"
+        unit: ft
+        valid_range: [6, 200]
+    extra:
+      route_category: VDOT_RCAT               # IS interstate, USPRI and STPRI primary, SEC secondary, UMS and STR city streets
+      divided_road: case when DUAL_CW = 'Y' then true end
+
+areas: {US-VA: }
+
+expected:                                 # counted in the table of the shapefile alone, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from ST_Read('/vsizip/{dir}/VirginiaRoadCenterline.shp.zip/VirginiaRoadCenterline.shp') where (case when ONE_WAY = 'B' then nullif(VDOT_LC, 0)::int end) is not null or (case when ONE_WAY = 'FT' then nullif(VDOT_LC, 0)::int end) is not null or (case when ONE_WAY = 'TF' then nullif(VDOT_LC, 0)::int end) is not null or nullif(trim(VDOT_PTYP), '') is not null or nullif(VDOT_SWM, 0)::int is not null or nullif(VDOT_PWM, 0)::int is not null
+    values:
+      lanes: >-
+        select count(case when ONE_WAY = 'B' then nullif(VDOT_LC, 0)::int end) from ST_Read('/vsizip/{dir}/VirginiaRoadCenterline.shp.zip/VirginiaRoadCenterline.shp')
+      lanes_forward: >-
+        select count(case when ONE_WAY = 'FT' then nullif(VDOT_LC, 0)::int end) from ST_Read('/vsizip/{dir}/VirginiaRoadCenterline.shp.zip/VirginiaRoadCenterline.shp')
+      lanes_backward: >-
+        select count(case when ONE_WAY = 'TF' then nullif(VDOT_LC, 0)::int end) from ST_Read('/vsizip/{dir}/VirginiaRoadCenterline.shp.zip/VirginiaRoadCenterline.shp')
+      surface: >-
+        select count(nullif(trim(VDOT_PTYP), '')) from ST_Read('/vsizip/{dir}/VirginiaRoadCenterline.shp.zip/VirginiaRoadCenterline.shp')
+      carriageway_width_m: >-
+        select count(nullif(VDOT_SWM, 0)::int) from ST_Read('/vsizip/{dir}/VirginiaRoadCenterline.shp.zip/VirginiaRoadCenterline.shp')
+      paved_width_m: >-
+        select count(nullif(VDOT_PWM, 0)::int) from ST_Read('/vsizip/{dir}/VirginiaRoadCenterline.shp.zip/VirginiaRoadCenterline.shp')
+
+sample:
+  against: the publisher's file read again (there is no second open copy)
+  max_offset_m: 0.01
+  sql: >-
+    select RCL_ID::bigint::varchar, concat_ws('; ', 'lanes=' || case when ONE_WAY = 'B' then nullif(VDOT_LC, 0)::int end, 'lanes_forward=' || case when ONE_WAY = 'FT' then nullif(VDOT_LC, 0)::int end, 'lanes_backward=' || case when ONE_WAY = 'TF' then nullif(VDOT_LC, 0)::int end, 'surface=' || nullif(trim(VDOT_PTYP), ''), 'carriageway_width=' || nullif(VDOT_SWM, 0)::int, 'paved_width=' || nullif(VDOT_PWM, 0)::int), ST_Transform(geom, 'EPSG:3968', 'EPSG:4326') from ST_Read('/vsizip/{dir}/VirginiaRoadCenterline.shp.zip/VirginiaRoadCenterline.shp')
+    where RCL_ID::bigint::varchar in ({ids})

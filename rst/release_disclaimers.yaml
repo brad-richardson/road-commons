@@ -1,0 +1,114 @@
+# Publishers with words of their own on warranty or liability, such as a disclaimer, and the page that has them. A release puts the link into metadata.json, LICENSE.txt, ATTRIBUTION.md, SOURCES.csv and the metadata of each table:
+# CC BY 4.0, section 3(a)(1)(A), asks to keep such a notice where the publisher gave one. Found by `python -m rst.disclaimers <list>`, which looks for the words in the saved copies of the terms, and read one by one.
+# The disclaimer inside the text of a common license (Creative Commons, OGL-UK, DL-DE, Etalab) needs no entry: `license_url` leads to it.
+pages:
+  africa_wb_aicd_road_attributes: https://datacatalog.worldbank.org/public-licenses
+  ar_provincial_roads_surface: https://datacatalog.worldbank.org/public-licenses
+  at_gip_attributes: https://www.gip.gv.at/assets/downloads/datensatz_beschreibung2604.pdf
+  at_gip_ogd: https://www.gip.gv.at/assets/downloads/datensatz_beschreibung2604.pdf
+  au_nt_palmerston_road_segments: https://www.arcgis.com/home/item.html?id=857e65b1c37b465f83d4ade41e426c00
+  au_qld_gold_coast_traffic_counts: https://www.arcgis.com/home/item.html?id=58e68b12ad274dad928f835d3b8a7de3
+  au_tas_hobart_road_centre_lines: https://www.arcgis.com/home/item.html?id=22ff6fa713bb452c975e4c78202ce1cf
+  au_vic_speed_zones: https://opendata.transport.vic.gov.au/dataset/speed-zones
+  au_wa_legal_speed_limits: https://catalogue.data.wa.gov.au/dataset/mrwa-legal-speed-limits
+  au_wa_legal_speed_zones: https://www.arcgis.com/home/item.html?id=8d005d885ab749b9a90a185c1e4d303c
+  au_wa_perth_road_seal: https://catalogue.data.wa.gov.au/dataset/mrwa-legal-speed-limits
+  be_la_louviere_voiries: https://www.odwb.be/terms/terms-and-conditions/
+  ca_ab_edmonton_speed_zones: https://data.edmonton.ca/d/6vjs-shqe
+  ca_ab_leduc_streets: https://www.arcgis.com/home/item.html?id=100e82c285c04acb911af68c03bd673f
+  ca_ab_strathcona_county_roads: https://opendata-strathconacounty.hub.arcgis.com/pages/licence
+  ca_ab_traffic_volumes: https://www.arcgis.com/home/item.html?id=b0db49d4d46e4104b90bf056fb3921d7
+  ca_bc_abbotsford_road_centre_lines: https://opendata-abbotsford.hub.arcgis.com/pages/city-of-abbotsford-open-data-licence
+  ca_bc_abbotsford_road_width: https://opendata-abbotsford.hub.arcgis.com/pages/city-of-abbotsford-open-data-licence
+  ca_bc_kamloops_streets: https://www.arcgis.com/home/item.html?id=32ca8d59c4634899be3ae0e10e5abdec
+  ca_bc_kamloops_streets_attributes: https://www.arcgis.com/home/item.html?id=32ca8d59c4634899be3ae0e10e5abdec
+  ca_bc_surrey_road_centrelines: https://opendata-surrey.hub.arcgis.com/pages/55089a19491a4fe59a41e059fd8af708
+  ca_nb_nbrn: https://geonb.snb.ca/documents/license/geonb-odl_en.pdf
+  ca_ns_halifax_speed_limits: https://data-hrm.hub.arcgis.com/pages/open-data-licence
+  ca_ns_halifax_traffic_studies: https://data-hrm.hub.arcgis.com/pages/open-data-licence
+  ca_on_barrie_road_segment_aadt: https://www.arcgis.com/home/item.html?id=1bc1a28dee2e493d9a4eb245277a128b
+  ca_on_barrie_traffic: https://www.arcgis.com/home/item.html?id=63470ecaa72541efb081c1493e25f996
+  ca_on_orn_attributes: https://www.ontario.ca/page/open-government-licence-ontario
+  ca_on_orn_speed_limit: https://www.ontario.ca/page/open-government-licence-ontario
+  ca_on_toronto_midblock: https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/
+  ca_qc_montreal_speed_limits: https://www.donneesquebec.ca/recherche/dataset/vmtl-limites-vitesse
+  ca_qc_mtmd_aadt: https://www.donneesquebec.ca/recherche/dataset/debit-de-circulation
+  ca_qc_rqrr: https://www.donneesquebec.ca/recherche/dataset/referentiel-quebecois-du-reseau-routier
+  ca_statcan_nrn: https://open.canada.ca/en/open-government-licence-canada
+  ca_statcan_nrn_attributes: https://open.canada.ca/en/open-government-licence-canada
+  ch_sg_stgallen_miv: https://daten.stadt.sg.ch/terms/terms-and-conditions/
+  ch_swisstopo_tlm3d_roads: https://www.geo.admin.ch/en/general-terms-of-use-fsdi
+  ch_ur_geschwindigkeit: https://documents.lisag.ch/PDF/Nutzungsbestimmungen/Nutzungsbestimmungen_GIS_Uri.pdf
+  ch_zh_signalisierte_geschwindigkeit: https://www.zh.ch/de/politik-staat/opendata.html
+  ch_zh_stadt_verkehrszaehlung_miv: https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031
+  ch_zh_verkehrsmessstellen: https://www.zh.ch/de/politik-staat/opendata.html
+  fi_digiroad_attributes: https://www.digitraffic.fi/en/terms-of-service/
+  fi_digiroad_nopeusrajoitus: https://www.digitraffic.fi/en/terms-of-service/
+  fr_ain_trafics: https://www.arcgis.com/home/item.html?id=de0be83a674f460694558b4d623d4fc0
+  gt_ign_roads_surface: https://datacatalog.worldbank.org/public-licenses
+  ie_westmeath_road_width: https://www.arcgis.com/home/item.html?id=4fd3d25b8f784da88ac3e5c53441a6a9
+  is_vegagerdin_slitlag: https://www.vegagerdin.is/vegagerdin/gagnasafn/vefthjonustur/terms-and-conditions
+  it_sardegna_dbgt_strade: https://www.sardegnageoportale.it/documentazione/notelegali/
+  jp_aioi_city_roads: https://www.digital.go.jp/resources/open_data/public_data_license_v1.0
+  jp_atsugi_city_roads: https://odcs.bodik.jp/142123/tos/
+  jp_jartic_traffic_regulations: https://www.jartic.or.jp/d/opendata/riyou_kiyaku.pdf
+  jp_mlit_road_census_2021: https://www.digital.go.jp/resources/open_data/public_data_license_v1.0
+  jp_sapporo_city_roads: https://data.pf-sapporo.jp/tos/
+  ke_wb_roads: https://datacatalog.worldbank.org/public-licenses
+  lt_vialietuva_attributes: https://maps.eismoinfo.lt/portal/apps/sites/#/npp/pages/rights
+  mx_inegi_entorno_urbano_2020: https://www.inegi.org.mx/contenidos/inegi/doc/terminos_info.pdf
+  mx_inegi_rnc_2026: https://www.inegi.org.mx/contenidos/inegi/doc/terminos_info.pdf
+  mz_wb_roads_traffic_1994: https://datacatalog.worldbank.org/public-licenses
+  ni_mti_road_inventory_surface: https://datacatalog.worldbank.org/public-licenses
+  no_nvdb_attributes: https://data.norge.no/nlod/no
+  no_nvdb_fartsgrense: https://data.norge.no/nlod/no
+  no_nvdb_trafikkmengde: https://data.norge.no/nlod/no
+  nz_auckland_carriageway_width: https://www.arcgis.com/home/item.html?id=a204ffd92f7546e898402e064bda6609
+  tw_expressway_speed_limits: https://data.gov.tw/license
+  tw_taipei_road_speed_limits: https://data.gov.tw/license
+  uk_dft_aadf: https://roadtraffic.dft.gov.uk/downloads
+  uk_nh_pams_network_lanes: https://www.data.gov.uk/dataset/64df0f9e-cb98-4413-a88c-31dc55dd75f0/hapms
+  us_blm_public_roads_attributes: https://www.arcgis.com/home/item.html?id=f94999eb674d4085be0c86729fe4a151
+  us_co_cdot_local_roads_attributes: https://www.arcgis.com/home/item.html?id=f031695aeaeb42a0b86e4887108d03c8
+  us_co_jefferson_county_traffic_counts: https://www.arcgis.com/home/item.html?id=60e9a0490fff4c07a83aa821ec86c73c
+  us_draper_ut_streets: https://www.arcgis.com/home/item.html?id=6045d8af0ac94f418df1071c6e471ff1
+  us_fhwa_hpms_2024: https://github.com/FHWA/HPMS/blob/main/HPMS_Metadata/2024/README_2024_HPMS_All.md
+  us_fhwa_hpms_2024_attributes: https://github.com/FHWA/HPMS/blob/main/HPMS_Metadata/2024/README_2024_HPMS_All.md
+  us_fhwa_hpms_2024_traffic: https://github.com/FHWA/HPMS/blob/main/HPMS_Metadata/2024/README_2024_HPMS_All.md
+  us_fhwa_hpms_2025: https://github.com/FHWA/HPMS/blob/main/HPMS_Metadata/2025/README_2025_HPMS_All.md
+  us_fhwa_hpms_2025_attributes: https://github.com/FHWA/HPMS/blob/main/HPMS_Metadata/2025/README_2025_HPMS_All.md
+  us_jefferson_county_wa_roads: https://www.arcgis.com/home/item.html?id=0e0cd70023b240568f1a8d1b277bcc97
+  us_ky_kytc_all_roads: https://www.arcgis.com/home/item.html?id=6202f8469aeb435cbf110e6fc484ac8c
+  us_ky_kytc_all_roads_attributes: https://www.arcgis.com/home/item.html?id=6202f8469aeb435cbf110e6fc484ac8c
+  us_minneapolis_mn_street_pavement: https://www.arcgis.com/home/item.html?id=02bfab32c2ff40c1b5692f9ab816820f
+  us_napa_county_ca_roads: https://www.arcgis.com/home/item.html?id=672af75a8edb4f3288efd41f092e3aae
+  us_nps_great_smoky_mountains_roads: https://www.arcgis.com/home/item.html?id=cbe5d107b9bf451fa9e1ca903d7a9f48
+  us_santa_ana_ca_streets: https://www.arcgis.com/home/item.html?id=14b8f79f6ea5457bbd223a21e8e53766
+  us_tn_tdot_road_description: https://www.arcgis.com/home/item.html?id=500e65397304406dbc6cc6a8e4b89af8
+  us_tn_tdot_road_geometrics: https://www.arcgis.com/home/item.html?id=552d7e444d6941a58cfe699c6b4e2671
+  us_wake_county_nc_streets: https://www.arcgis.com/home/item.html?id=3d28e04feaa34079bfb8fc1efc88a0e0
+  za_wb_roads_surface: https://datacatalog.worldbank.org/public-licenses
+# The words are in a saved copy, but the publisher has no disclaimer of its own there.
+none:
+  ar_salta_provincial_roads: the words of the Creative Commons license
+  au_qld_gold_coast_road_segments: a link at the foot of the website, about the website
+  au_qld_traffic_census: a link at the foot of the website, about the website
+  au_vic_historical_aadt: a link at the foot of the website, about the website
+  de_be_basis_dlm: another meaning of the word
+  de_be_fahrbahn_2014: another meaning of the word
+  de_bw_basis_dlm: another meaning of the word
+  de_by_basis_dlm: another meaning of the word
+  de_by_ways_basis_dlm: another meaning of the word
+  de_rp_basis_dlm: a link in the menu of the website, to a page that was not saved
+  dk_vejle_geodanmark_vejmidte: another meaning of the word
+  es_vc_red_caminos: another meaning of the word
+  pe_mtc_national_road_attributes: the words of the Open Data Commons license
+  se_nvdb_hastighetsgrans: the words of the Creative Commons dedication
+  se_nvdb_slitlager: the words of the Creative Commons dedication
+  se_nvdb_vagbredd: the words of the Creative Commons dedication
+  se_trafikverket_adt: the words of the Creative Commons dedication
+  se_trafikverket_korfalt: the words of the Creative Commons dedication, and another meaning of the word
+  sk_ssc_road_attributes: another meaning of the word
+  us_college_station_tx_streets: the words of the Creative Commons license
+  us_ky_aadt: a link at the foot of the website, about the website
+  us_sandy_springs_streets: the words of the Creative Commons license

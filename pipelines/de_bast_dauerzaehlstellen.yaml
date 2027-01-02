@@ -1,0 +1,88 @@
+# Germany, permanent traffic counters on motorways and federal roads: the publisher's yearly table for 2025 ("Jahreswerte", Jawe2025.csv), one point per station that has a mean of the year.
+# What the columns mean stands in the publisher's report on the same yearly evaluation, "Verkehrsentwicklung auf Bundesfernstraßen 2016" (BASt, Heft V 323, chapters 2, 3 and 6, https://bast.opus.hbz-nrw.de/frontdoor/deliver/index/docId/2311/file/V323_Internet%20PDF.pdf),
+# which says that the digital data should be used together with it. The description that belongs to the file of 2025 is on bast.de, which asks scripts for a captcha, so it was not read. The short names Bus, LoA and Lzg are those of the publisher's description of the count of 2021 (de_bast_svz_2021).
+# DTV_Kfz_MobisSo: all motor vehicles, all days of the year. vT: days on which every hour was counted plausibly. Gaps are often filled by the publisher with estimates (3.2 and 6.2.1 of the report), and the file does not say at which stations: 1,591 of 1,592 have fewer than 365 such days, half of them 316 or fewer, 84 under half a year. `few_days` marks those with less than 90.
+# HEAVY VEHICLES: at devices that tell 8+1 or 5+1 classes the publisher's SV is buses and lorries over 3.5 t. At devices with two classes (Erf_Art 2) the report says that the group is "Lkw-ähnliche Kfz", which has cars with trailers in it too, so there the number is `aadt_truck_like` and never `aadt_heavy`.
+# Not taken, as no text of the publisher that we could read explains them: Maut_SID, Geo_Sequ, DTA_SV, fA_SV, qBm_SV, B_anno_SV. Abschnitt_Ast, Station and Ausrichtung are not explained either and stand in `extra` under the publisher's names. Design hours, curve types and noise figures are explained and left out.
+# 770 of 2,362 stations have no mean for 2025 and are left out; the file says why (data problems 564, roadworks 97, out of order 88, ...).
+id: de_bast_dauerzaehlstellen
+
+fetch:
+  method: file
+  by_hand: https://www.bast.de/dauerzaehlstellen
+  files:
+    Jawe2025.csv: "file://$RST_DATA/raw/de_bast_dauerzaehlstellen/by_hand/Jawe2025.csv"
+
+licence_evidence:                         # the offer is drawn by a script and says nothing to a program: this is the note of the person who read it, not a copy of the page
+  mobilithek_license_note.txt: {by_hand: "https://mobilithek.info/offers/573280210227470336", file: "file://$RST_DATA/raw/de_bast_dauerzaehlstellen/by_hand/mobilithek_license_note_20261224.txt", read_on: 2026-12-24, says: ['Jawe2025.csv', 'Creative Commons Attribution 4.0 International (CC BY 4.0)']}
+
+read: >-
+  select * from read_csv('{dir}/Jawe2025.csv', delim=';', header=true, all_varchar=true, encoding='latin-1', quote='', null_padding=true) where DZ_Nr is not null
+
+columns:
+  source_record_id: DZ_Nr                 # "BASt-Nummer der Zählstelle"
+  county: Land_Nr                         # number of the state, 1 to 16
+  road_ref: Str_Kl || ' ' || Str_Nr || coalesce(Str_Zus, '')
+  direction: "'both'"                     # Q, "Gesamtquerschnitt (Summe beider Fahrtrichtungen)"
+  functional_class: case Str_Kl when 'A' then 'autobahn' when 'B' then 'bundesstrasse' end
+  functional_class_original: Str_Kl
+  year: "'2025'"                          # in the name of the file and in its remarks
+  geometry: ST_Point(replace(Koor_WGS84_E, ',', '.')::double, replace(Koor_WGS84_N, ',', '.')::double)
+
+extra:
+  station_name: DZ_Name
+  map_sheet: trim(TK_Nr)                  # of the map 1:25,000; with the station's number it is the key of the count sections in de_bast_svz_2021
+  road_km: replace(Betriebs_km, ',', '.')::double
+  lanes: Anz_Fs_Q::int                    # both ways together
+  direction_1_to: Nahziel_Ri1             # the near destination, "zur Lagebestimmung (zwischen)"
+  direction_2_to: Nahziel_Ri2
+  direction_1_to_far: Fernziel_Ri1
+  direction_2_to_far: Fernziel_Ri2
+  direction_1_compass: Hi_Ri1             # N, O (east), S, W
+  direction_2_compass: Hi_Ri2
+  vehicle_classes: Erf_Art                # classes that the device tells apart: 8+1, 5+1, 2 or 1
+  days_counted_in_full: vT_MobisSo::int
+  note: Anmerkungen
+  abschnitt_ast: Abschnitt_Ast
+  station: replace(Station, ',', '.')::double
+  ausrichtung: Ausrichtung
+
+flags:
+  few_days: vT_MobisSo::int < 90
+  affected_by_construction: Anmerkungen like '%Baustelle%'
+  data_problems: Anmerkungen like '%Datenprobleme%'
+
+tables:
+  traffic:
+    where: DTV_Kfz_MobisSo_Q is not null
+    unit: vehicles/day
+    value: replace(DTV_Kfz_MobisSo_Q, '.', '')      # 110.877 is 110,877
+    basis: "'counted'"
+    valid_range: [1, 500000]
+    columns:                              # the two directions added up; only at devices with 8+1 or 5+1 classes
+      aadt_single_unit: replace(DTV_Bus_Ri1, '.', '')::double + replace(DTV_Bus_Ri2, '.', '')::double + replace(DTV_LoA_Ri1, '.', '')::double + replace(DTV_LoA_Ri2, '.', '')::double
+      aadt_combination: replace(DTV_Lzg_Ri1, '.', '')::double + replace(DTV_Lzg_Ri2, '.', '')::double
+    extra:
+      aadt_direction_1: replace(DTV_Kfz_MobisSo_Ri1, '.', '')::int
+      aadt_direction_2: replace(DTV_Kfz_MobisSo_Ri2, '.', '')::int
+      aadt_heavy: case when Erf_Art in ('8+1', '5+1') then replace(DTV_SV_MobisSo_Q, '.', '')::int end
+      aadt_heavy_direction_1: case when Erf_Art in ('8+1', '5+1') then replace(DTV_SV_MobisSo_Ri1, '.', '')::int end
+      aadt_heavy_direction_2: case when Erf_Art in ('8+1', '5+1') then replace(DTV_SV_MobisSo_Ri2, '.', '')::int end
+      aadt_truck_like: case when Erf_Art = '2' then replace(DTV_SV_MobisSo_Q, '.', '')::int end
+      aadt_truck_like_direction_1: case when Erf_Art = '2' then replace(DTV_SV_MobisSo_Ri1, '.', '')::int end
+      aadt_truck_like_direction_2: case when Erf_Art = '2' then replace(DTV_SV_MobisSo_Ri2, '.', '')::int end
+      aadt_weekday_school_term: replace(DTV_Kfz_W_Q, '.', '')::int      # Monday to Saturday outside the state's school holidays
+      aadt_weekday_holidays: replace(DTV_Kfz_U_Q, '.', '')::int         # Monday to Saturday in them
+      aadt_sunday: replace(DTV_Kfz_S_Q, '.', '')::int                   # and public holidays
+
+areas: {DE: }
+
+expected:                                 # lines with a DTV_Kfz_MobisSo_Q, counted with Python's csv
+  traffic: {rows: select 1592}
+
+sample:
+  against: the same file (one download by hand), cut into fields without a CSV reader, and the point from the publisher's other pair of coordinates, UTM in whole metres
+  max_offset_m: 1
+  sql: >-
+    select f[2], replace(f[22], '.', ''), ST_Transform(ST_Point(replace(f[157], '.', '')::double, replace(f[158], '.', '')::double), 'EPSG:25832', 'EPSG:4326')
+    from (select string_split(line, ';') as f from read_csv('{dir}/Jawe2025.csv', delim='~', header=false, quote='', encoding='latin-1', columns={'line': 'VARCHAR'})) where len(f) = 255 and f[2] in ({ids})

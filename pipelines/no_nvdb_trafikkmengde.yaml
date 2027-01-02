@@ -1,0 +1,94 @@
+# Norway, road database NVDB, object type 540 Trafikkmengde (traffic volume), as valid on 21 December 2026. What the numbers and
+# words mean: https://nvdbapiles.atlas.vegvesen.no/datakatalog/api/v1/vegobjekttyper/540?inkluder=alle
+id: no_nvdb_trafikkmengde
+
+fetch:
+  method: nvdb
+  url: https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter
+  page_rows: 800                          # the server's own maximum
+  params: {tidspunkt: "2026-12-21", inkluder: "metadata,egenskaper,lokasjon,vegsegmenter"}
+  layers: {volumes: 540}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  nvdb.html: {url: "https://dataut.vegvesen.no/dataset/nasjonal-vegdatabank", says: ['Nasjonal vegdatabank (NVDB)', 'Norsk lisens for offentlige data (NLOD)', 'https://data.norge.no/nlod/no']}
+  nvdb_les.html: {url: "https://dataut.vegvesen.no/dataservice/nvdb-les-nasjonal-vegdatabank", says: ['NVDB Les (Nasjonal vegdatabank)', 'Norsk lisens for offentlige data (NLOD)']}
+  nlod.html: {url: "https://data.norge.no/nlod/no", says: ['å kopiere og tilgjengeliggjøre', 'å benytte datasettet kommersielt', 'at du navngir lisensgiver']}
+
+converter: rst.nvdb                       # one row per object
+properties: {volume: 4623, long_vehicles: 4624, for_year: 4621, method: 4625, both_ways: 12083}
+read: select 1                            # the converter reads the pages
+
+columns:
+  source_record_id: object_id::varchar
+  county: municipality                    # municipality number; the first two digits are the county
+  road_name: road_names[1]                # the others, if any, are in extra
+  road_ref: case when category in ('E', 'R', 'F') then case category when 'E' then 'E' when 'R' then 'Rv' else 'Fv' end || number end
+  route_id: reference                     # road system reference of the longest piece
+  # "Ja" (yes): the sum of both directions. One-way roads, and divided roads where each carriageway has its own volume, have one;
+  # the converter draws those in the direction of the traffic.
+  direction: case when both_ways = 'Ja' then 'both' when one_side then 'forward' when both_ways like 'Nei%' then 'one_way' else 'unknown' end
+  # one_way and two_way by the lane codes of the road link (`feltoversikt`): odd numbers for lanes along the link, even ones against it, as the specification of object type 616 says ("Det brukes oddetall på felt som går med
+  # lenkeretningen, og partall på kjørefelt mot lenkeretningen", seen only in a search engine's extract of www.vegvesen.no/nvdb/datakatalog/eksport/produktspesifikasjon/616.pdf, which is closed to scripts).
+  road_type: case when phase in ('A', 'P') then 'unbuilt' when way = 'Rampe' then 'ramp' when one_way is not null then 'one_way' when way <> 'Bilferje' and lanes_both_ways then 'two_way' end
+  functional_class: >-
+    case category when 'E' then 'european' when 'R' then 'national' when 'F' then 'county' when 'K' then 'municipal' when 'P' then 'private'
+    when 'S' then 'forest' end
+  functional_class_original: nullif(category, 'none')
+  length_source_m: length_m               # sum of the road pieces; the publisher's own total repeats lanes and directions
+  year: for_year
+  geometry: geom
+
+extra:
+  way_type: case when way <> 'Enkel bilveg' then way end   # the publisher's word; left out for an ordinary road
+  road_class_m: by_category::varchar      # metres per class, where a row lies on several
+  carriageway: case when carriageway <> 'Nei' then carriageway end   # Med or Mot (along or against the numbering) on divided roads
+  other_road_names: case when len(road_names) > 1 then road_names[2:]::varchar end
+  link_positions: array_to_string(placements, ' ')         # from-to@road link
+  valid_from: valid_from
+
+flags:
+  unbuilt: coalesce(phase in ('A', 'P'), false)
+  ferry: coalesce(way = 'Bilferje', false)
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: volume
+    # Counted: continuous or periodic counts, toll stations, ferry records, the traffic data system and counts of undocumented
+    # quality. Estimated: statistics, experience, judgement, counts mixed with judgement, derived. The word itself is in extra.
+    basis: >-
+      case when method in ('Kontinuerlig trafikkregistrering', 'Periodisk trafikkregistrering', 'Bomstasjon', 'Ferjedatabanken',
+      'Trafikkdatasystemet (Historisk)', 'NorTraf Kommune (Historisk)', 'Trafikkregistrering med ukjent kvalitet') then 'counted'
+      when method is not null then 'estimated' else 'unknown' end
+    valid_range: [1, 200000]
+    extra:
+      method: method
+      long_vehicles_pct: long_vehicles::int                # 5.6 metres and longer
+    flags:
+      estimate_from_count: "method = 'Telling og skjønn (Historisk)'"  # count and judgement
+      estimate_without_count: "method in ('Statistisk estimat', 'Erfaringsbasert estimat', 'Skjønn (Historisk)')"  # statistics, experience, judgement; how 'Utledet' (derived) is made is not said
+      measured_over_5_years_old: for_year::int <= 2020
+
+areas: {"NO": }
+
+expected:
+  traffic:                                # the publisher's own count for the day (.../540/statistikk?tidspunkt=2026-12-21)
+    rows: select 47804
+
+sample:
+  against: the publisher's live service, which turns the coordinates into EPSG:4326 itself
+  # That service projects with a short formula that drifts away from 15 degrees east: 1.7 m near the Russian border. Our points
+  # there are equal to those of the mapping authority (https://ws.geonorge.no/transformering/).
+  max_offset_m: 2
+  by_shape: true                          # lines of one-way roads may run the other way here
+  requests:
+    live:
+      key: source_record_id
+      url: https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/540
+      headers: {X-Client: road-data-pipeline}
+      params: {ider: "{ids}", tidspunkt: "2026-12-21", srid: 4326, inkluder: "egenskaper,geometri"}
+  sql: >-
+    select o.id::varchar, list_filter(o.egenskaper, lambda x: x.id = 4623)[1].verdi->>'$',
+    ST_FlipCoordinates(ST_Force2D(ST_GeomFromText(replace(o.geometri.wkt, ' NaN', ' 0')))) from (select unnest(objekter) o
+    from read_json('{live}', columns={objekter: 'struct(id bigint, egenskaper struct(id bigint, verdi json)[], geometri struct(wkt varchar))[]'}))

@@ -1,0 +1,47 @@
+# Rostock, the city's register of traffic signs, updated daily: signs 274, maximum speed, one point a sign. The number is in the code ("274-50"). A sign tells where a limit starts, not how far it reaches.
+# Not taken: the signs of 30 zones (274.1, 274.2, here also "274-1-50" or "274-2-40"), as the city does not explain the endings of its codes, and those for the end of a limit (278). The few signs for weight, height and length (262 to 266) are not taken either.
+id: de_mv_rostock_verkehrszeichen
+
+fetch:
+  method: file
+  by_hand: https://www.opendata-hro.de/dataset/verkehrszeichen
+  files:
+    signs.kml: "file://$RST_DATA/raw/de_mv_rostock_verkehrszeichen/by_hand/verkehrszeichen.kml"
+
+read: >-
+  select regexp_extract(t, '<name>([^<]*)<', 1) as id, map(regexp_extract_all(t, '<SimpleData name="([a-z_]+)">([^<]*)<', 1), regexp_extract_all(t, '<SimpleData name="([a-z_]+)">([^<]*)<', 2)) as m, string_split(regexp_extract(t, '<coordinates>([^<]*)<', 1), ',') as xy
+  from (select unnest(string_split(content, '<Placemark>')[2:]) as t from read_text('{dir}/signs.kml'))
+
+columns:
+  source_record_id: id
+  road_name: "replace(m['strasse_name'], '&amp;', '&')"
+  direction: "case when m['auch_gegenrichtung'] = '1' then 'both' else 'one_way' end"
+  year: "null"                           # the publisher names none: the file is made anew every day
+  geometry: "ST_Point(xy[1]::double, xy[2]::double)"
+
+extra:
+  sign: "m['stvo_nummer']"
+  post: "m['standort_uuid']"
+  stands: "m['standort_lage']"
+  street_key: "m['strasse_schluessel']"
+  town: "m['gemeinde_name']"
+
+tables:
+  speed_limits:
+    where: "regexp_matches(m['stvo_nummer'], '^274-[0-9]+$')"
+    unit: km/h
+    value: "split_part(m['stvo_nummer'], '-', 2)"
+    basis: "'posted'"
+    valid_range: [5, 130]
+
+areas: {DE-MV: }
+
+expected:                                 # the same signs in the publisher's table (XLSX), which has no positions
+  speed_limits: {rows: select 547}
+
+sample:
+  against: the same file cut and read in another way (one download by hand); the number of signs is that of the publisher's table
+  max_offset_m: 0.05
+  sql: >-
+    select id, nr, ST_GeomFromText('POINT(' || replace(xy, ',', ' ') || ')') from (select split_part(split_part(t, '<name>', 2), '<', 1) as id, split_part(split_part(split_part(t, 'name="stvo_nummer">', 2), '<', 1), '-', 2) as nr, split_part(split_part(t, '<coordinates>', 2), '<', 1) as xy
+    from (select unnest(string_split(content, '</Placemark>')) as t from read_text('{dir}/signs.kml'))) where id in ({ids})

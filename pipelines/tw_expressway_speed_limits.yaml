@@ -1,0 +1,60 @@
+# Taiwan, the provincial expressways (Provincial Highways 61 to 88): the limit of each section, by kilometre posts, from the Ministry of Transportation. No lines; the length is the difference of the two posts. Sections that
+# are not open yet have "-" and are left out. Five sections are ordinary roads between the expressway's parts, as the remark says. On some, lorries over 20 tonnes have 90 where the row has 100; that is in the remark.
+id: tw_expressway_speed_limits
+geometry: none
+
+fetch:
+  method: file
+  files:
+    sections.csv: https://www.motc.gov.tw/uploaddowndoc?file=datagov/1317047923975917568.csv&filedisplay=%E7%9C%81%E9%81%93%E9%80%9A%E8%BB%8A%E6%83%85%E5%BD%A2%E8%88%87%E9%80%9F%E9%99%90%E7%B5%B1%E8%A8%88%E8%A1%A8.csv&flag=doc
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://data.gov.tw/dataset/26376", says: ['政府資料開放授權條款']}
+  licence.html: {url: "https://data.gov.tw/license", says: ['不限目的、時間及地域', '改作']}
+
+read: >-
+  select *, regexp_extract_all(section, '(\d+)k\+(\d+)', 1)[-2:] as km, regexp_extract_all(section, '(\d+)k\+(\d+)', 2)[-2:] as m
+  from read_csv('{dir}/sections.csv', header=false, skip=1, auto_detect=false, delim=',', quote='"', columns={'road': 'VARCHAR', 'section': 'VARCHAR', 'speed': 'VARCHAR', 'remark': 'VARCHAR'})
+  where regexp_matches(speed, '\d')
+
+columns:
+  source_record_id: "concat_ws(':', road, section)"
+  road_name: trim(road)
+  road_ref: regexp_extract(road, '^台\d+甲?')
+  route_id: regexp_extract(road, '^(台\d+甲?線)', 1)
+  route_from: km[1]::double + m[1]::double / 1000
+  route_to: km[2]::double + m[2]::double / 1000
+  # The publisher does not say whether the limit holds for one or both directions.
+  direction: "'unknown'"
+  functional_class_original: "case when remark like '%不屬快速公路%' then '不屬快速公路路段' else '快速公路' end"   # not an expressway / expressway
+  length_source_m: (km[2]::int * 1000 + m[2]::int) - (km[1]::int * 1000 + m[1]::int)
+  year: "null"                            # the publisher names none
+
+extra:
+  section: trim(section)
+  remark: nullif(trim(remark), '')
+
+flags:
+  several_limits: not regexp_matches(trim(speed), '^\d+$')   # 70 on the straights and 60 in the curves of Provincial Highway 64
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: trim(speed)
+    basis: "'unknown'"                    # "limits" in a table of the ministry; it does not say if they are signed or ordered
+    valid_range: [30, 110]
+
+areas: {TW: }
+
+expected:                                 # rows with a number, counted with Python's csv
+  speed_limits: {rows: select 36}
+
+sample:
+  against: a fresh download of the same file (the publisher has no other copy)
+  url: https://www.motc.gov.tw/uploaddowndoc
+  params: {file: "datagov/1317047923975917568.csv", filedisplay: "省道通車情形與速限統計表.csv", flag: doc}
+  max_offset_m: 0
+  sql: >-
+    select concat_ws(':', a, b), trim(c), null::geometry from read_csv('{file}', header=false, skip=1, auto_detect=false, delim=',', quote='"',
+    columns={'a': 'VARCHAR', 'b': 'VARCHAR', 'c': 'VARCHAR', 'd': 'VARCHAR'}) where concat_ws(':', a, b) in ({ids})

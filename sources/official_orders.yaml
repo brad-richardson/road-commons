@@ -1,0 +1,595 @@
+# Tables printed in official orders and decrees, for which there is no license: the country's law leaves such documents out of copyright. Decision of 2026-12-23 in ASKS.md, "Official orders without a licence": they may be used
+# with the order, its date and the article of the law named. `license.name` names the article, `license.spdx` is a LicenseRef for it, `dataset_terms_url` is the page of the law. The law table is in handback/orders.md.
+- id: vn_ho_chi_minh_city_road_attributes
+  name: 'Ho Chi Minh City, width of the carriageway, lanes by road section, decision 597/QĐ-SXD-BTKT'
+  publisher: 'Sở Xây dựng Thành phố Hồ Chí Minh (Department of Construction of Ho Chi Minh City)'
+  region: 'Vietnam, Ho Chi Minh City'
+  kind:
+  - road_attribute
+  landing_url: https://drvn.gov.vn/
+  data_url: https://drvn.gov.vn/upload/2006538/20260209/QD_597-QD-SXD_f5087.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 15(2) of Vietnam''s Law on Intellectual Property (50/2005/QH11) leaves administrative documents out of copyright'
+    spdx: LicenseRef-VN-Law-50-2005-QH11-Art-15
+    url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    dataset_terms_url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Sở Xây dựng Thành phố Hồ Chí Minh, Quyết định số 597/QĐ-SXD-BTKT, 5 February 2026. Source: https://www.drvn.gov.vn'
+    share_alike: 'no'
+    other_conditions: 'Name the decision and its date. The website that carries the file asks: "Ghi rõ nguồn https://www.drvn.gov.vn khi sử dụng lại" [name the source when reusing]; its footer also says "All Rights Reserved"'
+    third_party: null
+    evidence: >-
+      Consolidated text 160/VBHN-VPQH of 2026, page 14, among what is not protected: "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của
+      văn bản đó" [EN: legal documents, administrative documents, other documents in the judicial field and their official translations]. Decree 17/2023/NĐ-CP, Article 8(2), says that administrative documents include
+      those of state agencies. The paper is headed "QUYẾT ĐỊNH" (decision) and carries its number and date. A collection with a creative selection can be protected (Article 22(2)), which does not reach the data in it.
+    read_on: '2026-12-23'
+    how: 'the law read twice at the government''s own copy on 2026-12-23, by a search and again before the conversion; the head of the decision read in the picture of its first page'
+    hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order
+  origin_of_values:
+    verdict: own
+    said: >-
+      The authority that signs the decision announces the roads under its own care; the paper names no other source.
+    url: https://drvn.gov.vn/upload/2006538/20260209/QD_597-QD-SXD_f5087.pdf
+    read_on: '2026-12-23'
+  geometry: linear_ref
+  fields: 'Annex I: street with its ends, ward, class (plain or mountains), Chiều dài (km), Chiều rộng mặt đường (m), Số làn xe theo từng chiều đường'
+  size:
+    rows: 3566
+    rows_how: rows with a value, recounted in the second reading
+    road_km_by_attribute:
+      lanes: 21.7
+      lanes_one_direction: 3340.3
+      carriageway_width_m: 3081.6
+    road_km_how: sum of the printed lengths, 2026-12-23; eleven streets have none, five of them because the printed one cannot be right
+  populated_pct: null
+  updated: '2026-02-05'
+  cadence: null
+  coverage_notes: >-
+    The streets and roads of the city as enlarged in 2025, so also those of the former provinces Bình Dương and Bà Rịa - Vũng Tàu, down to alleys. Annexes II and III,
+    places and bridges with limits on load and size, are not here.
+  quality_notes: >-
+    Read twice, the second time without seeing the first; every number agrees. Both readings take the letters that the PDF holds, with two programs, and random rows were
+    compared with the picture of the page. Lanes are by direction, as the column head says. In 53 rows the cell reads "1 (cho cả hai chiều)", one for both directions;
+    these are in `lanes`. 386 rows say 0, 27 say "Đư" and one "1l": no number is given and the cell is kept. Five lengths are not taken: 2,058.00, 4,971.00, 1,747.00 and
+    1,036.00 look like meters, and 27.00 km for Nguyễn Thanh Đằng, a street within one ward, cannot be right. Widths that are a range have no number, its ends are in
+    `extra`. One width of 0.86 m (Mạc Đỉnh Chi) is out of range. Streets have a name and a ward, no kilometer posts, apart from some national roads. Many rows have the
+    same value (6.00 m, one lane), which may be the class and not a measurement.
+  match_notes: Street name and ward. No line was guessed.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: official width and lanes where we had nothing, but without lines'
+
+- id: vn_son_la_road_attributes
+  name: 'Sơn La, width of the carriageway, surface by road section, decision 573/QĐ-UBND'
+  publisher: 'Ủy ban nhân dân tỉnh Sơn La (Peoples Committee of Sơn La Province)'
+  region: 'Vietnam, Sơn La'
+  kind:
+  - road_attribute
+  landing_url: https://drvn.gov.vn/
+  data_url: https://drvn.gov.vn/upload/2006538/20260227/QD_573_26226_in_bf932.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 15(2) of Vietnam''s Law on Intellectual Property (50/2005/QH11) leaves administrative documents out of copyright'
+    spdx: LicenseRef-VN-Law-50-2005-QH11-Art-15
+    url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    dataset_terms_url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Ủy ban nhân dân tỉnh Sơn La, Quyết định số 573/QĐ-UBND, 26 February 2026. Source: https://www.drvn.gov.vn'
+    share_alike: 'no'
+    other_conditions: 'Name the decision and its date. The website that carries the file asks: "Ghi rõ nguồn https://www.drvn.gov.vn khi sử dụng lại" [name the source when reusing]; its footer also says "All Rights Reserved"'
+    third_party: null
+    evidence: >-
+      Consolidated text 160/VBHN-VPQH of 2026, page 14, among what is not protected: "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của
+      văn bản đó" [EN: legal documents, administrative documents, other documents in the judicial field and their official translations]. Decree 17/2023/NĐ-CP, Article 8(2), says that administrative documents include
+      those of state agencies. The paper is headed "QUYẾT ĐỊNH" (decision) and carries its number and date. A collection with a creative selection can be protected (Article 22(2)), which does not reach the data in it.
+    read_on: '2026-12-23'
+    how: 'the law read twice at the government''s own copy on 2026-12-23, by a search and again before the conversion; the head of the decision read in the picture of its first page'
+    hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order
+  origin_of_values:
+    verdict: own
+    said: >-
+      The authority that signs the decision announces the roads under its own care; the paper names no other source.
+    url: https://drvn.gov.vn/upload/2006538/20260227/QD_573_26226_in_bf932.pdf
+    read_on: '2026-12-23'
+  geometry: linear_ref
+  fields: 'Annex 1: road, kilometer posts from and to, commune, class, Chiều dài (km), and in one text the width, the lanes and the surface'
+  size:
+    rows: 373
+    rows_how: rows with a value, recounted in the second reading
+    road_km_by_attribute:
+      surface: 1849.0
+      carriageway_width_m: 1849.0
+    road_km_how: sum of the printed lengths, 2026-12-23
+  populated_pct: null
+  updated: '2026-02-26'
+  cadence: null
+  coverage_notes: >-
+    National and provincial roads of the province. The rows add up to the printed total of every road, to 0.02 km.
+  quality_notes: >-
+    Read twice, the second time without seeing the first; every number agrees. Both readings take the letters that the PDF holds, with two programs, and random rows were
+    compared with the picture of the page. The order does not say whether lanes are of one direction or both. They look like both (6 on 21 m, 4 on 16.5 m, 2 on 5.5 m, 1
+    on 3.5 m), while other provinces give 1 on 5.5 m for each direction. So `lanes` is empty and the number stands in `extra.lanes_as_printed`. Two sections without
+    values run along another road.
+  match_notes: Road number and kilometer posts, within the province. No line was guessed.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: official width and lanes where we had nothing, but without lines'
+
+- id: vn_lai_chau_road_attributes
+  name: 'Lai Châu, width of the carriageway, surface, lanes by road section, decision 93/QĐ-SXD'
+  publisher: 'Sở Xây dựng tỉnh Lai Châu (Department of Construction of Lai Châu Province)'
+  region: 'Vietnam, Lai Châu'
+  kind:
+  - road_attribute
+  landing_url: https://drvn.gov.vn/
+  data_url: https://drvn.gov.vn/upload/2006538/20260408/QD_93_in_9092d.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 15(2) of Vietnam''s Law on Intellectual Property (50/2005/QH11) leaves administrative documents out of copyright'
+    spdx: LicenseRef-VN-Law-50-2005-QH11-Art-15
+    url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    dataset_terms_url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Sở Xây dựng tỉnh Lai Châu, Quyết định số 93/QĐ-SXD, 3 April 2026. Source: https://www.drvn.gov.vn'
+    share_alike: 'no'
+    other_conditions: 'Name the decision and its date. The website that carries the file asks: "Ghi rõ nguồn https://www.drvn.gov.vn khi sử dụng lại" [name the source when reusing]; its footer also says "All Rights Reserved"'
+    third_party: null
+    evidence: >-
+      Consolidated text 160/VBHN-VPQH of 2026, page 14, among what is not protected: "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của
+      văn bản đó" [EN: legal documents, administrative documents, other documents in the judicial field and their official translations]. Decree 17/2023/NĐ-CP, Article 8(2), says that administrative documents include
+      those of state agencies. The paper is headed "QUYẾT ĐỊNH" (decision) and carries its number and date. A collection with a creative selection can be protected (Article 22(2)), which does not reach the data in it.
+    read_on: '2026-12-23'
+    how: 'the law read twice at the government''s own copy on 2026-12-23, by a search and again before the conversion; the head of the decision read in the picture of its first page'
+    hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order
+  origin_of_values:
+    verdict: own
+    said: >-
+      The authority that signs the decision announces the roads under its own care; the paper names no other source.
+    url: https://drvn.gov.vn/upload/2006538/20260408/QD_93_in_9092d.pdf
+    read_on: '2026-12-23'
+  geometry: linear_ref
+  fields: 'Annex 1: road, kilometer posts, class, Chiều dài (km), and in one text the width, the lanes by direction and the surface'
+  size:
+    rows: 75
+    rows_how: rows with a value, recounted in the second reading
+    road_km_by_attribute:
+      surface: 1606.0
+      lanes_one_direction: 1606.0
+      carriageway_width_m: 1417.6
+    road_km_how: sum of the printed lengths, 2026-12-23
+  populated_pct: null
+  updated: '2026-04-03'
+  cadence: null
+  coverage_notes: >-
+    National and provincial roads of the province. The rows add up to the printed total of every road.
+  quality_notes: >-
+    Read twice, the second time without seeing the first; every number agrees. Both readings take the letters that the PDF holds, with two programs, and random rows were
+    compared with the picture of the page. Lanes are by direction, in the column head and in every row.
+  match_notes: Road number and kilometer posts, within the province. No line was guessed.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: official width and lanes where we had nothing, but without lines'
+
+- id: vn_ha_tinh_road_attributes
+  name: 'Hà Tĩnh, width of the carriageway, surface, lanes by road section, decision 726/QĐ-UBND'
+  publisher: 'Ủy ban nhân dân tỉnh Hà Tĩnh (People''s Committee of Hà Tĩnh Province)'
+  region: 'Vietnam, Hà Tĩnh'
+  kind:
+  - road_attribute
+  landing_url: https://drvn.gov.vn/
+  data_url: https://drvn.gov.vn/upload/2006538/20260409/QD_726_in_1dc52.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 15(2) of Vietnam''s Law on Intellectual Property (50/2005/QH11) leaves administrative documents out of copyright'
+    spdx: LicenseRef-VN-Law-50-2005-QH11-Art-15
+    url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    dataset_terms_url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Ủy ban nhân dân tỉnh Hà Tĩnh, Quyết định số 726/QĐ-UBND, 31 March 2026. Source: https://www.drvn.gov.vn'
+    share_alike: 'no'
+    other_conditions: 'Name the decision and its date. The website that carries the file asks: "Ghi rõ nguồn https://www.drvn.gov.vn khi sử dụng lại" [name the source when reusing]; its footer also says "All Rights Reserved"'
+    third_party: null
+    evidence: >-
+      Consolidated text 160/VBHN-VPQH of 2026, page 14, among what is not protected: "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của
+      văn bản đó" [EN: legal documents, administrative documents, other documents in the judicial field and their official translations]. Decree 17/2023/NĐ-CP, Article 8(2), says that administrative documents include
+      those of state agencies. The paper is headed "QUYẾT ĐỊNH" (decision) and carries its number and date. A collection with a creative selection can be protected (Article 22(2)), which does not reach the data in it.
+    read_on: '2026-12-23'
+    how: 'the law read twice at the government''s own copy on 2026-12-23, by a search and again before the conversion; the head of the decision read in the picture of its first page'
+    hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order
+  origin_of_values:
+    verdict: own
+    said: >-
+      The authority that signs the decision announces the roads under its own care; the paper names no other source.
+    url: https://drvn.gov.vn/upload/2006538/20260409/QD_726_in_1dc52.pdf
+    read_on: '2026-12-23'
+  geometry: linear_ref
+  fields: 'Annex 1: road, kilometer posts, commune, class, Chiều dài (km), width (m), lanes by direction, remark with the surface (BTN, BTXM, láng nhựa)'
+  size:
+    rows: 258
+    rows_how: rows with a value, recounted in the second reading
+    road_km_by_attribute:
+      surface: 782.3
+      lanes_one_direction: 803.9
+      carriageway_width_m: 808.3
+    road_km_how: sum of the printed lengths, 2026-12-23
+  populated_pct: null
+  updated: '2026-03-31'
+  cadence: null
+  coverage_notes: >-
+    National and provincial roads that the province looks after. 25 of 283 rows have no values: they run along another road or are not built.
+  quality_notes: >-
+    Read twice, the second time without seeing the first; every number agrees. Both readings take the letters that the PDF holds, with two programs, and random rows were
+    compared with the picture of the page. Lanes are by direction. On many roads the remark says "one lane for cars, one mixed lane" for each direction, and 2 is given.
+    National Road 1, km 468 to 484, also lies within a long section of Highway Area II.
+  match_notes: Road number and kilometer posts, within the province. No line was guessed.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: official width and lanes where we had nothing, but without lines'
+
+- id: vn_road_area_ii_road_attributes
+  name: 'Highway Area II (Nghệ An to Huế), width of the carriageway, lanes by road section, decision 278/QĐ-CĐBVN'
+  publisher: 'Cục Đường bộ Việt Nam (Vietnam Road Administration), Khu Quản lý đường bộ II'
+  region: 'Vietnam, Highway Area II (Nghệ An to Huế)'
+  kind:
+  - road_attribute
+  landing_url: https://drvn.gov.vn/
+  data_url: https://drvn.gov.vn/upload/2006538/20260311/QD_278_11_3_26_ab797.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 15(2) of Vietnam''s Law on Intellectual Property (50/2005/QH11) leaves administrative documents out of copyright'
+    spdx: LicenseRef-VN-Law-50-2005-QH11-Art-15
+    url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    dataset_terms_url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Cục Đường bộ Việt Nam, Quyết định số 278/QĐ-CĐBVN, 11 March 2026. Source: https://www.drvn.gov.vn'
+    share_alike: 'no'
+    other_conditions: 'Name the decision and its date. The website that carries the file asks: "Ghi rõ nguồn https://www.drvn.gov.vn khi sử dụng lại" [name the source when reusing]; its footer also says "All Rights Reserved"'
+    third_party: null
+    evidence: >-
+      Consolidated text 160/VBHN-VPQH of 2026, page 14, among what is not protected: "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của
+      văn bản đó" [EN: legal documents, administrative documents, other documents in the judicial field and their official translations]. Decree 17/2023/NĐ-CP, Article 8(2), says that administrative documents include
+      those of state agencies. The paper is headed "QUYẾT ĐỊNH" (decision) and carries its number and date. A collection with a creative selection can be protected (Article 22(2)), which does not reach the data in it.
+    read_on: '2026-12-23'
+    how: 'the law read twice at the government''s own copy on 2026-12-23, by a search and again before the conversion; the head of the decision read in the picture of its first page'
+    hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order
+  origin_of_values:
+    verdict: own
+    said: >-
+      The authority that signs the decision announces the roads under its own care; the paper names no other source.
+    url: https://drvn.gov.vn/upload/2006538/20260311/QD_278_11_3_26_ab797.pdf
+    read_on: '2026-12-23'
+  geometry: linear_ref
+  fields: 'Annex 1: road, province, class, Chiều dài (km), and a text with the posts at both ends, the width and the lanes by direction'
+  size:
+    rows: 41
+    rows_how: rows with a value, recounted in the second reading
+    road_km_by_attribute:
+      lanes_one_direction: 729.7
+      carriageway_width_m: 562.4
+    road_km_how: sum of the printed lengths, 2026-12-23
+  populated_pct: null
+  updated: '2026-03-11'
+  cadence: null
+  coverage_notes: >-
+    National Road 1, the Hồ Chí Minh road and the expressway CT.01 from Nghệ An to Huế, with bypasses and ramps, as far as the road administration itself looks after
+    them.
+  quality_notes: >-
+    Read twice, the second time without seeing the first; every number agrees. Both readings take the letters that the PDF holds, with two programs, and random rows were
+    compared with the picture of the page. Long sections with one text each. Where the text names other widths or lanes on parts of a section, neither is given and the
+    text stands in `extra.text`. Lanes are by direction.
+  match_notes: Road number and kilometer posts, within the province. No line was guessed.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: official width and lanes where we had nothing, but without lines'
+
+- id: vn_gia_lai_road_attributes
+  name: 'Gia Lai, width of the carriageway by road section, decision 851/QĐ-UBND'
+  publisher: 'Ủy ban nhân dân tỉnh Gia Lai (People''s Committee of Gia Lai Province)'
+  region: 'Vietnam, Gia Lai'
+  kind:
+  - road_attribute
+  landing_url: https://drvn.gov.vn/
+  data_url: https://drvn.gov.vn/upload/2006538/20260311/QD_851_in_c852b.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 15(2) of Vietnam''s Law on Intellectual Property (50/2005/QH11) leaves administrative documents out of copyright'
+    spdx: LicenseRef-VN-Law-50-2005-QH11-Art-15
+    url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    dataset_terms_url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Ủy ban nhân dân tỉnh Gia Lai, Quyết định số 851/QĐ-UBND, 9 March 2026. Source: https://www.drvn.gov.vn'
+    share_alike: 'no'
+    other_conditions: 'Name the decision and its date. The website that carries the file asks: "Ghi rõ nguồn https://www.drvn.gov.vn khi sử dụng lại" [name the source when reusing]; its footer also says "All Rights Reserved"'
+    third_party: null
+    evidence: >-
+      Consolidated text 160/VBHN-VPQH of 2026, page 14, among what is not protected: "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của
+      văn bản đó" [EN: legal documents, administrative documents, other documents in the judicial field and their official translations]. Decree 17/2023/NĐ-CP, Article 8(2), says that administrative documents include
+      those of state agencies. The paper is headed "QUYẾT ĐỊNH" (decision) and carries its number and date. A collection with a creative selection can be protected (Article 22(2)), which does not reach the data in it.
+    read_on: '2026-12-23'
+    how: 'the law read twice at the government''s own copy on 2026-12-23, by a search and again before the conversion; the head of the decision read in the picture of its first page'
+    hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order
+  origin_of_values:
+    verdict: own
+    said: >-
+      The authority that signs the decision announces the roads under its own care; the paper names no other source.
+    url: https://drvn.gov.vn/upload/2006538/20260311/QD_851_in_c852b.pdf
+    read_on: '2026-12-23'
+  geometry: linear_ref
+  fields: 'Annex 1: road, places and kilometer posts from and to, communes, class, Bề rộng mặt đường (m)'
+  size:
+    rows: 296
+    rows_how: rows with a value, recounted in the second reading
+    road_km_by_attribute:
+      carriageway_width_m: 1637.0
+    road_km_how: sum of the differences of the kilometer posts, 2026-12-23
+  populated_pct: null
+  updated: '2026-03-09'
+  cadence: null
+  coverage_notes: >-
+    National, provincial and connecting roads of the province, which since 2025 includes the former Bình Định.
+  quality_notes: >-
+    Read twice, the second time without seeing the first; every number agrees. Both readings take the letters that the PDF holds, with two programs, and random rows were
+    compared with the picture of the page. Width only. The order prints no lengths; the difference of the posts is used. The letters Đ, ă and ĩ are wrong in the text
+    layer of the file and were put right from the picture. National Road 25, km 69 to 70, also stands in the list of Đắk Lắk.
+  match_notes: Road number and kilometer posts, within the province. No line was guessed.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: official width and lanes where we had nothing, but without lines'
+
+- id: vn_bac_ninh_road_attributes
+  name: 'Bắc Ninh, width of the carriageway, lanes by road section, decision 410/QĐ-UBND'
+  publisher: 'Ủy ban nhân dân tỉnh Bắc Ninh (People''s Committee of Bắc Ninh Province)'
+  region: 'Vietnam, Bắc Ninh'
+  kind:
+  - road_attribute
+  landing_url: https://drvn.gov.vn/
+  data_url: https://drvn.gov.vn/upload/2006538/20260320/QD_410_Bac_Ninh_ea46f.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 15(2) of Vietnam''s Law on Intellectual Property (50/2005/QH11) leaves administrative documents out of copyright'
+    spdx: LicenseRef-VN-Law-50-2005-QH11-Art-15
+    url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    dataset_terms_url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Ủy ban nhân dân tỉnh Bắc Ninh, Quyết định số 410/QĐ-UBND, 10 November 2025. Source: https://www.drvn.gov.vn'
+    share_alike: 'no'
+    other_conditions: 'Name the decision and its date. The website that carries the file asks: "Ghi rõ nguồn https://www.drvn.gov.vn khi sử dụng lại" [name the source when reusing]; its footer also says "All Rights Reserved"'
+    third_party: null
+    evidence: >-
+      Consolidated text 160/VBHN-VPQH of 2026, page 14, among what is not protected: "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của
+      văn bản đó" [EN: legal documents, administrative documents, other documents in the judicial field and their official translations]. Decree 17/2023/NĐ-CP, Article 8(2), says that administrative documents include
+      those of state agencies. The paper is headed "QUYẾT ĐỊNH" (decision) and carries its number and date. A collection with a creative selection can be protected (Article 22(2)), which does not reach the data in it.
+    read_on: '2026-12-23'
+    how: 'the law read twice at the government''s own copy on 2026-12-23, by a search and again before the conversion; the head of the decision read in the picture of its first page'
+    hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order
+  origin_of_values:
+    verdict: own
+    said: >-
+      The authority that signs the decision announces the roads under its own care; the paper names no other source.
+    url: https://drvn.gov.vn/upload/2006538/20260320/QD_410_Bac_Ninh_ea46f.pdf
+    read_on: '2026-12-23'
+  geometry: linear_ref
+  fields: 'Annex 1: road, kilometer posts, class, Chiều dài (km), width and lanes by direction as "14m/ 2 làn xe"'
+  size:
+    rows: 312
+    rows_how: rows with a value, recounted in the second reading
+    road_km_by_attribute:
+      lanes_one_direction: 1140.5
+      carriageway_width_m: 1186.1
+    road_km_how: sum of the printed lengths, 2026-12-23
+  populated_pct: null
+  updated: '2025-11-10'
+  cadence: null
+  coverage_notes: >-
+    National and provincial roads of the province, which since 2025 includes the former Bắc Giang.
+  quality_notes: >-
+    Read twice, the second time without seeing the first; every number agrees. Both readings take the letters that the PDF holds, with two programs, and random rows were
+    compared with the picture of the page. Lanes are by direction. Six printed lengths differ much from the kilometer posts (`extra.km_between_posts`). National Road 1
+    stands in the order with its length only. National Road 37 has kilometer posts that come again in Hải Phòng: keep the province.
+  match_notes: Road number and kilometer posts, within the province. No line was guessed.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: official width and lanes where we had nothing, but without lines'
+
+- id: vn_hai_phong_road_attributes
+  name: 'Hải Phòng, width of the carriageway by road section, decision 1424/QĐ-UBND'
+  publisher: 'Ủy ban nhân dân thành phố Hải Phòng (People''s Committee of Hải Phòng City)'
+  region: 'Vietnam, Hải Phòng'
+  kind:
+  - road_attribute
+  landing_url: https://drvn.gov.vn/
+  data_url: https://drvn.gov.vn/upload/2006538/20251202/QD_1424_TP_Hai_Phong_59502.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 15(2) of Vietnam''s Law on Intellectual Property (50/2005/QH11) leaves administrative documents out of copyright'
+    spdx: LicenseRef-VN-Law-50-2005-QH11-Art-15
+    url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    dataset_terms_url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Ủy ban nhân dân thành phố Hải Phòng, Quyết định số 1424/QĐ-UBND, 20 November 2025. Source: https://www.drvn.gov.vn'
+    share_alike: 'no'
+    other_conditions: 'Name the decision and its date. The website that carries the file asks: "Ghi rõ nguồn https://www.drvn.gov.vn khi sử dụng lại" [name the source when reusing]; its footer also says "All Rights Reserved"'
+    third_party: null
+    evidence: >-
+      Consolidated text 160/VBHN-VPQH of 2026, page 14, among what is not protected: "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của
+      văn bản đó" [EN: legal documents, administrative documents, other documents in the judicial field and their official translations]. Decree 17/2023/NĐ-CP, Article 8(2), says that administrative documents include
+      those of state agencies. The paper is headed "QUYẾT ĐỊNH" (decision) and carries its number and date. A collection with a creative selection can be protected (Article 22(2)), which does not reach the data in it.
+    read_on: '2026-12-23'
+    how: 'the law read twice at the government''s own copy on 2026-12-23, by a search and again before the conversion; the head of the decision read in the picture of its first page'
+    hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order
+  origin_of_values:
+    verdict: own
+    said: >-
+      The authority that signs the decision announces the roads under its own care; the paper names no other source.
+    url: https://drvn.gov.vn/upload/2006538/20251202/QD_1424_TP_Hai_Phong_59502.pdf
+    read_on: '2026-12-23'
+  geometry: linear_ref
+  fields: 'Annex 1: road, kilometer posts, class, Chiều dài (km), width (m), lanes'
+  size:
+    rows: 132
+    rows_how: rows with a value, recounted in the second reading
+    road_km_by_attribute:
+      carriageway_width_m: 456.4
+    road_km_how: sum of the printed lengths, 2026-12-23
+  populated_pct: null
+  updated: '2025-11-20'
+  cadence: null
+  coverage_notes: >-
+    National and provincial roads and some streets of the city, which since 2025 includes the former Hải Dương.
+  quality_notes: >-
+    Read twice, the second time without seeing the first; every number agrees. Both readings take the letters that the PDF holds, with two programs, and random rows were
+    compared with the picture of the page. The column head says lanes by direction, but the rows contradict it ("2-4" on 12 to 14 m), so lanes are only in
+    `extra.lanes_as_printed`. Half of the widths are ranges or sums such as "7,0*2" and have no number. Three rows that repeat the sections below them are left out
+    (Provincial Roads 390E, 394 and 396). The lengths of National Road 17B do not fit its kilometer posts.
+  match_notes: Road number and kilometer posts, within the province. No line was guessed.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: official width and lanes where we had nothing, but without lines'
+
+- id: vn_cao_bang_road_attributes
+  name: 'Cao Bằng, width of the carriageway, lanes by road section, decision 781/QĐ-UBND'
+  publisher: 'Ủy ban nhân dân tỉnh Cao Bằng (People''s Committee of Cao Bằng Province)'
+  region: 'Vietnam, Cao Bằng'
+  kind:
+  - road_attribute
+  landing_url: https://drvn.gov.vn/
+  data_url: https://drvn.gov.vn/upload/2006538/20260519/QD_781_fb79a.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 15(2) of Vietnam''s Law on Intellectual Property (50/2005/QH11) leaves administrative documents out of copyright'
+    spdx: LicenseRef-VN-Law-50-2005-QH11-Art-15
+    url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    dataset_terms_url: https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Ủy ban nhân dân tỉnh Cao Bằng, Quyết định số 781/QĐ-UBND, 11 May 2026. Source: https://www.drvn.gov.vn'
+    share_alike: 'no'
+    other_conditions: 'Name the decision and its date. The website that carries the file asks: "Ghi rõ nguồn https://www.drvn.gov.vn khi sử dụng lại" [name the source when reusing]; its footer also says "All Rights Reserved"'
+    third_party: null
+    evidence: >-
+      Consolidated text 160/VBHN-VPQH of 2026, page 14, among what is not protected: "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của
+      văn bản đó" [EN: legal documents, administrative documents, other documents in the judicial field and their official translations]. Decree 17/2023/NĐ-CP, Article 8(2), says that administrative documents include
+      those of state agencies. The paper is headed "QUYẾT ĐỊNH" (decision) and carries its number and date. A collection with a creative selection can be protected (Article 22(2)), which does not reach the data in it.
+    read_on: '2026-12-23'
+    how: 'the law read twice at the government''s own copy on 2026-12-23, by a search and again before the conversion; the head of the decision read in the picture of its first page'
+    hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order
+  origin_of_values:
+    verdict: own
+    said: >-
+      The authority that signs the decision announces the roads under its own care; the paper names no other source.
+    url: https://drvn.gov.vn/upload/2006538/20260519/QD_781_fb79a.pdf
+    read_on: '2026-12-23'
+  geometry: linear_ref
+  fields: 'Annex 1: road, kilometer posts, class, Chiều dài (km), and in one text the width and the lanes by direction'
+  size:
+    rows: 84
+    rows_how: rows with a value, recounted in the second reading
+    road_km_by_attribute:
+      lanes_one_direction: 883.0
+      carriageway_width_m: 883.0
+    road_km_how: sum of the printed lengths, 2026-12-23
+  populated_pct: null
+  updated: '2026-05-11'
+  cadence: null
+  coverage_notes: >-
+    National and provincial roads of the province. The rows add up to the printed total of every road.
+  quality_notes: >-
+    Both readings were made by eye from the scan, the second without seeing the first; every number agrees. Lanes are by direction. Nine printed lengths differ much from
+    the kilometer posts (`extra.km_between_posts`), such as 24.82 km for National Road 34, km 124.909 to 191.
+  match_notes: Road number and kilometer posts, within the province. No line was guessed.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: official width and lanes where we had nothing, but without lines'
+
+- id: eg_article_49_speed_limits
+  name: 'Egypt, speed limits of named roads by kind of vehicle (Article 49 of the executive regulations of the traffic law)'
+  publisher: وزارة الداخلية (Ministry of Interior of Egypt)
+  region: Egypt, desert roads and new main roads
+  kind:
+  - speed_limit
+  landing_url: https://manshurat.org/node/13775
+  data_url: https://manshurat.org/sites/default/files/docs/pdf/015474.pdf
+  format: pdf
+  license:
+    name: 'No license, but a law: Article 141 of Egypt''s Law 82/2002 leaves official documents such as laws, regulations and decisions out of copyright'
+    spdx: LicenseRef-EG-Law-82-2002-Art-141
+    url: https://www.wipo.int/wipolex/en/text/190001
+    dataset_terms_url: https://www.wipo.int/wipolex/en/text/190001
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Ministry of Interior of Egypt, orders 1613/2008, 140/2016, 992/2017, 1437/2021 and 1695/2021 (Al-Waqa''i al-Misriyya, the official gazette)'
+    share_alike: 'no'
+    other_conditions: Name the order and its date
+    third_party: 'The scans come from manshurat.org, an archive of a research unit of the American University in Cairo: "Copyright is held by the author(s) unless otherwise stated." The author of an order is the ministry. We take the limits from the orders, not the scans or words of the site.'
+    evidence: >-
+      Article 141, read in the scan of the Official Gazette no. 22 (bis) of 2 June 2002, page 54, and in WIPO's English text: "كذلك لا تشمل ما يلى : أولا - الوثائق الرسمية ، أيًا كانت لغتها الأصلية أو اللغة المنقولة
+      إليها ، مثل نصوص القوانين ، واللوائح ، والقرارات" [EN by WIPO: "Official documents, whatever their source or target language, such as laws, regulations, resolutions and decisions"]. Collections of them are protected if the
+      selection is creative.
+    read_on: '2026-12-23'
+    how: 'read twice on 2026-12-23: the Arabic scan of the gazette and the English text at WIPO'
+    hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order
+  origin_of_values:
+    verdict: own
+    said: The minister who sets the limits signs the orders.
+    url: https://manshurat.org/node/13775
+    read_on: '2026-12-23'
+  geometry: none; road names, for two roads with kilometer posts
+  fields: road, kilometer posts or places, kind of vehicle, limit (km/h)
+  size: '87 rows for 20 roads and links, 23 of them for cars; 761 km for the six stretches whose length the orders give, the length of the others is not stated'
+  populated_pct: 100
+  updated: '2021-09-15'
+  cadence: null
+  coverage_notes: >-
+    Cairo - Alexandria desert road (order 140/2016, which replaced the limits of 2008), Alexandria - Matrouh - Salloum (2008, and lower limits from July to September on
+    km 21 to 153 by 1437/2021), Galala, the Rod El Farag - Dabaa axis and its four links (992/2017), the Middle Ring Road and Shubra - Banha (1695/2021), and by 1613/2008
+    Cairo - Ismailia - Port Said, Cairo - Suez, Cairo - Belbeis, Wadi El Natrun - Alamein, Cairo - Fayoum, Qattamia - Ain Sokhna, Helwan - Kuraymat and Zafarana -
+    Hurghada. The general limits of the article are not here.
+  quality_notes: >-
+    Written down twice from the scans, by two readers who did not see each other; all 91 limits agree. A row is one road and one group of vehicles; rows for cars have no
+    flag other_vehicles_only. Order 123/2023 (gazette 24, supplement b, 30 January 2023) changes Article 49 and its text was not found. By the press it concerns stretches
+    of Cairo - Suez and Cairo - Ismailia - Port Said; these and Wadi El Natrun - Alamein, for which 120 km/h was announced on 30 July 2026, have the flag
+    later_order_not_read. Other orders we do not know of are possible. What the signs say was not checked.
+    The publisher does not say whether a limit holds for one or both directions.
+  match_notes: Road names in Arabic and English. No line was guessed.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: the only official limits by road found for Egypt'

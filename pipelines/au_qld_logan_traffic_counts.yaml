@@ -1,0 +1,75 @@
+# Logan City, Queensland, the council's traffic counts of 2015 to 2025 with the speed limit at the place. One row for each place (coordinates to about 10 m) and side of the road: the newest count.
+# AADT is the mean of the counted days, no more: where the volumes of the two directions are those of the whole week, they are 7.0 times the AADT on 539 rows. So `short_count_not_annual_average`.
+# On 46 rows the AADT is 1.9 times the weekday mean beside it or more, on most of them because it is the total of the whole week (Beenleigh Road 93,194 against 13,834): left out. Six rows have no place.
+# The limit was written down for each count; it is 50 on 84% of the counts on small town streets and 60 to 80 on the larger ones, so it is no setting of the counter. Who read it is not said: basis unknown. In 2022 it is empty on most rows.
+id: au_qld_logan_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services/Logan_City_Council_Traffic_Counts/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/65fde626eb1c497c9f1eceaf6155329f?f=json", says: ['Creative Commons Attribution 3.0 Australia License']}
+
+read: >-
+  with s as (select p, ST_Force2D(ST_GeomFromGeoJSON(g)) as line, case when (p->>'VOL1')::double > 0 and (p->>'VOL2')::double > 0 then 'both' when (p->>'VOL1')::double > 0 then coalesce(p->>'DIR1', '?') when (p->>'VOL2')::double > 0 then coalesce(p->>'DIR2', '?') else '?' end as side from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where json_type(g) = 'OBJECT'
+  and (p->>'AADT')::double > 0 and not coalesce((p->>'AAWT')::double > 0 and (p->>'AADT')::double > 1.9 * (p->>'AAWT')::double, false))
+  select * from s qualify row_number() over (partition by round(ST_X(line), 4), round(ST_Y(line), 4), side order by (p->>'AADT_DATE')::bigint desc nulls last, (p->>'OBJECTID')::int desc) = 1
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'STREET_NAME'), '')
+  # The publisher gives a volume for each direction, VOL1 with its way DIR1 and VOL2 with DIR2. both: both have one; one_way: only one of them. That is what was counted; see speed_limits for the limit.
+  direction: "case when side = 'both' then 'both' when side = '?' then 'unknown' else 'one_way' end"
+  year: year(epoch_ms((p->>'AADT_DATE')::bigint)::date)::varchar
+  geometry: line
+
+flags:
+  short_count_not_annual_average: "true"
+  one_direction_counted: "side not in ('both', '?')"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    basis: "case when p->>'AADT_SOURCE' = 'METRO' then 'counted' else 'unknown' end"
+    valid_range: [1, 200000]
+    columns: {measured_date: "epoch_ms((p->>'AADT_DATE')::bigint)::date"}
+    value: "round((p->>'AADT')::double)::int::varchar"
+    extra:
+      place: nullif(trim(p->>'COUNTER_LOCATION_BETWEEN'), '')
+      suburb: nullif(trim(p->>'SUBURB'), '')
+      counted_side: nullif(nullif(side, 'both'), '?')
+      weekday_mean: round((p->>'AAWT')::double)::int
+      mean_speed_kmh: nullif((p->>'SPEED_AVG')::double, 0)
+      speed_85th_percentile_kmh: nullif((p->>'SPEED_85_')::double, 0)
+  speed_limits:
+    columns: {direction: "'unknown'"}    # the publisher does not say whether the limit holds for one or both directions.
+    where: "(p->>'SPEED_LIMIT')::double > 0"
+    unit: km/h
+    basis: "'unknown'"
+    valid_range: [5, 110]
+    value: "(p->>'SPEED_LIMIT')::double::int::varchar"
+    extra:
+      place: nullif(trim(p->>'COUNTER_LOCATION_BETWEEN'), '')
+      suburb: nullif(trim(p->>'SUBURB'), '')
+
+areas: {AU-QLD: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 2399}
+  speed_limits: {rows: select 2211}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    live: {key: source_record_id, url: "https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services/Logan_City_Council_Traffic_Counts/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,AADT,SPEED_LIMIT", outSR: 3857, f: geojson}}
+  sql:
+    traffic: >-
+      select p->>'OBJECTID', (round((p->>'AADT')::double)::int::varchar)::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+    speed_limits: >-
+      select p->>'OBJECTID', ((p->>'SPEED_LIMIT')::double::int::varchar)::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

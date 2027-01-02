@@ -1,0 +1,63 @@
+# Street blocks of Washington DC, the cross-section: travel lanes and widths, from the District's transport department. source_record_id is the block's number, as in us_dc_ddot_roadway_block (limits), without the direction after the colon.
+# The widths have no unit in the layer; travel lanes come out at 8 to 16 to a lane, so feet. carriageway_width_m is the travel lanes together, without parking and bicycle lanes; road_width_m the whole cross-section between the kerbs, with parking and bicycle lanes and
+# buffers. Outbound runs with the line. Left out: SURFACE_TYPE, which has no list of codes and is 0 on 57% of the km.
+id: us_dc_ddot_roadway_block_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/163
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/6fcba8618ae744949630da3ea12d90eb?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'ROUTENAME'), '')
+  route_id: p->>'ROUTEID'
+  route_from: (p->>'FROMMEASURE')::double
+  route_to: (p->>'TOMEASURE')::double
+  direction: "case p->>'SUMMARYDIRECTION' when 'BD' then 'both' when 'OB' then 'forward' when 'IB' then 'backward' else 'unknown' end"
+  road_type: "case when p->>'ROADTYPE' = '3' then 'ramp' when p->>'SUMMARYDIRECTION' = 'BD' then 'two_way' when p->>'SUMMARYDIRECTION' in ('IB', 'OB') then 'one_way' end"
+  functional_class_original: p->>'DCFUNCTIONALCLASS'
+  length_source_m: (p->>'LENGTH')::double
+  geometry: line
+
+flags:
+  unit_unclear: "coalesce(greatest((p->>'TOTALTRAVELLANEWIDTH')::int, (p->>'TOTALCROSSSECTIONWIDTH')::int, (p->>'TOTALPARKINGLANEWIDTH')::int, (p->>'TOTALRAISEDBUFFERWIDTH')::int) > 0, false)"   # no unit at the publisher, see the top
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "nullif((p->>'TOTALTRAVELLANES')::int, 0)", valid_range: [1, 16]}
+      lanes_forward: {value: "case when p->>'SUMMARYDIRECTION' = 'BD' then nullif((p->>'TOTALTRAVELLANESOUTBOUND')::int, 0) end", valid_range: [1, 12], one_value: false}
+      lanes_backward: {value: "case when p->>'SUMMARYDIRECTION' = 'BD' then nullif((p->>'TOTALTRAVELLANESINBOUND')::int, 0) end", valid_range: [1, 12], one_value: false}
+      carriageway_width_m: {value: "nullif((p->>'TOTALTRAVELLANEWIDTH')::int, 0)", unit: ft, valid_range: [6, 200]}
+      road_width_m: {value: "nullif((p->>'TOTALCROSSSECTIONWIDTH')::int, 0)", unit: ft, valid_range: [6, 300]}
+    extra:
+      parking_lanes: nullif((p->>'TOTALPARKINGLANES')::int, 0)
+      parking_width_ft: nullif((p->>'TOTALPARKINGLANEWIDTH')::int, 0)
+      bike_lanes: nullif((p->>'TOTALBIKELANES')::int, 0)
+      buffer_width_ft: nullif((p->>'TOTALRAISEDBUFFERWIDTH')::int, 0)
+      block: nullif(trim(p->>'BLOCK_NAME'), '')
+
+areas: {US-DC: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 13631, values: {lanes: select 13613, lanes_forward: select 10682, lanes_backward: select 10681, carriageway_width_m: select 13613, road_width_m: select 13631}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines: {key: source_record_id, url: "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_WebMercator/MapServer/163/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SUMMARYDIRECTION,TOTALTRAVELLANES,TOTALTRAVELLANESOUTBOUND,TOTALTRAVELLANESINBOUND,TOTALTRAVELLANEWIDTH,TOTALCROSSSECTIONWIDTH", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'lanes=' || (nullif((p->>'TOTALTRAVELLANES')::int, 0)), 'lanes_forward=' || (case when p->>'SUMMARYDIRECTION' = 'BD' then nullif((p->>'TOTALTRAVELLANESOUTBOUND')::int, 0) end), 'lanes_backward=' || (case when p->>'SUMMARYDIRECTION' = 'BD' then nullif((p->>'TOTALTRAVELLANESINBOUND')::int, 0) end), 'carriageway_width=' || (nullif((p->>'TOTALTRAVELLANEWIDTH')::int, 0)), 'road_width=' || (nullif((p->>'TOTALCROSSSECTIONWIDTH')::int, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

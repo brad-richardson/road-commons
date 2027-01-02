@@ -1,0 +1,72 @@
+# Sweden, width of roads, cycle paths and footpaths in the national road database NVDB on 24 December 2026. Fields and origin: Trafikverket, "Vägbredd - Dataproduktspecifikation" 8.0, 2026-09-01, which stands in the metadata entry 682.
+# A person downloads the file, because Lastkajen needs an account: an own order at lastkajen.trafikverket.se/orderdata/vag, all of Sweden, GeoPackage, EPSG:3006, with the products "Trafik" and "Vägbredd", all attributes.
+# Lastkajen made it twice on 2026-12-24 (..._95893.zip and ..._95894.zip) with the same content; this is the first. The same file as se_trafikverket_adt. With a new file the number of the order in `read` and the rows in `expected` change.
+id: se_nvdb_vagbredd
+extensions: [sqlite]
+
+fetch:
+  method: file
+  by_hand: https://lastkajen.trafikverket.se/orderdata/vag
+  files:
+    width_and_traffic.zip: "file://$RST_DATA/raw/se_trafikverket_adt/by_hand/Sverige_V*gbredd_och_Trafik_Geopackage_95893.zip"      # the "ä" can be two characters on a disk
+
+# In the zip itself, Licensinformation.txt: "Genom att öppna och använda datat som levereras med denna fil godkänner ni avtalet i helhet som finns på: https://creativecommons.org/publicdomain/zero/1.0/deed.sv"
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  metadata_682.rdf: {url: "https://metadata.trafikverket.se/store/1/metadata/682?recursive=dcat", says: ['creativecommons.org/publicdomain/zero/1.0/', 'avståndet mellan beläggningskanterna eller kantstöden', 'den del av vägbanan som uppfyller den angivna bärigheten']}
+  cc0.html: {url: "https://creativecommons.org/publicdomain/zero/1.0/deed.sv", says: ['CC0 1.0']}
+
+unpack: [width_and_traffic.zip, ../../se_nvdb_hastighetsgrans/SE/hastighetsgrans.zip]      # 2.3 GB
+
+# Two rows that stand twice in the file, the same in every column, are read once.
+# The file does not say whether a row is a road or a path. The elements without a speed limit in the same database are probably paths for walking and cycling, because every road open to cars has a limit there. That is our finding, so it is the flag path_likely and nothing else:
+# no kind of road is given, and the km count with the others.
+read: >-
+  with w as (select distinct on (ELEMENT_ID, START_MEASURE, END_MEASURE, VALID_FROM, Bredd) * from ST_Read('{unpacked}/Sverige_Vägbredd_och_Trafik_95893.gpkg', layer='NVDB_DK_O_31_Vagbredd') order by ELEMENT_ID, START_MEASURE, END_MEASURE, VALID_FROM, Bredd, id)
+  select * exclude (SHAPE), ST_Transform(ST_Force2D(SHAPE), 'EPSG:3006', 'EPSG:4326') as line, ELEMENT_ID in (select ELEMENT_ID from ST_Read('{unpacked}/Sverige_Hastighetsgräns_65291.gpkg')) as has_limit from w
+
+# The file names no county and no municipality, so `county` comes from the outlines of the 21 län in areas/se_lan.geojson: Natural Earth 1:10m, public domain, 5.1.1, with the län's official two-digit code. They are drawn
+# coarsely; how often that goes wrong near a border was measured for se_nvdb_hastighetsgrans, see there.
+converter: rst.outline
+outlines: {read: "select lan as code, geom from ST_Read('areas/se_lan.geojson')", line: line}
+
+columns:
+  source_record_id: "concat_ws(':', ELEMENT_ID, round(START_MEASURE, 9), round(END_MEASURE, 9), VALID_FROM)"      # element of the reference road network, start and end on it, first day
+  county: outline                         # län, two digits
+  route_id: ELEMENT_ID                    # the same as in se_nvdb_hastighetsgrans
+  route_from: START_MEASURE               # share of the element's length, 0 to 1
+  route_to: END_MEASURE
+  length_source_m: EXTENT_LENGTH
+  year: "2026"                            # Leveransinformation in the zip: "Betraktelsedatum: 2026-12-24", the day whose state the file gives
+  geometry: line
+
+flags:
+  path_likely: not has_limit
+
+tables:
+  road_attributes:
+    attributes:
+      # "Vägbanans medelbredd, angiven i meter. För belagda vägar avses avståndet mellan beläggningskanterna eller kantstöden. För övriga vägar avses den del av vägbanan som uppfyller den angivna bärigheten." The mean width of the roadway:
+      # on paved roads from edge to edge of the pavement or from curb to curb, on others the part that bears the stated load. "Vägbana" is the lanes with the shoulders, to the edge of the road, as Trafikverket draws it in
+      # bransch.trafikverket.se/contentassets/7341f7f4143b4365a6eda53262f1b9a2/vagbana-korbana-korfalt.pdf. So it is road_width_m, on both kinds; not carriageway_width_m (without shoulders), and not paved_width_m, as the row does not say whether the road is paved.
+      # "Notera att data är uppdelad per körbana": on a divided road each carriageway has its own width, but one line for both, as at the islands of a junction, has the total.
+      # 3.0 m stands on 17% of the km and whole metres on 43%. The specification names no standard value and no rule that fills one in, so nothing is flagged.
+      road_width_m: {value: Bredd, unit: m, valid_range: [1, 40], one_value: false}
+    extra:
+      RLID: ELEMENT_ID                    # the publisher's own names in its other products
+      STARTAVST: START_MEASURE
+      SLUTAVST: END_MEASURE
+      valid_from: strftime(strptime(VALID_FROM::varchar, '%Y%m%d'), '%Y-%m-%d')
+      valid_to: case when VALID_TO < 99990000 then strftime(strptime(VALID_TO::varchar, '%Y%m%d'), '%Y-%m-%d') end
+
+areas: {SE: }
+
+expected:                                 # counted with SQLite; one row has no width
+  road_attributes: {rows: select 924569 - 2 - 1, values: {road_width_m: select 924569 - 2 - 1}}
+
+sample:                                   # the .gpkg of the second order is unpacked by hand beside the zips for this, as second_95894.gpkg
+  against: the second order of the same products (95894), made on the same day; the value read as an SQLite database, not with GDAL
+  max_offset_m: 0.01
+  sql: >-
+    with a as (select distinct concat_ws(':', ELEMENT_ID, round(START_MEASURE, 9), round(END_MEASURE, 9), VALID_FROM) as rid, id, 'road_width=' || Bredd as v from sqlite_scan('{dir}/../../se_trafikverket_adt/by_hand/second_95894.gpkg', 'NVDB_DK_O_31_Vagbredd')),
+    b as (select id, ST_Transform(ST_Force2D(SHAPE), 'EPSG:3006', 'EPSG:4326') as line from ST_Read('{dir}/../../se_trafikverket_adt/by_hand/second_95894.gpkg', layer='NVDB_DK_O_31_Vagbredd'))
+    select rid, v, line from a join b using (id) where rid in ({ids})

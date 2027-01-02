@@ -1,0 +1,63 @@
+# Victoria, average daily volume of 2019 on declared roads, a line per road segment and direction. 2019 is the last year of the series;
+# newer yearly volumes are not published. Column meanings: the dataset page and the names themselves.
+id: au_vic_historical_aadt
+
+fetch:
+  method: file
+  files:
+    yearly_aadt_volume_2019.geojson: https://opendata.transport.vic.gov.au/dataset/26fafd1a-8d59-4da0-93cd-29f371147d8f/resource/425799c9-658c-41cf-b9b0-6c9a145856cf/download/yearly_aadt_volume_2019.geojson
+    yearly_aadt_volume_2018.geojson: https://opendata.transport.vic.gov.au/dataset/26fafd1a-8d59-4da0-93cd-29f371147d8f/resource/328f5156-c045-41cc-9969-311788442d19/download/yearly_aadt_volume_2018.geojson
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://discover.data.vic.gov.au/dataset/historical-annual-average-daily-traffic-volume", says: ['License Creative Commons Attribution 4.0 International', 'https://creativecommons.org/licenses/by/4.0/']}
+
+# 33 rows are exact copies of another. Six segment ids stand on two pieces of line, which get :1 and :2.
+read: >-
+  select *, "Road Segment ID"::int::varchar || case when count(*) over ids > 1 then ':' || row_number() over (ids order by ST_AsText(geom)) else '' end as id,
+  count(distinct "Road Name") over (partition by volume, method) as roads
+  from (select distinct * exclude OGC_FID, "Average Annual Daily Traffic Volume"::int as volume, "Calculation Methodology" as method
+  from ST_Read('{dir}/yearly_aadt_volume_2019.geojson')) window ids as (partition by "Road Segment ID")
+
+columns:
+  source_record_id: id
+  road_name: '"Road Name"'
+  # "in each direction on each road segment", with the direction of travel as a compass word: along or against the line where the line's own bearing is clear (99.6% of the rows), else `one_way`
+  direction: coalesce(compass(geom, regexp_replace("Travel Direction", '(?i) bound$', '')), 'one_way')
+  year: "2019"
+  geometry: geom
+
+extra:
+  travel_direction: lower("Travel Direction")
+  section: trim("Road Section Description")
+  locality: '"Local Government Area"'     # the column's name is wrong: it holds suburbs and towns
+  # 688 rows (622 km) have 0 heavy vehicles, on highways too: a count that is missing, not a road without trucks
+  heavy_pct: case when "Average Annual Daily Heavy Vehicle Volume"::int > 0 then round(100 * "Percentage of Heavy Vehicles") end
+  heavy_vehicles: >-
+    nullif("Average Annual Daily Heavy Vehicle Volume"::int, 0)
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: volume::varchar
+    basis: "case method when 'Actual' then 'counted' when 'Estimated' then 'estimated' else 'unknown' end"
+    valid_range: [1, 500000]
+    flags:
+      # Seven estimates such as 3717 each stand on 16 to 137 roads, as if filled in for roads without a count.
+      repeated_value: method = 'Estimated' and roads >= 15
+
+areas: {AU-VIC: }
+
+expected:                                 # counted without GDAL, and without exact copies
+  traffic: {rows: "select count(distinct json_extract(f, ['$.properties', '$.geometry'])::varchar) from (select unnest(json_extract(content, '$.features[*]')) f from read_text('{dir}/yearly_aadt_volume_2019.geojson'))"}
+
+sample:
+  # There is one file per year and no other copy, so values and lines are read from the same file again, as JSON. The lines were
+  # also compared with the 2018 file.
+  against: the original file, read as JSON instead of through GDAL
+  max_offset_m: 0.01
+  sql: >-
+    select id || case when count(*) over ids > 1 then ':' || row_number() over (ids order by ST_AsText(line)) else '' end, volume, line from (
+    select distinct (f->'properties'->>'Road Segment ID')::double::int::varchar as id, (f->'properties'->>'Average Annual Daily Traffic Volume')::double::int::varchar as volume,
+    ST_GeomFromGeoJSON(f->'geometry') as line from (select unnest(json_extract(content, '$.features[*]')) f from read_text('{dir}/yearly_aadt_volume_2019.geojson')))
+    window ids as (partition by id)

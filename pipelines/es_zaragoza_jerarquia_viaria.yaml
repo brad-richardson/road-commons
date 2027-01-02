@@ -1,0 +1,57 @@
+# Zaragoza, street hierarchy with the speed limit (state of 24 September 2022).
+id: es_zaragoza_jerarquia_viaria
+
+fetch:
+  method: file
+  files:
+    streets.geojson: "https://idezar-sig.zaragoza.es/servicios/geoserver/idezar_base/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=idezar_base:JERARQUIA_VIARIA&outputFormat=application/json"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  aviso_legal.html: {url: "https://www.zaragoza.es/sede/portal/aviso-legal", says: ['fines comerciales y no comerciales', 'bases y colecciones de datos']}
+
+read: >-
+  select * exclude geom, ST_Transform(case when len(ST_Dump(geom)) = 1 then (ST_Dump(geom))[1].geom else geom end, 'EPSG:25830', 'EPSG:4326') as line from ST_Read('{dir}/streets.geojson')
+
+columns:
+  source_record_id: id
+  road_name: nullif(CALLE, '')
+  direction: "case DOBLE_SENT when 'SI' then 'both' when 'NO' then 'one_way' else 'unknown' end"
+  functional_class_original: nullif(TIPO, '')
+  length_source_m: LONGITUD
+  year: "2022"
+  geometry: line
+
+extra:
+  part: nullif(TRAMO, '')
+  traffic_calmed: PACIFICADA ilike 'si'
+  single_platform: PLATAFORMA = 'SI'
+  residential_street: RESIDENCIA = 'SI'
+  lanes: nullif(CARRIL_VH, '')
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(LIMITE_VEL::int not in (20, 30, 50, 80, 90, 120), false)
+
+tables:
+  speed_limits:
+    where: LIMITE_VEL > 0                 # 0: streets for people on foot
+    unit: km/h
+    value: LIMITE_VEL::varchar
+    # The source does not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "'unknown'"
+    valid_range: [5, 120]
+    other_limits: true
+
+areas: {ES-Z: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/streets.geojson')) where (p->>'LIMITE_VEL')::int > 0"
+
+sample:
+  against: the same layer as CSV from the same map service
+  max_offset_m: 0.5
+  requests:
+    csv: {url: "https://idezar-sig.zaragoza.es/servicios/geoserver/idezar_base/wfs", params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: csv, typeNames: "idezar_base:JERARQUIA_VIARIA"}}
+  sql: >-
+    select FID, LIMITE_VEL, ST_Transform(ST_GeomFromText(the_geom), 'EPSG:25830', 'EPSG:4326') from read_csv('{csv}', all_varchar=true, max_line_size=20000000) where FID in ({ids})

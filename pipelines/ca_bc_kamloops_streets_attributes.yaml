@@ -1,0 +1,53 @@
+# Kamloops, British Columbia, width and surface of the streets and roads in the city, those of the province, the forest ministry and private owners too; from the same layer as ca_bc_kamloops_streets (limits).
+# The number of lanes is 2 on 91% of the rows and is left out as probably filled in.
+id: ca_bc_kamloops_streets_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://maps.kamloops.ca/arcgis/rest/services/OpenData/OpenDataPlanimetric/MapServer/28
+      columns: OBJECTID,FACILITYID,STREETNAME,TRAFFICDIRECTION,CLASSIFICATION,RESPONSIBLEORG,LANECOUNT,ASSETSTATUS,SURFACEMATERIAL,SURFACEWIDTH,DIVIDEDFLAG,FEATURELENGTH
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/32ca8d59c4634899be3ae0e10e5abdec?f=json", says: ['Open Government Licence - Kamloops']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'ASSETSTATUS' <> 'TO BE DISPOSED' and (p->>'SURFACEMATERIAL' in ('ASPHALT', 'GRAVEL', 'NATURAL') or (p->>'SURFACEWIDTH')::double > 0)
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'STREETNAME'), '')
+  route_id: nullif(trim(p->>'FACILITYID'), '')
+  direction: "case p->>'TRAFFICDIRECTION' when '2 WAY' then 'both' when '1 WAY' then 'one_way' else 'unknown' end"     # which way is not said
+  road_type: "case p->>'TRAFFICDIRECTION' when '2 WAY' then 'two_way' when '1 WAY' then 'one_way' end"
+  functional_class_original: nullif(trim(p->>'CLASSIFICATION'), '')
+  length_source_m: (p->>'FEATURELENGTH')::double
+  geometry: line
+
+flags:
+  unit_unclear: "coalesce((p->>'SURFACEWIDTH')::double > 0, false)"   # the city does not state the unit; read as metres, 2 to 60
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'SURFACEMATERIAL'", codes: {ASPHALT: asphalt, GRAVEL: gravel, NATURAL: dirt}, one_value: false}
+      paved_width_m: {value: "nullif((p->>'SURFACEWIDTH')::double, 0)", unit: m, valid_range: [2, 60]}
+    extra:
+      responsible: nullif(trim(p->>'RESPONSIBLEORG'), '')
+
+areas: {CA-BC: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 5233, values: {surface: select 5233, paved_width_m: select 5082}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 1.5
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://maps.kamloops.ca/arcgis/rest/services/OpenData/OpenDataPlanimetric/MapServer/28/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SURFACEMATERIAL,SURFACEWIDTH", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (p->>'SURFACEMATERIAL'), 'paved_width=' || (nullif((p->>'SURFACEWIDTH')::double, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

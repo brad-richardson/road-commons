@@ -1,0 +1,55 @@
+# New South Wales. The dataset page lists the zone types; what they mean comes from the publisher's NSW Speed Zoning
+# Standard, TS 03631:2.0 (23 September 2025), https://standards.transport.nsw.gov.au. The files are replaced every day.
+id: au_nsw_speed_zones
+
+fetch:
+  method: file
+  files:
+    speedzones.zip: https://opendata.transport.nsw.gov.au/data/dataset/4253a054-b377-4b5b-83d1-71385bb6ff33/resource/72cd0f29-f231-4c8c-a885-595946f3f202/download/speedzones.zip
+    speed_zones.csv: https://opendata.transport.nsw.gov.au/data/dataset/4253a054-b377-4b5b-83d1-71385bb6ff33/resource/d4aa7b3f-bd3a-4695-b4db-d016b6cc0832/download/speed_zones.csv
+    speed_zones.geojson: https://opendata.transport.nsw.gov.au/data/dataset/4253a054-b377-4b5b-83d1-71385bb6ff33/resource/bc2da977-65d2-4caa-a73a-48d0c8bf1100/download/speed_zones.geojson
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  data_licence.html: {url: "https://opendata.transport.nsw.gov.au/datalicence", says: ['Creative Commons Attribution 4.0 License', 'allows for redistribution and reuse']}
+  dataset_record.json: {url: "https://opendata.transport.nsw.gov.au/data/api/3/action/package_show?id=speed-zones", says: ['cc-by']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom, 'EPSG:3857', 'EPSG:4326') as line
+  from ST_Read('/vsizip/{dir}/speedzones.zip/Speed_Zones.shp')
+
+columns:
+  source_record_id: OGC_FID::varchar      # the row's position in this day's file; the publisher gives no id
+  direction: "case Direction when 'Both Directions' then 'both' when 'One Way' then 'one_way' else 'unknown' end"
+  year: "null"                            # the publisher names none: a daily export of current zones
+  geometry: line                          # the shapefile is in Web Mercator
+
+extra:
+  zone_type: Type
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: Speed
+    value_sql: replace(Speed, ' km/h', '')
+    # Standard, page 11: a default is the "statutory" limit "that applies in the absence of a sign posted speed limit".
+    # Section 12.4: "Speed zones shall be signposted to clearly identify where the speed limit applies".
+    basis: "case Type when 'Default' then 'statutory_default' else 'posted' end"
+    valid_range: [5, 130]
+    # The times are not in this file; the publisher's separate school zones file has them.
+    applies_when: >-
+      case Type when 'School' then 'school zone times; not given' when 'School Bus' then 'school bus zone; times not given'
+      when 'Variable' then 'variable limit; times not given' when 'Wet Weather' then 'when raining'
+      when 'Truck & bus' then 'trucks and buses' end
+    other_limits: true
+
+areas: {AU-NSW: }
+
+expected:
+  speed_limits:
+    rows: "select count(*) from read_csv('{dir}/speed_zones.csv', header=true, all_varchar=true)"
+
+sample:
+  against: the publisher's own WGS84 GeoJSON of the same export
+  max_offset_m: 0.05
+  sql: "select OGC_FID::varchar, Speed, geom from ST_Read('{dir}/speed_zones.geojson') where OGC_FID::varchar in ({ids})"

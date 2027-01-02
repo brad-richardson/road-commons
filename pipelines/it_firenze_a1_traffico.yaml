@@ -1,0 +1,48 @@
+# A1 motorway at Florence, mean daily traffic of its four sections in 2010, both directions together, with light and heavy vehicles. By the operator, Autostrade per l'Italia, published by the city.
+# The file has every year from 1997; only the last one is taken. It has no lines: a section goes from one exit to the next.
+# The operator does not say how the numbers were made (counters or tolls), so the basis is `unknown`.
+id: it_firenze_a1_traffico
+
+fetch:
+  method: file
+  by_hand: http://opendata.comune.fi.it/?q=metarepo/datasetinfo&id=traffico-giornaliero-a1
+  files:
+    a1.zip: "file://$RST_DATA/raw/it_firenze_a1_traffico/by_hand/Traffico_giornaliero_A1.zip"
+
+licence_evidence:                         # the site is closed to scripts; the license text is in the download
+  licenza.txt: {in_raw: "IT-52/a1.zip#Traffico_giornaliero_A1/METADATO_E_LICENZA/licenza.txt", says: ['https://creativecommons.org/licenses/by/4.0/']}
+
+unpack: [a1.zip]
+read: "select * from read_csv('{unpacked}/Traffico_giornaliero_A1/CSV/traffico_giornaliero_a1.csv', delim=';', header=true) where Anno = 2010"
+
+columns:
+  source_record_id: "'A1:' || \"Tratto elementare\""
+  road_ref: "'A1'"
+  road_name: replace("Tratto elementare", '*', '')
+  direction: "'both'"
+  functional_class: "'motorway'"
+  year: Anno
+
+geometry: none
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: Totale::varchar
+    basis: "'unknown'"
+    valid_range: [1, 300000]
+    extra:
+      heavy_vehicles: Totale_mezzi_pesanti
+      southbound: Direzione_sud_Totale
+      northbound: Direzione_nord_Totale
+
+areas: {IT-52: }
+
+expected:                                 # counted by eye in the file
+  traffic: {rows: select 4}
+
+sample:
+  against: the same file read by other software (one download by hand); light and heavy vehicles of the two directions add up to the total on 2 of 4 rows and to one less on 2, by rounding
+  sql: >-
+    select 'A1:' || "Tratto elementare", Totale, null from ST_Read('/vsizip/{dir}/a1.zip/Traffico_giornaliero_A1/CSV/traffico_giornaliero_a1.csv') where Anno = '2010'

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-show="{{start}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{about}}">
+<title>{{title}}</title>
+<link rel="canonical" href="{{site}}">
+<link rel="icon" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{about}}">
+<meta property="og:url" content="{{site}}">
+<meta property="og:image" content="{{site}}preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{preview_alt}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>{{attribute_css}}</style>
+<script>document.documentElement.className = /^#(?!map|home|$)./.test(location.hash) ? "js deep" : "js";</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+{{symbols}}
+<header>
+  <a class="name" href="#">{{logo}}{{name}}</a>
+  {{nav}}
+  <div class="search needs-js"><label for="q">Find a place or source</label><input id="q" type="search" placeholder="Country, state, town or agency" data-geocoder="{{geocoder}}"></div>
+</header>
+<script src="header.js"></script>
+
+<main id="main" tabindex="-1">
+<section class="view on" id="home">
+  <div class="hero">
+    <div class="claim">
+      <h1 tabindex="-1">{{headline}}</h1>
+      <p class="lead">Speed limits, traffic volumes, surface, lanes and road width from public agencies around the world.</p>
+      <p><a href="use.html#get">Download and reuse the data</a></p>
+    </div>
+    <figure class="post"><div class="big">{{world_sign}}</div><figcaption>{{world_captions}}<small class="needs-js" id="sign-note" hidden></small></figcaption></figure>
+  </div>
+  <div class="row">{{row}}<a class="all" href="#regions">All regions</a></div>
+  <div id="map">
+    <div class="bar-of-tools">{{map_switch}}</div>
+    <noscript><p>The map needs JavaScript. The <a href="#regions">regions</a> have the shares by country and US state.</p></noscript>
+    <div class="atlas needs-js">
+      <div>
+        <div class="frame"><div class="mapbox" id="map-box" data-tiles="{{tiles}}"{{streets}}{{combined_list}}><p class="wait">Loading the map</p></div>
+        <ul class="shades" aria-label="Key: share of road length">{{shades}}</ul></div>
+        <p class="spot-line"><span id="square" aria-live="polite">Pick a place on the map for its figures.</span> <a href="how-we-count.html">How we count</a></p>
+      </div>
+      <div class="sheet" id="sheet" tabindex="-1" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="versus">
+    <h2>Speed limits compared with OpenStreetMap</h2>
+    <p>Only speed limits are compared so far.</p>
+    <div class="beside"><div class="two">
+      <div class="osm"><h3>How many roads have a known speed limit?</h3><p class="soft">Share of the world’s road length. Roads in both count once.</p>
+        <table role="table"><caption>Share of the world’s road length with a known speed limit</caption>{{osm_head_have}}<tbody role="rowgroup">{{osm_world_have}}</tbody></table></div>
+      <div class="osm"><h3>Where both have a speed limit, do they agree?</h3><p class="soft">Share of the length where both have a number. Almost half of it is in the United States.</p>
+        <table role="table"><caption>Speed limits of agencies and OpenStreetMap on the same roads, worldwide</caption>{{osm_head_agree}}<tbody role="rowgroup">{{osm_world_agree}}</tbody></table></div>
+    </div></div>
+    <a class="button" href="#openstreetmap">Compare by region</a>
+  </div>
+</section>
+
+<section class="view" id="regions"><span id="places"></span>
+  <h1 tabindex="-1">Regions</h1>
+  <div class="key" id="key">{{switch}}<label class="order needs-js">Order <select id="order"><option value="">By continent</option><option value="missing">Most missing first</option></select></label><a href="#openstreetmap">Compare speed limits with OpenStreetMap</a><ul aria-label="Key">{{key}}</ul></div>
+  <div class="lands">{{wall}}</div>
+  <div class="missing" id="missing" hidden>
+    <section><h2>Countries and territories</h2><p>Length of road without <span class="what"></span></p><ul class="rows" role="list"></ul><button type="button" class="button">Show all</button>{{#old_africa}}
+      <p class="note v">In {{old_africa}} African countries, all traffic volumes come from one World Bank file with traffic of 1998 to 2008.</p>{{/old_africa}}</section>
+    <section id="missing-states"><h2>US states</h2><p>Length of road without <span class="what"></span></p><ul class="rows" role="list"></ul><button type="button" class="button">Show all</button>
+      <p class="note">Most figures come from one federal file<span class="l">, which has few limits on local roads</span>.</p></section>
+  </div>
+</section>
+
+<section class="view" id="openstreetmap">
+  <p class="crumbs"><a href="#regions">All regions</a><a href="how-we-count.html#openstreetmap">How we count</a></p>
+  <h1 tabindex="-1">Speed limits compared with OpenStreetMap</h1>
+  <p class="wide">Only speed limits are compared so far.</p>
+  <p class="wide">Agencies keep the record of their own roads and usually update it less often. OpenStreetMap has many editors, changes every day and reaches more roads. Where they differ, one may be newer or a general limit, or belong to a road beside it.</p>
+  <div class="bar-of-tools">
+    <label class="check needs-js"><input type="checkbox" id="osm-main"> Main roads only</label>
+    <label class="order needs-js">Order <select id="osm-order"><option value="most">Most agency data first</option><option value="same">Least agreement first</option><option value="name">A to Z</option></select></label>
+  </div>
+  <div class="two">
+    <div class="osm" id="osm-have"><h3>How many roads have a known speed limit?</h3><p class="soft">Share of road length. Roads in both count once.</p>
+      <table role="table"><caption>Share of road length with a known speed limit</caption>{{osm_head_have}}<tbody role="rowgroup">{{osm_have}}</tbody></table>
+      <button type="button" class="button needs-js">Show all {{osm_count}}</button></div>
+    <div class="osm" id="osm-agree"><h3>Where both have a speed limit, do they agree?</h3><p class="soft">Share of the length where both have a number.</p>
+      <table role="table"><caption>Speed limits of agencies and OpenStreetMap on the same roads</caption>{{osm_head_agree}}<tbody role="rowgroup">{{osm_agree}}</tbody></table>
+      <button type="button" class="button needs-js">Show all {{osm_count}}</button></div>
+  </div>
+</section>
+
+<section class="view" id="place" hidden>
+  <div class="spot"><div id="what"></div><div class="nearby"><div class="mapbox" id="near"></div><p class="scale" id="near-key"></p></div></div>
+  <div id="here"></div>
+</section>
+
+<section class="view" id="sources">
+  <h1 tabindex="-1">Sources</h1>
+  <p class="wide">{{sources}} sources with {{data_sets}} data sets from {{countries}} countries and territories, longest first. As we read their terms, all of them let anyone use, change and share the data, also commercially.</p>
+  {{#our_tables}}<p class="wide">{{our_tables}}</p>{{/our_tables}}
+  <div id="listing">
+    <details class="filters needs-js" open><summary>Search and filter<span id="filters-on"></span></summary>
+    <form class="find" role="search" aria-label="Sources">
+      <label class="only-all">Search <input id="words" type="search" autocomplete="off"></label>
+      <label class="only-all">Region <select id="in">{{options}}</select></label>
+      <label>Data <select id="kind"><option value="">Any</option>{{kind_options}}</select></label>
+      <div class="terms"><label class="check"><input type="checkbox" id="to-osm"> Can go into OpenStreetMap: yes</label></div>
+      <details class="finer"><summary>More filters</summary><div>
+        <label>License <select id="lic"><option value="">Any</option>{{license_options}}</select></label>
+        <label>The publisher says <select id="says"><option value="">Any</option>{{says_options}}</select></label>
+        <label>Data from <select id="age"><option value="">Any year</option>{{age_options}}</select></label></div></details>
+    </form></details>
+    <h2 class="found needs-js"><span id="found" role="status"></span></h2>
+    <ol class="list" id="list">{{items}}</ol>
+    <p class="none" id="none" hidden>Nothing here yet. Know a source? <a href="{{repo}}/issues">Tell us on GitHub</a>.</p>
+    <button type="button" class="button needs-js" id="more" hidden>Show all</button>
+    <p class="note">The length of a source is that of the agency’s file, which can have roads that our shares leave out.</p>
+  </div>
+  <p class="note" id="lengths">Files overlap, and some count both sides of a divided road, so do not add up the lengths. <a href="sources.csv" download>Get this list as a CSV file</a></p>
+</section>
+
+</main>
+
+<footer>
+  <p>An independent project, provided as is. <a href="how-we-count.html">How we count</a> · <a href="about.html">About and privacy</a> · <a href="{{repo}}/issues">Report a problem</a></p>
+  <p>Maps and road lengths: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a></p>
+</footer>
+<script id="figures" type="application/json">{{data}}</script>
+<script src="page.js"></script>
+</body>
+</html>

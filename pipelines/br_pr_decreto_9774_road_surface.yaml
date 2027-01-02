@@ -1,0 +1,72 @@
+# Brazil, state roads of Paraná by section: paved or not, one or two carriageways, from the annex of state decree 9.774 of 29 April 2025, which approves the state road system (SRE) of 2024 "segundo discriminações e conteúdo dos Anexos deste Decreto".
+# There is no license: Article 8, IV of Brazil's copyright law (Lei 9.610/1998) leaves "leis, decretos, regulamentos, decisões judiciais e demais atos oficiais" out of copyright. The table is part of the decree on the state's law portal.
+#
+# The column "Pista": S one carriageway and D two, both paved (asphalt, concrete or stone paving, item 5.3 of the annex); NPV no pavement, or "revestimento primário" (gravel); EOD a paved road that is being made dual; EOP being paved, so no surface is given.
+# Left out by the program that read the annex (read_parana.py): planned roads, ferries and dams, the left carriageway of a dual road (the right one has the same km), stretches that run on another road of the list, and all federal roads, which the annex copies from DNIT.
+# Stretches handed to a town are in, with jurisdiction Municipal. NO LINES: road number, kilometers and the names of both ends. The coordinates of both ends (GPS surveys by the road department since 2004, "precisão relativamente baixa") are in `extra`.
+id: br_pr_decreto_9774_road_surface
+geometry: none
+converter: rst.orders
+
+fetch:
+  method: file
+  files:
+    annex.pdf: "https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=abrirAnexo&codArquivoAnexado=75972"
+
+licence_evidence:                         # the law, not a license, and the decree whose annex this is
+  lei_9610_art_8.html: {url: "https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-normaatualizada-pl.html", says: ['Não são objeto de proteção como direitos autorais', 'os textos de tratados ou convenções, leis, decretos, regulamentos, decisões judiciais e demais atos oficiais']}
+  decreto_9774.html: {url: "https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=exibir&codAto=358724&indice=1&totalRegistros=1&dt=5.4.2025.9.5.11.518", says: ['segundo discriminações e conteúdo dos Anexos deste Decreto', 'SISTEMA RODOVIÁRIO ESTADUAL 2024']}
+
+orders:
+  table: br_pr_decreto_9774_2025
+  of: limits                              # the columns of our CSV as they are
+  order: Decreto 9.774
+  date: '2025-04-29'
+  sha256: ec7394d9db0365b2da6c8c6b6d1a496a31fbdf7ac5aae87db7cc822909ac75a5
+
+read: select 1 as nothing                 # the converter puts the rows here
+
+columns:
+  source_record_id: id
+  road_ref: replace(road, ' ', '-')
+  route_id: replace(road, ' ', '-')
+  route_from: km_from
+  route_to: km_to
+  # The publisher does not say whether a row is one or both directions. We keep one row for the two carriageways of a dual road, see above.
+  direction: "'unknown'"
+  functional_class: "'state_road'"
+  length_source_m: length_km::double * 1000
+  year: "2024"
+
+tables:
+  road_attributes:
+    also: [works]
+    attributes:
+      surface:
+        value: case when pista <> 'EOP' then pista end
+        codes: {S: paved, D: paved, EOD: paved, NPV: unpaved}
+    extra:
+      two_carriageways: "case pista when 'D' then true when 'S' then false end"
+      works: "case pista when 'EOP' then 'being paved, one carriageway' when 'EOD' then 'second carriageway being built' end"
+      section_code: code
+      place_from: place_from
+      place_to: place_to
+      jurisdiction: jurisdiction          # Estadual, Concessão Federal (run by a federal concession), Municipal
+      from_lat: from_lat::double
+      from_lon: from_lon::double
+      to_lat: to_lat::double
+      to_lon: to_lon::double
+      page: page
+
+flags:
+  geometry_missing: "true"
+
+areas: {BR-PR: }
+
+expected:                                 # the second reading
+  road_attributes: {rows: select count(*) from second_reading, values: {surface: select count(*) from second_reading where value <> 'EOP'}}
+
+sample:
+  against: the second reading of the same table, by another program that does not look at places on the page (read_parana.py, which stops if road, code, km, length or pista differ on any row)
+  max_offset_m: 0
+  sql: "select id, case when value <> 'EOP' then 'surface=' || value else '' end, null::geometry from second_reading where id in ({ids})"

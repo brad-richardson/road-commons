@@ -1,0 +1,45 @@
+# The publisher's own field behind a limit or a volume, where the config names a column that its `read` SQL or its converter makes first. For source_fields in the
+# metadata.json of a release; everywhere else the field is the name in the config. Read in the files or on the services on 2026-12-22.
+at_gip_ogd: {speed_limits: [MAX_SPEED.speed_value]}
+at_wien_dauerzaehlstellen: {traffic: [DTVMS]}         # one mean for each month of 2025
+au_vic_ausrap_attributes: {road_attributes: {lanes_one_direction: [Number of lanes]}}
+au_vic_historical_aadt: {traffic: [Average Annual Daily Traffic Volume]}
+br_dersp_vdm: {traffic: [VDM]}                     # one column of that name for each year; the newest with a number
+ca_ab_calgary_speed_limits: {speed_limits: [speed]}
+ca_ab_edmonton_speed_zones: {speed_limits: [speed]}
+ca_ab_traffic_volumes: {traffic: [WAADT]}
+ca_nb_nbrn: {speed_limits: [Speed_Restrictions_Both, Speed_Restrictions_Right, Speed_Restrictions_Left]}
+ca_qc_montreal_speed_limits: {speed_limits: [Vitesse, Vit_period]}   # the second in the rows for the school period
+ch_ur_geschwindigkeit: {speed_limits: [geschwindigkeit, tempo]}   # canton's roads; municipal and other roads
+ch_zh_stadt_verkehrszaehlung_miv: {traffic: [AnzFahrzeuge]}   # hourly
+de_nw_duesseldorf_verkehrszaehlung: {traffic: [belastung_gesamt_5j, belastung_gesamt_10j]}   # the second where there is no count in the last five years
+de_th_svz_2015: {traffic: [dtv_kfz]}
+fr_dialog_limitations: {speed_limits: [numericValue]}
+fr_haute_garonne_trafics: {traffic: [Trafic moyen journalier annuel]}
+fr_loire_atlantique_trafics: {traffic: [TMJA_Tous véhicules]}
+fr_sarthe_trafics: {traffic: [Tous véhicules]}
+hr_hc_brojenje_prometa: {traffic: [Promet/PGDP]}
+jp_mlit_road_census_2021: {speed_limits: [指定最高速度（ｋｍ／ｈ）], traffic: [２４時間自動車類交通量（上下合計）／合計（台）], road_attributes: {lanes: [車線数], carriageway_width_m: [幅員構成／車道幅員（ｍ）]}}   # full-width brackets, which the reader of names does not take
+lu_pch_comptage: {traffic: [SUM_TRAF]}                # daily
+lv_lvc_satiksmes_intensitate: {traffic: ["2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023"]}   # one column a year; the newest with a number
+nl_wkd_maximumsnelheden: {speed_limits: [MAXSHD, MAXSHD_ALT, MAXSHD_STR]}   # the limit; outside BEGINTIJD to EINDTIJD; with the rush-hour lane open
+no_nvdb_fartsgrense: {speed_limits: ["Fartsgrense (property 2021)"]}
+no_nvdb_trafikkmengde: {traffic: ["ÅDT, total (property 4623)"]}
+# Files that a person downloaded on 2026-12-23, read in the files
+br_sp_saopaulo_cet_camera_limits: {speed_limits: [VELOCIDADE]}
+es_madrid_imd: {traffic: [iMD 0-23H]}
+es_madrid_imd_2020: {traffic: [IMD]}
+fr_cannes_vitesse: {speed_limits: [type]}
+fr_toulouse_comptages: {traffic: [car_count, heavy_vehicle_count]}   # hourly
+nl_ut_verkeersintensiteit_milieu: {traffic: [GEM_WEEKDAG_DAGUUR_TOTAAL, GEM_WEEKDAG_AVONDUUR_TOTAAL, GEM_WEEKDAG_NACHTUUR_TOTAAL]}   # mean hours of day, evening and night
+tw_freeway_speed_limits: {speed_limits: [速限]}
+tw_freeway_traffic_signs: {speed_limits: [牌面內容]}
+tw_provincial_highway_speed_signs: {speed_limits: [牌面內容]}
+tw_provincial_highway_traffic_survey: {traffic: [合計]}   # 各車種車輛數(輛/日)_合計
+bg_toll_traffic_intensity: {traffic: [count1Hour]}    # mean of the day, times 24
+ch_sg_stgallen_miv: {traffic: [tagestotal]}           # daily
+gb_tfwm_survey_counts_2025: {traffic: [Car, LGV, HGV, Motorcycle, Bus, Taxi, Emergency Services, Other]}   # daily; the surveys of 7 days have axle classes instead
+it_bologna_traffico_spire: {traffic: ["00:00-01:00", "23:00-24:00"]}   # the first and last of 24 hours
+pt_lisboa_trafego: {traffic: [SMO_FROMTO_TOTAL, SMO_TOFROM_TOTAL]}     # hourly
+fr_doubs_comptages: {traffic: [Trafic moyen journalier annuel tout véhicules 2 sens]}
+us_ma_massdot_speed_limit_signs: {speed_limits: [MUTCDLegendText]}

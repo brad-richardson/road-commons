@@ -1,0 +1,60 @@
+# Basel-Stadt, short counts with the canton's speed-monitoring devices, 2018 to 2026: mean day of each direction of a street, by the canton's office for mobility.
+# A count lasts 13 days in the middle (from 16 hours to a few weeks). The publisher divides it to 24 hours and warns: "nicht zwingend repräsentativ für das ganze Jahr". So all rows have `few_days` and `short_count_not_annual_average`.
+# Each place and direction has its newest count only; 22 older ones are left out, and one that has 0.1 vehicles a day keeps `suspiciously_low`.
+# Classes are by length (up to 3.5 m, 3.5 to 8, from 8 m), so no share of heavy vehicles is taken from them.
+id: ch_bs_dtv_geschwindigkeitsmonitoring
+
+fetch:
+  method: file
+  by_hand: https://data.bs.ch/explore/dataset/100199/
+  files:
+    counts.csv: "file://$RST_DATA/raw/ch_bs_dtv_geschwindigkeitsmonitoring/by_hand/100199.csv"
+
+licence_evidence:
+  dataset_page.html: {url: "https://data.bs.ch/explore/dataset/100199/", says: ['creativecommons.org/licenses/by/4.0']}
+
+read: >-
+  select "Messung-ID"::varchar || ':' || "Richtung ID" as id, *, (Koordinaten::json->'coordinates'->>0)::double as x, (Koordinaten::json->'coordinates'->>1)::double as y, left("Anfangszeit (Text)", 10) as from_day, left("Endzeit (Text)", 10) as to_day
+  from read_csv('{dir}/counts.csv', delim=';', header=true, quote='"', types={'Anfangszeit (Text)': 'VARCHAR', 'Endzeit (Text)': 'VARCHAR'})
+  qualify row_number() over (partition by Koordinaten, "Richtung ID" order by "Anfangszeit (Text)" desc) = 1
+
+columns:
+  source_record_id: id
+  road_name: Strasse
+  direction: "'one_way'"
+  year: left(from_day, 4)
+  geometry: ST_Point(x, y)
+
+flags:
+  short_count_not_annual_average: "true"
+  few_days: '"Messdauer (Stunden)" < 2160'
+  suspiciously_low: '"Durchschnittlicher Tagesverkehr (DTV)" < 20'
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: round("Durchschnittlicher Tagesverkehr (DTV)", 1)::varchar
+    value_sql: round("Durchschnittlicher Tagesverkehr (DTV)")::int::varchar
+    basis: "'counted'"
+    valid_range: [0, 200000]
+    columns:
+      measured_date: from_day
+    extra:
+      place: "concat_ws(' ', Strasse, Hausnummer, Ort)"
+      towards: Richtung
+      counted_to: to_day
+      hours_counted: round("Messdauer (Stunden)", 1)
+      unusual_routing: "nullif(\"ausserordendliche Verkehrsführung\", false)"     # the publisher's mark for a detour or the like
+      vehicles_over_8_m: round("DTV Fahrzeuge ab 8 m", 1)
+
+areas: {CH-BS: }
+
+expected:                                 # counted with Python's csv
+  traffic: {rows: select 1685}
+
+sample:
+  against: the same file read as plain lines, and the mean worked out again from vehicles and hours (one download by hand)
+  max_offset_m: 0.05
+  sql: >-
+    select f[1] || ':' || f[10], round(f[12]::double / f[9]::double * 24, 1)::varchar, ST_Point(split_part(f[23], ', ', 2)::double, split_part(f[23], ', ', 1)::double) from (select string_split(replace(line, '""', ''), ';') as f from (select unnest(string_split(replace(content, chr(13), ''), chr(10))) as line from read_text('{dir}/counts.csv')) where regexp_matches(line, '^[0-9]')) where f[1] || ':' || f[10] in ({ids})

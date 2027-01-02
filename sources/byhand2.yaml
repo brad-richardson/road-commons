@@ -1,0 +1,351 @@
+# Files that a person downloaded in a browser on 2026-12-23, see handback/byhand2.md. More of that evening's sources have older records in the other lists.
+- id: nl_ov_verkeersintensiteit
+  name: Verkeersintensiteit op provinciale wegen
+  publisher: Provincie Overijssel
+  region: Overijssel province, provincial roads
+  kind:
+  - traffic_volume
+  landing_url: https://metadata.geodataoverijssel.nl/view/metadata/dataset/fa245d5c-1da4-4086-aa16-f8d847567dc3.xml
+  data_url: https://download.geoportaaloverijssel.nl/download/vector/fa245d5c-1da4-4086-aa16-f8d847567dc3
+  format: gpkg, by hand in a browser
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://metadata.geodataoverijssel.nl/view/metadata/dataset/fa245d5c-1da4-4086-aa16-f8d847567dc3.xml
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Provincie Overijssel
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'The metadata in the zip (leesmij.xml) has "Geen gebruiksbeperkingen" and links the deed of CC0 1.0; the public metadata page says "Gebruiksbeperkingen: Geen gebruiksbeperkingen".'
+    read_on: '2026-12-23'
+    how: read on the publisher's page of this data set, by a person in a browser
+  origin_of_values:
+    verdict: own
+    said: '"Op basis van elektronische meetlussen op provinciale wegvakken buiten de bebouwde kom, worden motorvoertuigintensiteiten gemeten en omgerekend naar gemiddelde jaarcijfers".'
+    url: https://metadata.geodataoverijssel.nl/view/metadata/dataset/fa245d5c-1da4-4086-aa16-f8d847567dc3.xml
+    read_on: '2026-12-23'
+  geometry: line
+  fields: WEGNR, WEGVAK, MEETCODE, HMPVAN, HMPTOT, WEEK1..5 (2025 back to 2021, all seven days), WERK1..5 (working day), VRACHT1..5 (lorries, working day), PERCVR1..5
+  size:
+    rows: 238
+    rows_how: rows of the layer
+    km: 591
+    km_how: length of the lines
+  populated_pct: 100
+  updated: '2026-03-02'
+  cadence: yearly
+  coverage_notes: Provincial roads outside the towns.
+  quality_notes: Loops, means of the year. 18 rows matched the kilometre posts only in part; one line of 21 m stands for 1.2 km.
+    The publisher does not say whether a volume is that of one or both directions.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: one province, counted, no conditions'
+
+- id: nl_ut_verkeersintensiteit_milieu
+  name: Verkeersintensiteiten tbv milieumodellen 2025
+  publisher: Provincie Utrecht
+  region: Utrecht province, provincial roads
+  kind:
+  - traffic_volume
+  landing_url: https://metadata.geodata-utrecht.nl/view/metadata/dataset/c9a6a5a3-884e-4f19-8f4c-aaf6b5222d96.xml
+  data_url: https://download.geodata-utrecht.nl/download/vector/c9a6a5a3-884e-4f19-8f4c-aaf6b5222d96
+  format: gpkg, by hand in a browser
+  license:
+    name: Public Domain Mark 1.0
+    spdx: CC-PDM-1.0
+    url: https://creativecommons.org/publicdomain/mark/1.0/
+    dataset_terms_url: https://metadata.geodata-utrecht.nl/view/metadata/dataset/c9a6a5a3-884e-4f19-8f4c-aaf6b5222d96.xml
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Provincie Utrecht
+    share_alike: 'no'
+    other_conditions: a statement of public domain status, not a licence grant
+    third_party: null
+    evidence: 'The metadata in the zip (leesmij.xml) has "Geen gebruiksbeperkingen" and links the Public Domain Mark 1.0; the public metadata page says "Gebruiksbeperkingen: Geen gebruiksbeperkingen".'
+    read_on: '2026-12-23'
+    how: read on the publisher's page of this data set, by a person in a browser
+  origin_of_values:
+    verdict: not stated
+    said: 'The metadata do not say whether the volumes were counted or come from a model: "Intensiteiten voor een gemiddelde weekdag", made for noise and air models.'
+    url: https://metadata.geodata-utrecht.nl/view/metadata/dataset/c9a6a5a3-884e-4f19-8f4c-aaf6b5222d96.xml
+    read_on: '2026-12-23'
+  geometry: line
+  fields: WEGNR, TVKNR, HM_VAN, HM_TOT, mean hour of day, evening and night by light, middle and heavy vehicles, for the average day of the week; mean hour of a working day
+  size:
+    rows: 394
+    rows_how: rows of the layer
+    km: 303
+    km_how: length of the lines with a value
+  populated_pct: 96
+  updated: '2026-11-27'
+  cadence: yearly
+  coverage_notes: Provincial roads; 14 stretches without a value.
+  quality_notes: 'Hours, not days: the day is 12 day hours, 4 evening hours and 8 night hours added up by us. On about a third of the stretches the value for all seven days is the same as that for working
+    days.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: one province; basis unknown'
+
+- id: es_madrid_imd_2020
+  name: Tráfico. Intensidad media diaria anual por tramos, 2020
+  publisher: Ayuntamiento de Madrid
+  region: Madrid city
+  kind:
+  - traffic_volume
+  landing_url: https://datos.madrid.es/dataset/203962-0-trafico-imd
+  data_url: null
+  format: xlsx and shp, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datos.madrid.es/dataset/203962-0-trafico-imd
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ayuntamiento de Madrid, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: '"Licencia Creative Commons Attribution 4.0 International (CC BY 4.0)" on the page of the data set.'
+    read_on: '2026-12-23'
+    how: read on the publisher's page of this data set, by a person in a browser
+  origin_of_values:
+    verdict: own
+    said: '"Intensidad media diaria en vehículos que circulan en un tramo de una calle en un determinado sentido", from the city''s department for mobility infrastructure (Dirección General de Planificación
+      e Infraestructuras de Movilidad).'
+    url: https://datos.madrid.es/dataset/203962-0-trafico-imd
+    read_on: '2026-12-23'
+  geometry: point
+  fields: NOMBRE, ENTRE, Y, SENTIDO, IMD; in the map file DESDE and HASTA (days of the count), ESTACION M, factor_est, IMD ANUAL
+  size:
+    rows: 3523
+    rows_how: rows of the edition of 2020
+    km: null
+  populated_pct: 100
+  updated: '2026-06-11'
+  cadence: none since
+  coverage_notes: 3,522 places and directions.
+  quality_notes: 'THE YEAR OF THE PANDEMIC: counts of a week between January and December 2020. Not a usual year.'
+  match_notes: Points; each is a direction of a street between two named crossings.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: more places than 2019, but of 2020'
+
+- id: es_cyl_anchura_carreteras
+  name: Anchura de carreteras
+  publisher: Junta de Castilla y León
+  region: Castile and León, regional roads
+  kind:
+  - road_attribute
+  landing_url: https://datosabiertos.jcyl.es/web/jcyl/set/es/urbanismo-infraestructuras/anchura-carreteras/1284967627462
+  data_url: null
+  format: csv, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datosabiertos.jcyl.es/web/jcyl/set/es/urbanismo-infraestructuras/anchura-carreteras/1284967627462
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Junta de Castilla y León
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: '"LICENCIA: Creative Commons Reconocimiento 4.0" on the page of the data set, with a link to the deed.'
+    read_on: '2026-12-23'
+    how: read on the publisher's page of this data set, by a person in a browser
+  origin_of_values:
+    verdict: own
+    said: '"Anchos pavimentados de carreteras pertenecientes a la red de titularidad de la Comunidad Autónoma", from the region''s road department (Dirección General de Carreteras e Infraestructuras).'
+    url: https://datosabiertos.jcyl.es/web/jcyl/set/es/urbanismo-infraestructuras/anchura-carreteras/1284967627462
+    read_on: '2026-12-23'
+  geometry: none
+  fields: PR, RED, CARRETERA, TRAMO, LONGITUD, pk i, pk f, ANCHURA ASF (m.), ESTAC. AFORO
+  size:
+    rows: 1560
+    rows_how: rows of the table; 1,039 have kilometre posts and a width
+    km: 11302
+    km_how: each kilometre of each road once, by the posts in the table
+  populated_pct: 100
+  updated: '2020-07-07'
+  cadence: yearly, as the page says; no edition is named
+  coverage_notes: The whole regional network, 11,302 km, by road and kilometre post.
+  quality_notes: Widths from 3.5 to 12.0 m. How they were measured is not said. On the motorways A-231, A-601 and A-610 (269 km) it is 10.5 to 11 m, which can only be one of the two carriageways; flag `paved_width_doubtful`. No lines.
+    The publisher does not say whether a row stands for one or both directions.
+  match_notes: Road number and kilometre posts; needs a line of the road with posts, which we do not hold.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high once there are lines with kilometre posts: 11,302 km of measured width'
+
+- id: us_wake_county_nc_streets
+  name: Streets in Wake County, NC
+  publisher: Wake County GIS
+  region: Wake County, North Carolina, with Raleigh
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=3d28e04feaa34079bfb8fc1efc88a0e0
+  data_url: https://data.wake.gov/datasets/3d28e04feaa34079bfb8fc1efc88a0e0/explore
+  format: geojson, by hand in a browser (the map service is closed to scripts by robots.txt)
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=3d28e04feaa34079bfb8fc1efc88a0e0
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Wake County GIS
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: '"License: https://creativecommons.org/licenses/by/4.0/", on the item of this layer, after a note that the county is not liable for errors.'
+    read_on: '2026-12-23'
+    how: read on the publisher's page of this data set, by a person in a browser
+  origin_of_values:
+    verdict: not stated
+    said: '"This dataset includes the centerlines of all Rights of Way in Wake County. This dataset is updated at the end of every business day and is maintained by the Wake County GIS Addressing Team."
+      Where the limits come from is not said.'
+    url: https://www.arcgis.com/home/item.html?id=3d28e04feaa34079bfb8fc1efc88a0e0
+    read_on: '2026-12-23'
+  geometry: line
+  fields: SPEED (mph), CLASSNAME, CORP (town), ONE_WAY, CARTONAME, SHAPELEN (feet), FT_COST and TF_COST (minutes)
+  size:
+    rows: 74215
+    rows_how: lines in the file
+    km: 11500
+    km_how: length of the lines without ramps
+  populated_pct: 100
+  updated: '2026-12-23'
+  cadence: every working day
+  coverage_notes: All streets of the county; ramps are left out.
+  quality_notes: The same number as HPMS 2025 on 68% of 1,090 km. City streets have 25 mph on 80% of the km. Travel times in the table are for 10 mph less than SPEED on most streets, so SPEED is not a routing
+    speed.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: limits on the local streets of'
+
+- id: is_natt_is50v_roads
+  name: IS 50V Samgöngur (roads)
+  publisher: Náttúrufræðistofnun
+  region: Iceland
+  kind:
+  - road_attribute
+  landing_url: https://www.natt.is/is/midlun/opin-gogn
+  data_url: https://www.natt.is/is/midlun/opin-gogn/nidurhal-gagna
+  format: gpkg, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.natt.is/is/midlun/opin-gogn
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: '"IS 50V Samgöngur" by Náttúrufræðistofnun'
+    share_alike: 'no'
+    other_conditions: credit the author (Náttúrufræðistofnun), the name of the data set and the licence; indicate if changes were made; no suggestion of endorsement
+    third_party: 1,419 km of the map that name the private firms Samsýn or Loftmyndir ehf as owner or source are left out of our table
+    evidence: '"Opin gögn Náttúrufræðistofnunar eru gefin út samkvæmt Creative Commons afnotaleyfi, CC BY 4.0 (Attribution 4.0 International Deed), í samræmi við lög nr. 45/2018 um endurnot opinberra upplýsinga."'
+    read_on: '2026-12-23'
+    how: read on the publisher's page of this data set, by a person in a browser
+  origin_of_values:
+    verdict: own with bought parts
+    said: 'Each line names its owner: the road administration on 16,635 km, the institute on 7,319, the private map firm Samsýn on 1,382, the city of Reykjavík on 878. The institute releases all of them
+      as its open data, but does not say on what terms it has the firm''s. The lines that name Samsýn or Loftmyndir ehf as owner or source, 1,419 km, are left out of our table.'
+    url: https://www.natt.is/is/midlun/opin-gogn
+    read_on: '2026-12-23'
+  geometry: line
+  fields: slitlag (surface), vegtegund (type of road), vegflokkun (class), vegnr, kaflanr, einingvegakerfis (road, tunnel), gagnaeigandi (owner), heimild (source)
+  size:
+    rows: 42836
+    rows_how: lines in the layer samgongur_linur that are not from a private firm, of 58,285
+    km: 24830
+    km_how: length of the lines used, of 26,249; 1,419 km of two private firms are left out
+  populated_pct: 100
+  updated: '2026-08-25'
+  cadence: null
+  coverage_notes: Public and private roads, town streets and highland tracks.
+  quality_notes: 'Three of eleven surface codes are in use: bound 7,233 km, gravel 16,179, loose and not said what 1,418. No widths, no lanes. On 115 of the 12,927 km that is_vegagerdin_slitlag has too the two differ; take that one there: on 97 of them it says paved and the map still gravel.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: the surface of a whole country with mostly gravel roads'
+  superseded_by:  # an inference: where the two differ (115 of 12,927 km) the register mostly says paved and the map gravel, and roads get paved far more often than the other way round. Nobody says which is newer
+    id: is_vegagerdin_slitlag
+    why: the road administration's own register, from which the map has these roads; where the two differ it is probably the newer one
+    keep_rows: true
+    kept: the roads without a surface there, which are streets, private roads, tracks and smaller public roads
+
+- id: be_ngi_top10vector_roads
+  name: Top10Vector, road network
+  publisher: Nationaal Geografisch Instituut (NGI-IGN)
+  region: Belgium
+  kind:
+  - road_attribute
+  landing_url: https://ac.ngi.be/catalogue?language=nl&tab=overview&subtab=overview_catalogue
+  data_url: null
+  format: gpkg, by hand in a browser
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://ac.ngi.be/catalogue?language=nl&tab=overview&subtab=overview_catalogue
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Nationaal Geografisch Instituut (NGI-IGN), Top10Vector
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: '"Gebruiksvoorwaarden (CC-BY) versie 1.3 18/12/2024. In deze folder vindt u de Open Data producten van het NGI terug. Op al deze producten is de CC-BY 4.0 licentie van toepassing.", on the
+      page of the folder ngi-standard-open that has the file. The page is drawn by script; a person saved the institute''s own PDF of the terms on 2026-12-24 ("All of these products are subject to the CC-BY 4.0 license"). An older record of the institute at transportdata.be (created 2020) still calls
+      the road network a product to be bought, "Creative Commons Non-Commercial (Any)"; the institute''s own page is newer.'
+    read_on: '2026-12-24'
+    how: 'read twice on the publisher''s page of this data set, by a person in a browser; the PDF of the terms is saved'
+  origin_of_values:
+    verdict: own
+    said: '"The update in this version was carried out by photogrammetric restitution and supplementing in the field" (product specification, 5.1.2); the first survey, 1988 to 2007, took the attributes
+      in the field.'
+    url: https://ac.ngi.be/catalogue?language=nl&tab=overview&subtab=overview_catalogue
+    read_on: '2026-12-23'
+    page: Product specification, chapter 5, page 51.
+  geometry: line
+  fields: surftype, width (carriageway, metres), lanesnb, roadstatus, opstate, sepcarrway, natroadnb, euroadnb, modifdate; a layer of dirt roads
+  size:
+    rows: 1530334
+    rows_how: 1,320,516 road segments and 209,818 of dirt road
+    km: 190691
+    km_how: 150,180 km of roads and 40,512 km of dirt roads, length of the lines used, recounted with other software; divided roads have two lines
+  populated_pct: 100
+  updated: '2026-01-22'
+  cadence: null
+  coverage_notes: The whole country, private roads and closed roads included.
+  quality_notes: 'Surface has two values, solid and gravel. Width in whole metres. Lanes: 1 on 86% of the km, also on roads 5 to 7 m wide, so it is not used.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: width and surface of every road of a country'

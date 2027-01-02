@@ -1,0 +1,62 @@
+# Medford and the rest of Jackson County, Oregon, the road itself: kind of surface, from the city's map service. The files are those of us_medford_or_roads (limits), copied; source_record_id is
+# the same there. 7,712 lines have the owner UNKNOWN, 6,572 of them GRAVEL: roads in the hills whose surface nobody says how it was found, so those get the flag for likely defaults.
+id: us_medford_or_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://maps.medfordmaps.org/arcgis/rest/services/Public/Transportation_Service/MapServer/5
+      columns: LABEL,LOCALTYPE,ONEWAY,SPDLIMIT,ST_OWNER,ST_MAINT,SURFACE,LABELNUMB
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/3581e8b05eb84f79abb19f5dc4c2ddb4?f=json", says: ['CCBY 4.0']}
+
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, LABEL VARCHAR, LOCALTYPE VARCHAR, ONEWAY VARCHAR, SPDLIMIT DOUBLE, ST_OWNER VARCHAR, ST_MAINT VARCHAR, SURFACE VARCHAR, LABELNUMB VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages)
+  select *, null::varchar as county_name, nullif(trim(LOCALTYPE), '') as class from roads
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(LABEL), '')
+  # ONEWAY has FT, TF and B, and the publisher does not say what they mean; the code is in `extra`.
+  direction: "'unknown'"
+  functional_class_original: class
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "nullif(nullif(trim(SURFACE), ''), 'UNKNOWN')"
+        codes: {ASPHALT: asphalt, CONCRETE: concrete, GRAVEL: gravel, DIRT: dirt, OTHER: other}
+        suspected_default: "coalesce(trim(ST_OWNER), 'UNKNOWN') in ('UNKNOWN', '')"
+    extra:
+      oneway_code: nullif(trim(ONEWAY), '')
+      owner: nullif(trim(ST_OWNER), '')
+      maintained_by: nullif(trim(ST_MAINT), '')
+
+areas: {US-OR: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where ((nullif(nullif(trim((p->>'SURFACE')), ''), 'UNKNOWN')) is not null)
+    values:
+      surface: >-
+        select count(nullif(nullif(trim((p->>'SURFACE')), ''), 'UNKNOWN')) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://maps.medfordmaps.org/arcgis/rest/services/Public/Transportation_Service/MapServer/5/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SURFACE", outSR: 3857, f: geojson}
+  sql: >-
+    select (p->>'OBJECTID')::double::bigint::varchar, concat_ws('; ', 'surface=' || nullif(nullif(trim((p->>'SURFACE')), ''), 'UNKNOWN')), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

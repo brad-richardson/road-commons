@@ -1,0 +1,150 @@
+# Québec, Référentiel québécois du réseau routier, version of 1 December 2026 (file of 22 November). Fields and codes:
+# "Guide d'utilisation du RQRR", September 2026, saved with the licence pages.
+id: ca_qc_rqrr
+
+# The robots.txt of the host with the files closes it to every script, so a person downloads the zip with the button on the dataset's page and puts it where `files` says.
+# The ministry's map service (see `sample`) is open and has the same segments and limits, but not who manages the road, which marks the forest roads.
+fetch:
+  method: file
+  by_hand: https://www.donneesquebec.ca/recherche/dataset/referentiel-quebecois-du-reseau-routier
+  files:
+    RQRR_GPKG.zip: "file://$RST_DATA/raw/ca_qc_rqrr/by_hand/RQRR_GPKG*.zip"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://www.donneesquebec.ca/recherche/dataset/referentiel-quebecois-du-reseau-routier", says: ['Attribution (CC-BY 4.0)', 'https://www.donneesquebec.ca/licence/#cc-by']}
+  licence.html: {url: "https://www.donneesquebec.ca/licence/", says: ['distribuer, remixer, arranger et adapter votre œuvre, même à des fins commerciales']}
+  credit.html: {url: "https://www.donneesquebec.ca/licence/meilleures-pratiques-pour-donner-le-credit-dun-jeu/", says: ['on doit retrouver les informations suivantes']}
+  # and the guide (Guide_d_utilisation_RQRR.pdf, on the same closed host; the copy of 2026-12-22 is in the licence folder)
+
+# Left out: 5,386 segments with a date_fin ("n'est plus utilisé"; most have their replacement on the same line, and the
+# publisher's own map service has none of them), ferry crossings (their value is the speed of the boat), and the 5 m lines
+# drawn only to hold addresses (Virtuel, "pas de route").
+# vitesse is the limit on most of the segment and, in a school zone, during its hours. vitesse_multiple holds "en dehors de la
+# période scolaire et/ou" on the smaller part. So with hours in vitesse_horaire, a higher vitesse_multiple is the limit outside
+# them and gets a row; a lower one is a zone on some part of the segment, not said which, and stays in extra.
+read: >-
+  select * exclude geom, ST_Force2D(geom) as line, unnest(case when timed and vitesse_multiple > vitesse
+  then [{'kmh': vitesse, 'applies': hours, 'suffix': ''}, {'kmh': vitesse_multiple, 'applies': case vitesse_horaire when 10 then 'when the school zone sign is not flashing' else 'outside ' || hours end, 'suffix': ':outside_hours'}]
+  else [{'kmh': vitesse, 'applies': case when timed then hours end, 'suffix': ''}] end, recursive := true) from
+  (select *, hours is not null and coalesce(vitesse < vitesse_multiple, vitesse <= case vitesse_horaire when 5 then 50 else 30 end) as timed
+  from (select *, case vitesse_horaire
+  when 3 then '07:00-17:00 Monday to Friday, September to June' when 4 then '07:00-18:00 Monday to Friday, September to June'
+  when 5 then '07:00-17:00 Monday to Friday, September to June' when 6 then '07:00-18:00 Monday to Friday, August to June'
+  when 7 then '07:30-17:00 on school days' when 8 then '06:30-18:30 Monday to Friday, August to June'
+  when 9 then '15 June to 15 September' when 10 then 'when the school zone sign flashes' when 11 then '1 September to 24 June'
+  when 13 then '08:00-17:00 Monday to Friday, September to June' when 14 then '07:00-18:00 September to June'
+  when 15 then '07:00-17:00 Monday to Friday, August to June' when 16 then '07:00-22:00'
+  when 19 then '07:45-09:00, 11:00-13:00 and 15:00-16:00 Monday to Friday, September to June'
+  when 20 then '07:15-08:15, 11:30-13:30 and 15:15-16:45 Monday to Friday, September to June' end as hours
+  from ST_Read('/vsizip/{dir}/RQRR_GPKG.zip/RQRR.gpkg') where date_fin is null and classification_routiere <> 'Liaison maritime'
+  and caracteristique_route is distinct from 'Virtuel'))
+
+columns:
+  source_record_id: identifiant_unique_reseau_routier || suffix
+  county: code_municipalite_gauche        # municipality code, on the left where the road is a boundary
+  road_name: odonyme_recompose_long_gauche
+  road_ref: "nullif(concat_ws(';', numero_route, replace(numero_route_chevauchant, ',', ';')), '')"
+  route_id: identifiant_unique_reseau_routier
+  # 1 is one-way as drawn, 2 one-way against it; 3 to 8 are for some vehicles only and do not say which way.
+  direction: "case sens_circulation when '0' then 'both' when '1' then 'forward' when '2' then 'backward' else 'unknown' end"
+  road_type: >-
+    case when caracteristique_route = 'Projetée' then 'unbuilt' when caracteristique_route = 'Bretelle' then 'ramp'
+    when sens_circulation = '0' then 'two_way' when sens_circulation in ('1', '2') then 'one_way' end
+  functional_class: >-
+    case classification_routiere when 'Autoroute' then 'freeway' when 'Nationale' then 'national' when 'Régionale' then 'regional'
+    when 'Collectrice' then 'collector' when 'Collectrice municipale' then 'municipal_collector' when 'Artère' then 'arterial'
+    when 'Locale' then 'local' when 'Accès aux ressources' then 'resource_access'
+    when 'Accès aux ressources et aux localités isolées' then 'resource_and_remote_community_access'
+    when 'Rue piétonne' then 'pedestrian_street' when 'Sans classe' then 'unclassified' end
+  functional_class_original: classification_routiere
+  year: year(date_diffusion_version)
+  geometry: line
+
+extra:
+  part_limit_kmh: "case when suffix = '' and not (timed and coalesce(vitesse_multiple > vitesse, false)) then vitesse_multiple end"
+  part_limit_applies_when: "case when not timed and vitesse_multiple is not null then hours end"
+  zone: >-
+    case when vitesse_horaire = 2 then 'park' when vitesse_horaire = 16 then 'playground'
+    when vitesse_horaire in (1, 3, 4, 5, 6, 7, 8, 10, 11, 13, 14, 15, 19, 20) then 'school' end
+  closed_to_cars_when: >-
+    case vitesse_horaire when 12 then 'school days' when 17 then '11:00-24:00' when 18 then '1 May to 1 November' end
+  characteristic: caracteristique_route
+  traffic_code: "case when sens_circulation not in ('0', '1', '2') then case sens_circulation when '3' then 'service vehicles only'
+    when '4' then 'cycles and pedestrians only' when '5' then 'pedestrians only' when '6' then 'bus lane' when '7' then 'truck lane'
+    when '8' then 'no buses' end end"
+  no_left_turn: "case interdiction_virage_gauche when '1' then 'forward' when '2' then 'backward' when '3' then 'both'
+    when '4' then 'forward, at certain hours' when '5' then 'backward, at certain hours' when '6' then 'both, at certain hours'
+    when '7' then 'forward, must turn right' when '8' then 'backward, must turn right' end"
+  no_right_turn: "case interdiction_virage_droite when '1' then 'forward' when '2' then 'backward' when '3' then 'both'
+    when '4' then 'forward, at certain hours' when '5' then 'backward, at certain hours' when '6' then 'both, at certain hours'
+    when '7' then 'forward, must turn right' when '8' then 'backward, must turn right' end"
+  road_manager: gestion_route
+  road_name_right: "case when odonyme_recompose_long_droite is distinct from odonyme_recompose_long_gauche then odonyme_recompose_long_droite end"
+  municipality: nom_municipalite_gauche
+  municipality_right: "case when nom_municipalite_droite is distinct from nom_municipalite_gauche then nom_municipalite_droite end"
+  regional_county: nom_mrc_gauche
+  administrative_region: nom_region_administrative_gauche
+  structure_type: type_structure
+  structure_name: nom_structure
+  structure_over: nom_obstacle_structure
+  structure_length_m: round(longueur_structure_mm / 1000, 1)
+  position_quality: "case qualite_positionnement_geometrique when '2' then 'approximate' when '3' then 'uncertain' end"
+  # The id of the segment is route_id above. producer is where the segment comes from (MRNF, MTMD, AQFO forests, EQ elections, MUN- and
+  # MRC- with a code), and producer_segment_id its id there. Nothing says who supplied the limit.
+  producer: producteur
+  producer_segment_id: identifiant_producteur
+  created: strftime(date_creation at time zone 'America/Toronto', '%Y-%m-%d')
+  revised: strftime(date_modification at time zone 'America/Toronto', '%Y-%m-%d')
+
+flags:
+  unbuilt: caracteristique_route = 'Projetée'
+  restricted: >-
+    sens_circulation in ('3', '4', '5', '6', '7') or classification_routiere in ('Rue piétonne', 'Sans classe')
+    or caracteristique_route in ('Fermée', 'Demi-tour non-autorisé', 'Voie réservée', 'Voie réservée véhicules autorisés')
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: kmh::varchar
+    # The guide calls the value "la vitesse affichée, soit la vitesse inscrite sur le panneau", but every segment has one, also
+    # 13,700 km of forest roads, and 50 and 70 make up two thirds of the length, so it cannot all come from signs. The guide
+    # counts yellow signs as well, which would explain the 65 on ramps. The file does not tell any of these apart.
+    basis: "'unknown'"
+    valid_range: [5, 130]
+    applies_when: applies
+    other_limits: true
+    flags:                                # two classes the road classification does not name, over the rule's thresholds
+      suspected_class_default: >-
+        (caracteristique_route = 'Bretelle' and kmh in (65, 50)) or (gestion_route = 'FORET' and caracteristique_route is distinct from 'Bretelle' and kmh in (70, 50))
+
+areas: {CA-QC: }
+
+expected:
+  speed_limits:                           # rows of road layers 1 to 8 of the publisher's map service on 2026-12-21, less the
+    rows: >-
+      select 508576 - 1730 + count(*) from ST_Read('/vsizip/{dir}/RQRR_GPKG.zip/RQRR.gpkg') where date_fin is null
+      and vitesse_multiple > vitesse and vitesse_horaire in (3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 19, 20)
+
+sample:
+  # Asked for in the file's own system: in EPSG:4326 the service moves every line by 1.0 to 1.1 m (NAD83 to WGS84), and here
+  # NAD83 is taken as WGS84, as for Ontario.
+  against: the publisher's live map service, which holds the same version, in NAD83(CSRS)
+  max_offset_m: 1
+  where: "source_record_id not like '%:%'"
+  requests:                               # the service has a layer per road class
+    l1: &layer
+      key: concat(chr(39), route_id, chr(39))
+      url: https://servicescarto.mrnf.gouv.qc.ca/pes/rest/services/Territoire/RQRR/MapServer/1/query
+      params: {where: "IDENTIFIANT_UNIQUE_RESEAU_ROUTIER in ({ids})", outFields: "ESRI_OID,IDENTIFIANT_UNIQUE_RESEAU_ROUTIER,VITESSE", outSR: 4617, f: geojson}
+    l2: {<<: *layer, url: https://servicescarto.mrnf.gouv.qc.ca/pes/rest/services/Territoire/RQRR/MapServer/2/query}
+    l3: {<<: *layer, url: https://servicescarto.mrnf.gouv.qc.ca/pes/rest/services/Territoire/RQRR/MapServer/3/query}
+    l4: {<<: *layer, url: https://servicescarto.mrnf.gouv.qc.ca/pes/rest/services/Territoire/RQRR/MapServer/4/query}
+    l5: {<<: *layer, url: https://servicescarto.mrnf.gouv.qc.ca/pes/rest/services/Territoire/RQRR/MapServer/5/query}
+    l6: {<<: *layer, url: https://servicescarto.mrnf.gouv.qc.ca/pes/rest/services/Territoire/RQRR/MapServer/6/query}
+    l7: {<<: *layer, url: https://servicescarto.mrnf.gouv.qc.ca/pes/rest/services/Territoire/RQRR/MapServer/7/query}
+    l8: {<<: *layer, url: https://servicescarto.mrnf.gouv.qc.ca/pes/rest/services/Territoire/RQRR/MapServer/8/query}
+  sql: >-
+    select f.properties.IDENTIFIANT_UNIQUE_RESEAU_ROUTIER, f.properties.VITESSE, ST_GeomFromGeoJSON(f.geometry) from (select
+    unnest(features) f from read_json(['{l1}', '{l2}', '{l3}', '{l4}', '{l5}', '{l6}', '{l7}', '{l8}'], columns={features:
+    'STRUCT(geometry JSON, properties STRUCT(IDENTIFIANT_UNIQUE_RESEAU_ROUTIER VARCHAR, VITESSE VARCHAR))[]'}))

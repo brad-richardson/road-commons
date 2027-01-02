@@ -1,0 +1,153 @@
+source,take,reason,terms_read_again_on
+africa_wb_aicd_roads,no,the volumes are assumed by class of road and their year is not known,
+at_gip_ogd,yes,,2026-12-22
+au_act_speed_zones_2020,no,"an edition of 2020; the publisher has a newer one, whose terms are not cleared",
+au_ga_national_roads,no,a combined product; its maker Geoscape was not found to state the licence itself,
+au_nsw_speed_zones,yes,,2026-12-22
+au_qld_traffic_census,yes,,2026-12-22
+au_sa_traffic_volumes,yes,,2026-12-22
+au_tas_launceston_speed_limits,no,its file was written by code that was not committed,
+au_vic_historical_aadt,yes,,2026-12-22
+au_vic_speed_zones,yes,,2026-12-22
+au_wa_legal_speed_limits,yes,,2026-12-22
+be_bru_ville30,yes,,2026-12-22
+be_vlg_afgeleide_snelheidsregimes,no,"the publisher's record says that other uses need contact with the owner, beside a licence that allows any use",
+br_antt_sat_volume_speed,no,Creative Commons Attribution without a version or a link,
+br_antt_speed_limit_signs,no,Creative Commons Attribution without a version or a link,
+br_artesp_daily_volume,no,Creative Commons Attribution without a version or a link,
+br_dersp_vdm,yes,,2026-12-22
+br_rio_logradouros,yes,,2026-12-22
+ca_ab_calgary_speed_limits,yes,,2026-12-22
+ca_ab_edmonton_aawdt,yes,,2026-12-22
+ca_ab_edmonton_speed_zones,yes,,2026-12-22
+ca_ab_grande_prairie_county,yes,,2026-12-22
+ca_ab_strathcona_county_roads,yes,,2026-12-22
+ca_ab_traffic_volumes,yes,,2026-12-22
+ca_bc_kamloops_streets,yes,,2026-12-22
+ca_bc_prince_george_roads,no,the layer itself names no licence; it stands on the city's open data site,
+ca_bc_surrey_road_centrelines,yes,,2026-12-22
+ca_mb_winnipeg_speed_limits,no,"the record carries two licence names, and so two credit lines",
+ca_nb_nbrn,yes,,2026-12-22
+ca_nb_traffic_counts,yes,,2026-12-22
+ca_ns_halifax_speed_limits,yes,,2026-12-22
+ca_ns_halifax_traffic_studies,yes,,2026-12-22
+ca_ns_traffic_volumes,no,robots.txt closes the page with the text of the licence,
+ca_on_durham_region_aadt,no,"the city region's own terms: credit to be removed on request, use must not harm others",
+ca_on_kitchener_traffic_volumes,no,the city's own text; what was noted of it does not name changed copies,
+ca_on_orn_speed_limit,yes,,2026-12-22
+ca_on_peel_traffic_count_stations,no,the region's own text; what was noted of it does not name changed copies,
+ca_on_sudbury_traffic_counts,no,the city's own text; what was noted of it does not name changed copies,
+ca_on_toronto_midblock,yes,,2026-12-22
+ca_statcan_nrn,yes,,2026-12-22
+ch_fr_limitations_vitesse,no,"a notice on the layer, no licence; commercial use only from another page of the canton",
+ch_ur_geschwindigkeit,yes,,2026-12-22
+ch_zh_signalisierte_geschwindigkeit,yes,,2026-12-22
+ch_zh_strassenlaerm_emission,no,"open question: same roads as the canton's layer of signs, and speeds from a noise model",
+co_bogota_street_regulated_speed,no,the layer itself names no licence; it stands on the record of the map that holds it,
+cz_brno_pentlogram_2024,yes,,2026-12-22
+de_bast_svz_2021,no,"its page of terms now asks for a captcha, so they could not be read again",
+de_bb_verkehrsstaerke,yes,,2026-12-22
+de_be_dtvw_2023,yes,,2026-12-22
+de_be_tempolimits,yes,,2026-12-22
+de_bw_svz_2024,no,"the terms of the road register, which gives the lines, had one reading, and they point to a second rule",
+de_by_svz_2021,yes,,2026-12-22
+de_ka_geschwindigkeiten,no,robots.txt closes the page that names the licence,
+de_ni_laermstrassen_2023_plus,yes,,2026-12-22
+de_nw_verkehrswerte,yes,,2026-12-22
+de_sn_svz_2021,yes,,2026-12-22
+de_th_svz_2015,yes,,2026-12-22
+de_uba_hauptverkehrsstrassen_2022,no,service and record name two different open terms,
+dk_vd_mastra_noegletal,yes,,2026-12-22
+es_bizkaia_imd_2019,no,"the head of the publisher's feed speaks of private use, the entry of CC BY 4.0",
+es_cyl_imd,no,two portals of the publisher give two versions of CC BY,
+es_mitma_mapa_trafico_2022,no,the terms could only be read in an archive copy,
+es_navarra_imd,yes,,2026-12-22
+es_vc_aforos,yes,,2026-12-22
+fi_digiroad_nopeusrajoitus,yes,,2026-12-22
+fi_vayla_liikennemaarat,no,part of the values rests on mobile phone data of a company,
+fi_vayla_nopeusrajoitukset,no,superseded by fi_digiroad_nopeusrajoitus,
+fr_ain_bdr_axe,no,the publisher's remarks in the rows name files on its own network drive,
+fr_alpes_haute_provence_vitesse,yes,,2026-12-22
+fr_alpes_maritimes_vitesse,yes,,2026-12-22
+fr_aude_trafics,yes,,2026-12-22
+fr_brest_vitemax,yes,,2026-12-22
+fr_cotes_d_armor_trafics,no,the version of the licence is only inferred from a link,
+fr_eure_et_loir_trafics,yes,,2026-12-22
+fr_isere_trafics,no,motorways and national roads come from their operators,
+fr_loir_et_cher_vitesse,yes,,2026-12-22
+fr_loiret_trafics,yes,,2026-12-22
+fr_maine_et_loire_trafics,no,"classes only, no number for any road",
+fr_mayenne_limitations,yes,,2026-12-22
+fr_mayenne_trafics,yes,,2026-12-22
+fr_nantes_limitations_vitesse,no,the version of the licence is not stated by the publisher,
+fr_seine_maritime_vitesse_2026,yes,,2026-12-22
+fr_toulouse_zones_30,yes,,2026-12-22
+hr_hc_brojenje_prometa,yes,,2026-12-22
+ie_dlr_special_limits_2024,no,the version of CC BY is only given by the European portal,
+is_vegagerdin_umferd,no,"the publisher calls the layer ""test""",
+it_piemonte_svr_2024,no,a model that uses floating car data of suppliers that are not named,
+it_pisa_limiti,yes,,2026-12-22
+jp_jartic_traffic_regulations,no,own terms; they leave it to the user to check for rights of others,
+jp_mlit_road_census_2021,no,open question: its limits beside those of JARTIC; and parts of others may be unmarked,
+kr_seoul_link_speeds_monthly,no,Creative Commons BY without a version or a link,
+lt_vialietuva_vmpei_pub,no,the terms could only be read in an archive copy,
+lu_major_roads_noise_2020,no,"open question: some lines hold both directions and some one, and the file does not say which",
+lv_lvc_satiksmes_intensitate,yes,,2026-12-22
+nc_bdroute,no,"open question: most values are worked out by kind of road, beside nc_dittt_speed_limits",
+nc_dittt_speed_limits,no,open question: the same roads are in nc_bdroute; the item names no version of the licence,
+nl_wkd_maximumsnelheden,no,"for the next batch: the licence was found on a second open page, the publisher's own register, on 2026-12-22, after this list was fixed",
+no_nvdb_fartsgrense,yes,,2026-12-22
+no_nvdb_trafikkmengde,yes,,2026-12-22
+nz_rca_carriageway_volumes,no,"the values come from the councils, and the road lines are partly a company's",
+pe_sutran_speed_cameras,no,"ODC-By, whose duties differ from CC BY; five places are doubtful",
+pl_gddkia_sdrr_2025,yes,,2026-12-22
+pl_mkis_noise_major_roads_2020,no,"no named licence; the permission is inferred from ""no conditions""",
+sk_ttsk_scitanie_2015,no,superseded by sk_ttsk_scitanie_2022_2023,
+sk_ttsk_scitanie_2022_2023,no,"the region states the licence, not the road administration that counted",
+th_drr_aadt,no,the publisher does not link the definition of its licence class,
+tw_freeway_daily_volume_reference,no,the licence has a clause on damages without a cap,
+uk_dft_aadf,yes,,2026-12-22
+uk_edinburgh_speed_limits,no,drawn on maps of the Ordnance Survey,
+uk_nh_srn_speed_limits_2017,no,superseded by uk_nh_srn_speed_limits_2025,
+uk_nh_srn_speed_limits_2025,yes,,2026-12-22
+uk_ni_traffic_counts,no,open question: where six of the 67 counters stand,
+us_ada_county_roads,yes,,2026-12-22
+us_bend_or_streets,no,the layer has only a disclaimer; the grant stands in the site's terms,
+us_boulder_county_co_streets,no,"the county gives the licence, but the emergency telephone authority made the data",
+us_brookhaven_ga_streets,yes,,2026-12-22
+us_chesterfield_county_va_roads,no,a second page of the county forbids resale of its maps; first lines bought from a company,
+us_citrus_county_fl_streets,no,"open question: 38% agreement with HPMS, so every row is flagged",
+us_clay_county_mn_roads,no,the layer's own licence field is empty,
+us_college_station_tx_streets,yes,,2026-12-22
+us_columbus_regional_centerlines,yes,,2026-12-22
+us_dc_ddot_roadway_block,no,open question: its limits on freeways differ from HPMS and nobody knows why,
+us_draper_ut_streets,yes,,2026-12-22
+us_fhwa_hpms_2024,no,being changed now; meant for a second batch,
+us_fhwa_hpms_2024_traffic,no,being changed now; meant for a second batch,
+us_fhwa_hpms_2025,no,being changed now; meant for a second batch,
+us_jefferson_county_wa_roads,yes,,2026-12-22
+us_johns_creek_streets,yes,,2026-12-22
+us_ky_911_centerlines,no,the lines come from about 110 agencies; none was found to say so itself,
+us_ky_aadt,yes,,2026-12-22
+us_ky_kytc_all_roads,yes,,2026-12-22
+us_longview_tx_streets,no,the layer has only a disclaimer; the grant stands on the city's site,
+us_mclean_county_il_streets,no,"open question: the field may be a speed for routing, not a limit",
+us_md_aadt,no,"public domain by label, with terms on its metadata beside it",
+us_medford_or_roads,no,"open question: rows outside the city, whose they are is not said",
+us_mesa_county_co_roads,no,"""CC BY"" without a version or a link",
+us_mn_metro_road_centerlines,no,three of the ten counties ask for indemnity on their own copies,
+us_napa_county_ca_roads,yes,,2026-12-22
+us_newport_news_va_streets,no,the layer has only a disclaimer; the grant stands in the city's policy,
+us_nyc_vzv_speed_limits,no,"the grant is a city law, read on an unofficial site",
+us_odessa_tx_roads,no,the grant does not name changed copies,
+us_ottawa_county_mi_streets,no,"the county's own terms, no standard licence",
+us_pittsburgh_pa_streets,no,the city's own item names no licence; the data centre does,
+us_renville_county_mn_roads,no,"one sentence on the county's site, no licence, and a condition on states",
+us_san_jose_ca_streets,no,CC BY without a version; the site's footer says CC0,
+us_sandy_springs_streets,yes,,2026-12-22
+us_santa_ana_ca_streets,yes,,2026-12-22
+us_santa_monica_ca_streets,no,"ODC-By, whose duties differ from CC BY",
+us_sd_aadt,no,being changed now,
+us_stonecrest_ga_posted_limits,no,"open question: 28% agreement with HPMS, so every row is flagged",
+us_tampa_fl_streets,yes,,2026-12-22
+us_co_cdot_highways,no,share-alike,

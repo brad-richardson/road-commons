@@ -1,0 +1,107 @@
+# The road itself (lanes, surface, widths ...), where a source of limits or volumes has it too.
+- id: mx_sict_capacity_sections_attributes
+  name: Capacidad y niveles de servicio de la red carretera federal (2024), road attributes
+  publisher: Secretaria de Infraestructura, Comunicaciones y Transportes (SICT)
+  region: Mexico, federal highways, free and toll, all 32 states
+  kind:
+  - road_attribute
+  landing_url: https://www.datos.gob.mx/dataset/capacidad_niveles_servicio_red_carretera_federal
+  data_url: https://repodatos.atdt.gob.mx/api_update/secretaria_comunicaciones/capacidad_niveles_servicio_red_carretera_federal/capacidad_niveles_servicio_red_carretera_federal.csv
+  format: csv
+  download: 'in the owner''s browser, with the page''s own "Descargar" button, because robots.txt closes the API to scripts and the file server refuses them; equal cell by cell to the
+    API''s replies of the day before'
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.datos.gob.mx/dataset/capacidad_niveles_servicio_red_carretera_federal
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Secretaría de Infraestructura, Comunicaciones y Transportes (SICT), datos.gob.mx
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement
+    third_party: null
+    evidence: 'Dataset record at the national portal, read through its API 2026-12-21: license_id "CC-BY-4.0". Independent check 2026-12-21: "Creative Commons Attribution 4.0".
+      Official national portal record, published by SICT. The page
+      where the file was downloaded shows "Creative Commons Attribution 4.0" (2026-12-22).'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: linear_ref
+  fields: carriles (lanes, both directions), tipo_terreno, nivel_servicio, vhp (peak hour volume), clasificacion_carretera (ET, A, B, C, D), operacion (Libre or Cuota)
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the ministry's own study of the level of service of its federal highways.
+    url: https://www.datos.gob.mx/dataset/capacidad_niveles_servicio_red_carretera_federal
+    read_on: '2026-12-22'
+  size:
+    rows: 3368
+    rows_how: all rows of the file
+    road_km_by_attribute: {lanes: 52848}
+    road_km_without_one_value: {lanes: 52848}
+    road_km_how: sum of longitud, 2026-12-22
+  populated_pct: 100
+  updated: '2024'
+  cadence: null
+  coverage_notes: Federal highways, free and toll, in all 32 states. Two lanes on 36,700 km, four on 14,500 km, six or more on the rest.
+  quality_notes: The direction of a row is not said. Not a line but the counters at one or both ends of a section; 149 sections have no place. The road classes are the ministry's (ET, A to D).
+  match_notes: source_record_id is the row of the file, the same as in mx_sict_capacity_sections, whose volumes are the counts of mx_sict_datos_viales by section and not to be added to them.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'medium: lanes of all federal highways of Mexico'
+- id: co_bogota_street_regulated_speed_attributes
+  name: 'Bogota street network with regulated speed (Malla Vial, MVIVELREG): lanes per carriageway'
+  publisher: IDECA / Secretaria Distrital de Movilidad
+  region: Bogotá
+  kind:
+  - road_attribute
+  landing_url: https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia
+  data_url: https://services1.arcgis.com/J5ltM0ovtzXUbp7B/arcgis/rest/services/Mapa_Referencia/FeatureServer/13
+  format: arcgis_rest
+  license:
+    name: CC BY-SA 4.0
+    spdx: CC-BY-SA-4.0
+    also_named: {name: CC BY 4.0, url: 'https://creativecommons.org/licenses/by/4.0/', page: 'https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia'}
+    url: https://creativecommons.org/licenses/by-sa/4.0/
+    dataset_terms_url: https://ideca.gov.co/recursos/mapas/mapa-de-referencia-para-bogota-dc
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Infraestructura de Datos Espaciales para el Distrito Capital - IDECA
+    share_alike: 'yes'
+    other_conditions: Link the license and say what was changed; pass it on only under the same license
+    third_party: The road layer credits Secretaría Distrital de Movilidad, IDU, UAECD and SDP, all Bogotá city bodies.
+    evidence: 'Two pages of the city, two licenses; we take the stricter one, which is right under both. IDECA''s page of the whole reference map, which lists "1. Malla vial integral": "Licencia: CC BY-SA 4.0" (read on 2026-12-24). The dataset page on datosabiertos.bogota.gov.co gives CC BY 4.0. Independent check 2026-12-21: "Creative Commons Attribution 4.0". Licence is on the portal record for the reference map that holds this layer; the ArcGIS
+      item licence is empty.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The road layer credits the city's mobility office, road institute, land registry and planning office.
+    url: https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia
+    read_on: '2026-12-22'
+  geometry: line
+  fields: 'MVINUMC ("Carriles por calzada"), MVISVIA (direction: B both, FT and TF one way, N without, SD not defined), MVITCLA (class)'
+  size:
+    rows: 130637
+    rows_how: counted in the service's answer without our conversion
+    road_km_by_attribute:
+      lanes: 8952
+    road_km_how: measured on the lines; a divided road has a line for each carriageway
+  populated_pct: 100
+  updated: '2026-08-28'
+  cadence: regular
+  coverage_notes: 'Every street of the city, 8,951 km, a line for each carriageway. Left out are 8,470 segments "Sin sentido", without a direction of traffic: nearly all of class 4 and none with a limit, so footways by the look of it.'
+  quality_notes: 2 lanes on 6,091 km, 1 on 1,957, 3 on 708, 4 on 173; no class has one value on 99%. Lanes are "Carriles por calzada", per carriageway. How they were counted is not said.
+  match_notes: source_record_id is the same as in co_bogota_street_regulated_speed.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: medium
+    reason: Lanes for a whole capital, without a flagged default.

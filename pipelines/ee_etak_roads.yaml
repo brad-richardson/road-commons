@@ -1,0 +1,62 @@
+# Estonia, all roads and streets: surface and width, from the Estonian topographic database ETAK (layer 501, tee), files of 19 December 2026.
+#
+# The licence is the office's own and a PDF, so its page is compared by its SHA-256; it was read a second time on 2026-12-24. WAITS for the owner's yes, as it is no standard licence (sources/topographic_databases.yaml).
+#
+# Fields after the mapping guide (Topograafiliste andmete kaardistusjuhend 2016, on https://geoportaal.maaruum.ee/est/ruumiandmed/eesti-topograafia-andmekogu-p79.html):
+# laius: "width of the pavement together with drivable shoulders, rounded to metres"; a change is recorded where the new width holds for 2,000 m. On streets the sidewalk beside the carriageway counts too, with the green strip between them,
+#   so for these the number goes to `extra` under another name.
+# teekate: 10 Püsikate (all that is bound or treated: asphalt, concrete, surface-treated gravel), 20 Kruuskate gravel, 30 Kivikate stone, 40 Pinnas earth, 50 Puit wood, 999 other.
+# Kinds of road read: 10 main, 20 basic, 30 secondary road of the state, 40 ramp or connecting road, 50 street, 60 other road. Not read: 70 paths, 80 ways for walking and cycling.
+id: ee_etak_roads
+
+fetch:
+  method: file
+  files:
+    transport.zip: https://geoportaal.maaruum.ee/index.php?lang_id=2&plugin_act=otsing&andmetyyp=ETAK&dl=1&f=ETAK_Eesti_SHP_transport.zip&page_id=618
+
+licence_evidence:                         # the whole licence: it is the office's own and no standard one. The address leads to a PDF
+  licence.pdf: {url: "https://geoportaal.maaruum.ee/opendata-licence", sha256: 398fcdb558185944e8716392d20acd217680225b8afe265b316e99e854260929, says: ['use the data for commercial or non-commercial purposes and redistribute data', 'attach the agreement or the reference', 'remove the reference to the data source']}
+
+read: select * exclude (geom), geom from ST_Read('/vsizip/{dir}/transport.zip/E_501_tee_j.shp') where tyyp < 70
+
+columns:
+  source_record_id: etak_id::bigint::varchar
+  road_name: "coalesce(nullif(trim(nimetus), ''), nullif(trim(ads_nimetu), ''))"
+  road_ref: case when tyyp in (10, 20, 30) then tee::bigint::varchar end      # the others have a register number
+  direction: "case liiklus when 10 then 'both' when 20 then 'forward' when 30 then 'backward' else 'unknown' end"
+  road_type: "case when tyyp = 40 then 'ramp' when liiklus in (20, 30) then 'one_way' when liiklus = 10 then 'two_way' end"
+  functional_class: "case tyyp when 10 then 'main' when 20 then 'national' when 30 then 'secondary' when 40 then 'ramp' when 50 then 'street' when 60 then 'other' end"
+  functional_class_original: tyyp_t
+  geometry: ST_Transform(geom, 'EPSG:3301', 'EPSG:4326', always_xy := true)
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: teekate_t
+        codes: {Püsikate: paved, Kruuskate: gravel, Kivikate: sett, Pinnas: dirt, Puit: wood, Muu: other}
+        one_value: false                  # main roads really are paved, and 3,931 km of the secondary ones are not
+      road_width_m: {value: "case when tyyp <> 50 then nullif(laius, 0) end", unit: m, valid_range: [1, 60], one_value: false}
+    extra:
+      width_with_sidewalk_m: "case when tyyp = 50 then nullif(laius, 0) end"
+      street_kind: "nullif(tahtsus_t, 'Täitmata')"
+      left_carriageway: case when soidutee = 2 then true end
+      level: nullif(a_tasand, 0)
+      road_number: tee::bigint            # of the road register, also for municipal and private roads
+      changed_on: muutmisaeg::date::varchar
+
+areas: {EE: }
+
+expected:                                 # counted in the same file with GDAL (pyogrio) instead of DuckDB
+  road_attributes: {rows: select 532566, values: {surface: select 532566, road_width_m: select 424459}}
+
+sample:                                   # the live map service. The file read again with GDAL (byhand.py in handback/topo-databases.md) agreed as well, 30 of 30
+  against: the publisher's live WFS service, asked for the same roads by their number
+  max_offset_m: 0.05
+  requests:
+    live:
+      url: https://gsavalik.envir.ee/geoserver/etak/ows
+      params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "etak:e_501_tee_j", outputFormat: application/json, srsName: "EPSG:3301", cql_filter: "etak_id in ({ids})"}
+  sql: >-
+    select (p->>'etak_id')::bigint::varchar, concat_ws('; ', 'surface=' || (p->>'teekate_tekst'), 'road_width=' || case when (p->>'tyyp')::int <> 50 then nullif((p->>'laius')::double, 0)::int end), ST_Transform(g, 'EPSG:3301', 'EPSG:4326', always_xy := true)
+    from (select f->'properties' as p, ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) as g from (select unnest(features) as f from read_json('{live}', columns = {features: 'JSON[]'}, maximum_object_size=50000000)))

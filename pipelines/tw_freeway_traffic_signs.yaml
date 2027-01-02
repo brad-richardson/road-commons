@@ -1,0 +1,60 @@
+# Taiwan, national freeways with their ramps, and Provincial Highway 2 Ji: every maximum speed sign (kind 限5) in the Freeway Bureau's list of sign places, a point per sign. The list has 51,405 signs; all others are left out,
+# also 823 minimum speeds (限6) and the height limits (限3).
+# A SIGN IS A POINT, not a stretch: the limit holds from there on in the direction of the carriageway, and how far is not said. Signs whose place is an interchange (交流道) or an end of the freeway probably stand on ramps; the list does not say so.
+# The list is probably old: it gives Taoyuan as 桃園縣, its name until December 2014, and the page's metadata are of August 2024. The bureau's own table of sections is tw_freeway_speed_limits.
+# robots.txt closes the file to scripts, so a person downloaded it at the `by_hand` page into raw/tw_freeway_traffic_signs/by_hand/ (2026-12-23).
+id: tw_freeway_traffic_signs
+extensions: [encodings]                   # Big5
+
+fetch:
+  method: file
+  by_hand: https://data.gov.tw/dataset/98447
+  files:
+    signs.csv: "file://$RST_DATA/raw/tw_freeway_traffic_signs/by_hand/*.csv"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://data.gov.tw/dataset/98447", says: ['政府資料開放授權條款']}
+  licence.html: {url: "https://data.gov.tw/license", says: ['不限目的、時間及地域', '改作']}
+
+read: >-
+  select *, line_no_0 + 1 as line_no, regexp_extract(way, '^(南下|北上|西行|東行)', 1) as bound from (select row_number() over () as line_no_0, * from read_csv('{dir}/signs.csv', header=false, skip=1, auto_detect=false, delim=',', quote='"', encoding='BIG5', parallel=false,
+  columns={'road': 'VARCHAR', 'county': 'VARCHAR', 'x': 'VARCHAR', 'y': 'VARCHAR', 'lon': 'VARCHAR', 'lat': 'VARCHAR', 'post': 'VARCHAR', 'kind': 'VARCHAR', 'words': 'VARCHAR', 'way': 'VARCHAR'}))
+
+columns:
+  source_record_id: line_no               # row of the file, with the heading as 1; the publisher gives no number
+  county: county
+  road_name: road
+  road_ref: "replace(road, '號', '')"
+  route_id: road
+  # one_way where the publisher names the way: 南下 southbound, 北上 northbound, 東行 eastbound, 西行 westbound. The others name an interchange or an end of the freeway and no direction.
+  direction: "case when bound <> '' then 'one_way' else 'unknown' end"
+  functional_class_original: "case when road like '國道%' then '國道' else '省道' end"    # national freeway, provincial highway
+  geometry: ST_Point(lon::double, lat::double)
+
+extra:
+  bound: "case bound when '北上' then 'N' when '南下' then 'S' when '東行' then 'E' when '西行' then 'W' end"
+  place: way                              # direction, or the interchange of the ramp; 中央側 is the side of the median
+
+flags:
+  value_missing: words is null
+  year_missing: "true"
+
+tables:
+  speed_limits:
+    where: kind = '限5'
+    unit: km/h
+    value: words
+    basis: "'posted'"
+    valid_range: [5, 110]
+
+areas: {TW: }
+
+expected:                                 # signs of the kind, counted with Python's csv; of them 1,693 with a number
+  speed_limits: {rows: select 1698}
+
+sample:
+  against: the same file, with the publisher's other pair of coordinates (TWD97) for the place
+  max_offset_m: 1
+  sql: >-
+    select n::varchar, nullif(x[9], ''), ST_Transform(ST_Point(x[3]::double, x[4]::double), 'EPSG:3826', 'EPSG:4326') from (select row_number() over () + 1 as n, string_split(line, ',') as x
+    from read_csv('{dir}/signs.csv', columns={'line': 'VARCHAR'}, header=false, skip=1, auto_detect=false, delim='\t', quote='', escape='', encoding='BIG5', parallel=false)) where n::varchar in ({ids})

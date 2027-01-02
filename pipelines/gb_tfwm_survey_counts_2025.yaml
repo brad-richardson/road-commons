@@ -1,0 +1,81 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the publisher gives counts by day; the mean of the days is ours, with a rule of ours for which days count. No mean of the publisher's own was found in the file or on its saved page.
+# The config stays, so that the raw counts can be collected.
+# West Midlands, mostly Birmingham, vehicles counted in 2025 at street places of Transport for West Midlands: the mean of the counted days, each direction by itself, from four sets of daily counts joined to the list of sites.
+# 1. `static`: permanent camera counters that read number plates; nearly all have the whole year. "Other" vehicles (4%) are in the total.
+# 2. `camera`: sensors that count what crosses a drawn line, people too. Only lines across a road are taken, not those over paths, cycle tracks and crossings, or over one turning lane. A line over one side of a divided road also sees a few "vehicles" the wrong way (1 to 4 a day): a direction with fewer than 100 on its median day is left out.
+# 3. `700pt` and `cordon`: surveys of 7 days in a row, some with empty days. Vehicles by axles; their class "motorcycle" holds bicycles too and is left out of the total. Trucks of 2 and 3 axles include buses.
+# At two places of `cordon`, CAMR13 and CAMR19, four classes are empty on every day (cars with a trailer, articulated lorries of 6 axles, and two of lorries with trailers); their four rows are the sum of the classes that are given. Elsewhere in the file these four are a few vehicles a day.
+# Days with no vehicle at all are left out of the means. 17 permanent counters have no site in the list, so no place, and are left out.
+id: gb_tfwm_survey_counts_2025
+
+fetch:
+  method: file
+  by_hand: https://cityobservatory.birmingham.gov.uk/explore/dataset/transport-for-west-midlands-traffic-survey-counts-2025-static-automated-traffic-counters/
+  files:
+    static.csv: "file://$RST_DATA/raw/gb_tfwm_survey_counts_2025/by_hand/*static-automated-traffic-counters.csv"
+    sensors.csv: "file://$RST_DATA/raw/gb_tfwm_survey_counts_2025/by_hand/*sensors.csv"
+    points700.csv: "file://$RST_DATA/raw/gb_tfwm_survey_counts_2025/by_hand/*700pt.csv"
+    cordon.csv: "file://$RST_DATA/raw/gb_tfwm_survey_counts_2025/by_hand/*cordon.csv"
+    sites.csv: "file://$RST_DATA/raw/gb_tfwm_survey_counts_2025/by_hand/*camera-locations-2025.csv"
+
+licence_evidence:
+  static.html: {url: "https://cityobservatory.birmingham.gov.uk/explore/dataset/transport-for-west-midlands-traffic-survey-counts-2025-static-automated-traffic-counters/", says: ['"license": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"']}
+  sensors.html: {url: "https://cityobservatory.birmingham.gov.uk/explore/dataset/transport-for-west-midlands-traffic-survey-counts-2025-sensors/", says: ['"license": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"']}
+  points700.html: {url: "https://cityobservatory.birmingham.gov.uk/explore/dataset/transport-for-west-midlands-traffic-survey-counts-2025-700pt/", says: ['"license": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"']}
+  cordon.html: {url: "https://cityobservatory.birmingham.gov.uk/explore/dataset/transport-for-west-midlands-traffic-survey-counts-2025-cordon/", says: ['"license": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"']}
+  sites.html: {url: "https://cityobservatory.birmingham.gov.uk/explore/dataset/transport-for-west-midlands-traffic-survey-camera-locations-2025/", says: ['"license": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"']}
+
+read: >-
+  with axles as (select '700pt' as kind, * from read_csv('{dir}/points700.csv', header=true) union all by name select 'cordon' as kind, * from read_csv('{dir}/cordon.csv', header=true)),
+  d as (select 'static' as kind, "Survey ID" as survey, Direction as way, Date as day, Car + LGV + HGV + Motorcycle + Bus + Taxi + "Emergency Services" + Other as v, HGV as heavy from read_csv('{dir}/static.csv', header=true)
+    union all select 'camera', "Survey ID", Direction, Date, Car + LGV + HGV + Motorcycle + Bus + Taxi + "Emergency Services", HGV from read_csv('{dir}/sensors.csv', header=true)
+    union all select kind, "Survey ID", Direction, Date, "Short" + coalesce("Short Towing", 0) + trucks, trucks from (select *, "2 Axle Truck" + "3 Axle Truck" + "4 Axle Truck" + "3 Axle Articulated Vehicle" + "4 Axle Articulated Vehicle" + "5 Axle Articulated Vehicle" + coalesce("6+ Axle Articulated Vehicle", 0) + coalesce("Heavy Truck and Trailer", 0) + coalesce("Heavy Truck and 2+ Trailers", 0) as trucks from axles)),
+  m as (select kind, survey, way, count(*) as days, count(distinct month(day)) as months, min(day) as first_day, max(day) as last_day, round(avg(v))::int as aadt, round(median(v))::int as middle, round(avg(heavy), 1) as heavy from d where v > 0 group by all),
+  s as (select "Survey ID" as survey, Description as place, gridx, gridy, "Local Authority Name" as town from read_csv('{dir}/sites.csv', header=true))
+  select * from m join s using (survey) where kind <> 'camera' or (middle >= 100 and not regexp_matches(place, '(?i)path|cycle|crossing|_LeftTurn|_Forward'))
+
+columns:
+  source_record_id: concat_ws(':', kind, survey, way)
+  road_ref: "nullif(regexp_extract(place, '\\b([AB][0-9]{1,4})\\b', 1), '')"
+  direction: "'one_way'"
+  year: "'2025'"
+  geometry: "ST_Transform(ST_Point(gridx, gridy), 'EPSG:27700', 'EPSG:4326')"
+
+flags:
+  short_count_not_annual_average: kind in ('700pt', 'cordon')
+  few_days: days < 90
+  uneven_days: abs(aadt - middle) > greatest(20, 0.5 * middle)
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: aadt::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      count_kind: kind
+      place: place
+      town: town
+      way: way                            # NB northbound, IB inbound, OB outbound
+      days: days
+      months: months
+      first_day: first_day
+      last_day: last_day
+      median_day: middle
+      heavy_vehicles: heavy
+
+areas: {GB-ENG: }
+
+expected:                                 # counted with Python's csv
+  traffic: {rows: select 593}
+
+sample:
+  against: the same files, the classes of each day added up from a list, with the publisher's own latitude and longitude (one download by hand)
+  max_offset_m: 25                        # the publisher's two positions of a permanent counter are 20 m apart, always, each time in another direction; which one is right is not said, and the British grid is taken. For the others they agree within 2 m
+  sql: >-
+    with b as (select k, string_split(replace(f, chr(13), ''), ',') as c, lo, hi from (select 'static' as k, unnest(string_split(content, chr(10))) as f, 4 as lo, 11 as hi from read_text('{dir}/static.csv') union all select 'camera', unnest(string_split(content, chr(10))), 4, 10 from read_text('{dir}/sensors.csv')
+      union all select '700pt', unnest(string_split(content, chr(10))), 5, 15 from read_text('{dir}/points700.csv') union all select 'cordon', unnest(string_split(content, chr(10))), 5, 15 from read_text('{dir}/cordon.csv')) where f like '%,2025-%'),
+    d as (select k || ':' || c[1] || ':' || c[2] as id, c[1] as survey, list_sum(list_transform(c[lo:hi], lambda x: try_cast(x as double))) as v from b where c[lo] <> ''),
+    p as (select "Survey ID" as survey, geo_point_2d as g from read_csv('{dir}/sites.csv', header=true))
+    select id, round(avg(v))::int::varchar, ST_Point(split_part(min(g), ', ', 2)::double, split_part(min(g), ', ', 1)::double) from d join p using (survey) where v > 0 and id in ({ids}) group by id

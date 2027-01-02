@@ -1,0 +1,43 @@
+# Iceland, surface of the roads of the road administration (Vegagerðin), 13,000 km: wearing course (slitlag) 10 is bound, 21 is gravel. The fields for the width, the limit and the year of the course are empty.
+id: is_vegagerdin_slitlag
+
+fetch:
+  method: file
+  files:
+    roads.geojson: "https://gagnaveita.vegagerdin.is/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=gis:vegakerfi_ist120_2024_1&outputFormat=application/json&srsName=EPSG:4326"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.html: {url: "https://www.vegagerdin.is/vegagerdin/gagnasafn/vefthjonustur/terms-and-conditions", says: ['CC BY 4.0']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=400000000)))
+  where p->>'SLITLAG' in ('10', '21')
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'NAFNFITJU'), '')
+  road_ref: nullif(trim(p->>'VEGNR'), '')
+  route_id: concat_ws(':', p->>'VEGNR', p->>'KAFLANR')
+  direction: "'unknown'"
+  functional_class_original: p->>'VEGTEGUND'
+  length_source_m: (p->>'LENGD')::double
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'SLITLAG'", codes: {'10': paved, '21': gravel}, one_value: false}
+
+areas: {IS: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  road_attributes: {rows: select 5541, values: {surface: select 5541}}
+
+sample:
+  against: the same map service, asked for the features by id in Lambert (ISN93) instead of WGS84
+  max_offset_m: 0.5
+  by_shape: true
+  requests:
+    rows: {key: source_record_id, url: "https://gagnaveita.vegagerdin.is/geoserver/wfs", params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: application/json, typeNames: "gis:vegakerfi_ist120_2024_1", srsName: "EPSG:3057", cql_filter: "OBJECTID in ({ids})"}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (p->>'SLITLAG')), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3057', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{rows}', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=400000000)))

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How to get the road data on {{name}}, use it in products and maps, and give credit.">
+<title>Using the data | {{name}}</title>
+<link rel="canonical" href="{{site}}use.html">
+<link rel="icon" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:title" content="Using the data">
+<meta property="og:description" content="How to get the road data on {{name}}, use it in products and maps, and give credit.">
+<meta property="og:url" content="{{site}}use.html">
+<meta property="og:image" content="{{site}}preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{preview_alt}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ask">
+<a class="skip" href="#main">Skip to the text</a>
+<header>
+  <a class="name" href="index.html">{{logo}}{{name}}</a>
+  {{nav}}
+  <form class="search" action="index.html" role="search"><label for="q">Find a place or source</label><input id="q" name="q" type="search" placeholder="Country, state, town or agency"></form>
+</header>
+<script src="header.js"></script>
+
+<main id="main" tabindex="-1">
+<section class="top">
+  <div>
+    <h1>Using the data</h1>
+    <p class="lead">Use it for anything, also in a product you sell. Give credit where the source asks for it.</p>
+  </div>
+  <figure class="count">
+    {{use_sign}}
+    <figcaption><b>All {{all_sources}} sources</b> allow commercial use.</figcaption>
+  </figure>
+</section>
+
+<section id="get">
+  <h2>Get the data</h2>
+  {{#files_index}}<p class="wide">Download it by <a href="index.html#regions">region</a> or <a href="index.html#sources">source</a>, or read it straight from the web, for example with DuckDB:</p>
+  {{#short}}<div class="paste"><button type="button" class="button" aria-live="polite" hidden>Copy</button><pre class="sql" tabindex="0" id="example">{{short}}</pre></div>{{/short}}
+  <p class="wide"><a href="{{files_readme}}">How to use the files</a> · <a href="{{files_index}}">All files</a></p>
+  <p class="wide">A release stays online for at least 30 days, so keep your own copy if you need one for longer.</p>
+  {{/files_index}}
+  {{#no_files}}<p class="wide">{{downloads}}</p>{{/no_files}}
+</section>
+
+<section id="credit">
+  <h2>Give credit</h2>
+  <p class="wide">Each source has its credit line, and what else its terms ask, on this <a href="index.html#sources">site</a> and in <a href="sources.csv">sources.csv</a>. If you use many, link to a list:</p>
+  <div class="paste"><button type="button" class="button" aria-live="polite" hidden>Copy</button><pre tabindex="0" id="many-credits">Road data from public agencies, converted to tables by Road Commons. Sources, licenses and changes: [link to your list]</pre></div>
+</section>
+
+<section id="osm">
+  <h2>With OpenStreetMap</h2>
+  <p class="wide">Using both side by side is fine if each kind of data, such as speed limits, has one origin per region. Credit both. Whether agency data can go into OpenStreetMap depends on the source, and each one here says so.</p>
+  <p class="wide"><a href="{{guide_reuse}}">More on licenses, credit and OpenStreetMap</a></p>
+  <p class="note" id="notice">No warranty: the data can be wrong, incomplete or out of date (<a href="about.html#no-warranty">full notice</a>). This page is our reading of the licenses, not legal advice.</p>
+</section>
+</main>
+
+<footer>
+  <p>An independent project, provided as is. <a href="how-we-count.html">How we count</a> · <a href="about.html">About and privacy</a> · <a href="{{repo}}/issues">Report a problem</a></p>
+</footer>
+<script>
+{{copy_script}}</script>
+</body>
+</html>

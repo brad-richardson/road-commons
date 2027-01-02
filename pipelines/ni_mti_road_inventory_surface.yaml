@@ -1,0 +1,61 @@
+# Nicaragua, surface of the whole national road network: the road inventory of the Ministry of Transport and Infrastructure (MTI), as the World Bank
+# publishes it. File of 2016-01-08; the survey dates in it run to 2015 (Levantamie, given for a third of the rows).
+#
+# What the surface words mean stands in the National Transport Plan that JICA made with the ministry (https://openjicareport.jica.go.jp/pdf/12181012_01.pdf,
+# PDF page 102): a paved road is concrete, "Adoquinado" (paving blocks) or "tratamiento de superficie de asfalto de una o dos capas o pavimento de asfalto", so
+# "Asfaltada" can be a chip seal and is no more than paved here; then roads of "tierra/grava" built to the standards (Revestido); all-weather roads (Todo
+# Tiempo), "pavimento con tierra sólida con mínimo de 15cm de espesor"; and dry-season roads, "superficie barrosa e intransitables durante la estación lluviosa".
+id: ni_mti_road_inventory_surface
+
+fetch:
+  method: file
+  files:
+    baseroads.zip: https://datacatalogfiles.worldbank.org/ddh-published/0040449/1/DR0050429/baseroads.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  public_licenses.html: {url: "https://datacatalog.worldbank.org/public-licenses", says: ['allows users to copy, modify and distribute data in any format for any purpose, including commercial use']}
+  dataset.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040449/nicaragua-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+
+# NAD27, zone 16. With this datum the roads lie 15 m (median) from the corridor lines of the Inter-American Development Bank, without it 127 m.
+read: >-
+  select *, ST_Transform(ST_Force2D(geom), 'EPSG:26716', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/baseroads.zip/baseRoads.shp')
+
+columns:
+  source_record_id: "'NI-' || OGC_FID"     # position in the file; the publisher's own ids repeat
+  county: nullif(N_DEPTO, '')
+  road_ref: case when regexp_matches(NOMBRE_VIA, '^NIC_\d') then replace(NOMBRE_VIA, '_', '-') end
+  route_id: nullif(COD_RECORR, '')
+  direction: "'unknown'"
+  functional_class_original: nullif(CLSIF_FUNC, '')
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "case when TIPO_SUPER not in ('', 'Apertura Nueva', 'En Construcción') then TIPO_SUPER end"
+        codes: {Carretera Asfaltada: paved, Concreto Hidráulico: concrete, Camino Adoquinado: paving_stones, Camino Empedrado: sett, Camino Revestido: compacted, Camino de Todo Tiempo: compacted, Camino de Estación Seca: dirt}
+    extra:
+      segment: nullif(ID_TRAMO, '')
+      from: nullif(ORIGEN, '')
+      to: nullif(DESTINO_, '')
+      municipality: nullif(MUNICIPIO, '')
+      basic_network: "case red_bnob when 'BASICO' then true when 'NO BASICO' then false end"
+      length_in_file_km: nullif(Long_Tramo, 0)
+      surveyed_on: "try_strptime(Levantamie, '%d-%m-%Y')::date"
+      surveyed_by: nullif(FUENTE, '')
+      year_in_file: nullif("Año", '')
+
+areas: {NI: }
+
+expected:                                 # counted straight from the .dbf bytes with other software (Python's struct)
+  road_attributes:
+    rows: select 5761
+    values: {surface: select 5761}
+
+sample:
+  against: the publisher's second copy of the file, read live from its other address
+  max_offset_m: 0.01
+  sql: >-
+    select 'NI-' || OGC_FID, 'surface=' || TIPO_SUPER, ST_Transform(ST_Force2D(geom), 'EPSG:26716', 'EPSG:4326')
+    from ST_Read('/vsizip//vsicurl/https://datacatalogfiles.worldbank.org/ddh-published-v2/0040449/1/DR0050429/baseroads.zip/baseRoads.shp')

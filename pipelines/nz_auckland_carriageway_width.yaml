@@ -1,0 +1,55 @@
+# Auckland, New Zealand, width of each carriageway from the road register (RAMM) of Auckland Transport, table carr_way. The national file nz_rca_carriageway_attributes has every council but Auckland, and only the two ends of a carriageway; here is its whole line.
+# The layer is made for traffic management at road works. Its register also has walkways (WWAY), cycleways (CYWAY) and car parks: left out by their names. Private roads (PVT) stay and are flagged. No unit is written on the layer; the numbers are meters.
+# As in the national file, widths under 2 m and over 40 m are not believed. A few state highways are in it (016-0047), which the national file has too.
+# Left out: 8 small roundabouts (449 m), written with 7 decimals as OpenStreetMap writes them; 5 of them lie on its roads. Of 299 other lines none does.
+id: nz_auckland_carriageway_width
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services2.arcgis.com/JkPEgZJGxhSjYOo0/arcgis/rest/services/TrafficService/FeatureServer/1
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/a204ffd92f7546e898402e064bda6609?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where not regexp_matches(upper(p->>'road_name'), '\bWWAY\b|W/WAY|WALKWAY|\bCYWAY\b|CYCLEWAY|FOOTPATH|CAR ?PARK') and (p->>'cway_width')::double > 0 and (p->>'carr_way_no')::int not in (47950, 47816, 47864, 47812, 47984, 48135, 47865, 47855)
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: "case when not regexp_matches(p->>'road_name', '^(SH ?)?0*([0-9]+[A-Z]?)-[0-9]{4}') then nullif(trim(p->>'road_name'), '') end"
+  road_ref: "'SH ' || nullif(regexp_extract(p->>'road_name', '^(SH ?)?0*([0-9]+[A-Z]?)-[0-9]{4}', 2), '')"
+  route_id: p->>'road_id'
+  direction: "'unknown'"
+  geometry: line
+
+flags:
+  unit_unclear: "p->>'cway_width' is not null"   # no unit at the publisher, see the top
+  private_road: "regexp_matches(upper(p->>'road_name'), '\\bPVT\\b') or p->>'traff_manage_level' = 'PVT'"
+
+tables:
+  road_attributes:
+    attributes:
+      carriageway_width_m: {value: "(p->>'cway_width')::double", unit: m, valid_range: [2, 40]}
+    extra:
+      carriageway: p->>'carr_way_no'
+      from: nullif(trim(p->>'start_name'), '')
+      to: nullif(trim(p->>'end_name'), '')
+      traffic_level: nullif(trim(p->>'traff_manage_level'), '')
+
+areas: {NZ: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 38376, values: {carriageway_width_m: select 38376}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services2.arcgis.com/JkPEgZJGxhSjYOo0/arcgis/rest/services/TrafficService/FeatureServer/1/query", params: {objectIds: "{ids}", outFields: "OBJECTID,cway_width", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'carriageway_width=' || ((p->>'cway_width')::double)), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

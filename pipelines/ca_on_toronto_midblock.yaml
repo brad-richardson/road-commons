@@ -1,0 +1,81 @@
+# Toronto, the newest count at each place, with speeds where they were measured, drawn on the street segment of the Toronto Centreline.
+id: ca_on_toronto_midblock
+
+fetch:
+  method: file
+  files:
+    counts.csv: https://ckan0.cf.opendata.inter.prod-toronto.ca/datastore/dump/e90038e7-ccb9-4bd2-af3e-696adc904c18
+    centreline.csv: https://ckan0.cf.opendata.inter.prod-toronto.ca/datastore/dump/ad296ebf-fca6-4e67-b3ce-48040a20e6cd
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  counts.json: {url: "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/package_show?id=traffic-volumes-midblock-vehicle-speed-volume-and-classification-counts", says: ['open-government-licence-toronto']}
+  centreline.json: {url: "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/package_show?id=toronto-centreline-tcl", says: ['open-government-licence-toronto']}
+  licence.html: {url: "https://open.toronto.ca/open-data-licence/", says: ["for any lawful purpose"]}
+
+# strict_mode: the portal ends the header line otherwise than the others.
+# A place whose segment is no longer in the centreline keeps the point of the count. So does one whose segment lies more than 100 m from that point (210 places, up to 2.9 km):
+# the number of the segment then belongs to another stretch, such as a ramp of 7 m for the 110,848 vehicles of Highway 401. The number stays in route_id.
+read: >-
+  select * exclude line, line is null as no_segment, coalesce(far, false) as far_segment, if(line is null or far, ST_Point(longitude, latitude), line) as place from (
+  select c.*, l.name, l.class, l.line, ST_Distance_Spheroid(ST_ClosestPoint(l.line, ST_Point(c.longitude, c.latitude)), ST_Point(c.longitude, c.latitude)) > 100 as far
+  from (select * from read_csv('{dir}/counts.csv', strict_mode=false, header=true, delim=',', quote='"', escape='"', types={'avg_daily_vol': 'VARCHAR', 'latest_count_duration': 'VARCHAR'})) c
+  left join (select CENTRELINE_ID as centreline_id, the_one(LINEAR_NAME_FULL) as name, the_one(FEATURE_CODE_DESC) as class,
+  ST_Force2D(ST_GeomFromGeoJSON(the_one(geometry))) as line from read_csv('{dir}/centreline.csv', strict_mode=false, header=true, delim=',', quote='"', escape='"', max_line_size=20000000) group by 1) l using (centreline_id))
+
+columns:
+  source_record_id: centreline_id::varchar
+  road_name: name
+  route_id: centreline_id::varchar
+  direction: "'both'"                     # "summing both directions of travel"
+  functional_class_original: class
+  year: year(latest_count_date_start)::varchar
+  geometry: place
+
+extra:
+  count_id: latest_count_id
+  site: location_name
+  hours_counted: latest_count_duration
+  weekday_volume: avg_weekday_daily_vol
+  weekend_volume: avg_weekend_daily_vol
+  heavy_vehicles_pct: avg_heavy_pct
+  mean_speed_kmh: avg_speed
+  speed_85th_percentile_kmh: avg_85th_percentile_speed
+  speed_95th_percentile_kmh: avg_95th_percentile_speed
+
+flags:
+  short_count_not_annual_average: "true"  # the mean of the counted days, without a seasonal factor
+  segment_missing: no_segment
+  segment_far_away: far_segment           # more than 100 m from the counter, so the point of the count is given
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: avg_daily_vol
+    basis: "'counted'"
+    valid_range: [1, 300000]
+    columns: {measured_date: latest_count_date_start}
+
+areas: {CA-ON: }
+
+expected:                                 # the rows of the file, counted with Python
+  traffic: {rows: select 14461}
+
+sample:
+  against: the same tables of the portal, asked for by row
+  max_offset_m: 0.05
+  requests:
+    counts:
+      key: source_record_id
+      url: https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search
+      params: {resource_id: e90038e7-ccb9-4bd2-af3e-696adc904c18, filters: '{"centreline_id":[{ids}]}', limit: 1000}
+    lines:
+      key: source_record_id
+      url: https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search
+      params: {resource_id: ad296ebf-fca6-4e67-b3ce-48040a20e6cd, filters: '{"CENTRELINE_ID":[{ids}]}', limit: 1000}
+  sql: >-
+    with c as (select unnest(from_json(result->'records', '["JSON"]')) as r from read_json('{counts}', columns={result: 'JSON'}, maximum_object_size=100000000)),
+    l as (select unnest(from_json(result->'records', '["JSON"]')) as r from read_json('{lines}', columns={result: 'JSON'}, maximum_object_size=100000000))
+    select id, volume, coalesce(case when ST_Distance_Spheroid(ST_ClosestPoint(g, q), q) <= 100 then g end, q) from (select c.r->>'centreline_id' as id, c.r->>'avg_daily_vol' as volume,
+    ST_Force2D(ST_GeomFromGeoJSON(l.r->>'geometry')) as g, ST_Point((c.r->>'longitude')::double, (c.r->>'latitude')::double) as q
+    from c left join l on l.r->>'CENTRELINE_ID' = c.r->>'centreline_id')

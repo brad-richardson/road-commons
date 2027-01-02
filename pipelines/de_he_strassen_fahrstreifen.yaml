@@ -1,0 +1,64 @@
+# Hesse, motorways, federal, state and county roads (17,600 km): lanes for each direction, from the road information system of the state's road administration (SIB Online). Streets that belong to towns are not in it.
+# A section (Abschnitt) runs from one network node to the next, and Station_von and Station_bis are metres along it; the lines are drawn in that direction. An Ast is a ramp or another link at a junction. Nearly all rows with lanes in one
+# direction only are such ramps, so 1 and 0 is no gap. Two rows with 0 and 0 have no value and are left out. Fahrstreifen_beide_Richtungen (lanes for both directions) is empty in every row.
+# 1 and 1 stands on 98% of the km of state and county roads: that is what these roads are, and wider places are rows of their own.
+id: de_he_strassen_fahrstreifen
+
+fetch:
+  method: wfs
+  url: https://sibhessen.de/services/wfs
+  page_rows: 20000
+  layers:
+    lanes: {type: "Strasse:Anzahl_Fahrstreifen", key: Objektid, text_key: true}
+    sections: {type: "Strasse:Abschnitt_oder_Ast", key: Objektid, text_key: true}
+    carriageways: {type: "Strasse:Bahnigkeit", key: Objektid, text_key: true, columns: "Objektid,Abschnitt_oder_Ast,Station_von,Station_bis,Bahnigkeit"}
+
+licence_evidence:                         # the state's portal on exactly this service; the service itself says NONE for fees and access constraints
+  geoportal_hessen.html: {url: "https://www.geoportal.hessen.de/mapbender/php/mod_showMetadata.php?resource=wfs&id=1016", says: ['WFS Strassendaten Hessen', 'Datenlizenz Deutschland – Zero – Version 2.0']}
+
+read: >-
+  with s as (select Kennung as k, Typ as typ, nullif(trim(Strasse), '') as str, Betriebsmerkmal as kind, getrennt_verlaufende_Fahrbahn as side from read_csv('{dir}/sections.*.csv.gz', header=true, all_varchar=true)),
+  c as (select Abschnitt_oder_Ast as k, Station_von::double as a, Station_bis::double as b from read_csv('{dir}/carriageways.*.csv.gz', header=true, all_varchar=true) where Bahnigkeit like 'zweibahnig%'),
+  l as (select * replace (Station_von::double as Station_von, Station_bis::double as Station_bis), coalesce(Fahrstreifen_Richtung::int, 0) as ahead, coalesce(Fahrstreifen_Gegenrichtung::int, 0) as back, ST_GeomFromText(Liniengeometrie) as line from read_csv('{dir}/lanes.*.csv.gz', header=true, all_varchar=true)),
+  d as (select Objektid as id, sum(least(b, Station_bis) - greatest(a, Station_von)) >= 0.5 * the_one(Station_bis - Station_von) as divided from l join c on c.k = l.Abschnitt_oder_Ast and a < Station_bis and b > Station_von group by 1)
+  select l.*, s.*, coalesce(divided, false) as divided from l left join s on s.k = l.Abschnitt_oder_Ast left join d on d.id = l.Objektid where ahead + back > 0
+
+columns:
+  source_record_id: Objektid
+  road_ref: str
+  route_id: Abschnitt_oder_Ast
+  route_from: Station_von                 # metres
+  route_to: Station_bis
+  direction: "case when ahead > 0 and back > 0 then 'both' when ahead > 0 then 'forward' else 'backward' end"
+  road_type: "case when kind = 'Verbindungsrampe' then 'ramp' when ahead > 0 and back > 0 then 'two_way' else 'one_way' end"
+  functional_class: "case when kind = 'Verbindungsrampe' then 'ramp' else case left(str, 1) when 'A' then 'autobahn' when 'B' then 'bundesstrasse' when 'L' then 'landesstrasse' when 'K' then 'kreisstrasse' end end"
+  functional_class_original: "typ || ' ' || left(str, 1)"        # A motorway, B federal, L state, K county road
+  length_source_m: Station_bis - Station_von
+  geometry: ST_Transform(line, 'EPSG:25832', 'EPSG:4326')
+
+flags:
+  one_line_for_two_carriageways: divided and ahead > 0 and back > 0
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: ahead + back, valid_range: [1, 16]}
+      lanes_forward: {value: "nullif(ahead, 0)", valid_range: [1, 12], one_value: false}       # follows from lanes
+      lanes_backward: {value: "nullif(back, 0)", valid_range: [1, 12], one_value: false}
+    extra:
+      section_kind: kind
+      side: "case when side like '%Zweig 1%' then 'along the section' when side like '%Zweig 2%' then 'against the section' end"
+
+areas: {DE-HE: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 14900, values: {lanes: select 14900, lanes_forward: select 14739, lanes_backward: select 9615}}
+
+sample:
+  against: the live service, asked for GeoJSON instead of CSV
+  max_offset_m: 0.05
+  requests:
+    lines: {key: "chr(39) || source_record_id || chr(39)", url: https://sibhessen.de/services/wfs, params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "Strasse:Anzahl_Fahrstreifen", outputFormat: application/json, cql_filter: "Objektid in ({ids})"}}
+  sql: >-
+    select p->>'Objektid', concat_ws('; ', 'lanes=' || ((p->>'Fahrstreifen_Richtung')::int + (p->>'Fahrstreifen_Gegenrichtung')::int), 'lanes_forward=' || nullif((p->>'Fahrstreifen_Richtung')::int, 0), 'lanes_backward=' || nullif((p->>'Fahrstreifen_Gegenrichtung')::int, 0)),
+    ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:25832', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

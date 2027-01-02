@@ -1,0 +1,56 @@
+# Great Smoky Mountains National Park (Tennessee and North Carolina), surface and lanes of the roads that the National Park Service keeps, from the park's own file of road center lines.
+# Left out: the loops and lanes of parking lots (PARK_FUNCT "Parking", 542 rows, 32 km). Closed roads ("Temporarily Closed", 697 rows) stay: that is a season or a repair, in extra.status.
+# Nobody says whether RDLANES is counted: 2 on the main roads, 1 on 4WD and service roads and on half of the local ones.
+# The file names no state, so it comes from the middle of the line in the outlines in areas/us_smokies_states.geojson: Natural Earth 1:10m, public domain, 5.1.1, cut to the park. The border is the ridge, and the outlines are drawn coarsely there: 2 km of Newfound Gap Road North, which is all in Tennessee, stand under North Carolina.
+id: us_nps_great_smoky_mountains_roads
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/GRSM_ROADS/FeatureServer/0
+
+licence_evidence:                         # the item of the layer names the record of the park service's data store, which has the license
+  datastore.html: {url: "https://irma.nps.gov/DataStore/Reference/Profile/2219243", says: ['"LicenseTypeName":"Public Domain"', 'Great Smoky Mountains National Park Road Centerlines']}
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/cbe5d107b9bf451fa9e1ca903d7a9f48?f=json", says: ['redistributions of these data should thoroughly read the contents of this metadata']}
+
+read: >-
+  with s as (select state, geom as outline from ST_Read('areas/us_smokies_states.geojson')), r as (select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'PARK_FUNCT' is distinct from 'Parking')
+  select p, line from r where (select arg_min(state, ST_Distance(outline, ST_Centroid(line))) from s) = '{st}'
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'RDNAME'), '')
+  # FEDROUTE is the number of the US highway, as "441" or "441 BYP" (the bypass at Gatlinburg); STROUTE that of the state's. Both stand on some pieces.
+  road_ref: >-
+    nullif(concat_ws(';', 'US-' || replace(nullif(trim(p->>'FEDROUTE'), ''), ' BYP', ' Bypass'), nullif(trim(p->>'STROUTE'), '')), '')
+  route_id: nullif(trim(p->>'ROUTEID'), '')
+  direction: "case p->>'RDONEWAY' when 'With Digitized' then 'forward' when 'Against Digitized' then 'backward' else 'unknown' end"
+  functional_class_original: p->>'RDCLASS'
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'RDSURFACE'", codes: {Asphalt: asphalt, Gravel: gravel}, one_value: false}
+      lanes: {value: "p->>'RDLANES'", valid_range: [1, 4]}
+    extra:
+      status: p->>'RDSTATUS'
+      open_to_public: nullif(trim(p->>'PUBRESTRICT'), '')
+      park_function: nullif(trim(p->>'PARK_FUNCT'), '')
+
+areas: {US-TN: {st: TN, rows: 1004, lanes: 988}, US-NC: {st: NC, rows: 379, lanes: 377}}
+
+expected:                                 # counted in Python in the publisher's pages, without `read`, by the same outlines with shapely
+  road_attributes: {rows: "select {rows}", values: {surface: "select {rows}", lanes: "select {lanes}"}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/GRSM_ROADS/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,RDSURFACE,RDLANES", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (p->>'RDSURFACE'), 'lanes=' || (p->>'RDLANES')), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

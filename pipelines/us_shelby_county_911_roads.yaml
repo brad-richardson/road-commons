@@ -1,0 +1,71 @@
+# Roads of Shelby County, Tennessee (Memphis), kept by its 911 district; updated daily.
+# The district says a row has the "posted speed limit" among its fields, but 30 mph stands on half of the km, so the basis is unknown.
+# Left out: rivers, trolley tracks, footpaths and bicycle paths (all with a value of 5 or so), and 30 rows in Arkansas and Mississippi.
+id: us_shelby_county_911_roads
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services6.arcgis.com/FStub7HlCSCdqoXK/arcgis/rest/services/OpenDataRoad/FeatureServer/0
+      columns: LABEL,CFCC,MTFCC,ONEWAY,SPDLIMIT,LANES,COUNTY_L,STATE_L,BRDG_HGHT_PSTD,ATTDATE
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/075860be1be94e8785afd6da1b75944e?f=json", says: ['The layer is published as open data']}
+  map.json: {url: "https://www.arcgis.com/sharing/rest/content/items/6ca0a88180d14265ba87613fb48729cf?f=json", says: ['redistributed, and used for any purpose, commercial or otherwise']}
+  map_layers.json: {url: "https://www.arcgis.com/sharing/rest/content/items/6ca0a88180d14265ba87613fb48729cf/data?f=json", says: ['075860be1be94e8785afd6da1b75944e']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, LABEL VARCHAR, CFCC VARCHAR, MTFCC VARCHAR, ONEWAY VARCHAR, SPDLIMIT DOUBLE, LANES INT, COUNTY_L VARCHAR, STATE_L VARCHAR, BRDG_HGHT_PSTD VARCHAR, ATTDATE BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(COUNTY_L), '') as county_name, nullif(trim(CFCC), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where SPDLIMIT > 0 and STATE_L = 'TN' and left(MTFCC, 1) not in ('H', 'R') and MTFCC not in ('S1710', 'S1820')),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, SPDLIMIT) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, SPDLIMIT) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(LABEL), '')
+  direction: "case trim(ONEWAY) when 'FT' then 'forward' when 'TF' then 'backward' when 'B' then 'both' else 'unknown' end"
+  road_type: "case when trim(ONEWAY) in ('FT', 'TF') then 'one_way' when trim(ONEWAY) = 'B' then 'two_way' end"
+  functional_class_original: class
+  geometry: line
+
+extra:
+  census_feature_class: nullif(trim(MTFCC), '')
+  lanes: nullif(LANES, 0)
+  bridge_height_posted: "nullif(nullif(trim(BRDG_HGHT_PSTD), ''), '0')"
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when SPDLIMIT = floor(SPDLIMIT) then SPDLIMIT::int::varchar else SPDLIMIT::varchar end"
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-TN: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 55842}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services6.arcgis.com/FStub7HlCSCdqoXK/arcgis/rest/services/OpenDataRoad/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPDLIMIT", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SPDLIMIT::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SPDLIMIT DOUBLE))[]'}))

@@ -1,0 +1,106 @@
+# Flanders, the road register (Wegenregister, state 2026-12-23): surface, lanes and width of the road by stretch, with class, access and owner.
+# The edition matters. The register was renewed in October 2026, and version 2 (behind a login) has no lanes and no width any more; its surface has three values (verhard, halfverhard, onverhard). Lanes and width are only in version 1.10,
+# "Wegenregister in afbouw" (being phased out), still renewed every day on 2026-12-23. No end date was seen, so this file may go away. The publisher's web services have none of the three.
+# The file: "Wegenregister.zip", 236,773,724 bytes, one click and no login on the `by_hand` page, downloaded by a person on 2026-12-24. The button places an order with POST, which scripts here do not do.
+# Fields and codes: the read-me and the catalogue in the zip (Leesmij_WR.pdf, Objectcataloog_WR.pdf).
+# - carriageway_width_m: "Breedte van de rijbaan, in meter, gemeten als gemiddelde waarde", whole metres.
+# - surface: 1 "in vast verband aangebrachte materialen zoals asfalt, beton, klinkers, kasseien", no more than `paved`; 2 "losliggende materialen (bv. grind, kiezel, steenslag, puin)", `gravel`.
+#   On an earth road (aardeweg) 98.3% of the km have 2 all the same: a value that goes with the kind of road. The catalogue says of code 125 "Een aardeweg is een weg zonder wegverharding" [a road without a surface layer] (page 24),
+#   so there it is `unpaved`, on the publisher's word, and surface_original has both: "aardeweg, 2".
+# - lanes: in the direction of the line, against it, or both together. One lane for both directions stands on 83.5% of the km of ordinary roads, on 68% of those 7 m wide too: it says that no lanes are marked, as in be_ngi_top10vector_roads.
+#   So `lanes` starts at two, and the 1 is kept in extra.lanes_code. One lane in one direction (motorways, divided roads, slip roads) is a real number.
+# -8 is not known and -9 does not apply: both stay empty. Lanes, width and surface each have a table with positions along the section; a row here is a stretch on which none of them changes, so each stretch is there once.
+# extra.entered is the day the section was last written, not the day a value was measured: for 772,401 of 777,504 sections all three tables have the same time. 2014-02-20 is the first load.
+# The register was first made from the road file of the national institute NGI (2011), and be_ngi_top10vector_roads still agrees with it nearly everywhere: that is no proof. Compared in handback/flanders-roads.md.
+# Left out: what is not in use (767 sections), paths for walking and cycling (11,174 km), tram tracks and ferries.
+id: be_vlg_wegenregister
+
+fetch:
+  method: file
+  by_hand: https://download.vlaanderen.be/product/9449
+  files:
+    wegenregister.zip: "file://$RST_DATA/raw/be_vlg_wegenregister/by_hand/*.zip"
+
+licence_evidence:                         # the publisher's record of this file, not that of version 2
+  # The text of the license is on data.vlaanderen.be, whose robots.txt closes it to scripts; read and saved on 2026-12-22 for be_vlg_afgeleide_snelheidsregimes, before that rule was known
+  record.xml: {url: "https://metadata.vlaanderen.be/srv/api/records/7863e3fa-63c2-4b08-9923-8990a6ad93d2/formatters/xml", says: ['Wegenregister in afbouw', 'https://data.vlaanderen.be/id/licentie/modellicentie-gratis-hergebruik/v1.0', 'Bronvermeldingsvoorschrift: "©-NGI-&lt;datum van uitgave&gt; ©-Digitaal Vlaanderen-&lt;datum van uitgave&gt;"']}
+
+read: >-
+  with seg as (select *, WS_OIDN::bigint as id, round(ST_Length(geom), 3) as len from st_read('{in:wegenregister.zip:Wegsegment.shp}') where STATUS::int = 4 and MORF::int not in (114, 116, 130)),
+  a as (select WS_OIDN::bigint as id, 'width' as kind, BREEDTE::int as v, VANPOS::double as f, TOTPOS::double as t, BEGINTIJD::varchar as since from st_read('{in:wegenregister.zip:AttWegbreedte.dbf}')
+  union all select WS_OIDN::bigint, 'surface', TYPE::int, VANPOS::double, TOTPOS::double, BEGINTIJD::varchar from st_read('{in:wegenregister.zip:AttWegverharding.dbf}')
+  union all select WS_OIDN::bigint, 'lanes ' || RICHTING::int, AANTAL::int, VANPOS::double, TOTPOS::double, BEGINTIJD::varchar from st_read('{in:wegenregister.zip:AttRijstroken.dbf}') where RICHTING::int > 0),
+  e as (select id, kind, v, since, round(f, 3) as lo, case when t = last then len else round(t, 3) end as hi from (select *, max(t) over (partition by id) as last from a) join seg using (id) where v > 0),
+  cuts as (select id, 0.0::double as x from seg union select id, len from seg union select id, lo from e union select id, hi from e),
+  piece as (select id, x as lo, lead(x) over (partition by id order by x) as hi from cuts),
+  val as (select p.id, p.lo, p.hi, the_one(case when kind = 'width' then v end) as width, the_one(case when kind = 'surface' then v end) as surface,
+  the_one(case when kind = 'lanes 1' then v end) as lanes_1, the_one(case when kind = 'lanes 2' then v end) as lanes_2, the_one(case when kind = 'lanes 3' then v end) as lanes_3,
+  the_one(case when kind = 'width' then since[:8] end) as width_since, the_one(case when kind = 'surface' then since[:8] end) as surface_since
+  from piece p join e on e.id = p.id and e.lo < p.hi and e.hi > p.lo where p.hi - p.lo >= 0.01 group by p.id, p.lo, p.hi),
+  numbers as (select WS_OIDN::bigint as id, string_agg(distinct trim(IDENT2), ';' order by trim(IDENT2)) as refs from st_read('{in:wegenregister.zip:AttNationweg.dbf}') group by 1),
+  european as (select WS_OIDN::bigint as id, string_agg(distinct trim(EUNUMMER), ';' order by trim(EUNUMMER)) as e_roads from st_read('{in:wegenregister.zip:AttEuropweg.dbf}') group by 1)
+  select val.*, seg.* exclude (id, geom), refs, e_roads, ST_Transform(ST_Force2D(case when lo = 0 and hi = len then geom else ST_LineSubstring(geom, lo / len, hi / len) end), 'EPSG:31370', 'EPSG:4326') as line
+  from val join seg using (id) left join numbers using (id) left join european using (id)
+
+columns:
+  source_record_id: "concat(id, ':', lo, '-', hi)"
+  road_name: coalesce(nullif(trim(LSTRNM), ''), nullif(trim(RSTRNM), ''))
+  road_ref: refs
+  route_id: id::varchar                   # section of the road register, the same key as in be_vlg_afgeleide_snelheidsregimes
+  route_from: lo                          # metres from the start of the section
+  route_to: hi
+  direction: "'unknown'"                  # version 1 has no one-way field
+  road_type: "case when MORF::int in (107, 108) then 'ramp' end"
+  functional_class: "case when MORF::int = 101 then 'motorway' end"
+  functional_class_original: trim(LBLMORF)
+  length_source_m: hi - lo
+  year: "'2026'"                         # "Toestand 2026-12-23" (state): the publisher's record of this file
+  geometry: line
+
+flags:
+  restricted: "coalesce(TGBEP::int in (2, 3, 4) or MORF::int in (113, 120), false)"   # no access, forbidden, private; pedestrian zone, service road
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "case when MORF::int = 125 and surface = 2 then 'aardeweg, 2' else surface::varchar end"
+        codes: {'1': paved, '2': gravel, 'aardeweg, 2': unpaved}
+        one_value: false                  # the larger roads really are paved, and 7,900 km of the ordinary ones are not
+      lanes: {value: case when lanes_3 > 1 then lanes_3 end, valid_range: [2, 9], one_value: false}   # one lane is left out, so two is nearly all that remains
+      lanes_forward: {value: lanes_1, valid_range: [1, 10]}
+      lanes_backward: {value: lanes_2, valid_range: [1, 10]}
+      carriageway_width_m: {value: width, unit: m, valid_range: [2, 40]}
+    extra:
+      road_category: "case when trim(WEGCAT::varchar) not in ('-8', '-9') then trim(LBLWEGCAT) end"
+      access: "case when TGBEP::int <> 1 then trim(LBLTGBEP) end"      # else openbare weg
+      name_right: "case when trim(LSTRNM) <> trim(RSTRNM) then trim(RSTRNM) end"
+      owner: trim(LBLBEHEER)              # an authority; for all private owners only "Particulier, privaat persoon of instelling"
+      european_road: e_roads
+      line_sketched: "case when METHODE::int = 1 then true end"
+      lanes_code: case when lanes_3 = 1 then 1 end
+      entered: "strftime(strptime(coalesce(surface_since, width_since), '%Y%m%d'), '%Y-%m-%d')"
+      width_entered: "case when width_since <> surface_since then strftime(strptime(width_since, '%Y%m%d'), '%Y-%m-%d') end"   # only where it is another day
+
+areas: {BE-VLG: }
+
+expected:                                 # counted without DuckDB and GDAL: the five tables read with pyshp, the sections cut by a loop in Python
+  road_attributes: {rows: select 688864, values: {surface: select 688077, lanes: select 46401, lanes_forward: select 34307, lanes_backward: select 31744, carriageway_width_m: select 563049}}
+
+sample:
+  against: the publisher's live service for the line and the kind of road, cut again there; it has no surface, lanes or width, so those are read again from the file
+  max_offset_m: 0.05
+  requests:
+    live:
+      key: route_id
+      url: https://geo.api.vlaanderen.be/Wegenregister/wfs
+      params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "Wegenregister:Wegsegment", outputFormat: application/json, srsName: "EPSG:31370", cql_filter: "objectId in ({ids})"}
+  sql: >-
+    with want as (select rid, split_part(rid, ':', 1)::bigint as id, split_part(split_part(rid, ':', 2), '-', 1)::double as lo, split_part(split_part(rid, ':', 2), '-', 2)::double as hi from (select unnest([{ids}]) as rid)),
+    live as (select (f->'properties'->>'objectId')::bigint as id, f->'properties'->>'morfologischeWegklasse' as form, ST_GeomFromGeoJSON(f->'geometry') as g from (select unnest(features) as f from read_json('{live}', columns = {features: 'JSON[]'}))),
+    s as (select rid, max(TYPE::int) as v from want join st_read('{in:wegenregister.zip:AttWegverharding.dbf}') on WS_OIDN = id and VANPOS < (lo + hi) / 2 and TOTPOS > (lo + hi) / 2 group by 1),
+    w as (select rid, max(BREEDTE::int) as v from want join st_read('{in:wegenregister.zip:AttWegbreedte.dbf}') on WS_OIDN = id and VANPOS < (lo + hi) / 2 and TOTPOS > (lo + hi) / 2 group by 1),
+    l as (select rid, max(AANTAL::int) filter (RICHTING = 3) as both_ways, max(AANTAL::int) filter (RICHTING = 1) as f, max(AANTAL::int) filter (RICHTING = 2) as b from want join st_read('{in:wegenregister.zip:AttRijstroken.dbf}') on WS_OIDN = id and VANPOS < (lo + hi) / 2 and TOTPOS > (lo + hi) / 2 group by 1)
+    select rid, concat_ws('; ', case when s.v > 0 then 'surface=' || case when form = 'aardeweg' and s.v = 2 then 'aardeweg, 2' else s.v::varchar end end, case when both_ways > 1 then 'lanes=' || both_ways end, case when f > 0 then 'lanes_forward=' || f end,
+    case when b > 0 then 'lanes_backward=' || b end, case when w.v > 0 then 'carriageway_width=' || w.v end), ST_Transform(ST_LineSubstring(g, least(1, lo / ST_Length(g)), least(1, hi / ST_Length(g))), 'EPSG:31370', 'EPSG:4326')
+    from want join live using (id) left join s using (rid) left join w using (rid) left join l using (rid)

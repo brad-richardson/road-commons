@@ -1,0 +1,61 @@
+# Region of Waterloo, Ontario, volumes of 2022 (AADT_2022) on the roads that the region owns. How they were made is not said, so the basis is unknown.
+# On a divided road each side most likely has the total of both, which the region does not say, so the direction is unknown there and the flag is total_on_both_sides: where the two sides could be paired (958 of 1,216 lines) the values are equal on 80% and within 10% on 89%.
+# The layer's limits, lanes and surface are not taken: ca_on_orn_speed_limit and ca_on_orn_attributes have the same roads. Its limits differ from Ontario's on 620 of 4,522 km, and 84 km have no line there. Its width is filled on 54 of 20,192 rows.
+id: ca_on_waterloo_region_aadt
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://utility.arcgis.com/usrsvcs/servers/ab85e142e5de445aa75a678b049048dd/rest/services/OpenData/OpenData/MapServer/2
+      columns: OBJECTID,FullStreetName,LeftMunicipality,RightMunicipality,OwnedBy,PublicAccess,CartoClass,SurfaceType,FlowDirection,DividedRoad,Roundabout,NumberofLanes,SurfaceWidth,Length,SpeedZone,RoadNumber,CrossFrom,CrossTo,LifeStatus,RMWID,AADT,ConstructionYear,LastEditDate
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  licence.html: {url: "https://www.regionofwaterloo.ca/government-and-council/transparency-and-accountability/open-data/", says: ['Use the Information commercially', 'Copy, publish, distribute and transmit the Information']}
+  layer.json: {url: "https://utility.arcgis.com/usrsvcs/servers/ab85e142e5de445aa75a678b049048dd/rest/services/OpenData/OpenData/MapServer/2?f=json", says: ['GIS Section Region of Waterloo', 'AADT_2022']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'LifeStatus' = 'Active' and (p->>'AADT')::int > 0
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'FullStreetName'), '')
+  road_ref: nullif(trim(p->>'RoadNumber'), '')
+  route_id: p->>'RMWID'
+  direction: "case when p->>'FlowDirection' = 'Two-Way' then 'both' when p->>'DividedRoad' = 'Yes' then 'unknown' else 'one_way' end"
+  road_type: "case when p->>'FlowDirection' = 'Two-Way' then 'two_way' else 'one_way' end"
+  functional_class_original: nullif(trim(p->>'CartoClass'), '')
+  length_source_m: (p->>'Length')::double
+  year: "'2022'"
+  geometry: line
+
+flags:
+  total_on_both_sides: p->>'DividedRoad' = 'Yes'
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    basis: "'unknown'"
+    valid_range: [1, 200000]
+    value: "p->>'AADT'"
+    extra:
+      from_street: nullif(trim(p->>'CrossFrom'), '')
+      to_street: nullif(trim(p->>'CrossTo'), '')
+      municipality: nullif(trim(p->>'LeftMunicipality'), '')
+
+areas: {CA-ON: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 3343}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://utility.arcgis.com/usrsvcs/servers/ab85e142e5de445aa75a678b049048dd/rest/services/OpenData/OpenData/MapServer/2/query", params: {objectIds: "{ids}", outFields: "OBJECTID,AADT", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (p->>'AADT')::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

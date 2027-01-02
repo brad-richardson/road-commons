@@ -1,0 +1,60 @@
+# Spain, Navarra: average annual daily traffic of 2025 on the sections of the traffic count plan, on motorways and national, regional and local roads. The layer
+# also holds 2024, over the same roads.
+id: es_navarra_imd
+
+fetch:
+  method: file
+  files:
+    aforo.zip: "https://idena.navarra.es/descargas/INFRAE_Lin_AforoTrafico_DT.zip"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://datosabiertos.navarra.es/dataset/spasitnainfrae_lin_aforotrafico_dt-xml", says: ['Creative Commons Attribution 4.0', 'Intensidades Medias Diarias']}
+
+read: >-
+  select *, row_number() over (partition by ESTACION, FECHADATE, PKORIGEN, PKFINAL order by GEOM_LONG, ST_AsText(geom::geometry)) as nth, ST_Transform(case when len(ST_Dump(geom::geometry)) = 1 then (ST_Dump(geom::geometry))[1].geom
+  else geom::geometry end, 'EPSG:25830', 'EPSG:4326') as line
+  from ST_Read('/vsizip/{dir}/aforo.zip/INFRAE_Lin_AforoTrafico_DT.shp', open_options=['ENCODING=ISO-8859-1']) where year(FECHADATE::date) = 2025
+
+columns:
+  source_record_id: concat_ws(':', ESTACION, year(FECHADATE::date), PKORIGEN::int, PKFINAL::int, nth)
+  road_ref: CARRETERA
+  road_name: concat_ws(' - ', LUGARINI, LUGARFIN)
+  route_id: CARRETERA
+  route_from: PKORIGEN                    # km, whole numbers
+  route_to: PKFINAL
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  functional_class_original: TIPO         # AP and A motorways, VD dual carriageways, IG and ICF roads of general and regional interest, L local, CAP Pamplona
+  length_source_m: GEOM_LONG              # the field LONGITUD does not agree with the lines
+  year: year(FECHADATE::date)::varchar
+  geometry: line
+
+extra:
+  station: ESTACION
+  station_km: PKETD
+  station_type: replace(CATEGORIA, 'Permenente', 'Permanente')
+
+tables:
+  traffic:
+    where: IMDTOTAL > 0
+    unit: vehicles/day
+    value: IMDTOTAL::int::varchar
+    basis: "'counted'"                    # at the station of the section, some of them only a few days in the year
+    valid_range: [1, 200000]
+    extra:
+      aadt_heavy: IMDPESADOS::int
+      aadt_light: IMDLIGEROS::int
+
+areas: {ES-NC: }
+
+expected:                                 # rows of the .dbf with FECHADATE 2025-06-01, counted with pyshp
+  traffic: {rows: select 333}
+
+sample:
+  against: the same layer from the region's WFS
+  max_offset_m: 0.5
+  requests:
+    wfs: {url: "https://idena.navarra.es/ogc/wfs", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "IDENA:INFRAE_Lin_AforoTrafico_DT", srsName: "EPSG:4326", outputFormat: application/json}}
+  sql: >-
+    select concat_ws(':', p.ESTACION, 2025, p.PKORIGEN::double::int, p.PKFINAL::double::int, row_number() over (partition by p.ESTACION, p.PKORIGEN, p.PKFINAL order by p.GEOM_LONG::double)), p.IMDTOTAL::double::int::varchar,
+    ST_GeomFromGeoJSON(g) from (select f.properties as p, to_json(f.geometry) as g from (select unnest(features) as f from read_json('{wfs}', maximum_object_size=100000000))) where p.FECHADATE::varchar like '2025%'

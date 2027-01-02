@@ -1,0 +1,52 @@
+# Dordogne, limits that the département set by order on its roads; the number and date of the order are on 95% of the rows. The publisher says the list is not complete. 90 km/h is a limit by order too: the general one outside towns is 80.
+id: fr_dordogne_restriction_vitesse
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services3.arcgis.com/UKtII1EgVcU9HY68/arcgis/rest/services/OPENDATA_DPRPM/FeatureServer/3
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/60d5a2bafc39485f90b5790123499164?f=json", says: ['sous le régime de la Licence ouverte ETALAB', 'ETALAB-Licence-Ouverte-v2.0.pdf']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_ref: p->>'AXE'
+  route_id: p->>'AXE'
+  route_from: (p->>'CUMULD')::double
+  route_to: (p->>'CUMULF')::double
+  direction: "'unknown'"
+  length_source_m: (p->>'CUMULF')::double - (p->>'CUMULD')::double
+  geometry: line
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    valid_range: [5, 130]
+    basis: "case when coalesce(p->>'NUMERO_ARRETE', '0') <> '0' then 'posted' else 'unknown' end"
+    value: "regexp_extract(p->>'LIMITATION_VITESSE', '^[0-9]+')"
+    extra:
+      order_number: nullif(p->>'NUMERO_ARRETE', '0')
+      order_date: strftime(epoch_ms((p->>'DATE_ARRETE')::bigint), '%Y-%m-%d')
+      municipality: nullif(trim(p->>'COMMUNE'), '')
+
+areas: {FR-24: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  speed_limits: {rows: select 1282}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services3.arcgis.com/UKtII1EgVcU9HY68/arcgis/rest/services/OPENDATA_DPRPM/FeatureServer/3/query", params: {objectIds: "{ids}", outFields: "OBJECTID,LIMITATION_VITESSE", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (regexp_extract(p->>'LIMITATION_VITESSE', '^[0-9]+'))::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

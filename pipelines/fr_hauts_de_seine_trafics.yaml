@@ -1,0 +1,62 @@
+# Hauts-de-Seine, mean daily traffic of the year (TMJA) on 351 sections of the département's roads and the state's motorways and main roads there, both directions together, each with its newest count.
+id: fr_hauts_de_seine_trafics
+
+# data.gouv.fr's own exports, linked in its record: of the publisher's csv, and of its GeoJSON as map tiles. The département's portal closes /api/ to scripts.
+fetch:
+  method: file
+  files:
+    counts.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/7c234bd8-e15e-4b68-8114-ba401fafd2bf.parquet
+    second.pmtiles: https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/396d115c-5043-44e1-b050-8e8525d63a67.pmtiles
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/57868e83a3a7295d371adce2/", says: ["\"license\": \"fr-lo\"", "7c234bd8-e15e-4b68-8114-ba401fafd2bf", "396d115c-5043-44e1-b050-8e8525d63a67"]}
+  publisher_page.html: {url: "https://opendata.hauts-de-seine.fr/explore/dataset/comptages-routiers-sur-la-voirie-departementale/", says: ["\"license\": \"https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf\"", "comptages-routiers-sur-la-voirie-departementale"]}
+
+read: select *, ST_GeomFromGeoJSON(geo_shape) as line from '{dir}/counts.parquet'
+
+columns:
+  source_record_id: "concat_ws('@', \"NUMERO RD\", geo_point_2d)"   # the file has no id
+  road_ref: "\"NUMERO RD\""
+  direction: "case when \"TMJA_SENS 2\" > 0 then 'both' else 'unknown' end"
+  length_source_m: "\"LONGUEUR\""
+  year: "\"ANNEE DU COMPTAGE\""
+  geometry: line
+
+extra:
+  counter_address: "\"ADRESSE COMPTEUR\""
+  municipality: "\"COMMUNE\""
+  network: "\"TYPE INFRASTRUCTURE\""      # "Réseau magistral" is the state's: A86, A13, A15, N13, N118, partly also in fr_tmja_rrn
+  counted_by: "\"TYPE DE COMPTAGE\""      # DIRIF is the state's road office
+  count_repeated: "\"PERIODICITE\""       # a count every three years lasts a quarter of a year
+  limit_at_counter: "\"LIMITATION DE VITESSE\""
+
+tables:
+  traffic:
+    where: "\"TMJA\" > 0"                 # 17 sections have a 0 and no year: never counted
+    unit: vehicles/day
+    value: "\"TMJA\"::int::varchar"
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      forward_per_day: "\"TMJA_SENS 1\"::int"
+      backward_per_day: "\"TMJA_SENS 2\"::int"
+      # The department's own share of each direction, as published. One share for both would be a mean of ours, so it is not made (DECISIONS.md, 2026-12-24).
+      heavy_share_forward_pct: "\"% POIDS LOURDS SENS 1\""
+      heavy_share_backward_pct: "\"% POIDS LOURDS SENS 2\""
+      forward_to: "\"SENS 1_DESTINATION\""
+      backward_to: "\"S2_DESTINATION\""
+      working_day_forward: "\"TMJO_SENS 1\"::int"
+      working_day_backward: "\"TMJO_SENS 2\"::int"
+
+areas: {FR-92: }
+
+expected:
+  traffic: {rows: "select count(distinct (nom_voie, geo_point_2d::varchar)) from ST_Read('{dir}/second.pmtiles') where tmja > 0"}
+
+sample:                                   # map tiles cut the lines at their edges and round them to about 2 m
+  against: the map tiles made from the publisher's GeoJSON file
+  max_offset_m: 5
+  by_shape: true
+  sql: >-
+    select concat_ws('@', nom_voie, concat_ws(', ', geo_point_2d->>'lat', geo_point_2d->>'lon')) as id, any_value(tmja::int)::varchar, ST_Transform(ST_Collect(flatten(list(list_transform(ST_Dump(geom::geometry), lambda d: d.geom)))), 'EPSG:3857', 'EPSG:4326')
+    from ST_Read('{dir}/second.pmtiles') where id in ({ids}) group by 1

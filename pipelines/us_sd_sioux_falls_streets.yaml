@@ -1,0 +1,56 @@
+# Sioux Falls, South Dakota, speed limits of the streets of the city and of the counties and towns around it, from the city's street layer. Vacated and planned streets are left out.
+# 25 mph on residential, local and private streets is most of the km with that value; no order is named, so it carries `may_be_general_limit`.
+id: us_sd_sioux_falls_streets
+
+fetch:
+  method: arcgis
+  page_rows: 5000
+  layers:
+    roads:
+      url: https://gis.siouxfalls.gov/arcgis/rest/services/Data/Transportation/MapServer/6
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/b40ddb01e4c24b29b05a40b8834df379?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'STATUS' = 'Active' and coalesce(p->>'UNITTYPE', '') <> 'VACATE'
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'STREETNAME'), '')
+  road_ref: "case trim(p->>'PRTYP1') when 'I' then 'I-' || trim(p->>'HWYNO1') when 'HWY' then 'HWY ' || trim(p->>'HWYNO1') end"   # HWY for state and county roads alike, as the city writes it; ROUTE is no road number
+  route_id: p->>'GISID'
+  # ONEWAY has FT, TF or nothing, and the publisher does not say what they mean; the code is in `extra`.
+  direction: "'unknown'"
+  road_type: "case when trim(p->>'STREETNAME') like '% RAMP' then 'ramp' end"
+  functional_class_original: nullif(trim(p->>'UNITTYPE'), '')
+  geometry: line
+
+flags:
+  may_be_general_limit: p->>'SPEEDLIMIT' = '25' and p->>'UNITTYPE' in ('RESID', 'LOCAL', 'PRIVAT')
+
+tables:
+  speed_limits:
+    where: (p->>'SPEEDLIMIT')::int > 0
+    unit: mph
+    valid_range: [5, 85]
+    basis: "'unknown'"
+    value: "p->>'SPEEDLIMIT'"
+    extra:
+      oneway_code: p->>'ONEWAY'
+      maintained_by: nullif(trim(p->>'MaintainedBy'), '')
+
+areas: {US-SD: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  speed_limits: {rows: select 10889}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://gis.siouxfalls.gov/arcgis/rest/services/Data/Transportation/MapServer/6/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SPEEDLIMIT", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (p->>'SPEEDLIMIT')::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

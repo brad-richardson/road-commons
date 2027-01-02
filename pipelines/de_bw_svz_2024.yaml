@@ -1,0 +1,78 @@
+# Baden-Württemberg, volumes of 2024 on state and county roads (L, K). Column meanings: "Legende_Zeilenformat_2024.pdf" in the zip. The same zip has motorways
+# and federal roads (A, B): those are in de_bast_svz_2021 and are left out here.
+# Each value is drawn on one section of the road register only: the one the counter stands on. The table also gives a length that the count is good for (Länge,
+# 18,453 km in all), often longer than that section, but the fields for its two ends are empty in every row, so nobody can say which other sections it means.
+id: de_bw_svz_2024
+
+fetch:
+  method: file
+  files:
+    results.zip: https://mobidata-bw.de/vm/Endergebnisse_Strassenverkehrszaehlung_BW/Ergebnisse_2024_Excel.zip
+    network.zip: https://mobidata-bw.de/vm/Strassennetz_Netzknoten_BW/Netzdaten_260101.zip
+    points.csv: https://mobidata-bw.de/vm/Karte_Strassenverkehrszaehlung_BW/SVZ-Zaehlstellen_2026-06-26_augmented_SVZ2024.csv     # only to check with
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  table_page.html: {url: "https://mobidata-bw.de/dataset/endergebnisse_strassenverkehrszaehlung", says: ['Datenlizenz Deutschland Namensnennung 2.0', 'https://www.govdata.de/dl-de/by-2-0', 'Ergebnisse_2024_Excel']}
+  network_page.html: {url: "https://mobidata-bw.de/dataset/strassennetz-netzknoten-baden-wuerttemberg", says: ['Datenlizenz Deutschland Namensnennung 2.0', 'https://www.govdata.de/dl-de/by-2-0', 'Straßeninformationsbank Baden-Württemberg', 'Netzdaten_260101.zip']}
+
+unpack: [results.zip]
+
+# A node is seven digits and a letter if it has several parts. The table writes O for "no letter".
+read: >-
+  with t as (select *, rtrim(VonNK, 'O') as a, rtrim(NachNK, 'O') as b, count(*) filter (DTV2024::int > 0) over (partition by rtrim(VonNK, 'O'), rtrim(NachNK, 'O')) as on_section
+  from read_csv(['{unpacked}/Ergebnisse_2024_Excel/BW_VM_2024_L_Zeilenformat.csv', '{unpacked}/Ergebnisse_2024_Excel/BW_VM_2024_K_Zeilenformat.csv'], delim = ';', header = true, all_varchar = true)),
+  n as (select trim(VNK) as a, trim(NNK) as b, LEN::double as len, ST_Transform(geom, 'EPSG:25832', 'EPSG:4326') as line from ST_Read('{in:network.zip:Netz_BLK_2025_Mobi.json}'))
+  select t.*, n.len, n.line from t left join n using (a, b)
+
+columns:
+  source_record_id: TKZST                 # number of the count station
+  road_ref: Str
+  route_id: concat_ws('-', a, b)          # section of the road register, by its two network nodes
+  direction: "'both'"                     # "Gesamtverkehr": both ways together
+  functional_class: "case Str[1] when 'L' then 'landesstrasse' when 'K' then 'kreisstrasse' end"
+  functional_class_original: Str[1]
+  length_source_m: len                    # of the section
+  year: "2024"
+  geometry: line
+
+extra:
+  from: RI
+  to: RII
+  counter_at_m: (replace(Station, ',', '.')::double * 1000)::int
+  counters_on_section: on_section::int      # more than one: the values differ, each holds near its counter
+  count_method: "Zählart"                 # DZ, DZZ all-year counters; TM some weeks, TM 2G with two devices
+  count_year: Erhebungsjahr::int          # year of the last count here; not given for 299 rows
+  count_stands_for_m: (nullif("Länge"::double, 0) * 1000)::int                  # the table's own stretch, ends not given
+  lanes: nullif(FStr::int, 0)
+  through_town: "case FSOD when 'OD' then true when 'FS' then false end"
+  municipality_code: Gkenn
+
+tables:
+  traffic:
+    where: DTV2024::int > 0 and line is not null      # 0: 11 counters marked "Zählstelle inaktiv". 13 more stand on a section that is not in the register
+    unit: vehicles/day                    # "DTV KFZ-Verkehr alle Tage", every day of the year
+    value: DTV2024
+    basis: "case when \"Hr-Art\" = 'F' then 'estimated' else 'counted' end"     # F: an older count brought forward to 2024
+    valid_range: [1, 200000]
+    flags:
+      estimate_from_count: "\"Hr-Art\" = 'F'"
+    extra:
+      aadt_light: DTVLV::int
+      aadt_heavy: case when "HR-Kommentar" is null then DTVSV::int end          # 29 rows say that the vehicles were not told apart
+      aadt_working_day: DTVw2024::int     # Monday to Saturday outside school holidays
+      aadt_holiday_working_day: DTVu2024::int
+      aadt_sunday: DTVs2024::int
+
+areas: {DE-BW: }
+
+expected:                                 # counted in the csv files with plain Python
+  traffic: {rows: select 4606}
+
+sample:
+  against: the value in the publisher's points file; the line is read again from the same road register
+  max_offset_m: 0.05
+  where: "source_record_id in (select svznr from read_csv('$RST_DATA/raw/de_bw_svz_2024/DE-BW/points.csv', all_varchar = true))"     # 185 counters are not in it
+  sql: >-
+    select p.svznr, p.DTV2024, ST_Transform(n.geom, 'EPSG:25832', 'EPSG:4326') from read_csv('{dir}/points.csv', all_varchar = true) p
+    join (from ST_Read('{in:results.zip:BW_VM_2024_L_Zeilenformat.csv}') union all by name from ST_Read('{in:results.zip:BW_VM_2024_K_Zeilenformat.csv}')) t on t.TKZST = p.svznr
+    join ST_Read('{in:network.zip:Netz_BLK_2025_Mobi.json}') n on trim(n.VNK) = rtrim(t.VonNK, 'O') and trim(n.NNK) = rtrim(t.NachNK, 'O') where p.svznr in ({ids})

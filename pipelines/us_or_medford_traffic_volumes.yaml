@@ -1,0 +1,66 @@
+# Medford, Oregon, the city's volumes by stretch of street, every second year from 2000 to 2024. One row per stretch: the newest year with a number.
+id: us_or_medford_traffic_volumes
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    volumes:
+      url: https://maps.medfordmaps.org/arcgis/rest/services/Public/Transportation_Service/MapServer/15
+      columns: "*"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  layer.json: {url: "https://www.arcgis.com/sharing/rest/content/items/537bd066c10a4c33889e284cc521bbf2?f=json", says: ['creativecommons.org/licenses/by/4.0', 'traffic volume values recorded for selected years from 2000 through 2024']}
+  service.json: {url: "https://www.arcgis.com/sharing/rest/content/items/3581e8b05eb84f79abb19f5dc4c2ddb4?f=json", says: ['CCBY 4.0']}
+  site.json: {url: "https://www.arcgis.com/sharing/rest/content/items/27b065873b6642d383f687e1c586c64d/data?f=json", says: ['Data is openly licensed via CC BY 4.0']}
+
+read: >-
+  with s as (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/volumes.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  y as (select p, unnest(range(2000, 2026, 2)) as yr from s where g is not null),
+  v as (select p->>'SEG_ID_PW' as seg, yr, coalesce(p->>('Vol' || yr), p->>('VOL' || yr))::double::int as adt from y),
+  n as (select seg, max(yr) as newest, arg_max(adt, yr) as adt, count(*) as years from v where adt > 0 group by 1)
+  select n.*, p, ST_Force2D(ST_GeomFromGeoJSON(g)) as line from n join s on p->>'SEG_ID_PW' = n.seg
+
+columns:
+  source_record_id: seg
+  road_name: nullif(trim(p->>'LABEL'), '')
+  route_id: p->>'IDNUM'
+  functional_class_original: p->>'SEG_CLASSIFICATION'
+  direction: "'unknown'"                  # nine comments of 2020 add up two directions to the value, so it is probably the total of both; which streets are one-way is not in the layer
+  year: newest::varchar
+  geometry: line
+
+extra:
+  stretch: nullif(trim(p->>'SEG_DESCRIPTION'), '')
+  comment: case when newest = 2020 then nullif(trim(p->>'Comment_2020'), '') end
+  years_with_a_value: years
+
+flags:
+  short_count_not_annual_average: "true"  # "Average daily traffic (ADT) counts"; no days or factor are given, so this is our reading
+  measured_over_5_years_old: newest < 2021
+  affected_by_construction: newest = 2020 and contains(p->>'Comment_2020', 'skewed')
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: adt::varchar
+    basis: "'counted'"                    # "traffic volume measurements collected at multiple points in time"; rounded to 100
+    valid_range: [1, 200000]
+
+areas: {US-OR: }
+
+expected:                                 # counted from the service's JSON with Python, outside this pipeline
+  traffic: {rows: select 571}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://maps.medfordmaps.org/arcgis/rest/services/Public/Transportation_Service/MapServer/15/query
+      params: {where: "SEG_ID_PW in ({ids})", outFields: "*", outSR: 3857, f: geojson}
+  sql: >-
+    select source_record_id, coalesce(f->'properties'->>('Vol' || year), f->'properties'->>('VOL' || year))::double::int::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})) join mine on source_record_id = f->'properties'->>'SEG_ID_PW'

@@ -1,0 +1,876 @@
+# The road itself (lanes, surface, widths ...) in European sources. The project road-attributes read the same publisher's files in the night of 2026-12-22; its reading rules are used here.
+- id: at_gip_attributes
+  name: 'GIP.at, OGD export: lanes, surface and carriageway width'
+  publisher: ÖVDAT / GIP.at (federal states, BMIMI, ASFINAG)
+  region: Austria, whole network
+  kind:
+  - road_attribute
+  landing_url: https://gip.gv.at/
+  data_url: https://open.gip.gv.at/ogd/B_gip_network_ogd.zip
+  format: GeoPackage in zip (network, 4 GB) and the text tables of the routing export A_routingexport_ogd_split.zip
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://open.gip.gv.at/ogd/GIP_2.0_OGD_Datensatzbeschreibung.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Datenquelle: gip.gv.at'
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement; "gip.gv.at" in the credit must link to https://www.gip.gv.at/
+    third_party: null
+    evidence: 'GIP OGD documentation (2025-09, PDF) read: ''Creative Commons Namensnennung 4.0 International''. CC BY 4.0 deed read: ''copy and redistribute the material in
+      any medium or format for any purpose, even commercially''. Independent check 2026-12-21: "Die Daten stehen unter der Lizenz Creative Commons Namensnennung 4.0 International
+      (the data is under CC BY 4.0)". The national portal record leaves the licence blank on some files, but the publisher description covers the whole export.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The road graph of Austria's public authorities: "Bei der GIP Datenpflege ist jede Gebietskörperschaft für ihren Zuständigkeitsbereich verantwortlich"
+      [each authority is responsible for the data of its own area]. How lanes, widths and surfaces were found is not said.
+    url: https://www.gip.gv.at/
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'LINK: lanes_tow_max/min, lanes_bkw_max/min (along and against the line); LINEAR_USE_PART: SURFACE (code), place on the link in percent; LINEAR_USE: WIDTH_AVERAGE, WIDTH_MINIMAL of each carriageway'
+  size: 'Measured on the converted lines, 2026-12-22: lanes 170,119 km (39,459 km without values that look filled in); surface 48,228 km. 2026-12-24: carriageway width 334,258 km (249,873 km without values that look filled in), 168,795 km of it on the classes 0 to 8'
+  populated_pct: null
+  updated: export 26.04, files of 2026-07-08
+  cadence: about every two months
+  coverage_notes: 'Lanes on every link of the classes 0 to 8. A width on nearly every carriageway, farm and forest tracks included. Surface only where a partner of the GIP gives it:
+    the standard asks for it only where cycling is allowed on a part of the road.'
+  quality_notes: The standard asks for correct lane counts on the classes 0 to 4 and allows a filled-in lane per direction below; those are flagged. Code 3 "Schotter" also
+    stands for anything unpaved in older data. The width is the
+    "mittlere Breite" of the carriageway, which the standard (2.3.4, 2.4.1.2) asks to fill with a sensible value; nothing says that it was measured. Many are one value for a class, 9 m on motorways, 6 m on their
+    ramps, 6.5 m on the main roads of Tyrol, 8 m on those of Styria. Where one value stands on 90% of a class in a state or municipality it is flagged as suspected (84,191 km). In Lower Austria and Vienna the main roads have many different values, to the decimetre.
+  match_notes: Rows link:<id> have the lanes of a link, rows use:<id> the surface of a part of it, rows strip:<id> the width of a carriageway; route_id of the last two is the id of the
+    first, for a strip only where its section is a single link.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'high: the only open widths and surfaces of Austria'
+- id: no_nvdb_attributes
+  name: 'NVDB, road network (Vegnett) and object type 241 Vegdekke: lanes, surface and paved width'
+  publisher: Statens vegvesen
+  region: Norway, public and private roads
+  kind:
+  - road_attribute
+  landing_url: https://data.norge.no/en/datasets/5271dbf5-d650-3cf5-9fbb-294dc7cb5f9b
+  data_url: https://nvdbapiles.atlas.vegvesen.no/vegnett/api/v4/veglenkesekvenser/segmentert
+  format: api (JSON); also GML, FileGDB, SOSI and WFS through Geonorge
+  license:
+    name: Norsk lisens for offentlige data (NLOD), version not stated by the publisher
+    spdx: LicenseRef-NLOD
+    url: https://data.norge.no/nlod/no
+    dataset_terms_url: https://dataut.vegvesen.no/api/3/action/package_search?q=nvdb&rows=20
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Statens vegvesen
+    share_alike: 'no'
+    other_conditions: credit must follow the licensor wording and link to the licence; say if the information was changed; must not mislead or distort (section 6, responsible
+      use)
+    third_party: null
+    evidence: 'Confirmed at the publisher: dataut.vegvesen.no lists ''Nasjonal vegdatabank (NVDB)'' and ''NVDB Les'' under NLOD (read 2026-12-21). NLOD 2.0 text grants the
+      right to ''kopiere, bruke og tilgjengeliggjøre''. The portal harvest names NLOD 1.0 for this dataset; that text was not read. Independent check 2026-12-21: "Norsk lisens
+      for offentlige data (NLOD) (Norwegian Licence for Open Government Data)". Publisher record says NLOD with the unversioned URL https://data.norge.no/nlod/no, so do not
+      record "2.0" as fact. 1.0 and 2.0 both open with the same grant to copy, use and make available. Licence sits on the datasets "Nasjonal vegdatabank (NVDB)" and "NVDB
+      Les", which this object type is read from.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: own
+    said: >-
+      "Det er Statens vegvesen som eier NVDB, men alle vegforvaltere har ansvar for å oppdatere data om egne veger" [the Public Roads Administration owns
+      the road database, but every road authority is responsible for updating the data on its own roads].
+    url: https://www.nvdb.no/om-nvdb/om-data-i-nvdb/
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'feltoversikt (codes of the lanes); of 241: Massetype, Dekkebredde gjennomsnitt, Dekkeleggingsdato'
+  size: 'Measured on the converted lines, 2026-12-22: lanes 249,588 km (95,889 km without those of private and forest roads that look filled in; 11,506 km if county and municipal
+    roads, where 99% have 2, are left out too); surface 68,362 km; paved width 68,222 km'
+  populated_pct: 99.6
+  updated: 2026-12-21; 55,722 km are for 2024 or later
+  cadence: yearly
+  coverage_notes: Lanes on every road for motor traffic. Surface and width where a layer of the road surface is registered, mostly on European, national and county roads.
+  quality_notes: Only marked lanes are to be registered, yet nearly every small unmarked road has one each way; on private and forest roads that is flagged as filled in. On
+    county and municipal roads 99% of the km have 2 as well, which can be true; the flag lanes_one_value marks them. Old layers stay in the register, so each stretch has the
+    newest one, by the day it was laid or registered. Widths are mostly whole and half metres.
+  match_notes: 'Rows segment: have the lanes, rows vegdekke: surface and width. route_from and route_to are positions on the link sequence, 0 to 1.'
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'high: lanes of the whole country'
+- id: fr_ign_bdtopo_attributes
+  name: 'BD TOPO 3.5, tronçons de route: lanes, carriageway width, surfaced or stabilised'
+  publisher: Institut national de l'information géographique et forestière (IGN)
+  region: France with its overseas départements
+  kind:
+  - road_attribute
+  landing_url: https://www.data.gouv.fr/datasets/bd-topo-r/
+  data_url: https://data.geopf.fr/telechargement/download/BDTOPO/BDTOPO_TOUSTHEMES_3-5_GEOPARQUET_WGS84G_FRA_2026-09-15/troncon_de_route.parquet
+  format: GeoParquet, 3.9 GB; new edition every quarter
+  license:
+    name: Licence Ouverte 2.0 (Etalab)
+    spdx: etalab-2.0
+    url: https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf
+    dataset_terms_url: https://www.data.gouv.fr/datasets/bd-topo-r/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: IGN, BD TOPO®, edition of 2026-09-15, Licence Ouverte 2.0
+    share_alike: 'no'
+    other_conditions: name the source and the date of its last update; no suggestion of endorsement
+    third_party: null
+    evidence: 'Record of the publisher on the national portal (https://www.data.gouv.fr/api/1/datasets/bd-topo-r/): "license": "lov2", organisation Institut national de l''information
+      géographique et forestière. Read twice on 2026-12-22, by the project road-attributes and again for this source.'
+    read_on: '2026-12-22'
+    how: publisher's record on the national portal, read twice
+  origin_of_values:
+    verdict: own
+    said: >-
+      IGN's own base map. The manual (3.1.1): the objects come directly from IGN or "de partenaires ou autres producteurs" [from partners or other
+      producers]. The width was "mesurée ou estimée sur le terrain ou sur orthophotos dans une partie des cas" [measured or estimated in the field or on
+      aerial photos in part of the cases] and is otherwise worked out from the number of lanes. How the lanes were counted is not said.
+    url: https://data.geopf.fr/annexes/ressources/documentation/DC_BDTOPO_3-5.pdf
+    read_on: '2026-12-23'
+  geometry: line
+  fields: nombre_de_voies, largeur_de_chaussee (m), nature, importance, sens_de_circulation, date_de_confirmation, cpx_classement_administratif
+  size: >-
+    Measured on the converted lines, 2026-12-23: surfaced or stabilised 1,770,805 km; lanes 1,338,380 km; carriageway width 1,341,050 km (281,711 km without the values that are probably calculated from the lanes; this
+    part worked out on 2026-12-24 for the wider rule, to be measured again after the conversion)
+  populated_pct: null
+  updated: '2026-09-15'
+  cadence: quarterly
+  coverage_notes: Every road section in use, without tracks (Chemin), footpaths and steps, with Saint-Martin, Saint-Barthélemy and Saint-Pierre-et-Miquelon. The file FR holds
+    25,628 km for which the publisher names no commune (or one abroad). Lanes and width on all of importance 1 to 4 and on about two thirds of importance 5.
+  quality_notes: >-
+    A lane count of 1 means that two cars cannot pass; 2 does not mean a marked centre line. A two means that two cars can pass, on a road wider than 3.5 m (manual 3.5, page 370): 93% of the two-way roads of 3.5 to under
+    4.5 m (557,783 km) have it. The publisher aims for lanes on importance 1 to 4 only. Widths are "indicative": measured or estimated in part of the cases and calculated from the number of lanes in the others (manual
+    3.5, page 372, https://data.geopf.fr/annexes/ressources/documentation/DC_BDTOPO_3-5.pdf). The file does not say which; the usual value of each importance and number of lanes (such as 7 m for two lanes on importance
+    2), and a value on half or more of the km of a département, importance and number of lanes (such as 5 m for two lanes in Cher), is flagged as suspected. "Surfaced" comes from the kind of road (Route à 1 chaussée
+    against Route empierrée); for motorways, dual carriageways, slip roads and roundabouts the manual says nothing of the surface, so it is empty there and the kind stays in surface_original.
+  match_notes: source_record_id is cleabs, the publisher's permanent id. Dual carriageways are two lines.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'high: lanes and width of a whole country'
+- id: nl_rws_weggeg_attributes
+  name: 'WEGGEG December 2026: lanes and top layer of the state roads'
+  publisher: Rijkswaterstaat
+  region: Netherlands, state roads
+  kind:
+  - road_attribute
+  landing_url: https://maps.rijkswaterstaat.nl/dataregister/srv/dut/catalog.search#/metadata/ff329a0c-ee58-442a-8dc0-dd5fcf7a49fc
+  data_url: https://downloads.rijkswaterstaatdata.nl/weggeg/geogegevens/shapefile/weggeg_wegvakniveau/01-12-2026.zip
+  format: shapefiles in zip, 33 MB, monthly
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/deed.nl
+    dataset_terms_url: https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/ff329a0c-ee58-442a-8dc0-dd5fcf7a49fc
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Rijkswaterstaat, WEGGEG
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Record "Wegkenmerk verhardingen met geometrie op wegvakniveau (RWS)", part of "Weggegevens Rijkswaterstaat": "Geen beperkingen" (no restrictions), "vrij toegankelijk"
+      (freely accessible), with a link to CC0 1.0. The lanes are another table of the same zip; the national portal, which is closed to scripts today, gave "CC-0 (1.0)" for
+      them in the night of 2026-12-22. Read twice.'
+    read_on: '2026-12-22'
+    how: publisher's own register, read twice
+  origin_of_values:
+    verdict: own
+    said: >-
+      "Dataset wordt vervaardigd en onderhouden door de Rijkswaterstaat Centrale Informatievoorziening" [made and kept up by the agency's own information
+      service].
+    url: https://maps.rijkswaterstaat.nl/dataregister/srv/dut/catalog.search#/metadata/ff329a0c-ee58-442a-8dc0-dd5fcf7a49fc
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'Rijstroken: OMSCHR (lanes at the start -> at the end), KANTCODE; Verhardingen: OMSCHR (material)'
+  size: 'Measured on the converted lines, 2026-12-22: lanes 8,019 km; top layer 8,198 km'
+  populated_pct: null
+  updated: '2026-12-01'
+  cadence: monthly
+  coverage_notes: State roads only. The same zip has hard shoulders (Kantstroken), entry, exit and weaving lanes, not converted yet.
+  quality_notes: Lanes are marked parts of the carriageway. Where the number changes along a stretch the smaller one is given. Ten rows (7 km, one lane) have no KANTCODE, so
+    their direction is not known and they are left out.
+  match_notes: route_id is WVK_ID, the road section of the NWB. A section with traffic in both directions has a row for each on the same line (flag second_side).
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'medium: counted lanes of the state roads'
+- id: nl_wkd_attributes
+  name: 'WKD Rijstroken of 1 January 2026: lanes'
+  publisher: Rijkswaterstaat
+  region: Netherlands, part of the roads in the NWB
+  kind:
+  - road_attribute
+  landing_url: https://downloads.rijkswaterstaatdata.nl/wkd/
+  data_url: https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Rijstroken/01-01-2026.zip
+  format: GeoPackage in zip, 81 MB, yearly
+  license:
+    name: Public Domain Mark 1.0
+    url: https://creativecommons.org/publicdomain/mark/1.0/deed.nl
+    redistribute: 'yes'
+    attribution: Rijkswaterstaat, Wegkenmerkendatabase (WKD)
+    evidence: 'Record of the GeoPackage files we use, in the Nationaal Georegister (5433f0c8-3e2f-4c49-9f52-bb4383347951) and on data.overheid.nl, read 2026-12-21: "Geen beperkingen"
+      (no restrictions) with a link to the Public Domain Mark 1.0. The same record in Rijkswaterstaat''s own register (https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/5433f0c8-3e2f-4c49-9f52-bb4383347951),
+      open to scripts, read 2026-12-22: "Geen gebruiksbeperkingen" and "Geen beperkingen" with the same link. The map service of the same limits is a separate record under
+      CC0 1.0.'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    read_on: '2026-12-22'
+    spdx: CC-PDM-1.0
+    dataset_terms_url: https://www.nationaalgeoregister.nl/geonetwork/srv/dut/catalog.search#/metadata/5433f0c8-3e2f-4c49-9f52-bb4383347951
+    how: publisher's register record
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The register is fed "vanuit 3 verschillende applicaties (Wegkenmerken+, Via, Speed)" [from three different applications]. Where the numbers of lanes
+      come from is not said, and the manual (1.5) has no chapter on them.
+    url: https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/5433f0c8-3e2f-4c49-9f52-bb4383347951
+    read_on: '2026-12-23'
+  geometry: line
+  fields: RIJSTRKN (lanes), INVGSTRKN, UITVGSTRKN, WEEFSTRKN, SSTRKNR/L, DGPSTRKN, WISSELSTRK, BUUSSTRK, BUSVRSTRK (entry, exit, weaving, rush-hour, reserved, tidal, bus, bus
+    and lorry lanes)
+  size: 'Measured on the converted lines, 2026-12-22: lanes 37,928 km'
+  populated_pct: null
+  updated: '2026-01-01'
+  cadence: yearly
+  coverage_notes: 38,000 km of about 196,000 km of sections, so mostly the larger roads.
+  quality_notes: The publisher's manual has no chapter on this file; the names of the fields are all there is. It does not say per direction.
+  match_notes: route_id is WVK_ID, as in nl_wkd_maximumsnelheden; metres along the section.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'medium: lanes beyond the state roads'
+- id: fi_digiroad_attributes
+  name: 'Digiroad 2/2026: lanes, carriageway width and surface'
+  publisher: Väylävirasto (Finnish Transport Infrastructure Agency)
+  region: Finland, state roads, streets and private roads
+  kind:
+  - road_attribute
+  landing_url: https://tie.digitraffic.fi/roadnetwork/#/digiroad/2026_02/
+  data_url: https://tie.digitraffic.fi/roadnetwork/digiroad/2026_02/Maakuntajako_digiroad_R/KAINUU.zip
+  format: zipped shapefiles, one zip per region (19), the larger regions in two or three parts
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.digitraffic.fi/en/terms-of-service/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Source: Väylävirasto and Fintraffic / Digiroad 2/2026, license CC BY 4.0'
+    share_alike: 'no'
+    other_conditions: Fintraffic asks to keep the copyright notice and any disclaimer, link to the site of the original and to the licence, and describe any change. Its example
+      credit is "Source - Fintraffic / digitraffic.fi, license CC 4.0 BY"; it gives none for Digiroad, so ours is composed after it. No suggestion of endorsement
+    third_party: null
+    evidence: 'Access constraints of the WFS that serves this layer: "The data in this service is licensed under a Creative Commons Attribution 4.0 license". Fintraffic, which
+      took Digiroad over: "Fintraffic''s open data is licensed under the Creative Commons 4.0 By license. It gives the right to distribute, remix, tweak, and build upon our
+      data, even commercially, as long as you credit the source" (https://www.digitraffic.fi/en/terms-of-service/). Read twice on 2026-12-21, the second time when it was converted.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: own
+    said: >-
+      "Kunnat, yksityistiekunnat, Väylävirasto ja elinvoimakeskukset vastaavat tietojen ylläpidosta" [municipalities, private road associations, the road
+      agency and the regional centres are responsible for keeping the data up]. The lines are those of the National Land Survey.
+    url: https://www.fintraffic.fi/fi/digitaalisetpalvelut-3
+    read_on: '2026-12-23'
+  geometry: line
+  fields: DR_KAISTOJEN_LUKUMAARA (lanes per direction), DR_LEVEYS (width, cm), DR_PAALLYSTETTY_TIE (surface code); each with link_id, alku_m, loppu_m
+  size: 'Measured on the converted lines, 2026-12-22: carriageway width 499,673 km (88,024 km without the class values); surface 135,066 km; lanes 74,124 km (1,649 km without
+    1 per direction)'
+  populated_pct: null
+  updated: '2026-09-18'
+  cadence: 'closed: Digiroad ended on 30 September 2026 and 2/2026 is its last release. Fintraffic has announced the next one for spring 2027, in a new data model'
+  coverage_notes: Width on nearly every road, private ones too. Surface on state roads and paved streets; private roads without a row are probably unpaved, but the register
+    does not say so. The regional file for Uusimaa lacks 781 lane rows (144 km) in Vihti (927) that the publisher's map service has for the same links. Roads being built (1,036
+    surface rows, 73 km) and ferries (14 rows) are in and flagged.
+  quality_notes: 'Widths of streets and private roads are one of four values (2.5, 4, 6.5, 11 m) for a class of the topographic map; those are flagged. State roads have measured-looking
+    widths. Lanes: a place without a row has 1 lane per direction by rule (2 on dual carriageways); rows that say 1 add nothing and are flagged. What exactly the width covers
+    was not read in the publisher''s manual.'
+  match_notes: source_record_id is the kind and the id of the row; route_id is the road link, as in fi_digiroad_nopeusrajoitus.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'high: widths and surface of the country'
+- id: fi_vayla_attributes
+  name: 'Road register (Tierekisteri / Velho), Kaistat: lanes of the state roads'
+  publisher: Väylävirasto
+  region: Finland, state roads
+  kind:
+  - road_attribute
+  landing_url: https://aineistot.vayla.fi/spa/?path=/ava/Tie/Paikkatieto
+  data_url: https://aineistot.vayla.fi/api/download/ava/Tie/Paikkatieto/kaistat.gpkg
+  format: GeoPackage, a row per lane
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://aineistot.vayla.fi/spa/?path=/ava/Tie/Paikkatieto
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Väylävirasto, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'The file host''s own page names "Creative Commons Lisenssi" with a link to https://creativecommons.org/licenses/by/4.0/deed.fi. The access constraints of the
+      WFS that serves the same layer: "The data in this service is licensed under a Creative Commons Attribution 4.0 license".'
+    read_on: '2026-12-22'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: sijaintitarkenne_kaistat (number of the lane), tyyppi (kind), road, section and metres
+  size: 'Measured on the converted lines, 2026-12-22: lanes 85,228 km; 85,283 km by the metres of the register'
+  populated_pct: null
+  updated: first row edited 2026-10-08
+  cadence: null
+  coverage_notes: All state roads with ramps, and roundabouts.
+  quality_notes: The publisher creates a lane each way for every new road by rule, and the regions are to check them. Lanes for turning, buses, entry and exit are given apart
+    in extra.
+  match_notes: >-
+    Road, section, carriageway and metres of the state road address. fi_digiroad_attributes has lanes on 72,017 of these 85,024 km, equal on 99.7% (areas/overlaps.py, 2026-12-23), and lacks the other 13,007 km.
+    Should this table ever go out, Digiroad's lanes are the ones to give way.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'high: a register of single lanes'
+- id: se_nvdb_slitlager
+  name: 'NVDB Slitlager (wearing course): paved or gravel'
+  publisher: Trafikverket
+  region: 'Sweden: roads, cycle paths and footpaths in NVDB'
+  kind:
+  - road_attribute
+  landing_url: https://lastkajen.trafikverket.se/productpackages/10180
+  data_url: https://lastkajen.trafikverket.se/productpackages/10180
+  format: GeoPackage in zip, 702 MB, through Lastkajen (account needed); the file here was made on 2026-12-16
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://bransch.trafikverket.se/TrvSeFiler/Dataproduktspecifikationer/V%C3%A4gdataprodukter/DPS_S-T/1015slitlager.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Trafikverket, Nationella vägdatabasen (NVDB)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Licensinformation.txt in the zip: "Genom att öppna och använda datat som levereras med denna fil godkänner ni avtalet i helhet som finns på: https://creativecommons.org/publicdomain/zero/1.0/deed.sv"
+      (by opening and using the data you accept the whole agreement at that address, which is CC0 1.0). The product specification 8.0 says the same on page 7: "Användningsrestriktioner
+      Creative commons CC0 1.0 Universiell". Both read on 2026-12-22.'
+    read_on: '2026-12-22'
+    how: the publisher's licence file in the package, and its product specification
+  origin_of_values:
+    verdict: own
+    said: >-
+      The specification (8.0, 8.1): state roads were first filled from the road administration's own database; municipal roads were "initialt antagit
+      slitlager belagt" [at first assumed to be paved]. Kept up by the administration, the municipalities and, for their own roads, the forest companies.
+    url: https://bransch.trafikverket.se/TrvSeFiler/Dataproduktspecifikationer/V%C3%A4gdataprodukter/DPS_S-T/1015slitlager.pdf
+    read_on: '2026-12-23'
+  geometry: line
+  fields: Slitlagertyp (belagd = paved, grus = gravel), ELEMENT_ID, START_MEASURE, END_MEASURE, VALID_FROM
+  size: 'Each stretch once, 2026-12-22: roads 649,736 km (161,495 km paved, 488,241 km gravel); of these 422,167 km are dated in the years when values were assumed, are no
+    state roads and are flagged; 227,576 km are not (113,621 km paved, 113,955 km gravel). Cycle paths and footpaths 37,042 km (34,323 km paved)'
+  populated_pct: 100
+  updated: '2026-12-16'
+  cadence: the package page gives a new file from time to time; how often was not read
+  coverage_notes: Every road open to cars, 649,736 km, and 37,042 km of cycle paths and footpaths, which have functional_class walking_and_cycling. They are told apart by the
+    speed limit, which every road open to cars has.
+  quality_notes: At the first load municipal roads were assumed to be paved, and private roads gravel outside towns and paved inside (product specification, 8.1.1). The file
+    does not mark these values. The flag surface_suspected_default stands on every row dated 2003 to 2007, the years of that load, that is no state road; it is inferred, so
+    a value really reported in these years is flagged too. State roads are told by Trafikverket's volumes and lanes, which all of them have and no others. The publisher allows
+    2% to 10% of missing stretches and 2% wrong values. County is not Trafikverket's; the file names no county or municipality, so we give each row the län (two-digit code) that holds the middle of its line, by Natural Earth's coarse outline, or the nearest one on bridges and coasts. No row is cut. A row near a border can be in the neighboring län;
+    among 58,701 speed limits whose order number names the municipality, assigned in the same way, it was 0.4%.
+  match_notes: route_id is the element of the reference road network and the same as in se_nvdb_hastighetsgrans; route_from and route_to are shares of its length.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'high: surface of every road in the country'
+- id: se_trafikverket_korfalt
+  name: 'NVDB Antal körfält2: number of lanes'
+  publisher: Trafikverket
+  region: Sweden, state roads
+  kind:
+  - road_attribute
+  landing_url: https://lastkajen.trafikverket.se/orderdata/vag
+  data_url: https://lastkajen.trafikverket.se/orderdata/vag
+  format: File Geodatabase in zip, 623 MB, an own order at Lastkajen (account needed) of 2026-12-23; a file of its own, as se_trafikverket_adt has a newer one
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://bransch.trafikverket.se/TrvSeFiler/Dataproduktspecifikationer/V%C3%A4gdataprodukter/DPS_A-B/1005Antal%20k%C3%B6rf%C3%A4lt2.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Trafikverket, Nationella vägdatabasen (NVDB)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Licensinformation.txt in the zip: "Genom att öppna och använda datat som levereras med denna fil godkänner ni avtalet i helhet som finns på: https://creativecommons.org/publicdomain/zero/1.0/deed.sv"
+      (by opening and using the data you accept the whole agreement at that address, which is CC0 1.0). The product specification 7.0 of 2026-06-04 says: "Användningsrestriktioner
+      Creative commons CC0 1.0 Universiell". Both read on 2026-12-22.'
+    read_on: '2026-12-22'
+    how: the publisher's licence file in the package, and its product specification
+  origin_of_values:
+    verdict: own
+    said: >-
+      The specification (7.0): the numbers were first worked out in 2012 from the road class and the width, "den angivna bredden delades schablonmässigt"
+      [the given width was divided by a standard value]. The administration's own staff keeps them up on the state's roads.
+    url: https://bransch.trafikverket.se/TrvSeFiler/Dataproduktspecifikationer/V%C3%A4gdataprodukter/DPS_A-B/1005Antal%20k%C3%B6rf%C3%A4lt2.pdf
+    read_on: '2026-12-23'
+  geometry: line
+  fields: Korfa_524 (Körfältsantal, 1 to 9), ROUTE_ID, FROM_MEASURE, TO_MEASURE
+  size: 'On 2026-12-22: 106,341 km of line, divided roads as two lines; 14,273 km of them without the values that are probably made from the width'
+  populated_pct: null
+  updated: '2026-12-23'
+  cadence: on order
+  coverage_notes: State roads only, with the Öresund bridge. 3 lanes and more on 984 km of line.
+  quality_notes: On a divided road each carriageway has its own count, never that of both. The counts began in 2012 as a conversion of the class and width of the road, and
+    where nothing better is at hand the rule still is 1 lane up to 4 m and 2 above. So 1 and 2 on two-way roads are flagged lanes_suspected_default; they can still be right.
+    Bus lanes count as lanes. The file does not say which way the traffic goes, nor which lanes are for which direction, so `direction` is `unknown` and only `lanes` is filled. The speed limits of the same database serve for the flag alone.
+  match_notes: route_id, route_from and route_to as in se_nvdb_hastighetsgrans. The ids of the rows are no longer those of se_trafikverket_adt.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'high: lanes of the state roads'
+- id: de_by_baysis_attributes
+  name: BAYSIS Straßenbestand, Fahrstreifen und Fahrbahnbreiten (lanes and carriageway widths)
+  publisher: Bayerische Straßenbauverwaltung (BAYSIS)
+  region: Bavaria, Germany, motorways to county roads
+  kind:
+  - road_attribute
+  landing_url: https://www.baysis.bayern.de/
+  data_url: https://gisportal-stmb.bayern.de/server/rest/services/WFS/BAYSIS_Strassenbestand/MapServer
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://gisportal-stmb.bayern.de/server/services/WFS/BAYSIS_Strassenbestand/MapServer/WFSServer?service=WFS&request=GetCapabilities
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Datenquelle: Bayerische Straßenbauverwaltung - BAYSIS (https://www.baysis.bayern.de)'
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: 'Access constraints of this very service: "Creative Commons Namensnennung 4.0 Lizenz" [Creative Commons Attribution 4.0 licence], with the credit line to use. Fees: none.'
+    read_on: '2026-12-23'
+    how: read twice, in the capabilities of the WFS
+  geometry: line
+  fields: Fahrstreifen (InRichtung, GegenRichtung, BeideRichtungen, FahrstreifenGesamt), Fahrbahnbreiten (VonBreite, BisBreite, Art), Bahnigkeit, Ortsdurchfahrt, by section (VNK, NNK) and station
+  updated: '2026-12-22'
+  cadence: daily, says the service
+  size:
+    rows: 157064
+    rows_how: our stretches, cut where a lane, width or town record starts or ends; the service has 31,377 lane records and 136,622 of the carriageway's width
+    road_km: 41079
+    road_km_how: by the publisher's stations, one line for a road also where it is divided; lanes on all, a width on 23,828 km; 1,469 km are slip roads. Measured 2026-12-23
+  populated_pct: 100
+  coverage_notes: Federal (5,997 km), state (14,562 km) and county roads (18,777 km), 277 km of municipal roads and the slip roads. No motorways, no other streets of the towns. Widths mainly on federal and state roads, on under a fifth of the county roads.
+  quality_notes: >-
+    County roads have two lanes on 99.8% of their km and state roads on 99.0%, also where the carriageway is under 5 m wide, so the two is a rule rather than a count of markings; these 33,166 km carry the flag lanes_one_value. Federal
+    roads vary (84% two). Widths are of the carriageway alone, to 0.1 or 0.5 m, some of them the mean of a stretch that widens. Where a road has two carriageways beside each other (some 600 km) the width is left out. 126 rows of 3.8 km have a width under 2 or over 40 m and are left empty.
+    The service gives other strips too (cycle paths, shoulders, medians), which are not taken over.
+  match_notes: The road numbers are those of de_by_svz_2021 (volumes), whose rows have no such sections. Federal roads are in de_bast_svz_2021 as well, with lanes but without lines.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: widths of the federal and state roads'
+  superseded_by:  # its width is of the carriageway alone and that of the other is of all that is paved: two things, so both stay
+    id: de_by_basis_dlm
+    why: the landscape model has the lanes of all roads of the state, equal on 97% of the km that both have
+    columns: [lanes, lanes_forward, lanes_backward]
+    keep_rows: true
+    kept: the roads without a number of lanes there
+- id: it_basilicata_dbgt_strade
+  name: DBGT 1:5000, Elemento stradale (road elements of the topographic database)
+  publisher: Regione Basilicata
+  region: Basilicata, Italy, all roads
+  kind:
+  - road_attribute
+  landing_url: https://rsdi.regione.basilicata.it/dbgt-ctr/
+  data_url: https://rsdi.regione.basilicata.it/webGis/shape-zip/el_stradale_grafo.zip
+  format: shapefile (EPSG:25833), zip of 97 MB
+  license:
+    name: Italian Open Data License 2.0
+    spdx: LicenseRef-IODL-2.0
+    url: https://www.dati.gov.it/iodl/2.0/
+    dataset_terms_url: https://rsdi.regione.basilicata.it/geonetwork/srv/api/records/r_basili:6EB10ACD-977E-8D7B-FEB9-F57913816597
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Regione Basilicata
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Publisher''s own record: "Licenza IODL 2.0" and "Nessuna Limitazione" [no limitation]. The national catalogue shows CC BY 4.0 on the copy of the same record.'
+    read_on: '2026-12-23'
+    how: read twice in the publisher's record, by two readers
+  origin_of_values:
+    verdict: own
+    said: 'Drawn from aerial photographs, "integrate con dati ausiliari da rilevazione di campo e da altre fonti, in particolare il DB Prior" [completed with field survey and other sources, in particular the DB Prior].'
+    url: https://rsdi.regione.basilicata.it/geonetwork/srv/api/records/r_basili:6EB10ACD-977E-8D7B-FEB9-F57913816597
+    read_on: '2026-12-23'
+  geometry: line
+  fields: el_str_fon (paved or not), el_str_cl (width in three classes), class_tecn (class of road), tipo, sede
+  size:
+    rows: 355776
+    rows_how: rows of the file; five repeat a line and 49 are shorter than a millimetre, these are left out
+    road_km: 29659
+    road_km_how: lengths of the lines on the ellipsoid, 17,105 km paved and 12,554 km not; 2,333 km are on premises and car parks. Measured 2026-12-23
+  populated_pct: 100
+  updated: '2015-10-06'
+  cadence: none seen
+  coverage_notes: All roads down to farm roads. Half of the rows are short pieces at junctions and roundabouts, 1,120 km together.
+  quality_notes: >-
+    Only "paved" and "not paved", no material. A road surfaced since the photographs is still unpaved here. 67% of the km of local roads are unpaved, 13% of secondary ones. The width is a class (under 3.5 m, 3.5 to 7 m, over 7 m), not a number, and is kept in `extra`. The publisher's labels for roundabouts ("di rotatoria") and junctions ("di incrocio") seem to have changed places: the lines of the first mostly meet in a point, those of the second are rings. So `extra.kind` is empty on both (177,835 rows).
+  match_notes: No road numbers or names.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: the first surface on all roads of an Italian region'
+- id: it_suedtirol_verkehrsnetz
+  name: Elementi della rete di trasporto (links of the transport network)
+  publisher: Provincia Autonoma di Bolzano - Alto Adige
+  region: South Tyrol, Italy, all roads
+  kind:
+  - road_attribute
+  landing_url: https://data.civis.bz.it/it/dataset/servizi-ogc-p_bz-rete-di-trasporto
+  data_url: https://geoservices1.civis.bz.it/geoserver/p_bz-TransportNetwork/ows
+  format: WFS
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:TransportNetwork:LinksSequences-Rendering
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Provincia Autonoma di Bolzano - Alto Adige
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'The record of the layer links CC BY 4.0 and says "nessuna limitazione all''accesso del pubblico" [no limitation on public access]. The open data portal says "Creative Commons CCZero" of the whole service. The stricter one is followed.'
+    read_on: '2026-12-23'
+    how: both pages read twice, by two readers
+  geometry: line
+  fields: SURFACE (kind of surface), CATEGORY, ONEWAY, LINE_COUNT, LENGTH_2D
+  size:
+    rows: 144827
+    rows_how: 'rows of the service; 1,692 lie outside the province, 458 are railways and cable cars, and 25,064 (7,558 km) have a surface that was not surveyed'
+    road_km: 24453
+    road_km_how: 'lengths of the lines with a surface on the ellipsoid, 6,405 km of them paths and cycle tracks. Measured 2026-12-23'
+  updated: '2026-12-23'
+  quality_notes: 'The surface is the province''s own word, from asphalt to grass. How it was found is not said. It was not surveyed on many forest roads and paths.'
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: kinds of surface on all roads and forest roads'
+- id: it_sardegna_dbgt_strade
+  name: DBGT10K 2022 v05, Elemento stradale (road elements of the topographic database)
+  publisher: Regione Autonoma della Sardegna
+  region: Sardinia, Italy, all roads
+  kind:
+  - road_attribute
+  landing_url: https://www.sardegnageoportale.it/documentazione/notelegali/
+  data_url: https://webgis.regione.sardegna.it/scaricocartografiaETL/DBGT10K_2022/strati_vettoriali_semplificati/DBGT_10K_22_V05_01_ELEMENTO_STRADALE.zip
+  format: shapefile (zip); also WFS
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://webgis2.regione.sardegna.it/geonetwork/srv/api/records/R_SARDEG:11111111-1111-1111-1111-111111113212
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Regione Autonoma della Sardegna
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'The record of this very layer links CC BY 4.0. The legal notes of the geoportal: "I dati di proprietà della Regione Autonoma della Sardegna sono pubblicati con licenza Creative Commons CC BY 4.0" [data owned by the region are published under CC BY 4.0].'
+    read_on: '2026-12-23'
+    how: read twice, in the record and in the legal notes
+  geometry: line
+  fields: fondo (paved or not), larghezza (width in three classes), classifica, tipo, sede
+  size:
+    rows: 506576
+    rows_how: 'rows of the file, segments of 191,871 road elements'
+    road_km: 25802
+    road_km_how: 'lengths of the elements on the ellipsoid, 25,407 km paved. Measured 2026-12-23'
+  updated: '2025-12-15'
+  quality_notes: 'Only paved or not. Read from a flight of 2013. The width is a class.'
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: surface on all roads of the island'
+- id: es_vc_catalogo_viario
+  name: Catálogo del Sistema Viario de la Comunitat Valenciana (Red de carreteras)
+  publisher: Generalitat Valenciana - Institut Cartogràfic Valencià
+  region: Valencia region, Spain, the roads between towns
+  kind:
+  - road_attribute
+  landing_url: https://catalogo.icv.gva.es/geonetwork/srv/api/records/spaicv0901_rtcv_catalogo_viario/formatters/xml
+  data_url: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0
+  format: WFS (CSV)
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://catalogo.icv.gva.es/geonetwork/srv/api/records/spaicv0901_rtcv_catalogo_viario/formatters/xml
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: CC BY 4.0 Generalitat - Institut Cartogràfic Valencià
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"CC BY 4.0 Generalitat" as the access constraint of the service, with "No se aplican condiciones" [no conditions apply] as its fees; the record: "Sin limitaciones al acceso público … Atribución 4.0 Internacional de Creative Commons (CC BY 4.0)" [no limits on public access].'
+    read_on: '2026-12-23'
+    how: read twice on the publisher's own pages, by two readers
+  geometry: line
+  fields: anchoplataforma (width of the platform), ncarriles (lanes), firme_cas (paved or not), calzada_cas, sentido_cas, titular_cas
+  size:
+    rows: 82565
+    rows_how: 'rows of the service; a line stands in it once for every road it belongs to, 65,771 lines'
+    road_km: 16136
+    road_km_how: 'lengths of the lines on the ellipsoid, each once. Measured 2026-12-23'
+  updated: '2026-11-28'
+  quality_notes: 'The width is by its name that of the platform, shoulders included, but it seems to be that of the lanes: on motorways, and also on ordinary roads, where Castellón''s own survey has 9 to 11 m on the state and regional roads that have 6 m here. The publisher''s description of the field is not known to us, so every width has the flag `paved_width_doubtful`. 3 m a lane on municipal roads looks filled in and is flagged. Which way along a one-way line the traffic runs is not said, so `direction` is unknown there.'
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: real widths, which the national network does not have'
+- id: es_md_eiel_tramo_carretera_2023
+  name: EIEL 2023, Tramo de carretera (survey of local infrastructure, road stretches)
+  publisher: Comunidad de Madrid
+  region: Madrid region, Spain, 155 municipalities
+  kind:
+  - road_attribute
+  landing_url: https://datos.gob.es/catalogo/a13002908-encuesta-de-infraestructuras-y-equipamientos-locales-eiel-fase-2023-tramo-de-carretera1
+  data_url: https://idem.comunidad.madrid/geoidem/RedesTransporte/ows
+  format: WFS
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://idem.comunidad.madrid/geoidem/RedesTransporte/ows?service=WFS&version=2.0.0&request=GetCapabilities
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Comunidad de Madrid
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"CC BY 4.0 Comunidad de Madrid" as the access constraint of the service.'
+    read_on: '2026-12-23'
+    how: read twice on the publisher's own pages, by two readers
+  geometry: line
+  fields: ANCHO (width of the road), KM_INICIAL, KM_FINAL, TITULAR
+  size:
+    rows: 1095
+    rows_how: 'rows of the service, a road within a municipality each'
+    road_km: 2725
+    road_km_how: 'lengths of the lines on the ellipsoid. Measured 2026-12-23'
+  updated: '2023'
+  quality_notes: 'Widths in whole metres. What the survey means by ANCHO is not said; that it is the width of the lanes without shoulders is our reading, so it is in width_unspecified_m. It rests on 6 and 7 m on ordinary roads and 14 m on divided ones. FIRME holds the values of another field, so there is no surface. The publisher does not say whether a row stands for one or both directions.'
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: widths of 2,700 km'
+- id: es_bizkaia_red_foral_carreteras
+  name: Carreteras forales de Bizkaia (roads of the province)
+  publisher: Diputación Foral de Bizkaia - Bizkaiko Foru Aldundia
+  region: Bizkaia, Spain, the roads of the province
+  kind:
+  - road_attribute
+  landing_url: https://opengis.bizkaia.eus/ATOM_BFA-DFB.Not-INSPIRE.xml
+  data_url: https://geo.bizkaia.eus/arcgisserverinspire/rest/services/Garraioa_Transporte/Errepideak_Carreteras/MapServer/0
+  format: ArcGIS REST; also GeoPackage
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://opengis.bizkaia.eus/ATOM_BFA-DFB.Not-INSPIRE.xml
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: ©Bizkaiko Foru Aldundia
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"CC BY 4.0" at the entry "Provincial roads of Biscay" of the download feed; its head asks for the credit "©Bizkaiko Foru Aldundia".'
+    read_on: '2026-12-23'
+    how: read twice on the publisher's own pages, by two readers
+  geometry: line
+  fields: NumeroCarriles (lanes), PKInicio, PKFin, DescripcionTipoVia, DescripcionSentidoAvance
+  size:
+    rows: 4618
+    rows_how: 'rows of the service'
+    road_km: 1625
+    road_km_how: 'lengths of the lines on the ellipsoid; the publisher''s own lengths add up to 1,626 km. Measured 2026-12-23'
+  updated: '2025-06-23'
+  quality_notes: 'The lanes are of the line; the two carriageways of a road are two lines.'
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: small, and in the national network too'
+- id: es_ign_red_viaria
+  name: Información Geográfica de Referencia de Redes de Transporte (IGR-RT), red viaria
+  publisher: Instituto Geográfico Nacional de España (IGN) - CNIG, with the regions (Sistema Cartográfico Nacional)
+  region: Spain, the road network (national file); streets, cycle tracks and country roads too in the files by province
+  kind:
+  - road_attribute
+  landing_url: https://centrodedescargas.cnig.es/CentroDescargas/redes-transporte
+  data_url: https://centrodedescargas.cnig.es/CentroDescargas/redes-transporte
+  format: GeoPackage, shapefile, CSV; by hand (the button has a robot check). Also an API, 1,000 links a page
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: IGR-RT 2026 CC-BY 4.0 scne.es
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'The licence of the IGN: "El uso de los productos y servicios de información geográfica del IGN ... conlleva la aceptación por el usuario de una licencia CC-BY 4.0" [use of the products implies that the user accepts a CC BY 4.0 licence]. The download page: "una licencia de uso, compatible con CC-BY 4.0".'
+    read_on: '2026-12-23'
+    how: read twice, by two readers, in the licence and on the download page
+  geometry: line
+  fields: firme (surface in three classes), ncarriles (lanes), clase, tipo_tramo, orden, sentido, titular, situacion, tipovehic
+  size:
+    rows: 9900688
+    rows_how: 'links by the count of the API, all roads, streets and tracks; the national file has the roads only'
+  updated: 2026-07
+  quality_notes: 'The surface is mostly read from orthophotos and follows the class of road in part. Not read yet.'
+  checked:
+    'on': '2026-12-23'
+    how: read
+  priority: 'high: all of Spain, waits for a download by hand'
+- id: es_vc_red_caminos
+  name: Red de caminos (streets, country roads and small roads of the Valencia region)
+  publisher: Generalitat Valenciana - Institut Cartogràfic Valencià
+  region: Valencia region, Spain, what is not in the road catalogue
+  kind:
+  - road_attribute
+  landing_url: https://catalogo.icv.gva.es/geonetwork/srv/api/records/spaicv0101_CV05/formatters/xml
+  data_url: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0
+  format: WFS (CSV)
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://catalogo.icv.gva.es/geonetwork/srv/api/records/spaicv0101_CV05/formatters/xml
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: CC BY 4.0 Generalitat - Institut Cartogràfic Valencià
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"CC BY 4.0 Generalitat" as the access constraint of the service, with "No se aplican condiciones" [no conditions apply] as its fees; the record that the layer names (the region''s map 1:5,000): "Sin limitaciones al acceso público … CC BY 4.0" [no limits on public access].'
+    read_on: '2026-12-23'
+    how: read twice on the publisher's own pages, by two readers
+  geometry: line
+  fields: anchoplataforma (width of the platform), ncarriles (lanes), firme_cas (paved or not), calzada_cas, sentido_cas, titular_cas
+  size:
+    rows: 1118524
+    rows_how: 'rows of the service, as many as it counts; 172,241 of them are the catalogue''s roads'
+    road_km: 121172
+    road_km_how: 'lengths of the lines on the ellipsoid, each once, without the roads of the catalogue. Measured 2026-12-23'
+  updated: '2026-11-28'
+  quality_notes: 'Unpaved is the class Camino and nothing else. 3 m a lane looks filled in and is flagged. The width may be that of the lanes without the shoulders, as in the same publisher''s road catalogue. Up to 638 rows may be missing.'
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: large, but most of the surface follows from the class'
+- id: it_piemonte_svr_2025
+  name: Traffico giornaliero medio e altri dati SVR 2025 su elemento stradale BDTRE
+  publisher: Regione Piemonte (regional traffic supervisor, 5T)
+  region: Piedmont, Italy
+  kind:
+  - traffic_volume
+  - road_attribute
+  landing_url: https://www.geoportale.piemonte.it/geonetwork/srv/api/records/r_piemon:cd9ac1b9-f398-44f2-874d-4b46d1183081
+  data_url: https://www.datigeo-piem-download.it/direct/Geoportale/RegionePiemonte/TRASPORTI/DatiSVR2025_su_ElementoStradaleBDTRE.zip
+  format: GeoPackage in zip, 92 MB; WFS; one file a year from 2014
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.geoportale.piemonte.it/geonetwork/srv/api/records/r_piemon:cd9ac1b9-f398-44f2-874d-4b46d1183081/formatters/xml
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Regione Piemonte, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: >-
+      Modelled by 5T on the region's own road graph BDTRE. The method paper names "fornitori nazionali di Floating Car Data" without saying
+      who they are; no OpenStreetMap, HERE or TomTom mention
+    evidence: 'The record of this data set: "no limitations to public access", "https://creativecommons.org/licenses/by/4.0/deed.it". The region on its page about the database BDTRE, whose roads these are: "Tutti i dati e i servizi della BDTRE pubblicati sono resi disponibili con licenza Creative Commons - BY 4.0" [all published data and services are available under CC BY 4.0]. Only the record of the bare road layer (r_piemon:186d2e51) says "Condizioni sconosciute" [conditions unknown]; that layer is not used.'
+    read_on: '2026-12-23'
+    how: read twice, by two readers, in the record and on the region's page
+  origin_of_values:
+    verdict: own with bought parts
+    said: >-
+      Calculated, not counted: a traffic model of the region, corrected with its own counters. The model also uses vehicle data of national suppliers, whose names the
+      description does not give.
+    url: https://www.geoportale.piemonte.it/geonetwork/srv/api/records/r_piemon:cd9ac1b9-f398-44f2-874d-4b46d1183081
+    read_on: '2026-12-23'
+    page: >-
+      Calculated, not counted: a traffic model of the region, corrected with its own counters. The model also uses vehicle data of national suppliers, whose names the
+      description does not give.
+  geometry: line
+  fields: mfw_sum (daily traffic), aspd_med (mean speed), sped_med (free-flow speed), congestion, capacity, road class, width class, el_str_fon (paved or not)
+  size:
+    rows: 534913
+    rows_how: 'rows of the file'
+    road_km: 76384
+    road_km_how: 'lengths of the lines on the ellipsoid; 16,628 km have a volume. Measured 2026-12-23'
+  updated: '2025'
+  cadence: yearly
+  coverage_notes: The surface is on all roads of the region, the volumes on the larger ones.
+  quality_notes: >-
+    Modelled: a traffic model (PTV Optima) corrected with counters and with floating car data of suppliers that are not named. The publisher
+    gives a mean error of just under 20% at the count sites, in a paper of 2020 that is in the file. Repeated values (128 on 4,613 links) show it. Not counts, and the speeds are
+    not posted limits, so the conversion leaves them out. The surface is read from orthophotos on 99.6% of the km; of 60 random rows held against the live road layer 57 were in it, all with the same surface, 10 of them with another line.
+  match_notes: On the regional road graph BDTRE.
+  checked:
+    'on': '2026-12-23'
+    how: probed
+
+  priority: 'medium: volumes are modelled; surface on all roads'

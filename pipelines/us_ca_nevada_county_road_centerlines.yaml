@@ -1,0 +1,46 @@
+# Nevada County, California, surface and lanes of the roads of the county, the state, road districts and private owners, from the county's road layer (most of it driven with GPS). The three rows drawn from Bing's picture are left out.
+id: us_ca_nevada_county_road_centerlines
+
+fetch:
+  method: arcgis
+  page_rows: 3000
+  layers:
+    roads:
+      url: https://maps.nevadacountyca.gov/arcgis/rest/services/web_public/Open_Data_Layers_Nevada_County/FeatureServer/1200
+      columns: OBJECTID,FULLNAME,GISFCLASS,CNTY_CODE,NUM_LANES,SURF_TYPE,SOURCE,LastUpdate
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/504d7ac45ee3469fb0f0dbc8b00a3c09?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where coalesce(p->>'SOURCE', '') not ilike '%bing%' and (p->>'SURF_TYPE' in ('Asphalt', 'Paved', 'Gravel', 'Dirt') or (p->>'NUM_LANES')::int > 0)
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'FULLNAME'), '')
+  direction: "'unknown'"
+  functional_class_original: p->>'GISFCLASS'
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(nullif(trim(p->>'SURF_TYPE'), ''), 'Unknown')", codes: {Asphalt: asphalt, Paved: paved, Gravel: gravel, Dirt: dirt}, one_value: false}
+      lanes: {value: "nullif(p->>'NUM_LANES', '0')", valid_range: [1, 8]}
+    extra:
+      drawn_from: nullif(trim(p->>'SOURCE'), '')
+
+areas: {US-CA: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 12534, values: {surface: select 12517, lanes: select 12502}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://maps.nevadacountyca.gov/arcgis/rest/services/web_public/Open_Data_Layers_Nevada_County/FeatureServer/1200/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SURF_TYPE,NUM_LANES", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (nullif(nullif(trim(p->>'SURF_TYPE'), ''), 'Unknown')), 'lanes=' || (nullif(p->>'NUM_LANES', '0'))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

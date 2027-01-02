@@ -1,0 +1,76 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the city gives counts of every 15 minutes; the mean of the days is ours, with a rule of ours for which days count. Whether the publisher has a mean of its own was not looked up: the files were not at hand on that day, and our notes know of none.
+# The config stays, so that the raw counts can be collected.
+# New York City, the newest automatic count on each street segment. The city publishes 15-minute counts; the portal adds them up to days here.
+id: us_nyc_atvc
+
+fetch:
+  method: file
+  files:
+    days.csv: https://data.cityofnewyork.us/resource/7ym2-wayt.csv?$select=requestid,segmentid,wktgeom,direction,boro,street,fromst,tost,yr,m,d,sum(vol)%20as%20vol,count(*)%20as%20bins,count(distinct%20hh%7C%7C%27:%27%7C%7Cmm)%20as%20slots&$group=requestid,segmentid,wktgeom,direction,boro,street,fromst,tost,yr,m,d&$order=requestid,segmentid,wktgeom,direction,boro,street,fromst,tost,yr,m,d&$limit=200000
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  faq.html: {url: "https://www.nyc.gov/opendata/get-started/FAQs", says: ['There are no restrictions on the use of Open Data']}
+  dataset.json: {url: "https://data.cityofnewyork.us/api/views/7ym2-wayt.json", says: ['Automated Traffic Recorders']}
+
+# Only days on which all 96 quarter hours are there. A place is a street segment; its value is from the newest request with such a day:
+# the mean of the days per direction, the directions added up. Combined codes (EW, NS) do not say what was counted and are left out.
+read: >-
+  with d as (select *, make_date(yr, m, d) as dy from read_csv('{dir}/days.csv', header=true) where slots = 96 and bins = 96 and direction in ('NB', 'SB', 'EB', 'WB')),
+  n as (select segmentid, arg_max(requestid, (dy, requestid)) as requestid from d group by 1),
+  w as (select segmentid, requestid, direction, avg(vol) as v, count(*) as days, count(*) filter (isodow(dy) < 6) as weekdays, min(dy) as first_day, max(dy) as last_day from d join n using (segmentid, requestid) group by 1, 2, 3),
+  s as (select segmentid, requestid, round(sum(v))::int as adt, string_agg(direction, '+' order by direction) as dirs, min(days) as days, min(weekdays) as weekdays, min(first_day) as first_day, max(last_day) as last_day from w group by 1, 2)
+  select s.*, p.*, dirs in ('NB+SB', 'EB+WB') as both_ways from s join (select segmentid as seg, arg_max(street, (dy, requestid, street)) as street, arg_max(fromst, (dy, requestid, fromst)) as fromst, arg_max(tost, (dy, requestid, tost)) as tost, arg_max(boro, (dy, requestid, boro)) as boro,
+  ST_Transform(ST_GeomFromText(arg_max(wktgeom, (dy, requestid, wktgeom))), 'EPSG:2263', 'EPSG:4326') as point from d group by 1) p on seg = segmentid
+  where dirs in ('NB', 'SB', 'EB', 'WB', 'NB+SB', 'EB+WB')
+
+columns:
+  source_record_id: segmentid::varchar
+  road_name: street
+  route_id: segmentid::varchar            # segment of the city's street map LION
+  # The sum of the directions that the file names itself: Direction is "The text-based direction of traffic where the count took place" (https://data.cityofnewyork.us/api/views/7ym2-wayt.json). both: NB and SB, or EB and WB.
+  direction: if(both_ways, 'both', 'one_way')
+  year: year(last_day)::varchar
+  geometry: point
+
+extra:
+  request_id: requestid
+  from_street: fromst
+  to_street: tost
+  borough: boro
+  directions_counted: dirs
+  full_days_counted: days
+  weekdays_counted: weekdays
+
+flags:
+  short_count_not_annual_average: "true"  # the mean of the counted days, without a seasonal factor
+  one_direction_counted: not both_ways    # a one-way street, or one side of a two-way street: the file does not say which
+  suspiciously_low: adt < 50              # 7 places, probably a recorder that did not count
+
+tables:
+  traffic:
+    where: adt > 0
+    unit: vehicles/day
+    value: adt::varchar
+    basis: "'counted'"
+    valid_range: [1, 300000]
+    columns: {measured_date: last_day}
+
+areas: {US-NY: }
+
+expected:                                 # counted from the same file with Python, outside this pipeline; 19 more places have a count of zero
+  traffic: {rows: select 2113}
+
+sample:
+  against: the 15-minute rows of the portal, added up here
+  max_offset_m: 0.05
+  requests:
+    bins:
+      key: source_record_id
+      url: https://data.cityofnewyork.us/resource/7ym2-wayt.csv
+      params: {$select: "requestid,segmentid,wktgeom,direction,yr,m,d,hh,mm,vol", $where: "segmentid in ({ids})", $limit: 500000}
+  sql: >-
+    with b as (select *, make_date(yr, m, d) as dy from read_csv('{bins}', header=true) where direction in ('NB', 'SB', 'EB', 'WB')),
+    d as (select segmentid, requestid, direction, dy, sum(vol) as vol, any_value(wktgeom) as wkt from b group by 1, 2, 3, 4 having count(*) = 96 and count(distinct hh * 60 + mm) = 96),
+    n as (select segmentid, arg_max(requestid, (dy, requestid)) as requestid, arg_max(wkt, (dy, requestid, wkt)) as wkt from d group by 1),
+    w as (select segmentid, direction, avg(vol) as v from d join n using (segmentid, requestid) group by 1, 2)
+    select segmentid::varchar, round(sum(v))::int::varchar, ST_Transform(ST_GeomFromText(any_value(wkt)), 'EPSG:2263', 'EPSG:4326') from w join n using (segmentid) group by 1

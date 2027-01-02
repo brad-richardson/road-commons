@@ -1,0 +1,117 @@
+# Finland, Digiroad 2/2026: the seven kinds of "Suurin sallittu ..." (height, width, length, weight, weight of a combination, axle load, bogie load), the bans of trucks and vehicle combinations, and the road signs C3, C4
+# and C21 to C27, which say the same. Register and signs are two layers of the publisher and overlap: `basis` tells them apart, and nobody has joined them. Fields and codes: "Tietolajien kuvaus 2/2026" of 14 September
+# 2026, sections 4.3.6, 4.4.2 and 4.4.12, https://tie.digitraffic.fi/roadnetwork/digiroad/2026_02/Julkaisudokumentit/FI_Tietolajien_kuvaus_2_2026.pdf
+# The same zips as fi_digiroad_nopeusrajoitus and fi_digiroad_attributes (copied, not fetched again).
+id: fi_digiroad_limits
+
+fetch:                                    # Fintraffic's own file page; the read-me of the release names it as the place of publication
+  method: file
+  files:
+    "{code}.zip": https://tie.digitraffic.fi/roadnetwork/digiroad/2026_02/Maakuntajako_digiroad_R/{code}.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.html: {url: "https://www.digitraffic.fi/en/terms-of-service/", says: ['open data is licensed under the Creative Commons 4.0 By', 'even commercially, as long as you credit the source']}
+
+converter: rst.digiroad_limits
+read: select 1                            # the converter looks up the layers in the zip
+
+columns:
+  source_record_id: record_id             # kind:ID, for bogies also :2 or :3 axles, for bans also the code of the vehicle; sign:ID
+  county: municipality
+  road_name: road_name
+  road_ref: road_number                   # state roads
+  route_id: link                          # road link
+  route_from: alku                        # metres from the start of the link
+  route_to: loppu
+  # Of a limit 1 both, 2 along the link, 3 against it. The manual does not list the codes of a sign (0, 3 and 4; they look like 4 along and 3 against, as for the traffic of a link), so they stay in `extra.sign_side_code`.
+  direction: case when sign is null then case side when 1 then 'both' when 2 then 'forward' when 3 then 'backward' else 'unknown' end else 'unknown' end
+  road_type: case when built in (1, 2) then 'unbuilt' when link_type = 6 then 'ramp' when one_way = 2 then 'two_way' when one_way in (3, 4) then 'one_way' end
+  functional_class: >-
+    case class when 1 then 'main_1' when 2 then 'main_2' when 3 then 'regional' when 4 then 'collector' when 5 then 'access'
+    when 6 then 'other_private' when 7 then 'track' when 8 then 'walking_and_cycling' when 9 then 'service_opening' end
+  functional_class_original: class::varchar
+  length_source_m: loppu - alku
+  year: "2026"                           # release 2/2026 of Digiroad, in the address and in the publisher's description
+  geometry: line
+
+extra:
+  layer: layer
+  sign: sign
+  sign_text: case when said is distinct from sign_text then sign_text end
+  plates: plates                          # additional plates: code of the plate, its text, its number
+  sign_stands: case stands when 1 then 'right' when 2 then 'left' when 3 then 'above' when 4 then 'island' when 5 then 'along the road' when 6 then 'off the road' end
+  sign_side_code: case when sign is not null then side end
+  axles: axles                            # of the bogie
+  road_authority: case authority when 1 then 'state' when 2 then 'municipality' when 3 then 'private' end
+  bridge_or_tunnel: "case when level = -11 then 'tunnel' when level < 0 then 'underpass' when level > 0 then 'bridge' end"
+  hours_code: in_force
+  revised: "strftime(strptime(edited, '%d.%m.%Y %H:%M:%S'), '%Y-%m-%d')"
+
+tables:
+  restrictions:
+    signs_compared: {places: 7, equal: 7, note: "Both suspicious numbers whose sign was seen were wrong."}
+    # Left out: bans of other kinds of vehicles, such as all motor vehicles (2), mopeds (10) or through traffic (23), which say who may use a road and not how big a vehicle may be; signs that are planned (1), being
+    # built (2) or out of use for good (6).
+    where: (kind <> 'ban' or sign is not null or banned in (4, 13)) and coalesce(state, 3) not in (1, 2, 6)
+    columns:
+      kind: kind
+      limit_original: said
+      limit_unit: unit                    # the manual gives cm and kg for the limits; for the number of a sign it gives no unit, and cm and kg fit (see the record)
+      # Highway code (Tieliikennelaki 729/2018, annex, signs C24 to C27): "suurimman sallitun todellisen massan", the greatest real mass, with the load. The register has the same names for its limits.
+      weight_meaning: case when kind like '%weight' then 'actual' end
+      vehicles: case when banned = 4 or sign = 'C3' then 'truck' when banned = 13 or sign = 'C4' then 'combination' end
+      vehicles_original: case when banned = 4 then 'Kuorma-auto' when banned = 13 then 'Ajoneuvoyhdistelmä' when sign = 'C3' then 'Kuorma- ja pakettiauto' when sign = 'C4' then 'Ajoneuvoyhdistelmä' end
+      exceptions: >-
+        coalesce(array_to_string(list_transform(string_split(let_through, ','), lambda c: case trim(c) when '2' then 'Moottoriajoneuvo' when '3' then 'Ajoneuvo' when '4' then 'Kuorma-auto' when '5' then 'Linja-auto'
+        when '6' then 'Pakettiauto' when '7' then 'Henkilöauto' when '8' then 'Taksi' when '9' then 'Moottoripyörä' when '10' then 'Mopo' when '11' then 'Polkupyörä' when '12' then 'Jalankulkija' when '13' then 'Ajoneuvoyhdistelmä'
+        when '14' then 'Traktori tai maatalousajoneuvo' when '15' then 'Matkailuajoneuvo' when '19' then 'Sotilasajoneuvo' when '21' then 'Huoltoajo' when '22' then 'Tontille ajo' when '23' then 'Läpiajo'
+        else 'code ' || trim(c) end), ', '), case when list_contains(plate_kinds, 'H25') or regexp_matches(concat_ws(' ', plates, sign_text), 'ei koske|sallit|lupa|luva|poikkeu|paitsi|lukuun', 'i') then concat_ws('; ', plates, sign_text) end)
+      applies_when: >-
+        coalesce(in_words, in_force, case when list_has_any(plate_kinds, ['H17.1', 'H17.2', 'H17.3', 'H18']) or regexp_matches(concat_ws(' ', plates, sign_text), 'kelirik|[0-9] ?[.] ?[0-9]+ ?[.]? ?-|klo|talvi|kesä|jää', 'i')
+        then concat_ws('; ', plates, sign_text) end)
+      basis: case when sign is null then 'registered' else 'posted' end   # the register does not say whether a sign stands there
+      drawn_at: case when sign is null then 'stretch' else 'sign' end
+      valid_from: "try_cast(try_strptime(from_day, ['%d.%m.%Y', '%d.%m.%Y %H:%M:%S', '%Y-%m-%d']) as date)"
+      valid_to: "try_cast(try_strptime(to_day, ['%d.%m.%Y', '%d.%m.%Y %H:%M:%S', '%Y-%m-%d']) as date)"
+
+flags:
+  unit_unclear: "coalesce(sign is not null and unit is not null and not regexp_matches(said, '^[0-9., ]+(cm|m|t|kg)[.]?$', 'i'), false)"   # the manual gives no unit for the number of a sign
+  unbuilt: coalesce(built in (1, 2), false)
+  road_link_unknown: link_type is null
+  advance_sign: coalesce(list_has_any(plate_kinds, ['H2.2', 'H2.3', 'H4', 'H5']), false)          # a plate gives the distance to the place
+  for_another_road: coalesce(list_has_any(plate_kinds, ['H1', 'H2.1', 'H2.2']) or stands = 6 or side = 0, false)   # on the crossing road, in the direction of an arrow, or off the road
+  exceptions_on_plate: sign is not null and plates is not null and coalesce(list_contains(plate_kinds, 'H25') or regexp_matches(plates, 'ei koske|sallit|lupa|luva|poikkeu|paitsi|lukuun', 'i'), false)
+  temporary: coalesce(state = 4, false)
+  sign_not_in_use: coalesce(state = 5, false)
+  number_and_text_differ: "coalesce(sign is not null and said <> sign_text and try_cast(replace(regexp_extract(sign_text, '^[^0-9]*([0-9]+([.,][0-9]+)?)[^0-9]*$', 1), ',', '.') as double) * case when unit = 'cm' then 100 else 1000 end <> try_cast(said as double), false)"
+
+areas:                                    # regions; {code} is the name of the zip
+  FI-01: {code: AHVENANMAA}
+  FI-02: {code: ETELA-KARJALA}
+  FI-03: {code: ETELA-POHJANMAA}
+  FI-04: {code: ETELA-SAVO}
+  FI-05: {code: KAINUU}
+  FI-06: {code: KANTA-HAME}
+  FI-07: {code: KESKI-POHJANMAA}
+  FI-08: {code: KESKI-SUOMI}
+  FI-09: {code: KYMENLAAKSO}
+  FI-10: {code: LAPPI}
+  FI-11: {code: PIRKANMAA}
+  FI-12: {code: POHJANMAA}
+  FI-13: {code: POHJOIS-KARJALA}
+  FI-14: {code: POHJOIS-POHJANMAA}
+  FI-15: {code: POHJOIS-SAVO}
+  FI-16: {code: PAIJAT-HAME}
+  FI-17: {code: SATAKUNTA}
+  FI-18: {code: UUSIMAA}
+  FI-19: {code: VARSINAIS-SUOMI}
+
+expected:                                 # counted in the attribute tables (.dbf) alone
+  restrictions:
+    rows: "select count(*) from limits where (kind <> 'ban' or sign is not null or banned in (4, 13)) and coalesce(state, 3) not in (1, 2, 6)"
+
+sample:                                   # Digiroad ended on 30 September 2026 and this is its last release: there is no live record. So this sample shows only that the
+  # conversion lost nothing. The numbers were compared with two other copies of the publisher, in full, once: see handback/restrictions-results.md
+  against: the same zips, read again (there is no live record any more)
+  max_offset_m: 0.01
+  sql: "select record_id, concat_ws(' ', kind, said, unit), ST_Transform(ST_Force2D(geom), 'EPSG:3067', 'EPSG:4326') from again where record_id in ({ids})"

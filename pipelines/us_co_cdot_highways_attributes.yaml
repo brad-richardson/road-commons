@@ -1,0 +1,70 @@
+# Colorado, state highways, the road itself: surface and through lanes. Share-alike. The files are those of us_co_cdot_highways (limits, volumes), copied; source_record_id is the same there.
+# One line per highway, also where it is divided, so lanes are both directions together. The surface is the department's "primary surface" (PRISURF). 28 very short rows have no line and are left out.
+id: us_co_cdot_highways_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    highways: {url: "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/7"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.arcgis.com/sharing/rest/content/items/c4950c389d0e4c759c821993d9c38e98?f=json", says: ['https://creativecommons.org/licenses/by-sa/4.0/']}
+
+read: >-
+  select * from (  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","ROUTE":"VARCHAR","REFPT":"DOUBLE","ENDREFPT":"DOUBLE","SEG_LENGTH":"DOUBLE","FIPSCOUNTY":"VARCHAR","FUNCCLASS":"VARCHAR",
+  "ROUTESIGN":"VARCHAR","ALIAS":"VARCHAR","ISDIVIDED":"VARCHAR","THRULNQTY":"INTEGER","PRISURF":"VARCHAR","SPEEDLIM":"INTEGER","AADT":"BIGINT","AADTYR":"INTEGER","AADTDERIV":"VARCHAR",
+  "AADTSINGLE":"DOUBLE","AADTCOMB":"DOUBLE"}')), if(ST_IsEmpty(g), null, g) as line
+  from (select f, ST_GeomFromGeoJSON(f->'geometry') as g from (select unnest(features) as f from read_json('{dir}/highways.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000)))) where line is not null
+
+columns:
+  source_record_id: OBJECTID::varchar     # the service's row number
+  county: "'08' || FIPSCOUNTY"
+  road_name: ALIAS
+  road_ref: "case ROUTESIGN when 'I' then 'I-' when 'U.S.' then 'US-' when 'SH' then 'CO-' end || try_cast(left(ROUTE, 3) as int)"
+  route_id: ROUTE
+  route_from: REFPT                       # reference points, near to miles
+  route_to: ENDREFPT
+  direction: "'unknown'"                  # the department's table has a second limit for the other direction, but this layer leaves it out; volumes: not said
+  functional_class: >-
+    case left(FUNCCLASS, 1) when '1' then 'interstate' when '2' then 'other_freeway_expressway' when '3' then 'other_principal_arterial'
+    when '4' then 'minor_arterial' when '5' then 'major_collector' when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: FUNCCLASS
+  length_source_m: SEG_LENGTH * 1609.344
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes:
+        value: "nullif(THRULNQTY::varchar, '0')"
+        valid_range: [1, 16]
+      surface:
+        value: "regexp_replace(PRISURF, '^[0-9]+ *', '')"
+        codes: {Asphalt: asphalt, Concrete: concrete, Asphalt over Concrete: asphalt, Unpaved (OnSystem): unpaved, "Soil, Gravel or Stone": unpaved}
+    extra:
+      divided_road: ISDIVIDED = 'Y'
+
+areas: {US-CO: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/highways.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null) where ((nullif((p->>'THRULNQTY')::varchar, '0')) is not null or (regexp_replace((p->>'PRISURF'), '^[0-9]+ *', '')) is not null)
+    values:
+      lanes: >-
+        select count(nullif((p->>'THRULNQTY')::varchar, '0')) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/highways.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      surface: >-
+        select count(regexp_replace((p->>'PRISURF'), '^[0-9]+ *', '')) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/highways.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/7/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,PRISURF,THRULNQTY", outSR: 3857, f: geojson}
+  sql: >-
+    select (p->>'OBJECTID')::double::bigint::varchar, concat_ws('; ', 'lanes=' || nullif((p->>'THRULNQTY')::varchar, '0'), 'surface=' || regexp_replace((p->>'PRISURF'), '^[0-9]+ *', '')), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

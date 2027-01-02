@@ -1,0 +1,54 @@
+# Brazil, Belo Horizonte: what the streets are paved with, by section, from the city's IT company (Prodabel), edition of 2026-11-03. The city plans to publish it every month.
+#
+# The data dictionary explains IND_PAV (is the section paved: yes, no, blank = no information) and calls TP_PAV only "type of pavement". The types are plain words and no codes, and IND_PAV agrees with them on every row that has both:
+# Asfalto, Calçamento, Cimento and Bloquete are always "Sim", Terra and Cascalho always "Não". Calçamento is paving with laid stones, which stones is not said, so it stays `paved`. Bloquete are blocks of concrete.
+# 34 rows say "Não" and 2 "Sim" without a type: these are `unpaved` and `paved`. 1,490 rows have neither and get no value.
+# DATA is the day on which the pavement was established. 20,035 rows have 1996-12-31, most likely the day of the first survey as a whole: their types are mixed, so no type was filled in. Years such as 1800 and 3016 are slips and are left out.
+# Among the sections in cement are alleys and perhaps stairs; the table does not mark them.
+id: br_bh_pavement
+
+fetch:
+  method: file
+  files:
+    pavement.csv: https://ckan.pbh.gov.br/dataset/3e5114ff-194d-49f7-acfa-0c9ae4370169/resource/9b8fee5d-ab6d-414d-9af8-cfdeb709e95b/download/20261103_trecho_pavimentacao.csv
+    october.csv: https://ckan.pbh.gov.br/dataset/3e5114ff-194d-49f7-acfa-0c9ae4370169/resource/cc4037de-8520-4ac5-9f2a-3e4de644cc01/download/20261001_trecho_pavimentacao.csv      # only to compare with
+    dictionary.pdf: https://ckan.pbh.gov.br/dataset/3e5114ff-194d-49f7-acfa-0c9ae4370169/resource/2565ca06-d82b-4642-83ed-f5f33d518861/download/ide-bhgeo-trecho-pavimentacao.pdf
+
+licence_evidence:
+  dataset.html: {url: "https://ckan.pbh.gov.br/dataset/trecho-com-pavimentacao-3", says: ['http://www.opendefinition.org/licenses/cc-by', 'Creative Commons Atribuição']}
+
+read: >-
+  select *, ST_Transform(ST_GeomFromText("GEOMETRIA"), 'EPSG:31983', 'EPSG:4326', always_xy := true) as line,
+    case when left("DATA", 4) between '1996' and '2026' then left("DATA", 4) end as surveyed
+  from read_csv('{dir}/pavement.csv', delim=';', header=true, all_varchar=true, nullstr='') where ST_Length(ST_GeomFromText("GEOMETRIA")) > 0
+
+columns:
+  source_record_id: '"ID_PAV"'
+  direction: "'unknown'"
+  year: surveyed
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: coalesce("TP_PAV", "IND_PAV")
+        codes: {Asfalto: asphalt, Cimento: concrete, Bloquete: paving_stones, Calçamento: paved, Cascalho: gravel, Terra: dirt, Sim: paved, Não: unpaved}
+    extra:
+      section_id: '"ID_BASE_TRECHO"'      # the section of the city's own street network
+      side: nullif("LADO_PAV", 'Ambos')   # Esquerdo, Direito: only the left or the right side, as the line is drawn (18 rows)
+
+flags:
+  older_than_five_years: surveyed <= '2020'
+
+areas: {BR: }
+
+expected:                                 # counted with Python's csv: 57,118 rows, less 1,490 without a value and one whose line has no length
+  road_attributes: {rows: select 55627, values: {surface: select 55627}}
+
+sample:
+  against: the edition of October 2026
+  max_offset_m: 0.01
+  sql: >-
+    select "ID_PAV", 'surface=' || coalesce("TP_PAV", "IND_PAV"), ST_Transform(ST_GeomFromText("GEOMETRIA"), 'EPSG:31983', 'EPSG:4326', always_xy := true)
+    from read_csv('{dir}/october.csv', delim=';', header=true, all_varchar=true, nullstr='') where "ID_PAV" in ({ids})

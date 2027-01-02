@@ -1,0 +1,61 @@
+# Luxembourg, all roads: lanes, surface and width class, from the national reference dataset BD-L-GeoBase (theme TransportNetwork, layer Road), edition of 1 October 2026. It took the place of BD-L-TC, which is no longer kept up.
+#
+# Fields after "Dataset contents description BD-L-GeoBase", version 1.0, 4.3.1 (on the dataset's page): NumberOfLanes, SurfaceCategory (Paved "hard paved surface", Unpaved), RoadWidth "approximate width of the road surface",
+# in five classes from "3,5m < W < 4,5m" to "W > 10 m". "Depending on the road category, the data is more or less precise."
+# Motorways are drawn once for each carriageway, with the lanes and the width of that one. Of other divided roads nothing is said.
+# Left out: paths, cycle roads and pedestrian zones, roads that are planned, being built or disused, and the lanes of tracks, which all say 1.
+id: lu_act_geobase_roads
+
+fetch:
+  method: file
+  files:
+    transport.zip: https://download.data.public.lu/resources/bd-l-geobase/20261001-010737/transportnetwork-20261001.zip
+
+licence_evidence:                         # the dataset's record on the national portal
+  record.json: {url: "https://data.public.lu/api/1/datasets/bd-l-geobase/", says: ['cc-zero', 'transportnetwork-20261001.zip']}
+
+read: >-
+  select * exclude (geom), line, TN_RoadID || ':' || round(ST_X(ST_Centroid(line)))::int || ':' || round(ST_Y(ST_Centroid(line)))::int as rid, FormOfWay is not distinct from 'Freeway' as freeway from (
+  select *, straight(geom) as line from ST_Read('/vsizip/{dir}/transport.zip/TransportNetwork_20261001.gpkg', layer = 'TransportNetwork_TN_Road', keep_wkb := true))
+  where coalesce(FormOfWay, '') not in ('Path', 'BicycleRoad', 'PedestrianZone') and ConditionOfFacility = 'Functional'
+
+columns:
+  source_record_id: rid                   # a road has one id for all of its pieces, so the middle of the piece in the national grid is added
+  route_id: TN_RoadID
+  road_name: nullif(trim(Name), '')
+  road_ref: nullif(trim(NationalRoadCode), '')
+  direction: "'unknown'"
+  road_type: "case when freeway then 'one_way' end"
+  functional_class: "case FormOfWay when 'Freeway' then 'motorway' when 'NationalRoad' then 'national' when 'StateRoad' then 'regional' when 'MunicipalRoad' then 'municipal' when 'Track' then 'track' else 'other' end"
+  functional_class_original: FormOfWay
+  geometry: ST_Transform(line, 'EPSG:2169', 'EPSG:4326', always_xy := true)
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "case when not freeway and FormOfWay is distinct from 'Track' then NumberOfLanes::int end", valid_range: [1, 9]}
+      lanes_one_direction: {value: case when freeway then NumberOfLanes::int end, valid_range: [1, 9]}
+      surface:
+        value: SurfaceCategory
+        codes: {Paved: paved, Unpaved: unpaved}
+        one_value: false                  # the state's roads really are paved; a track is by its definition an "unpaved gravel or forest track"
+    extra:
+      width_class: "case RoadWidth when '3,5m < W < 4,5m' then '3.5 to 4.5 m' when '4,5m < W < 6,5m' then '4.5 to 6.5 m' when '6,5m < W < 7,5m' then '6.5 to 7.5 m' when '7,5m < W < 10m' then '7.5 to 10 m' when 'W > 10 m' then 'over 10 m' end"
+      width_from_m: "case RoadWidth when '3,5m < W < 4,5m' then 3.5 when '4,5m < W < 6,5m' then 4.5 when '6,5m < W < 7,5m' then 6.5 when '7,5m < W < 10m' then 7.5 when 'W > 10 m' then 10 end"
+      width_to_m: "case RoadWidth when '3,5m < W < 4,5m' then 4.5 when '4,5m < W < 6,5m' then 6.5 when '6,5m < W < 7,5m' then 7.5 when '7,5m < W < 10m' then 10 end"
+      e_road: replace(EuropeanRouteNumber, '/', ';')
+      position: "case VerticalPosition when 'SuspendedOrElevated' then 'elevated' when 'Underground' then 'underground' end"
+
+areas: {LU: }
+
+expected:                                 # counted in the same file with GDAL (pyogrio) instead of DuckDB
+  road_attributes: {rows: select 115901, values: {surface: select 115622, lanes: select 74910, lanes_one_direction: select 1585}}
+
+sample:                                   # by_hand/LU.parquet is made with byhand.py in handback/topo-databases.md
+  against: the same file read again with GDAL (pyogrio), which also cuts the curves in its own way
+  by_shape: true
+  max_offset_m: 0.5
+  sql: >-
+    select rid, concat_ws('; ', 'lanes=' || case when FormOfWay is distinct from 'Freeway' and FormOfWay is distinct from 'Track' then NumberOfLanes::int end, 'lanes_one_direction=' || case when FormOfWay = 'Freeway' then NumberOfLanes::int end,
+    'surface=' || SurfaceCategory), ST_Transform(line, 'EPSG:2169', 'EPSG:4326', always_xy := true)
+    from (select *, ST_GeomFromWKB(wkb) as line, TN_RoadID || ':' || round(ST_X(ST_Centroid(line)))::int || ':' || round(ST_Y(ST_Centroid(line)))::int as rid from read_parquet('{dir}/../by_hand/LU.parquet')) where rid in ({ids})

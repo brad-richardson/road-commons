@@ -1,0 +1,67 @@
+# Streets of Chesterfield County, Virginia, with Colonial Heights and edges of the neighbours. The county does not define SpeedLimit; the layer
+# also carries travel costs, so the basis is unknown. Paper streets (never built) are left out.
+id: us_chesterfield_county_va_roads
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services3.arcgis.com/TsynfzBSE6sXfoLq/arcgis/rest/services/Transportation_ProdA/FeatureServer/2
+      columns: FullName,SpeedLimit,RouteNumber,OneWay,Ownership,SpecialRoadType,MapClass,AlternateClass,OrgName,last_edited_date,GlobalID
+
+licence_evidence:
+  terms.pdf: {url: "https://www.arcgis.com/sharing/rest/content/items/457f6e0b2d844284a649e79741460f05/data", sha256: 4b544f9d7c65ce48e157055222745f15bb732af360e1dbf86fb3da63c15f0433, says: ['Creative Commons CC0 1.0 Universal dedication']}
+
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, FullName VARCHAR, SpeedLimit INT, RouteNumber VARCHAR, OneWay VARCHAR,
+  Ownership VARCHAR, SpecialRoadType VARCHAR, MapClass VARCHAR, AlternateClass VARCHAR, OrgName VARCHAR, last_edited_date BIGINT, GlobalID VARCHAR))[]'}))
+  select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: coalesce(nullif(trim(OrgName), ''), 'CHESTERFIELD COUNTY')
+  road_name: nullif(trim(FullName), '')
+  road_ref: nullif(trim(RouteNumber), '')
+  direction: "case OneWay when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"   # empty is not explained by the county
+  road_type: "case when OneWay in ('FT', 'TF') then 'one_way' end"
+  functional_class_original: MapClass
+  geometry: line
+
+extra:
+  source_id: GlobalID
+  owner: "case Ownership when '1' then 'county' when '2' then 'private' when '3' then 'city' end"
+  special_type: nullif(trim(SpecialRoadType), '')
+  route_class: AlternateClass
+  updated_on: case when last_edited_date > 0 then strftime(epoch_ms(last_edited_date), '%Y-%m-%d') end
+
+tables:
+  speed_limits:
+    where: SpeedLimit > 0 and coalesce(SpecialRoadType, '') <> 'Paper' and line is not null
+    unit: mph
+    value: SpeedLimit::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+    class_default: {network: rows, classes: [S, M, L, T], min_coverage: 0.9, top_values: 1, min_share: 0.9}
+
+flags:
+  # On the 25 km of Amelia County that could be compared with HPMS 2025, 8% has the same limit (measured 2026-12-22).
+  differs_from_hpms: coalesce(OrgName = 'AMELIA COUNTY', false)
+
+areas: {US-VA: }
+
+expected:                                 # count of the live service on 2026-12-22, 26,794, less one line without geometry
+  speed_limits: {rows: select 26793}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services3.arcgis.com/TsynfzBSE6sXfoLq/arcgis/rest/services/Transportation_ProdA/FeatureServer/2/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SpeedLimit", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SpeedLimit::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SpeedLimit INT))[]'}))

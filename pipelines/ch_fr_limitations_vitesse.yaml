@@ -1,0 +1,53 @@
+# Canton Fribourg, limits on the cantonal roads, with the night limits (state of 1 February 2023 by the catalogue).
+id: ch_fr_limitations_vitesse
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    limits: {url: "https://maps.fr.ch/ags/rest/services/OpenData/Limitations_de_vitesse__routes_cantonales_/MapServer/0"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  arcgis_item.json: {url: "https://maps.fr.ch/portal/sharing/rest/content/items/515e5af714864406afcb2a23966cfa6c?f=json", says: ['tre utilis', 'Source : Etat de Fribourg', 'cadastre de la signalisation']}
+  geoportal.html: {url: "https://www.fr.ch/dfin/sgeo/actualites/le-geoportail-de-letat-de-fribourg-pour-des-geodonnees-publiques-librement-accessibles", says: ['applications commerciales']}
+
+# One row for the day or the whole day, and one more where another limit holds at night.
+read: >-
+  select unnest(f.properties), ST_GeomFromGeoJSON(f.geometry) as line, unnest(case when f.properties.VITESSE_NUIT is null then [{'kmh': f.properties.VITESSE::int, 'at': null::varchar}]
+  else [{'kmh': f.properties.VITESSE::int, 'at': 'outside ' || f.properties.HEURES_NUIT::varchar}, {'kmh': f.properties.VITESSE_NUIT::int, 'at': f.properties.HEURES_NUIT::varchar}] end) as l
+  from (select unnest(features) as f from read_json('{dir}/limits.*.json.gz', maximum_object_size=100000000))
+
+columns:
+  source_record_id: "OBJECTID || case when l.at is null then '' when l.at like 'outside%' then ':day' else ':night' end"
+  route_id: AXIS_NAME
+  route_from: FROM_M                      # metres on the axis
+  route_to: TO_M
+  direction: "'unknown'"
+  length_source_m: abs(TO_M - FROM_M)
+  year: "2023"
+  geometry: line
+
+tables:
+  speed_limits:
+    where: l.kmh > 0
+    unit: km/h
+    value: l.kmh::varchar
+    # "Ces tronçons de limitations de vitesses se basent sur le cadastre de la signalisation" (the layer's description): the limits on the signs.
+    basis: "'posted'"
+    applies_when: "replace(replace(regexp_replace(l.at, '\\bde ', ''), ' à ', '-'), 'h00', ':00')"
+    valid_range: [20, 120]
+    other_limits: true
+
+areas: {CH-FR: }
+
+expected:                                 # 740 rows, two of them with a night limit, counted from the layer's attributes with Python
+  speed_limits: {rows: select 742}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://maps.fr.ch/ags/rest/services/OpenData/Limitations_de_vitesse__routes_cantonales_/MapServer/0/query", params: {where: "OBJECTID in ({ids})", outFields: "*", outSR: 4326, f: geojson}}
+  sql: >-
+    select m.id, case when m.id like '%:night' then f.properties.VITESSE_NUIT else f.properties.VITESSE end::varchar, ST_GeomFromGeoJSON(f.geometry) from
+    (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000)) join mine m on split_part(m.id, ':', 1) = f.properties.OBJECTID::varchar

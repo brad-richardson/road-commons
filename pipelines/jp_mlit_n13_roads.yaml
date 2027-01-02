@@ -1,0 +1,231 @@
+# Japan, all roads: width class, from the ministry's National Land Numerical Information, dataset N13, state of September 2024. One file for each sheet of the 1:200,000 map.
+#
+# Specification 1.1 (https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-N13-v1_1.pdf): the center lines of the survey office's base map (電子国土基本図), cut at crossings and where a value changes.
+# 幅員区分, width class: 1 under 3 m, 2 from 3 to under 5.5 m, 3 from 5.5 to under 13 m, 4 from 13 to under 19.5 m, 5 of 19.5 m and more, 6 unknown. It does not say whether sidewalks count.
+# The class 市区町村道等 [municipal roads and others] is more than the municipal roads under the Road Act: 1.73 million km, with farm, forest and private ways.
+# OpenStreetMap has a part of the same lines (9 of 113 tested), but did not give them: all their points are whole multiples of 0.0001 second of arc, the survey office's net, not OpenStreetMap's 7 decimals.
+# Left out: foot paths (徒歩道), stairs (石段), ways inside parks and grounds (庭園路) and what is under construction.
+# The page opens an optional survey before the first download, with a button to skip it; the files have plain addresses.
+id: jp_mlit_n13_roads
+
+fetch:
+  method: file
+  files:
+    3622.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3622_GEOJSON.zip
+    3623.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3623_GEOJSON.zip
+    3624.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3624_GEOJSON.zip
+    3631.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3631_GEOJSON.zip
+    3653.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3653_GEOJSON.zip
+    3724.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3724_GEOJSON.zip
+    3725.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3725_GEOJSON.zip
+    3741.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3741_GEOJSON.zip
+    3831.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3831_GEOJSON.zip
+    3926.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3926_GEOJSON.zip
+    3927.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3927_GEOJSON.zip
+    3928.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3928_GEOJSON.zip
+    3942.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3942_GEOJSON.zip
+    4027.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4027_GEOJSON.zip
+    4028.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4028_GEOJSON.zip
+    4042.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4042_GEOJSON.zip
+    4128.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4128_GEOJSON.zip
+    4129.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4129_GEOJSON.zip
+    4229.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4229_GEOJSON.zip
+    4230.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4230_GEOJSON.zip
+    4329.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4329_GEOJSON.zip
+    4429.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4429_GEOJSON.zip
+    4529.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4529_GEOJSON.zip
+    4530.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4530_GEOJSON.zip
+    4531.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4531_GEOJSON.zip
+    4540.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4540_GEOJSON.zip
+    4629.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4629_GEOJSON.zip
+    4630.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4630_GEOJSON.zip
+    4631.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4631_GEOJSON.zip
+    4728.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4728_GEOJSON.zip
+    4729.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4729_GEOJSON.zip
+    4730.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4730_GEOJSON.zip
+    4731.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4731_GEOJSON.zip
+    4828.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4828_GEOJSON.zip
+    4829.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4829_GEOJSON.zip
+    4830.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4830_GEOJSON.zip
+    4831.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4831_GEOJSON.zip
+    4839.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4839_GEOJSON.zip
+    4928.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4928_GEOJSON.zip
+    4929.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4929_GEOJSON.zip
+    4930.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4930_GEOJSON.zip
+    4931.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4931_GEOJSON.zip
+    4932.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4932_GEOJSON.zip
+    4933.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4933_GEOJSON.zip
+    4934.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4934_GEOJSON.zip
+    4939.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_4939_GEOJSON.zip
+    5029.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5029_GEOJSON.zip
+    5030.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5030_GEOJSON.zip
+    5031.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5031_GEOJSON.zip
+    5032.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5032_GEOJSON.zip
+    5033.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5033_GEOJSON.zip
+    5034.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5034_GEOJSON.zip
+    5035.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5035_GEOJSON.zip
+    5036.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5036_GEOJSON.zip
+    5039.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5039_GEOJSON.zip
+    5129.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5129_GEOJSON.zip
+    5130.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5130_GEOJSON.zip
+    5131.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5131_GEOJSON.zip
+    5132.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5132_GEOJSON.zip
+    5133.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5133_GEOJSON.zip
+    5134.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5134_GEOJSON.zip
+    5135.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5135_GEOJSON.zip
+    5136.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5136_GEOJSON.zip
+    5137.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5137_GEOJSON.zip
+    5138.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5138_GEOJSON.zip
+    5139.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5139_GEOJSON.zip
+    5229.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5229_GEOJSON.zip
+    5231.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5231_GEOJSON.zip
+    5232.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5232_GEOJSON.zip
+    5233.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5233_GEOJSON.zip
+    5234.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5234_GEOJSON.zip
+    5235.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5235_GEOJSON.zip
+    5236.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5236_GEOJSON.zip
+    5237.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5237_GEOJSON.zip
+    5238.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5238_GEOJSON.zip
+    5239.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5239_GEOJSON.zip
+    5240.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5240_GEOJSON.zip
+    5332.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5332_GEOJSON.zip
+    5333.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5333_GEOJSON.zip
+    5334.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5334_GEOJSON.zip
+    5335.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5335_GEOJSON.zip
+    5336.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5336_GEOJSON.zip
+    5337.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5337_GEOJSON.zip
+    5338.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5338_GEOJSON.zip
+    5339.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5339_GEOJSON.zip
+    5340.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5340_GEOJSON.zip
+    5432.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5432_GEOJSON.zip
+    5433.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5433_GEOJSON.zip
+    5435.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5435_GEOJSON.zip
+    5436.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5436_GEOJSON.zip
+    5437.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5437_GEOJSON.zip
+    5438.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5438_GEOJSON.zip
+    5439.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5439_GEOJSON.zip
+    5440.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5440_GEOJSON.zip
+    5536.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5536_GEOJSON.zip
+    5537.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5537_GEOJSON.zip
+    5538.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5538_GEOJSON.zip
+    5539.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5539_GEOJSON.zip
+    5540.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5540_GEOJSON.zip
+    5541.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5541_GEOJSON.zip
+    5636.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5636_GEOJSON.zip
+    5637.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5637_GEOJSON.zip
+    5638.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5638_GEOJSON.zip
+    5639.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5639_GEOJSON.zip
+    5640.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5640_GEOJSON.zip
+    5641.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5641_GEOJSON.zip
+    5738.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5738_GEOJSON.zip
+    5739.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5739_GEOJSON.zip
+    5740.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5740_GEOJSON.zip
+    5741.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5741_GEOJSON.zip
+    5839.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5839_GEOJSON.zip
+    5840.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5840_GEOJSON.zip
+    5841.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5841_GEOJSON.zip
+    5939.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5939_GEOJSON.zip
+    5940.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5940_GEOJSON.zip
+    5941.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5941_GEOJSON.zip
+    5942.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_5942_GEOJSON.zip
+    6039.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6039_GEOJSON.zip
+    6040.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6040_GEOJSON.zip
+    6041.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6041_GEOJSON.zip
+    6139.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6139_GEOJSON.zip
+    6140.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6140_GEOJSON.zip
+    6141.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6141_GEOJSON.zip
+    6239.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6239_GEOJSON.zip
+    6240.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6240_GEOJSON.zip
+    6241.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6241_GEOJSON.zip
+    6243.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6243_GEOJSON.zip
+    6339.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6339_GEOJSON.zip
+    6340.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6340_GEOJSON.zip
+    6341.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6341_GEOJSON.zip
+    6342.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6342_GEOJSON.zip
+    6343.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6343_GEOJSON.zip
+    6439.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6439_GEOJSON.zip
+    6440.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6440_GEOJSON.zip
+    6441.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6441_GEOJSON.zip
+    6442.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6442_GEOJSON.zip
+    6443.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6443_GEOJSON.zip
+    6444.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6444_GEOJSON.zip
+    6445.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6445_GEOJSON.zip
+    6540.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6540_GEOJSON.zip
+    6541.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6541_GEOJSON.zip
+    6542.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6542_GEOJSON.zip
+    6543.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6543_GEOJSON.zip
+    6544.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6544_GEOJSON.zip
+    6545.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6545_GEOJSON.zip
+    6546.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6546_GEOJSON.zip
+    6641.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6641_GEOJSON.zip
+    6642.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6642_GEOJSON.zip
+    6643.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6643_GEOJSON.zip
+    6644.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6644_GEOJSON.zip
+    6645.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6645_GEOJSON.zip
+    6646.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6646_GEOJSON.zip
+    6741.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6741_GEOJSON.zip
+    6742.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6742_GEOJSON.zip
+    6747.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6747_GEOJSON.zip
+    6748.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6748_GEOJSON.zip
+    6840.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6840_GEOJSON.zip
+    6841.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6841_GEOJSON.zip
+    6842.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6842_GEOJSON.zip
+    6848.zip: https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_6848_GEOJSON.zip
+
+licence_evidence:                         # the dataset's own page, which names the licence, and the site's terms
+  dataset.html: {url: "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html", says: ['オープンデータ（CC_BY_4.0）', '数値地図（国土基本情報）']}
+  terms.html: {url: "https://nlftp.mlit.go.jp/ksj/other/agreement.html", says: ['編集・加工等を行ったことを記載してください']}
+  specification.pdf: {url: "https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-N13-v1_1.pdf", sha256: bb2a4e340cecfaacbaf6632421e8a91e3f5581c141f61aa8b8d0462153d8c367}
+
+unpack_as: gzip                          # 11 GB of text in 1.2 GB of zips. The pattern below begins with N13, as macOS adds files that begin with ._ on some disks
+unpack: [
+  3622.zip, 3623.zip, 3624.zip, 3631.zip, 3653.zip, 3724.zip, 3725.zip, 3741.zip, 3831.zip, 3926.zip, 3927.zip, 3928.zip, 3942.zip, 4027.zip, 4028.zip, 4042.zip,
+  4128.zip, 4129.zip, 4229.zip, 4230.zip, 4329.zip, 4429.zip, 4529.zip, 4530.zip, 4531.zip, 4540.zip, 4629.zip, 4630.zip, 4631.zip, 4728.zip, 4729.zip, 4730.zip,
+  4731.zip, 4828.zip, 4829.zip, 4830.zip, 4831.zip, 4839.zip, 4928.zip, 4929.zip, 4930.zip, 4931.zip, 4932.zip, 4933.zip, 4934.zip, 4939.zip, 5029.zip, 5030.zip,
+  5031.zip, 5032.zip, 5033.zip, 5034.zip, 5035.zip, 5036.zip, 5039.zip, 5129.zip, 5130.zip, 5131.zip, 5132.zip, 5133.zip, 5134.zip, 5135.zip, 5136.zip, 5137.zip,
+  5138.zip, 5139.zip, 5229.zip, 5231.zip, 5232.zip, 5233.zip, 5234.zip, 5235.zip, 5236.zip, 5237.zip, 5238.zip, 5239.zip, 5240.zip, 5332.zip, 5333.zip, 5334.zip,
+  5335.zip, 5336.zip, 5337.zip, 5338.zip, 5339.zip, 5340.zip, 5432.zip, 5433.zip, 5435.zip, 5436.zip, 5437.zip, 5438.zip, 5439.zip, 5440.zip, 5536.zip, 5537.zip,
+  5538.zip, 5539.zip, 5540.zip, 5541.zip, 5636.zip, 5637.zip, 5638.zip, 5639.zip, 5640.zip, 5641.zip, 5738.zip, 5739.zip, 5740.zip, 5741.zip, 5839.zip, 5840.zip,
+  5841.zip, 5939.zip, 5940.zip, 5941.zip, 5942.zip, 6039.zip, 6040.zip, 6041.zip, 6139.zip, 6140.zip, 6141.zip, 6239.zip, 6240.zip, 6241.zip, 6243.zip, 6339.zip,
+  6340.zip, 6341.zip, 6342.zip, 6343.zip, 6439.zip, 6440.zip, 6441.zip, 6442.zip, 6443.zip, 6444.zip, 6445.zip, 6540.zip, 6541.zip, 6542.zip, 6543.zip, 6544.zip,
+  6545.zip, 6546.zip, 6641.zip, 6642.zip, 6643.zip, 6644.zip, 6645.zip, 6646.zip, 6741.zip, 6742.zip, 6747.zip, 6748.zip, 6840.zip, 6841.zip, 6842.zip, 6848.zip,
+  ]
+# One feature stands on each line of a file. `n` is its place among the features of its file, from 1.
+read: >-
+  with l as not materialized (select line, filename as f, row_number() over () as n from read_csv('{unpacked}/*/N13*.geojson.gz', columns={line: 'VARCHAR'}, delim='\x01', quote='', escape='', header=false, auto_detect=false, max_line_size=50000000, filename=true)),
+  r as not materialized (select f, n, from_json(case when starts_with(line, '{ "type": "Feature",') then rtrim(line, ', ') end, '{"properties":{"N13_001":"DATE","N13_002":"VARCHAR","N13_003":"VARCHAR","N13_004":"VARCHAR","N13_005":"INTEGER","N13_006":"VARCHAR","N13_007":"VARCHAR","N13_008":"VARCHAR"},"geometry":"JSON"}') as j
+  from l where starts_with(line, '{ "type": "Feature",')),
+  first as (select f, min(n) as n0 from l where starts_with(line, '{ "type": "Feature",') group by 1)
+  select * from (select regexp_extract(f, '_([0-9]{4})[.]geojson[.]gz', 1) || '-' || (n - n0 + 1) as id, unnest(j.properties), ST_GeomFromGeoJSON(j.geometry) as line from r join first using (f)
+  where j.properties.N13_002 in ('1', '5') and j.properties.N13_004 <> '5') where ST_Length(line) > 0
+
+columns:
+  source_record_id: id                    # sheet and place in this edition's file; the publisher gives no id
+  direction: "'unknown'"
+  functional_class: "case N13_003 when '4' then 'national_expressway' when '1' then 'national_highway' when '2' then 'prefectural' when '3' then 'municipal' when '5' then 'other' end"
+  functional_class_original: "case N13_003 when '1' then '国道' when '2' then '都道府県道' when '3' then '市区町村道等' when '4' then '高速自動車国道等' when '5' then 'その他' when '6' then '不明' end"
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes: {}
+    also: [width_class]
+    extra:
+      width_class: "case N13_006 when '1' then 'under 3 m' when '2' then '3 to 5.5 m' when '3' then '5.5 to 13 m' when '4' then '13 to 19.5 m' when '5' then '19.5 m and over' end"
+      width_from_m: "case N13_006 when '2' then 3 when '3' then 5.5 when '4' then 13 when '5' then 19.5 end"
+      width_to_m: "case N13_006 when '1' then 3 when '2' then 5.5 when '3' then 13 when '4' then 19.5 end"
+      structure: "case N13_004 when '2' then 'bridge' when '3' then 'tunnel' when '4' then 'snow_shelter' end"
+      level: nullif(N13_005, 0)
+      toll: case when N13_007 = '2' then true end
+      added_on: N13_001                   # day on which the line was made in the survey office's map, not when the road opened
+
+areas: {JP: }
+
+expected:                                 # counted in the files with Python's own JSON reader: 24,065,831 lines; 21,415,803 roads, of which 238 have no width class; 3 more are lines from a point to the same point
+  road_attributes: {rows: select 21415562}
+
+sample:                                   # jpsample.py in handback/topo-world.md takes the 30 rows out of the shapefiles
+  against: the ministry's shapefiles of the same sheets
+  max_offset_m: 0.05
+  sql: >-
+    select id, original, ST_GeomFromWKB(wkb) from read_parquet('{dir}/../by_hand/sample.parquet') where id in ({ids})

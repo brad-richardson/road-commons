@@ -1,2 +1,10 @@
 __pycache__/
 .pytest_cache/
+
+# the build
+website/definitions/
+data/
+.venv/
+__pycache__/
+website/draft/
+status/log/

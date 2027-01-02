@@ -1,0 +1,55 @@
+# Mayenne, stretches of the département's roads whose limit differs from the road code, from the orders.
+id: fr_mayenne_limitations
+
+# From the national portal's own exports, which its record links (extras, parquet_url). The portal of the département closes /api/ to scripts in its robots.txt.
+# The export of December comes from the xlsx, where a cell ends after 32,767 characters: 5 long lines are cut. The export of June, from the csv, has them whole.
+fetch:
+  method: file
+  files:
+    december.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/0f432de6-7dda-4b3d-8cb7-85393cb36a77.parquet
+    june.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/2c222259-00ff-4983-960b-d8a3b49ffaac.parquet
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/limitations-de-vitesse-sur-les-routes-departementales/", says: ['"license": "lov2"', 'administratifs pris conjointement', '0f432de6-7dda-4b3d-8cb7-85393cb36a77', '2c222259-00ff-4983-960b-d8a3b49ffaac']}
+
+read: >-
+  select d.* exclude geo_shape, ST_GeomFromGeoJSON(case when length(d.geo_shape) < 32767 then d.geo_shape else j.geo_shape end) as line from '{dir}/december.parquet' d
+  left join '{dir}/june.parquet' j on length(d.geo_shape) >= 32767 and d.axe = j.axe and d.cumuld = j.cumuld and d.cumulf = j.cumulf and d.vitesse = j.vitesse
+
+columns:
+  source_record_id: objectid
+  road_ref: "regexp_replace(axe, '^53_', '')"
+  route_id: axe
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  direction: "'unknown'"
+  length_source_m: cumulf - cumuld
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  zone_type: "case when vitesse like 'Zone%' then vitesse end"
+  changed_on: date_modif::date
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: vitesse
+    value_sql: "coalesce(nullif(regexp_extract(vitesse, '(\\d+)', 1), ''), vitesse)"   # "Zone de rencontre" has no number (20 km/h by law, R110-2): no value and the flag `not_a_number`
+    basis: "'posted'"                     # "différente de la réglementation du code de la route", from the orders
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {FR-53: }
+
+expected:                                 # rows of the portal's GeoJSON export, counted with Python's json on 2026-12-22 (it has points only)
+  speed_limits: {rows: select 727}
+
+sample:                                   # the ids of June are others, so road and stations are compared; a row that is new since June fails;
+  # where one stretch has two orders, the one with the same limit
+  against: the export of June, made from another file of the publisher
+  max_offset_m: 0.05
+  sql: >-
+    select m.id, j.vitesse, ST_GeomFromGeoJSON(j.geo_shape) from mine m join '{dir}/june.parquet' j on j.axe = m.route_id and j.cumuld = m.route_from::double and j.cumulf = m.route_to::double
+    qualify row_number() over (partition by m.id order by j.vitesse = m.original desc) = 1

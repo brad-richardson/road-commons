@@ -1,0 +1,90 @@
+# Norway, lanes, surface and paved width from the NVDB. The reading rules are those of the project road-attributes (ra/lanes.py, ra/surface.py), whose tables are taken over; here they get our columns.
+# Two kinds of rows: `segment:` has the lanes of a piece of the road network, `vegdekke:` the newest layer that was laid on a piece, with its width. Do not add up their km.
+id: no_nvdb_attributes
+
+fetch:
+  method: held
+  commit: 688975d
+  tables: {lanes.parquet: out/lanes/no_nvdb_roads.parquet, surface.parquet: out/surface/no_nvdb_surface.parquet}
+  files_of: [no_nvdb_roads/NO, no_nvdb_surface/NO]
+  url_of: {no_nvdb_surface/NO: "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/241?inkluder=egenskaper%2Cgeometri%2Clokasjon%2Cmetadata&srid=4326&tidspunkt=2026-12-21"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  nvdb.html: {url: "https://dataut.vegvesen.no/dataset/nasjonal-vegdatabank", says: ['Nasjonal vegdatabank (NVDB)', 'Norsk lisens for offentlige data (NLOD)', 'https://data.norge.no/nlod/no']}
+  nvdb_les.html: {url: "https://dataut.vegvesen.no/dataservice/nvdb-les-nasjonal-vegdatabank", says: ['NVDB Les (Nasjonal vegdatabank)', 'Norsk lisens for offentlige data (NLOD)']}
+  nlod.html: {url: "https://data.norge.no/nlod/no", says: ['å kopiere og tilgjengeliggjøre', 'å benytte datasettet kommersielt', 'at du navngir lisensgiver']}
+
+read: >-
+  select *, extra->>'category' as category, extra->>'road_type' as kind_of_road, (extra->>'width_m')::double as width from (
+  select record_id, area as municipality, direction as way, road_name as name, road_ref as ref, route_id as route, route_from as p0, route_to as p1, lanes_total, lanes_forward as ahead, lanes_backward as back, lanes_both_ways as shared,
+  left_turn_forward, right_turn_forward, left_turn_backward, right_turn_backward, bus_forward, bus_backward, lanes_original as given, valid_from as since, flags as marks, extra, geometry as line from '{dir}/lanes.parquet'
+  union all by name select record_id, area as municipality, direction as way, road_name as name, road_ref as ref, route_id as route, route_from as p0, route_to as p1, surface_original as mass, observed_on as laid, valid_from as since,
+  flags as marks, extra, geometry as line from '{dir}/surface.parquet')
+
+columns:
+  source_record_id: record_id             # segment:<reference of the piece>, vegdekke:<object>:<reference>:<start>
+  county: municipality                    # municipality number; the first two digits are the county
+  road_name: name
+  road_ref: ref
+  route_id: route                         # of lanes the road system reference, of a surface the link sequence
+  route_from: p0                          # position on the link sequence, 0 to 1
+  route_to: p1
+  direction: way
+  road_type: case when kind_of_road = 'Rampe' then 'ramp' when way in ('forward', 'backward') then 'one_way' when way = 'both' then 'two_way' end
+  functional_class: >-
+    case category when 'E' then 'european' when 'R' then 'national' when 'F' then 'county' when 'K' then 'municipal' when 'P' then 'private'
+    when 'S' then 'forest' end
+  functional_class_original: category
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      # Lanes for through traffic, by the lane codes. "Only marked lanes are to be registered", yet nearly every small unmarked road has 1 and 2: on private and forest roads that is taken for filled in.
+      lanes: {value: "nullif(lanes_total, 0)", valid_range: [1, 12], suspected_default: "list_contains(marks, 'suspected_default')"}
+      lanes_forward: {value: ahead, valid_range: [0, 9], suspected_default: "list_contains(marks, 'suspected_default')"}
+      lanes_backward: {value: back, valid_range: [0, 9], suspected_default: "list_contains(marks, 'suspected_default')"}
+      # Massetype. Gravel bound with bitumen (Oljegrus, Emulsjonsgrus, Asfaltert grus) counts as asphalt.
+      surface:
+        value: mass
+        codes: {"Asfaltgrusbetong": asphalt, "Asfaltbetong": asphalt, "Asfalt (historisk)": asphalt, "Mykasfalt": asphalt, "Skjelettasfalt": asphalt, "Asfaltert grus (historisk)": asphalt, "Oljegrus (historisk)": asphalt, "Gjenbruksasfalt": asphalt, "Støpeasfalt": asphalt, "Emulsjonsgrus, tett": asphalt, "Drensasfalt": asphalt, "Asfaltløsningsgrus (historisk)": asphalt, "Asfaltert finpukk": asphalt, "Topeka": asphalt, "Asfaltskumgrus": asphalt, "Tynndekke": asphalt, "Enkel overflatebehandling": chipseal, "Enkel overflatebehandling grus": chipseal, "Dobbel overflatebehandling grus (historisk)": chipseal, "Dobbel overflatebehandling": chipseal, "Betong": concrete, "Valsebetong": concrete, "Betongelementer": concrete, "Grus": gravel, "Stålgitter (bru)": metal, "Belegningsstein": paving_stones, "Brostein/Gatestein": sett, "Tre (bru)": wood}
+        one_value: false                  # a whole class of roads can really be paved
+      paved_width_m: {value: width, unit: m, valid_range: [2, 40]}       # "Dekkebredde, gjennomsnitt": the layer from edge to edge
+    extra:
+      lane_codes: given
+      reversible_lanes: nullif(shared, 0)
+      left_turn_lanes_forward: nullif(left_turn_forward, 0)
+      right_turn_lanes_forward: nullif(right_turn_forward, 0)
+      left_turn_lanes_backward: nullif(left_turn_backward, 0)
+      right_turn_lanes_backward: nullif(right_turn_backward, 0)
+      bus_lanes_forward: nullif(bus_forward, 0)
+      bus_lanes_backward: nullif(bus_backward, 0)
+      laid_on: laid
+      registered_on: since
+      way_type: kind_of_road
+
+flags:
+  one_line_for_two_carriageways: list_contains(marks, 'one_line_for_two_carriageways')
+  surface_layers_disagree: list_contains(marks, 'layers_disagree')      # paved and gravel layers on the same stretch
+  surface_some_lanes_only: list_contains(marks, 'some_lanes_only')
+  surface_no_date: list_contains(marks, 'no_date')
+
+areas: {"NO": }
+
+expected:                                 # counted in the publisher's pages: pieces of the road's middle line in use that have a lane for through traffic; what was laid is cut into pieces, so only its count here
+  road_attributes:
+    rows: select 2056247 + 693833
+    values:
+      lanes: >-
+        select count(*) from (select unnest(objekter) as o from read_json('$RST_HELD/raw/no_nvdb_roads/NO/segments.*.json.gz', columns={objekter: 'JSON[]'}, maximum_object_size=60000000))
+        where o->>'topologinivå' = 'Vegtrase' and coalesce(o->'vegsystemreferanse'->'vegsystem'->>'fase', 'V') = 'V' and len(list_filter(from_json(o->'feltoversikt', '["varchar"]'), lambda c: regexp_full_match(c, '[0-9]+R?'))) > 0
+
+sample:                                   # the lanes; surfaces are cut at each other's ends and were checked by object, see the catalogue
+  against: the publisher's pages, read again
+  where: starts_with(source_record_id, 'segment:')
+  max_offset_m: 0.01
+  sql: >-
+    select 'segment:' || (o->>'referanse'), concat_ws('; ', 'lanes=' || nullif(len(list_filter(codes, lambda c: regexp_full_match(c, '[0-9]+R?'))), 0), 'lanes_forward=' || len(list_filter(codes, lambda c: regexp_full_match(c, '[0-9]*[13579]'))),
+    'lanes_backward=' || len(list_filter(codes, lambda c: regexp_full_match(c, '[0-9]*[02468]')))), ST_FlipCoordinates(ST_Force2D(ST_GeomFromText(o->'geometri'->>'wkt')))
+    from (select o, from_json(o->'feltoversikt', '["varchar"]') as codes from (select unnest(objekter) as o from read_json('$RST_HELD/raw/no_nvdb_roads/NO/segments.*.json.gz', columns={objekter: 'JSON[]'}, maximum_object_size=60000000))
+    where 'segment:' || (o->>'referanse') in ({ids}))

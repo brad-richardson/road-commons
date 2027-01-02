@@ -1,0 +1,64 @@
+# Thailand, province of Phra Nakhon Si Ayutthaya: surface of the Department of Rural Roads' roads, a row per road and kind of surface with its km. No lines: the road's code (อย 4001), its two ends in words and as coordinates (in `extra`).
+# A road with asphalt and concrete has a row for each; where on the road each kind lies is not said (`part_of_the_road`). The file repeats a road for every district it crosses, and has four lines for each (latitude and longitude of both ends):
+# 471 lines are 70 pairs of road and surface here, 562 km. The table is of August 2025 (the page: updated on 18 August 2568).
+# The volume (PCU, passenger car units a day, no year) stays in `extra` and is not offered as traffic. th_drr_aadt has the same department's vehicles a day.
+id: th_ayutthaya_rural_road_surface
+geometry: none
+
+fetch:
+  method: file
+  files:
+    roads.csv: https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/7907bbcf-a347-4aae-9cc6-c129ff52a772/resource/16ffe4b9-af4e-4b92-97c1-778ea73de120/download/untitled.csv
+    roads.xlsx: https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/7907bbcf-a347-4aae-9cc6-c129ff52a772/resource/4a66bf3d-cef2-49da-bc1a-a91ae19fc532/download/untitled.xlsx
+
+
+licence_evidence:
+  dataset.html: {url: "https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/2568", says: ['Open Data Common', 'ข้อมูลโครงข่ายทางหลวงชนบทพระนครศรีอยุธยา']}
+  standard_1_2566.pdf: {url: "https://standard.dga.or.th/wp-content/uploads/2023/11/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8-%E0%B8%A1%E0%B8%AA%E0%B8%9E%E0%B8%A3.-1-2566.pdf", sha256: d318234c2bdba5faa3b0c0f6369463b82ef8043fac3d0dc5693a7dbd542bf0d7}   # printed p. 25-26: what G0 Open Data Common allows
+
+extensions: [excel]
+
+read: >-
+  with r as (select * replace (regexp_replace(trim(code), '\s+', ' ', 'g') as code) from read_csv('{dir}/roads.csv', header=true, all_varchar=true, names=['code', 'name', 'district', 'province', 'surface', 'km', 'unit', 'place', 'coordinate', 'pcu', 'class', 'note']) where code is not null)
+  select code, trim(surface) as surface, km::double as km, min(trim(name)) as name, the_one(replace(pcu, ',', '')) as pcu, the_one(class) as class, string_agg(distinct trim(district), ', ' order by trim(district)) as districts, string_agg(distinct trim(province), ', ' order by trim(province)) as provinces,
+  min(coordinate) filter (place = 'จุดเริ่มต้น N') as start_n, min(coordinate) filter (place = 'จุดเริ่มต้น E') as start_e, min(coordinate) filter (place = 'จุดสิ้นสุด N') as end_n, min(coordinate) filter (place = 'จุดสิ้นสุด E') as end_e,
+  count(*) over (partition by code) > 1 as several from r group by code, trim(surface), km::double
+
+columns:
+  source_record_id: concat_ws(':', code, surface)
+  road_name: name
+  road_ref: code
+  route_id: code
+  county: "'พระนครศรีอยุธยา'"
+  direction: "'unknown'"
+  functional_class: "'rural'"
+  length_source_m: round(km * 1000)
+  year: "null"                           # the publisher names none: the page has only the day of the last update, 18 August 2025
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: surface
+        codes: {ลาดยาง: asphalt, คอนกรีต: concrete}    # a bituminous cover of any kind; concrete
+    extra:
+      districts: districts
+      provinces: provinces
+      volume_pcu: pcu
+      standard_class: class
+      start: concat_ws(' ', start_n, start_e)
+      end: concat_ws(' ', end_n, end_e)
+
+flags:
+  geometry_missing: "true"
+  part_of_the_road: several
+
+areas: {TH: }
+
+expected:                                 # counted in the file with Python's csv
+  road_attributes: {rows: select 70, values: {surface: select 70}}
+
+sample:
+  against: the publisher's XLSX of the same table
+  sql: >-
+    select distinct id, 'surface=' || s, null::geometry from (select regexp_replace(trim("A1"), '\s+', ' ', 'g') || ':' || trim("E1") as id, trim("E1") as s from read_xlsx('{dir}/roads.xlsx', header=false, all_varchar=true)) where id in ({ids})

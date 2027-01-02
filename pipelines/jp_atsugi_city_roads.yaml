@@ -1,0 +1,69 @@
+# Japan, Atsugi: the city's own roads with the smallest and the largest width of each, from the map of recognized routes (認定路線網図) of February 2025. One row per route, from its beginning to its end.
+#
+# The city publishes two widths for a WHOLE ROUTE and not where which one holds. So both stand in `extra` as width_from_m and width_to_m, and `width_unspecified_m` has a number only where they are the same (1,452 routes). 0 for both means that no width is recorded (116 routes, 112 of them not in the register).
+# 幅員 in a road register is the width of the road as a whole. The page does not say what it takes in, but it is wider than the road: beside the survey office's map (jp_mlit_n13_roads) one width of 6.0 m stands on a road of 3 to 5.5 m on all of its km,
+# 8 and 9 m on 92 to 100%, and hardly ever is the survey office's class the wider one. So it is most likely the width of the road's land; as the city does not say so, the column is width_unspecified_m.
+# 1.82 m on 728 routes and 0.91 m on 143 are one ken and half a ken, the nominal widths of old village ways, so they are most likely the width on paper and not one that was measured.
+#
+# The register (認定路線調書, March 2025, the same license) says of 192 routes that they are for walking only (歩行專, 自歩專); they are left out. It writes route numbers otherwise, D001- for D-1, and gives the same two widths on all
+# 6,097 routes that both have.
+id: jp_atsugi_city_roads
+
+extensions: [encodings]                   # DuckDB's own, for cp932 text
+
+fetch:
+  method: file
+  files:
+    rosen.zip: https://data.bodik.jp/dataset/930cdd8a-ce7e-4f87-a437-8a7a09901ece/resource/31565c5c-d17f-456b-8e1c-db12122887ff/download/2025-rosen.zip
+    chosho.csv: https://data.bodik.jp/dataset/fc8aacc9-da3e-4344-8267-8013f6ee0a46/resource/a7c737f0-dc96-4459-8b94-d41f08995a18/download/2025-03-rosen.csv
+    rosen.geojson: https://www.city.atsugi.kanagawa.jp/material/files/group/53/2024-rosen-geojson.geojson      # the city's other copy, only to compare with
+
+licence_evidence:
+  dataset.html: {url: "https://data.bodik.jp/dataset/142123_p_28113_28113", says: ['https://creativecommons.org/licenses/by/4.0/deed.ja', 'クリエイティブ・コモンズ 表示 4.0 国際']}
+  register.html: {url: "https://data.bodik.jp/dataset/142123_p_28114_28114", says: ['https://creativecommons.org/licenses/by/4.0/deed.ja', 'クリエイティブ・コモンズ 表示 4.0 国際']}
+  terms.html: {url: "https://odcs.bodik.jp/142123/tos/", says: ['表示4.0国際']}
+
+converter: rst.recode
+recode: {encoding: cp932, columns: [name]}
+
+read: >-
+  with register as (select trim("路線番号") as written, regexp_replace(regexp_replace(written, '^([A-Z])0*(\d+)-?0*(\d*)$', '\1-\2-\3'), '-$', '') as number, trim("道路種別名称", ' 　') as class, trim("供用開始年月日") as opened
+      from read_csv('{dir}/chosho.csv', encoding='CP932', header=true, all_varchar=true, nullstr=''))
+  select map.*, class, opened, ST_Transform(geom, 'EPSG:6677', 'EPSG:4326') as line
+  from st_read('{in:rosen.zip:*.shp}', open_options=['ENCODING=ISO-8859-1']) as map(fid, number, name, length_all, length_own, low, high, geom) left join register using (number)
+  where high > 0 and not coalesce(contains(class, '歩'), false)
+
+columns:
+  source_record_id: number
+  road_name: nullif(name, '')
+  route_id: number
+  direction: "'unknown'"
+  functional_class: "'municipal'"
+  functional_class_original: class        # 一級 first class, 二級 second class, 一般 other, as the city ranks its own roads
+  length_source_m: length_all
+  year: "2025"                           # "令和7年2月時点" (as of February 2025): the page of the file
+  geometry: line
+
+tables:
+  road_attributes:
+    also: [width_from_m, width_to_m]
+    attributes:
+      width_unspecified_m: {value: case when low = high then low end, unit: m, valid_range: [0.5, 100]}
+    extra:
+      width_from_m: low
+      width_to_m: high
+      own_length_m: length_own            # without the parts that run on another route or are not open yet
+      opened_on: opened                   # as printed, in years of the Japanese era
+
+areas: {JP-14: }
+
+expected:                                 # counted with pyshp and csv, without DuckDB and GDAL
+  road_attributes: {rows: select 5901, values: {width_unspecified_m: select 1452}}
+
+sample:
+  against: the city's GeoJSON copy of the map, from its own site
+  max_offset_m: 0.01
+  sql: >-
+    select number, concat_ws('; ', 'width_unspecified=' || case when low = high and low > 0 then low end), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:6677', 'EPSG:4326')
+    from (select (f->'properties'->>'路線番号') as number, (f->'properties'->>'最小幅員')::double as low, (f->'properties'->>'最大幅員')::double as high, f->'geometry' as g
+    from (select unnest(features) as f from read_json('{dir}/rosen.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where number in ({ids})

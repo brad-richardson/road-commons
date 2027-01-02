@@ -1,0 +1,52 @@
+- id: ke_wb_roads
+  name: Kenya Roads, secondary and tertiary roads, surface and volume
+  publisher: World Bank, Data Catalog (Africa Infrastructure Country Diagnostic)
+  region: Kenya
+  kind:
+  - road_attribute
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041430/kenya-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041430/1/DR0051698/kenya_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041430/kenya-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD), Kenya Roads
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: No other owner is named on the page.
+    evidence: 'The page of the dataset: "This dataset is licensed under Creative Commons Attribution 4.0"; https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-24'
+    how: 'read twice: on 2026-12-24 in the copy of the page saved on 2026-12-21, and the same day on the page itself before the download'
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The page says "This shapefile contains road information in Kenya" and "From the 2008 AICD report", and names no source. The metadata of the World Bank's smaller file of Kenya, whose trunk roads are the same rows as in this one, says that Africon compiled data of the Kenya Roads Board (KRB), and that these "were reviewed and transport experts were consulted in an effort to derive estimates for all of the primary and secondary road network". Who drew the lines is not said.
+    page: >-
+      Published by the World Bank with its report of 2008 on Africa's infrastructure. The page names no source. For the trunk roads of the same file the World Bank names the Kenya Roads Board. The volumes are estimates.
+    url: https://datacatalog.worldbank.org/search/dataset/0041430/kenya-roads
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'TYPE (Earth, Gravel, Surface Dressing, Premix ...), AADT, ROADNO, LINKNO, STRATDESC and ENDDESC (from, to), ROADCLASS (C, D, E, R ...), REGION, CONDITION; WIDTH follows from the class, LANES is mostly 2'
+  size:
+    rows: 12924
+    rows_how: secondary and tertiary roads with a surface, of 14,024 rows in the file; 4,554 of the rows that stay have a volume. Counted from the bytes of the file with pyshp
+    road_km: 51153
+    road_km_how: 'measured on the lines, the same with pyproj: surface 51,153 km, volume 21,230 km each road once (21,307 as drawn)'
+  populated_pct: 99.7
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: Classified roads of the classes C, D, E and smaller. The trunk roads (A and B) of the same file are in africa_wb_aicd_road_attributes and africa_wb_aicd_roads already.
+  quality_notes: >-
+    Old, about 2005; since then many roads were paved. The page of this file names no year of the data, so `year` is empty; the metadata of the smaller file say 200512. The surface changes from section to section and is no constant by class or province. The volumes are estimates, says the metadata of the smaller file. There are only 397 different volumes on 4,554 sections, 1 to 8,004 a day, and none is given for the North Eastern province and Nairobi.
+  match_notes: WGS 84 lines with 122 vertices per km; on today's roads to within 12 m for most of the length.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: old, but surface on 51,153 km and volumes on 21,230 km of a country where we hold little'

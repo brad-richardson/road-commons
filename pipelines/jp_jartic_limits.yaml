@@ -1,0 +1,69 @@
+# Japan, traffic regulations of the 47 prefectural police forces as of the end of October 2026: greatest payload of trucks, six limits of weight, and bans of large vehicles and trucks. The same files as
+# jp_jartic_traffic_regulations. What each code means: the format description (typeD_kisei_73_k_2.1.pdf), items 11 to 135 and annex 2; reading: rst/jartic_limits.py. 高さ制限 (height, code 10) has no row in any prefecture.
+# PAYLOAD IS NOT WEIGHT: 最大積載量 is what a truck may carry by its papers. A sign "3 t" bans every truck that may carry 3 t or more, also an empty one, and such a truck weighs far more.
+id: jp_jartic_limits
+
+raw_of: jp_jartic_traffic_regulations     # the same files, downloaded once
+
+read: select 1                            # not used: the converter opens the zip itself
+converter: rst.jartic_limits
+
+columns:
+  source_record_id: id                    # prefecture, code of the rule, the publisher's key (in 24 prefectures it changes every month); #1, #2 where a key comes more than once
+  road_name: road
+  direction: "case sides when '3' then 'both' else 'unknown' end"
+  year: "2026"                           # "2026年10月末日現在" (as of the end of October 2026), said of all 47 forces: the publisher's list of reference dates
+  geometry: geometry
+
+tables:
+  restrictions:
+    signs_compared: {places: 0, equal: 0, note: "The plates are too small in the pictures."}
+    where: "true"
+    columns:
+      kind: kind
+      limit_original: original
+      limit_unit: unit
+      limit_value: value
+      comparison: "'greater_than_equal'"  # 以上: this much or more
+      weight_meaning: case when kind = 'weight' then 'permitted' end   # 車両総重量: with the greatest load, by the papers
+      vehicles: case when kind <> 'weight' then 'truck' end
+      vehicles_original: vehicles         # English names of the classes in the code list; `large` and `large_and_similar` have buses in them too
+      exceptions: exceptions
+      applies_when: applies
+      basis: "'ordered'"                  # decisions of the public safety commissions, which are then put up on signs
+      drawn_at: case place when 'line' then 'stretch' else 'unknown' end   # a point is a level crossing or a place on a road; an area holds for the roads inside
+      valid_from: try_cast(decided as date)
+    extra: {rule_name: rule, condition: condition, place: place, revised_on: revised, updated_on: updated, longest_gap_m: case when longest_gap_m::double > 1000 then longest_gap_m::double end}
+
+flags:
+  value_from_text: list_contains(odd, 'value_from_text')
+  point_for_thousands: list_contains(odd, 'point_for_thousands')
+  number_and_text_differ: list_contains(odd, 'number_and_text_differ')
+  several_numbers: list_contains(odd, 'several_numbers')      # the lowest is taken
+  weight_in_words: list_contains(odd, 'weight_in_words')      # a ban whose words or name speak of a weight that could not be read
+  area_outline: place = 'area'
+  outline_not_closed: list_contains(odd, 'outline_not_closed')
+  part_without_shape: list_contains(odd, 'part_without_shape')
+  geometry_repaired: repaired
+  coarse_line: place = 'line' and longest_gap_m::double > 1000
+
+# Without Ishikawa (JP-17) and Wakayama (JP-30), whose rules name no vehicle, so none can be told to be about trucks.
+areas: {JP-01: hokkaido, JP-02: aomori, JP-03: iwate, JP-04: miyagi, JP-05: akita, JP-06: yamagata, JP-07: fukushima,
+  JP-08: ibaraki, JP-09: tochigi, JP-10: gumma, JP-11: saitama, JP-12: chiba, JP-13: tokyo, JP-14: kanagawa,
+  JP-15: niigata, JP-16: toyama, JP-18: fukui, JP-19: yamanashi, JP-20: nagano, JP-21: gifu,
+  JP-22: shizuoka, JP-23: aichi, JP-24: mie, JP-25: shiga, JP-26: kyoto, JP-27: osaka, JP-28: hyogo, JP-29: nara,
+  JP-31: tottori, JP-32: shimane, JP-33: okayama, JP-34: hiroshima, JP-35: yamaguchi,
+  JP-36: tokushima, JP-37: kagawa, JP-38: ehime, JP-39: kochi, JP-40: fukuoka, JP-41: saga, JP-42: nagasaki,
+  JP-43: kumamoto, JP-44: oita, JP-45: miyazaki, JP-46: kagoshima, JP-47: okinawa}
+
+expected: {restrictions: {rows: select count(*) from publisher where kind is not null}}   # the zip read again with other tools (unzip, iconv, DuckDB), and the rules chosen by other code
+
+sample:
+  against: the raw file read with other tools (there is no second copy)
+  where: "source_record_id not like '%#%' and not list_has_any(flags, ['geometry_repaired', 'outline_not_closed', 'part_without_shape', 'several_numbers']) and ST_GeometryType(geometry) <> 'MULTIPOINT'"
+  max_offset_m: 0.01
+  sql: >-
+    select area || ':' || code || ':' || key, concat_ws(' ', kind, case when kind <> 'ban' then coalesce(case when number::double > 0 then number end, case code when '9' then if(words like '%車両総重量%', '車両総重量', 'その他:') else '最大積載量' end || nullif(said, '') || '以上') end,
+    case when kind <> 'ban' then case when coalesce(number::double, 0) = 0 and regexp_matches(said, 'キログラム|kg') then 'kg' else 't' end end),
+    ST_GeomFromText(case when shape = '1' or not contains(p, ',') then 'POINT(' || split_part(p, ',', 1) || ')' when shape = '2' then 'MULTILINESTRING((' || p || '))' else 'MULTIPOLYGON(((' || replace(p, '),(', ')),((') || ')))' end)
+    from (select *, trim(replace(replace(points, ';', ','), '/', '),('), ',') p from publisher) where area || ':' || code || ':' || key in ({ids})

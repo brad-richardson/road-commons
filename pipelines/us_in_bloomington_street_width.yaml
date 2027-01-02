@@ -1,0 +1,49 @@
+# Bloomington, Indiana, surface, lanes and width in feet of the streets that the city maintains. A sister of us_bloomington_in_roads (limits), but another table of the portal.
+id: us_in_bloomington_street_width
+
+fetch:
+  method: file
+  files:
+    roads.geojson: "https://data.bloomington.in.gov/resource/bb3b-6hg6.geojson?$select=id,fullname,oneway,funcclas,roadclas,maincust,cltype,costatus,width_ft,lanes,surface_type,the_geom&$order=id&$limit=100000"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://data.bloomington.in.gov/api/views/bb3b-6hg6.json", says: ['Open Data Commons Public Domain Dedication and License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=400000000)))
+  where p->>'cltype' <> 'Trail' and (p->>'surface_type' is not null or (p->>'lanes')::int > 0 or (p->>'width_ft')::double > 0)
+
+columns:
+  source_record_id: p->>'id'
+  road_name: nullif(trim(p->>'fullname'), '')
+  direction: "case p->>'oneway' when 'B' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  functional_class_original: nullif(trim(p->>'roadclas'), '')
+  geometry: line
+
+flags:
+  # 1 lane on a two-way street of 18 ft or more (851 rows): most likely one for each direction, but the city does not say so. The number stays.
+  lanes_doubtful: coalesce(p->>'oneway' = 'B' and p->>'lanes' = '1' and (p->>'width_ft')::double >= 18, false)
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'surface_type'", codes: {Asphalt: asphalt, Concrete: concrete, Brick: paving_stones, Gravel: gravel}, one_value: false}
+      lanes: {value: "nullif(p->>'lanes', '0')", valid_range: [1, 8]}
+      paved_width_m: {value: "nullif((p->>'width_ft')::double, 0)", unit: ft, valid_range: [6, 200]}
+
+areas: {US-IN: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  road_attributes: {rows: select 2970, values: {surface: select 2970, lanes: select 2969, paved_width_m: select 2962}}
+
+sample:
+  against: the portal, asked for the rows by id
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: "'''' || source_record_id || ''''"
+      url: https://data.bloomington.in.gov/resource/bb3b-6hg6.geojson
+      params: {$select: "id,surface_type,lanes,width_ft,the_geom", $where: "id in ({ids})", $limit: 5000}
+  sql: >-
+    select p->>'id', concat_ws('; ', 'surface=' || (p->>'surface_type'), 'lanes=' || (nullif(p->>'lanes', '0')), 'paved_width=' || (nullif((p->>'width_ft')::double, 0))), ST_Force2D(ST_GeomFromGeoJSON(g)) from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{rows}', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=400000000)))

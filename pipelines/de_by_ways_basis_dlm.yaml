@@ -1,0 +1,52 @@
+# Bavaria, roads and ways of the ATKIS Basis-DLM: width of all that is paved, number of lanes, and the surface where the state records it.
+# What the fields mean, by the catalogue of the model (GeoInfoDok 7.1.2, AX_Strassenachse, AX_Fahrbahnachse, AX_Fahrwegachse, AX_WegPfadSteig):
+# - BRF "Breite der Fahrbahn": "die Breite der befestigten Fläche in Meter, auf 0,5 Meter gerundet"; shoulders and crawler lanes belong to it. Required on motorways, federal, state and county roads only.
+# - FSZ "Anzahl der Fahrstreifen": "die tatsächliche Anzahl"; shoulders do not count. 2 stands on nearly all undivided roads, also on 3 m wide ones, so it is a rule more than a count: with a width under 4.5 m the flag lanes_doubtful says so.
+# - BRV "Breite des Verkehrsweges" is a class of 6, 9, 12 m ... with slopes and ditches, and is not used.
+# - The surface is taken only from a field that names it (OFM, BEF), never from the class: the catalogue calls every road "befestigt" and a Hauptwirtschaftsweg one "mit fester Fahrbahndecke", but in Bavaria three quarters of the km of those are gravel.
+# A divided road has a line for each carriageway, each with its own lanes and width; the line in the middle has no values and is left out. Roads out of use are left out.
+# The farm and forest ways, tracks and paths of the same file as de_by_basis_dlm, apart because of their size: they have a surface, no lanes and no width.
+id: de_by_ways_basis_dlm
+
+raw_of: de_by_basis_dlm                   # the same file, downloaded once
+
+unpack: [dlm.zip]                         # 5.5 GB
+read: >-
+  select ONR_objektnummer as id, NAM_name as name, FKT_funktion as class, case when OFM_oberflaechenmaterial_BY not in ('Unbekannt', 'Attribut wird nicht geführt') then OFM_oberflaechenmaterial_BY when BEF_befestigung not in ('Unbekannt', 'Attribut wird nicht geführt') then BEF_befestigung end as surface, ADA_aenderungsdatum as since, geom
+  from st_read('{unpacked}/by_basisdlm_plus.gpkg', layer='L_42008_Fahrwegachse')
+  union all by name select ONR_objektnummer as id, NAM_name as name, ART_art as class, case when ABZ_ausbauzustand_BY not in ('Unbekannt', 'Attribut wird nicht geführt') then ABZ_ausbauzustand_BY when BEF_befestigung not in ('Unbekannt', 'Attribut wird nicht geführt') then BEF_befestigung end as surface, case when WBR_wegbreite_BY not in ('Unbekannt', 'Attribut wird nicht geführt') then WBR_wegbreite_BY end as width_class, ADA_aenderungsdatum as since, geom
+  from st_read('{unpacked}/by_basisdlm_plus.gpkg', layer='L_53003_WegPfadSteig')
+
+columns:
+  source_record_id: id
+  road_name: "case when name not in ('', '-9998', '-9999') then name end"
+  direction: "'unknown'"
+  road_type: 'null'
+  functional_class: "case when class in ('Hauptwirtschaftsweg', 'Wirtschaftsweg', 'Fahrwegspur') then 'farm_or_forest_way' else 'walking_and_cycling' end"
+  functional_class_original: class
+  geometry: "ST_Transform(ST_Force2D(geom), 'EPSG:25832', 'EPSG:4326')"
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: surface, codes: {"Beton, Asphalt, Pflaster": paved, "Asphaltiert, betoniert, gepflastert": paved, "Bitumen, Asphalt": asphalt, Beton: concrete, Pflaster: paving_stones, "Gestein, zerkleinert": gravel, "Geschottert, gekiest": gravel, "Gewachsen, naturbelassen": dirt, "Gras, Rasen": dirt, Leicht befestigt: unpaved, Unbefestigt: unpaved, Befestigt: other}}      # "Leicht befestigt": gravel, chippings and the like; "Befestigt" is said of paths only, "z.B. Asphalt, Schotter"
+    extra:
+      width_class: "width_class"
+      changed_on: "left(since::varchar, 10)"
+
+areas: {DE-BY: }
+
+expected:
+  road_attributes:
+    rows: "select 1384901 + 343318"
+    values:
+      surface: "select 1384901 + 343318"
+
+sample:
+  against: the state's live service, asked by id, for the ways whose surface it names in the same field
+  where: "functional_class_original in ('Wirtschaftsweg', 'Fahrwegspur')"
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://geoservices.bayern.de/wfs/v1/ogc_atkis_basisdlm.cgi", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "adv:AX_Fahrwegachse", resourceId: "{ids}"}}
+  sql: >-
+    select gml_id, case befestigung when 1000 then 'surface=Leicht befestigt' when 2000 then 'surface=Unbefestigt' end, ST_Transform(position, 'EPSG:25832', 'EPSG:4326') from st_read('{live}')

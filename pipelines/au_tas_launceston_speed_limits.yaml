@@ -1,0 +1,70 @@
+# Launceston, Tasmania, the city's road sections with a speed limit. NOTRECOR (not recorded) has no value and is left out. The field has no
+# definition, so the basis is unknown.
+id: au_tas_launceston_speed_limits
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services.arcgis.com/yeXpdyjk3azbqItW/arcgis/rest/services/Transport/FeatureServer/7
+      columns: OBJECTID,AssetNumber,Description,LongDescription,LinkClassification,SpeedLimit,SchoolZone,LoadLimit,SealedUnsealed,LengthDimension,WidthDimension
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/52c43d335fd94ddc8b150f5b0c4f184c?f=json", says: ['Creative Commons Attribution 4.0 License']}
+
+# `one_value` marks a limit that stands on at least 90% of the km of a road class, or of the unsealed roads, of 20 km or more: probably filled in, not
+# read from signs. That is so for 80 on unsealed roads (98% of 235 km), and for no class.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, AssetNumber VARCHAR, Description VARCHAR, LongDescription VARCHAR, LinkClassification VARCHAR,
+  SpeedLimit VARCHAR, SchoolZone VARCHAR, LoadLimit VARCHAR, SealedUnsealed VARCHAR, LengthDimension DOUBLE, WidthDimension DOUBLE))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(LinkClassification), '') as class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where try_cast(SpeedLimit as int) > 0),
+  shares as (select *, sum(m) over (partition by class) as class_m, sum(m) over (partition by class, SpeedLimit) as class_value_m,
+  sum(m) over (partition by SealedUnsealed) as surface_m, sum(m) over (partition by SealedUnsealed, SpeedLimit) as surface_value_m from used)
+  select *, (class_m >= 20000 and class_value_m >= 0.9 * class_m) or (SealedUnsealed = 'UNSEALED' and surface_m >= 20000 and surface_value_m >= 0.9 * surface_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(LongDescription), '')
+  functional_class_original: class
+  length_source_m: LengthDimension
+  year: "null"                            # the publisher names none: the live layer, last edited in December 2026
+  geometry: line
+
+extra:
+  asset_number: nullif(trim(AssetNumber), '')
+  section: nullif(trim(Description), '')
+  school_zone: nullif(trim(SchoolZone), '')
+  load_limit: nullif(trim(LoadLimit), '')
+  sealed: nullif(trim(SealedUnsealed), '')
+  road_reserve_width_m: nullif(WidthDimension, 0)   # the land set aside for the road, often one chain (20.12 m); not the width of the road
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: (SpeedLimit::int)::varchar
+    basis: "'unknown'"
+    valid_range: [5, 110]
+
+areas: {AU-TAS: }
+
+expected:                                 # the live service, counted on 2026-12-22: 3,650 less NOTRECOR and empty
+  speed_limits: {rows: select 3550}
+
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services.arcgis.com/yeXpdyjk3azbqItW/arcgis/rest/services/Transport/FeatureServer/7/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SpeedLimit", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'SpeedLimit')::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

@@ -1,0 +1,131 @@
+# Massachusetts, the state's road inventory at the end of 2025, the road itself: lanes, surface, widths, median, shoulders and access control. The file is that of us_ma_massdot_road_inventory_2025
+# (limits), a person's download, copied; source_record_id is the same there (without ":opposing"). Codes: the value lists in the metadata of the same item,
+# https://www.arcgis.com/sharing/rest/content/items/8229299cfba240b89fdbbca333db0a00/info/metadata/metadata.xml (read 2026-12-23). Bicycle and foot paths (Facility 12) are left out.
+id: us_ma_massdot_road_inventory_2025_attributes
+
+fetch:
+  method: file
+  by_hand: https://hub.arcgis.com/datasets/8229299cfba240b89fdbbca333db0a00_11/about
+  files:
+    roads.geojson: "file://$RST_DATA/raw/us_ma_massdot_road_inventory_2025/by_hand/*.geojson"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/8229299cfba240b89fdbbca333db0a00?f=json", says: ['This data is in the public domain and therefore can be used by anyone for any purpose']}
+
+read: >-
+  select * exclude geom, case when not ST_IsEmpty(geom) then ST_Force2D(geom) end as line from ST_Read('{dir}/roads.geojson') where Facility is distinct from 12 and not ST_IsEmpty(geom)
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_ref: "case Route_System when 'I' then 'I-' || Route_Number when 'US' then 'US-' || Route_Number when 'SR' then 'MA-' || Route_Number end"
+  route_id: route_id
+  route_from: from_measure                # miles
+  route_to: to_measure
+  direction: "case when Operation = 2 then 'both' when Operation in (1, 3) then case Oneway when 'FT' then 'forward' when 'TF' then 'backward' else 'one_way' end else 'unknown' end"     # Oneway: FT with the direction in which the line is drawn, TF against it
+  road_type: "case when Operation in (1, 3) then 'one_way' when Operation = 2 then 'two_way' end"      # Facility 15 and 18, by their places ramps, are in no code list; the code is in extra
+  functional_class: >-
+    case F_F_Class when 1 then 'interstate' when 2 then 'other_freeway_expressway' when 3 then 'other_principal_arterial' when 4 then 'minor_arterial'
+    when 5 then 'major_collector' when 6 then 'minor_collector' when 7 then 'local' end
+  functional_class_original: F_F_Class::varchar
+  length_source_m: Length * 1609.344
+  year: "2025"                            # the file of the end of the year
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes:
+        value: case when Operation = 2 then nullif(Num_Lanes, 0) end
+        valid_range: [1, 16]
+      # Operation 3 is a divided road, drawn once for each side; Num_Lanes is then that side's, and Opp_Lanes the other's.
+      lanes_forward:
+        value: case when Operation in (1, 3) and Oneway = 'FT' then nullif(Num_Lanes, 0) end
+        valid_range: [1, 12]
+      lanes_backward:
+        value: case when Operation in (1, 3) and Oneway = 'TF' then nullif(Num_Lanes, 0) end
+        valid_range: [1, 12]
+      lanes_one_direction:
+        value: case when Operation in (1, 3) and Oneway is null then nullif(Num_Lanes, 0) end
+        valid_range: [1, 12]
+      # 1 unimproved, graded earth or soil; 2 gravel or stone; 3 brick; 4 block; 5 surface-treated; 6 bituminous concrete; 7 Portland cement concrete; 8 flexible over rigid; 9 white topping; 10 stone dust; 11 boardwalk. 0 is not known.
+      surface:
+        value: nullif(Surface_Tp, 0)
+        codes: {1: dirt, 2: gravel, 3: paving_stones, 4: paving_stones, 5: chipseal, 6: asphalt, 7: concrete, 8: asphalt, 9: concrete, 10: gravel, 11: wood}
+      # Surface_Wd, 24 ft on most roads of two lanes; of one side where the road is divided.
+      carriageway_width_m:
+        value: nullif(Surface_Wd, 0)
+        unit: ft
+        valid_range: [6, 150]
+      # 3 is in no code list we could read (1,146 km); left out.
+      access_control:
+        value: nullif(Control, 3)
+        codes: {0: none, 1: full, 2: partial}
+        one_value: false                  # none on small roads is what the word means
+      # 1 is a raised median, 3 unprotected, 7 depressed.
+      median:
+        value: Med_Type
+        codes: {0: none, 1: curbed, 2: barrier, 3: unprotected, 4: barrier, 5: barrier, 6: barrier, 7: unprotected}
+        one_value: false
+      median_width_m:
+        value: case when Med_Type > 0 then nullif(Med_Width, 0) end
+        unit: ft
+        valid_range: [1, 999]
+      # On the right side. 2 has no word of ours: "unstable" does not say of what. 1 stable, unruttable compacted subgrade; 2 unstable; 3 hardened bituminous mix or penetration; 4 combination; 5 earth; 6 barrier curb without shoulder; 7 Portland cement concrete.
+      shoulder:
+        value: Shldr_Rt_T
+        codes: {0: none, 1: stabilized, 2: null, 3: asphalt, 4: combination, 5: earth, 6: curb, 7: concrete}
+      shoulder_width_right_m:
+        value: nullif(Shldr_Rt_W, 0)
+        unit: ft
+        valid_range: [0.5, 40]
+      shoulder_width_left_m:
+        value: nullif(Shldr_Lt_W, 0)
+        unit: ft
+        valid_range: [0.5, 40]
+    extra:
+      segment_id: Rd_Seg_ID
+      route_direction: nullif(Route_Direction, '')
+      opposing_lanes: nullif(Opp_Lanes, 0)
+      jurisdiction_code: nullif(Jurisdictn, '')
+      facility_code: Facility
+      counted_in_mileage: Mile_Count = 1
+      curb_code: Curb
+
+areas: {US-MA: }
+
+expected:                                 # counted in the file read as text, without GDAL
+  road_attributes:
+    rows: >-
+      select count(*) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null and ((case when (p->>'Operation')::int = 2 then nullif((p->>'Num_Lanes')::int, 0) end) is not null or (case when (p->>'Operation')::int in (1, 3) then nullif((p->>'Num_Lanes')::int, 0) end) is not null or (nullif((p->>'Surface_Tp')::int, 0)) is not null or (nullif((p->>'Surface_Wd')::double, 0)) is not null or (nullif((p->>'Control')::int, 3)) is not null or ((p->>'Med_Type')::int) is not null or (case when (p->>'Med_Type')::int > 0 then nullif((p->>'Med_Width')::double, 0) end) is not null or ((p->>'Shldr_Rt_T')::int) is not null or (nullif((p->>'Shldr_Rt_W')::double, 0)) is not null or (nullif((p->>'Shldr_Lt_W')::double, 0)) is not null)
+    values:
+      lanes: >-
+        select count(case when (p->>'Operation')::int = 2 then nullif((p->>'Num_Lanes')::int, 0) end) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null
+      lanes_forward: >-
+        select count(case when (p->>'Operation')::int in (1, 3) and p->>'Oneway' = 'FT' then nullif((p->>'Num_Lanes')::int, 0) end) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null
+      lanes_backward: >-
+        select count(case when (p->>'Operation')::int in (1, 3) and p->>'Oneway' = 'TF' then nullif((p->>'Num_Lanes')::int, 0) end) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null
+      lanes_one_direction: >-
+        select count(case when (p->>'Operation')::int in (1, 3) and p->>'Oneway' is null then nullif((p->>'Num_Lanes')::int, 0) end) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null
+      surface: >-
+        select count(nullif((p->>'Surface_Tp')::int, 0)) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null
+      carriageway_width_m: >-
+        select count(nullif((p->>'Surface_Wd')::double, 0)) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null
+      access_control: >-
+        select count(nullif((p->>'Control')::int, 3)) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null
+      median: >-
+        select count((p->>'Med_Type')::int) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null
+      median_width_m: >-
+        select count(case when (p->>'Med_Type')::int > 0 then nullif((p->>'Med_Width')::double, 0) end) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null
+      shoulder: >-
+        select count((p->>'Shldr_Rt_T')::int) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null
+      shoulder_width_right_m: >-
+        select count(nullif((p->>'Shldr_Rt_W')::double, 0)) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null
+      shoulder_width_left_m: >-
+        select count(nullif((p->>'Shldr_Lt_W')::double, 0)) from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'Facility')::int is distinct from 12 and (g->'coordinates'->0) is not null
+
+sample:
+  against: the same file read as text, without GDAL (a person's download; there is no second open copy of this edition)
+  max_offset_m: 0.05
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'lanes=' || case when (p->>'Operation')::int = 2 then nullif((p->>'Num_Lanes')::int, 0) end, 'lanes_forward=' || case when (p->>'Operation')::int in (1, 3) and p->>'Oneway' = 'FT' then nullif((p->>'Num_Lanes')::int, 0) end, 'lanes_backward=' || case when (p->>'Operation')::int in (1, 3) and p->>'Oneway' = 'TF' then nullif((p->>'Num_Lanes')::int, 0) end, 'lanes_one_direction=' || case when (p->>'Operation')::int in (1, 3) and p->>'Oneway' is null then nullif((p->>'Num_Lanes')::int, 0) end, 'surface=' || nullif((p->>'Surface_Tp')::int, 0), 'carriageway_width=' || nullif((p->>'Surface_Wd')::double, 0), 'access_control=' || nullif((p->>'Control')::int, 3), 'median=' || (p->>'Med_Type')::int, 'median_width=' || case when (p->>'Med_Type')::int > 0 then nullif((p->>'Med_Width')::double, 0) end, 'shoulder=' || (p->>'Shldr_Rt_T')::int, 'shoulder_width_right=' || nullif((p->>'Shldr_Rt_W')::double, 0), 'shoulder_width_left=' || nullif((p->>'Shldr_Lt_W')::double, 0)), ST_Force2D(ST_GeomFromGeoJSON(g))
+    from (select l->'properties' as p, l->'geometry' as g from (select rtrim(l, ',')::json as l from read_csv('{dir}/roads.geojson', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', max_line_size=20000000, auto_detect=false) where l like '{"type":"Feature",%')) where (p->>'OBJECTID') in ({ids})

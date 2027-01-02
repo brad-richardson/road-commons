@@ -1,0 +1,80 @@
+# Finland, state roads: lanes from the road register, which has a row per lane. The reading rules are those of the project road-attributes (ra/lanes.py, fi_vayla_lanes), which read the same rows from the map service; here
+# they come from the publisher's file. A road section is cut wherever a lane begins or ends; each piece is a row.
+id: fi_vayla_attributes
+
+fetch:
+  method: file
+  cookies: true                           # the file host's redirect sets one for this download; no login, terms or check (looked at on 2026-12-22)
+  files:
+    kaistat.gpkg: https://aineistot.vayla.fi/api/download/ava/Tie/Paikkatieto/kaistat.gpkg
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  file_page.html: {url: "https://aineistot.vayla.fi/spa/?path=/ava/Tie/Paikkatieto", says: ['https://creativecommons.org/licenses/by/4.0/deed.fi', 'Creative Commons Lisenssi']}
+
+# Lane number: the first digit is the direction (1 along the road's own, 2 against it, 3 both), the second the place (1 the main lane, even to its left, odd to its right). Through lanes: the main lane, overtaking lanes
+# and additional lanes for traffic going straight on. Road numbers from 70000 on are cycle and foot ways and left out, and so are lanes over more than one section and lanes that have ended.
+read: >-
+  with one as (select concat_ws('/', alkusijainti_tie, alkusijainti_osa, sijaintitarkenne_ajoradat) as key, alkusijainti_etaisyys::double as a, loppusijainti_etaisyys::double as b,
+  left(sijaintitarkenne_kaistat::varchar, 1) as way, case when tyyppi = 'Pääkaista' or tyyppi like 'Pääkaista (%' or tyyppi = 'Ohituskaista' or tyyppi like 'Ohituskaista (%' or tyyppi = 'Lisäkaista suoraan ajaville' or tyyppi like 'Lisäkaista suoraan ajaville (%' or tyyppi = 'Pyöräkatu' or tyyppi like 'Pyöräkatu (%' then 'through' when tyyppi = 'Kääntymiskaista oikealle' or tyyppi like 'Kääntymiskaista oikealle (%' then 'right' when tyyppi = 'Kääntymiskaista vasemmalle' or tyyppi like 'Kääntymiskaista vasemmalle (%' then 'left' when tyyppi = 'Liittymiskaista' or tyyppi like 'Liittymiskaista (%' then 'entry' when tyyppi = 'Erkanemiskaista' or tyyppi like 'Erkanemiskaista (%' then 'exit' when tyyppi = 'Sekoittumiskaista' or tyyppi like 'Sekoittumiskaista (%' then 'weaving' when tyyppi = 'Joukkoliikenteen kaista / taksikaista' or tyyppi like 'Joukkoliikenteen kaista / taksikaista (%' or tyyppi = 'Joukkoliikenteen kaista' or tyyppi like 'Joukkoliikenteen kaista (%' then 'bus' when tyyppi = 'Raskaan liikenteen kaista' or tyyppi like 'Raskaan liikenteen kaista (%' then 'truck' when tyyppi = 'Vaihtuvasuuntainen ajokaista' or tyyppi like 'Vaihtuvasuuntainen ajokaista (%' then 'reversible' when tyyppi = 'Pyöräkaista' or tyyppi like 'Pyöräkaista (%' then 'cycle' when tyyppi = 'Yhdistetty pyörätie ja jalkakäytävä' or tyyppi like 'Yhdistetty pyörätie ja jalkakäytävä (%' or tyyppi = 'Jalkakäytävä' or tyyppi like 'Jalkakäytävä (%' or tyyppi = 'Pyörätie' or tyyppi like 'Pyörätie (%' or tyyppi = 'Kävelykatu' or tyyppi like 'Kävelykatu (%' then 'path' when tyyppi = 'Kiertotilan kavennus' or tyyppi like 'Kiertotilan kavennus (%' then 'apron' else 'other' end as what,
+  sijaintitarkenne_kaistat::varchar as number, tyyppi, elinvoimak, strftime(coalesce(muokattu, alkaen) at time zone 'Europe/Helsinki', '%Y-%m-%d') as day, ST_Force2D(geom) as g
+  from st_read('{dir}/kaistat.gpkg') where alkusijainti_osa = loppusijainti_osa and alkusijainti_tie = loppusijainti_tie and paattyen is null and alkusijainti_tie::int < 70000),
+  cuts as (select distinct key, unnest([a, b]) as p from one),
+  parts as (select key, p as a, lead(p) over (partition by key order by p) as b from cuts),
+  stretch as (select parts.key, parts.a, parts.b, count(*) filter (what in ('through') and way = '1') as ahead, count(*) filter (what in ('through') and way = '2') as back, count(*) filter (what in ('through', 'reversible') and way = '3') + count(*) filter (what = 'reversible' and way <> '3') as shared,
+  count(*) filter (what in ('left') and way = '1') as left_ahead, count(*) filter (what in ('right') and way = '1') as right_ahead, count(*) filter (what in ('left') and way = '2') as left_back, count(*) filter (what in ('right') and way = '2') as right_back, count(*) filter (what in ('bus') and way = '1') as bus_ahead, count(*) filter (what in ('bus') and way = '2') as bus_back,
+  count(*) filter (what = 'entry') as entry, count(*) filter (what = 'exit') as exits, count(*) filter (what = 'weaving') as weaving, count(*) filter (what = 'cycle') as cycle, count(*) filter (what = 'truck') as truck,
+  count(*) filter (what = 'other') as other, string_agg(number || ' ' || tyyppi, '; ' order by number, tyyppi) as given, the_one(elinvoimak) as region, max(day) as day,
+  arg_min({'g': g, 'a': s.a, 'b': s.b}, (case when what = 'through' then 0 else 1 end * 1000 + number::int, s.a, s.b, ST_AsWKB(g))) as whole
+  from parts join one s on s.key = parts.key and s.a <= parts.a and s.b >= parts.b where parts.b - parts.a >= 1 group by parts.key, parts.a, parts.b),
+  merged as (select *, ST_LineMerge(whole.g) as m, case when ST_GeometryType(m) = 'LINESTRING' then 1 else ST_NumGeometries(m) end as pieces from stretch where ahead + back + shared > 0)
+  select *, split_part(key, '/', 1)::int as road, ST_Transform(case when pieces = 1 then ST_LineSubstring(m, greatest((a - whole.a) / (whole.b - whole.a), 0), least((b - whole.a) / (whole.b - whole.a), 1)) else m end, 'EPSG:3067', 'EPSG:4326') as line from merged
+
+columns:
+  source_record_id: key || ':' || a::int   # road/section/carriageway:metre where the stretch begins
+  county: region
+  road_ref: case when road < 20000 then road::varchar end      # 20000 and up: ramps and roundabouts
+  route_id: key
+  route_from: a                           # metres along the road section
+  route_to: b
+  direction: case when shared > 0 or ahead > 0 and back > 0 then 'both' when ahead > 0 then 'forward' else 'backward' end
+  road_type: case when road >= 20000 then 'ramp' when shared > 0 or ahead > 0 and back > 0 then 'two_way' else 'one_way' end
+  functional_class: "case when road < 40 then 'main_1' when road < 100 then 'main_2' when road < 1000 then 'regional' when road < 20000 then 'connecting' end"
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: ahead + back + shared, valid_range: [1, 12]}
+      lanes_forward: {value: ahead, valid_range: [0, 9]}       # along the road's own direction, in which the line is drawn
+      lanes_backward: {value: back, valid_range: [0, 9]}
+    extra:
+      lanes_given: given                  # number and kind of every lane
+      lanes_both_ways: nullif(shared, 0)  # one lane for both directions, or reversible
+      left_turn_lanes_forward: nullif(left_ahead, 0)
+      right_turn_lanes_forward: nullif(right_ahead, 0)
+      left_turn_lanes_backward: nullif(left_back, 0)
+      right_turn_lanes_backward: nullif(right_back, 0)
+      bus_lanes_forward: nullif(bus_ahead, 0)
+      bus_lanes_backward: nullif(bus_back, 0)
+      entry_lanes: nullif(entry, 0)
+      exit_lanes: nullif(exits, 0)
+      weaving_lanes: nullif(weaving, 0)
+      cycle_lanes: nullif(cycle, 0)
+      truck_lanes: nullif(truck, 0)
+      other_lanes: nullif(other, 0)
+      revised: day
+
+flags:
+  line_in_pieces: pieces > 1              # drawn whole, not cut at the ends of the stretch
+
+areas: {FI: }
+
+expected:                                 # counted from the lanes with plain Python; 85,283 km by the register's own metres
+  road_attributes: {rows: select 62890}
+
+sample:
+  against: the same stretches as road-attributes made them from the publisher's map service on 2026-12-22, which is another copy of the register
+  max_offset_m: 0.05
+  sql: >-
+    select split_part(record_id, ':', 2) || ':' || split_part(record_id, ':', 3), concat_ws('; ', 'lanes=' || lanes_total, 'lanes_forward=' || lanes_forward, 'lanes_backward=' || lanes_backward), geometry
+    from '$RST_HELD/out/lanes/fi_vayla_lanes.parquet' where split_part(record_id, ':', 2) || ':' || split_part(record_id, ':', 3) in ({ids})

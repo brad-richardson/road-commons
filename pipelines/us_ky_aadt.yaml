@@ -1,0 +1,77 @@
+# Kentucky, the last count of every section with a traffic station. LASTCNT is the "Last Actual AADT Count", LASTCNTYR its year, says the
+# list of codes saved with the licence pages; ADTSRCE there ("Computed Estimate") is the source of another column, the prior year's AADT.
+# The Cabinet's map service has the same rows, but the robots.txt of its host closes it to scripts.
+id: us_ky_aadt
+
+fetch:
+  method: file
+  files:                                  # "Traffic Count Data (TF)" on the Cabinet's page of road extracts, renewed every week
+    TF.zip: https://transportation.ky.gov/Planning/Highway%20Information%20System%20Extracts/TF.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  extracts.html: {url: "https://transportation.ky.gov/Planning/Pages/Centerlines.aspx", says: ['KYTC publishes this data under the Creative Commons Zero (CC0) license', 'Traffic Count Data (TF)']}
+  codes.pdf: {url: "https://transportation.ky.gov/Planning/Documents/TF.pdf"}    # what the columns and codes mean
+
+read: select * exclude geom, ST_Force2D(ST_Transform(geom, 'EPSG:3089', 'EPSG:4326')) as line from ST_Read('/vsizip/{dir}/TF.zip/TF.shp')
+
+columns:
+  source_record_id: trim(RT_UNIQUE) || ':' || BEGIN_MP    # route and first milepoint; the file has no number of its own
+  county: CNTY_NAME
+  route_id: trim(RT_UNIQUE)
+  route_from: BEGIN_MP                    # miles within the county
+  route_to: END_MP
+  road_name: nullif(trim(RT_DESCR), '')
+  # I, US and KY are the signed routes, with the suffix as the file writes it in its own descriptions (US-31W, US-460A, KY-1130S); CR and CS are the county's and city's numbers, the others parkways.
+  road_ref: "case when trim(RT_PREFIX) in ('I', 'US', 'KY') and RT_NUMBER > 0 then trim(RT_PREFIX) || '-' || RT_NUMBER::int || coalesce(trim(RT_SUFFIX), '') end"
+  # one_way, 831 rows, most of them ramps: D_FACTOR is 100, and "D-factors represent the percentage of traffic in the higher volume direction during the DHV" (KYTC Traffic Forecast Report Development Guide, May 2024, page 15 of the text, 18 of the file,
+  # https://transportation.ky.gov/Planning/Air%20Quality%20Documents/KYTC%20Traffic%20Forecast%20Development%20Guide.pdf). All others: the publisher does not say whether this is one or both directions.
+  direction: "case when D_FACTOR = 100 then 'one_way' else 'unknown' end"
+  road_type: "case when D_RT_SECTI = 'Ramp' then 'ramp' end"
+  length_source_m: (END_MP - BEGIN_MP) * 1609.344
+  year: nullif(LASTCNTYR, 0)
+  geometry: line
+
+extra:
+  station_id: ADTSTATN
+  station_type: D_ADTSTYPE
+  truck_shares_from: D_CLSRCE             # an actual classified count, or derived from another station
+  truck_shares_year: nullif(CLASSYR, 0)::int
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: LASTCNT::bigint::varchar
+    basis: "case when D_ADTSTYPE = 'Virtual' then 'estimated' else 'counted' end"   # the column is called last count, with its year
+    valid_range: [1, 500000]
+    no_value_codes: {'0': value_missing}
+    columns:
+      # the shapefile has 0 where there is no truck count, so two zeros say nothing
+      aadt_single_unit: if(ADTSINGLE + ADTCOMBO > 0, ADTSINGLE, null)
+      aadt_combination: if(ADTSINGLE + ADTCOMBO > 0, ADTCOMBO, null)
+      k_factor_pct: nullif(K_FACTOR, 0)
+      directional_factor_pct: nullif(D_FACTOR, 0)
+    flags:
+      measured_over_5_years_old: LASTCNTYR between 1980 and 2020
+
+areas: {US-KY: }
+
+expected:                                 # records in the header of TF.dbf in the file of 2026-12-19
+  traffic: {rows: select 20625}
+
+sample:
+  # The other copy is cut at every change of any attribute; its pieces are put together by route and milepoint.
+  against: the Cabinet's layer of all roads on ArcGIS Online, which has the last count as well
+  max_offset_m: 1
+  by_shape: true
+  where: extra->>'station_id' is not null and not contains(source_record_id, ' :')
+  requests:
+    pieces:
+      key: concat(chr(39), extra->>'station_id', chr(39))
+      url: https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KY_All_Roads_Assets_Flattened/FeatureServer/0/query
+      params: {where: "Cardinality = 'Cardinal' and Traffic_ADT_Station in ({ids})", outFields: "Route_Unique_Identifier,Begin_Milepoint,End_Milepoint,Traffic_Last_Count", outSR: 4269, f: geojson}
+  sql: >-
+    with p as (select f->'properties'->>'Route_Unique_Identifier' as route, (f->'properties'->>'Begin_Milepoint')::double as a, (f->'properties'->>'End_Milepoint')::double as b,
+    f->'properties'->>'Traffic_Last_Count' as n, ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) as g from (select unnest(features) as f from read_json('{pieces}', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+    select trim(RT_UNIQUE) || ':' || BEGIN_MP, string_agg(distinct n, ' and '), ST_LineMerge(ST_Collect(list(g order by a))) from ST_Read('/vsizip/{dir}/TF.zip/TF.shp') s
+    join p on trim(p.route) = trim(s.RT_UNIQUE) and p.a >= s.BEGIN_MP - 0.0005 and p.b <= s.END_MP + 0.0005 group by 1

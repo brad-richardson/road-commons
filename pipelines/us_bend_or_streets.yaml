@@ -1,0 +1,74 @@
+# Bend, Oregon, streets with a speed limit. Left out: rows without one. The field is called "Speed Limit" and has no further
+# definition, so the basis is unknown. The user names that the service shows for each edit are not fetched.
+id: us_bend_or_streets
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services5.arcgis.com/JisFYcK2mIVg9ueP/arcgis/rest/services/Road_Centerlines/FeatureServer/0
+      columns: OBJECTID,centerlineid,fullname,onewaydir,roadlevel,roadclass,countyleft,munileft,owner,status,speedlimit,last_edited_date
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.json: {url: "https://www.arcgis.com/sharing/rest/content/items/784b704dfa704635a2ec1e87b1dffec2/data?f=json", says: ['All publishable data is in the public domain for purposes of applicable copyright laws.']}
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/c303eb99c9a242149b95d5055589e251?f=json", says: ['City of Bend road centerline data']}
+
+# `one_value` marks the most common limit of the city, or of a road class in it (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. 25 mph is marked everywhere, because it stands on most km of
+# the roads that HPMS does not have. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, centerlineid VARCHAR, fullname VARCHAR, onewaydir VARCHAR, roadlevel INTEGER, roadclass VARCHAR, countyleft VARCHAR, munileft VARCHAR, owner VARCHAR, status VARCHAR, speedlimit INTEGER, last_edited_date BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(roadclass), '') as class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where speedlimit >= 5 and line is not null),
+  shares as (select *, sum(m) over () as city_m, sum(m) over (partition by speedlimit) as city_value_m,
+  sum(m) over (partition by class) as class_m, sum(m) over (partition by class, speedlimit) as class_value_m from used)
+  select *, (city_m >= 20000 and city_value_m >= 0.9 * city_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: "nullif(trim(countyleft), '') || ' County'"
+  road_name: nullif(trim(fullname), '')
+  direction: "case onewaydir when 'Both' then 'both' when 'From-To' then 'one_way' when 'To-From' then 'one_way' else 'unknown' end"
+  road_type: "case when roadclass = 'Ramp' then 'ramp' when onewaydir = 'Both' then 'two_way' when onewaydir in ('From-To', 'To-From') then 'one_way' end"
+  functional_class: "case roadclass when 'Minor Arterial' then 'minor_arterial' when 'Local' then 'local' end"     # Collector and Major Arterial are the city's words; which federal class they mean is not said
+  functional_class_original: class
+  year: "null"                            # the publisher names none: edited every night; the date of each line is in extra
+  geometry: line
+
+extra:
+  centerline_id: nullif(trim(centerlineid), '')
+  owner: nullif(trim(owner), '')
+  municipality: nullif(trim(munileft), '')
+  level: nullif(roadlevel, 0)
+  last_edited: case when last_edited_date is not null then strftime(epoch_ms(last_edited_date), '%Y-%m-%d') end
+
+flags:
+  suspected_class_default: one_value or speedlimit = 25
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: (speedlimit::int)::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-OR: }
+
+expected:                                 # the live service, counted on 2026-12-22 with the same condition
+  speed_limits: {rows: select 7327}
+
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.5
+  by_shape: true
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services5.arcgis.com/JisFYcK2mIVg9ueP/arcgis/rest/services/Road_Centerlines/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,speedlimit", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'speedlimit')::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

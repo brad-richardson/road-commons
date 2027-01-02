@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="What a share on {{name}} means: which roads and values count, and what the comparison with OpenStreetMap covers.">
+<title>How we count | {{name}}</title>
+<link rel="canonical" href="{{site}}how-we-count.html">
+<link rel="icon" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:title" content="How we count">
+<meta property="og:description" content="What a share on {{name}} means: which roads and values count, and what the comparison with OpenStreetMap covers.">
+<meta property="og:url" content="{{site}}how-we-count.html">
+<meta property="og:image" content="{{site}}preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{preview_alt}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ask">
+<a class="skip" href="#main">Skip to the text</a>
+<header>
+  <a class="name" href="index.html">{{logo}}{{name}}</a>
+  {{nav}}
+  <form class="search" action="index.html" role="search"><label for="q">Find a place or source</label><input id="q" name="q" type="search" placeholder="Country, state, town or agency"></form>
+</header>
+<script src="header.js"></script>
+
+<main id="main" tabindex="-1">
+<section>
+  <h1>How we count</h1>
+  {{pieces}}
+  <p class="wide">A road counts when a public agency gives a value for it. Values that look filled in by type of road, or come from a model, do not count. {{limits_sign}}{{general_beside}}</p>
+  <p class="wide">Every share is out of the same {{world_road}} km: the roads in Overture Maps, from motorways to residential streets.</p>
+  <p class="wide" id="openstreetmap">With OpenStreetMap we compare only speed limits so far, where both have a number. It may have some of them from the same agencies.</p>
+  <p class="wide">Gray does not mean that there is no data. We list and count only what you can download here.</p>
+  <p class="wide"><a href="{{guide_count}}">How we measure it, in detail</a></p>
+  <p class="note">Figures of {{made}}.</p>
+</section>
+</main>
+
+<footer>
+  <p>An independent project, provided as is. <a href="how-we-count.html">How we count</a> · <a href="about.html">About and privacy</a> · <a href="{{repo}}/issues">Report a problem</a></p>
+</footer>
+</body>
+</html>

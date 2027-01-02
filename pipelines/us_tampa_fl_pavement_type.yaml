@@ -1,0 +1,56 @@
+# Tampa, Florida, the streets that the city looks after: width of the paved surface and its kind, from the city's pavement management.
+# SURFACEWIDTH has the alias "Pavement Surface Width" and no unit; 20 on 26% of the km and 18 to 24 on most make it feet. Left out: rows of class Right of Way, Vacated and Sidewalk Segment (42), and the number of lanes, which is 2 on
+# 99.8% of the local streets and is not checked. centerline_id joins to the city's street file (us_tampa_fl_streets, limits).
+id: us_tampa_fl_pavement_type
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://arcgis.tampagov.net/arcgis/rest/services/OpenData/Transportation/MapServer/17
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/edc63cbf66274a059c3067a540a7cef8?f=json", says: ['CC0', 'Pavement Type']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'ROADCLASS' is null or p->>'ROADCLASS' not in ('Right of Way', 'Vacated', 'Sidewalk Segment')
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  county: "'Hillsborough County'"
+  road_name: nullif(trim(p->>'ROADNAME'), '')
+  direction: "'unknown'"
+  road_type: "case when p->>'ROADCLASS' = 'Ramp' then 'ramp' end"
+  functional_class_original: nullif(trim(p->>'ROADCLASS'), '')
+  length_source_m: (p->>'LENGTHMILES')::double * 1609.344
+  geometry: line
+
+flags:
+  unit_unclear: "coalesce((p->>'SURFACEWIDTH')::int > 0, false)"   # no unit at the publisher, see the top
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(p->>'PAVETYPE', 'N/A')", codes: {Asphalt: asphalt, Brick: paving_stones, Concrete: concrete, Unpaved: unpaved}, one_value: false}
+      paved_width_m: {value: "nullif((p->>'SURFACEWIDTH')::int, 0)", unit: ft, valid_range: [6, 200]}
+    extra:
+      centerline_id: nullif(trim(p->>'CENTERLINEID'), '')
+      from_street: nullif(trim(p->>'FRMROAD'), '')
+      to_street: nullif(trim(p->>'TOROAD'), '')
+
+areas: {US-FL: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 16002, values: {surface: select 15845, paved_width_m: select 16001}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines: {key: source_record_id, url: "https://arcgis.tampagov.net/arcgis/rest/services/OpenData/Transportation/MapServer/17/query", params: {objectIds: "{ids}", outFields: "OBJECTID,PAVETYPE,SURFACEWIDTH", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (nullif(p->>'PAVETYPE', 'N/A')), 'paved_width=' || (nullif((p->>'SURFACEWIDTH')::int, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

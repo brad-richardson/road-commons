@@ -1,0 +1,68 @@
+# Valencia region, what is not in the road catalogue (es_vc_catalogo_viario): streets, country roads and small roads without a number: paved or not, lanes, width, from the layer RedCaminos.
+# The layer holds the catalogue's roads again; those are the rows with a `clau` (its code), and they are left out here: no line of the rest is among them.
+# The unpaved ones are the class "Camino" and nothing else: as in the national model, a track found to be paved is made a road.
+# Widths of 3 m a lane look filled in: 6 m on 53% of the km of two-lane roads and 90% of the two-lane streets that have a width, 3 m on 94% of the one-lane streets, while the others are given to the decimetre. They are flagged.
+# The server gives its pages in no stated order: 1,118,524 rows came, as many as it counts, but 638 numbers came twice, so as many rows may be missing (0.06%).
+id: es_vc_red_caminos
+fetch:
+  method: file
+  files:                                  # 1,118,524 rows by the server's own count, 100,000 at a time
+    caminos.00.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=RedCaminos&outputFormat=text/csv&count=100000&startIndex=0
+    caminos.01.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=RedCaminos&outputFormat=text/csv&count=100000&startIndex=100000
+    caminos.02.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=RedCaminos&outputFormat=text/csv&count=100000&startIndex=200000
+    caminos.03.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=RedCaminos&outputFormat=text/csv&count=100000&startIndex=300000
+    caminos.04.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=RedCaminos&outputFormat=text/csv&count=100000&startIndex=400000
+    caminos.05.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=RedCaminos&outputFormat=text/csv&count=100000&startIndex=500000
+    caminos.06.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=RedCaminos&outputFormat=text/csv&count=100000&startIndex=600000
+    caminos.07.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=RedCaminos&outputFormat=text/csv&count=100000&startIndex=700000
+    caminos.08.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=RedCaminos&outputFormat=text/csv&count=100000&startIndex=800000
+    caminos.09.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=RedCaminos&outputFormat=text/csv&count=100000&startIndex=900000
+    caminos.10.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=RedCaminos&outputFormat=text/csv&count=100000&startIndex=1000000
+    caminos.11.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=RedCaminos&outputFormat=text/csv&count=100000&startIndex=1100000
+licence_evidence:
+  capabilities.xml: {url: "https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetCapabilities", says: ['CC BY 4.0 Generalitat', 'No se aplican condiciones', 'RedCaminos']}
+  record.xml: {url: "https://catalogo.icv.gva.es/geonetwork/srv/api/records/spaicv0101_CV05/formatters/xml", says: ['CC BY 4.0', 'Sin limitaciones al acceso público']}
+read: >-
+  select WKT, min(id::bigint) as id, string_agg(distinct nombre, ' / ' order by nombre) as names, the_one(firme_cas) as firme, the_one(ncarriles) as ncarriles, the_one(anchoplataforma) as width, the_one(clase_cas) as class, the_one(tipo_tramo_cas) as kind, the_one(sentido_cas) as sense,
+  the_one(calzada_cas) as carriageway, the_one(situacionvertical_cas) as level, the_one(titular_cas) as owner, string_agg(distinct dtipo_vial, ' / ' order by dtipo_vial) as vial, the_one(tipovehiculo_cas) as vehicles, the_one(estadoactual_cas) as state
+  from read_csv('{dir}/caminos.*.csv', header=true, all_varchar=true, max_line_size=20000000, buffer_size=40000000) where clau is null and coalesce(clase_cas, '') <> 'Carril bici' and coalesce(estadoactual_cas, '') not in ('Abandonado', 'Obsoleto', 'Proyecto') group by WKT
+
+columns:
+  source_record_id: id::varchar
+  road_name: names
+  direction: "case sense when 'Doble' then 'both' else 'unknown' end"      # one way, but not said whether as drawn
+  road_type: "case when state = 'En construcción' then 'unbuilt' when kind = 'Enlace' then 'ramp' when kind = 'Vía de servicio' then 'non_mainline' when sense = 'Doble' then 'two_way' when sense like 'Único%' then 'one_way' end"
+  functional_class: "case when vehicles in ('Peatón', 'Bicicleta') then 'walking_and_cycling' when class = 'Urbano' then 'municipal' when class = 'Camino' then 'rural' when class = 'Senda' then 'walking_and_cycling' when class in ('Autovía', 'Autopista') then 'motorway' else 'local' end"
+  functional_class_original: class
+  geometry: ST_Transform(ST_GeomFromText(WKT), 'EPSG:25830', 'EPSG:4326')
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "case when ncarriles::int > 0 then ncarriles end", valid_range: [1, 12]}
+      paved_width_m: {value: width, unit: m, valid_range: [1.5, 60], suspected_default: "width::double = 3 * case when ncarriles::int > 0 then ncarriles::int else 1 end"}
+      surface: {value: firme, codes: {Pavimentado: paved, Pavimentat: paved, No pavimentado: unpaved, No pavimentat: unpaved}}
+    extra:
+      kind: vial
+      owner: "case owner when 'Ministerio' then 'state' when 'Conselleria' then 'regional' when 'Diputación' then 'provincial' when 'Ayuntamiento' then 'municipal' end"
+      two_carriageways: carriageway = 'Desdoblada'
+      structure: "case level when 'Elevado' then 'bridge' when 'Subterraneo' then 'tunnel' when 'En vado' then 'ford' end"
+
+areas: {ES-VC: }
+
+expected:
+  road_attributes:
+    rows: &n "select count(distinct WKT) from read_csv('{dir}/caminos.*.csv', header=true, all_varchar=true, max_line_size=20000000, buffer_size=40000000) where clau is null and firme_cas is not null and clase_cas is distinct from 'Carril bici' and (estadoactual_cas in ('En uso', 'En construcción') or estadoactual_cas is null)"
+    values:
+      surface: *n
+      lanes: "select count(distinct WKT) from read_csv('{dir}/caminos.*.csv', header=true, all_varchar=true, max_line_size=20000000, buffer_size=40000000) where clau is null and clase_cas is distinct from 'Carril bici' and (estadoactual_cas in ('En uso', 'En construcción') or estadoactual_cas is null) and ncarriles::int > 0"
+      paved_width_m: "select count(distinct WKT) from read_csv('{dir}/caminos.*.csv', header=true, all_varchar=true, max_line_size=20000000, buffer_size=40000000) where clau is null and clase_cas is distinct from 'Carril bici' and (estadoactual_cas in ('En uso', 'En construcción') or estadoactual_cas is null) and anchoplataforma is not null"
+
+sample:
+  against: the live service, asked by number
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://terramapas.icv.gva.es/0901_Viarias", params: {service: WFS, version: 2.0.0, request: GetFeature, typename: RedCaminos, outputFormat: text/csv, resourceid: "{ids}"}, key: "'RedCaminos.' || source_record_id"}
+  sql: >-
+    select id, concat_ws('; ', 'lanes=' || case when ncarriles::int > 0 then ncarriles end, 'paved_width=' || anchoplataforma, 'surface=' || firme_cas), ST_Transform(ST_GeomFromText(WKT), 'EPSG:25830', 'EPSG:4326')
+    from read_csv('{live}', header=true, all_varchar=true, max_line_size=20000000)

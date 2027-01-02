@@ -1,0 +1,90 @@
+# Maryland, average daily traffic of 2019, in the state GIS (MD iMAP). The department's own newer service has no grant of reuse.
+id: us_md_aadt
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    sections: {url: "https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_AnnualAverageDailyTraffic/FeatureServer/1"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json:
+    url: https://www.arcgis.com/sharing/rest/content/items/3f4b959826c34480be3e4740e4ee025f?f=json
+    says: ['The Data can be freely distributed as long as the metadata entry is not modified or deleted', 'must acknowledge the State of Maryland in the metadata', 'This data is for the year 2019']
+  metadata.xml:                           # the state's metadata entry of the dataset, and that of the layer itself
+    url: https://www.arcgis.com/sharing/rest/content/items/3f4b959826c34480be3e4740e4ee025f/info/metadata/metadata.xml
+    says: ['Annual Average Daily Traffic (SHA Statewide AADT Lines)', 'The Data can be freely distributed as long as the metadata entry is not modified or deleted']
+    pass_on: true
+  layer_metadata.xml:
+    url: https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_AnnualAverageDailyTraffic/FeatureServer/1/metadata
+    says: ['Annual Average Daily Traffic - MDOT SHA Statewide AADT Lines']
+    pass_on: true
+
+# The last digit of a volume is a code: the years since the count, 0 for a count in 2019. So a value can be up to 9 vehicles off.
+# All 1,817 rows marked as counted end in 0; 124 marked as factored do too, and there the year of the count is not known.
+read: >-
+  select *, AADT::bigint % 10 as age, NORTH_EAST_SPLIT in (0, 100) as one_way from (
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","LOCATION_ID":"VARCHAR","COUNTY_DESC":"VARCHAR","ROADNAME":"VARCHAR","ID_PREFIX":"VARCHAR","ID_RTE_NO":"DOUBLE","MP_SUFFIX":"VARCHAR",
+  "BEGIN_SECTION":"DOUBLE","END_SECTION":"DOUBLE","STATION_DESC":"VARCHAR","F_SYSTEM":"DOUBLE","F_SYSTEM_DESC":"VARCHAR","ROUTEID_RH":"VARCHAR","NUM_LANES":"DOUBLE","COUNTED_FACTORED":"VARCHAR",
+  "K_FACTOR":"DOUBLE","D_FACTOR":"DOUBLE","NORTH_EAST_SPLIT":"DOUBLE","AADT":"DOUBLE","AAWDT":"DOUBLE","SINGLE_UNIT_AADT":"DOUBLE","COMBINATION_UNIT_AADT":"DOUBLE","Shape_Length0":"DOUBLE"}')),
+  ST_GeomFromGeoJSON(f->'geometry') as line
+  from (select unnest(features) as f from read_json('{dir}/sections.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000)))
+
+columns:
+  source_record_id: OBJECTID::varchar     # the service's row number; a station can have several sections
+  county: COUNTY_DESC
+  road_name: ROADNAME
+  road_ref: "case ID_PREFIX when 'IS' then 'I-' when 'US' then 'US-' when 'MD' then 'MD-' end || ID_RTE_NO::int || trim(MP_SUFFIX)"
+  route_id: ROUTEID_RH
+  route_from: BEGIN_SECTION               # miles
+  route_to: END_SECTION
+  direction: "case when one_way then 'one_way' when NORTH_EAST_SPLIT is not null then 'both' else 'unknown' end"   # from the published share of the volume in each direction
+  road_type: "case when ID_PREFIX = 'RP' then 'ramp' end"
+  functional_class: >-
+    case F_SYSTEM::int when 1 then 'interstate' when 2 then 'other_freeway_expressway' when 3 then 'other_principal_arterial'
+    when 4 then 'minor_arterial' when 5 then 'major_collector' when 6 then 'minor_collector' when 7 then 'local' end
+  functional_class_original: F_SYSTEM_DESC
+  length_source_m: Shape_Length0 * 0.3048
+  year: "2019"
+  geometry: line
+
+extra:
+  station_id: LOCATION_ID
+  station: STATION_DESC
+  count_year: "case when COUNTED_FACTORED = 'C' or age > 0 then 2019 - age end"
+  weekday_volume: AAWDT
+  northbound_or_eastbound_pct: NORTH_EAST_SPLIT
+  lanes: nullif(NUM_LANES, 0)
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: AADT::bigint::varchar
+    basis: "case COUNTED_FACTORED when 'C' then 'counted' when 'F' then 'estimated' else 'unknown' end"   # factored: an older count, carried on with the growth at a permanent counter
+    valid_range: [1, 500000]
+    columns:
+      aadt_single_unit: SINGLE_UNIT_AADT
+      aadt_combination: COMBINATION_UNIT_AADT
+      k_factor_pct: nullif(K_FACTOR, 0)
+      directional_factor_pct: nullif(D_FACTOR, 0)
+    flags:
+      estimate_from_count: "COUNTED_FACTORED = 'F'"
+      measured_over_5_years_old: age > 5
+
+areas: {US-MD: }
+
+expected:                                 # the server's count on 2026-12-22
+  traffic: {rows: select 10665}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_AnnualAverageDailyTraffic/FeatureServer/1/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,AADT", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'AADT')::double::bigint::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

@@ -1,0 +1,92 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the city gives counts of every 5 minutes; the mean day is ours, with a rule of ours for which days count. The city's file and page, as described below, give no mean.
+# The config stays, so that the raw counts can be collected.
+# Montevideo, volumes at the city's traffic cameras: the vehicles that came along a street to a crossing, a point per street and direction, as the mean day of December 2025 to November 2026.
+#
+# The city publishes a row per camera lane every 5 minutes. The column is called `volumen_hora`, but it holds the vehicles of the last 5 minutes, as the page says ("cada 5 minutos"): neighbouring values jump as counts do, and as numbers
+# of an hour the Rambla would carry 1,800 vehicles a day.
+#
+# How the 98 million rows become a day's mean: a place is an avenue with the crossing before and the one at the camera; the lanes are added up. A day counts if each of its lanes has 95% of the 288 records, none twice, and none is at zero while
+# another counts 500 or more. `aadt` is the mean of these days (extra.days of 349; the file of October 2026 ends on the 15th). Lanes at zero on every day are left out (`part_of_the_lanes`).
+# `uneven_days`: more than 5% of the days are below a fifth, or above two and a half times, of the median day, so the camera failed at times.
+# Left out: places with fewer than 7 such days, with "_NV" or "Prueba" in the name (nearly all at zero; the file does not explain them), 5 places where a lane number comes from two cameras on one day, and cameras that repeat one number on more
+# than a quarter of the days. Every row has ONE direction, towards the crossing: do not take it for the street.
+id: uy_montevideo_vehicle_counts
+
+fetch:
+  method: file
+  files:
+    2025-12.zip: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/7cd9327a-5400-41cd-88ce-2859cda58e00/download/autoscope_12_2025_volumen.zip
+    2026-01.zip: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/c839b3cd-d12f-4308-976e-d4e9ff9d4d3e/download/autoscope_01_2026_volumen.zip
+    2026-02.zip: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/b07375c8-5d5f-452d-adcd-f6ef97d12688/download/autoscope_02_2026_volumen.zip
+    2026-03.zip: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/cbb52079-9827-459d-888c-961297d96885/download/conteo_marzo_2026.zip
+    2026-04.zip: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/b441a263-cf52-42d8-ad2c-97091939b8f1/download/conteo_abril_2026.zip
+    2026-05.zip: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/557d51ee-a67f-477e-8450-d908bc0e87d8/download/conteo_mayo_2026.zip
+    2026-06.zip: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/8ba266c4-4ffd-4060-b4f5-11f076c223f5/download/conteo_junio_2026.zip
+    2026-07.zip: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/85becfc7-df38-4937-8552-4760b3b188a2/download/conteo_julio_2026.zip
+    2026-08.zip: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/1fd7010a-30a7-4060-a4e3-bfbeb2fb348e/download/conteo_agosto_2026.zip
+    2026-09.zip: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/a8985612-eb3a-498a-9a51-83ea44b07e64/download/conteo_setiembre_2026.zip
+    2026-10.zip: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/c94ace0f-d7ee-4aec-af96-68d518be47d2/download/conteo_octubre_2026.zip
+    2026-11.zip: https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/41cec958-71f1-42e9-8066-cebc3f32dd2b/download/conteo_noviembre_2026.zip
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://catalogodatos.gub.uy/dataset/intendencia-montevideo-conteo-vehicular-en-las-principales-avenidas-de-montevideo", says: ['Licencia de DAG de Uruguay', 'licencia_de_datos_abiertos_0.pdf', 'Centro de Gestión de Movilidad']}
+  licence.pdf: {url: "https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/sites/agencia-gobierno-electronico-sociedad-informacion-conocimiento/files/documentos/publicaciones/licencia_de_datos_abiertos_0.pdf", sha256: ee78c585910e1222af58f2c1ccb0a21a1492e01b84cecfaf09b03c4059e54497}
+
+unpack: [2025-12.zip, 2026-01.zip, 2026-02.zip, 2026-03.zip, 2026-04.zip, 2026-05.zip, 2026-06.zip, 2026-07.zip, 2026-08.zip, 2026-09.zip, 2026-10.zip, 2026-11.zip]   # 9 GB as text
+unpack_as: gzip
+read: >-
+  with lane_days as (select cod_detector as lane, id_carril as number, fecha::date as day, trim(dsc_avenida) as avenue, trim(dsc_int_anterior) as before, trim(dsc_int_siguiente) as crossing, min(latitud::double) as lat, min(longitud::double) as lon,
+    count(*) as records, count(distinct hora) as times, sum(volumen_hora::int)::int as n from read_csv('{unpacked}/*.csv.gz', header=true, all_varchar=true) group by all),
+  lanes as (select *, max(n) over (partition by lane) > 0 as works, max(n) over (partition by avenue, before, crossing, day) as busiest, count(*) filter (n > 0) over (partition by avenue, before, crossing, day, number) > 1 as twice from lane_days),
+  place_days as (select avenue, before, crossing, day, avg(lat) as lat, avg(lon) as lon, count(*) filter (works) as lanes, count(*) filter (not works) as dead, coalesce(sum(n) filter (works), 0)::int as n, bool_or(twice) as twice,
+    bool_and(records = times and times >= 274 and (n > 0 or busiest < 500)) filter (works) and sum(n) > 0 as good from lanes group by avenue, before, crossing, day),
+  places as (select avenue, before, crossing, arg_max(lat, day) as lat, arg_max(lon, day) as lon, max(lanes) as lanes, max(dead) as dead, bool_or(twice) as twice, count(*) filter (good) as counted_days, count(distinct month(day)) filter (good) as counted_months,
+    avg(n) filter (good) as mean_day, median(n) filter (good) as median_day, max(same) filter (good) as repeated, list(n order by day) filter (good) as ns, min(day) filter (good) as first_day, max(day) filter (good) as last_day from (select *, count(*) filter (good) over (partition by avenue, before, crossing, n) as same from place_days) group by avenue, before, crossing)
+  select *, len(list_filter(ns, lambda v: v < 0.2 * median_day or v > 2.5 * median_day)) > 0.05 * counted_days as uneven from places
+  where counted_days >= 7 and not twice and not regexp_matches(concat_ws(' ', avenue, before, crossing), '_NV|Prueba') and repeated <= greatest(1, counted_days / 4)
+
+columns:
+  source_record_id: concat_ws(' > ', avenue, before, crossing)
+  road_name: avenue
+  direction: "'one_way'"
+  year: "'2026'"
+  geometry: ST_Point(lon, lat)
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: round(mean_day, 1)::varchar
+    basis: "'counted'"
+    valid_range: [1, 100000]
+    flags:
+      few_days: counted_days < 90
+      few_months: counted_months < 6
+      uneven_days: uneven
+      part_of_the_lanes: dead > 0
+    extra:
+      coming_from: before
+      towards: crossing
+      days: counted_days::int
+      months: counted_months::int
+      first_day: first_day::varchar
+      last_day: last_day::varchar
+      median_day: median_day::int
+      lanes_counted: lanes::int
+      lanes_without_counts: dead::int
+
+areas: {UY: }
+
+expected:                                 # the same rules in Python on the publisher's files
+  traffic: {rows: select 414}
+
+sample:
+  against: the publisher's files read line by line as text, with the days chosen in another order of steps
+  max_offset_m: 30                        # the city moved some points by a few metres in the year
+  sql: >-
+    with cut as (select string_split(line, ',') as c from read_csv('{unpacked}/*.csv.gz', columns={'line': 'VARCHAR'}, header=false, auto_detect=false, delim='\x01', quote='', escape='')),
+    mine as (select concat_ws(' > ', trim(c[5]), trim(c[6]), trim(c[7])) as id, c[1] as lane, c[3] as day, c[4] as time, c[8]::double as lat, c[9]::double as lon, c[10]::int as n from cut where c[1] <> 'cod_detector' and concat_ws(' > ', trim(c[5]), trim(c[6]), trim(c[7])) in ({ids})),
+    dead as (select lane from mine group by lane having sum(n) = 0),
+    by_lane as (select id, day, lane, sum(n) as n, count(*) as records, len(list_distinct(list(time))) as times, any_value(lat) as lat, any_value(lon) as lon from mine where lane not in (from dead) group by id, day, lane),
+    bad as (select distinct id, day from by_lane b where records <> times or times < 274 or (n = 0 and exists (from by_lane o where o.id = b.id and o.day = b.day and o.n >= 500))),
+    totals as (select id, day, sum(n) as n, avg(lat) as lat, avg(lon) as lon from by_lane anti join bad using (id, day) group by id, day having sum(n) > 0)
+    select id, round(avg(n), 1)::varchar, ST_Point(arg_max(lon, day), arg_max(lat, day)) from totals group by id

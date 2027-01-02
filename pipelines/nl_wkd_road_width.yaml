@@ -1,0 +1,69 @@
+# The Netherlands, WKD "Wegbreedte", state of 31 January 2026: the width of the road for nearly every section of the national road file. It is measured, not a class: the publisher lays scan lines across the road, every 10 m on the large-scale
+# map (BGT) and every 5 or 20 m on its own survey of the state roads (DTB), drops those near junctions, islands and other uses, and gives the median, the least and the greatest. "onbekend" (393,391 stretches, 16,726 km, mostly very short) is no row.
+# `bron` says which of two things was measured: bgt is all that is paved, from edge to edge, with gutters and painted cycle lanes (paved_width_m); dtb is between the paint lines, without hard shoulder and edge strip (carriageway_width_m).
+# The file has cycle paths and footpaths too and does not say so. They are told by the publisher's road categories (WKD "Wegcategorisering", state of early February 2026), joined by section; where a section has several, by the longest shared stretch.
+# Left out: paths for cycles, mopeds, walkers and riders, and bus and tram links (26,700 km), and the stretches whose category is unknown or whose section is not in that file (5,555 km, 3,634 with a width), as part of them are paths.
+# "onverharde weg" is a road that is unpaved or half paved: surface is `unpaved` there, and the width, which is that of the road area in the BGT, stands in carriageway_width_m. The other categories say nothing about the surface.
+# Widths under 2 m on roads for cars (1,597 stretches) are not believed and empty.
+id: nl_wkd_road_width
+
+fetch:
+  method: file
+  files:
+    width.zip: https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Wegbreedte/01-01-2026.zip
+    category.zip: https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Wegcategorisering/01-02-2026.zip
+
+licence_evidence:                         # the publisher's own register, a record for each of the two files
+  width_record.xml: {url: "https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/734153dd-f1da-44d8-8582-1b970959b32c", says: ['Geen beperkingen', 'creativecommons.org/publicdomain/zero/1.0']}
+  category_record.xml: {url: "https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/4eba3b9d-73ff-4e1f-8f63-2c55371e8485", says: ['Geen beperkingen', 'creativecommons.org/publicdomain/zero/1.0']}
+
+read: >-
+  with w as (select *, try_cast(BREEDTE as double) as width from st_read('/vsizip/{dir}/width.zip/01-01-2026/WKD_WEGBRDTV2.gpkg')),
+  c as (select WVK_ID, VAN as c0, TOT as c1, WEG_CAT from st_read('/vsizip/{dir}/category.zip/01-02-2026/WKD_WEG_CATV2.gpkg')),
+  kind as (select w.id, WEG_CAT as category from w join c using (WVK_ID) qualify row_number() over (partition by w.id order by least(TOT, c1) - greatest(VAN, c0) desc, coalesce(WEG_CAT, '')) = 1)
+  select w.*, category, ST_Transform(geom, 'EPSG:28992', 'EPSG:4326') as line from w join kind using (id)
+  where category not in ('verplicht fietspad', 'bromfietspad', 'fietspad', 'onverplicht fietspad', 'voetpad', 'ruiterpad', 'OV-verbinding', 'onbekend')
+
+# The file names no province, and the table is too large for one file of a release, so `county` has it from the outlines of the 12 provinces in areas/nl_provinces.geojson: Natural Earth 1:10m, public domain, 5.1.1. They are drawn coarsely.
+# Checked on 60,000 rows against other borders with a margin of 0.2 degrees: none lies farther outside its province; nearer to a border nobody has checked it.
+converter: rst.outline
+outlines: {read: "select province as code, geom from ST_Read('areas/nl_provinces.geojson')", line: line}
+
+columns:
+  county: outline                         # province, the letters of ISO 3166-2:NL
+  source_record_id: concat(WVK_ID, ':', VAN, '-', TOT)     # the file's own `id` counts its rows and changes with the edition
+  route_id: WVK_ID::varchar               # road section, the same key as in nl_wkd_maximumsnelheden
+  route_from: VAN                         # metres along the section
+  route_to: TOT
+  direction: "'unknown'"
+  functional_class_original: category
+  length_source_m: TOT - VAN
+  year: "'2026'"                         # the edition, 01-01-2026 in the publisher's file names
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      paved_width_m: {value: "case when BRON = 'bgt' and category <> 'onverharde weg' then width end", unit: m, valid_range: [2, 60]}
+      carriageway_width_m: {value: "case when BRON = 'dtb' or category = 'onverharde weg' then width end", unit: m, valid_range: [2, 60]}
+      surface: {value: "case when category = 'onverharde weg' then category end", codes: {onverharde weg: unpaved}, one_value: false}
+    extra:
+      width_least_m: try_cast(BRDT_MIN as double)          # the narrowest and the widest scan line of the stretch
+      width_greatest_m: try_cast(BRDT_MAX as double)
+      reliability: nullif(BETR, 'onbekend')                # zeer betrouwbaar, betrouwbaar, minder betrouwbaar; the guide gives no rule, it follows the number of scan lines
+      measured_on: nullif(BRON, 'onbekend')                # bgt or dtb, see above
+      narrowing: case when VRSML = 'ja' then true end
+      narrowing_sign: case when VRSML_BORD = 'ja' then true end
+
+areas: {NL: }
+
+expected:                                 # counted with Python's sqlite3 in the two files, the categories joined there by a loop
+  road_attributes: {rows: select 1012364, values: {paved_width_m: select 972609, carriageway_width_m: select 37291, surface: select 24383}}
+
+sample:
+  against: the same file, read again (there is no second copy; the map service of the same data is closed to scripts)
+  max_offset_m: 0.01
+  where: "surface is null and (paved_width_m is not null or carriageway_width_m is not null)"
+  sql: >-
+    select concat(WVK_ID, ':', VAN, '-', TOT), case BRON when 'bgt' then 'paved_width=' else 'carriageway_width=' end || BREEDTE::double, ST_Transform(geom, 'EPSG:28992', 'EPSG:4326') from st_read('/vsizip/{dir}/width.zip/01-01-2026/WKD_WEGBRDTV2.gpkg')
+    where concat(WVK_ID, ':', VAN, '-', TOT) in ({ids})

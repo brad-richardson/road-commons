@@ -1,0 +1,65 @@
+# Berlin, streets and other ways with a carriageway: its material, from the city's survey of all public streets by measuring vehicle in 2014 and 2015 ("Straßenbefahrung 2014").
+# The survey has areas from kerb to kerb, one or more for each element of the city's network (Detailnetz), with the element's number; the lines come from the Detailnetz of today. An element's number is its two nodes and a version, 45510036_45510037.02.
+# No two nodes have more than one element between them, save one pair in 43,508, so the version is left aside in the join: 3,000 km have the same version as in 2014 and 2,200 km a later one, and in both groups the areas lie at the line (97 and 98% of the km).
+# Rows where the middle of the line is more than 10 m outside the box around the areas are left out, as are the areas whose nodes are not in today's network (11% of the square metres).
+# A row has a value if one kind of surface has at least 80% of the element's square metres; 350 km are more mixed than that and are left out.
+# Codes: "Attributbeschreibung der Straßenbefahrung 2014". 11 and 12 are a layer of asphalt over setts or concrete; 03 to 05 setts of 5, 9 and 16 cm; 06 concrete blocks; 07 to 10 slabs; 13 "wassergebundene Decke"; 14 "unversiegelt (Sand etc.)".
+id: de_be_fahrbahn_2014
+
+fetch:
+  method: file
+  files:
+    areas.json: "https://gdi.berlin.de/services/wfs/strassenbefahrung?service=WFS&version=2.0.0&request=GetFeature&typeNames=strassenbefahrung:cm_fahrbahn&outputFormat=application/json&propertyName=gis_id,elem_nr,flaeche,material"
+    network.json: "https://gdi.berlin.de/services/wfs/detailnetz?service=WFS&version=2.0.0&request=GetFeature&typeNames=detailnetz:c_strassenabschnitte&outputFormat=application/json"
+
+licence_evidence:                         # both services
+  survey.xml: {url: "https://gdi.berlin.de/services/wfs/strassenbefahrung?request=GetCapabilities&service=WFS", says: ['Datenlizenz Deutschland - Zero - Version 2.0', 'vermessungstechnische Straßenbefahrung']}
+  network.xml: {url: "https://gdi.berlin.de/services/wfs/detailnetz?request=GetCapabilities&service=WFS", says: ['Datenlizenz Deutschland - Zero - Version 2.0', 'Detailnetz Berlin']}
+
+read: >-
+  with a as (select split_part(p->>'elem_nr', '.', 1) as pair, p->>'elem_nr' as nr, p->>'material' as m, case p->>'material' when '01' then 'concrete' when '02' then 'asphalt' when '03' then 'sett' when '04' then 'sett' when '05' then 'sett' when '06' then 'paving_stones' when '07' then 'paving_stones' when '08' then 'paving_stones' when '09' then 'paving_stones' when '10' then 'paving_stones' when '11' then 'asphalt' when '12' then 'asphalt' when '13' then 'compacted' when '14' then 'unpaved' when '15' then 'other' when '16' then 'paved' when '17' then 'other' end as word, (p->>'flaeche')::double as area, box from (select f->'properties' as p, f->'bbox' as box from (select unnest(features) as f from read_json('{dir}/areas.json', columns={features: 'JSON[]'}, maximum_object_size=200000000)))),
+  words as (select pair, word, sum(area) as area, arg_max(m, area) as code from a group by 1, 2),
+  best as (select pair, arg_max(code, area) as code, max(area) as area, sum(area) as whole from words group by 1),
+  boxes as (select pair, list([(box->>0)::double, (box->>1)::double, (box->>2)::double, (box->>3)::double] order by box::varchar) as boxes, any_value(nr order by nr) as nr from a group by 1),
+  n as (select p, line, ST_PointN(line, ((ST_NPoints(line) - 1) // 2 + 1)::int) as m1, ST_PointN(line, ((ST_NPoints(line) - 1) // 2 + 2)::int) as m2 from (select f->'properties' as p, ST_GeomFromGeoJSON(f->'geometry') as line from (select unnest(features) as f from read_json('{dir}/network.json', columns={features: 'JSON[]'}, maximum_object_size=200000000))))
+  select p, line, code, round(area / whole, 2) as share, nr, whole from n join best on pair = split_part(p->>'element_nr', '.', 1) join boxes using (pair)
+  where whole > 0 and area >= 0.8 * whole and len(list_filter(boxes, lambda b: (ST_X(m1) + ST_X(m2)) / 2 between b[1] - 10 and b[3] + 10 and (ST_Y(m1) + ST_Y(m2)) / 2 between b[2] - 10 and b[4] + 10)) > 0
+
+columns:
+  source_record_id: p->>'element_nr'
+  road_name: nullif(p->>'strassenname', '')
+  direction: "case when p->>'verkehrsrichtung' = 'B' then 'both' when p->>'verkehrsrichtung' in ('R', 'G') then 'one_way' else 'unknown' end"
+  road_type: "case when p->>'verkehrsrichtung' = 'B' then 'two_way' when p->>'verkehrsrichtung' in ('R', 'G') then 'one_way' end"
+  functional_class_original: "concat_ws(' ', p->>'strassenklasse1', p->>'strassenklasse2')"      # class in the city's plan of streets, I to IV, V for the rest; kind of street
+  length_source_m: (p->>'laenge')::double
+  year: "'2014'"
+  geometry: ST_Transform(line, 'EPSG:25833', 'EPSG:4326')
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: code, codes: {'01': concrete, '02': asphalt, '03': sett, '04': sett, '05': sett, '06': paving_stones, '07': paving_stones, '08': paving_stones, '09': paving_stones, '10': paving_stones, '11': asphalt, '12': asphalt, '13': compacted, '14': unpaved, '15': other, '16': paved, '17': other}, one_value: false}
+    extra:
+      surface_share: share                # of the element's square metres
+      surveyed_as: nr                     # the element's number in the survey
+      carriageway_area_m2: round(whole)
+
+areas: {DE-BE: }
+
+expected:                                 # joined a second time in plain Python, with the same rules
+  road_attributes: {rows: select 30376, values: {surface: select 30376}}
+
+sample:
+  against: the live services, asked for the rows' own elements and areas
+  max_offset_m: 0.05
+  requests:
+    areas: {key: "chr(39) || (extra->>'surveyed_as') || chr(39)", url: "https://gdi.berlin.de/services/wfs/strassenbefahrung", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "strassenbefahrung:cm_fahrbahn", outputFormat: application/json, propertyName: "gis_id,elem_nr,flaeche,material", cql_filter: "elem_nr in ({ids})"}}
+    net: {key: "chr(39) || source_record_id || chr(39)", url: "https://gdi.berlin.de/services/wfs/detailnetz", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "detailnetz:c_strassenabschnitte", outputFormat: application/json, cql_filter: "element_nr in ({ids})"}}
+  sql: >-
+    select p->>'element_nr', 'surface=' || code, ST_Transform(line, 'EPSG:25833', 'EPSG:4326') from (with a as (select split_part(p->>'elem_nr', '.', 1) as pair, p->>'elem_nr' as nr, p->>'material' as m, case p->>'material' when '01' then 'concrete' when '02' then 'asphalt' when '03' then 'sett' when '04' then 'sett' when '05' then 'sett' when '06' then 'paving_stones' when '07' then 'paving_stones' when '08' then 'paving_stones' when '09' then 'paving_stones' when '10' then 'paving_stones' when '11' then 'asphalt' when '12' then 'asphalt' when '13' then 'compacted' when '14' then 'unpaved' when '15' then 'other' when '16' then 'paved' when '17' then 'other' end as word, (p->>'flaeche')::double as area, box from (select f->'properties' as p, f->'bbox' as box from (select unnest(features) as f from read_json('{areas}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))),
+      words as (select pair, word, sum(area) as area, arg_max(m, area) as code from a group by 1, 2),
+      best as (select pair, arg_max(code, area) as code, max(area) as area, sum(area) as whole from words group by 1),
+      boxes as (select pair, list([(box->>0)::double, (box->>1)::double, (box->>2)::double, (box->>3)::double] order by box::varchar) as boxes, any_value(nr order by nr) as nr from a group by 1),
+      n as (select p, line, ST_PointN(line, ((ST_NPoints(line) - 1) // 2 + 1)::int) as m1, ST_PointN(line, ((ST_NPoints(line) - 1) // 2 + 2)::int) as m2 from (select f->'properties' as p, ST_GeomFromGeoJSON(f->'geometry') as line from (select unnest(features) as f from read_json('{net}', columns={features: 'JSON[]'}, maximum_object_size=200000000))))
+      select p, line, code, round(area / whole, 2) as share, nr, whole from n join best on pair = split_part(p->>'element_nr', '.', 1) join boxes using (pair)
+      where whole > 0 and area >= 0.8 * whole and len(list_filter(boxes, lambda b: (ST_X(m1) + ST_X(m2)) / 2 between b[1] - 10 and b[3] + 10 and (ST_Y(m1) + ST_Y(m2)) / 2 between b[2] - 10 and b[4] + 10)) > 0)

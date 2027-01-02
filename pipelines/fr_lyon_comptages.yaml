@@ -1,0 +1,54 @@
+# Métropole de Lyon, counts of the sensors of its traffic control system (Criter): vehicles on a mean working day of one reference week, "generally the busiest week of the year" (week 40 or 41).
+# So the values are above a year's mean. A sensor counts the lanes of one approach, one way; the file does not give the way.
+id: fr_lyon_comptages
+
+fetch:
+  method: file
+  files:
+    sensors.json: "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvocomptagecriter&outputFormat=application/json&SRSNAME=EPSG:4326"
+
+licence_evidence:                         # the publisher's own record on data.gouv.fr; its own portal shows its pages only by script
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/56fe663588ee38016ec352f8/", says: ['"license": "lov2"', 'pvo_patrimoine_voirie.pvocomptagecriter', 'semaine la plus charg']}
+
+# A counting post can have several sensors, each a point with the post's volume: the first one stands for the post.
+read: >-
+  select * exclude geom, geom as place, count(*) over (partition by identifiantptm) as sensors from ST_Read('{dir}/sensors.json')
+  qualify row_number() over (partition by identifiantptm order by gid) = 1
+
+columns:
+  source_record_id: identifiantptm
+  direction: "'one_way'"
+  year: anneereference
+  geometry: place
+
+extra:
+  count_station: nom                      # number and name; often ends in the way, such as "SN" from south to north
+  lanes: nullif(nbvoies, 0)
+  sensors: sensors
+  busiest_hour_volume: debithorairemax
+  busiest_hour: horairedebitmax
+
+flags:
+  weekday_not_annual_average: "true"
+  short_count_not_annual_average: "true"
+
+tables:
+  traffic:
+    where: typepostemesure = 'Comptage tous véhicules' and moyennejoursouvrable > 0
+    unit: vehicles/day
+    value: moyennejoursouvrable::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+
+areas: {FR-69: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  traffic: {rows: "select count(distinct (p->>'identifiantptm')) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/sensors.json')) where (p->>'typepostemesure') = 'Comptage tous véhicules' and (p->>'moyennejoursouvrable')::int > 0"}
+
+sample:
+  against: the same layer as GML from the same map service
+  max_offset_m: 60                        # another sensor of the same post may come first
+  requests:
+    gml: {url: "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows", params: {service: WFS, version: 1.0.0, request: GetFeature, typeName: "metropole-de-lyon:pvo_patrimoine_voirie.pvocomptagecriter", outputFormat: GML2, srsName: "EPSG:4326", cql_filter: "identifiantptm in ({ids})"}}
+  sql: >-
+    select identifiantptm::varchar, any_value(moyennejoursouvrable)::varchar, arg_min(the_geom, gid) from ST_Read('{gml}') where identifiantptm::varchar in ({ids}) group by 1

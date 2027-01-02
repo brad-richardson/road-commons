@@ -1,0 +1,64 @@
+# Bloomington, Indiana, and the rest of Monroe County: every street with a limit in mph. The lines and values inside the city are the city's own; those outside come from Monroe County and Ellettsville. The field is
+# described as "speed limit value", no more, so the basis is unknown. The 23 rows with 3 mph are not limits and are left out.
+id: us_bloomington_in_roads
+
+fetch:
+  method: file
+  files:
+    rows.json: https://data.bloomington.in.gov/resource/8yia-fgp6.geojson?$select=id,fullname,oneway,speedlimit,funcclas,roadclas,govjurrow,maincust,cltype,costatus,highway,the_geom&$order=id&$limit=100000
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://data.bloomington.in.gov/api/views/8yia-fgp6.json", says: ['Open Data Commons Public Domain Dedication and License', 'It includes source data from the City of Bloomington and Monroe County']}
+
+read: >-
+  with r as (select unnest(from_json(f->'properties', '{"id":"VARCHAR", "fullname":"VARCHAR", "oneway":"VARCHAR", "speedlimit":"VARCHAR", "funcclas":"VARCHAR", "roadclas":"VARCHAR", "govjurrow":"VARCHAR", "maincust":"VARCHAR", "cltype":"VARCHAR", "costatus":"VARCHAR", "highway":"VARCHAR"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.json', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+  select * from r where speedlimit::double >= 5 and cltype <> 'Trail'
+
+columns:
+  source_record_id: id
+  county: "case when govjurrow like '%County' then govjurrow else 'Monroe County' end"
+  road_name: nullif(trim(fullname), '')
+  direction: case oneway when 'B' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end
+  road_type: case when roadclas = 'Ramp' then 'ramp' when oneway = 'B' then 'two_way' when oneway in ('FT', 'TF') then 'one_way' end
+  functional_class_original: nullif(trim(roadclas), '')
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  jurisdiction: nullif(trim(govjurrow), '')
+  maintained_by: nullif(trim(maincust), '')
+
+flags:
+  # 25 in the city and 30 in the county stand on most local streets: the general limits there, not known to be signed
+  suspected_class_default: roadclas = 'Local' and ((govjurrow = 'Bloomington' and speedlimit::int = 25) or (govjurrow not in ('Bloomington', 'Ellettsville') and speedlimit::int = 30))
+  # Roads of the state: 55 and 65 on Interstate 69, which HPMS 2025 has at 70; the same limit on 51% of 145 km (measured 2026-12-23). The state sets these.
+  # On the streets of the city and the roads of the county their value counts, though HPMS has another on half of the county's: Indiana's HPMS limits of local roads are no better known.
+  differs_from_hpms: maincust = 'INDOT'
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: speedlimit::int::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-IN: }
+
+expected:                                 # the portal's count on 2026-12-23 with the same condition
+  speed_limits: {rows: select 7521}
+
+sample:
+  against: the portal's JSON, asked for by id
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: "'''' || source_record_id || ''''"
+      url: https://data.bloomington.in.gov/resource/8yia-fgp6.geojson
+      params: {$where: "id in ({ids})", $select: "id,speedlimit,the_geom", $limit: 5000}
+  sql: >-
+    select f->'properties'->>'id', (f->'properties'->>'speedlimit')::int::varchar, ST_Force2D(ST_GeomFromGeoJSON(f->'geometry'))
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

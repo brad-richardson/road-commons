@@ -1,0 +1,3874 @@
+{
+ "release": "2026-12-16.0",
+ "measured_on": "2026-12-28",
+ "measured": "A point every 50 m along the roads of Overture Maps. A limit of ours counts where a line of ours runs the same way (within 30 degrees) at most 25 m away, or 40 m for motorways and trunk roads. Roads are not matched one by one.",
+ "main_roads": "Motorways down to tertiary roads.",
+ "rule": "Listed are the world, and countries and states with at least 500 km of road for which we have a source of limits, where these lie beside at least 100 km. The world has all roads.",
+ "credit": "© OpenStreetMap contributors, Overture Maps Foundation",
+ "credit_link": "https://www.openstreetmap.org/copyright",
+ "license": "ODbL-1.0",
+ "license_link": "https://opendatacommons.org/licenses/odbl/1-0/",
+ "notes": {
+  "origin": "In this release every speed limit lies on a road that came from OpenStreetMap. Overture also has 157,000 km of these kinds of road from TomTom, all without a limit. The release names the source of each road, not of each limit.",
+  "uncertainty": "Our lines and the roads of Overture are joined by place, so a parallel road can be taken for the right one. With 15 m or 40 m in place of 25 m, the shares of five countries (US, Norway, Netherlands, Japan, Australia) move by at most 2 points for all roads and 3 for main roads, the share with the same value by 1. Weak spot: motorways beside other roads. In the Netherlands our source has no value for part of the motorways, and the road next to them was taken instead; there the agreement on motorways looks worse than it is.",
+  "wrong_road": "Of 600 random places counted as only from an agency (100 each in the US, Japan, Canada, Australia, Finland and Norway, together 98% of these km), 16 took their limit from another road, mostly at motorway ramps and small side roads: US 6, Japan 6, Australia 2, Finland 1, Norway 1, Canada 0. By km that is about 5% (range 3 to 8%). The places were drawn when 1.1 million km counted as only from an agency; the figure has grown since, and no new ones were drawn. A further 4 could not be told.",
+  "agreement": "The same value does not prove a limit right, and a different one does not show who is wrong. OpenStreetMap may also have taken values from the same agencies.",
+  "volumes": "OpenStreetMap has no traffic volumes to compare: on 22 December 2026 its tag statistics (taginfo.openstreetmap.org) had no use of the keys aadt and traffic_volume, against 22.9 million of maxspeed."
+ },
+ "fields": {
+  "roads_km": "Road in Overture Maps, motorways down to residential streets, without driveways, parking lots and tracks. Divided roads count once for each side.",
+  "both_km": "Beside it lies a road of ours with a limit from an agency, and OpenStreetMap has a limit too.",
+  "only_agency_km": "Only we have a limit.",
+  "only_osm_km": "Only OpenStreetMap has one. It includes the two osm_beside fields.",
+  "neither_km": "No limit in either. It includes only_general_km and only_filled_km.",
+  "pct": "Shares of roads_km in whole percent: both, only agency, only OpenStreetMap, neither. Rounded so that they add up to 100.",
+  "osm_beside_general_km": "OpenStreetMap has a limit, and we hold only the general limit that the law sets for such roads.",
+  "osm_beside_filled_km": "OpenStreetMap has a limit, and ours looks filled in by road class, comes from a model or is doubtful.",
+  "only_general_km": "We hold only the general limit, and OpenStreetMap has none. Never counted as only_agency.",
+  "only_filled_km": "We hold only a filled-in, modeled or doubtful limit, and OpenStreetMap has none. Never counted as only_agency.",
+  "not_told_apart_pct": "Part of our km (both and only agency) where the agency has posted and general limits in one column and does not say which is which.",
+  "compared_km": "Part of both_km where two numbers can be compared. Left out: variable limits without a number, and limits that differ by direction where ours does not say for which it is.",
+  "same_pct": "Part of compared_km where the two values are the same, after rounding to whole km/h. Missing under 100 km compared.",
+  "within_10_pct": "The same for values at most 10 km/h apart. That takes in a difference of 5 mph."
+ },
+ "places": {
+  "world": {
+   "name": "World",
+   "all": {
+    "roads_km": 54000000,
+    "both_km": 1320000,
+    "only_agency_km": 1250000,
+    "only_osm_km": 5740000,
+    "neither_km": 45600000,
+    "pct": [
+     2,
+     2,
+     11,
+     85
+    ],
+    "osm_beside_general_km": 186000,
+    "osm_beside_filled_km": 190000,
+    "only_general_km": 347000,
+    "only_filled_km": 511000,
+    "not_told_apart_pct": 77,
+    "compared_km": 1320000,
+    "same_pct": 85,
+    "within_10_pct": 92
+   },
+   "main": {
+    "roads_km": 17800000,
+    "both_km": 1060000,
+    "only_agency_km": 683000,
+    "only_osm_km": 3660000,
+    "neither_km": 12400000,
+    "pct": [
+     6,
+     4,
+     20,
+     70
+    ],
+    "osm_beside_general_km": 120000,
+    "osm_beside_filled_km": 40100,
+    "only_general_km": 80900,
+    "only_filled_km": 107000,
+    "not_told_apart_pct": 75,
+    "compared_km": 1060000,
+    "same_pct": 85,
+    "within_10_pct": 91
+   }
+  },
+  "US": {
+   "name": "United States",
+   "all": {
+    "roads_km": 8020000,
+    "both_km": 615000,
+    "only_agency_km": 589000,
+    "only_osm_km": 864000,
+    "neither_km": 5950000,
+    "pct": [
+     8,
+     7,
+     11,
+     74
+    ],
+    "osm_beside_general_km": 19900,
+    "osm_beside_filled_km": 46700,
+    "only_general_km": 64400,
+    "only_filled_km": 397000,
+    "not_told_apart_pct": 93,
+    "compared_km": 615000,
+    "same_pct": 82,
+    "within_10_pct": 90
+   },
+   "main": {
+    "roads_km": 2430000,
+    "both_km": 593000,
+    "only_agency_km": 419000,
+    "only_osm_km": 398000,
+    "neither_km": 1020000,
+    "pct": [
+     25,
+     17,
+     16,
+     42
+    ],
+    "osm_beside_general_km": 10400,
+    "osm_beside_filled_km": 26100,
+    "only_general_km": 23300,
+    "only_filled_km": 99000,
+    "not_told_apart_pct": 95,
+    "compared_km": 592000,
+    "same_pct": 83,
+    "within_10_pct": 90
+   }
+  },
+  "BR": {
+   "name": "Brazil",
+   "all": {
+    "roads_km": 3560000,
+    "both_km": 1230,
+    "only_agency_km": 2690,
+    "only_osm_km": 296000,
+    "neither_km": 3260000,
+    "pct": [
+     0,
+     0,
+     8,
+     92
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 212,
+    "only_general_km": 0,
+    "only_filled_km": 5460,
+    "not_told_apart_pct": 0,
+    "compared_km": 1230,
+    "same_pct": 63,
+    "within_10_pct": 86
+   },
+   "main": {
+    "roads_km": 735000,
+    "both_km": 1150,
+    "only_agency_km": 1350,
+    "only_osm_km": 200000,
+    "neither_km": 532000,
+    "pct": [
+     0,
+     0,
+     27,
+     73
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 44,
+    "only_general_km": 0,
+    "only_filled_km": 252,
+    "not_told_apart_pct": 0,
+    "compared_km": 1150,
+    "same_pct": 63,
+    "within_10_pct": 86
+   }
+  },
+  "JP": {
+   "name": "Japan",
+   "all": {
+    "roads_km": 1280000,
+    "both_km": 70600,
+    "only_agency_km": 189000,
+    "only_osm_km": 21400,
+    "neither_km": 995000,
+    "pct": [
+     5,
+     15,
+     2,
+     78
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 0,
+    "compared_km": 70600,
+    "same_pct": 87,
+    "within_10_pct": 94
+   },
+   "main": {
+    "roads_km": 372000,
+    "both_km": 66600,
+    "only_agency_km": 129000,
+    "only_osm_km": 18400,
+    "neither_km": 158000,
+    "pct": [
+     18,
+     35,
+     5,
+     42
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 0,
+    "compared_km": 66600,
+    "same_pct": 86,
+    "within_10_pct": 93
+   }
+  },
+  "FR": {
+   "name": "France",
+   "all": {
+    "roads_km": 1190000,
+    "both_km": 22600,
+    "only_agency_km": 11400,
+    "only_osm_km": 372000,
+    "neither_km": 787000,
+    "pct": [
+     2,
+     1,
+     31,
+     66
+    ],
+    "osm_beside_general_km": 2240,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 121,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 51,
+    "compared_km": 22500,
+    "same_pct": 83,
+    "within_10_pct": 87
+   },
+   "main": {
+    "roads_km": 481000,
+    "both_km": 17400,
+    "only_agency_km": 8380,
+    "only_osm_km": 260000,
+    "neither_km": 195000,
+    "pct": [
+     3,
+     2,
+     54,
+     41
+    ],
+    "osm_beside_general_km": 2220,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 45,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 52,
+    "compared_km": 17300,
+    "same_pct": 82,
+    "within_10_pct": 86
+   }
+  },
+  "CA": {
+   "name": "Canada",
+   "all": {
+    "roads_km": 1180000,
+    "both_km": 138000,
+    "only_agency_km": 245000,
+    "only_osm_km": 241000,
+    "neither_km": 551000,
+    "pct": [
+     12,
+     21,
+     20,
+     47
+    ],
+    "osm_beside_general_km": 1900,
+    "osm_beside_filled_km": 138000,
+    "only_general_km": 1920,
+    "only_filled_km": 64300,
+    "not_told_apart_pct": 94,
+    "compared_km": 138000,
+    "same_pct": 79,
+    "within_10_pct": 91
+   },
+   "main": {
+    "roads_km": 368000,
+    "both_km": 101000,
+    "only_agency_km": 76600,
+    "only_osm_km": 85700,
+    "neither_km": 105000,
+    "pct": [
+     28,
+     21,
+     23,
+     28
+    ],
+    "osm_beside_general_km": 1060,
+    "osm_beside_filled_km": 12900,
+    "only_general_km": 70,
+    "only_filled_km": 7020,
+    "not_told_apart_pct": 90,
+    "compared_km": 101000,
+    "same_pct": 82,
+    "within_10_pct": 92
+   }
+  },
+  "AU": {
+   "name": "Australia",
+   "all": {
+    "roads_km": 910000,
+    "both_km": 135000,
+    "only_agency_km": 124000,
+    "only_osm_km": 193000,
+    "neither_km": 459000,
+    "pct": [
+     15,
+     14,
+     21,
+     50
+    ],
+    "osm_beside_general_km": 43600,
+    "osm_beside_filled_km": 18,
+    "only_general_km": 86300,
+    "only_filled_km": 179,
+    "not_told_apart_pct": 59,
+    "compared_km": 135000,
+    "same_pct": 92,
+    "within_10_pct": 95
+   },
+   "main": {
+    "roads_km": 336000,
+    "both_km": 97600,
+    "only_agency_km": 28800,
+    "only_osm_km": 102000,
+    "neither_km": 108000,
+    "pct": [
+     29,
+     9,
+     30,
+     32
+    ],
+    "osm_beside_general_km": 19800,
+    "osm_beside_filled_km": 10,
+    "only_general_km": 19400,
+    "only_filled_km": 80,
+    "not_told_apart_pct": 32,
+    "compared_km": 97300,
+    "same_pct": 92,
+    "within_10_pct": 95
+   }
+  },
+  "DE": {
+   "name": "Germany",
+   "all": {
+    "roads_km": 749000,
+    "both_km": 5840,
+    "only_agency_km": 241,
+    "only_osm_km": 415000,
+    "neither_km": 327000,
+    "pct": [
+     1,
+     0,
+     55,
+     44
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 13,
+    "only_general_km": 2,
+    "only_filled_km": 1,
+    "not_told_apart_pct": 17,
+    "compared_km": 5840,
+    "same_pct": 92,
+    "within_10_pct": 93
+   },
+   "main": {
+    "roads_km": 286000,
+    "both_km": 929,
+    "only_agency_km": 21,
+    "only_osm_km": 200000,
+    "neither_km": 84700,
+    "pct": [
+     0,
+     0,
+     70,
+     30
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 1,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 31,
+    "compared_km": 926,
+    "same_pct": 75,
+    "within_10_pct": 79
+   }
+  },
+  "IT": {
+   "name": "Italy",
+   "all": {
+    "roads_km": 639000,
+    "both_km": 626,
+    "only_agency_km": 308,
+    "only_osm_km": 123000,
+    "neither_km": 515000,
+    "pct": [
+     0,
+     0,
+     19,
+     81
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 344,
+    "only_general_km": 0,
+    "only_filled_km": 145,
+    "not_told_apart_pct": 56,
+    "compared_km": 620,
+    "same_pct": 86,
+    "within_10_pct": 89
+   },
+   "main": {
+    "roads_km": 235000,
+    "both_km": 271,
+    "only_agency_km": 276,
+    "only_osm_km": 87400,
+    "neither_km": 147000,
+    "pct": [
+     0,
+     0,
+     37,
+     63
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 285,
+    "only_general_km": 0,
+    "only_filled_km": 66,
+    "not_told_apart_pct": 27,
+    "compared_km": 264,
+    "same_pct": 80,
+    "within_10_pct": 84
+   }
+  },
+  "ES": {
+   "name": "Spain",
+   "all": {
+    "roads_km": 542000,
+    "both_km": 113,
+    "only_agency_km": 132,
+    "only_osm_km": 113000,
+    "neither_km": 428000,
+    "pct": [
+     0,
+     0,
+     21,
+     79
+    ],
+    "osm_beside_general_km": 26,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 150,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 81,
+    "compared_km": 113,
+    "same_pct": 85,
+    "within_10_pct": 92
+   },
+   "main": {
+    "roads_km": 239000,
+    "both_km": 77,
+    "only_agency_km": 66,
+    "only_osm_km": 85100,
+    "neither_km": 153000,
+    "pct": [
+     0,
+     0,
+     36,
+     64
+    ],
+    "osm_beside_general_km": 8,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 20,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 91,
+    "compared_km": 77
+   }
+  },
+  "SE": {
+   "name": "Sweden",
+   "all": {
+    "roads_km": 324000,
+    "both_km": 70800,
+    "only_agency_km": 10800,
+    "only_osm_km": 88500,
+    "neither_km": 154000,
+    "pct": [
+     22,
+     3,
+     27,
+     48
+    ],
+    "osm_beside_general_km": 87900,
+    "osm_beside_filled_km": 1,
+    "only_general_km": 151000,
+    "only_filled_km": 103,
+    "not_told_apart_pct": 89,
+    "compared_km": 70800,
+    "same_pct": 91,
+    "within_10_pct": 96
+   },
+   "main": {
+    "roads_km": 116000,
+    "both_km": 43900,
+    "only_agency_km": 1790,
+    "only_osm_km": 60500,
+    "neither_km": 9530,
+    "pct": [
+     38,
+     2,
+     52,
+     8
+    ],
+    "osm_beside_general_km": 60400,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 9410,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 90,
+    "compared_km": 43900,
+    "same_pct": 92,
+    "within_10_pct": 97
+   }
+  },
+  "FI": {
+   "name": "Finland",
+   "all": {
+    "roads_km": 250000,
+    "both_km": 48800,
+    "only_agency_km": 48300,
+    "only_osm_km": 22100,
+    "neither_km": 131000,
+    "pct": [
+     20,
+     19,
+     9,
+     52
+    ],
+    "osm_beside_general_km": 15400,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 26700,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 65,
+    "compared_km": 48700,
+    "same_pct": 83,
+    "within_10_pct": 91
+   },
+   "main": {
+    "roads_km": 86700,
+    "both_km": 33500,
+    "only_agency_km": 11700,
+    "only_osm_km": 15500,
+    "neither_km": 26100,
+    "pct": [
+     39,
+     13,
+     18,
+     30
+    ],
+    "osm_beside_general_km": 15200,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 25000,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 26,
+    "compared_km": 33400,
+    "same_pct": 84,
+    "within_10_pct": 89
+   }
+  },
+  "NO": {
+   "name": "Norway",
+   "all": {
+    "roads_km": 148000,
+    "both_km": 69200,
+    "only_agency_km": 27200,
+    "only_osm_km": 6030,
+    "neither_km": 45300,
+    "pct": [
+     47,
+     18,
+     4,
+     31
+    ],
+    "osm_beside_general_km": 3340,
+    "osm_beside_filled_km": 2360,
+    "only_general_km": 83,
+    "only_filled_km": 44100,
+    "not_told_apart_pct": 75,
+    "compared_km": 69200,
+    "same_pct": 95,
+    "within_10_pct": 97
+   },
+   "main": {
+    "roads_km": 65000,
+    "both_km": 57200,
+    "only_agency_km": 3170,
+    "only_osm_km": 3860,
+    "neither_km": 796,
+    "pct": [
+     88,
+     5,
+     6,
+     1
+    ],
+    "osm_beside_general_km": 3340,
+    "osm_beside_filled_km": 328,
+    "only_general_km": 36,
+    "only_filled_km": 571,
+    "not_told_apart_pct": 61,
+    "compared_km": 57100,
+    "same_pct": 96,
+    "within_10_pct": 98
+   }
+  },
+  "NL": {
+   "name": "Netherlands",
+   "all": {
+    "roads_km": 138000,
+    "both_km": 127000,
+    "only_agency_km": 841,
+    "only_osm_km": 7970,
+    "neither_km": 1800,
+    "pct": [
+     92,
+     1,
+     6,
+     1
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 2070,
+    "only_general_km": 0,
+    "only_filled_km": 299,
+    "not_told_apart_pct": 100,
+    "compared_km": 127000,
+    "same_pct": 92,
+    "within_10_pct": 92
+   },
+   "main": {
+    "roads_km": 44400,
+    "both_km": 40700,
+    "only_agency_km": 95,
+    "only_osm_km": 3410,
+    "neither_km": 147,
+    "pct": [
+     92,
+     0,
+     8,
+     0
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 509,
+    "only_general_km": 0,
+    "only_filled_km": 17,
+    "not_told_apart_pct": 100,
+    "compared_km": 40700,
+    "same_pct": 91,
+    "within_10_pct": 91
+   }
+  },
+  "AT": {
+   "name": "Austria",
+   "all": {
+    "roads_km": 129000,
+    "both_km": 11400,
+    "only_agency_km": 2920,
+    "only_osm_km": 38800,
+    "neither_km": 75800,
+    "pct": [
+     9,
+     2,
+     30,
+     59
+    ],
+    "osm_beside_general_km": 7380,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 16400,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 32,
+    "compared_km": 11400,
+    "same_pct": 85,
+    "within_10_pct": 88
+   },
+   "main": {
+    "roads_km": 44800,
+    "both_km": 4810,
+    "only_agency_km": 1530,
+    "only_osm_km": 23300,
+    "neither_km": 15100,
+    "pct": [
+     11,
+     3,
+     52,
+     34
+    ],
+    "osm_beside_general_km": 3920,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 3300,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 60,
+    "compared_km": 4800,
+    "same_pct": 75,
+    "within_10_pct": 77
+   }
+  },
+  "BE": {
+   "name": "Belgium",
+   "all": {
+    "roads_km": 104000,
+    "both_km": 2520,
+    "only_agency_km": 231,
+    "only_osm_km": 50900,
+    "neither_km": 50600,
+    "pct": [
+     2,
+     0,
+     49,
+     49
+    ],
+    "osm_beside_general_km": 68,
+    "osm_beside_filled_km": 4,
+    "only_general_km": 257,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 2520,
+    "same_pct": 90,
+    "within_10_pct": 95
+   },
+   "main": {
+    "roads_km": 35500,
+    "both_km": 959,
+    "only_agency_km": 58,
+    "only_osm_km": 24800,
+    "neither_km": 9740,
+    "pct": [
+     3,
+     0,
+     70,
+     27
+    ],
+    "osm_beside_general_km": 47,
+    "osm_beside_filled_km": 1,
+    "only_general_km": 68,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 956,
+    "same_pct": 90,
+    "within_10_pct": 91
+   }
+  },
+  "DK": {
+   "name": "Denmark",
+   "all": {
+    "roads_km": 98000,
+    "both_km": 2220,
+    "only_agency_km": 200,
+    "only_osm_km": 44700,
+    "neither_km": 50800,
+    "pct": [
+     2,
+     0,
+     46,
+     52
+    ],
+    "osm_beside_general_km": 3600,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 234,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 0,
+    "compared_km": 2220,
+    "same_pct": 87,
+    "within_10_pct": 92
+   },
+   "main": {
+    "roads_km": 37200,
+    "both_km": 2220,
+    "only_agency_km": 184,
+    "only_osm_km": 29300,
+    "neither_km": 5520,
+    "pct": [
+     6,
+     0,
+     79,
+     15
+    ],
+    "osm_beside_general_km": 3600,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 220,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 0,
+    "compared_km": 2220,
+    "same_pct": 87,
+    "within_10_pct": 92
+   }
+  },
+  "CH": {
+   "name": "Switzerland",
+   "all": {
+    "roads_km": 75000,
+    "both_km": 1610,
+    "only_agency_km": 188,
+    "only_osm_km": 32900,
+    "neither_km": 40200,
+    "pct": [
+     2,
+     0,
+     44,
+     54
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 11,
+    "compared_km": 1610,
+    "same_pct": 90,
+    "within_10_pct": 92
+   },
+   "main": {
+    "roads_km": 25900,
+    "both_km": 1540,
+    "only_agency_km": 139,
+    "only_osm_km": 18200,
+    "neither_km": 5950,
+    "pct": [
+     6,
+     1,
+     70,
+     23
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 10,
+    "compared_km": 1540,
+    "same_pct": 91,
+    "within_10_pct": 93
+   }
+  },
+  "AX": {
+   "name": "Åland Islands",
+   "all": {
+    "roads_km": 2310,
+    "both_km": 398,
+    "only_agency_km": 617,
+    "only_osm_km": 36,
+    "neither_km": 1260,
+    "pct": [
+     17,
+     27,
+     2,
+     54
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 398,
+    "same_pct": 93,
+    "within_10_pct": 93
+   },
+   "main": {
+    "roads_km": 697,
+    "both_km": 326,
+    "only_agency_km": 336,
+    "only_osm_km": 0,
+    "neither_km": 34,
+    "pct": [
+     47,
+     48,
+     0,
+     5
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 326,
+    "same_pct": 93,
+    "within_10_pct": 94
+   }
+  },
+  "FO": {
+   "name": "Faeroe Islands",
+   "all": {
+    "roads_km": 1070,
+    "both_km": 146,
+    "only_agency_km": 120,
+    "only_osm_km": 379,
+    "neither_km": 423,
+    "pct": [
+     14,
+     11,
+     35,
+     40
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 146,
+    "same_pct": 89,
+    "within_10_pct": 90
+   },
+   "main": {
+    "roads_km": 592,
+    "both_km": 116,
+    "only_agency_km": 34,
+    "only_osm_km": 292,
+    "neither_km": 150,
+    "pct": [
+     20,
+     6,
+     49,
+     25
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 115,
+    "same_pct": 94,
+    "within_10_pct": 96
+   }
+  },
+  "US-TX": {
+   "name": "Texas",
+   "in": "US",
+   "all": {
+    "roads_km": 742000,
+    "both_km": 32500,
+    "only_agency_km": 21500,
+    "only_osm_km": 89600,
+    "neither_km": 598000,
+    "pct": [
+     4,
+     3,
+     12,
+     81
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 3400,
+    "only_general_km": 1,
+    "only_filled_km": 5000,
+    "not_told_apart_pct": 100,
+    "compared_km": 32500,
+    "same_pct": 74,
+    "within_10_pct": 89
+   },
+   "main": {
+    "roads_km": 216000,
+    "both_km": 32400,
+    "only_agency_km": 21300,
+    "only_osm_km": 45200,
+    "neither_km": 117000,
+    "pct": [
+     15,
+     10,
+     21,
+     54
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 3040,
+    "only_general_km": 1,
+    "only_filled_km": 3800,
+    "not_told_apart_pct": 100,
+    "compared_km": 32400,
+    "same_pct": 74,
+    "within_10_pct": 89
+   }
+  },
+  "US-CA": {
+   "name": "California",
+   "in": "US",
+   "all": {
+    "roads_km": 401000,
+    "both_km": 30600,
+    "only_agency_km": 14100,
+    "only_osm_km": 44900,
+    "neither_km": 311000,
+    "pct": [
+     8,
+     3,
+     11,
+     78
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 415,
+    "only_general_km": 1,
+    "only_filled_km": 6600,
+    "not_told_apart_pct": 99,
+    "compared_km": 30600,
+    "same_pct": 78,
+    "within_10_pct": 84
+   },
+   "main": {
+    "roads_km": 137000,
+    "both_km": 30500,
+    "only_agency_km": 11900,
+    "only_osm_km": 30700,
+    "neither_km": 63700,
+    "pct": [
+     22,
+     9,
+     22,
+     47
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 221,
+    "only_general_km": 1,
+    "only_filled_km": 329,
+    "not_told_apart_pct": 99,
+    "compared_km": 30500,
+    "same_pct": 78,
+    "within_10_pct": 84
+   }
+  },
+  "US-FL": {
+   "name": "Florida",
+   "in": "US",
+   "all": {
+    "roads_km": 282000,
+    "both_km": 27000,
+    "only_agency_km": 6460,
+    "only_osm_km": 36300,
+    "neither_km": 212000,
+    "pct": [
+     10,
+     2,
+     13,
+     75
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 554,
+    "only_general_km": 0,
+    "only_filled_km": 1390,
+    "not_told_apart_pct": 100,
+    "compared_km": 27000,
+    "same_pct": 90,
+    "within_10_pct": 95
+   },
+   "main": {
+    "roads_km": 84000,
+    "both_km": 26900,
+    "only_agency_km": 5930,
+    "only_osm_km": 19500,
+    "neither_km": 31700,
+    "pct": [
+     32,
+     7,
+     23,
+     38
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 43,
+    "only_general_km": 0,
+    "only_filled_km": 48,
+    "not_told_apart_pct": 100,
+    "compared_km": 26800,
+    "same_pct": 90,
+    "within_10_pct": 96
+   }
+  },
+  "US-IL": {
+   "name": "Illinois",
+   "in": "US",
+   "all": {
+    "roads_km": 258000,
+    "both_km": 19800,
+    "only_agency_km": 27700,
+    "only_osm_km": 10700,
+    "neither_km": 200000,
+    "pct": [
+     8,
+     11,
+     4,
+     77
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 48,
+    "only_general_km": 0,
+    "only_filled_km": 195,
+    "not_told_apart_pct": 100,
+    "compared_km": 19800,
+    "same_pct": 83,
+    "within_10_pct": 92
+   },
+   "main": {
+    "roads_km": 65200,
+    "both_km": 19400,
+    "only_agency_km": 24500,
+    "only_osm_km": 3330,
+    "neither_km": 18000,
+    "pct": [
+     30,
+     37,
+     5,
+     28
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 11,
+    "only_general_km": 0,
+    "only_filled_km": 22,
+    "not_told_apart_pct": 100,
+    "compared_km": 19400,
+    "same_pct": 84,
+    "within_10_pct": 92
+   }
+  },
+  "US-MO": {
+   "name": "Missouri",
+   "in": "US",
+   "all": {
+    "roads_km": 256000,
+    "both_km": 13300,
+    "only_agency_km": 3930,
+    "only_osm_km": 17300,
+    "neither_km": 221000,
+    "pct": [
+     5,
+     2,
+     7,
+     86
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 25,
+    "only_general_km": 0,
+    "only_filled_km": 1130,
+    "not_told_apart_pct": 100,
+    "compared_km": 13300,
+    "same_pct": 91,
+    "within_10_pct": 96
+   },
+   "main": {
+    "roads_km": 69200,
+    "both_km": 13300,
+    "only_agency_km": 3690,
+    "only_osm_km": 12500,
+    "neither_km": 39700,
+    "pct": [
+     19,
+     5,
+     18,
+     58
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 20,
+    "only_general_km": 0,
+    "only_filled_km": 346,
+    "not_told_apart_pct": 100,
+    "compared_km": 13300,
+    "same_pct": 92,
+    "within_10_pct": 96
+   }
+  },
+  "CA-AB": {
+   "name": "Alberta",
+   "in": "CA",
+   "all": {
+    "roads_km": 246000,
+    "both_km": 4210,
+    "only_agency_km": 1820,
+    "only_osm_km": 43500,
+    "neither_km": 197000,
+    "pct": [
+     2,
+     1,
+     17,
+     80
+    ],
+    "osm_beside_general_km": 1820,
+    "osm_beside_filled_km": 560,
+    "only_general_km": 1770,
+    "only_filled_km": 1130,
+    "not_told_apart_pct": 20,
+    "compared_km": 4210,
+    "same_pct": 87,
+    "within_10_pct": 94
+   },
+   "main": {
+    "roads_km": 61800,
+    "both_km": 3950,
+    "only_agency_km": 1100,
+    "only_osm_km": 32700,
+    "neither_km": 24100,
+    "pct": [
+     6,
+     2,
+     53,
+     39
+    ],
+    "osm_beside_general_km": 1040,
+    "osm_beside_filled_km": 197,
+    "only_general_km": 61,
+    "only_filled_km": 53,
+    "not_told_apart_pct": 18,
+    "compared_km": 3950,
+    "same_pct": 88,
+    "within_10_pct": 95
+   }
+  },
+  "US-GA": {
+   "name": "Georgia",
+   "in": "US",
+   "all": {
+    "roads_km": 244000,
+    "both_km": 17100,
+    "only_agency_km": 6780,
+    "only_osm_km": 26300,
+    "neither_km": 194000,
+    "pct": [
+     7,
+     3,
+     11,
+     79
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 115,
+    "only_general_km": 36,
+    "only_filled_km": 538,
+    "not_told_apart_pct": 100,
+    "compared_km": 17100,
+    "same_pct": 72,
+    "within_10_pct": 80
+   },
+   "main": {
+    "roads_km": 80500,
+    "both_km": 17000,
+    "only_agency_km": 5850,
+    "only_osm_km": 18800,
+    "neither_km": 38900,
+    "pct": [
+     21,
+     7,
+     24,
+     48
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 48,
+    "only_general_km": 13,
+    "only_filled_km": 18,
+    "not_told_apart_pct": 100,
+    "compared_km": 17000,
+    "same_pct": 72,
+    "within_10_pct": 80
+   }
+  },
+  "US-NC": {
+   "name": "North Carolina",
+   "in": "US",
+   "all": {
+    "roads_km": 238000,
+    "both_km": 41800,
+    "only_agency_km": 29400,
+    "only_osm_km": 22600,
+    "neither_km": 144000,
+    "pct": [
+     18,
+     12,
+     9,
+     61
+    ],
+    "osm_beside_general_km": 11200,
+    "osm_beside_filled_km": 2640,
+    "only_general_km": 47400,
+    "only_filled_km": 12600,
+    "not_told_apart_pct": 100,
+    "compared_km": 41800,
+    "same_pct": 83,
+    "within_10_pct": 87
+   },
+   "main": {
+    "roads_km": 76000,
+    "both_km": 35400,
+    "only_agency_km": 15700,
+    "only_osm_km": 8630,
+    "neither_km": 16400,
+    "pct": [
+     46,
+     21,
+     11,
+     22
+    ],
+    "osm_beside_general_km": 4980,
+    "osm_beside_filled_km": 1570,
+    "only_general_km": 8910,
+    "only_filled_km": 3020,
+    "not_told_apart_pct": 100,
+    "compared_km": 35400,
+    "same_pct": 83,
+    "within_10_pct": 87
+   }
+  },
+  "US-KS": {
+   "name": "Kansas",
+   "in": "US",
+   "all": {
+    "roads_km": 238000,
+    "both_km": 8370,
+    "only_agency_km": 3140,
+    "only_osm_km": 13400,
+    "neither_km": 213000,
+    "pct": [
+     4,
+     1,
+     6,
+     89
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 34,
+    "only_general_km": 0,
+    "only_filled_km": 455,
+    "not_told_apart_pct": 100,
+    "compared_km": 8370,
+    "same_pct": 92,
+    "within_10_pct": 95
+   },
+   "main": {
+    "roads_km": 46600,
+    "both_km": 8340,
+    "only_agency_km": 2840,
+    "only_osm_km": 9260,
+    "neither_km": 26100,
+    "pct": [
+     18,
+     6,
+     20,
+     56
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 34,
+    "only_general_km": 0,
+    "only_filled_km": 203,
+    "not_told_apart_pct": 100,
+    "compared_km": 8340,
+    "same_pct": 92,
+    "within_10_pct": 95
+   }
+  },
+  "US-PA": {
+   "name": "Pennsylvania",
+   "in": "US",
+   "all": {
+    "roads_km": 236000,
+    "both_km": 33100,
+    "only_agency_km": 35800,
+    "only_osm_km": 12000,
+    "neither_km": 155000,
+    "pct": [
+     14,
+     15,
+     5,
+     66
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 8200,
+    "only_general_km": 1,
+    "only_filled_km": 118000,
+    "not_told_apart_pct": 100,
+    "compared_km": 33100,
+    "same_pct": 77,
+    "within_10_pct": 85
+   },
+   "main": {
+    "roads_km": 75900,
+    "both_km": 32300,
+    "only_agency_km": 27500,
+    "only_osm_km": 4670,
+    "neither_km": 11400,
+    "pct": [
+     43,
+     36,
+     6,
+     15
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 1930,
+    "only_general_km": 1,
+    "only_filled_km": 7060,
+    "not_told_apart_pct": 100,
+    "compared_km": 32200,
+    "same_pct": 77,
+    "within_10_pct": 85
+   }
+  },
+  "US-MN": {
+   "name": "Minnesota",
+   "in": "US",
+   "all": {
+    "roads_km": 233000,
+    "both_km": 13900,
+    "only_agency_km": 30700,
+    "only_osm_km": 22700,
+    "neither_km": 165000,
+    "pct": [
+     6,
+     13,
+     10,
+     71
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 9910,
+    "only_general_km": 0,
+    "only_filled_km": 56700,
+    "not_told_apart_pct": 100,
+    "compared_km": 13900,
+    "same_pct": 82,
+    "within_10_pct": 91
+   },
+   "main": {
+    "roads_km": 90100,
+    "both_km": 13600,
+    "only_agency_km": 13900,
+    "only_osm_km": 15800,
+    "neither_km": 46800,
+    "pct": [
+     15,
+     15,
+     18,
+     52
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 5700,
+    "only_general_km": 0,
+    "only_filled_km": 15300,
+    "not_told_apart_pct": 100,
+    "compared_km": 13600,
+    "same_pct": 83,
+    "within_10_pct": 92
+   }
+  },
+  "US-MI": {
+   "name": "Michigan",
+   "in": "US",
+   "all": {
+    "roads_km": 226000,
+    "both_km": 14600,
+    "only_agency_km": 5430,
+    "only_osm_km": 37700,
+    "neither_km": 168000,
+    "pct": [
+     6,
+     2,
+     17,
+     75
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 39,
+    "only_general_km": 0,
+    "only_filled_km": 144,
+    "not_told_apart_pct": 100,
+    "compared_km": 14500,
+    "same_pct": 90,
+    "within_10_pct": 94
+   },
+   "main": {
+    "roads_km": 68600,
+    "both_km": 14400,
+    "only_agency_km": 4590,
+    "only_osm_km": 20200,
+    "neither_km": 29400,
+    "pct": [
+     21,
+     7,
+     29,
+     43
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 39,
+    "only_general_km": 0,
+    "only_filled_km": 122,
+    "not_told_apart_pct": 100,
+    "compared_km": 14400,
+    "same_pct": 90,
+    "within_10_pct": 94
+   }
+  },
+  "CA-ON": {
+   "name": "Ontario",
+   "in": "CA",
+   "all": {
+    "roads_km": 221000,
+    "both_km": 56800,
+    "only_agency_km": 135000,
+    "only_osm_km": 898,
+    "neither_km": 28300,
+    "pct": [
+     26,
+     61,
+     0,
+     13
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 610,
+    "only_general_km": 0,
+    "only_filled_km": 19700,
+    "not_told_apart_pct": 100,
+    "compared_km": 56800,
+    "same_pct": 74,
+    "within_10_pct": 89
+   },
+   "main": {
+    "roads_km": 70800,
+    "both_km": 41400,
+    "only_agency_km": 28700,
+    "only_osm_km": 189,
+    "neither_km": 523,
+    "pct": [
+     58,
+     41,
+     0,
+     1
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 150,
+    "only_general_km": 0,
+    "only_filled_km": 359,
+    "not_told_apart_pct": 100,
+    "compared_km": 41400,
+    "same_pct": 77,
+    "within_10_pct": 90
+   }
+  },
+  "US-OK": {
+   "name": "Oklahoma",
+   "in": "US",
+   "all": {
+    "roads_km": 220000,
+    "both_km": 14700,
+    "only_agency_km": 9180,
+    "only_osm_km": 76400,
+    "neither_km": 119000,
+    "pct": [
+     7,
+     4,
+     35,
+     54
+    ],
+    "osm_beside_general_km": 46,
+    "osm_beside_filled_km": 2290,
+    "only_general_km": 256,
+    "only_filled_km": 2750,
+    "not_told_apart_pct": 100,
+    "compared_km": 14700,
+    "same_pct": 67,
+    "within_10_pct": 86
+   },
+   "main": {
+    "roads_km": 43800,
+    "both_km": 13900,
+    "only_agency_km": 8380,
+    "only_osm_km": 11200,
+    "neither_km": 10400,
+    "pct": [
+     32,
+     19,
+     25,
+     24
+    ],
+    "osm_beside_general_km": 29,
+    "osm_beside_filled_km": 1940,
+    "only_general_km": 24,
+    "only_filled_km": 2510,
+    "not_told_apart_pct": 100,
+    "compared_km": 13800,
+    "same_pct": 70,
+    "within_10_pct": 89
+   }
+  },
+  "US-OH": {
+   "name": "Ohio",
+   "in": "US",
+   "all": {
+    "roads_km": 217000,
+    "both_km": 15100,
+    "only_agency_km": 8730,
+    "only_osm_km": 27300,
+    "neither_km": 166000,
+    "pct": [
+     7,
+     4,
+     13,
+     76
+    ],
+    "osm_beside_general_km": 5,
+    "osm_beside_filled_km": 4440,
+    "only_general_km": 7,
+    "only_filled_km": 3030,
+    "not_told_apart_pct": 75,
+    "compared_km": 15100,
+    "same_pct": 85,
+    "within_10_pct": 91
+   },
+   "main": {
+    "roads_km": 87300,
+    "both_km": 14700,
+    "only_agency_km": 7030,
+    "only_osm_km": 14200,
+    "neither_km": 51400,
+    "pct": [
+     17,
+     8,
+     16,
+     59
+    ],
+    "osm_beside_general_km": 5,
+    "osm_beside_filled_km": 118,
+    "only_general_km": 7,
+    "only_filled_km": 157,
+    "not_told_apart_pct": 80,
+    "compared_km": 14700,
+    "same_pct": 86,
+    "within_10_pct": 92
+   }
+  },
+  "US-NY": {
+   "name": "New York",
+   "in": "US",
+   "all": {
+    "roads_km": 213000,
+    "both_km": 29900,
+    "only_agency_km": 45200,
+    "only_osm_km": 14000,
+    "neither_km": 124000,
+    "pct": [
+     14,
+     21,
+     7,
+     58
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 2,
+    "only_general_km": 0,
+    "only_filled_km": 44,
+    "not_told_apart_pct": 100,
+    "compared_km": 29900,
+    "same_pct": 84,
+    "within_10_pct": 89
+   },
+   "main": {
+    "roads_km": 74900,
+    "both_km": 27000,
+    "only_agency_km": 29600,
+    "only_osm_km": 4590,
+    "neither_km": 13700,
+    "pct": [
+     36,
+     40,
+     6,
+     18
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 27000,
+    "same_pct": 84,
+    "within_10_pct": 89
+   }
+  },
+  "AU-NSW": {
+   "name": "New South Wales",
+   "in": "AU",
+   "all": {
+    "roads_km": 211000,
+    "both_km": 49300,
+    "only_agency_km": 16100,
+    "only_osm_km": 44900,
+    "neither_km": 101000,
+    "pct": [
+     23,
+     8,
+     21,
+     48
+    ],
+    "osm_beside_general_km": 43500,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 86100,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 1,
+    "compared_km": 49100,
+    "same_pct": 93,
+    "within_10_pct": 96
+   },
+   "main": {
+    "roads_km": 88600,
+    "both_km": 42100,
+    "only_agency_km": 6660,
+    "only_osm_km": 20100,
+    "neither_km": 19800,
+    "pct": [
+     47,
+     8,
+     23,
+     22
+    ],
+    "osm_beside_general_km": 19700,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 19400,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 0,
+    "compared_km": 41900,
+    "same_pct": 94,
+    "within_10_pct": 96
+   }
+  },
+  "CA-SK": {
+   "name": "Saskatchewan",
+   "in": "CA",
+   "all": {
+    "roads_km": 206000,
+    "both_km": 25100,
+    "only_agency_km": 9850,
+    "only_osm_km": 134000,
+    "neither_km": 36700,
+    "pct": [
+     12,
+     5,
+     65,
+     18
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 133000,
+    "only_general_km": 0,
+    "only_filled_km": 30800,
+    "not_told_apart_pct": 100,
+    "compared_km": 25100,
+    "same_pct": 89,
+    "within_10_pct": 97
+   },
+   "main": {
+    "roads_km": 39500,
+    "both_km": 20300,
+    "only_agency_km": 5590,
+    "only_osm_km": 10200,
+    "neither_km": 3410,
+    "pct": [
+     51,
+     14,
+     26,
+     9
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 10100,
+    "only_general_km": 0,
+    "only_filled_km": 2650,
+    "not_told_apart_pct": 100,
+    "compared_km": 20300,
+    "same_pct": 88,
+    "within_10_pct": 98
+   }
+  },
+  "US-WI": {
+   "name": "Wisconsin",
+   "in": "US",
+   "all": {
+    "roads_km": 204000,
+    "both_km": 12600,
+    "only_agency_km": 5070,
+    "only_osm_km": 18900,
+    "neither_km": 167000,
+    "pct": [
+     6,
+     3,
+     9,
+     82
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 793,
+    "only_general_km": 0,
+    "only_filled_km": 4040,
+    "not_told_apart_pct": 89,
+    "compared_km": 12600,
+    "same_pct": 84,
+    "within_10_pct": 86
+   },
+   "main": {
+    "roads_km": 65800,
+    "both_km": 12500,
+    "only_agency_km": 3290,
+    "only_osm_km": 11900,
+    "neither_km": 38000,
+    "pct": [
+     19,
+     5,
+     18,
+     58
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 744,
+    "only_general_km": 0,
+    "only_filled_km": 1630,
+    "not_told_apart_pct": 97,
+    "compared_km": 12500,
+    "same_pct": 84,
+    "within_10_pct": 86
+   }
+  },
+  "US-IA": {
+   "name": "Iowa",
+   "in": "US",
+   "all": {
+    "roads_km": 193000,
+    "both_km": 15300,
+    "only_agency_km": 12500,
+    "only_osm_km": 8340,
+    "neither_km": 157000,
+    "pct": [
+     8,
+     7,
+     4,
+     81
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 7890,
+    "only_general_km": 0,
+    "only_filled_km": 149000,
+    "not_told_apart_pct": 100,
+    "compared_km": 15300,
+    "same_pct": 80,
+    "within_10_pct": 91
+   },
+   "main": {
+    "roads_km": 68400,
+    "both_km": 15100,
+    "only_agency_km": 10000,
+    "only_osm_km": 5810,
+    "neither_km": 37500,
+    "pct": [
+     22,
+     15,
+     8,
+     55
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 5580,
+    "only_general_km": 0,
+    "only_filled_km": 37200,
+    "not_told_apart_pct": 100,
+    "compared_km": 15100,
+    "same_pct": 81,
+    "within_10_pct": 92
+   }
+  },
+  "US-AL": {
+   "name": "Alabama",
+   "in": "US",
+   "all": {
+    "roads_km": 185000,
+    "both_km": 14000,
+    "only_agency_km": 17600,
+    "only_osm_km": 7030,
+    "neither_km": 146000,
+    "pct": [
+     8,
+     9,
+     4,
+     79
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 1430,
+    "only_general_km": 0,
+    "only_filled_km": 1010,
+    "not_told_apart_pct": 100,
+    "compared_km": 14000,
+    "same_pct": 80,
+    "within_10_pct": 86
+   },
+   "main": {
+    "roads_km": 49900,
+    "both_km": 13800,
+    "only_agency_km": 11300,
+    "only_osm_km": 4550,
+    "neither_km": 20300,
+    "pct": [
+     28,
+     23,
+     9,
+     40
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 1430,
+    "only_general_km": 0,
+    "only_filled_km": 996,
+    "not_told_apart_pct": 100,
+    "compared_km": 13800,
+    "same_pct": 80,
+    "within_10_pct": 86
+   }
+  },
+  "US-TN": {
+   "name": "Tennessee",
+   "in": "US",
+   "all": {
+    "roads_km": 181000,
+    "both_km": 12500,
+    "only_agency_km": 58600,
+    "only_osm_km": 2270,
+    "neither_km": 108000,
+    "pct": [
+     7,
+     32,
+     1,
+     60
+    ],
+    "osm_beside_general_km": 4,
+    "osm_beside_filled_km": 4,
+    "only_general_km": 34,
+    "only_filled_km": 26,
+    "not_told_apart_pct": 22,
+    "compared_km": 12500,
+    "same_pct": 81,
+    "within_10_pct": 90
+   },
+   "main": {
+    "roads_km": 47500,
+    "both_km": 11500,
+    "only_agency_km": 29000,
+    "only_osm_km": 709,
+    "neither_km": 6390,
+    "pct": [
+     24,
+     61,
+     2,
+     13
+    ],
+    "osm_beside_general_km": 4,
+    "osm_beside_filled_km": 4,
+    "only_general_km": 31,
+    "only_filled_km": 25,
+    "not_told_apart_pct": 24,
+    "compared_km": 11500,
+    "same_pct": 82,
+    "within_10_pct": 90
+   }
+  },
+  "US-IN": {
+   "name": "Indiana",
+   "in": "US",
+   "all": {
+    "roads_km": 177000,
+    "both_km": 16300,
+    "only_agency_km": 49300,
+    "only_osm_km": 8340,
+    "neither_km": 103000,
+    "pct": [
+     9,
+     28,
+     5,
+     58
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 22,
+    "only_general_km": 7,
+    "only_filled_km": 425,
+    "not_told_apart_pct": 100,
+    "compared_km": 16300,
+    "same_pct": 72,
+    "within_10_pct": 84
+   },
+   "main": {
+    "roads_km": 48100,
+    "both_km": 14400,
+    "only_agency_km": 22200,
+    "only_osm_km": 2760,
+    "neither_km": 8720,
+    "pct": [
+     30,
+     46,
+     6,
+     18
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 9,
+    "only_general_km": 7,
+    "only_filled_km": 16,
+    "not_told_apart_pct": 100,
+    "compared_km": 14400,
+    "same_pct": 74,
+    "within_10_pct": 84
+   }
+  },
+  "US-CO": {
+   "name": "Colorado",
+   "in": "US",
+   "all": {
+    "roads_km": 174000,
+    "both_km": 10300,
+    "only_agency_km": 3440,
+    "only_osm_km": 19100,
+    "neither_km": 141000,
+    "pct": [
+     6,
+     2,
+     11,
+     81
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 10300,
+    "same_pct": 83,
+    "within_10_pct": 88
+   },
+   "main": {
+    "roads_km": 53100,
+    "both_km": 10300,
+    "only_agency_km": 3130,
+    "only_osm_km": 12800,
+    "neither_km": 26900,
+    "pct": [
+     19,
+     6,
+     24,
+     51
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 10300,
+    "same_pct": 83,
+    "within_10_pct": 88
+   }
+  },
+  "CA-QC": {
+   "name": "Québec",
+   "in": "CA",
+   "all": {
+    "roads_km": 171000,
+    "both_km": 42200,
+    "only_agency_km": 81400,
+    "only_osm_km": 5910,
+    "neither_km": 41800,
+    "pct": [
+     25,
+     48,
+     3,
+     24
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 2450,
+    "only_general_km": 0,
+    "only_filled_km": 8550,
+    "not_told_apart_pct": 97,
+    "compared_km": 42200,
+    "same_pct": 76,
+    "within_10_pct": 91
+   },
+   "main": {
+    "roads_km": 73100,
+    "both_km": 27300,
+    "only_agency_km": 28900,
+    "only_osm_km": 4400,
+    "neither_km": 12500,
+    "pct": [
+     37,
+     40,
+     6,
+     17
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 2160,
+    "only_general_km": 0,
+    "only_filled_km": 3670,
+    "not_told_apart_pct": 98,
+    "compared_km": 27200,
+    "same_pct": 81,
+    "within_10_pct": 91
+   }
+  },
+  "US-NM": {
+   "name": "New Mexico",
+   "in": "US",
+   "all": {
+    "roads_km": 171000,
+    "both_km": 6900,
+    "only_agency_km": 3550,
+    "only_osm_km": 10700,
+    "neither_km": 150000,
+    "pct": [
+     4,
+     2,
+     6,
+     88
+    ],
+    "osm_beside_general_km": 1,
+    "osm_beside_filled_km": 10,
+    "only_general_km": 0,
+    "only_filled_km": 33,
+    "not_told_apart_pct": 100,
+    "compared_km": 6900,
+    "same_pct": 87,
+    "within_10_pct": 92
+   },
+   "main": {
+    "roads_km": 37300,
+    "both_km": 6870,
+    "only_agency_km": 3300,
+    "only_osm_km": 7720,
+    "neither_km": 19500,
+    "pct": [
+     18,
+     9,
+     21,
+     52
+    ],
+    "osm_beside_general_km": 1,
+    "osm_beside_filled_km": 10,
+    "only_general_km": 0,
+    "only_filled_km": 31,
+    "not_told_apart_pct": 100,
+    "compared_km": 6870,
+    "same_pct": 87,
+    "within_10_pct": 92
+   }
+  },
+  "AU-VIC": {
+   "name": "Victoria",
+   "in": "AU",
+   "all": {
+    "roads_km": 169000,
+    "both_km": 60200,
+    "only_agency_km": 99600,
+    "only_osm_km": 1470,
+    "neither_km": 7440,
+    "pct": [
+     36,
+     59,
+     1,
+     4
+    ],
+    "osm_beside_general_km": 9,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 47,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 94,
+    "compared_km": 60100,
+    "same_pct": 91,
+    "within_10_pct": 94
+   },
+   "main": {
+    "roads_km": 50700,
+    "both_km": 32300,
+    "only_agency_km": 17200,
+    "only_osm_km": 415,
+    "neither_km": 794,
+    "pct": [
+     64,
+     34,
+     1,
+     1
+    ],
+    "osm_beside_general_km": 4,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 3,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 81,
+    "compared_km": 32300,
+    "same_pct": 89,
+    "within_10_pct": 92
+   }
+  },
+  "US-VA": {
+   "name": "Virginia",
+   "in": "US",
+   "all": {
+    "roads_km": 167000,
+    "both_km": 23200,
+    "only_agency_km": 27800,
+    "only_osm_km": 13100,
+    "neither_km": 103000,
+    "pct": [
+     14,
+     16,
+     8,
+     62
+    ],
+    "osm_beside_general_km": 7,
+    "osm_beside_filled_km": 1,
+    "only_general_km": 7,
+    "only_filled_km": 1,
+    "not_told_apart_pct": 100,
+    "compared_km": 23100,
+    "same_pct": 88,
+    "within_10_pct": 93
+   },
+   "main": {
+    "roads_km": 64900,
+    "both_km": 21400,
+    "only_agency_km": 15300,
+    "only_osm_km": 7490,
+    "neither_km": 20600,
+    "pct": [
+     33,
+     24,
+     11,
+     32
+    ],
+    "osm_beside_general_km": 7,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 4,
+    "only_filled_km": 1,
+    "not_told_apart_pct": 100,
+    "compared_km": 21400,
+    "same_pct": 88,
+    "within_10_pct": 92
+   }
+  },
+  "AU-WA": {
+   "name": "Western Australia",
+   "in": "AU",
+   "all": {
+    "roads_km": 167000,
+    "both_km": 25000,
+    "only_agency_km": 7790,
+    "only_osm_km": 28200,
+    "neither_km": 106000,
+    "pct": [
+     15,
+     5,
+     17,
+     63
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 0,
+    "compared_km": 25000,
+    "same_pct": 93,
+    "within_10_pct": 97
+   },
+   "main": {
+    "roads_km": 59200,
+    "both_km": 22900,
+    "only_agency_km": 4680,
+    "only_osm_km": 10100,
+    "neither_km": 21500,
+    "pct": [
+     39,
+     8,
+     17,
+     36
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 0,
+    "compared_km": 22900,
+    "same_pct": 94,
+    "within_10_pct": 97
+   }
+  },
+  "US-AR": {
+   "name": "Arkansas",
+   "in": "US",
+   "all": {
+    "roads_km": 164000,
+    "both_km": 4480,
+    "only_agency_km": 4430,
+    "only_osm_km": 4570,
+    "neither_km": 150000,
+    "pct": [
+     3,
+     2,
+     3,
+     92
+    ],
+    "osm_beside_general_km": 4,
+    "osm_beside_filled_km": 173,
+    "only_general_km": 1,
+    "only_filled_km": 293,
+    "not_told_apart_pct": 100,
+    "compared_km": 4470,
+    "same_pct": 86,
+    "within_10_pct": 95
+   },
+   "main": {
+    "roads_km": 43100,
+    "both_km": 4450,
+    "only_agency_km": 4120,
+    "only_osm_km": 3070,
+    "neither_km": 31400,
+    "pct": [
+     10,
+     10,
+     7,
+     73
+    ],
+    "osm_beside_general_km": 4,
+    "osm_beside_filled_km": 173,
+    "only_general_km": 1,
+    "only_filled_km": 277,
+    "not_told_apart_pct": 100,
+    "compared_km": 4450,
+    "same_pct": 86,
+    "within_10_pct": 95
+   }
+  },
+  "US-NE": {
+   "name": "Nebraska",
+   "in": "US",
+   "all": {
+    "roads_km": 163000,
+    "both_km": 18600,
+    "only_agency_km": 2600,
+    "only_osm_km": 120000,
+    "neither_km": 21100,
+    "pct": [
+     11,
+     2,
+     74,
+     13
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 37,
+    "only_general_km": 0,
+    "only_filled_km": 252,
+    "not_told_apart_pct": 100,
+    "compared_km": 18600,
+    "same_pct": 79,
+    "within_10_pct": 95
+   },
+   "main": {
+    "roads_km": 51100,
+    "both_km": 18100,
+    "only_agency_km": 1280,
+    "only_osm_km": 29100,
+    "neither_km": 2510,
+    "pct": [
+     35,
+     3,
+     57,
+     5
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 14,
+    "only_general_km": 0,
+    "only_filled_km": 81,
+    "not_told_apart_pct": 100,
+    "compared_km": 18100,
+    "same_pct": 79,
+    "within_10_pct": 95
+   }
+  },
+  "US-WA": {
+   "name": "Washington",
+   "in": "US",
+   "all": {
+    "roads_km": 155000,
+    "both_km": 15300,
+    "only_agency_km": 3530,
+    "only_osm_km": 28400,
+    "neither_km": 108000,
+    "pct": [
+     10,
+     2,
+     18,
+     70
+    ],
+    "osm_beside_general_km": 1910,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 5,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 15300,
+    "same_pct": 92,
+    "within_10_pct": 96
+   },
+   "main": {
+    "roads_km": 47500,
+    "both_km": 15100,
+    "only_agency_km": 2910,
+    "only_osm_km": 12300,
+    "neither_km": 17200,
+    "pct": [
+     32,
+     6,
+     26,
+     36
+    ],
+    "osm_beside_general_km": 20,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 3,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 15100,
+    "same_pct": 93,
+    "within_10_pct": 96
+   }
+  },
+  "US-MS": {
+   "name": "Mississippi",
+   "in": "US",
+   "all": {
+    "roads_km": 151000,
+    "both_km": 7530,
+    "only_agency_km": 4860,
+    "only_osm_km": 4290,
+    "neither_km": 134000,
+    "pct": [
+     5,
+     3,
+     3,
+     89
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 3,
+    "only_general_km": 5,
+    "only_filled_km": 38,
+    "not_told_apart_pct": 100,
+    "compared_km": 7530,
+    "same_pct": 92,
+    "within_10_pct": 93
+   },
+   "main": {
+    "roads_km": 40400,
+    "both_km": 7500,
+    "only_agency_km": 4430,
+    "only_osm_km": 3360,
+    "neither_km": 25100,
+    "pct": [
+     19,
+     11,
+     8,
+     62
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 3,
+    "only_general_km": 4,
+    "only_filled_km": 37,
+    "not_told_apart_pct": 100,
+    "compared_km": 7500,
+    "same_pct": 92,
+    "within_10_pct": 93
+   }
+  },
+  "US-KY": {
+   "name": "Kentucky",
+   "in": "US",
+   "all": {
+    "roads_km": 148000,
+    "both_km": 8390,
+    "only_agency_km": 29000,
+    "only_osm_km": 3510,
+    "neither_km": 107000,
+    "pct": [
+     6,
+     20,
+     2,
+     72
+    ],
+    "osm_beside_general_km": 273,
+    "osm_beside_filled_km": 234,
+    "only_general_km": 7910,
+    "only_filled_km": 6390,
+    "not_told_apart_pct": 78,
+    "compared_km": 8390,
+    "same_pct": 91,
+    "within_10_pct": 92
+   },
+   "main": {
+    "roads_km": 53200,
+    "both_km": 8120,
+    "only_agency_km": 27700,
+    "only_osm_km": 694,
+    "neither_km": 16700,
+    "pct": [
+     15,
+     52,
+     1,
+     32
+    ],
+    "osm_beside_general_km": 271,
+    "osm_beside_filled_km": 231,
+    "only_general_km": 7760,
+    "only_filled_km": 6270,
+    "not_told_apart_pct": 79,
+    "compared_km": 8120,
+    "same_pct": 91,
+    "within_10_pct": 92
+   }
+  },
+  "US-AZ": {
+   "name": "Arizona",
+   "in": "US",
+   "all": {
+    "roads_km": 147000,
+    "both_km": 17500,
+    "only_agency_km": 12900,
+    "only_osm_km": 30800,
+    "neither_km": 85300,
+    "pct": [
+     12,
+     9,
+     21,
+     58
+    ],
+    "osm_beside_general_km": 2980,
+    "osm_beside_filled_km": 23,
+    "only_general_km": 4300,
+    "only_filled_km": 138,
+    "not_told_apart_pct": 100,
+    "compared_km": 17500,
+    "same_pct": 82,
+    "within_10_pct": 88
+   },
+   "main": {
+    "roads_km": 44100,
+    "both_km": 16800,
+    "only_agency_km": 11800,
+    "only_osm_km": 3740,
+    "neither_km": 11800,
+    "pct": [
+     38,
+     27,
+     8,
+     27
+    ],
+    "osm_beside_general_km": 1680,
+    "osm_beside_filled_km": 22,
+    "only_general_km": 2570,
+    "only_filled_km": 138,
+    "not_told_apart_pct": 100,
+    "compared_km": 16800,
+    "same_pct": 85,
+    "within_10_pct": 90
+   }
+  },
+  "US-MT": {
+   "name": "Montana",
+   "in": "US",
+   "all": {
+    "roads_km": 145000,
+    "both_km": 6650,
+    "only_agency_km": 4040,
+    "only_osm_km": 3260,
+    "neither_km": 131000,
+    "pct": [
+     5,
+     3,
+     2,
+     90
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 6650,
+    "same_pct": 92,
+    "within_10_pct": 97
+   },
+   "main": {
+    "roads_km": 29000,
+    "both_km": 6650,
+    "only_agency_km": 3870,
+    "only_osm_km": 2560,
+    "neither_km": 15900,
+    "pct": [
+     23,
+     13,
+     9,
+     55
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 6650,
+    "same_pct": 92,
+    "within_10_pct": 97
+   }
+  },
+  "US-SC": {
+   "name": "South Carolina",
+   "in": "US",
+   "all": {
+    "roads_km": 145000,
+    "both_km": 6160,
+    "only_agency_km": 4760,
+    "only_osm_km": 9500,
+    "neither_km": 124000,
+    "pct": [
+     4,
+     3,
+     7,
+     86
+    ],
+    "osm_beside_general_km": 11,
+    "osm_beside_filled_km": 1,
+    "only_general_km": 105,
+    "only_filled_km": 29,
+    "not_told_apart_pct": 100,
+    "compared_km": 6160,
+    "same_pct": 85,
+    "within_10_pct": 90
+   },
+   "main": {
+    "roads_km": 43300,
+    "both_km": 6140,
+    "only_agency_km": 4380,
+    "only_osm_km": 6700,
+    "neither_km": 26000,
+    "pct": [
+     14,
+     10,
+     16,
+     60
+    ],
+    "osm_beside_general_km": 6,
+    "osm_beside_filled_km": 1,
+    "only_general_km": 14,
+    "only_filled_km": 6,
+    "not_told_apart_pct": 100,
+    "compared_km": 6130,
+    "same_pct": 85,
+    "within_10_pct": 90
+   }
+  },
+  "US-LA": {
+   "name": "Louisiana",
+   "in": "US",
+   "all": {
+    "roads_km": 141000,
+    "both_km": 5910,
+    "only_agency_km": 4590,
+    "only_osm_km": 18100,
+    "neither_km": 112000,
+    "pct": [
+     4,
+     3,
+     13,
+     80
+    ],
+    "osm_beside_general_km": 3380,
+    "osm_beside_filled_km": 2450,
+    "only_general_km": 3670,
+    "only_filled_km": 13200,
+    "not_told_apart_pct": 100,
+    "compared_km": 5910,
+    "same_pct": 68,
+    "within_10_pct": 76
+   },
+   "main": {
+    "roads_km": 39900,
+    "both_km": 5820,
+    "only_agency_km": 4360,
+    "only_osm_km": 8330,
+    "neither_km": 21400,
+    "pct": [
+     15,
+     11,
+     21,
+     53
+    ],
+    "osm_beside_general_km": 3330,
+    "osm_beside_filled_km": 2400,
+    "only_general_km": 3510,
+    "only_filled_km": 12900,
+    "not_told_apart_pct": 100,
+    "compared_km": 5820,
+    "same_pct": 69,
+    "within_10_pct": 76
+   }
+  },
+  "US-SD": {
+   "name": "South Dakota",
+   "in": "US",
+   "all": {
+    "roads_km": 128000,
+    "both_km": 6650,
+    "only_agency_km": 28400,
+    "only_osm_km": 1460,
+    "neither_km": 91400,
+    "pct": [
+     5,
+     22,
+     1,
+     72
+    ],
+    "osm_beside_general_km": 7,
+    "osm_beside_filled_km": 432,
+    "only_general_km": 170,
+    "only_filled_km": 10100,
+    "not_told_apart_pct": 100,
+    "compared_km": 6650,
+    "same_pct": 90,
+    "within_10_pct": 93
+   },
+   "main": {
+    "roads_km": 38700,
+    "both_km": 6310,
+    "only_agency_km": 16700,
+    "only_osm_km": 845,
+    "neither_km": 14800,
+    "pct": [
+     17,
+     43,
+     2,
+     38
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 416,
+    "only_general_km": 4,
+    "only_filled_km": 6000,
+    "not_told_apart_pct": 100,
+    "compared_km": 6310,
+    "same_pct": 90,
+    "within_10_pct": 93
+   }
+  },
+  "CA-BC": {
+   "name": "British Columbia",
+   "in": "CA",
+   "all": {
+    "roads_km": 123000,
+    "both_km": 1100,
+    "only_agency_km": 447,
+    "only_osm_km": 24500,
+    "neither_km": 96700,
+    "pct": [
+     1,
+     0,
+     20,
+     79
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 594,
+    "only_general_km": 0,
+    "only_filled_km": 1550,
+    "not_told_apart_pct": 100,
+    "compared_km": 1100,
+    "same_pct": 82,
+    "within_10_pct": 92
+   },
+   "main": {
+    "roads_km": 34500,
+    "both_km": 1070,
+    "only_agency_km": 360,
+    "only_osm_km": 17600,
+    "neither_km": 15500,
+    "pct": [
+     3,
+     1,
+     51,
+     45
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 186,
+    "only_general_km": 0,
+    "only_filled_km": 190,
+    "not_told_apart_pct": 100,
+    "compared_km": 1070,
+    "same_pct": 83,
+    "within_10_pct": 93
+   }
+  },
+  "US-OR": {
+   "name": "Oregon",
+   "in": "US",
+   "all": {
+    "roads_km": 123000,
+    "both_km": 11400,
+    "only_agency_km": 7740,
+    "only_osm_km": 9340,
+    "neither_km": 94000,
+    "pct": [
+     9,
+     6,
+     8,
+     77
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 11400,
+    "same_pct": 87,
+    "within_10_pct": 92
+   },
+   "main": {
+    "roads_km": 49200,
+    "both_km": 11400,
+    "only_agency_km": 7370,
+    "only_osm_km": 4030,
+    "neither_km": 26500,
+    "pct": [
+     23,
+     15,
+     8,
+     54
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 11400,
+    "same_pct": 87,
+    "within_10_pct": 92
+   }
+  },
+  "US-ND": {
+   "name": "North Dakota",
+   "in": "US",
+   "all": {
+    "roads_km": 114000,
+    "both_km": 7900,
+    "only_agency_km": 2750,
+    "only_osm_km": 6620,
+    "neither_km": 96900,
+    "pct": [
+     7,
+     2,
+     6,
+     85
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 1,
+    "only_general_km": 0,
+    "only_filled_km": 33,
+    "not_told_apart_pct": 100,
+    "compared_km": 7900,
+    "same_pct": 95,
+    "within_10_pct": 96
+   },
+   "main": {
+    "roads_km": 38400,
+    "both_km": 7900,
+    "only_agency_km": 2500,
+    "only_osm_km": 5840,
+    "neither_km": 22100,
+    "pct": [
+     21,
+     6,
+     15,
+     58
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 1,
+    "only_general_km": 0,
+    "only_filled_km": 3,
+    "not_told_apart_pct": 100,
+    "compared_km": 7900,
+    "same_pct": 95,
+    "within_10_pct": 96
+   }
+  },
+  "US-ID": {
+   "name": "Idaho",
+   "in": "US",
+   "all": {
+    "roads_km": 113000,
+    "both_km": 6650,
+    "only_agency_km": 4700,
+    "only_osm_km": 3880,
+    "neither_km": 97800,
+    "pct": [
+     6,
+     4,
+     3,
+     87
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 864,
+    "only_general_km": 0,
+    "only_filled_km": 2980,
+    "not_told_apart_pct": 100,
+    "compared_km": 6650,
+    "same_pct": 90,
+    "within_10_pct": 95
+   },
+   "main": {
+    "roads_km": 23800,
+    "both_km": 6570,
+    "only_agency_km": 4120,
+    "only_osm_km": 2000,
+    "neither_km": 11100,
+    "pct": [
+     28,
+     17,
+     8,
+     47
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 218,
+    "only_general_km": 0,
+    "only_filled_km": 206,
+    "not_told_apart_pct": 100,
+    "compared_km": 6570,
+    "same_pct": 90,
+    "within_10_pct": 95
+   }
+  },
+  "US-WV": {
+   "name": "West Virginia",
+   "in": "US",
+   "all": {
+    "roads_km": 79300,
+    "both_km": 3590,
+    "only_agency_km": 3410,
+    "only_osm_km": 2660,
+    "neither_km": 69600,
+    "pct": [
+     5,
+     4,
+     3,
+     88
+    ],
+    "osm_beside_general_km": 79,
+    "osm_beside_filled_km": 1,
+    "only_general_km": 442,
+    "only_filled_km": 61,
+    "not_told_apart_pct": 100,
+    "compared_km": 3590,
+    "same_pct": 86,
+    "within_10_pct": 89
+   },
+   "main": {
+    "roads_km": 24900,
+    "both_km": 3570,
+    "only_agency_km": 3100,
+    "only_osm_km": 1710,
+    "neither_km": 16500,
+    "pct": [
+     14,
+     13,
+     7,
+     66
+    ],
+    "osm_beside_general_km": 79,
+    "osm_beside_filled_km": 1,
+    "only_general_km": 418,
+    "only_filled_km": 30,
+    "not_told_apart_pct": 100,
+    "compared_km": 3570,
+    "same_pct": 86,
+    "within_10_pct": 89
+   }
+  },
+  "US-UT": {
+   "name": "Utah",
+   "in": "US",
+   "all": {
+    "roads_km": 78700,
+    "both_km": 9550,
+    "only_agency_km": 3930,
+    "only_osm_km": 8800,
+    "neither_km": 56400,
+    "pct": [
+     12,
+     5,
+     11,
+     72
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 9550,
+    "same_pct": 85,
+    "within_10_pct": 93
+   },
+   "main": {
+    "roads_km": 25600,
+    "both_km": 9350,
+    "only_agency_km": 3630,
+    "only_osm_km": 3920,
+    "neither_km": 8750,
+    "pct": [
+     37,
+     14,
+     15,
+     34
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 9350,
+    "same_pct": 85,
+    "within_10_pct": 93
+   }
+  },
+  "US-NJ": {
+   "name": "New Jersey",
+   "in": "US",
+   "all": {
+    "roads_km": 74800,
+    "both_km": 6680,
+    "only_agency_km": 4810,
+    "only_osm_km": 11300,
+    "neither_km": 52000,
+    "pct": [
+     9,
+     6,
+     15,
+     70
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 9,
+    "only_general_km": 0,
+    "only_filled_km": 116,
+    "not_told_apart_pct": 100,
+    "compared_km": 6680,
+    "same_pct": 87,
+    "within_10_pct": 93
+   },
+   "main": {
+    "roads_km": 25600,
+    "both_km": 6610,
+    "only_agency_km": 4510,
+    "only_osm_km": 4540,
+    "neither_km": 9940,
+    "pct": [
+     26,
+     17,
+     18,
+     39
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 5,
+    "not_told_apart_pct": 100,
+    "compared_km": 6600,
+    "same_pct": 87,
+    "within_10_pct": 93
+   }
+  },
+  "US-WY": {
+   "name": "Wyoming",
+   "in": "US",
+   "all": {
+    "roads_km": 72400,
+    "both_km": 5160,
+    "only_agency_km": 5310,
+    "only_osm_km": 5140,
+    "neither_km": 56700,
+    "pct": [
+     7,
+     7,
+     7,
+     79
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 85,
+    "only_general_km": 0,
+    "only_filled_km": 43,
+    "not_told_apart_pct": 100,
+    "compared_km": 5160,
+    "same_pct": 81,
+    "within_10_pct": 94
+   },
+   "main": {
+    "roads_km": 21500,
+    "both_km": 5140,
+    "only_agency_km": 5150,
+    "only_osm_km": 3400,
+    "neither_km": 7790,
+    "pct": [
+     24,
+     24,
+     16,
+     36
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 85,
+    "only_general_km": 0,
+    "only_filled_km": 42,
+    "not_told_apart_pct": 100,
+    "compared_km": 5140,
+    "same_pct": 81,
+    "within_10_pct": 95
+   }
+  },
+  "US-MA": {
+   "name": "Massachusetts",
+   "in": "US",
+   "all": {
+    "roads_km": 68300,
+    "both_km": 11500,
+    "only_agency_km": 12600,
+    "only_osm_km": 3990,
+    "neither_km": 40300,
+    "pct": [
+     17,
+     18,
+     6,
+     59
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 34,
+    "compared_km": 11500,
+    "same_pct": 73,
+    "within_10_pct": 90
+   },
+   "main": {
+    "roads_km": 23800,
+    "both_km": 9930,
+    "only_agency_km": 9440,
+    "only_osm_km": 776,
+    "neither_km": 3680,
+    "pct": [
+     42,
+     40,
+     3,
+     15
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 42,
+    "compared_km": 9900,
+    "same_pct": 70,
+    "within_10_pct": 89
+   }
+  },
+  "US-MD": {
+   "name": "Maryland",
+   "in": "US",
+   "all": {
+    "roads_km": 67200,
+    "both_km": 6940,
+    "only_agency_km": 1530,
+    "only_osm_km": 13400,
+    "neither_km": 45400,
+    "pct": [
+     10,
+     2,
+     20,
+     68
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 18,
+    "only_general_km": 0,
+    "only_filled_km": 83,
+    "not_told_apart_pct": 100,
+    "compared_km": 6940,
+    "same_pct": 87,
+    "within_10_pct": 93
+   },
+   "main": {
+    "roads_km": 24900,
+    "both_km": 6840,
+    "only_agency_km": 1340,
+    "only_osm_km": 8430,
+    "neither_km": 8280,
+    "pct": [
+     28,
+     5,
+     34,
+     33
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 8,
+    "only_general_km": 0,
+    "only_filled_km": 12,
+    "not_told_apart_pct": 100,
+    "compared_km": 6840,
+    "same_pct": 87,
+    "within_10_pct": 93
+   }
+  },
+  "US-NV": {
+   "name": "Nevada",
+   "in": "US",
+   "all": {
+    "roads_km": 66300,
+    "both_km": 6660,
+    "only_agency_km": 1400,
+    "only_osm_km": 7850,
+    "neither_km": 50400,
+    "pct": [
+     10,
+     2,
+     12,
+     76
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 17,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 6660,
+    "same_pct": 82,
+    "within_10_pct": 89
+   },
+   "main": {
+    "roads_km": 20900,
+    "both_km": 6610,
+    "only_agency_km": 1250,
+    "only_osm_km": 5680,
+    "neither_km": 7390,
+    "pct": [
+     32,
+     6,
+     27,
+     35
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 15,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 6610,
+    "same_pct": 82,
+    "within_10_pct": 89
+   }
+  },
+  "US-ME": {
+   "name": "Maine",
+   "in": "US",
+   "all": {
+    "roads_km": 60400,
+    "both_km": 4140,
+    "only_agency_km": 6750,
+    "only_osm_km": 5330,
+    "neither_km": 44100,
+    "pct": [
+     7,
+     11,
+     9,
+     73
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 2,
+    "only_general_km": 0,
+    "only_filled_km": 12,
+    "not_told_apart_pct": 99,
+    "compared_km": 4140,
+    "same_pct": 80,
+    "within_10_pct": 93
+   },
+   "main": {
+    "roads_km": 15900,
+    "both_km": 4110,
+    "only_agency_km": 6480,
+    "only_osm_km": 1830,
+    "neither_km": 3450,
+    "pct": [
+     26,
+     41,
+     11,
+     22
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 2,
+    "only_general_km": 0,
+    "only_filled_km": 6,
+    "not_told_apart_pct": 99,
+    "compared_km": 4100,
+    "same_pct": 80,
+    "within_10_pct": 94
+   }
+  },
+  "US-CT": {
+   "name": "Connecticut",
+   "in": "US",
+   "all": {
+    "roads_km": 39700,
+    "both_km": 2580,
+    "only_agency_km": 2230,
+    "only_osm_km": 4920,
+    "neither_km": 30000,
+    "pct": [
+     7,
+     6,
+     12,
+     75
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 2580,
+    "same_pct": 90,
+    "within_10_pct": 96
+   },
+   "main": {
+    "roads_km": 13200,
+    "both_km": 2570,
+    "only_agency_km": 2180,
+    "only_osm_km": 2200,
+    "neither_km": 6200,
+    "pct": [
+     19,
+     17,
+     17,
+     47
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 2570,
+    "same_pct": 90,
+    "within_10_pct": 96
+   }
+  },
+  "CA-NB": {
+   "name": "New Brunswick",
+   "in": "CA",
+   "all": {
+    "roads_km": 35000,
+    "both_km": 6020,
+    "only_agency_km": 11900,
+    "only_osm_km": 695,
+    "neither_km": 16400,
+    "pct": [
+     17,
+     34,
+     2,
+     47
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 16,
+    "compared_km": 6020,
+    "same_pct": 92,
+    "within_10_pct": 96
+   },
+   "main": {
+    "roads_km": 15700,
+    "both_km": 5550,
+    "only_agency_km": 8630,
+    "only_osm_km": 115,
+    "neither_km": 1450,
+    "pct": [
+     35,
+     55,
+     1,
+     9
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 9,
+    "compared_km": 5550,
+    "same_pct": 92,
+    "within_10_pct": 96
+   }
+  },
+  "CA-NS": {
+   "name": "Nova Scotia",
+   "in": "CA",
+   "all": {
+    "roads_km": 34200,
+    "both_km": 1450,
+    "only_agency_km": 925,
+    "only_osm_km": 4480,
+    "neither_km": 27400,
+    "pct": [
+     4,
+     3,
+     13,
+     80
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 872,
+    "only_general_km": 0,
+    "only_filled_km": 1340,
+    "not_told_apart_pct": 91,
+    "compared_km": 1450,
+    "same_pct": 87,
+    "within_10_pct": 95
+   },
+   "main": {
+    "roads_km": 13200,
+    "both_km": 1160,
+    "only_agency_km": 650,
+    "only_osm_km": 3250,
+    "neither_km": 8150,
+    "pct": [
+     9,
+     5,
+     24,
+     62
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 36,
+    "only_general_km": 0,
+    "only_filled_km": 75,
+    "not_told_apart_pct": 99,
+    "compared_km": 1160,
+    "same_pct": 89,
+    "within_10_pct": 95
+   }
+  },
+  "US-NH": {
+   "name": "New Hampshire",
+   "in": "US",
+   "all": {
+    "roads_km": 32800,
+    "both_km": 2590,
+    "only_agency_km": 551,
+    "only_osm_km": 9010,
+    "neither_km": 20600,
+    "pct": [
+     8,
+     2,
+     27,
+     63
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 99,
+    "compared_km": 2590,
+    "same_pct": 85,
+    "within_10_pct": 90
+   },
+   "main": {
+    "roads_km": 9830,
+    "both_km": 2560,
+    "only_agency_km": 482,
+    "only_osm_km": 4680,
+    "neither_km": 2110,
+    "pct": [
+     26,
+     5,
+     48,
+     21
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 2560,
+    "same_pct": 85,
+    "within_10_pct": 90
+   }
+  },
+  "US-VT": {
+   "name": "Vermont",
+   "in": "US",
+   "all": {
+    "roads_km": 27600,
+    "both_km": 1640,
+    "only_agency_km": 739,
+    "only_osm_km": 3130,
+    "neither_km": 22100,
+    "pct": [
+     6,
+     3,
+     11,
+     80
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 1640,
+    "same_pct": 89,
+    "within_10_pct": 92
+   },
+   "main": {
+    "roads_km": 8440,
+    "both_km": 1620,
+    "only_agency_km": 669,
+    "only_osm_km": 2040,
+    "neither_km": 4110,
+    "pct": [
+     19,
+     8,
+     24,
+     49
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 1620,
+    "same_pct": 89,
+    "within_10_pct": 92
+   }
+  },
+  "US-AK": {
+   "name": "Alaska",
+   "in": "US",
+   "all": {
+    "roads_km": 26900,
+    "both_km": 3870,
+    "only_agency_km": 1240,
+    "only_osm_km": 2020,
+    "neither_km": 19700,
+    "pct": [
+     14,
+     5,
+     8,
+     73
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 3870,
+    "same_pct": 93,
+    "within_10_pct": 94
+   },
+   "main": {
+    "roads_km": 9650,
+    "both_km": 3850,
+    "only_agency_km": 1130,
+    "only_osm_km": 1250,
+    "neither_km": 3420,
+    "pct": [
+     40,
+     12,
+     13,
+     35
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 3850,
+    "same_pct": 93,
+    "within_10_pct": 94
+   }
+  },
+  "AU-TAS": {
+   "name": "Tasmania",
+   "in": "AU",
+   "all": {
+    "roads_km": 24900,
+    "both_km": 262,
+    "only_agency_km": 554,
+    "only_osm_km": 6210,
+    "neither_km": 17800,
+    "pct": [
+     1,
+     2,
+     25,
+     72
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 18,
+    "only_general_km": 0,
+    "only_filled_km": 179,
+    "not_told_apart_pct": 100,
+    "compared_km": 261,
+    "same_pct": 86,
+    "within_10_pct": 91
+   },
+   "main": {
+    "roads_km": 10100,
+    "both_km": 220,
+    "only_agency_km": 202,
+    "only_osm_km": 4370,
+    "neither_km": 5290,
+    "pct": [
+     2,
+     2,
+     43,
+     53
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 10,
+    "only_general_km": 0,
+    "only_filled_km": 80,
+    "not_told_apart_pct": 100,
+    "compared_km": 219,
+    "same_pct": 85,
+    "within_10_pct": 89
+   }
+  },
+  "US-DE": {
+   "name": "Delaware",
+   "in": "US",
+   "all": {
+    "roads_km": 14300,
+    "both_km": 1290,
+    "only_agency_km": 567,
+    "only_osm_km": 2080,
+    "neither_km": 10400,
+    "pct": [
+     9,
+     4,
+     14,
+     73
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 3,
+    "only_general_km": 0,
+    "only_filled_km": 38,
+    "not_told_apart_pct": 100,
+    "compared_km": 1290,
+    "same_pct": 86,
+    "within_10_pct": 94
+   },
+   "main": {
+    "roads_km": 6550,
+    "both_km": 1280,
+    "only_agency_km": 543,
+    "only_osm_km": 1650,
+    "neither_km": 3070,
+    "pct": [
+     20,
+     8,
+     25,
+     47
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 2,
+    "not_told_apart_pct": 100,
+    "compared_km": 1280,
+    "same_pct": 86,
+    "within_10_pct": 94
+   }
+  },
+  "US-HI": {
+   "name": "Hawaii",
+   "in": "US",
+   "all": {
+    "roads_km": 11100,
+    "both_km": 1810,
+    "only_agency_km": 1390,
+    "only_osm_km": 840,
+    "neither_km": 7090,
+    "pct": [
+     16,
+     12,
+     8,
+     64
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 1810,
+    "same_pct": 72,
+    "within_10_pct": 77
+   },
+   "main": {
+    "roads_km": 4060,
+    "both_km": 1780,
+    "only_agency_km": 1230,
+    "only_osm_km": 288,
+    "neither_km": 762,
+    "pct": [
+     44,
+     30,
+     7,
+     19
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 0,
+    "not_told_apart_pct": 100,
+    "compared_km": 1780,
+    "same_pct": 71,
+    "within_10_pct": 77
+   }
+  },
+  "US-RI": {
+   "name": "Rhode Island",
+   "in": "US",
+   "all": {
+    "roads_km": 10500,
+    "both_km": 849,
+    "only_agency_km": 2390,
+    "only_osm_km": 525,
+    "neither_km": 6750,
+    "pct": [
+     8,
+     23,
+     5,
+     64
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 6,
+    "only_general_km": 0,
+    "only_filled_km": 33,
+    "not_told_apart_pct": 100,
+    "compared_km": 849,
+    "same_pct": 80,
+    "within_10_pct": 89
+   },
+   "main": {
+    "roads_km": 3860,
+    "both_km": 832,
+    "only_agency_km": 2310,
+    "only_osm_km": 145,
+    "neither_km": 573,
+    "pct": [
+     21,
+     60,
+     4,
+     15
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 6,
+    "only_general_km": 0,
+    "only_filled_km": 27,
+    "not_told_apart_pct": 100,
+    "compared_km": 832,
+    "same_pct": 80,
+    "within_10_pct": 89
+   }
+  },
+  "CA-YT": {
+   "name": "Yukon",
+   "in": "CA",
+   "all": {
+    "roads_km": 7360,
+    "both_km": 79,
+    "only_agency_km": 29,
+    "only_osm_km": 3330,
+    "neither_km": 3920,
+    "pct": [
+     1,
+     1,
+     45,
+     53
+    ],
+    "osm_beside_general_km": 78,
+    "osm_beside_filled_km": 4,
+    "only_general_km": 151,
+    "only_filled_km": 42,
+    "not_told_apart_pct": 100,
+    "compared_km": 79
+   },
+   "main": {
+    "roads_km": 3920,
+    "both_km": 45,
+    "only_agency_km": 6,
+    "only_osm_km": 3180,
+    "neither_km": 686,
+    "pct": [
+     1,
+     0,
+     81,
+     18
+    ],
+    "osm_beside_general_km": 19,
+    "osm_beside_filled_km": 1,
+    "only_general_km": 9,
+    "only_filled_km": 1,
+    "not_told_apart_pct": 100,
+    "compared_km": 45
+   }
+  },
+  "CA-PE": {
+   "name": "Prince Edward Island",
+   "in": "CA",
+   "all": {
+    "roads_km": 6770,
+    "both_km": 811,
+    "only_agency_km": 4110,
+    "only_osm_km": 28,
+    "neither_km": 1820,
+    "pct": [
+     12,
+     61,
+     0,
+     27
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 1,
+    "only_general_km": 0,
+    "only_filled_km": 979,
+    "not_told_apart_pct": 100,
+    "compared_km": 810,
+    "same_pct": 84,
+    "within_10_pct": 93
+   },
+   "main": {
+    "roads_km": 3240,
+    "both_km": 662,
+    "only_agency_km": 2550,
+    "only_osm_km": 3,
+    "neither_km": 24,
+    "pct": [
+     20,
+     79,
+     0,
+     1
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 0,
+    "only_general_km": 0,
+    "only_filled_km": 22,
+    "not_told_apart_pct": 100,
+    "compared_km": 661,
+    "same_pct": 85,
+    "within_10_pct": 93
+   }
+  },
+  "US-DC": {
+   "name": "District of Columbia",
+   "in": "US",
+   "all": {
+    "roads_km": 1860,
+    "both_km": 299,
+    "only_agency_km": 132,
+    "only_osm_km": 360,
+    "neither_km": 1070,
+    "pct": [
+     16,
+     7,
+     19,
+     58
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 28,
+    "only_general_km": 0,
+    "only_filled_km": 27,
+    "not_told_apart_pct": 100,
+    "compared_km": 299,
+    "same_pct": 73,
+    "within_10_pct": 90
+   },
+   "main": {
+    "roads_km": 827,
+    "both_km": 296,
+    "only_agency_km": 121,
+    "only_osm_km": 214,
+    "neither_km": 196,
+    "pct": [
+     36,
+     14,
+     26,
+     24
+    ],
+    "osm_beside_general_km": 0,
+    "osm_beside_filled_km": 24,
+    "only_general_km": 0,
+    "only_filled_km": 21,
+    "not_told_apart_pct": 100,
+    "compared_km": 296,
+    "same_pct": 73,
+    "within_10_pct": 90
+   }
+  }
+ }
+}

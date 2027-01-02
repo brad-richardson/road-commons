@@ -1,0 +1,66 @@
+# Aveyron, limits on all of the département's roads, a line per direction, with the towns they pass through.
+# robots.txt closes the file to scripts, so a person downloaded it at the `by_hand` page into raw/fr_aveyron_vitesse/by_hand/ (2026-12-23). It is byte for byte the file that we held before.
+id: fr_aveyron_vitesse
+
+fetch:
+  method: file
+  by_hand: https://opendata.aveyron.fr/explore/dataset/limitations-de-vitesse-du-departement-aveyron/
+  files:
+    limitations.geojson: "file://$RST_DATA/raw/fr_aveyron_vitesse/by_hand/*.geojson"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://opendata.aveyron.fr/explore/dataset/limitations-de-vitesse-du-departement-aveyron/", says: ['ETALAB-Licence-Ouverte-v2.0.pdf', 'limitations-de-vitesse-du-departement-aveyron']}
+
+# No id from the publisher: road, direction, metres and limit, with the longitude of the publisher's own point on the line.
+read: >-
+  select * exclude geom, geom as line, concat_ws(':', route, sens, cumuld, cumulf, "limit", agglo, limit_spec, printf('%.6f', (geo_point_2d->>'lon')::double)) as id
+  from ST_Read('{dir}/limitations.geojson')
+
+columns:
+  source_record_id: id
+  road_ref: "regexp_replace(route, '^12_', '')"
+  route_id: route
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  # The field `sens` (direction) has 1 or 2, a row for each; which way that is, the publisher does not say. What we found: 1 seems to run with increasing metres. The code is in `extra`.
+  direction: "case when sens in (1, 2) then 'one_way' else 'unknown' end"
+  length_source_m: cumulf::double - cumuld::double
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  sens_code: sens
+  town: agglo
+  order: num_arrete
+  other_limit: limit_spec                 # for lorries (PL), rain or a season, such as "30 PL>12T"
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce("limit"::int not in (20, 30, 50, 80, 90, 110, 130), false)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: '"limit"'
+    # Rows with the number of an order (num_arrete) are posted. For the others the file does not say. 50 in a named town without an order is
+    # most likely the general limit (road code, R413-3): `general_limit_likely`. An empty field proves nothing: 30 in a town often has no order either.
+    basis: >-
+      case when num_arrete is not null then 'posted' else 'unknown' end
+    valid_range: [5, 130]
+    other_limits: true
+    flags:
+      general_limit_likely: num_arrete is null and "limit" = '50' and agglo is not null
+
+areas: {FR-12: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/limitations.geojson')) where (p->>'limit') is not null"
+
+sample:
+  against: the same file read as JSON, not with GDAL (one download by hand; the portal has no second copy open to scripts)
+  max_offset_m: 0.05
+  sql: >-
+    select concat_ws(':', (f->'properties'->>'route'), (f->'properties'->>'sens'), (f->'properties'->>'cumuld'), (f->'properties'->>'cumulf'), (f->'properties'->>'limit'), (f->'properties'->>'agglo'), (f->'properties'->>'limit_spec'), printf('%.6f', (f->'properties'->'geo_point_2d'->>'lon')::double)) as id, (f->'properties'->>'limit'), ST_GeomFromGeoJSON(f->'geometry')
+    from (select unnest(json_extract(content, '$.features[*]')) as f from read_text('{dir}/limitations.geojson')) where id in ({ids})

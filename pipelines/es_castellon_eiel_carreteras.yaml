@@ -1,0 +1,52 @@
+# Castellón province, roads by the survey of local infrastructure (EIEL) of the provincial council, phase of 2024: width and surface.
+# Nearly all rows are bituminous (1,205 of 1,227). A row is a road within one municipality.
+# What the survey means by ANCHO was not found, so it is `width_unspecified_m`. Against the region's road catalogue (es_vc_catalogo_viario, 277 stretches of the same number) it is 1.8 m more on average on roads with two lanes, 9 m where that has 6: so it is most likely the whole road with its shoulders.
+# The longitud of the file is km. Lines of the council's own roads come from its own road map ("gvsigroads").
+id: es_castellon_eiel_carreteras
+
+fetch:
+  method: file
+  by_hand: https://datosabiertos.dipcas.es/explore/dataset/carreteras0/
+  files:
+    roads.geojson: "file://$RST_DATA/raw/es_castellon_eiel_carreteras/by_hand/carreteras0.geojson"
+
+licence_evidence:                         # the page's label is "CC BY" without a version; the link stands in its own record, whose creator is the publisher
+  dataset_page.html: {url: "https://datosabiertos.dipcas.es/explore/dataset/carreteras0/", says: ['"license": "https://creativecommons.org/licenses/by/4.0/"']}
+
+read: "select * exclude geom, geom::geometry as line from ST_Read('{dir}/roads.geojson')"
+
+columns:
+  source_record_id: globalid
+  road_ref: "case when regexp_matches(codigo_carret, '^[A-Z]{1,2}-[0-9]') then codigo_carret end"
+  route_id: codigo_carret
+  route_from: pk_inicial
+  route_to: pk_final
+  direction: "'unknown'"
+  functional_class: "case titular when 'ES' then 'state' when 'CA' then 'regional' when 'PR' then 'provincial' when 'MU' then 'municipal' end"
+  functional_class_original: titular
+  length_source_m: longitud * 1000
+  year: fase
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      width_unspecified_m: {value: ancho, unit: m, valid_range: [2, 60]}
+      surface: {value: firme, codes: {MB: asphalt, RA: chipseal, HR: concrete, MC: gravel, AD: paving_stones, TI: dirt, OT: other}}
+    extra:
+      municipality_code: cod_mun
+      condition: "case estado when 'B' then 'good' when 'R' then 'fair' when 'M' then 'poor' end"
+      line_from: fuente
+
+areas: {ES-VC: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  road_attributes:
+    rows: &n "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/roads.geojson')) where p->>'ancho' is not null"
+    values: {width_unspecified_m: *n, surface: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/roads.geojson')) where p->>'firme' is not null"}
+
+sample:
+  against: the same file read as JSON, not with GDAL (one download by hand)
+  max_offset_m: 0.05
+  sql: >-
+    select f->'properties'->>'globalid', concat_ws('; ', 'width_unspecified=' || (f->'properties'->>'ancho'), 'surface=' || (f->'properties'->>'firme')), ST_GeomFromGeoJSON(f->'geometry') from (select unnest(json_extract(content, '$.features[*]')) as f from read_text('{dir}/roads.geojson')) where f->'properties'->>'globalid' in ({ids})

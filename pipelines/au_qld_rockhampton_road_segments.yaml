@@ -1,0 +1,44 @@
+# Rockhampton Region, Queensland, surface and width of the council's road assets, on the center line. A third of the rows (22 km) have neither. Where the kind of surface is empty, the column Sealed (Y or N) still says paved or unpaved: 113 rows, 36 km. "Seal" beside "Asphalt" is the sprayed seal of Australian roads, so chip seal; "Natural" is the ground as it is.
+# The set also has highways, fire trails and a few private roads, and no column tells them apart. Compiled from surveys, plans, pictures and local knowledge, "may not be fully field verified" (the item).
+id: au_qld_rockhampton_road_segments
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services-ap1.arcgis.com/hx2J5p82likyGt5G/arcgis/rest/services/Road_Segments/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/9fe724e4b88f42b2b7c4a77f87479388?f=json", says: ['creativecommons.org/licenses/by/4.0']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where nullif(trim(p->>'Surface_Type'), '') is not null or nullif(trim(p->>'Sealed'), '') is not null or (p->>'Rd_Width')::double > 0
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'Name'), '')
+  direction: "'unknown'"
+  length_source_m: (p->>'Measured_Length')::double
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "coalesce(nullif(trim(p->>'Surface_Type'), ''), 'Sealed=' || nullif(trim(p->>'Sealed'), ''))", codes: {Sealed=Y: paved, Sealed=N: unpaved, Gravel: gravel, Asphalt: asphalt, Seal: chipseal, Natural: dirt, Plain Concrete: concrete, Stencilled Concrete: concrete, Pavers: paving_stones}}
+      carriageway_width_m: {value: "nullif((p->>'Rd_Width')::double, 0)", unit: m, valid_range: [2, 40]}
+
+areas: {AU-QLD: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 6781, values: {surface: select 6780, carriageway_width_m: select 6545}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services-ap1.arcgis.com/hx2J5p82likyGt5G/arcgis/rest/services/Road_Segments/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,Surface_Type,Sealed,Rd_Width", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (coalesce(nullif(trim(p->>'Surface_Type'), ''), 'Sealed=' || nullif(trim(p->>'Sealed'), ''))), 'carriageway_width=' || (nullif((p->>'Rd_Width')::double, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

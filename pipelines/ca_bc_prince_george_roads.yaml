@@ -1,0 +1,65 @@
+# Prince George, British Columbia, every road with a limit.
+id: ca_bc_prince_george_roads
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    rows:
+      url: https://services2.arcgis.com/CnkB6jCzAsyli34z/arcgis/rest/services/OpenData_RoadTraffic/FeatureServer/4
+      where: SpeedLimit > 0
+      columns: OBJECTID,AssetID,StrName,StrType,SubType_TEXT,OneWay,AssetOwner,LifeCycleStatus,NumberofLanes,SpeedLimit,Shape__Length
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/f88320dacbae41a19d7c36dadec70bdb?f=json", says: ['OpenData_RoadTraffic']}
+  licence_page.pdf: {url: "https://pgmapinfo.princegeorge.ca/opendata/CityofPrinceGeorge_Open_Government_License_Open_Data.pdf"}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "AssetID":"VARCHAR", "StrName":"VARCHAR", "StrType":"VARCHAR", "SubType_TEXT":"VARCHAR", "OneWay":"INTEGER", "AssetOwner":"INTEGER", "LifeCycleStatus":"VARCHAR", "NumberofLanes":"INTEGER", "SpeedLimit":"INTEGER", "Shape__Length":"DOUBLE"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(concat_ws(' ', StrName, StrType)), '')
+  route_id: AssetID
+  direction: case when OneWay = 0 then 'both' else 'unknown' end
+  road_type: case when SubType_TEXT = 'Ramp' then 'ramp' when OneWay = 1 then 'one_way' when OneWay = 0 then 'two_way' end
+  functional_class_original: SubType_TEXT
+  length_source_m: Shape__Length
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  owner: "case AssetOwner when 1 then 'city' when -4 then 'provincial ministry of highways' when -1 then 'regional district' when -2 then 'private' end"
+  lanes: nullif(NumberofLanes, 0)
+
+flags:
+  # 50 is the general limit in British Columbia's towns, 20 the one of the city's lanes; the city does not say where they are signed
+  suspected_class_default: (SpeedLimit = 50 and SubType_TEXT in ('Local', 'Minor Collector', 'Major Collector', 'Private')) or (SpeedLimit = 20 and SubType_TEXT = 'Alley')
+
+tables:
+  speed_limits:
+    where: LifeCycleStatus is distinct from 'ABN'
+    unit: km/h
+    value: SpeedLimit::varchar
+    basis: "'unknown'"                     # the publisher does not say where its limits come from
+    valid_range: [10, 120]
+
+areas: {CA-BC: }
+
+expected:                                 # the server's counts on 2026-12-22
+  speed_limits: {rows: select 5398}   # and one abandoned road
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services2.arcgis.com/CnkB6jCzAsyli34z/arcgis/rest/services/OpenData_RoadTraffic/FeatureServer/4/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SpeedLimit", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'SpeedLimit', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

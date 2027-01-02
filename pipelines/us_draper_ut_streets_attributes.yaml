@@ -1,0 +1,36 @@
+# Draper, Utah, surface and lanes of the same streets as us_draper_ut_streets (limits). Neither field has a definition.
+id: us_draper_ut_streets_attributes
+
+raw_of: us_draper_ut_streets                 # the same pages, downloaded once
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where (nullif(trim(p->>'SURFACE'), '') is not null or coalesce((p->>'NB_LANES')::int, 0) > 0)
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'LABEL'), '')
+  direction: "case trim(p->>'ONE_WAY') when '1' then 'one_way' when '0' then 'both' else 'unknown' end"
+  road_type: "case when trim(p->>'ONE_WAY') = '1' then 'one_way' when trim(p->>'ONE_WAY') = '0' then 'two_way' end"
+  functional_class_original: nullif(trim(p->>'ACS_TYPE'), '')
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(trim(p->>'SURFACE'), '')", codes: {Asphalt: asphalt, Concrete: concrete, Dirt: dirt}, one_value: false}
+      lanes: {value: "nullif(trim(p->>'NB_LANES'), '0')", valid_range: [1, 16]}
+
+areas: {US-UT: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 3047, values: {surface: select 3047, lanes: select 3003}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 1.0
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services2.arcgis.com/nAPVXppTJAHM40Se/arcgis/rest/services/Centerlines_Public/FeatureServer/15/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SURFACE,NB_LANES", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || nullif(trim(p->>'SURFACE'), ''), 'lanes=' || nullif(trim(p->>'NB_LANES'), '0')), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

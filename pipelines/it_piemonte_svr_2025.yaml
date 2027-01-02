@@ -1,0 +1,79 @@
+# Piedmont, mean daily traffic of 2025 on the regional road graph BDTRE. A traffic model (PTV Optima) corrected with counters and floating car data, so
+# every value is estimated; the publisher gives a mean error of just under 20% at the count sites (Modello_SVR.pdf in the zip). The file's mean and free-flow
+# speeds are left out: they are not limits, and the floating car data behind them come from suppliers that are not named.
+# The same file has all roads of the region with their surface, paved or not, by the regional database BDTRE (drawn from orthophotos). The width is a class, and 95% of the km have the same one: `extra` only.
+# nlan_svr, the lanes of the traffic model, stands beside it in `extra`: it seems to be of one direction (1 on ordinary roads), but the record does not say so, and toll stations have up to 12.
+# Takes the place of it_piemonte_svr_2024.
+id: it_piemonte_svr_2025
+
+fetch:
+  method: file
+  files:
+    svr.zip: https://www.datigeo-piem-download.it/direct/Geoportale/RegionePiemonte/TRASPORTI/DatiSVR2025_su_ElementoStradaleBDTRE.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  metadata.xml: {url: "https://www.geoportale.piemonte.it/geonetwork/srv/api/records/r_piemon:cd9ac1b9-f398-44f2-874d-4b46d1183081/formatters/xml", says: ['https://creativecommons.org/licenses/by/4.0/', 'DatiSVR2025_su_ElementoStradaleBDTRE.zip', 'stime dei modelli di traffico']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom, 'EPSG:32632', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/svr.zip/DatiSVR2025_su_ElementoStradaleBDTRE.gpkg') where el_str_sta <> 'in disuso'
+
+columns:
+  source_record_id: uuid
+  county: istat_comu                      # municipality
+  road_name: nullif(tp_str_nom, '')
+  road_ref: "nullif(regexp_extract(es_amm_nom, '^([A-Z]+ ?\\d+\\w*)', 1), '')"
+  # mfw_sum: "Traffico giornaliero medio Totale veicoli sull'arco in entrambe le direzioni" (https://geoportale.piemonte.it/geonetwork/srv/api/records/r_piemon:cd9ac1b9-f398-44f2-874d-4b46d1183081)
+  direction: "'both'"
+  road_type: "case when el_str_sta = 'in costruzione' then 'unbuilt' when el_str_ty = 'di rampa/svincolo' then 'ramp' when el_str_ty = 'di controviale' then 'non_mainline' end"
+  functional_class: >-
+    case when el_str_ty = 'pedonale' then 'walking_and_cycling' when el_str_ty in ('in area di pertinenza', 'di parcheggio') then 'access' else case el_str_cf when 'autostrada' then 'motorway' when 'strada extraurbana principale' then 'main' when 'strada extraurbana secondaria' then 'secondary'
+    when 'strada urbana di scorrimento' then 'other_principal_arterial' when 'strada urbana di quartiere' then 'collector' when 'strada locale' then 'local' end end
+  functional_class_original: el_str_cf
+  length_source_m: lunghezza
+  year: "2025"
+  geometry: line
+
+extra:
+  official_name: nullif(es_amm_nom, '')
+  element_type: nullif(el_str_ty, '')
+  owner_class: "case patr_svr when 'A' then 'motorway' when 'S' then 'state' when 'R' then 'regional' when 'P' then 'provincial' when 'C' then 'municipal' end"
+  width_class: nullif(el_str_cl, '')
+  capacity_vehicles_per_hour: capa_sum
+  model_lanes: nullif(nlan_svr, 0)
+
+tables:
+  traffic:
+    where: mfw_sum > 0
+    unit: vehicles/day
+    value: mfw_sum::varchar
+    basis: "'estimated'"
+    valid_range: [1, 300000]
+    flags:
+      estimate_without_count: "true"  # a traffic model; only the counters it was corrected with are counts, and they are not marked
+    extra:
+      aadt_light: mfwl_sum                # up to 3.5 t and 9 passengers
+      aadt_heavy: mfwp_sum
+
+  road_attributes:
+    attributes:
+      surface: {value: el_str_fon, codes: {pavimentato: paved, non pavimentato: unpaved}}
+    extra:
+      structure: "case el_str_sed when 'su ponte/viadotto/cavalcavia' then 'bridge' when 'in galleria' then 'tunnel' when 'su diga' then 'dam' end"
+
+areas: {IT-21: }
+
+expected:                                 # the file's own rows, counted without the converter's rules
+  traffic: {rows: "select count(*) from ST_Read('/vsizip/{dir}/svr.zip/DatiSVR2025_su_ElementoStradaleBDTRE.gpkg') where coalesce(mfw_sum, 0) <> 0"}
+  road_attributes:
+    rows: &n "select count(*) from ST_Read('/vsizip/{dir}/svr.zip/DatiSVR2025_su_ElementoStradaleBDTRE.gpkg') where cod_el_str_fon is not null and el_str_sta in ('in esercizio', 'in costruzione', 'Non conosciuto')"
+    values: {surface: *n}
+
+sample:
+  against: the publisher's map services (WFS), for the volumes the one of this data set, for the surface that of the road layer
+  max_offset_m: 0.5
+  requests:
+    gml: {url: "https://geoservices.csi.it/ms/wfs/iss/rp-01/isstgmwfs/wfs_tgm_2025", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "ms:tgm", resourceId: "{ids}"}, key: "'tgm.' || id"}
+    roads: {url: "https://geoservices.csi.it/ms/wfs/taims/rp-01/taimswfs/bdtre_viab", params: {service: WFS, version: 2.0.0, request: GetFeature, typenames: el_str, resourceid: "{ids}"}, key: "'el_str.' || id"}
+  sql:
+    traffic: select uuid, mfw_sum::int::varchar, ST_Transform("msGeometry"::geometry, 'EPSG:32632', 'EPSG:4326') from ST_Read('{gml}')
+    road_attributes: select uuid, 'surface=' || el_str_fon, ST_Transform("msGeometry"::geometry, 'EPSG:32632', 'EPSG:4326') from ST_Read('{roads}')

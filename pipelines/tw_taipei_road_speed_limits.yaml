@@ -1,0 +1,51 @@
+# Taipei, the streets where the limit is not the general 50 km/h, in words: which street and which part of it. No lines and no lengths. The city says that the signs on the street decide. A second file of three places at
+# 30 km/h has no limit column of its own and is not read. Rows that give two limits (straights and curves, or fast and slow lanes) keep the text and have no number.
+id: tw_taipei_road_speed_limits
+extensions: [encodings]
+geometry: none
+
+fetch:
+  method: file
+  files:
+    roads.csv: https://data.taipei/api/dataset/ba35cc86-d2b7-4367-ab26-d0032967050f/resource/bf38a8ff-8af3-447d-a1b4-962019fb10cb/download
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://data.gov.tw/dataset/121671", says: ['政府資料開放授權條款']}
+  licence.html: {url: "https://data.gov.tw/license", says: ['不限目的、時間及地域', '改作']}
+
+read: >-
+  select * from read_csv('{dir}/roads.csv', header=false, skip=1, auto_detect=false, delim=',', quote='"', encoding='BIG5',
+  columns={'city': 'VARCHAR', 'kind': 'VARCHAR', 'section': 'VARCHAR', 'speed': 'VARCHAR', 'remark': 'VARCHAR'}) where regexp_matches(speed, '\d')
+
+columns:
+  source_record_id: "concat_ws(':', kind, section)"
+  road_name: trim(section)
+  # one_way where the text says so: 北往南 north to south, 南往北 south to north. The others do not say.
+  direction: "case when section like '%北往南%' or section like '%南往北%' then 'one_way' else 'unknown' end"
+  functional_class_original: trim(kind)
+  year: "null"                            # the publisher names none
+
+flags:
+  several_limits: not regexp_matches(replace(trim(speed), '(公里/小時)', ''), '^\d+$')
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: replace(trim(speed), '(公里/小時)', '')
+    basis: "'posted'"                     # "the signs and markings on site decide"
+    valid_range: [30, 110]
+
+areas: {TW: }
+
+expected:                                 # rows counted with Python's csv
+  speed_limits: {rows: select 31}
+
+sample:
+  against: a fresh download of the same file (the publisher has no other copy)
+  url: https://data.taipei/api/dataset/ba35cc86-d2b7-4367-ab26-d0032967050f/resource/bf38a8ff-8af3-447d-a1b4-962019fb10cb/download
+  params: {}
+  max_offset_m: 0
+  sql: >-
+    select concat_ws(':', b, c), replace(trim(d), '(公里/小時)', ''), null::geometry from read_csv('{file}', header=false, skip=1, auto_detect=false, delim=',', quote='"', encoding='BIG5',
+    columns={'a': 'VARCHAR', 'b': 'VARCHAR', 'c': 'VARCHAR', 'd': 'VARCHAR', 'e': 'VARCHAR'}) where concat_ws(':', b, c) in ({ids})

@@ -1,0 +1,63 @@
+# Netherlands, province of Zuid-Holland, volumes on the provincial roads. One value for each stretch between two junctions ("meetvak"), from the counter that stands on it, every year from 2010 to 2025.
+# "Weekdag" is every day of the week, as in the state's counts: the layer for working days ("werkdag") is about 1.1 times as high.
+id: nl_zh_verkeersintensiteit
+
+fetch:
+  method: file
+  files:
+    weekday.geojson: "https://geodata.zuid-holland.nl/geoserver/verkeer/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=verkeer:VERKEERSINTENSITEIT_MEETVAKKEN_PZH_WEEKDAG&outputFormat=application/json"
+
+licence_evidence:                         # the province's record in the national register
+  record.xml: {url: "https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&version=2.0.2&request=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=6DCF70ED-5440-4DEB-A6FC-D4D6A20EB9A8", says: ['publicdomain/mark/1.0', 'Geen gebruiksbeperkingen', 'VERKEERSINTENSITEIT_MEETVAKKEN_PZH_WEEKDAG']}
+
+# Two stretches stand in the layer twice on the same line, and one row of each is left out: .2 (N470, the same values as .282) and .1 (N207, 20,136 vehicles in 2025, where the other row has 15,024
+# and both have 13,526 in 2024).
+read: >-
+  select *, case when totaal_2025 > 0 then 2025 when totaal_2024 > 0 then 2024 when totaal_2023 > 0 then 2023 end as for_year,
+  case when totaal_2025 > 0 then totaal_2025 when totaal_2024 > 0 then totaal_2024 else totaal_2023 end as total, ST_Transform(geom::geometry, 'EPSG:28992', 'EPSG:4326') as line
+  from ST_Read('{dir}/weekday.geojson') where id not in ('VERKEERSINTENSITEIT_MEETVAKKEN_PZH_WEEKDAG.1', 'VERKEERSINTENSITEIT_MEETVAKKEN_PZH_WEEKDAG.2')
+
+columns:
+  source_record_id: replace(id, 'VERKEERSINTENSITEIT_MEETVAKKEN_PZH_WEEKDAG.', '')
+  road_name: nullif(trim(Wegvak_hmp_oplopend), '')         # from junction to junction, the way the km go up
+  road_ref: nullif(trim(Wegnummer), '')
+  route_id: nullif(trim(Wegnummer), '')
+  direction: "'both'"
+  functional_class: "'provincial_road'"
+  year: for_year::varchar
+  geometry: line
+
+tables:
+  traffic:
+    where: total > 0                      # -9999 stands for no count
+    unit: vehicles/day
+    value: round(total)::int::varchar
+    # The stretch without a counter of its own is named by the publisher; of the others the kind of counter is given, or left empty (24 rows)
+    basis: "case when Meetsoort like 'geen meetpunt%' then 'estimated' else 'counted' end"
+    valid_range: [1, 300000]
+    extra:
+      counter: TELP_ID::varchar
+      counter_km: Hectometerpunt
+      aadt_km_up: "case for_year when 2025 then round(heen_2025) when 2024 then heen_2024 else heen_2023 end"         # "heen", there; "terug", back
+      aadt_km_down: "case for_year when 2025 then round(terug_2025) when 2024 then terug_2024 else terug_2023 end"
+      aadt_2024: nullif(totaal_2024, -9999)
+      aadt_2023: nullif(totaal_2023, -9999)
+      aadt_2019: nullif(totaal_2019, -9999)
+
+areas: {NL: }
+
+expected:                                 # the same file read as JSON, not with GDAL; less the two rows left out
+  traffic:
+    rows: >-
+      select count(*) - 2 from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/weekday.geojson'))
+      where greatest(coalesce((p->>'totaal_2025')::double, 0), coalesce((p->>'totaal_2024')::double, 0), coalesce((p->>'totaal_2023')::double, 0)) > 0
+
+sample:
+  against: the same layer as CSV from the same map service
+  max_offset_m: 0.5
+  requests:
+    csv: {url: "https://geodata.zuid-holland.nl/geoserver/verkeer/wfs", params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: csv, typeNames: "verkeer:VERKEERSINTENSITEIT_MEETVAKKEN_PZH_WEEKDAG"}}
+  sql: >-
+    select replace(FID, 'VERKEERSINTENSITEIT_MEETVAKKEN_PZH_WEEKDAG.', ''),
+    round(case when totaal_2025::double > 0 then totaal_2025::double when totaal_2024::double > 0 then totaal_2024::double else totaal_2023::double end)::int::varchar,
+    ST_Transform(ST_GeomFromText(SHAPE), 'EPSG:28992', 'EPSG:4326') from read_csv('{csv}', header=true, all_varchar=true, max_line_size=20000000)

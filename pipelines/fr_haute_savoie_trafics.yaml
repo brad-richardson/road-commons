@@ -1,0 +1,50 @@
+# France, Haute-Savoie: yearly mean volumes on the main road network, counted by the département, the state and the motorway companies, a column for each year. We take the newest year that a section has.
+# TMJA is the volume of cars and lorries together. The description in the file does not say of which directions, so `direction` is `unknown`; the numbers are equal to those for both directions in fr_tmja_rrn on the state roads. Sections without any count (TSC) are left out.
+id: fr_haute_savoie_trafics
+
+fetch:
+  method: file
+  files:
+    second.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=7bc62133-b9b6-407a-b937-a75b120540ef&dataType=dataset"
+
+licence_evidence:                         # the publisher's record on the national portal, with the licence and the address of the file
+  record.json: {url: "https://www.data.gouv.fr/api/1/datasets/69fd5ca3e22a48a5242c499f/", says: ['"lov2"', '7bc62133-b9b6-407a-b937-a75b120540ef']}
+
+read: >-
+  select *, case when T_COMPT in ('CAP', 'CNP', 'CDP') then ID else T_COMPT || '-' || replace(N_ROUTE, ' ', '_') || '-' || total end as key from (select N_ROUTE, T_COMPT, ID, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as line,
+  case when TMJA_25::int > 0 then 2025 when TMJA_24::int > 0 then 2024 when TMJA_23::int > 0 then 2023 when TMJA_22::int > 0 then 2022 when TMJA_21::int > 0 then 2021 when TMJA_20::int > 0 then 2020 when TMJA_19::int > 0 then 2019 when TMJA_18::int > 0 then 2018 when TMJA_17::int > 0 then 2017 when TMJA_16::int > 0 then 2016 when TMJA_15::int > 0 then 2015 when TMJA_14::int > 0 then 2014 when TMJA_13::int > 0 then 2013 when TMJA_12::int > 0 then 2012 when TMJA_11::int > 0 then 2011 when TMJA_10::int > 0 then 2010 when TMJA_09::int > 0 then 2009 when TMJA_08::int > 0 then 2008 when TMJA_07::int > 0 then 2007 end as count_year,
+  case when TMJA_25::int > 0 then TMJA_25::int when TMJA_24::int > 0 then TMJA_24::int when TMJA_23::int > 0 then TMJA_23::int when TMJA_22::int > 0 then TMJA_22::int when TMJA_21::int > 0 then TMJA_21::int when TMJA_20::int > 0 then TMJA_20::int when TMJA_19::int > 0 then TMJA_19::int when TMJA_18::int > 0 then TMJA_18::int when TMJA_17::int > 0 then TMJA_17::int when TMJA_16::int > 0 then TMJA_16::int when TMJA_15::int > 0 then TMJA_15::int when TMJA_14::int > 0 then TMJA_14::int when TMJA_13::int > 0 then TMJA_13::int when TMJA_12::int > 0 then TMJA_12::int when TMJA_11::int > 0 then TMJA_11::int when TMJA_10::int > 0 then TMJA_10::int when TMJA_09::int > 0 then TMJA_09::int when TMJA_08::int > 0 then TMJA_08::int when TMJA_07::int > 0 then TMJA_07::int end as total,
+  case when TMJA_25::int > 0 then TMJA_PL_25::int when TMJA_24::int > 0 then TMJA_PL_24::int when TMJA_23::int > 0 then TMJA_PL_23::int when TMJA_22::int > 0 then TMJA_PL_22::int when TMJA_21::int > 0 then TMJA_PL_21::int when TMJA_20::int > 0 then null when TMJA_19::int > 0 then TMJA_PL_19::int when TMJA_18::int > 0 then TMJA_PL_18::int when TMJA_17::int > 0 then TMJA_PL_17::int when TMJA_16::int > 0 then TMJA_PL_16::int when TMJA_15::int > 0 then TMJA_PL_15::int when TMJA_14::int > 0 then TMJA_PL_14::int when TMJA_13::int > 0 then TMJA_PL_13::int when TMJA_12::int > 0 then TMJA_PL_12::int when TMJA_11::int > 0 then TMJA_PL_11::int when TMJA_10::int > 0 then TMJA_PL_10::int when TMJA_09::int > 0 then TMJA_PL_09::int when TMJA_08::int > 0 then TMJA_PL_08::int when TMJA_07::int > 0 then TMJA_PL_07::int end as lorries
+  from ST_Read('/vsizip/{dir}/second.zip/dataset/L_RESEAU_TRAFIC_ROUTIER_L_074.shp') where geom is not null)
+
+columns:
+  source_record_id: "key"
+  road_name: "case when nullif(regexp_replace(regexp_extract(N_ROUTE, '^R?([ADMN]0*[0-9]+[A-Z]*[0-9]*)( |$)', 1), '^([ADMN])0+', '\\1'), '') is null then N_ROUTE end"
+  road_ref: "nullif(regexp_replace(regexp_extract(N_ROUTE, '^R?([ADMN]0*[0-9]+[A-Z]*[0-9]*)( |$)', 1), '^([ADMN])0+', '\\1'), '')"
+  direction: "'unknown'"                  # not said
+  year: "count_year"
+  geometry: line
+
+tables:
+  traffic:
+    where: "total > 0"
+    unit: vehicles/day
+    value: "(total)::varchar"
+    basis: "'counted'"  # "données de trafic fournies par les gestionnaires de réseaux routiers et les cartes de comptages"
+    valid_range: [1, 300000]
+    extra:
+      count_method: "case when T_COMPT in ('CAP', 'CNP', 'CDP') then 'permanent counter' when T_COMPT = 'CDPSUP' then 'permanent counter, since removed' when T_COMPT = 'CDTSUP' then 'temporary counter, since removed' end"
+      heavy_vehicles_per_day: "nullif(lorries, 0)"
+
+areas: {FR-74: }
+
+expected:                                 # rows with a count in any year from 2007, counted without GDAL
+  traffic: {rows: select 270}
+
+sample:
+  against: the same file, read again (the map service has the layer without 2025; its 2024 values were compared apart)
+  max_offset_m: 0.05
+  requests:
+    again.zip: {url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource", params: {id: 7bc62133-b9b6-407a-b937-a75b120540ef, dataType: dataset}}
+  sql: >-
+    select case when T_COMPT in ('CAP', 'CNP', 'CDP') then ID else T_COMPT || '-' || replace(N_ROUTE, ' ', '_') || '-' || total end, total::varchar, g from (select N_ROUTE, T_COMPT, ID, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as g, case when TMJA_25::int > 0 then TMJA_25::int when TMJA_24::int > 0 then TMJA_24::int when TMJA_23::int > 0 then TMJA_23::int when TMJA_22::int > 0 then TMJA_22::int when TMJA_21::int > 0 then TMJA_21::int when TMJA_20::int > 0 then TMJA_20::int when TMJA_19::int > 0 then TMJA_19::int when TMJA_18::int > 0 then TMJA_18::int when TMJA_17::int > 0 then TMJA_17::int when TMJA_16::int > 0 then TMJA_16::int when TMJA_15::int > 0 then TMJA_15::int when TMJA_14::int > 0 then TMJA_14::int when TMJA_13::int > 0 then TMJA_13::int when TMJA_12::int > 0 then TMJA_12::int when TMJA_11::int > 0 then TMJA_11::int when TMJA_10::int > 0 then TMJA_10::int when TMJA_09::int > 0 then TMJA_09::int when TMJA_08::int > 0 then TMJA_08::int when TMJA_07::int > 0 then TMJA_07::int end as total from ST_Read('/vsizip/{again.zip}/dataset/L_RESEAU_TRAFIC_ROUTIER_L_074.shp') where geom is not null) where total > 0

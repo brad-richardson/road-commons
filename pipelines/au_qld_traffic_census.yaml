@@ -1,0 +1,125 @@
+# Queensland, traffic census 2025: counts per road segment and direction, with the posted limit at each count site. The table
+# has no lines; they come from the same department's "Road location and traffic data", a point every 10 m along each road.
+# Column meanings: "Field descriptions" and "Road location and traffic data—definitions", both on the dataset pages.
+id: au_qld_traffic_census
+extensions: [excel]
+
+fetch:
+  method: file
+  by_hand:                                # the links lead on to a folder that robots.txt closes to scripts; the copy of 2026-12-22 is older than that check
+    aadt_2025.xlsx: https://www.data.qld.gov.au/dataset/5d74e022-a302-4f40-a594-f1840c92f671
+    road_points.csv: https://www.data.qld.gov.au/dataset/1c1d8224-0a5e-4a0c-ad6f-025096d206ba
+    trafficcensus2025.kml: https://www.data.qld.gov.au/dataset/5d74e022-a302-4f40-a594-f1840c92f671
+    aadt_2015_2025.xlsx: https://www.data.qld.gov.au/dataset/5d74e022-a302-4f40-a594-f1840c92f671
+  files:
+    aadt_2025.xlsx: "file://$RST_DATA/raw/au_qld_traffic_census/by_hand/aadt_2025.xlsx"
+    road_points.csv: "file://$RST_DATA/raw/au_qld_traffic_census/by_hand/road-location-and-traffic-data_*.csv"
+    trafficcensus2025.kml: "file://$RST_DATA/raw/au_qld_traffic_census/by_hand/trafficcensus2025.kml"
+    aadt_2015_2025.xlsx: "file://$RST_DATA/raw/au_qld_traffic_census/by_hand/aadt_2015_2025.xlsx"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  census.html: {url: "https://www.data.qld.gov.au/dataset/traffic-census-for-the-queensland-state-declared-road-network", says: ['License Creative Commons Attribution 4.0', 'https://creativecommons.org/licenses/by/4.0/']}
+  road_points.html: {url: "https://www.data.qld.gov.au/dataset/road-location-and-traffic-data", says: ['License Creative Commons Attribution 4.0', 'https://creativecommons.org/licenses/by/4.0/']}
+
+# 174 rows are exact copies of another. Both directions and "with gazettal" are drawn on the single carriageway (1) and the one
+# in gazettal direction (2), "against gazettal" on 1 and 3. All lines run in gazettal direction. A line is broken where two
+# points that follow each other are over 100 m apart, and points
+# within 0.3 m of a straight line are left out. The limit is the one "at this site", so its row is a point. 15 sites
+# count for two to four stretches of their road; the row names the one that the site is in, and there is one for each of them.
+read: >-
+  with census as (select distinct *, SEG_START_THROUGH_DISTANCE::double as seg_from, SEG_END_THROUGH_DISTANCE::double as seg_to
+  from read_xlsx('{dir}/aadt_2025.xlsx', all_varchar=true) left join (select SITE_ID, string_agg(distinct "Notes for Publishing", ' ' order by "Notes for Publishing") as note
+  from read_xlsx('{dir}/aadt_2015_2025.xlsx', sheet='audit_2023_2025', all_varchar=true) where T_YEAR = '2025' group by 1) using (SITE_ID)),
+  points as (select Road_Section_Id as road, Carriageway_Code as cway, Tdist_Start::double as km, ST_Point(Longitude::double, Latitude::double) as p, side
+  from read_csv('{dir}/road_points.csv', header=true, all_varchar=true), (values ('with'), ('against')) s(side)
+  where Carriageway_Code in ('1', case side when 'with' then '2' else '3' end)),
+  pieces as (select *, sum(jump) over (partition by road, side order by km, cway) as piece from (select *,
+  coalesce(ST_Distance_Spheroid(p, lag(p) over (partition by road, side order by km, cway)) > 100, false)::int as jump from points)),
+  lines as (select road, side, seg_from, seg_to, case when count(*) = 1 then the_one(part) else ST_Collect(list(part order by piece)) end as line from (select road, side, seg_from, seg_to, piece,
+  ST_SimplifyPreserveTopology(ST_MakeLine(list(p order by km, cway)), 0.000003) as part from (select distinct ROAD_SECTION_ID as road, seg_from, seg_to from census) join pieces using (road)
+  where km between seg_from - 0.0051 and seg_to + 0.0051 group by all having count(*) > 1) group by all)
+  select c.*, 'traffic' as kind, line as shape from census c left join lines l on l.road = ROAD_SECTION_ID
+  and l.seg_from = c.seg_from and l.seg_to = c.seg_to and side = case TRAVEL_DIRECTION when 'AGAINST GAZETTAL' then 'against' else 'with' end
+  union all by name (select *, 'limit' as kind, ST_Point(SITE_LONGITUDE::double, SITE_LATITUDE::double) as shape from census
+  qualify row_number() over (partition by SITE_ID order by SITE_THROUGH_DISTANCE::double between seg_from and seg_to desc, seg_from, seg_to, TRAVEL_DIRECTION) = 1)
+
+columns:
+  source_record_id: >-
+    case kind when 'traffic' then concat_ws(':', ROAD_SECTION_ID, seg_from, seg_to, lower(split_part(TRAVEL_DIRECTION, ' ', 1))) else 'site:' || SITE_ID end
+  county: LGA_ID                          # local government area of the count site
+  road_name: ROAD_NAME
+  route_id: ROAD_SECTION_ID
+  route_from: "case kind when 'traffic' then seg_from else SITE_THROUGH_DISTANCE::double end"   # km from the gazetted start of the road section
+  route_to: "case kind when 'traffic' then seg_to else SITE_THROUGH_DISTANCE::double end"
+  # "Combined through traffic flowing in both directions", "flowing with" or "against the gazetted direction of the road".
+  direction: "case when kind = 'limit' then 'unknown' when TRAVEL_DIRECTION like 'BOTH%' then 'both' when TRAVEL_DIRECTION like 'WITH%' then 'forward' when TRAVEL_DIRECTION like 'AGAINST%' then 'backward' end"
+  length_source_m: "case kind when 'traffic' then (seg_to - seg_from) * 1000 end"
+  year: TRAFFIC_YEAR
+  geometry: shape
+
+extra:
+  site_id: SITE_ID
+  site_type: "case SITE_TYPE when 'P' then 'permanent' when 'C' then 'coverage or temporary' end"
+  site_description: DESCRIPTION
+  collection_year: COLLECTION_YEAR::int
+  local_government: LGA_NAME
+  district: DISTRICT_NAME
+  publisher_note: note                    # the publisher's audit remark for 2025, such as a new bypass
+
+tables:
+  speed_limits:
+    where: kind = 'limit' and SPEED_LIMIT is not null
+    unit: km/h
+    value: SPEED_LIMIT
+    basis: "'posted'"                     # "The posted speed limit at this site"
+    valid_range: [5, 130]
+    extra:
+      segment_from: seg_from              # the stretch the site's count is for; the limit is only known at the site
+      segment_to: seg_to
+  traffic:
+    where: kind = 'traffic'
+    unit: vehicles/day
+    value: AADT
+    # "The year data for this AADT estimate was actually collected at this site (may be different from TRAFFIC YEAR)"
+    basis: "case when COLLECTION_YEAR = TRAFFIC_YEAR then 'counted' else 'estimated' end"
+    valid_range: [1, 500000]
+    columns:
+      aadt_single_unit: AADT_CLASS_1B::double                       # Austroads classes 3 to 5, rigid trucks
+      aadt_combination: AADT_CLASS_1C::double + AADT_CLASS_1D::double   # classes 6 to 12, articulated, B-doubles, road trains
+    extra:
+      aadt_b_doubles_and_road_trains: AADT_CLASS_1D::double
+      heavy_pct: PC_CLASS_0B::double
+      growth_1_year_pct: GROWTH_PC_1YR::double
+      growth_5_years_pct: GROWTH_PC_5YR::double
+      growth_10_years_pct: GROWTH_PC_10YR::double
+      site_at: SITE_THROUGH_DISTANCE::double
+    flags:
+      estimate_from_count: "COLLECTION_YEAR <> TRAFFIC_YEAR"  # the site was counted in an earlier year
+      measured_over_5_years_old: COLLECTION_YEAR::int < TRAFFIC_YEAR::int - 5
+
+areas: {AU-QLD: }
+
+expected:                                 # counted in the same workbook with openpyxl, without exact copies
+  speed_limits: {rows: "select 2255"}
+  traffic: {rows: "select 6981"}
+
+sample:
+  # Volumes: the KML has the total of both directions, but not every segment. Its lines have a point only every 500 m or so, up
+  # to 12 km off the road, so the lines are drawn a second time from every road point instead. That repeats our source; the
+  # independent check is the table's own coordinates of the segment ends, 1.5 m from ours in the median and over 100 m at 58 of
+  # 2,327 segments. Limits: the workbook of all years, two months older, so a few differ.
+  against: the publisher's KML of the same year (volumes), its older workbook of all years (limits), and a second drawing of the lines from all road points
+  where: direction in ('both', 'unknown')
+  max_offset_m: 0.5
+  by_shape: true
+  sql:
+    speed_limits: >-
+      select 'site:' || SITE_ID, any_value(SPEED_LIMIT), ST_Point(any_value(SITE_LONGITUDE)::double, any_value(SITE_LATITUDE)::double)
+      from read_xlsx('{dir}/aadt_2015_2025.xlsx', sheet='aadt_2015_2025', all_varchar=true) where TRAFFIC_YEAR = '2025' and 'site:' || SITE_ID in ({ids}) group by SITE_ID
+    traffic: >-
+      with k as (select regexp_replace(unnest(string_split(content, '<Placemark>')[2:]), '\s+', ' ', 'g') as p from read_text('{dir}/trafficcensus2025.kml')),
+      s as (select regexp_extract(p, 'Section Id : (\S+?)</p>', 1) as road, regexp_extract(p, 'Distances : ([\d.]+) - ', 1)::double as lo,
+      regexp_extract(p, 'Distances : [\d.]+ - ([\d.]+) km', 1)::double as hi, concat_ws(':', road, lo, hi, 'both') as id, regexp_extract(p, '\(AADT\): (\d+)</h3>', 1) as volume from k)
+      select id, any_value(volume), ST_MakeLine(list(ST_Point(Longitude::double, Latitude::double) order by Tdist_Start::double, Carriageway_Code))
+      from s join read_csv('{dir}/road_points.csv', header=true, all_varchar=true) r on r.Road_Section_Id = road and Carriageway_Code in ('1', '2')
+      and Tdist_Start::double between lo - 0.0051 and hi + 0.0051 where id in ({ids}) group by id

@@ -1,0 +1,61 @@
+# The Netherlands, state roads: lanes and top layer of the main carriageways. The reading rules are those of the project road-attributes (ra/lanes.py, ra/surface.py). Two kinds of rows, `rijstroken:` and
+# `verhardingen:`. Do not add up their km.
+id: nl_rws_weggeg_attributes
+
+fetch:
+  method: file
+  files:
+    weggeg.zip: https://downloads.rijkswaterstaatdata.nl/weggeg/geogegevens/shapefile/weggeg_wegvakniveau/01-12-2026.zip
+
+licence_evidence:                         # the publisher's own register: the record of the surfaces, which are in the same zip
+  register_record.xml: {url: "https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/ff329a0c-ee58-442a-8dc0-dd5fcf7a49fc", says: ['publicdomain/zero/1.0', 'Geen beperkingen', 'verhardingen']}
+
+read: >-
+  select *, ST_Transform(geom, 'EPSG:28992', 'EPSG:4326') as line, floor(least(split_part(given, ' -> ', 1)::double, split_part(given, ' -> ', 2)::double))::int as n,
+  given is not null and split_part(given, ' -> ', 1) <> split_part(given, ' -> ', 2) as changes from (
+  select 'rijstroken:' || OGC_FID as record_id, OMSCHR as given, KANTCODE, IZI_SIDE, WVK_ID, BEGAFSTAND, ENDAFSTAND, WVK_BEGDAT, geom, count(distinct KANTCODE) over (partition by WVK_ID) as sides
+  from st_read('/vsizip/{dir}/weggeg.zip/01-12-2026/Rijstroken/rijstroken.shp')
+  union all by name select 'verhardingen:' || OGC_FID as record_id, OMSCHR as top, KANTCODE, IZI_SIDE, WVK_ID, BEGAFSTAND, ENDAFSTAND, WVK_BEGDAT, geom from st_read('/vsizip/{dir}/weggeg.zip/01-12-2026/Verhardingen/verhardingen.shp'))
+
+columns:
+  source_record_id: record_id
+  route_id: WVK_ID::varchar               # road section, the same key as in the WKD and the NWB
+  route_from: BEGAFSTAND                  # metres along the section
+  route_to: ENDAFSTAND
+  direction: case KANTCODE when 'H' then 'forward' when 'T' then 'backward' else 'unknown' end
+  road_type: "case when sides = 2 and KANTCODE = 'T' then 'non_inventory_direction' when sides = 2 then 'two_way' end"       # a section with a row for each direction; the second one does not count in km. With one row the publisher does not say that the road is one-way
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      # Marked parts of the carriageway for one row of motor vehicles, without entry, exit and weaving lanes and lanes for buses or lorries. No total: that a section with one row has no other direction is not said.
+      lanes_forward: {value: case when KANTCODE = 'H' then n end, valid_range: [1, 9]}
+      lanes_backward: {value: case when KANTCODE = 'T' then n end, valid_range: [1, 9]}
+      surface:
+        value: top
+        codes: {Dicht asfaltbeton (DAB): asphalt, Zeer open asfalt beton (ZOAB): asphalt, Cementbeton (CB): concrete, Klinkers: paving_stones}
+        one_value: false                  # these roads really are nearly all asphalt
+    extra:
+      lanes_as_given: given               # at the start -> at the end of the stretch
+      side: IZI_SIDE
+      valid_from: WVK_BEGDAT::date::varchar
+
+flags:
+  lanes_change_along_stretch: changes     # the smaller number is given
+  second_side: coalesce(sides = 2 and KANTCODE = 'T', false)      # the same stretch has a row for the other direction
+
+areas: {NL: }
+
+expected:                                 # the zip's own tables; 1 has no value
+  road_attributes:
+    rows: >-
+      select (select count(*) from st_read('/vsizip/{dir}/weggeg.zip/01-12-2026/Rijstroken/rijstroken.dbf') where OMSCHR is not null and KANTCODE is not null)
+      + (select count(*) from st_read('/vsizip/{dir}/weggeg.zip/01-12-2026/Verhardingen/verhardingen.dbf') where OMSCHR is not null)
+    values: {surface: "select count(OMSCHR) from st_read('/vsizip/{dir}/weggeg.zip/01-12-2026/Verhardingen/verhardingen.dbf')", lanes_forward: "select count(OMSCHR) from st_read('/vsizip/{dir}/weggeg.zip/01-12-2026/Rijstroken/rijstroken.dbf') where KANTCODE = 'H'"}
+
+sample:
+  against: the same zip, read again (there is no second copy)
+  where: starts_with(source_record_id, 'verhardingen:')
+  max_offset_m: 0.01
+  sql: select 'verhardingen:' || OGC_FID, 'surface=' || OMSCHR, ST_Transform(geom, 'EPSG:28992', 'EPSG:4326') from st_read('/vsizip/{dir}/weggeg.zip/01-12-2026/Verhardingen/verhardingen.shp') where 'verhardingen:' || OGC_FID in ({ids})

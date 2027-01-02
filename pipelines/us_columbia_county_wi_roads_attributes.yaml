@@ -1,0 +1,62 @@
+# Columbia County, Wisconsin, the road itself: surface of every road, with a few rows of the counties around it. The files are those of us_columbia_county_wi_roads (limits), copied;
+# source_record_id is the same there. Codes and class names: the service's own lists; UNI is "Unimproved". The ferry at Merrimac is left out.
+id: us_columbia_county_wi_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer/92
+      columns: FullStNm,STREETCLASS,SpeedLimit,OneWay,SURFACETYPE,County_L
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/47824ab24997492f8e14c88147cef2a4?f=json", says: ['available freely for public download with no use restrictions']}
+  service.json: {url: "https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer?f=json", says: ['can be freely used, modified, and shared by anyone for any purpose']}
+
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, FullStNm VARCHAR, STREETCLASS INT, SpeedLimit DOUBLE, OneWay VARCHAR, SURFACETYPE VARCHAR, County_L VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages)
+  select *, nullif(trim(County_L), '') as county_name, case STREETCLASS when 1 then 'City/Village' when 10 then 'Town' when 20 then 'County Highway' when 25 then 'County Highway - On/Off Ramp'
+  when 30 then 'State Highway' when 35 then 'State Highway - On/Off Ramp' when 40 then 'US Highway' when 45 then 'US Highway - On/Off Ramp' when 46 then 'US Highway - Emergency U-Turn'
+  when 47 then 'US Highway - Rest Area' when 50 then 'Interstate Highway' when 55 then 'Interstate Highway - On/Off Ramp' when 56 then 'Interstate Highway - Emergency U-Turn'
+  when 57 then 'Interstate Highway - Rest Area' when 60 then 'Private Road' when 92 then 'Alley' else STREETCLASS::varchar end as class from roads where STREETCLASS::int is distinct from 82
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(FullStNm), '')
+  direction: "case trim(OneWay) when 'FT' then 'forward' when 'TF' then 'backward' when 'B' then 'both' when '2' then 'both' else 'unknown' end"
+  road_type: "case when trim(OneWay) in ('FT', 'TF', '1') then 'one_way' when trim(OneWay) in ('B', '2') then 'two_way' end"
+  functional_class_original: class
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "nullif(trim(SURFACETYPE), '')"
+        codes: {PVD: paved, GRV: gravel, DRT: dirt, UNI: dirt}
+
+areas: {US-WI: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where (p->>'STREETCLASS')::int is distinct from 82 and ((nullif(trim((p->>'SURFACETYPE')), '')) is not null)
+    values:
+      surface: >-
+        select count(nullif(trim((p->>'SURFACETYPE')), '')) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where (p->>'STREETCLASS')::int is distinct from 82
+
+sample:
+  against: the live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer/92/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SURFACETYPE", outSR: 4326, f: geojson}
+  sql: >-
+    select (p->>'OBJECTID')::double::bigint::varchar, concat_ws('; ', 'surface=' || nullif(trim((p->>'SURFACETYPE')), '')), ST_GeomFromGeoJSON(g)
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

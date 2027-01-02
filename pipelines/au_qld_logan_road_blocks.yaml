@@ -1,0 +1,66 @@
+# Logan City, Queensland, daily volume of each road block (a stretch between two streets) in the network that the council made for its pavement system (SMEC PMS). The layer is called "Pre 2020" and was last edited in July 2017.
+# Way_Code is not explained either: the direction is unknown, and the code stands in `extra.way_code`. By our reading A is one line for both directions, B and C the two sides of a divided road, each with a volume of its own, P and Q service roads, U not built: no block with U has a seal, nearly none a width or a volume, 344 of the 596 blocks
+# with the surface R lie more than 20 m from any road of the national map, and many have no name. Those (608 rows, 221 km) are left out.
+# AADT_Source is not explained by the council, so the basis is unknown on all rows and the code stands in `extra.volume_source`. By our reading METRO (910 rows) is a counter (MetroCount), EST (5,914) an estimate, and ADJ (737) mostly the value of a neighboring block of the same road. LCC_F has 100 on 282 of 349 rows, a filled-in value: `repeated_value`.
+# DMR, INTER, PDF, PAPER and XLS look like counts of the state, of junctions and from old reports, but nobody says so. At 820 blocks with EST the later counts of au_qld_logan_traffic_counts give 1.5 times the estimate in the median, half of them between 0.7 and 3.4 times.
+id: au_qld_logan_road_blocks
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services/Logan_City_Council_Road_Blocks/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/f5e2b4a1303f47018ce19582f108e4c1?f=json", says: ['Creative Commons Attribution 3.0 Australia License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where coalesce(p->>'Way_Code', '') <> 'U' and (p->>'AADT')::double > 0
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'Road_Name'), '')  # the kind of road stands apart in `road_kind`
+  route_id: p->>'STR_IDX'
+  route_from: p->>'BLK_IDX'
+  direction: "'unknown'"                  # see Way_Code above
+  functional_class_original: nullif(trim(p->>'Road_Hierarchy'), '')
+  year: year(epoch_ms((p->>'AADT_Date')::bigint)::date)::varchar
+  geometry: line
+
+flags:
+  repeated_value: "p->>'AADT_Source' = 'LCC_F' and (p->>'AADT')::double = 100"
+  private_road: "p->>'Road_CAT' = 'PRV'"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    basis: "'unknown'"
+    valid_range: [1, 200000]
+    value: "(p->>'AADT')::double::int::varchar"
+    extra:
+      road_kind: nullif(trim(p->>'Road_Type'), '')
+      from_street: nullif(trim(p->>'BLK_FRM_ST'), '')
+      to_street: nullif(trim(p->>'BLK_TO_STR'), '')
+      suburb: nullif(trim(p->>'Suburb'), '')
+      owner: nullif(trim(p->>'Road_CAT'), '')
+      aadt_date: epoch_ms((p->>'AADT_Date')::bigint)::date      # of the volume; whether anybody counted on that day is not said
+      way_code: nullif(trim(p->>'Way_Code'), '')
+      volume_source: nullif(trim(p->>'AADT_Source'), '')
+      heavy_vehicles_pct: (p->>'Percent_COM_VEH')::double
+
+areas: {AU-QLD: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 8156}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services/Logan_City_Council_Road_Blocks/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,AADT", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', ((p->>'AADT')::double::int::varchar)::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

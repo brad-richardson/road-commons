@@ -1,0 +1,89 @@
+# HPMS 2024, traffic volumes of the states where the release of 2025 leaves many empty: whole classes of local roads were dropped. The limits of 2024 are in
+# us_fhwa_hpms_2024; both read the same file. Which year counts on a road stands in rst/hpms_years.csv: 2025 first, 2024 where it has no volume.
+id: us_fhwa_hpms_2024_traffic
+catalogue_ids: [us_fhwa_hpms_2024_traffic]
+
+fetch:
+  method: socrata
+  url: https://data.transportation.gov/resource/42um-tgh5
+  key: shapeid
+  area_column: stateid
+  where: aadt is not null
+  page_rows: 50000
+  columns: >-
+    shapeid stateid county_id route_id begin_point end_point routename route_number route_signing route_qualifier
+    f_system facility_type is_restricted year_record sectionlength
+    aadt aadt_d aadt_single_unit aadt_combination k_factor dir_factor line
+  totals:
+    class_column: f_system
+    select:
+      rows: count(*)
+      length: sum(sectionlength)
+      traffic_rows: count(aadt)
+      traffic_ok_rows: sum(case(aadt > 0, 1, true, 0))
+      traffic_ok_length: sum(case(aadt > 0, sectionlength, true, 0))
+    length_unit_m: 1609.344
+
+licence_evidence:
+  dataset_record.json: {url: "https://data.transportation.gov/api/views/42um-tgh5.json", says: ['USGOV_WORKS', 'Public Domain U.S. Government']}
+  readme.md: {url: "https://raw.githubusercontent.com/FHWA/HPMS/main/HPMS_Metadata/2024/README_2024_HPMS_All.md", says: ['All data contained in the described file are in the public domain', 'citation as to source is required']}
+
+converter: rst.grouped      # finds the volumes given to a group of roads; the same measure for both years stands there
+
+columns:                    # as in us_fhwa_hpms_2025
+  source_record_id: shapeid
+  county: "case when county_id is not null then lpad(stateid, 2, '0') || lpad(county_id, 3, '0') end"
+  # Placeholders are no names. Georgia's names of 2024 end in a semicolon.
+  road_name: >-
+    case when not regexp_matches(routename, '^[\s;]*(unknown|unk|unnamed( road)?|no ?name|none|n/?a|[?]+)?[\s;]*$', 'i') then regexp_replace(routename, '\s*;[\s;]*$', '') end
+  # route_qualifier (Field Manual, item 19) tells US-64 Alternate from US-64. Asked for since 2026-12-24; pages from before do not have it, and there the number stands alone. Only behind a real number, not behind 0 or an identifier.
+  road_ref: >-
+    case route_signing when '2' then 'I-' || route_number when '3' then 'US-' || route_number
+    when '4' then right(area, 2) || '-' || route_number else route_number end
+    || case when regexp_full_match(route_number, '0*[1-9][0-9]{0,3}') then case route_qualifier when '2' then ' Alternate' when '3' then ' Business' when '4' then ' Bypass Business'
+    when '5' then ' Spur' when '6' then ' Loop' when '7' then ' Proposed' when '8' then ' Temporary' when '9' then ' Truck' else '' end else '' end
+  route_id: route_id
+  route_from: begin_point::double
+  route_to: end_point::double
+  direction: "case facility_type when '2' then 'both' when '1' then 'one_way' else 'unknown' end"
+  road_type: >-
+    case facility_type when '1' then 'one_way' when '2' then 'two_way' when '4' then 'ramp' when '5' then 'non_mainline'
+    when '6' then 'non_inventory_direction' when '7' then 'unbuilt' end
+  functional_class: >-
+    case f_system when '1' then 'interstate' when '2' then 'other_freeway_expressway'
+    when '3' then 'other_principal_arterial' when '4' then 'minor_arterial' when '5' then 'major_collector'
+    when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: f_system
+  length_source_m: sectionlength::double * 1609.344
+  year: year_record::int
+  geometry: ST_GeomFromText(line)
+
+flags:
+  non_inventory_direction: facility_type = '6'     # may repeat the value already on the inventory side
+  unbuilt: facility_type = '7'
+  restricted: is_restricted = '1'
+  given_to_group: grouped
+  # Georgia: five round values (140, 320, 2250, 1750, 360) stand on 75% of the km of local roads, three (470, 170, 960) on 54% of the minor collectors.
+  suspected_class_default: area = 'US-GA' and f_system in ('6', '7') and grouped
+
+tables:
+  traffic:
+    where: aadt is not null
+    unit: vehicles/day
+    value: aadt
+    basis: "'unknown'"                      # the file does not say; `grouped` is inferred from the values, so it is a flag and no basis
+    valid_range: [1, 500000]
+    columns:
+      measured_date: try_cast(aadt_d as date)
+      aadt_single_unit: aadt_single_unit::double
+      aadt_combination: aadt_combination::double
+      k_factor_pct: k_factor::double
+      directional_factor_pct: dir_factor::double
+
+# Measured road by road in all states, 2024 against 2025: by route and milepoint, then by position (20 m), without second carriageways (100 m, same volume).
+# These six have more than 500 km of road with a volume in 2024 only. Arkansas has 403, Pennsylvania 103 (its local roads only got other route ids), Alabama 53,
+# Wisconsin 43; every other state has 441 or less by route and milepoint alone.
+areas: {US-GA: 13, US-NY: 36, US-MI: 26, US-SD: 46, US-MD: 24, US-IN: 18}
+
+expected:                   # the publisher's own totals of the six states, 2026-12-22
+  traffic: {ok_rows: 2342106, ok_km: 708657, catalogue_id: us_fhwa_hpms_2024_traffic}

@@ -1,0 +1,56 @@
+# Bordeaux city region, volumes of 2025 at 304 counters, one way each. The table has no coordinates; the points come from the city region's list of its counters (pc_capte_p), by the counter's name: all 304 are in it.
+# aadt is a mean WORKING day of eight reference weeks (MJO), so it is above a mean of the year. No lorries: the columns for them are empty in 2025.
+# robots.txt closes the exports to scripts, so a person downloaded both files at the `by_hand` pages into raw/fr_bordeaux_comptages/by_hand/ (2026-12-23). The counters' list is at https://opendata.bordeaux-metropole.fr/explore/dataset/pc_capte_p/
+# THE PAGES SAY "LICENCE OUVERTE" WITHOUT A VERSION, as for fr_tmja_rrn, so the release tool waits for a yes.
+id: fr_bordeaux_comptages
+
+fetch:
+  method: file
+  by_hand: https://opendata.bordeaux-metropole.fr/explore/dataset/comptage-du-trafic-2025-bordeaux-metropole/
+  files:
+    counts.csv: "file://$RST_DATA/raw/fr_bordeaux_comptages/by_hand/comptage-du-trafic-2025-bordeaux-metropole.csv"
+    counters.geojson: "file://$RST_DATA/raw/fr_bordeaux_comptages/by_hand/pc_capte_p.geojson"
+
+licence_evidence:
+  counts_page.html: {url: "https://opendata.bordeaux-metropole.fr/explore/dataset/comptage-du-trafic-2025-bordeaux-metropole/", says: ['&quot;license&quot;: &quot;Licence Ouverte&quot;']}
+  counters_page.html: {url: "https://opendata.bordeaux-metropole.fr/explore/dataset/pc_capte_p/", says: ['&quot;license&quot;: &quot;Licence Ouverte&quot;']}
+
+read: >-
+  select c.*, p.type as kind, p.commune, p.geom as place from read_csv('{dir}/counts.csv', delim=';', header=true, all_varchar=true) c left join ST_Read('{dir}/counters.geojson') p on p.ident = c.IDENT
+
+columns:
+  source_record_id: IDENT
+  road_name: nullif(trim(NOM_VOIE), '')
+  direction: "'one_way'"
+  year: "'2025'"
+  geometry: place
+
+flags:
+  weekday_not_annual_average: "true"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: MJO_VAL
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      town: commune
+      way: "nullif(trim(SENS_CIR), '(vide)')"    # "Sens Entrant", toward the center; "Sens Sortant", out of it
+      counter: lower(kind)                # boucle, a loop; siredo, a roadside station
+      morning_peak_hour_volume: HPM_VAL::int
+      evening_peak_hour_volume: HPS_VAL::int
+
+areas: {FR-33: }
+
+expected:                                 # counted with Python's csv
+  traffic: {rows: select 304}
+
+sample:
+  against: the same files read as plain lines and as JSON, not as a table nor with GDAL (one download by hand; the portal has no second copy open to scripts)
+  max_offset_m: 0.05
+  sql: >-
+    select split_part(line, ';', 2), split_part(line, ';', 4), ST_Point((p->'geo_point_2d'->>'lon')::double, (p->'geo_point_2d'->>'lat')::double)
+    from (select unnest(string_split(replace(content, chr(13), ''), chr(10))) as line from read_text('{dir}/counts.csv'))
+    join (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/counters.geojson')) on p->>'ident' = split_part(line, ';', 2) where split_part(line, ';', 2) in ({ids})

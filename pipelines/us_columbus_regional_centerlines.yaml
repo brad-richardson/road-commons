@@ -1,0 +1,83 @@
+# Franklin County, Ohio, and seven miles around it: street centerlines of the state's address programme (LBRS), kept by the city, the county and
+# the regional planning commission. Column meanings: the aliases of the service; class and direction codes as in the LBRS specification.
+id: us_columbus_regional_centerlines
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    streets:
+      url: https://maps2.columbus.gov/arcgis/rest/services/Schemas/RegionalLayers/MapServer/1
+      columns: SEG_UNIQ,LSN,FIPS_COUNTYCODE,JURISDIC,RTE_CD,RD_NUM,NLFID,BEG_LOG,END_LOG,LENGTH,STYPE,DIR_TRAV,DIV,LANES,SPEED,ONEWAY,CFCC,FCLASS,ORIGIN,LAST_EDIT_DATE,SIDEWALK,BIKEWAY
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.arcgis.com/sharing/rest/content/items/bfb0c69b7e6d4a3e9efb6ad1a9441212?f=json", says: ['This data is dedicated to the public domain under the Creative Commons Universal License (CC0)']}
+
+# 25 mph is the limit in Ohio's towns where no sign says otherwise. It stands on 84% of the municipal streets and of the ramps, so on local and
+# private streets and on ramps it may be the default (`filled`): a flag, for the publisher calls the column "Posted Speed".
+read: >-
+  select *, trim(SPEED) = '25' and (coalesce(trim(FCLASS), '7') in ('7', '63', '90', '99') or trim(RTE_CD) = 'RA') as filled from (
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","SEG_UNIQ":"VARCHAR","LSN":"VARCHAR","FIPS_COUNTYCODE":"INTEGER","JURISDIC":"VARCHAR","RTE_CD":"VARCHAR","RD_NUM":"VARCHAR",
+  "NLFID":"VARCHAR","BEG_LOG":"DOUBLE","END_LOG":"DOUBLE","LENGTH":"DOUBLE","STYPE":"VARCHAR","DIR_TRAV":"VARCHAR","DIV":"VARCHAR","LANES":"VARCHAR","SPEED":"VARCHAR","ONEWAY":"VARCHAR","CFCC":"VARCHAR",
+  "FCLASS":"VARCHAR","ORIGIN":"VARCHAR","LAST_EDIT_DATE":"BIGINT","SIDEWALK":"VARCHAR","BIKEWAY":"VARCHAR"}')), case when (f->'geometry'->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f->'geometry') end as line
+  from (select unnest(features) as f from read_json('{dir}/streets.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000)))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: "case when FIPS_COUNTYCODE > 0 then '39' || lpad(FIPS_COUNTYCODE::varchar, 3, '0') end"
+  road_name: nullif(trim(LSN), '')
+  road_ref: "case trim(RTE_CD) when 'IR' then 'I-' || ltrim(RD_NUM, '0') when 'US' then 'US-' || ltrim(RD_NUM, '0') when 'SR' then 'OH-' || ltrim(RD_NUM, '0') end"
+  route_id: nullif(trim(NLFID), '')
+  route_from: BEG_LOG                     # miles
+  route_to: END_LOG
+  direction: "case trim(DIR_TRAV) when 'B' then 'both' when 'F' then 'forward' when 'T' then 'backward' else 'unknown' end"   # from-to and to-from along the line
+  road_type: "case when trim(CFCC) = 'A79' then 'unbuilt' when trim(FCLASS) = '63' or trim(RTE_CD) = 'RA' then 'ramp' when trim(DIR_TRAV) in ('F', 'T') then 'one_way' when trim(DIR_TRAV) = 'B' then 'two_way' end"
+  functional_class: >-
+    case trim(FCLASS) when '1' then 'interstate' when '2' then 'other_freeway_expressway' when '3' then 'other_principal_arterial' when '4' then 'minor_arterial'
+    when '5' then 'major_collector' when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: nullif(trim(FCLASS), '')
+  length_source_m: LENGTH * 1609.344
+  year: "null"                            # the publisher names none: edited continuously; the date of each line is in extra where there is one
+  geometry: line
+
+extra:
+  segment_id: SEG_UNIQ
+  lanes: nullif(try_cast(LANES as int), 0)
+  divided: case when trim(DIV) = 'Y' then true end
+  surface: "case trim(STYPE) when 'P' then 'paved' when 'U' then 'unpaved' end"
+  route_type_code: nullif(trim(RTE_CD), '')          # MR municipal, TR township, CR county, PR private, RA ramp
+  jurisdiction_code: nullif(trim(JURISDIC), '')
+  sidewalk: nullif(trim(SIDEWALK), '')
+  bikeway: nullif(trim(BIKEWAY), '')
+  last_edited: case when LAST_EDIT_DATE is not null then strftime(epoch_ms(LAST_EDIT_DATE), '%Y-%m-%d') end
+
+flags:
+  unbuilt: coalesce(trim(CFCC) = 'A79', false)      # "Unimproved Right of Way (Paper Street)" in the publisher's class list
+
+tables:
+  speed_limits:
+    where: trim(SPEED) <> ''
+    unit: mph
+    value: SPEED
+    basis: "'posted'"                     # alias of the column: "Posted Speed"
+    valid_range: [5, 85]
+    no_value_codes: {'-9': code_unknown, '0': value_missing}
+    flags:
+      suspected_class_default: coalesce(filled, false)
+
+areas: {US-OH: }
+
+expected:                                 # the server's count on 2026-12-22 by value: all 102,940 less 620 null and 24 blank
+  speed_limits: {rows: select 102940 - 644}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://maps2.columbus.gov/arcgis/rest/services/Schemas/RegionalLayers/MapServer/1/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SPEED", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'SPEED', ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

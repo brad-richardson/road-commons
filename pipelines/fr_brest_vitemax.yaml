@@ -1,0 +1,60 @@
+# Brest Métropole, limit in force on each piece of street, a layer named "ARRETES - Vitesse règlementaire". "Des imprécisions peuvent
+# apparaitre": the publisher does not split a segment where the limit changes.
+id: fr_brest_vitemax
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    limits: {url: "https://geo.brest-metropole.fr/arcgis/rest/services/public/GPB_DEP/MapServer/1718005"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/troncons-de-voies-vitesse-reglementaire/", says: ['"license": "lov2"', 'GPB_DEP/MapServer/1718005']}
+
+read: >-
+  select unnest(p), ST_GeomFromGeoJSON(g) as line, p."SHAPE.LEN" as len from (select f.properties as p, f.geometry as g
+  from (select unnest(features) as f from read_json('{dir}/limits.*.json.gz', maximum_object_size=100000000)))
+
+columns:
+  source_record_id: OBJECTID              # the row's number in this edition
+  county: DEPCO
+  road_ref: nullif(trim(REF), '')
+  route_id: coalesce(IDSEG, IDRUE)
+  direction: "'unknown'"
+  functional_class_original: NATURE
+  length_source_m: len
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  street_code: IDRUE
+  administrative_class: "case when CLASS_ADMI not in ('Non renseigné', 'Sans objet') then CLASS_ADMI end"
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(VITEMAX::int not in (20, 30, 50, 80, 90, 110, 130), false)
+
+tables:
+  speed_limits:
+    where: VITEMAX > 0 and NATURE not in ('Tram', 'Projet')      # 0: not filled in
+    unit: km/h
+    value: VITEMAX::varchar
+    # The source does not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "'unknown'"
+    valid_range: [5, 130]
+    usual_values: [45]
+    other_limits: true
+
+areas: {FR-29: }
+
+expected:                                 # the layer's own count
+  speed_limits: {rows: select 14842}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://geo.brest-metropole.fr/arcgis/rest/services/public/GPB_DEP/MapServer/1718005/query", params: {where: "OBJECTID in ({ids})", outFields: "*", outSR: 4326, f: geojson}}
+  sql: >-
+    select f.properties.OBJECTID::varchar, f.properties.VITEMAX::varchar, ST_GeomFromGeoJSON(f.geometry) from
+    (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

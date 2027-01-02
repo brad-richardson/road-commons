@@ -1,0 +1,72 @@
+# Tennessee, public roads: the limit, from the road inventory of the state's Department of Transportation (TRIMS, layer Road Geometrics), "derived from visual surveys by field crew driving along the road".
+# So a limit is what the crew saw on a sign: 60,000 of 155,000 km have one, nearly all arterials and major collectors and 16% of the rural local roads. No value stands on 90% of a road class in the state.
+# The service is marked as deprecated, with last updates "in 2024 or 2025". Fetched on 2026-12-23 with everything else that hangs on the same log miles.
+# Left out: 248 rows without a line at the publisher.
+# road_ref: the I, US or TN number; a road that is a US route and a state route has the US number, as on its signs. Business, bypass and alternate routes (SPCL_CSE) have no number here.
+id: us_tn_tdot_road_geometrics
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Geometrics/FeatureServer/0
+    segments:                             # class, name and owner of the road, on the same log miles
+      url: https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Segment/FeatureServer/0
+      params: {returnGeometry: "false"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  how_to_page.json: {url: "https://www.arcgis.com/sharing/rest/content/items/98c9d6e3333f4f05a68dba3a47b501ff/data?f=json", says: ['There are no restrictions on the data use. The data is in the public domain.']}
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/552d7e444d6941a58cfe699c6b4e2671?f=json", says: ['Classified for Public use, Open Data', 'visual surveys by field crew']}
+  layer.json: {url: "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Geometrics/FeatureServer/0?f=json", says: ['visual surveys by field crew']}
+
+read: >-
+  with roads as (select p->>'OBJECTID' as id, concat_ws('|', p->>'NBR_TENN_CNTY', p->>'NBR_RTE', p->>'SPCL_CSE', p->>'CNTY_SEQ') as k, p->>'NBR_TENN_CNTY' as county_name, p->>'NBR_RTE' as rte, p->>'SPCL_CSE' as special, p->>'ID_NUMBER' as inventory_id, round((p->>'RD_BEG_LOG_MLE')::double, 3) as a, round((p->>'RD_END_LOG_MLE')::double, 3) as b,
+  p->>'DRCT_ONE_WAY' as one_way, (p->>'SPD_LMT')::int as spd, (p->>'NBR_LANES')::int as all_lanes, (p->>'THRU_LANES')::int as thru, p->>'ACCESS_CTRL' as access, p->>'TY_TERRAIN' as terrain, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))),
+  segments as (select concat_ws('|', p->>'NBR_TENN_CNTY', p->>'NBR_RTE', p->>'SPCL_CSE', p->>'CNTY_SEQ') as k, (p->>'RS_BEG_LOG_MLE')::double as sa, (p->>'RS_END_LOG_MLE')::double as sb, p->>'FUNC_CLASS' as class, p->>'ADM_SYS' as system, p->>'GOVT_CTRL' as run_by, nullif(trim(p->>'RTE_NME'), '') as name,
+  nullif(trim(p->>'NBR_US_RTE'), '') as us from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/segments.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))))
+  select roads.*, class, system, run_by, name, us from roads left join segments s on s.k = roads.k and s.sa <= (roads.a + roads.b) / 2 and s.sb > (roads.a + roads.b) / 2 where spd is not null and line is not null
+
+columns:
+  source_record_id: id
+  county: "'47' || lpad((2 * left(inventory_id, 2)::int - 1)::varchar, 3, '0')"     # Tennessee numbers its counties 1 to 95 by the alphabet, as FIPS does with odd numbers
+  road_name: name
+  road_ref: "case when special <> '0' then null when rte like 'I0%' then 'I-' || ltrim(substr(rte, 2), '0') when us is not null then 'US-' || us when rte like 'SR%' then 'TN-' || ltrim(substr(rte, 3), '0') end"
+  route_id: k                             # county, route, special case, how often the route has entered the county
+  route_from: a                           # log miles
+  route_to: b
+  direction: "case one_way when 'Two-Way Traffic' then 'both' when 'One-Way Traffic' then 'one_way' else 'unknown' end"
+  road_type: "case one_way when 'Two-Way Traffic' then 'two_way' when 'One-Way Traffic' then 'one_way' end"
+  functional_class: >-
+    case class when 'Rural Interstate' then 'interstate' when 'Urban Interstate' then 'interstate' when 'Rural/Freeway or Expressway' then 'other_freeway_expressway' when 'Urban Freeway or Expressway' then 'other_freeway_expressway'
+    when 'Rural Other Principal Arterial' then 'other_principal_arterial' when 'Urban Other Principal Arterial' then 'other_principal_arterial' when 'Rural Minor Arterial' then 'minor_arterial' when 'Urban Minor Arterial' then 'minor_arterial'
+    when 'Rural Major Collector' then 'major_collector' when 'Urban Major Collector' then 'major_collector' when 'Rural Minor Collector' then 'minor_collector' when 'Urban Minor Collector' then 'minor_collector' when 'Rural Local' then 'local' when 'Urban Local' then 'local' end
+  functional_class_original: class
+  length_source_m: (b - a) * 1609.344
+  geometry: line
+
+extra:
+  run_by: run_by
+  terrain: terrain
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: spd::varchar
+    basis: "'posted'"
+    valid_range: [5, 70]                  # 70 is the highest limit in the state's law
+
+areas: {US-TN: }
+
+expected:                                 # counted by the service
+  speed_limits: {rows: select 58766}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines: {key: source_record_id, url: "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Geometrics/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SPD_LMT", outSR: 3857, f: geojson}}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'SPD_LMT', ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326') from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000))

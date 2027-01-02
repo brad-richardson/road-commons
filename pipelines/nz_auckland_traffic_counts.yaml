@@ -1,0 +1,71 @@
+# Auckland, New Zealand, average daily traffic from the road register (RAMM) of Auckland Transport: the newest count at each count site, and one more value for most carriageways. The national file nz_rca_carriageway_volumes has no roads of Auckland's council.
+# Two kinds of row; only the first says how it was made. Rows with a duration (7D, 24H) are counts, with their place and day: `counted`, drawn as points, not adjusted to the year (`short_count_not_annual_average`).
+# Rows without a duration and without a place on the road lie in the middle of the carriageway; 34,134 rows of the layer carry one of three days (23 June 2025, 22 and 29 June 2026), and the share of heavy vehicles is 5.409 on 13,172. So they are most likely estimates, but nobody says so: `unknown`, drawn on the
+# carriageway's line from layer 1 of the same service, with no share of heavy vehicles. Beside a count of 7 days they are 1.07 times the count (half of them 1.02 to 1.14). Rows with a place and no duration (2,300) are `unknown`.
+# LICENSE, two texts. The item of this service: "This work is licensed under a Creative Commons Attribution 4.0 International License". The page of the counts as a table (at.govt.nz/about-us/reports-publications/traffic-counts, "Traffic count data terms of use"), another
+# file with counts since 2012: "The data is for individual use and can't be republished without our approval." Only the service is used here; the record has a hold until the owner has decided.
+id: nz_auckland_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services2.arcgis.com/JkPEgZJGxhSjYOo0/arcgis/rest/services/TrafficService/FeatureServer/0
+    lines:                                # the carriageways, for the lines of the values without a place
+      url: https://services2.arcgis.com/JkPEgZJGxhSjYOo0/arcgis/rest/services/TrafficService/FeatureServer/1
+      columns: OBJECTID,carr_way_no
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/a204ffd92f7546e898402e064bda6609?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  with r as (select p, case when nullif(p->>'count_duration', '') is not null then 'counted' when p->>'location' is null then 'filled' else 'unknown' end as kind, ST_Force2D(ST_GeomFromGeoJSON(g)) as pt from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where (p->>'adt')::double > 0 and not regexp_matches(upper(coalesce(p->>'road_name', '')), '\bWWAY\b|W/WAY|WALKWAY|\bCYWAY\b|CYCLEWAY|FOOTPATH|CAR ?PARK')),
+  carr as (select p->>'carr_way_no' as c, ST_Force2D(ST_GeomFromGeoJSON(g)) as l from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/lines.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where json_type(g) = 'OBJECT' and (p->>'carr_way_no')::int not in (47950, 47816, 47864, 47812, 47984, 48135, 47865, 47855))
+  select p, kind, case when kind = 'filled' then coalesce(l, pt) else pt end as line from r left join carr on kind = 'filled' and c = p->>'carr_way_no'
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: "case when not regexp_matches(p->>'road_name', '^(SH ?)?0*([0-9]+[A-Z]?)-[0-9]{4}') then nullif(trim(p->>'road_name'), '') end"
+  road_ref: "'SH ' || nullif(regexp_extract(p->>'road_name', '^(SH ?)?0*([0-9]+[A-Z]?)-[0-9]{4}', 2), '')"
+  route_id: p->>'road_id'
+  direction: "case when regexp_matches(p->>'road_name', '-[ID]$') then 'one_way' else 'unknown' end"
+  year: "case when year((epoch_ms((p->>'count_date')::bigint) + interval 13 hour)::date) between 1970 and 2026 then year((epoch_ms((p->>'count_date')::bigint) + interval 13 hour)::date)::varchar end"
+  geometry: line
+
+flags:
+  short_count_not_annual_average: "kind = 'counted'"
+  private_road: "regexp_matches(upper(p->>'road_name'), '\\bPVT\\b')"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    basis: "if(kind = 'counted', 'counted', 'unknown')"
+    valid_range: [1, 200000]
+    columns: {measured_date: "case when kind = 'counted' and year((epoch_ms((p->>'count_date')::bigint) + interval 13 hour)::date) between 1970 and 2026 then (epoch_ms((p->>'count_date')::bigint) + interval 13 hour)::date end"}
+    value: "round((p->>'adt')::double)::int::varchar"
+    extra:
+      carriageway: p->>'carr_way_no'
+      from: nullif(trim(p->>'start_name'), '')
+      to: nullif(trim(p->>'end_name'), '')
+      metres_after_start: case when kind <> 'filled' then (p->>'location')::int end
+      count_duration: nullif(trim(p->>'count_duration'), '')
+      heavy_vehicles_pct: case when kind = 'counted' then (p->>'pcheavy')::double end
+
+areas: {NZ: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 49320}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    live: {key: source_record_id, url: "https://services2.arcgis.com/JkPEgZJGxhSjYOo0/arcgis/rest/services/TrafficService/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,adt,carr_way_no", outSR: 3857, f: geojson}}
+    live_lines: {key: "extra->>'carriageway'", url: "https://services2.arcgis.com/JkPEgZJGxhSjYOo0/arcgis/rest/services/TrafficService/FeatureServer/1/query", params: {where: "carr_way_no in ({ids})", outFields: "OBJECTID,carr_way_no", outSR: 3857, f: geojson}}
+  sql: >-
+    with r as (select f->'properties' p, f->'geometry' g from (select unnest(features) f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000))),
+    c as (select f->'properties'->>'carr_way_no' c, f->'geometry' l from (select unnest(features) f from read_json('{live_lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+    select p->>'OBJECTID', round((p->>'adt')::double)::int::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(case when ST_GeometryType(m.geometry)::varchar like '%LINE%' then l else g end)), 'EPSG:3857', 'EPSG:4326')
+      from r join mine m on m.id = p->>'OBJECTID' left join c on c = p->>'carr_way_no'

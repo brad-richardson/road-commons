@@ -1,0 +1,68 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the city gives counts by the hour; the mean of the days is ours, with a rule of ours for which days count. The file's own parameter TMD (July to October 2021) is 0 at all stations, so it gives no mean either.
+# The config stays, so that the raw counts can be collected.
+# Lisbon, traffic counted at six of the city's environment stations, each direction by itself: the mean of the whole days of the newest year with at least 90 of them (else of the year with the most), July 2021 to January 2024.
+# A whole day has 24 hourly values (parameter VTH) and no hour with 0; days with a gap, and so those of the change of the clock, are left out. `extra.days` has their number.
+# The hourly values of TMD, from July to October 2021, are 0 at all five stations and are left out.
+# The total is the sum of three classes L, M and P, which nobody explains (light, motorcycle or medium, heavy); they stay under their letters.
+# On Avenida da Liberdade the direction Marquês de Pombal to Baixa jumps from 2,632 a day in 2022 to 7,671 in 2023: one of the two cannot be right, or the street changed.
+id: pt_lisboa_trafego
+
+fetch:
+  method: file
+  by_hand: https://dados.gov.pt/pt/datasets/monitorizacao-de-parametros-ambientais-da-cidade-de-lisboa-historico-15-07-2021-a-15-01-2024
+  files:
+    hours.csv: "file://$RST_DATA/raw/pt_lisboa_trafego/by_hand/Tr*fego.csv"
+
+licence_evidence:
+  dataset_page.html: {url: "https://dados.gov.pt/pt/datasets/monitorizacao-de-parametros-ambientais-da-cidade-de-lisboa-historico-15-07-2021-a-15-01-2024", says: ['CC BY 4.0']}
+
+read: >-
+  with r as (select * from read_csv('{dir}/hours.csv', header=true) where PARAMETRO = 'VTH'),
+  h as (select NR_ESTACAO as station, "LOCAL" as site, LATITUDE as lat, LONGITUDE as lon, DTM_LOCAL::timestamp as t, 'from_to' as side, SLO_FROMTO as way, SMO_FROMTO_TOTAL as v, SMO_FROMTO_L as l, SMO_FROMTO_M as m, SMO_FROMTO_P as p from r
+  union all select NR_ESTACAO, "LOCAL", LATITUDE, LONGITUDE, DTM_LOCAL::timestamp, 'to_from', SLO_TOFROM, SMO_TOFROM_TOTAL, SMO_TOFROM_L, SMO_TOFROM_M, SMO_TOFROM_P from r),
+  d as (select station, side, t::date as d, the_one(site) as site, the_one(way) as way, the_one(lat) as lat, the_one(lon) as lon, sum(v) as v, sum(l) as l, sum(m) as m, sum(p) as p from h group by station, side, t::date having count(*) = 24 and count(distinct t) = 24 and min(v) > 0),
+  y as (select station, side, year(d) as y, the_one(site) as site, the_one(way) as way, the_one(lat) as lat, the_one(lon) as lon, count(*) as days, count(distinct month(d)) as months, round(avg(v))::int as aadt, round(median(v))::int as middle, round(avg(l))::int as l, round(avg(m))::int as m, round(avg(p))::int as p from d group by station, side, year(d))
+  select * from y qualify row_number() over (partition by station, side order by days >= 90 desc, case when days >= 90 then y else days end desc, y desc) = 1
+
+columns:
+  source_record_id: station || ':' || side
+  road_name: site
+  direction: "'one_way'"
+  year: y::varchar
+  geometry: ST_Point(lon, lat)
+
+flags:
+  few_days: days < 90
+  uneven_days: abs(aadt - middle) > greatest(20, 0.5 * middle)
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: aadt::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      station: station
+      way: way                            # from one place to the other
+      days: days
+      months: months
+      median_day: middle
+      class_l: l
+      class_m: m
+      class_p: p
+
+areas: {PT: }
+
+expected:
+  traffic: {rows: "select 2 * count(distinct NR_ESTACAO) from read_csv('{dir}/hours.csv', header=true) where PARAMETRO = 'VTH' and SMO_FROMTO_TOTAL > 0"}
+
+sample:
+  against: the same file, with the days worked out from the publisher's UTC times, which are the local ones less an hour in summer (one download by hand)
+  max_offset_m: 0.05
+  sql: >-
+    with r as (select NR_ESTACAO as s, (DTM_UTC::timestamp at time zone 'UTC') at time zone 'Europe/Lisbon' as t, * from read_csv('{dir}/hours.csv', header=true) where COD_PARAMETRO like '%VTH%'),
+    h as (select s || ':from_to' as id, t, SMO_FROMTO_TOTAL as v, LONGITUDE as x, LATITUDE as y from r union all select s || ':to_from', t, SMO_TOFROM_TOTAL, LONGITUDE, LATITUDE from r),
+    d as (select id, t::date as d, sum(v) as v, min(x) as x, min(y) as y from h group by 1, 2 having count(*) = 24 and min(v) > 0),
+    m as (select id, year(d) as j, count(*) as n, avg(v) as v, min(x) as x, min(y) as y from d group by 1, 2)
+    select id, round(v)::int::varchar, ST_Point(x, y) from m where id in ({ids}) qualify row_number() over (partition by id order by n >= 90 desc, case when n >= 90 then j else n end desc, j desc) = 1

@@ -1,0 +1,51 @@
+# Alpes-de-Haute-Provence, mean daily traffic of the year (MJA) on the sections of the département's roads and the national roads N85 and N202, all vehicles, both
+# directions together, edition of 2021. Each section has its newest count, and `year` is the year of that count, 2007 to 2021.
+id: fr_alpes_haute_provence_trafics
+
+fetch:
+  method: file
+  files:
+    trafic_2021.zip: https://www.datasud.fr/fr/dataset/datasets/778/resource/932/download/
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/66fa9a0533b5afe2d5679c84/", says: ['"license": "lov2"', 'datasets/778/resource/932/download/']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/trafic_2021.zip/TRAFIC_CD04.shp')
+
+columns:
+  source_record_id: IDENTIFIAN
+  road_ref: AXE
+  route_id: AXE
+  direction: "case SENS_PR when 'CUMUL' then 'both' else 'unknown' end"
+  year: ANNEE
+  geometry: line
+
+extra:
+  from_point: concat_ws('+', PLOD, ABSD)  # reference point + metres
+  to_point: concat_ws('+', PLOF, ABSF)
+  section_start: DEPART
+  section_end: ARRIVEE
+  network: "case AXE[1] when 'N' then 'national road' else 'département road' end"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: MJA::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+
+areas: {FR-04: }
+
+expected:                                 # counted in the .dbf with pyogrio
+  traffic: {rows: select 396}
+
+sample:
+  against: the publisher's map service (WFS)
+  max_offset_m: 0.5
+  requests:
+    wfs:
+      url: https://www.datasud.fr/geoserver/conseil-departemental-des-alpes-de-haute-provence/ows
+      params: {service: WFS, version: 1.0.0, request: GetFeature, typeName: "conseil-departemental-des-alpes-de-haute-provence:trafic_routier_cd04_2021.zip", maxFeatures: 1000, outputFormat: application/json}
+  sql: select IDENTIFIAN::varchar, MJA::varchar, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') from ST_Read('{wfs}') where IDENTIFIAN::varchar in ({ids})

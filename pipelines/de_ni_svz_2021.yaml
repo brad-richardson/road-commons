@@ -1,0 +1,58 @@
+# Lower Saxony, volumes of the national road traffic count 2021 (SVZ) on motorways, federal and state roads. A count station's volume stands on the whole stretch it holds for ("Zählstellenbereich").
+# The file has no description of its columns. On motorways and federal roads the values are those of de_bast_svz_2021: equal on all 1,281 stretches with a shared station (heavy vehicles on 1,279).
+id: de_ni_svz_2021
+
+fetch:
+  method: file
+  files:
+    svz_2021.zip: https://map.strassenbau.niedersachsen.de/zip/DE-NI-SBV_Downloadservice_SVZ_Zaehlstellenbereiche_2021.zip
+
+licence_evidence:                         # the agency's own record in the national geodata catalogue
+  record.xml: {url: "https://gdk.gdi-de.org/gdi-de/srv/ger/csw?service=CSW&version=2.0.2&request=GetRecordById&elementSetName=full&outputSchema=http://www.isotc211.org/2005/gmd&id=c816fb34-b488-4243-a2eb-ff24a1ec8c8a", says: ['Creative Commons Namensnennung – 4.0 International (CC BY 4.0)', 'NLStBV (2024) CC BY 4.0', 'SVZ_Zaehlstellenbereiche_2021.zip']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom, 'EPSG:25832', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/svz_2021.zip/svz_zaehlst-bereiche_2021.shp')
+
+columns:
+  source_record_id: OBJECTID              # nine station numbers stand on two stretches each
+  road_ref: replace(strbez, ' ', '')
+  # Definition of the count program, the national road traffic count (SVZ): "DTV durchschnittliche tägliche Verkehrsstärke aller Tage des Jahres in beiden Fahrtrichtungen [Fz/24 h]"
+  # (BASt, Verkehrstechnik V 326, page 10 of the text, 11 of the file, https://bast.opus.hbz-nrw.de/frontdoor/deliver/index/docId/2352/file/V326.pdf); the same in V 327, page 12 of the file. The state itself does not repeat it.
+  direction: "'both'"
+  functional_class: "case strkl when 'A' then 'autobahn' when 'B' then 'bundesstrasse' when 'L' then 'landesstrasse' end"
+  functional_class_original: strkl
+  length_source_m: Shape_Leng
+  year: "2021"
+  geometry: line
+
+extra:
+  count_station: zstnr                    # as in de_bast_svz_2021 on motorways and federal roads
+
+tables:
+  traffic:
+    where: dtv21 > 0
+    unit: vehicles/day                    # "DTV KFZ-Verkehr alle Tage": motor vehicles, every day of the year
+    value: dtv21::int::varchar
+    # The codes of `zstart` are not explained, so the basis is `unknown` and the code is in extra. Going by the stations that are in the federal file too, 01 is most likely a permanent counter and 03 a count by hand in 2021 (595 of 595); of the 675 with 02, 412 were counted in
+    # 2016 to 2019 and brought forward to 2021. For state roads the file does not say which.
+    basis: "'unknown'"
+    valid_range: [1, 500000]
+    extra:
+      aadt_heavy: dtvsv21::int            # buses, lorries over 3.5 t, lorries with a trailer; not told apart here
+      count_method_code: zstart
+      aadt_2015: nullif(dtv15, 0)::int
+      aadt_2010: nullif(dtv10, 0)::int
+      aadt_2005: nullif(dtv05, 0)::int
+
+areas: {DE-NI: }
+
+expected:                                 # records in the head of the .dbf
+  traffic: {rows: select 2819}
+
+sample:                                   # the terms allow access only by the ways the agency provides; there is no second copy
+  against: the publisher's file, downloaded again and read again (there is no second copy)
+  url: https://map.strassenbau.niedersachsen.de/zip/DE-NI-SBV_Downloadservice_SVZ_Zaehlstellenbereiche_2021.zip
+  params: {}
+  max_offset_m: 0.05
+  sql: >-
+    select OBJECTID::varchar, dtv21::int::varchar, ST_Transform(geom, 'EPSG:25832', 'EPSG:4326') from ST_Read('/vsizip/{{file}}/svz_zaehlst-bereiche_2021.shp') where OBJECTID::varchar in ({ids})

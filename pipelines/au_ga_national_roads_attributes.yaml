@@ -1,0 +1,87 @@
+# Australia, Geoscape's National Roads as opened by Geoscience Australia, the road itself: sealed or unsealed for every road, and lanes where the states give them. All eight states and
+# territories and every row, unlike au_ga_national_roads (limits of two states). source_record_id is road_id in both. December 2026 is the publisher's last monthly update.
+id: au_ga_national_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services/National_Roads/FeatureServer/0
+      columns: OBJECTID,road_id,contributor_id,jurisdiction_control,date_created,date_modified,national_route,state_route,full_street_name,feature_type,hierarchy,subtype,ground_relationship,lane_count,lane_description,one_way,status,surface,trafficability,travel_direction,speed,state,source
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/3128b5993f4544b287779afbe76f3d72?f=json", says: ['Creative Commons Attribution 4.0', 'data-copyright-and-disclaimer']}
+
+read: >-
+  select * from (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","road_id":"VARCHAR","contributor_id":"VARCHAR","jurisdiction_control":"VARCHAR","date_created":"BIGINT","date_modified":"BIGINT",
+  "national_route":"VARCHAR","state_route":"VARCHAR","full_street_name":"VARCHAR","feature_type":"VARCHAR","hierarchy":"VARCHAR","subtype":"VARCHAR","lane_count":"INTEGER","lane_description":"VARCHAR",
+  "one_way":"VARCHAR","status":"VARCHAR","surface":"VARCHAR","trafficability":"VARCHAR","travel_direction":"VARCHAR","state":"VARCHAR"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f->'geometry') end as line
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+  where coalesce(hierarchy, '') not in ('FOOTPATH', 'CYCLEPATH', 'FERRY') and coalesce(status, '') not in ('PROPOSED', 'UNDER CONSTRUCTION')
+
+columns:
+  source_record_id: road_id
+  county: state                           # the state or territory
+  road_name: nullif(trim(full_street_name), '')
+  road_ref: "coalesce(national_route, state_route)"
+  direction: "case travel_direction when 'BOTH' then 'both' when 'FROM TO' then 'forward' when 'TO FROM' then 'backward' else if(one_way = 'TWO WAY', 'both', 'unknown') end"
+  road_type: "case when subtype = 'RAMP' then 'ramp' when one_way = 'ONE WAY' then 'one_way' when one_way = 'TWO WAY' then 'two_way' end"
+  functional_class_original: hierarchy
+  year: "2026"                           # "The data was obtained from Geoscape Australia on 30 November 2026": the item's description
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "case when coalesce(one_way, '') <> 'ONE WAY' then lane_count end", valid_range: [1, 14]}
+      lanes_forward: {value: "case when one_way = 'ONE WAY' and travel_direction = 'FROM TO' then lane_count end", valid_range: [1, 10]}
+      lanes_backward: {value: "case when one_way = 'ONE WAY' and travel_direction = 'TO FROM' then lane_count end", valid_range: [1, 10]}
+      surface: {value: surface, codes: {SEALED: paved, UNSEALED: unpaved}}
+    extra:
+      object_id: OBJECTID                 # row number in the service
+      contributor_id: contributor_id      # the state's own id
+      lane_description: lower(lane_description)   # one, or two or more
+      control: jurisdiction_control
+      feature_type: lower(feature_type)
+      closed: case when status = 'CLOSED' then true end
+      trafficability: trafficability      # 2WD or 4WD
+      record_date: case when coalesce(date_modified, date_created) is not null then strftime(epoch_ms(coalesce(date_modified, date_created)), '%Y-%m-%d') end
+
+areas: {AU: }                             # one area: the server gives up on a question by state, but answers by object id
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+      where coalesce(p->>'hierarchy', '') not in ('FOOTPATH', 'CYCLEPATH', 'FERRY') and coalesce(p->>'status', '') not in ('PROPOSED', 'UNDER CONSTRUCTION')
+      and ((p->>'surface') is not null or ((p->>'lane_count')::int >= 1 and not ((p->>'one_way') is not distinct from 'ONE WAY' and (p->>'travel_direction') is null)))
+    values:
+      lanes: >-
+        select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+        where coalesce(p->>'hierarchy', '') not in ('FOOTPATH', 'CYCLEPATH', 'FERRY') and coalesce(p->>'status', '') not in ('PROPOSED', 'UNDER CONSTRUCTION') and (p->>'lane_count')::int >= 1 and not ((p->>'one_way') is not distinct from 'ONE WAY')
+      lanes_forward: >-
+        select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+        where coalesce(p->>'hierarchy', '') not in ('FOOTPATH', 'CYCLEPATH', 'FERRY') and coalesce(p->>'status', '') not in ('PROPOSED', 'UNDER CONSTRUCTION') and (p->>'lane_count')::int >= 1 and (p->>'one_way') is not distinct from 'ONE WAY' and (p->>'travel_direction') = 'FROM TO'
+      lanes_backward: >-
+        select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+        where coalesce(p->>'hierarchy', '') not in ('FOOTPATH', 'CYCLEPATH', 'FERRY') and coalesce(p->>'status', '') not in ('PROPOSED', 'UNDER CONSTRUCTION') and (p->>'lane_count')::int >= 1 and (p->>'one_way') is not distinct from 'ONE WAY' and (p->>'travel_direction') = 'TO FROM'
+      surface: >-
+        select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+        where coalesce(p->>'hierarchy', '') not in ('FOOTPATH', 'CYCLEPATH', 'FERRY') and coalesce(p->>'status', '') not in ('PROPOSED', 'UNDER CONSTRUCTION') and (p->>'surface') is not null
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    rows:
+      key: extra->>'object_id'
+      url: https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services/National_Roads/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "road_id,surface,lane_count,one_way,travel_direction", outSR: 3857, f: geojson}
+  sql: >-
+    select p->>'road_id', concat_ws('; ', case when coalesce(p->>'one_way', '') <> 'ONE WAY' then 'lanes=' || (p->>'lane_count') end,
+    case when (p->>'one_way') = 'ONE WAY' and (p->>'travel_direction') = 'FROM TO' then 'lanes_forward=' || (p->>'lane_count') end,
+    case when (p->>'one_way') = 'ONE WAY' and (p->>'travel_direction') = 'TO FROM' then 'lanes_backward=' || (p->>'lane_count') end, 'surface=' || (p->>'surface')),
+    ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'})))

@@ -1,0 +1,65 @@
+# Netherlands, state and provincial roads with the volumes the noise maps of 2022 were calculated with (EU noise directive, table DF1_5). The first volumes we have for the provincial roads of all provinces.
+# The file does not say of which directions a volume is, so `direction` is `unknown` and `extra.lines_across` tells how the road is drawn. Compared on 2026-12-23 with the national air quality data of the same year (a line for each road): where a provincial road is drawn as one line, its value is that of both directions
+# (median 1.04 times), where it is drawn as two, each has the value of one direction (0.53 to 0.55 times). The state roads are the lines of INWEVA, one for each direction.
+id: nl_ienw_hoofdwegen_geluid_2022
+
+fetch:
+  method: file
+  files:
+    roads.gpkg: "https://service.pdok.nl/ienw/hoofdwegen-omgevingslawaai-geharmoniseerd/atom/downloads/DF1_5_major_road_source.gpkg"
+
+licence_evidence:                         # the feed that gives the file, and the ministry's record of the data set
+  feed.xml: {url: "https://service.pdok.nl/ienw/hoofdwegen-omgevingslawaai-geharmoniseerd/atom/hoofdwegen_richtlijn_omgevingslawaai_inspire_geharmoniseerd.xml", says: ['https://creativecommons.org/publicdomain/mark/1.0/deed.nl', 'DF1_5_major_road_source.gpkg']}
+  record.xml: {url: "https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&version=2.0.2&request=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=4f1247e9-e5c0-43fb-8449-271fd02a5219", says: ['publicdomain/mark/1.0', 'Geen beperkingen', 'verkeersintensiteiten die zijn gebruikt voor het berekenen van geluidcontouren']}
+
+# lines_across: the lines of the same road that a cut of 40 m to each side meets in the middle of the row, itself among them.
+read: >-
+  with a as (select id, trim(roadNationalCode) as code, ST_Force2D(geom::geometry) as g from ST_Read('{dir}/roads.gpkg', layer='MajorRoadSource')),
+  part as (select id, code, unnest(ST_Dump(g)).geom as g from a),
+  longest as (select * from part qualify row_number() over (partition by id order by ST_Length(g) desc) = 1),
+  mid as (select id, code, ST_LineInterpolatePoint(g, 0.5) as p, ST_LineInterpolatePoint(g, 0.6) as q from longest where ST_Length(g) > 1),
+  way as (select id, code, ST_X(p) as x, ST_Y(p) as y, 40 * (ST_X(q) - ST_X(p)) / ST_Distance(p, q) as dx, 40 * (ST_Y(q) - ST_Y(p)) / ST_Distance(p, q) as dy from mid where ST_Distance(p, q) > 0),
+  cut as (select id, code, ST_MakeLine(ST_Point(x - dy, y + dx), ST_Point(x + dy, y - dx)) as c from way),
+  met as (select cut.id, count(distinct part.id) filter (where part.code = cut.code) as lines_across from cut join part on ST_Intersects(part.g, cut.c) group by cut.id)
+  select r.* exclude geom, met.lines_across, regexp_matches(trim(roadNationalCode), '^[0-9]') as state_road, ST_Transform(ST_Force2D(geom::geometry), 'EPSG:3035', 'EPSG:4326') as line
+  from ST_Read('{dir}/roads.gpkg', layer='MajorRoadSource') r left join met using (id)
+
+columns:
+  source_record_id: roadId_identifier
+  road_name: nullif(trim(roadName_localName), '')
+  road_ref: nullif(trim(roadNationalCode), '')               # N230, A348 (provincial roads); state roads by number only: 002 is the A2
+  route_id: nullif(trim(roadNationalCode), '')
+  direction: "'unknown'"
+  functional_class: "case when state_road then 'state_road' else 'provincial_road' end"
+  length_source_m: length
+  year: "2021"                            # reference year of the maps of 2022; some provinces used the volumes of 2019, as 2020 and 2021 had less traffic (Drenthe says so)
+  geometry: line
+
+extra:
+  lines_across: lines_across
+
+tables:
+  traffic:
+    where: annualTrafficFlow > 0
+    unit: vehicles/day
+    value: annualTrafficFlow::bigint::varchar
+    value_sql: "round(annualTrafficFlow / 365.0)::bigint::varchar"           # given as vehicles a year
+    basis: "'unknown'"                    # input of the noise calculation; not said how each value was made
+    valid_range: [1, 300000]
+
+areas: {NL: }
+
+expected:                                 # the count of the publisher's map service (resultType=hits) on 2026-12-23
+  traffic: {rows: select 88254}
+
+sample:
+  against: the publisher's live map service (WFS)
+  max_offset_m: 0.5
+  requests:
+    roads:
+      url: https://service.pdok.nl/ienw/hoofdwegen-omgevingslawaai-geharmoniseerd/wfs/v1_0
+      key: "'--><PropertyIsEqualTo><ValueReference>roadidIdentifier</ValueReference><Literal>' || id || '</Literal></PropertyIsEqualTo><!--'"
+      params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "hoofdwegen-harmonized:MajorRoadSource", outputFormat: application/json, filter: '<Filter xmlns="http://www.opengis.net/fes/2.0"><Or><!--{ids}--></Or></Filter>'}
+  sql: >-
+    select f.properties.roadidIdentifier, f.properties.annualtrafficflow::bigint::varchar, ST_Transform(ST_GeomFromGeoJSON(f.geometry), 'EPSG:3035', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{roads}', maximum_object_size=100000000))

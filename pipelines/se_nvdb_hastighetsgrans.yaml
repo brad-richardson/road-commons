@@ -1,0 +1,106 @@
+# Sweden, speed limits of all roads open to cars, from the national road database NVDB as it stood on 16 December 2026. Fields: Trafikverket, "Dataproduktspecifikation - Hastighetsgräns" 6.0, 2024-11-18.
+# A person downloads the file, because Lastkajen needs an account: package 10180 "Sverigefiler utvalda NVDB data", the GeoPackage of Hastighetsgräns, into raw/se_nvdb_hastighetsgrans/by_hand/ (last on
+# 2026-12-22, in a browser). With a new file the name inside the zip, which ends in the number of the order, changes in `read`, and so do the rows in `expected`.
+# Trafikverket's other package of the same limits, ISA_GPKG_20261221.zip (raw/se_trafikverket_isa/by_hand/), is not converted: 649,296 km against 649,231 km here, the same limit on 99.99% of the km, but
+# without the number of the order, the date a limit is valid from (1980 to 2026 here, all 2026-03-17 or later there) and the mark for the general limit. It serves as the check under `sample`.
+id: se_nvdb_hastighetsgrans
+
+fetch:
+  method: file
+  by_hand: https://lastkajen.trafikverket.se/productpackages/10180
+  files:
+    hastighetsgrans.zip: "file://$RST_DATA/raw/se_nvdb_hastighetsgrans/by_hand/Sverige_Hastighetsgr*GeoPackage*.zip"      # the "ä" is two characters on this disk
+
+# In the zip itself, Licensinformation.txt: "Genom att öppna och använda datat som levereras med denna fil godkänner ni avtalet i helhet som finns på: https://creativecommons.org/publicdomain/zero/1.0/deed.sv"
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  metadata_663.rdf: {url: "https://metadata.trafikverket.se/store/1/metadata/663?recursive=dcat", says: ['creativecommons.org/publicdomain/zero/1.0/', 'lastkajen.trafikverket.se/productpackages/10180']}
+  specification.pdf: {url: "https://bransch.trafikverket.se/TrvSeFiler/Dataproduktspecifikationer/V%C3%A4gdataprodukter/DPS_H-K/1000Hastighetsgr%C3%A4ns.pdf", sha256: 12ce1b7dab40baf36d0301e96f7ef4ef5d202c6b012c11bbca71d729a7786b03}     # page 6: "Användningsrestriktioner Creative commons CC0 1.0 Universiell"
+  cc0.html: {url: "https://creativecommons.org/publicdomain/zero/1.0/deed.sv", says: ['CC0 1.0']}
+
+unpack: [hastighetsgrans.zip]            # 1.6 GB
+
+# A row of the file can have a second limit, "avvikande hastighet", for some hours, days or vehicles: it gets a row of its own, with the condition in words. The days as the file has them: "vardag" is any day but Sundays and holidays.
+# With two periods or two spans of hours (about 100 rows) the numbers in the column names do not say which belong together, in neither package.
+# Five rows that stand twice in the file, the same in every column, are read once. The file's dates have the year 1899 and mean every year. `ordered`: the number of a traffic order; `general`: "Trafikförordningen" (the law with the general limits) or "Bas".
+read: >-
+  with twice as (select ELEMENT_ID from ST_Read('{unpacked}/Sverige_Hastighetsgräns_65291.gpkg') group by ELEMENT_ID, DIRECTION, START_MEASURE, END_MEASURE, VALID_FROM having count(*) > 1),
+  file as not materialized (select *, map {'vardag': 'weekdays including Saturday', 'vardag utom dag före sön- och helgdag': 'weekdays except the day before a Sunday or holiday', 'vardag före sön- och helgdag': 'the day before a Sunday or holiday',
+  'sön- och helgdag': 'Sundays and holidays', 'måndag': 'Monday', 'tisdag': 'Tuesday', 'onsdag': 'Wednesday', 'torsdag': 'Thursday', 'fredag': 'Friday', 'lördag': 'Saturday', 'söndag': 'Sunday',
+  'lastbil': 'lorries', 'tung lastbil': 'heavy lorries', 'buss': 'buses', 'fordon': 'vehicles', 'motordrivna fordon': 'motor vehicles'} as day_words
+  from (
+  select * from ST_Read('{unpacked}/Sverige_Hastighetsgräns_65291.gpkg') where ELEMENT_ID not in (from twice) union all select distinct on (ELEMENT_ID, DIRECTION, START_MEASURE, END_MEASURE, VALID_FROM) * from ST_Read('{unpacked}/Sverige_Hastighetsgräns_65291.gpkg') where ELEMENT_ID in (from twice))),
+  words as not materialized (select ELEMENT_ID, DIRECTION, START_MEASURE, END_MEASURE, EXTENT_LENGTH, VALID_FROM, VALID_TO, Hogsta_tillatna_hastighet, ST_Transform(SHAPE, 'EPSG:3006', 'EPSG:4326') as line, Avvikande_hastighet__Hogsta_tillatna_hastighet1 as other_limit,
+  nullif(trim(Beteckning), '') as given, coalesce(regexp_matches(Beteckning, '1998:1276|trafikf|^ *bas *$', 'i'), false) as general,
+  coalesce(regexp_matches(Beteckning, 'FS *[0-9]{3,4} ?:|^ *[0-9]{3,5}[ :-]*20[0-9]{2}[ :-]', 'i'), false) as ordered,
+  list_filter([nullif(concat_ws(', ', strftime(Avvikande_hastighet__Tidsintervall__Startdatum12 at time zone 'UTC', '%-d %B') || ' to ' || strftime(Avvikande_hastighet__Tidsintervall__Slutdatum12 at time zone 'UTC', '%-d %B'), day_words[Avvikande_hastighet__Tidsintervall__Dagslag12], day_words[Avvikande_hastighet__Tidsintervall__Startdag12] || ' to ' || day_words[Avvikande_hastighet__Tidsintervall__Slutdag12]), ''),
+  nullif(concat_ws(', ', strftime(Avvikande_hastighet__Tidsintervall__Startdatum11 at time zone 'UTC', '%-d %B') || ' to ' || strftime(Avvikande_hastighet__Tidsintervall__Slutdatum11 at time zone 'UTC', '%-d %B'), day_words[Avvikande_hastighet__Tidsintervall__Dagslag11], day_words[Avvikande_hastighet__Tidsintervall__Startdag11] || ' to ' || day_words[Avvikande_hastighet__Tidsintervall__Slutdag11]), '')], lambda x: x is not null) as periods,
+  list_filter([format('{:02d}:{:02d}-{:02d}:{:02d}', Avvikande_hastighet__Tidsintervall__Klockslag__Starttid__Timme122, Avvikande_hastighet__Tidsintervall__Klockslag__Starttid__Minut122, Avvikande_hastighet__Tidsintervall__Klockslag__Sluttid__Timme122, Avvikande_hastighet__Tidsintervall__Klockslag__Sluttid__Minut122), format('{:02d}:{:02d}-{:02d}:{:02d}', Avvikande_hastighet__Tidsintervall__Klockslag__Starttid__Timme121, Avvikande_hastighet__Tidsintervall__Klockslag__Starttid__Minut121, Avvikande_hastighet__Tidsintervall__Klockslag__Sluttid__Timme121, Avvikande_hastighet__Tidsintervall__Klockslag__Sluttid__Minut121), format('{:02d}:{:02d}-{:02d}:{:02d}', Avvikande_hastighet__Tidsintervall__Klockslag__Starttid__Timme112, Avvikande_hastighet__Tidsintervall__Klockslag__Starttid__Minut112, Avvikande_hastighet__Tidsintervall__Klockslag__Sluttid__Timme112, Avvikande_hastighet__Tidsintervall__Klockslag__Sluttid__Minut112), format('{:02d}:{:02d}-{:02d}:{:02d}', Avvikande_hastighet__Tidsintervall__Klockslag__Starttid__Timme111, Avvikande_hastighet__Tidsintervall__Klockslag__Starttid__Minut111, Avvikande_hastighet__Tidsintervall__Klockslag__Sluttid__Timme111, Avvikande_hastighet__Tidsintervall__Klockslag__Sluttid__Minut111)], lambda x: x is not null) as clock,
+  nullif(concat_ws(', ', day_words[Avvikande_hastighet__Fordonstyp11], day_words[Avvikande_hastighet__Fordonstyp12], day_words[Avvikande_hastighet__Fordonstyp13]), '') as vehicles, Avvikande_hastighet__Galler_inte_endast1 as not_or_only, Avvikande_hastighet__Totalvikt1 as tonnes from file),
+  parts as not materialized (select * exclude (given), given as beteckning_text, unnest(list_filter([{'kmh': Hogsta_tillatna_hastighet, 'other': false}, {'kmh': other_limit, 'other': true}], lambda x: x.kmh is not null), recursive := true) from words)
+  select *, nullif(concat_ws(', ', nullif(array_to_string(list_distinct(periods), '; and '), ''), nullif(array_to_string(list_sort(list_distinct(clock)), ' and '), ''))
+  || case when len(list_distinct(periods)) > 1 and len(list_distinct(clock)) > 1 then ' (the file does not say which hours belong to which days)' else '' end, '') as times from parts
+
+# The file names no county and no municipality, so `county` comes from the outlines of the 21 län in areas/se_lan.geojson: Natural Earth 1:10m, public domain, 5.1.1, with the län's official two-digit code. They are drawn
+# coarsely. Checked on 58,701 rows (6,945 km) of the speed limits whose order number begins with the municipality's code: the same län on 99.6% of the rows and km; the others lie near a border. Most of these are in towns, so elsewhere it may be less.
+converter: rst.outline
+outlines: {read: "select lan as code, geom from ST_Read('areas/se_lan.geojson')", line: line}
+
+columns:
+  # Element of the reference road network, direction, start and end on it, first day, and the second limit of the same row. The publisher gives no id of a limit.
+  source_record_id: "concat_ws(':', ELEMENT_ID, case DIRECTION when 'Med och mot' then 'both' when 'Med' then 'with' when 'Mot' then 'against' else 'none' end, round(START_MEASURE, 9), round(END_MEASURE, 9), VALID_FROM, case when other then 'other' end)"
+  county: outline                         # län, two digits
+  route_id: ELEMENT_ID
+  route_from: START_MEASURE               # share of the element's length, 0 to 1
+  route_to: END_MEASURE
+  direction: "case DIRECTION when 'Med och mot' then 'both' when 'Med' then 'forward' when 'Mot' then 'backward' else 'unknown' end"      # the line runs along the element
+  length_source_m: EXTENT_LENGTH
+  year: "2026"                           # "Betraktelsedatum: 2026-12-16", the day whose state the file gives: Leveransinformation in the zip
+  geometry: line
+
+extra:
+  RLID: ELEMENT_ID                        # the publisher's own names, as in the ISA package
+  STARTAVST: START_MEASURE
+  SLUTAVST: END_MEASURE
+  RIKTNING: DIRECTION
+  regulation: beteckning_text             # number of the order, or the publisher's words for the general limit
+  valid_from: strftime(strptime(VALID_FROM::varchar, '%Y%m%d'), '%Y-%m-%d')
+  valid_to: strftime(strptime(nullif(VALID_TO, 99991231)::varchar, '%Y%m%d'), '%Y-%m-%d')
+  vehicles: "case when other then nullif(concat_ws(' ', case not_or_only when 'inte' then 'not for' when 'endast' then 'only' end, coalesce(vehicles, if(not_or_only is null, null, 'vehicles that the file does not name')), 'over ' || tonnes || ' t'), '') end"
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(try_cast(kmh as int) not in (50, 70, 110), false)
+  # No order is named and the value is that of the general limit in towns, outside them or on motorways: probably the general limit, though some of these are set.
+  general_limit_likely: "not other and not ordered and not general and kmh in ('50', '70', '110')"
+  other_vehicles_only: "other and (tonnes is not null or coalesce(vehicles, '') similar to '.*(lorries|buses).*')"
+  vehicle_class_unclear: other and not_or_only is not null and vehicles is null
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: kmh
+    # "gångfart", walking pace, has no number in this file: no value and the flag `not_a_number`. The specification lists it as "5. gångfart" (page 9), and Trafikverket's ISA package writes 5 for the same stretches.
+    no_value_codes: {varierande: code_variable_limit}
+    # The specification: a limit "kan vara en följd av den allmänna hastighetsgränsen i trafikförordningen, för närvarande 50 km/tim inom tättbebyggt område och 70 km/tim utanför samt 110 km/tim på motorväg".
+    # The field for the order's number came in May 2024 and is filled on 2% of the km, so most rows cannot say which it is.
+    basis: case when ordered then 'posted' when general and kmh in ('50', '70', '110', 'gångfart') then 'statutory_default' else 'unknown' end
+    valid_range: [5, 120]
+    applies_when: "case when other then coalesce(nullif(concat_ws('; ', times, case when vehicles is not null or tonnes is not null or not_or_only is not null then 'some vehicles only, see vehicles' end), ''), 'the file does not say when') end"
+    other_limits: true
+
+areas: {SE: }
+
+expected:                                 # the number of rows in the file's own table of contents, and those with a second limit, counted with SQLite
+  speed_limits: {rows: select 2218277 - 5 + 4982}
+
+sample:
+  against: Trafikverket's ISA package of 2026-12-21, another product of the same database, whose pieces are cut to the same stretch and put together
+  where: not list_contains(flags, 'conditional_limit') and direction <> 'unknown'
+  max_offset_m: 0.05
+  sql: >-
+    with ids as (select unnest([{ids}]) as id), own as (select id, split_part(id, ':', 1) || ':' || split_part(id, ':', 2) as e, split_part(id, ':', 3) as way, split_part(id, ':', 4)::double as a, split_part(id, ':', 5)::double as b from ids),
+    isa as (select RLID as e, STARTAVST as a, SLUTAVST as b, RIKTNING as way, HTHAST as v, geom from ST_Read('{dir}/../../se_trafikverket_isa/by_hand/ISA.gpkg') where RLID in (select e from own))
+    select o.id, string_agg(distinct case i.v when 5 then 'gångfart' else i.v::varchar end, '/'),
+    ST_Transform(ST_LineMerge(ST_Union_Agg(ST_LineSubstring((ST_Dump(i.geom))[1].geom, greatest((o.a - i.a) / (i.b - i.a), 0), least((o.b - i.a) / (i.b - i.a), 1)))), 'EPSG:3006', 'EPSG:4326')
+    from own o join isa i on i.e = o.e and least(i.b, o.b) - greatest(i.a, o.a) > 0.001 * least(o.b - o.a, i.b - i.a) and (o.way = 'both' or i.way = 'Med och mot' or i.way = case o.way when 'with' then 'Med' else 'Mot' end) group by o.id

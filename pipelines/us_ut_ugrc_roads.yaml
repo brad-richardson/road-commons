@@ -1,0 +1,96 @@
+# Utah, all roads, renewed every month. Column meanings: the aliases and coded values of the service itself. SPEED_LMT is called
+# "PostedSpeedLimit", but the list of its values says "Estimation of Posted Speed Limit MPH" and the data model "Approximate or Posted Speed Limit" (read
+# 2026-12-22 in the service and in the table the item page links), so the basis is unknown on every row. 25 mph stands on 88% of the rows with a value, dirt
+# tracks included, so it is flagged as a suspected default everywhere. Interstates and freeways have old limits: none has 80 mph, HPMS 2025 has 1,975 km.
+id: us_ut_ugrc_roads
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahRoads/FeatureServer/0
+      columns: >-
+        STATUS,CARTOCODE,FULLNAME,COUNTY_L,ONEWAY,VERT_LEVEL,SPEED_LMT,ACCESSCODE,DOT_HWYNAM,DOT_RTNAME,DOT_RTPART,DOT_F_MILE,DOT_T_MILE,DOT_FCLASS,
+        DOT_SRFTYP,DOT_CLASS,DOT_OWN_L,DOT_AADT,DOT_AADTYR,DOT_THRULANES,BIKE_L,BIKE_R,PED_L,PED_R,UNIQUE_ID,SOURCE,UPDATED
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.arcgis.com/sharing/rest/content/items/478fbef62481427f95a3510a4707b24a?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+# 43 lines were drawn from Google imagery, says SOURCE; they are left out. Driveways, proposed roads and non-road features stay, with their class.
+read: >-
+  select r.*, g as line from (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","STATUS":"VARCHAR","CARTOCODE":"VARCHAR","FULLNAME":"VARCHAR",
+  "COUNTY_L":"VARCHAR","ONEWAY":"VARCHAR","VERT_LEVEL":"VARCHAR","SPEED_LMT":"VARCHAR","ACCESSCODE":"VARCHAR","DOT_HWYNAM":"VARCHAR","DOT_RTNAME":"VARCHAR",
+  "DOT_RTPART":"VARCHAR","DOT_F_MILE":"DOUBLE","DOT_T_MILE":"DOUBLE","DOT_FCLASS":"VARCHAR","DOT_SRFTYP":"VARCHAR","DOT_CLASS":"VARCHAR","DOT_OWN_L":"VARCHAR",
+  "DOT_AADT":"INTEGER","DOT_AADTYR":"VARCHAR","DOT_THRULANES":"INTEGER","BIKE_L":"VARCHAR","BIKE_R":"VARCHAR","PED_L":"VARCHAR","PED_R":"VARCHAR",
+  "UNIQUE_ID":"VARCHAR","SOURCE":"VARCHAR","UPDATED":"BIGINT"}')), ST_GeomFromGeoJSON(f->'geometry') as g
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000))) r
+  where coalesce(SOURCE, '') not ilike '%google%'
+
+columns:
+  source_record_id: OBJECTID::varchar     # the service's row number; UNIQUE_ID, which lasts longer, repeats
+  county: COUNTY_L
+  road_name: nullif(trim(FULLNAME), '')
+  road_ref: nullif(trim(DOT_HWYNAM), '')
+  route_id: nullif(trim(DOT_RTNAME), '')
+  route_from: DOT_F_MILE                  # miles along the state's route
+  route_to: DOT_T_MILE
+  direction: "case ONEWAY when '0' then 'both' when '1' then 'forward' when '2' then 'backward' else 'unknown' end"
+  road_type: >-
+    case when STATUS = 'Construction' or CARTOCODE = '15' then 'unbuilt' when CARTOCODE = '7' then 'ramp' when ONEWAY in ('1', '2') then 'one_way' when ONEWAY = '0' then 'two_way' end
+  functional_class: >-
+    case trim(DOT_FCLASS) when 'Interstate' then 'interstate' when 'Other Freeway' then 'other_freeway_expressway' when 'Principal Arterial' then 'other_principal_arterial'
+    when 'Minor Arterial' then 'minor_arterial' when 'Major Collector' then 'major_collector' when 'Minor Collector' then 'minor_collector' when 'Local' then 'local' end
+  functional_class_original: CARTOCODE    # the publisher's own class, given on every row; see extra.class_name
+  year: "null"                            # the publisher names none: renewed every month; the date of each line is in extra
+  geometry: line
+
+extra:
+  class_name: >-
+    case CARTOCODE when '1' then 'Interstates' when '2' then 'US Highways, Separated' when '3' then 'US Highways, Unseparated' when '4' then 'Major State Highways, Separated'
+    when '5' then 'Major State Highways, Unseparated' when '6' then 'Other State Highways (Institutional)' when '7' then 'Ramps, Collectors' when '8' then 'Major Local Roads, Paved'
+    when '9' then 'Major Local Roads, Not Paved' when '10' then 'Other Federal Aid Eligible Local Roads' when '11' then 'Other Local, Neighborhood, Rural Roads' when '12' then 'Other'
+    when '13' then 'Non-road feature' when '14' then 'Driveway' when '15' then 'Proposed' when '16' then '4WD and/or high clearance may be required' when '17' then 'Service Access Roads'
+    when '18' then 'General Access Roads' end
+  surface: "case DOT_SRFTYP when 'P' then 'paved' when 'P-ASP' then 'asphalt' when 'P-CON' then 'concrete' when 'I' then 'improved' when 'D' then 'dirt' when 'N' then 'native' end"
+  maintained_by: nullif(trim(DOT_OWN_L), '')
+  lanes: nullif(DOT_THRULANES, 0)
+  access: "case ACCESSCODE when 'A' then 'authorized only' when 'F' then '4WD and/or high clearance may be required' when 'G' then 'gated' when 'S' then 'seasonal' when 'T' then 'tunnel' end"
+  level: try_cast(nullif(VERT_LEVEL, '0') as int)
+  bike_left: nullif(trim(BIKE_L), '')
+  bike_right: nullif(trim(BIKE_R), '')
+  pedestrian_left: nullif(trim(PED_L), '')
+  pedestrian_right: nullif(trim(PED_R), '')
+  aadt_2017: case when DOT_AADTYR = '2017' then nullif(DOT_AADT, 0) end   # the only year; HPMS has newer volumes for these roads
+  unique_id: UNIQUE_ID
+  updated: case when UPDATED is not null then strftime(epoch_ms(UPDATED), '%Y-%m-%d') end
+
+tables:
+  speed_limits:
+    where: SPEED_LMT is not null
+    unit: mph
+    value: SPEED_LMT
+    basis: "'unknown'"
+    valid_range: [5, 85]
+    flags:
+      suspected_class_default: SPEED_LMT = '25'
+      outdated_likely: "coalesce(CARTOCODE = '1' or CARTOCODE <> '7' and trim(DOT_FCLASS) in ('Interstate', 'Other Freeway'), false)"    # 7: ramps
+    # Finds other classes with one value: in the first run ramps, 40, and unpaved major local roads, 45.
+    class_default: {network: rows, classes: ['7', '9', '10', '8', '5', '3'], min_coverage: 0.9, min_share: 0.9, top_values: 1}
+
+areas: {US-UT: }
+
+expected:                                 # the server's own count on 2026-12-22 of rows with a limit and without Google as the source
+  speed_limits: {rows: select 400300}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahRoads/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SPEED_LMT", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'SPEED_LMT', ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

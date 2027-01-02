@@ -1,0 +1,100 @@
+# Collection plan, sources without a country. primary: broadest usable source; fill: in order, sources that add roads the primary lacks.
+# status is for the primary; each fill has its own. ready = redistribution allowed, checked twice; share_alike = the same, but the license is share-alike, so the data is not republished (DECISIONS.md, 3);
+# check_licence = the terms are not clear; blocked = see blocked_by.
+# New km is a source's km minus the primary's, so it assumes the primary's roads are inside the source.
+- area: WORLD
+  name: World, all areas
+  themes:
+    speed_limit:
+      primary:
+        id: global_osm_legal_default_speeds
+        coverage: rules for 160 countries, no roads
+        coverage_from: catalogue
+      status: share_alike
+      fill:
+      - id: global_mapillary_traffic_signs
+        adds: detected signs worldwide, number not measured
+        why: posted limits where no agency publishes any
+        status: blocked
+        blocked_by: a Mapillary account and access token, and a reading of the terms on redistribution
+      - id: global_who_gsrrs_speed_limits
+        adds: urban, rural and motorway maxima for 33 countries the primary lacks
+        why: 193 countries together; 57 ISO codes, mostly territories, still have none
+        status: blocked
+        blocked_by: non-commercial licence; look up each national law instead of copying the table
+      skipped:
+      - id: global_overture_segments
+        reason: the baseline to beat, not a source to add
+      - id: global_osm_maxspeed
+        reason: the origin of the baseline
+      - id: global_mapillary_traffic_sign_dataset
+        reason: images to train a detector
+      note: Statutory defaults, CC BY-SA. A separate column, never a posted limit. Statutory defaults only. No open worldwide
+        set of posted limits exists beyond OpenStreetMap and Mapillary.
+    traffic_volume:
+      primary:
+        id: global_eth_aadt_extraurban
+        coverage: 7,250,674 km outside towns, 2015, modelled; 3% of links have a counted value
+        coverage_from: the paper, read not measured
+      status: share_alike
+      fill:
+      - id: global_climate_trace_road_segments
+        adds: towns, and recent years, worldwide
+        why: the only current global modelled AADT per segment found
+        status: blocked
+        blocked_by: segment files are sent on request only
+      skipped:
+      - id: global_utd19
+        reason: non-commercial
+      - id: global_iutf
+        reason: repackages UTD19, non-commercial
+      note: Use only where an area has no volumes of its own, and label it modelled.
+    observed_speed:
+      primary:
+        id: global_osmspeeds_default_speeds
+        coverage: a table for 218 countries, no roads
+        coverage_from: counted
+      status: check_licence
+      skipped:
+      - id: global_here_traffic4cast_mets10
+        reason: no data licence, ten cities, 2019-2021
+      - id: global_uber_movement
+        reason: withdrawn and non-commercial
+      - id: us_uber_movement
+        reason: the same dataset under a second id
+      - id: global_bonntour_uber_speeds
+        reason: non-commercial
+      note: Typical speeds by class from GPS traces, 2022. A fallback column only.
+- area: EUROPE_WIDE
+  name: Europe, all countries, modelled fallback
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: No Europe-wide official set found. NILU and CAMS maxspeed columns are OpenStreetMap or modelled.
+    traffic_volume:
+      primary:
+        id: global_nilu_europe_adt
+        coverage: 7,173,788 km with a value, modelled, residential roads and up
+        coverage_from: measured
+      status: share_alike
+      fill:
+      - id: global_eea_end_major_roads
+        adds: 76,179 km of officially reported 2008 flows in 15 countries
+        why: a check on the model
+        status: check_licence
+      skipped:
+      - id: global_cams_reg_road_links
+        reason: same roads, older base, constants on small roads
+      - id: global_sheehan_aadt_study_areas
+        reason: non-commercial
+      - id: global_speth_truck_flows
+        reason: long-distance trucks only, abstract network
+      note: Declared CC BY 4.0 on OpenStreetMap lines; treat as ODbL. Drop Iceland.
+    observed_speed:
+      primary:
+        id: global_heigit_sentinel2_vehicle_speeds
+        coverage: 32.8 million vehicles on E-roads in 39 countries; country list and km not measured
+        coverage_from: the paper, read not measured
+      status: share_alike
+      note: Average over many vehicles; late morning only.

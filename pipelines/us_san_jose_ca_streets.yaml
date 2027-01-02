@@ -1,0 +1,66 @@
+# Streets of San José, California. About a fifth of the lines lie in neighbouring towns and unincorporated land. The state law that sets 25 mph in
+# residential districts explains most of the 25s; the city does not say which limits come from signs, so the basis is unknown.
+id: us_san_jose_ca_streets
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://geo.sanjoseca.gov/server/rest/services/OPN/OPN_OpenDataService/MapServer/60
+      columns: FACILITYID,INTID,FULLNAME,ONEWAYDIR,STREETCLASS,FUNCTCLASS,FHWAFUNCTCLASS,SPEEDLIMIT,PRIVATE,MUNILEFT,MUNIRIGHT,INCORPORATED,RESPONSIBILITY,PLANMOD,LASTUPDATE
+
+licence_evidence:
+  dataset.html: {url: "https://data.sanjoseca.gov/dataset/streets", says: ['License cc-by', 'OPN_OpenDataService/MapServer/60']}
+
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, FACILITYID VARCHAR, INTID BIGINT, FULLNAME VARCHAR, ONEWAYDIR VARCHAR,
+  STREETCLASS VARCHAR, FUNCTCLASS VARCHAR, FHWAFUNCTCLASS INT, SPEEDLIMIT INT, PRIVATE VARCHAR, MUNILEFT VARCHAR, MUNIRIGHT VARCHAR, INCORPORATED VARCHAR,
+  RESPONSIBILITY VARCHAR, PLANMOD VARCHAR, LASTUPDATE BIGINT))[]'}))
+  select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: "'Santa Clara'"
+  road_name: nullif(trim(FULLNAME), '')
+  direction: "case ONEWAYDIR when 'B' then 'both' when 'P' then 'forward' when 'N' then 'backward' else 'unknown' end"   # with (P) or against (N) the line
+  road_type: "case when STREETCLASS = 'RA' then 'ramp' when ONEWAYDIR in ('P', 'N') then 'one_way' when ONEWAYDIR = 'B' then 'two_way' end"
+  functional_class: >-
+    case FHWAFUNCTCLASS when 1 then 'interstate' when 2 then 'other_freeway_expressway' when 3 then 'other_principal_arterial'
+    when 4 then 'minor_arterial' when 5 then 'major_collector' when 6 then 'minor_collector' when 7 then 'local' end
+  functional_class_original: STREETCLASS
+  geometry: line
+
+extra:
+  centerline_id: FACILITYID
+  private: case when PRIVATE = 'Yes' then true end
+  city_code: MUNILEFT
+  responsible: RESPONSIBILITY
+  updated_on: case when LASTUPDATE > 0 then strftime(epoch_ms(LASTUPDATE), '%Y-%m-%d') end
+
+tables:
+  speed_limits:
+    where: SPEEDLIMIT > 0
+    unit: mph
+    value: SPEEDLIMIT::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+    class_default: {network: rows, classes: [RE, MI, CO, MA, EX, DW, FY, PA, RA, AL], min_coverage: 0.9, top_values: 1, min_share: 0.9}
+
+areas: {US-CA: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 35821}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://geo.sanjoseca.gov/server/rest/services/OPN/OPN_OpenDataService/MapServer/60/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPEEDLIMIT", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SPEEDLIMIT::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SPEEDLIMIT INT))[]'}))

@@ -1,0 +1,90 @@
+# Poland, general traffic count 2025 (GPR 2025): national roads, a point and a length per section.
+# Method and vehicle classes: "Ruch Drogowy 2025" (GDDKiA, September 2026) and the guidelines, order no. 4 of 22 March 2024.
+id: pl_gddkia_sdrr_2025
+extensions: [excel]
+
+fetch:
+  method: file
+  files:
+    sections.csv: https://api.dane.gov.pl/media/resources/20260930/Tab01_25_dk_KRAJ_20260926.csv
+    sdrr.csv: https://api.dane.gov.pl/media/resources/20260930/Tab02_25_dk_KRAJ_20260926.csv
+    sdrdr.csv: https://api.dane.gov.pl/media/resources/20260930/Tab03_25_dk_KRAJ_20260926.csv
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://api.dane.gov.pl/1.4/datasets/4387", says: ['"license_name": "CC0 1.0"']}
+  resource.json: {url: "https://api.dane.gov.pl/1.4/resources/2718919", says: ['Tab02_25_dk_KRAJ_20260926.csv', '/1.4/datasets/4387']}
+
+# A count section can run over several roads (228 do); the tables then have a row per road, with its own km and the same volume. All
+# three tables have one row per section, road and starting km.
+read: >-
+  select t.*, "Pomiar_uzupełniający_2026", d.sdrdr2025, replace(t.dlugosc, ',', '.')::double as section_km,
+  ST_Point(replace(coalesce("Dł._geo_punktu_prawego", "Dł._geo_punktu_lewego"), ',', '.')::double,
+  replace(coalesce("Szer._geo_punktu_prawego", "Szer._geo_punktu_lewego"), ',', '.')::double) as point
+  from read_csv('{dir}/sdrr.csv', delim=';', header=true, all_varchar=true, nullstr=['', '-']) t
+  left join read_csv('{dir}/sections.csv', delim=';', header=true, all_varchar=true, nullstr=['', '-']) p
+  on p.Numer_odcinka_pomiarowego = t.nr_odcinka and p."Nr_drogi_kraj." = t.numer_drogi_kraj and p."Pikietaż_Pocz." = t.pikietaz_pocz
+  left join read_csv('{dir}/sdrdr.csv', delim=';', header=true, all_varchar=true, nullstr=['', '-']) d
+  on d.nr_odcinka = t.nr_odcinka and d.numer_drogi_kraj = t.numer_drogi_kraj and d.pikietaz_pocz = t.pikietaz_pocz
+
+columns:
+  source_record_id: concat_ws(':', nr_odcinka, numer_drogi_kraj, pikietaz_pocz)
+  county: nr_woj                        # voivodeship
+  road_ref: numer_drogi_kraj
+  route_id: numer_drogi_kraj
+  route_from: replace(pikietaz_pocz, ',', '.')::double
+  route_to: replace(pikietaz_kon, ',', '.')::double
+  direction: "'both'"
+  length_source_m: section_km * 1000
+  year: "2025"
+  geometry: point                         # where was counted; roads of one section share the point
+
+extra:
+  section: nr_odcinka
+  section_name: nazwa
+  e_road: numer_drogi_kraj_e
+  count_method: typ_odcinka_pomiarowego # A, F, FZ counters all year; H, G, E video on 5 to 9, 3 to 5 and 3 days
+  supplemented_2026: '"Pomiar_uzupełniający_2026" is not null'
+  note: uwagi                           # road works, closures, "doszacowania" (parts estimated)
+
+tables:
+  traffic:
+    where: sdrr2025 is not null         # 8 sections opened in December 2025 or closed have no value
+    unit: vehicles/day                    # SDRR of motor vehicles, every day of the year, motorcycles and tractors included
+    value: sdrr2025
+    basis: "case when uwagi ilike '%doszacowania%' then 'estimated' else 'counted' end"
+    valid_range: [1, 500000]
+    flags:
+      estimate_from_count: "uwagi ilike '%doszacowania%'"  # a count, parts of it estimated
+    columns:
+      aadt_single_unit: sdrr_p5::double + sdrr_p7::double         # lorries over 3.5 t without a trailer, buses
+      aadt_combination: sdrr_p6::double                             # with a trailer, articulated lorries
+    extra:
+      aadt_motorcycles: sdrr_p1::int
+      aadt_cars: sdrr_p2::int
+      aadt_minibuses: sdrr_p3::int      # 10 to 24 seats
+      aadt_vans: sdrr_p4::int           # up to 3.5 t
+      aadt_buses: sdrr_p7::int
+      aadt_tractors: sdrr_p8::int
+      sdrr_l_ud: replace(sdrr_l_ud, ',', '.')::double        # two shares that add up to 1, under the publisher's names; the file does not explain them (l and p probably left and right carriageway)
+      sdrr_p_ud: replace(sdrr_p_ud, ',', '.')::double
+      aadt_working_day: sdrdr2025::int  # SDRDR, typical working days
+
+areas: {PL: }
+
+expected:                                 # rows with a volume, counted with Python's csv module
+  traffic: {rows: select 2674}
+
+sample:
+  against: the publisher's workbooks on gov.pl with the same tables
+  max_offset_m: 0.5
+  requests:
+    volumes: {url: "https://www.gov.pl/attachment/28194e66-2fb2-4dd7-becf-fedcf2b26908", params: {}}
+    sections: {url: "https://www.gov.pl/attachment/b3083bea-6336-45a9-b304-df68e95a3cb3", params: {}}
+  # In the workbooks the roads of one section are lines in one cell.
+  sql: >-
+    select concat_ws(':', A, road, replace(printf('%.3f', replace(km, ',', '.')::double), '.', ',')) as id, volume, point from
+    (select A, unnest(string_split(B, chr(10))) as road, unnest(string_split(D, chr(10))) as km, round(I::double)::int::varchar as volume
+    from read_xlsx('{volumes}', all_varchar=true, header=false, range='A10:U5000', stop_at_empty=false) where try_cast(I as double) is not null) join
+    (select A, ST_Point(coalesce(M, Q)::double, coalesce(L, P)::double) as point
+    from read_xlsx('{sections}', all_varchar=true, header=false, range='A10:S5000', stop_at_empty=false) where A is not null) using (A)
+    where id in ({ids})

@@ -1,0 +1,57 @@
+# Austria, main roads with more than 3 million vehicles a year, as reported to the European Commission in June 2025 for the noise maps of 2027: motorways and expressways (540 rows) and the states' roads.
+# The file has the vehicles a year of each road; divided by 365 they are the mean day. On 1,264 rows, among them nearly all outside Vienna, Tyrol and Upper and Lower Austria, the number is an exact multiple of 365: a daily mean was multiplied, and comes back as it was.
+# How the numbers were made is not said, nor of which year they are; so the basis is `unknown`. Tyrol's are round hundred thousands. 76 rows lie below the 3 million, down to 1.3 million.
+# Each road is one line, also where it is divided (77 of 6,275 km have a second line beside them), so the numbers are most likely those of both directions; the file does not say so, and `direction` is `unknown`. At 50 of Vienna's own counters
+# (at_wien_dauerzaehlstellen, 2025) the nearest line within 30 m has a median of 0.98 of the count for both, but only 26 are within 20% of it and the ends are 0.25 and 2.2: these are not the counts. Vienna's streets are cut into 4,157 pieces, often of a few metres.
+# robots.txt closes both of the publisher's servers (inspire.lfrz.gv.at, gis.lfrz.gv.at) to scripts, so a person downloaded the file at the `by_hand` page into raw/at_umgebungslaerm_strassen_2025/by_hand/ (2026-12-24).
+id: at_umgebungslaerm_strassen_2025
+extensions: [sqlite_scanner]                # for `expected` and the sample
+
+fetch:
+  method: file
+  by_hand: https://www.data.gv.at/datasets/dc0e1523-e3b5-44ab-80f5-197499341fc8
+  files:
+    MajorRoadSource.gpkg: "file://$RST_DATA/raw/at_umgebungslaerm_strassen_2025/by_hand/MajorRoadSource*.gpkg"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  record.json: {url: "https://www.data.gv.at/api/hub/search/datasets/dc0e1523-e3b5-44ab-80f5-197499341fc8", says: ['https://creativecommons.org/licenses/by/4.0/', 'MajorRoadSource.gpkg', 'mehr als 3 Millionen Kfz/Jahr']}
+
+# Names such as "BundStr- A02 / ASt Griffen - Kn Klagenfurt", "LRegVBG-L190 / Vorarlberger Straße / km 2,937 - km 5,501", "LRegWien-B1 Am Heumarkt": road number, name, section.
+read: >-
+  select *, nullif(trim(replace(n['rest'], coalesce(section, ''), ''), ' /'), '') as name from (
+  select *, case when regexp_matches(n['rest'], '(^| / )km [0-9,]+ - km ') then regexp_extract(n['rest'], '(^| / )(km [0-9,]+ - km .*)$', 2) when network not in ('OOE', 'WIEN') and contains(n['rest'], ' - ') then n['rest'] end as section from (
+  select * exclude centrelineGeometry, ST_Transform(centrelineGeometry::geometry, 'EPSG:3035', 'EPSG:4326') as line, regexp_extract(roadNationalCode, '^[A-Z]+') as network,
+  regexp_extract(roadName_localName, '^(BundStr|LReg[A-Za-z]+)- *([ABSL] ?[0-9]+[a-z]?)?[ /-]*(.*)$', ['kind', 'ref', 'rest']) as n from ST_Read('{dir}/MajorRoadSource.gpkg', layer='MajorRoadSource')))
+
+columns:
+  source_record_id: roadNationalCode
+  road_ref: "nullif(regexp_replace(n['ref'], '^([ABSL]) ?0*', '\\1'), '')"
+  road_name: name
+  county: "case network when 'BGLD' then 'Burgenland' when 'KTN' then 'Kärnten' when 'NOE' then 'Niederösterreich' when 'OOE' then 'Oberösterreich' when 'SBG' then 'Salzburg' when 'STMK' then 'Steiermark' when 'TIR' then 'Tirol' when 'VBG' then 'Vorarlberg' when 'WIEN' then 'Wien' end"
+  direction: "'unknown'"                  # not said
+  functional_class: "case when network = 'BUND' then 'motorway or expressway' else 'state road' end"
+  functional_class_original: network
+  length_source_m: length
+  year: "'2025'"                          # of the report
+  geometry: line
+
+tables:
+  traffic:
+    where: annualTrafficFlow > 0
+    unit: vehicles/day
+    value: annualTrafficFlow::varchar
+    value_sql: "round(annualTrafficFlow / 365.0)::bigint::varchar"      # given as vehicles a year
+    basis: "'unknown'"
+    valid_range: [1, 300000]
+    extra:
+      section: section
+
+areas: {AT: }
+
+expected:                                 # the GeoPackage read as an SQLite table, not with GDAL
+  traffic: {rows: "select count(*) from sqlite_scan('{dir}/MajorRoadSource.gpkg', 'MajorRoadSource') where annualTrafficFlow > 0"}
+
+sample:
+  against: the values in the GeoPackage read as an SQLite table, not with GDAL (one download by hand; the host has no second copy open to scripts); the line is from the same file
+  max_offset_m: 0.05
+  sql: "select s.roadNationalCode::varchar, s.annualTrafficFlow::bigint::varchar, ST_Transform(g.centrelineGeometry::geometry, 'EPSG:3035', 'EPSG:4326') from sqlite_scan('{dir}/MajorRoadSource.gpkg', 'MajorRoadSource') s join ST_Read('{dir}/MajorRoadSource.gpkg', layer='MajorRoadSource') g on g.roadNationalCode = s.roadNationalCode where s.roadNationalCode::varchar in ({ids})"

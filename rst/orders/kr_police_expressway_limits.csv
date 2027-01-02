@@ -1,0 +1,27 @@
+order,order_date,item,road_ref,road,road_en,section_from,section_to,place_from,place_to,vehicles,vehicles_en,for_cars,limit,minimum,state,second
+제2024-10호,2024-12-31,가,29,세종-포천선,Sejong - Pocheon,남안성JCT,용인JCT,경기 안성시 금광면,경기 용인시 처인구,,all vehicles but those with a limit of their own,yes,120,50,in_force,120
+제2024-10호,2024-12-31,가,29,세종-포천선,Sejong - Pocheon,남안성JCT,용인JCT,경기 안성시 금광면,경기 용인시 처인구,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90
+제2024-11호,2024-12-31,가,1,경부선,Gyeongbu (Seoul - Busan),천안IC,양재IC,충남 천안시 동남구,서울 서초구,,all vehicles but those with a limit of their own,yes,110,50,in_force,110
+제2024-11호,2024-12-31,가,1,경부선,Gyeongbu (Seoul - Busan),천안IC,양재IC,충남 천안시 동남구,서울 서초구,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90
+제2024-11호,2024-12-31,나,15,서해안선,Seohaean (west coast),죽림IC,매송IC,전남 무안군 삼향읍,경기도 화성시 매송면,,all vehicles but those with a limit of their own,yes,110,50,in_force,110
+제2024-11호,2024-12-31,나,15,서해안선,Seohaean (west coast),죽림IC,매송IC,전남 무안군 삼향읍,경기도 화성시 매송면,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90
+제2024-11호,2024-12-31,다,25,논산-천안선,Nonsan - Cheonan,,,충남 논산시 연무읍,충남 천안시 동남구,,all vehicles but those with a limit of their own,yes,110,50,in_force,110
+제2024-11호,2024-12-31,다,25,논산-천안선,Nonsan - Cheonan,,,충남 논산시 연무읍,충남 천안시 동남구,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90
+제2024-11호,2024-12-31,라,30,당진-영덕선,Dangjin - Yeongdeok,당진 JCT,유성 JCT,충남 당진군 당진시,대전광역시 유성구,,all vehicles but those with a limit of their own,yes,110,50,in_force,110
+제2024-11호,2024-12-31,라,30,당진-영덕선,Dangjin - Yeongdeok,당진 JCT,유성 JCT,충남 당진군 당진시,대전광역시 유성구,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90
+제2024-11호,2024-12-31,마,30,당진-영덕선,Dangjin - Yeongdeok,청주 JCT,낙동 JCT,충북 청주시 서원구,경북 상주시 낙동면,,all vehicles but those with a limit of their own,yes,110,50,in_force,110
+제2024-11호,2024-12-31,마,30,당진-영덕선,Dangjin - Yeongdeok,청주 JCT,낙동 JCT,충북 청주시 서원구,경북 상주시 낙동면,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90
+제2024-11호,2024-12-31,바,35,중부선,Jungbu (Cheongju - Hanam),,,충북 청주시 서원구,경기도 하남시,,all vehicles but those with a limit of their own,yes,110,50,in_force,110
+제2024-11호,2024-12-31,바,35,중부선,Jungbu (Cheongju - Hanam),,,충북 청주시 서원구,경기도 하남시,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90
+제2024-11호,2024-12-31,사,37,제2중부선,Second Jungbu (Icheon - Hanam),,,경기도 이천시 마장면,경기도 하남시,,all vehicles but those with a limit of their own,yes,110,50,in_force,110
+제2024-11호,2024-12-31,사,37,제2중부선,Second Jungbu (Icheon - Hanam),,,경기도 이천시 마장면,경기도 하남시,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90
+제2024-11호,2024-12-31,아,45,중부내륙선,Jungbu Naeryuk (central inland),낙동JCT,북여주JCT,경북 상주시 낙동면,경기 여주군 흥천면,,all vehicles but those with a limit of their own,yes,110,50,in_force,110
+제2024-11호,2024-12-31,아,45,중부내륙선,Jungbu Naeryuk (central inland),낙동JCT,북여주JCT,경북 상주시 낙동면,경기 여주군 흥천면,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90
+제2024-11호,2024-12-31,자,55,중앙선,Jungang (Busan - Chuncheon),대동JCT,동대구JCT,경남 김해시 대동면,대구광역시 동구,,all vehicles but those with a limit of their own,yes,110,50,in_force,110
+제2024-11호,2024-12-31,자,55,중앙선,Jungang (Busan - Chuncheon),대동JCT,동대구JCT,경남 김해시 대동면,대구광역시 동구,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90
+제2024-11호,2024-12-31,차,151,서천-공주선,Seocheon - Gongju,서천터널,서공주 JCT,충남 서천군 기산면,충남 공주시 우성면,,all vehicles but those with a limit of their own,yes,110,50,in_force,110
+제2024-11호,2024-12-31,차,151,서천-공주선,Seocheon - Gongju,서천터널,서공주 JCT,충남 서천군 기산면,충남 공주시 우성면,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90
+제2024-11호,2024-12-31,카,29,세종-포천선,Sejong - Pocheon,용인JCT,광주성남IC,경기 용인시 처인구,경기 광주시 목동,,all vehicles but those with a limit of their own,yes,110,50,in_force,110
+제2024-11호,2024-12-31,카,29,세종-포천선,Sejong - Pocheon,용인JCT,광주성남IC,경기 용인시 처인구,경기 광주시 목동,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90
+제2024-11호,2024-12-31,타,17,부여-평택선,Buyeo - Pyeongtaek,부여구룡IC,아산JCT,충남 부여군 구룡면,충남 아산시 인주면,,all vehicles but those with a limit of their own,yes,110,50,in_force,110
+제2024-11호,2024-12-31,타,17,부여-평택선,Buyeo - Pyeongtaek,부여구룡IC,아산JCT,충남 부여군 구룡면,충남 아산시 인주면,"1.5톤 초과 화물자동차, 특수자동차, 위험물운반자동차 및 건설기계","goods vehicles over 1.5 t, special vehicles, vehicles with dangerous goods, construction machines",no,90,50,in_force,90

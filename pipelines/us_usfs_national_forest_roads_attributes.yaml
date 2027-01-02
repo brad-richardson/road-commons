@@ -1,0 +1,82 @@
+# United States, roads of the National Forests that are open to motor vehicles (Forest Service, "National Forest System Roads"), the road itself: its surface. Changed every day by the publisher.
+# One area for each state, by the `county` field ("MT - MINERAL"); 872 rows without a state in it (1,240 km by the publisher's lengths) are not fetched. "Improved native material" (IMP) says no more than
+# unpaved. The field `lanes` (nearly always 1) is no count of lanes as in the other tables: a forest road of one lane is used in both directions, and no field says one-way. So it is not under `lanes`, only in `extra`, as the agency gives it.
+id: us_usfs_national_forest_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0
+      where: "county like '{st} -%' or county like '{st}-%'"
+      columns: objectid,rte_cn,bmp,emp,id,name,seg_length,oper_maint_level,functional_class,surface_type,lanes,primary_maintainer,county,admin_org,service_life,gis_miles,loc_error,globalid
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/10342a0126564b0fb468b8dcb1b94b3a?f=json", says: ['The USDA Forest Service makes no warranty', 'use the data accordingly']}
+  metadata.xml: {url: "https://data.fs.usda.gov/geodata/edw/edw_resources/meta/Trans_RoadCore_FS.xml", says: ['accconst', 'The USDA Forest Service makes no warranty']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"objectid":"BIGINT","rte_cn":"VARCHAR","bmp":"DOUBLE","emp":"DOUBLE","id":"VARCHAR","name":"VARCHAR","seg_length":"DOUBLE","oper_maint_level":"VARCHAR","functional_class":"VARCHAR","surface_type":"VARCHAR","lanes":"VARCHAR","primary_maintainer":"VARCHAR","county":"VARCHAR","admin_org":"VARCHAR","service_life":"VARCHAR","gis_miles":"DOUBLE","loc_error":"VARCHAR","globalid":"VARCHAR"}')), ST_GeomFromGeoJSON(f->'geometry') as line
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+  where (f->'geometry'->'coordinates'->0) is not null
+
+columns:
+  source_record_id: globalid
+  county: "nullif(trim(regexp_replace(county, '^[A-Z]{2} ?- ?', '')), '')"
+  road_name: nullif(trim(name), '')
+  road_ref: "'FR ' || nullif(trim(id), '')"
+  route_id: rte_cn
+  route_from: bmp                         # miles
+  route_to: emp
+  direction: "'unknown'"
+  functional_class_original: functional_class
+  length_source_m: gis_miles * 1609.344
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "case when trim(surface_type) <> '' then trim(surface_type) end"
+        codes: {AC - ASPHALT: asphalt, AGG - CRUSHED AGGREGATE OR GRAVEL: gravel, BST - BITUMINOUS SURFACE TREATMENT: chipseal, CSOIL - COMPACTED SOIL: compacted, FSOIL - FROZEN SOIL: dirt, IMP - IMPROVED NATIVE MATERIAL: unpaved, NAT - NATIVE MATERIAL: dirt, P - PAVED: paved, PCC - PORTLAND CEMENT CONCRETE: concrete}
+    extra:
+      object_id: objectid                 # row number in the service
+      maintenance_level: oper_maint_level # 2 high-clearance vehicles, 3 to 5 passenger cars
+      maintained_by: primary_maintainer
+      lanes_by_the_agency: nullif(trim(lanes), '')  # "1 - SINGLE LANE" for both directions
+      forest_unit: admin_org
+      service_life: service_life
+      location_note: nullif(loc_error, 'NO ERROR')
+
+areas: {US-AL: {st: AL}, US-AK: {st: AK}, US-AZ: {st: AZ}, US-AR: {st: AR}, US-CA: {st: CA}, US-CO: {st: CO}, US-FL: {st: FL}, US-GA: {st: GA}, US-ID: {st: ID}, US-IL: {st: IL}, US-IN: {st: IN},
+  US-KS: {st: KS}, US-KY: {st: KY}, US-LA: {st: LA}, US-ME: {st: ME}, US-MI: {st: MI}, US-MN: {st: MN}, US-MS: {st: MS}, US-MO: {st: MO}, US-MT: {st: MT}, US-NE: {st: NE}, US-NV: {st: NV}, US-NH: {st: NH},
+  US-NM: {st: NM}, US-NY: {st: NY}, US-NC: {st: NC}, US-ND: {st: ND}, US-OH: {st: OH}, US-OK: {st: OK}, US-OR: {st: OR}, US-PA: {st: PA}, US-SC: {st: SC}, US-SD: {st: SD}, US-TN: {st: TN}, US-TX: {st: TX}, US-UT: {st: UT},
+  US-VT: {st: VT}, US-VA: {st: VA}, US-WA: {st: WA}, US-WV: {st: WV}, US-WI: {st: WI}, US-WY: {st: WY}}
+
+whole:                                    # a state that no area lists would show here
+  rows: "select 173775"                   # count query, all rows of the layer, 2026-12-23; so are the next two
+  left_out:
+    no county, so no state: "select 867"
+    a county without its state (Cochise, Pima, Santa Cruz, Lane): "select 5"
+    no line: "select count(*) from (select unnest(features) as f from read_json('{dir}/US-*/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is null"
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null) where ((case when trim((p->>'surface_type')) <> '' then trim((p->>'surface_type')) end) is not null)
+    values:
+      surface: >-
+        select count(case when trim((p->>'surface_type')) <> '' then trim((p->>'surface_type')) end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    roads:
+      key: extra->>'object_id'
+      url: https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,globalid,surface_type", outSR: 3857, f: geojson}
+  sql: >-
+    select p->>'globalid', concat_ws('; ', 'surface=' || case when trim((p->>'surface_type')) <> '' then trim((p->>'surface_type')) end), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{roads}', columns={features: 'JSON[]'})))

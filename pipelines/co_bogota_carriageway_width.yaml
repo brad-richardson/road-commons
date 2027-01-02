@@ -1,0 +1,45 @@
+# Colombia, Bogotá: mean width of each carriageway, from the table behind the 2020 priority model of the city's road maintenance unit (UMV). SHARE-ALIKE (CC BY-SA 4.0): that is what this table's own page says. The national portal
+# also links the city's page of the model, which gives CC BY 4.0 for the unit's own map service; that is another copy, and neither the page nor the service answered us.
+#
+# ANCHOCALZA is the area of the drawn carriageway divided by its length (AREACALZAD / LONGITUDHO, equal to 1% on 92,271 of 93,684 rows): measured on the city's outlines, a mean, and no default. Below 2 m (1,739 rows) it is no roadway or an error.
+# TIPOSUPERF, codes 1 to 8 and a few others, is not explained on the page: no surface; the code stays in `extra`. The PUNTAJE_ columns are the model's scores and are left out.
+# Four rows have no outline and are left out. The table draws each carriageway as an outline. Each row here has a point on it, and the length that the table gives.
+id: co_bogota_carriageway_width
+
+fetch:
+  method: file
+  files:
+    carriageways.csv: https://www.datos.gov.co/resource/wcyh-4y2w.csv?$select=pk_id_calz,civ,anchocalza,areacalzad,longitudho,tiposuperf,the_geom&$limit=100000
+    carriageways.geojson: https://www.datos.gov.co/resource/wcyh-4y2w.geojson?$select=pk_id_calz,anchocalza,the_geom&$limit=100000      # the portal's other format, only to compare with
+
+licence_evidence:
+  record.json: {url: "https://www.datos.gov.co/api/views/wcyh-4y2w.json", says: ['Creative Commons Attribution | Share Alike 4.0 International', 'Modelo de Priorizaci']}
+
+read: select * from read_csv('{dir}/carriageways.csv', header=true, all_varchar=true) where the_geom is not null
+
+columns:
+  source_record_id: pk_id_calz
+  road_ref: nullif(civ, '0')              # the city's number of the street section
+  direction: "'unknown'"
+  length_source_m: longitudho::double
+  year: "2020"
+  geometry: ST_PointOnSurface(ST_GeomFromText(the_geom))
+
+tables:
+  road_attributes:
+    attributes:
+      carriageway_width_m: {value: anchocalza::double, unit: m, valid_range: [2, 40]}
+    extra:
+      carriageway_area_m2: areacalzad::double
+      surface_code: tiposuperf            # not explained by the publisher
+
+areas: {CO-DC: }
+
+expected:                                 # counted in the portal's JSON service with Python
+  road_attributes: {rows: select 93680, values: {carriageway_width_m: select 93680}}
+
+sample:
+  against: the portal's GeoJSON of the same table
+  max_offset_m: 0.05
+  sql: >-
+    select pk_id_calz, 'carriageway_width=' || anchocalza::double, ST_PointOnSurface(geom) from ST_Read('{dir}/carriageways.geojson') where pk_id_calz in ({ids})

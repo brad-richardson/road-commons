@@ -1,0 +1,69 @@
+# Cleveland, Ohio: the newest traffic study at each place, by radar beside the street or by camera, with the measured speeds.
+id: us_oh_cleveland_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    rows:
+      url: https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Traffic_Counts_view/FeatureServer/0
+      columns: "*"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/41dac8cbf74a4e31bda30a105b53bcc6?f=json", says: ['Open Data Commons Open Database License', 'conducted by the City of Cleveland Department of Public Works']}
+
+# A place is a pair of coordinates rounded to 5 decimals (about 1 m).
+read: >-
+  with s as (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  v as (select (p->>'OBJECTID')::bigint as id, (p->>'adt')::double as adt, epoch_ms((p->>'end_date')::bigint)::date as last_day, epoch_ms((p->>'start_date')::bigint)::date as first_day, p, ST_Force2D(ST_GeomFromGeoJSON(g)) as point from s where g is not null)
+  select *, count(*) over place as studies from v where adt > 0
+  window place as (partition by round(ST_X(point), 5), round(ST_Y(point), 5))
+  qualify row_number() over (partition by round(ST_X(point), 5), round(ST_Y(point), 5) order by last_day desc nulls last, id desc) = 1
+
+columns:
+  source_record_id: id::varchar
+  road_name: nullif(p->>'loc1', 'nan')
+  route_id: p->>'uid'
+  # The publisher does not say whether this is one or both directions. The item says that the radar "records the speed and direction of every passing vehicle", not what the total holds.
+  direction: "'unknown'"
+  year: p->>'year'
+  geometry: point
+
+extra:
+  site: nullif(p->>'loc2', 'nan')
+  device: p->>'Study_Type'
+  first_day: first_day::varchar
+  studies_at_this_place: studies
+  mean_speed_mph: (p->>'average_speed')::double
+  speed_50th_percentile_mph: (p->>'spdperc_50')::double
+  speed_85th_percentile_mph: (p->>'spdperc_85')::double
+
+flags:
+  short_count_not_annual_average: "true"  # the mean of the counted days, without a seasonal factor
+  suspiciously_low: adt < 20
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: adt::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 100000]
+    columns: {measured_date: last_day}
+
+areas: {US-OH: }
+
+expected:                                 # counted from the service's JSON with Python, outside this pipeline
+  traffic: {rows: select 1704}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Traffic_Counts_view/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,adt", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'adt')::double::int::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

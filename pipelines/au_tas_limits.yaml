@@ -1,0 +1,97 @@
+# Tasmania: weights that a sign permits on roads and bridges (`restrictions`), and heights under low bridges (`clearances`). The publisher says of the weights: "A load limit sign specifies the permitted load limit for a section of road
+# or bridge". Of the heights it gives the "minimum clearance" and that it lists "bridge clearances, up and including a signpost height of 5.0 meters" (though 5.0 to 5.8 m are in it too); whether a number is the sign's or a measured one
+# is not said, so none is a limit here. The plates say otherwise: in pictures of 9 places the lowest plate was 0.1 to 0.4 m below the number at 6 (flag sign_is_lower, rst/seen_on_signs.csv).
+id: au_tas_limits
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    heights: {url: https://data.stategrowth.tas.gov.au/ags/rest/services/HVN/STRUCTURES_CLEARANCE/MapServer/1}
+    bridges: {url: https://data.stategrowth.tas.gov.au/ags/rest/services/HVN/LOADLIMITED_ROADSBRIDGES/MapServer/0}
+    roads: {url: https://data.stategrowth.tas.gov.au/ags/rest/services/HVN/LOADLIMITED_ROADSBRIDGES/MapServer/1}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  heights.html: {url: "https://data.gov.au/data/dataset/tasmanian-low-bridge-clearances", says: ['Creative Commons Attribution 4.0 International', 'Department of State Growth']}
+  loads.html: {url: "https://data.gov.au/data/dataset/https-data-stategrowth-tas-gov-au-ags-rest-services-hvn-loadlimited_roadsbridges-mapserver", says: ['Creative Commons Attribution 4.0 International', 'Department of State Growth']}
+
+read: >-
+  select *, segment is not null and row_number() over (partition by segment, said order by fid) > 1 as again from (
+  select 'roads' as layer, p.OBJECTID as fid, p.PRI_NAME as road, p.AUTHORITY as owner, p.LOAD_LIMIT_RD as said, nullif(trim(p.LL_DESC), '') as words, p.TRANSEG_ID::varchar as segment, p.UFI as ufi, null::varchar as bridge, null::varchar as asset, null::varchar as place,
+  null::varchar as lanes, null::double as least, null::varchar as towards, p.CREATED_ON as made, ST_GeomFromGeoJSON(f->'geometry') as geom from (select f, from_json(f->'properties', '{"OBJECTID":"BIGINT","PRI_NAME":"VARCHAR","AUTHORITY":"VARCHAR","LOAD_LIMIT_RD":"VARCHAR","LL_DESC":"VARCHAR","TRANSEG_ID":"BIGINT","UFI":"VARCHAR","CREATED_ON":"BIGINT"}') p
+  from (select unnest(features) as f from read_json('{dir}/roads.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) union all by name
+  select 'bridges' as layer, p.OBJECTID as fid, p.ROAD_NAME as road, p.ASSET_OWN as owner, p.LOAD_LIMIT as said, nullif(trim(p.LL_DESC), '') as words, p.BRIDGE_NAME as bridge, p.BRIDGE_NUM as asset, ST_GeomFromGeoJSON(f->'geometry') as geom
+  from (select f, from_json(f->'properties', '{"OBJECTID":"BIGINT","ROAD_NAME":"VARCHAR","ASSET_OWN":"VARCHAR","LOAD_LIMIT":"VARCHAR","LL_DESC":"VARCHAR","BRIDGE_NAME":"VARCHAR","BRIDGE_NUM":"VARCHAR"}') p
+  from (select unnest(features) as f from read_json('{dir}/bridges.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) union all by name
+  select 'heights' as layer, p.OBJECTID as fid, p.ROAD_NAME as road, p.ASSET_OWN as owner, p.MINCLEAR as said, p.ASSET_NAME as bridge, p.ASSET_NUM as asset, p.DESCRIPTION as place, concat_ws(' ', 'lane 1: ' || p.LANE1, 'lane 2: ' || p.LANE2, 'lane 3: ' || p.LANE3, 'under: ' || p.LANEUNDER) as lanes,
+  least(p.LANE1, p.LANE2, p.LANE3, p.LANEUNDER) as least, p.DIRECTION as towards, p.CREATED_ON as made, ST_GeomFromGeoJSON(f->'geometry') as geom from (select f, from_json(f->'properties', '{"OBJECTID":"BIGINT","ROAD_NAME":"VARCHAR","ASSET_OWN":"VARCHAR","MINCLEAR":"VARCHAR","ASSET_NAME":"VARCHAR","ASSET_NUM":"VARCHAR","DESCRIPTION":"VARCHAR",
+  "LANE1":"DOUBLE","LANE2":"DOUBLE","LANE3":"DOUBLE","LANEUNDER":"DOUBLE","DIRECTION":"VARCHAR","CREATED_ON":"BIGINT"}') p from (select unnest(features) as f from read_json('{dir}/heights.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))))
+
+columns:
+  source_record_id: layer || ':' || fid   # the number of the row in the service: there is no other id that comes only once
+  road_name: nullif(trim(road), 'Unnamed Road')
+  route_id: segment
+  direction: "'unknown'"
+  year: "null"                           # the publisher names none: a live service
+  geometry: geom
+
+extra:
+  bridge_number: case when lower(asset) <> 'not provided' then asset end
+  owner: owner
+  service_row_made: strftime(make_timestamp_ms(made), '%Y-%m-%d')
+
+tables:
+  restrictions:
+    signs_compared: {places: 0, equal: 0}
+    where: layer <> 'heights'
+    columns:
+      kind: case when said::double = 0 then 'ban' else 'weight' end    # 0 with the words "Closed to vehicular traffic"
+      limit_original: case when said::double <> 0 then said end
+      limit_unit: case when said::double <> 0 then 't' end    # no field gives the unit; the words beside a number say "Single Axle 8t", and the publisher writes of "load limits"
+      limit_value: case when said::double <> 0 then said::double end
+      weight_meaning: case when said::double <> 0 then 'unknown' end
+      vehicles: case when said::double = 0 then 'all' end
+      vehicles_original: case when words in ('No Trucks', 'Closed to vehicular traffic') then words end
+      applies_when: case when words not in ('No Trucks', 'Closed to vehicular traffic') then words end
+      basis: "'registered'"               # that a sign stands there follows from the publisher's own description, but no row says so
+      drawn_at: case when layer = 'roads' then 'stretch' else 'structure' end
+    extra: {bridge: bridge, road_segment: ufi}
+    flags:
+      stands_for_no_trucks: coalesce(words = 'No Trucks', false)       # 4.5 t with these words
+      closed: said::double = 0
+      repeated_row: again                 # the same segment and number a second time
+      only_on_axle_groups: coalesce(words like 'Per Axle Group%', false)
+  clearances:
+    signs_compared: {places: 9, equal: 5, note: "At 6 of the 9 the lowest plate was 0.1 to 0.4 m below the number here."}
+    where: layer = 'heights'
+    columns:
+      kind: "'height'"
+      clearance_original: said
+      clearance_unit: "'m'"
+      clearance_value: round(said::double, 2)   # 5.19999981 is how the service writes 5.2
+      method: "'unknown'"
+      measured_at: "'lowest'"             # MINCLEAR, the lowest of the lanes
+      structure: bridge
+    extra: {place: place, lanes: lanes, towards: towards}
+    flags:
+      above_lowest_lane: coalesce(round(said::double, 2) > round(least, 2), false)   # rounded up: 5.4 where a lane has 5.37
+
+areas: {AU-TAS: }
+
+expected:                                 # counted by a second reading of the service: its own number of rows, and with Python in the held pages of 2026-12-22
+  restrictions: {rows: select 1206}
+  clearances: {rows: select 155}
+
+sample:
+  against: the publisher's live service, asked again row by row
+  max_offset_m: 0.1
+  requests:
+    roads: {key: "split_part(source_record_id, ':', 2)", url: https://data.stategrowth.tas.gov.au/ags/rest/services/HVN/LOADLIMITED_ROADSBRIDGES/MapServer/1/query, params: {f: geojson, outSR: 4326, outFields: "OBJECTID,LOAD_LIMIT_RD", where: "OBJECTID in ({ids})"}}
+    bridges: {key: "split_part(source_record_id, ':', 2)", url: https://data.stategrowth.tas.gov.au/ags/rest/services/HVN/LOADLIMITED_ROADSBRIDGES/MapServer/0/query, params: {f: geojson, outSR: 4326, outFields: "OBJECTID,LOAD_LIMIT", where: "OBJECTID in ({ids})"}}
+    heights: {key: "split_part(source_record_id, ':', 2)", url: https://data.stategrowth.tas.gov.au/ags/rest/services/HVN/STRUCTURES_CLEARANCE/MapServer/1/query, params: {f: geojson, outSR: 4326, outFields: "OBJECTID,MINCLEAR", where: "OBJECTID in ({ids})"}}
+  sql: >-
+    select layer || ':' || (f->'properties'->>'OBJECTID'), concat_ws(' ', case when said::double = 0 then 'ban' when layer = 'heights' then 'height' else 'weight' end, case when said::double <> 0 then said end, case when said::double = 0 then null when layer = 'heights' then 'm' else 't' end), ST_GeomFromGeoJSON(f->'geometry')
+    from (select 'roads' as layer, f, f->'properties'->>'LOAD_LIMIT_RD' as said from (select unnest(features) f from read_json('{roads}', columns={features: 'JSON[]'}))
+    union all select 'bridges', f, f->'properties'->>'LOAD_LIMIT' from (select unnest(features) f from read_json('{bridges}', columns={features: 'JSON[]'}))
+    union all select 'heights', f, f->'properties'->>'MINCLEAR' from (select unnest(features) f from read_json('{heights}', columns={features: 'JSON[]'})))
+    where layer || ':' || (f->'properties'->>'OBJECTID') in ({ids})

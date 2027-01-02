@@ -1,0 +1,67 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the publisher gives the vehicles of the last hour, about every 15 minutes; the mean of the days is ours, with a rule of ours for which days count. The notes on the file below know of no mean of the publisher's own, and its saved page names none.
+# The config stays, so that the raw counts can be collected.
+# Bulgaria's national roads, vehicles counted at the toll system's fixed control points, each direction by itself, 5 March to 22 December 2026: the mean of the whole days.
+# The publisher gives a report of all sites about every 15 minutes, 13.4 million rows in all. Each has the vehicles of the last 15 minutes and of the last 60, at that moment.
+# A day's volume is the mean of its counts of the last hour, times 24. The counts of 15 minutes are not used: four of them are 5% below the hour (median), most likely as passages of the last minute are still missing when a report is written; by the same reckoning the hour itself is about 1.6% low.
+# A DAY COUNTS (by the file's clock, UTC) if the site has at least 86 reports, 90% of 96, and never more than 60 minutes without one. The other days are left out whole, nothing is filled in. A site needs 7 such days and a position (one of 579 has "Unknown" for it, 47 more have too few days).
+# 34 of 291 days were bad for more than half of the sites, among them 20 to 29 August. January, February and the first four days of March are missing for all, so the winter counts too little: this is not a mean of the whole year.
+# Heavy vehicles are the publisher's classes 3 to 9, from "heavy up to 12 t" to the two classes of buses, as a share of the vehicles that have a class (the publisher's `unknown` is left out). A site gets a share only if at least half of its vehicles have a class; the classes begin on 15 April. The mean speeds in the reports are not used.
+id: bg_toll_traffic_intensity
+
+fetch:
+  method: file
+  by_hand: https://bgtoll.bg/otvoreni-danni
+  files:
+    2026.zip: "file://$RST_DATA/raw/bg_toll_traffic_intensity/by_hand/2026.zip"
+
+licence_evidence:
+  dataset.html: {url: "https://bgtoll.bg/otvoreni-danni", says: ['CC BY 4.0']}
+
+converter: rst.passage_days
+reports: 2026.zip
+read: select 1
+from_days: >-
+  with d as (select *, hour_sum / reports * 24 as v from site_days where reports >= 86 and longest_gap_min <= 60)
+  select scp, min(name) as name, min(name_en) as name_en, min(lat)::double as lat, min(lon)::double as lon, count(*) as days, count(distinct month(day)) as months, min(day) as first_day, max(day) as last_day,
+    round(avg(v))::int as aadt, round(median(v))::int as middle, case when sum(classed) >= sum(unknown) then round(100 * sum(heavy) / nullif(sum(classed), 0), 1) end as heavy_pct, round(100 * sum(unknown) / nullif(sum(classed) + sum(unknown), 0), 1) as unknown_pct from d where v > 0 and try_cast(lat as double) is not null group by scp having count(*) >= 7
+
+columns:
+  source_record_id: scp
+  direction: "'one_way'"
+  year: "'2026'"
+  geometry: "ST_Point(lon, lat)"
+
+flags:
+  few_days: days < 90
+  few_months: months < 6
+  uneven_days: abs(aadt - middle) > greatest(20, 0.5 * middle)
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: aadt::varchar
+    basis: "'counted'"
+    valid_range: [1, 100000]
+    extra:
+      place: name
+      place_en: name_en
+      way: "case right(scp::varchar, 1) when '1' then 'with the kilometres' when '2' then 'against the kilometres' end"
+      days: days
+      months: months
+      first_day: first_day
+      last_day: last_day
+      median_day: middle
+      heavy_vehicles_pct: heavy_pct
+      unknown_class_pct: unknown_pct
+
+areas: {BG: }
+
+expected:                                 # the same files read without a JSON reader
+  traffic: {rows: "select count(*) from (select scp from days_again where reports >= 86 and longest_gap_min <= 60 and hour_sum > 0 and try_cast(lat as double) is not null group by scp having count(*) >= 7)"}
+
+sample:
+  against: the same files, read a second time without a JSON reader and averaged again (one download by hand)
+  max_offset_m: 0.05
+  sql: >-
+    select scp::varchar, round(avg(24.0 * hour_sum / reports))::int::varchar, ST_Point(min(lon)::double, min(lat)::double) from days_again where reports >= 86 and longest_gap_min <= 60 and hour_sum > 0 and scp::varchar in ({ids}) group by scp

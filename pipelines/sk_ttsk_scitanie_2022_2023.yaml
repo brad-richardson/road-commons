@@ -1,0 +1,58 @@
+# Slovakia, national traffic census of 2022 and 2023 on motorways and roads of class I to III: one row for each direction of a section, with the line drawn
+# twice. Add both rows for the two-way volume. The regions' layer of the road administration's census, like sk_ttsk_scitanie_2015.
+id: sk_ttsk_scitanie_2022_2023
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    traffic: {url: "https://services-eu1.arcgis.com/WhQc2QZAmyA40edq/arcgis/rest/services/Celo%C5%A1t%C3%A1tne_s%C4%8D%C3%ADtanie_dopravy_v_roku_2022_a_2023/FeatureServer/0"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  arcgis_item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/2cc41f8e013e4ee7a39c96b1028a5ff6?f=json", says: ['Creative Commons Attribution 4.0 International', 'Slovenská správa ciest']}
+
+read: >-
+  select unnest(f.properties), ST_GeomFromGeoJSON(f.geometry) as line from (select unnest(features) as f from read_json('{dir}/traffic.*.json.gz', maximum_object_size=100000000))
+
+columns:
+  source_record_id: "FID"
+  road_ref: "ltrim(cisloPK, '0')"
+  route_id: cisloSU                       # number of the census section
+  direction: "'one_way'"                  # along the road's axis or against it, see direction_text
+  functional_class_original: triedaPK
+  year: "null::varchar"                   # census of 2022 and 2023; not said which year a row is from
+  geometry: line
+
+extra:
+  census: "'2022-2023'"
+  section: cisloSU
+  direction_text: smerPK
+  region: Kraj
+  district: Okres
+
+tables:
+  traffic:
+    where: s > 0
+    unit: vehicles/day
+    value: s::int::varchar                # s = t + o + m, by the names of the census of 2015: lorries, cars, motorcycles
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    flags:
+      year_missing: "true"
+    extra:
+      aadt_heavy: t::int
+      aadt_cars: o::int
+      aadt_motorcycles: m::int
+
+areas: {SK: }
+
+expected:                                 # the server's own count of `s > 0` on 2026-12-22
+  traffic: {rows: select 5502}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://services-eu1.arcgis.com/WhQc2QZAmyA40edq/arcgis/rest/services/Celo%C5%A1t%C3%A1tne_s%C4%8D%C3%ADtanie_dopravy_v_roku_2022_a_2023/FeatureServer/0/query", params: {where: "FID in ({ids})", outFields: "*", outSR: 4326, f: geojson}}
+  sql: >-
+    select f.properties.FID::varchar, f.properties.s::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

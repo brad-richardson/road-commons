@@ -1,0 +1,272 @@
+# Traffic volumes of cities and counties of the United States, found by a search of ArcGIS Online, Hub, Socrata, CKAN and data.gov on 2026-12-22 and 23.
+# All layers looked at, also the rejected ones: handback/us-local-volumes.csv.
+- id: us_oh_cleveland_traffic_counts
+  name: Cleveland Traffic Count Reports
+  publisher: City of Cleveland, Department of Public Works, Division of Traffic Engineering
+  region: Cleveland, Ohio
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://www.arcgis.com/home/item.html?id=41dac8cbf74a4e31bda30a105b53bcc6
+  data_url: https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/Traffic_Counts_view/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Open Database License (ODbL)
+    spdx: ODbL-1.0
+    url: https://opendatacommons.org/licenses/odbl/1-0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=41dac8cbf74a4e31bda30a105b53bcc6
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'yes'
+    other_conditions: 'Share-alike, under the ODbL. The publisher prescribes no wording for the credit.'
+    third_party: null
+    attribution: City of Cleveland, Division of Traffic Engineering
+    evidence: 'The licence field of the item: "Open Data Commons Open Database License (ODbL)". The terms page of the portal says the same. A policy paper of the
+      city of 2023 says "Creative Commons 1.0 Universal", so the city may be asked.'
+    read_on: '2026-12-23'
+    how: read twice on the publisher's own pages, the second time by a reader who did not know the first result
+  origin_of_values:
+    verdict: own
+    said: >-
+      Counted by the city's Division of Traffic Engineering.
+    url: https://www.arcgis.com/home/item.html?id=41dac8cbf74a4e31bda30a105b53bcc6
+    read_on: '2026-12-23'
+  geometry: point
+  fields: adt, spdperc_50, spdperc_85, average_speed (mph), start_date, end_date, Study_Type
+  size:
+    rows: 1845
+    rows_how: the downloaded rows; 1,734 with a daily volume at 1,704 places
+    road_km: null
+    road_km_how: points; counted as places
+  populated_pct: null
+  updated: 2026-12
+  cadence: every two weeks
+  coverage_notes: Streets of the city, many of them residential, studied since 2019.
+  quality_notes: >-
+    Short counts, not annual averages: by radar or video, usually over several days, and not adjusted to the whole year. Every row has the flag short_count_not_annual_average. The publisher calls the speeds preliminary.
+    22 places are named for one bound. The city does not say whether a volume is that of one or both directions, so the direction of all places is unknown.
+  match_notes: Points beside the street; needs the street name and the nearest segment.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: medium
+    reason: 1,248 places have no HPMS volume within 30 m; share-alike, so apart.
+
+- id: us_co_adams_county_traffic_counts
+  name: Traffic Counts
+  publisher: Adams County, Colorado
+  region: Unincorporated Adams County, Colorado
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=d3cb10d13c3a46c3b6fd4ffb3d8ad3c6
+  data_url: https://services3.arcgis.com/4PNQOtAivErR7nbT/arcgis/rest/services/Traffic_Counts/FeatureServer/4
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=d3cb10d13c3a46c3b6fd4ffb3d8ad3c6
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: The publisher prescribes no wording for the credit.
+    third_party: null
+    attribution: Adams County, Colorado
+    evidence: 'The licence field of the item: "This work is licensed under a Creative Commons Attribution 4.0 International License."'
+    read_on: '2026-12-23'
+    how: read twice on the publisher's own pages, the second time by a reader who did not know the first result
+  origin_of_values:
+    verdict: own
+    said: >-
+      Published by the county as its traffic counts of 2021 to 2026. Who counted is not said.
+    url: https://www.arcgis.com/home/item.html?id=d3cb10d13c3a46c3b6fd4ffb3d8ad3c6
+    read_on: '2026-12-23'
+  geometry: point
+  fields: ADT2021 to ADT2026, LocationStreet, Direction, IntersectingStreet, AssetID
+  size:
+    rows: 499
+    rows_how: the downloaded rows
+    road_km: null
+    road_km_how: points; counted as places
+  populated_pct: null
+  updated: 2026-12
+  cadence: yearly
+  coverage_notes: Collector and local roads of the unincorporated county, many of them unpaved or rural.
+  quality_notes: 'Short counts, not annual averages: the publisher calls the value average daily traffic (ADT) and says nothing on days, method or an adjustment,
+    so this is our reading. Every row has the flag short_count_not_annual_average. 65 of the 328 sites with a value in 2021 and 2022 have the same number in both
+    years, so some of the 2021 or 2022 values were carried over.'
+  match_notes: Points on the road; needs the street name and the nearest segment.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: medium
+    reason: 330 places have no HPMS volume within 30 m.
+
+- id: us_sd_sioux_falls_traffic_counts
+  name: Traffic Counts and Traffic Counts (Model)
+  publisher: City of Sioux Falls
+  region: Sioux Falls, South Dakota
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=b169d6ec2d8947f9a18f8a7977cf8d28
+  data_url: https://gis.siouxfalls.gov/arcgis/rest/services/Data/Traffic/MapServer/40
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=b169d6ec2d8947f9a18f8a7977cf8d28
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: The publisher prescribes no wording for the credit.
+    third_party: The layers also hold sites counted by the state (CountBy = State). They are left out.
+    attribution: City of Sioux Falls
+    evidence: 'The licence field of both items: "The City of Sioux Falls provides open data licensed under the Creative Commons Attribution 4.0 International License."'
+    read_on: '2026-12-23'
+    how: read twice on the publisher's own pages, the second time by a reader who did not know the first result
+  origin_of_values:
+    verdict: own
+    said: >-
+      Counts on weekdays. A field tells those of the city from those of the state.
+    url: https://www.arcgis.com/home/item.html?id=b169d6ec2d8947f9a18f8a7977cf8d28
+    read_on: '2026-12-23'
+  geometry: point
+  fields: Y1991 to Y2026, STATIONID, CountBy, COUNTERLOCATIONTYPE; the model layer is MapServer/41 with 2001, 2008, 2013, 2018 and 2023
+  size:
+    rows: 1075
+    rows_how: 627 yearly sites and 448 model sites; 495 of them counted by the city
+    road_km: null
+    road_km_how: points; counted as places
+  populated_pct: null
+  updated: 2026-12
+  cadence: yearly; model sites every five to seven years
+  coverage_notes: Main and collector streets of the city.
+  quality_notes: 'Short counts of 24 hours on a weekday, both directions, which the city adjusts: "factored by the day of the week as well as by the month of the
+    year to become an Average Annual Daily Total (AADT)". So the value is an annual average, estimated from one day.'
+  match_notes: Points on the road; needs the street name and the nearest segment.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: low
+    reason: Few places beyond HPMS.
+
+- id: us_co_jefferson_county_traffic_counts
+  name: Traffic Count 2012 to Traffic Count 2023 (ten yearly layers)
+  publisher: Jefferson County, Colorado
+  region: Jefferson County, Colorado
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://www.arcgis.com/home/item.html?id=60e9a0490fff4c07a83aa821ec86c73c
+  data_url: https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2023_Static/FeatureServer/58
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=60e9a0490fff4c07a83aa821ec86c73c
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: 'All ten items ask: "Credit Jefferson County''s Transportation & Engineering Division in any use of this data."'
+    third_party: null
+    attribution: Jefferson County's Transportation & Engineering Division
+    evidence: 'The licence field of all ten items: "This work is licensed under a Creative Commons Attribution 4.0 International License." The record of the portal
+      site itself, not of the data, says "CC-BY-SA".'
+    read_on: '2026-12-23'
+    how: read twice on the publisher's own pages, the second time by a reader who did not know the first result
+  origin_of_values:
+    verdict: own
+    said: >-
+      Counted on streets of the county in 2023.
+    url: https://www.arcgis.com/home/item.html?id=60e9a0490fff4c07a83aa821ec86c73c
+    read_on: '2026-12-23'
+  geometry: point
+  fields: '2012 to 2015: count; from 2017: adt_tot, eb_tot, wb_tot, nb_tot, sb_tot, speed_85th (mph), equipment, count_date'
+  size:
+    rows: 1523
+    rows_how: the downloaded rows of the ten layers (2012 to 2015, 2017 to 2019, 2021 to 2023)
+    road_km: null
+    road_km_how: points; counted as places
+  populated_pct: null
+  updated: '2023'
+  cadence: yearly until 2023
+  coverage_notes: County roads and streets, many of them local.
+  quality_notes: >-
+    Short counts, not annual averages: by video, tubes or radar for a day or some days, and no adjustment to the whole year is mentioned. Every row has the flag short_count_not_annual_average. In 2023 mostly by a
+    contractor (58 of 84 rows). The layer of 2021 also holds counts of 2018. The 54 totals of whole intersections in the layer of 2021 are left out.
+  match_notes: Points on the road; needs the street name and the nearest segment.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: medium
+    reason: See handback/us-local-volumes.md for the places without a volume in HPMS.
+
+- id: us_or_medford_traffic_volumes
+  name: Medford Traffic Volume Counts
+  publisher: City of Medford, Oregon
+  region: Medford, Oregon
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=537bd066c10a4c33889e284cc521bbf2
+  data_url: https://maps.medfordmaps.org/arcgis/rest/services/Public/Transportation_Service/MapServer/15
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=537bd066c10a4c33889e284cc521bbf2
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: The publisher prescribes no wording for the credit.
+    third_party: null
+    attribution: City of Medford
+    evidence: 'The licence field of the item of this layer: "CC BY 4.0", linked to the licence. The item of the whole service says "CCBY 4.0" and the open data site
+      "Data is openly licensed via CC BY 4.0". The general website of the city answered 403 and was not read.'
+    hold: The city's general website answered 403 to our program on 2026-12-23, and a refusal counts for all servers of an office. A person opens the city's site and
+      reads its terms first.
+    read_on: '2026-12-23'
+    how: read twice on the publisher's own pages, the second time by a reader who did not know the first result
+  origin_of_values:
+    verdict: own
+    said: >-
+      Collected by the city, as its map of traffic data says.
+    url: https://www.arcgis.com/home/item.html?id=a24fccaacd3645b2b818a8d9daa2278e
+    read_on: '2026-12-23'
+  geometry: line
+  fields: Vol2000 to VOL2024 (every second year), Comment_2020, SEG_ID_PW, LABEL, SEG_DESCRIPTION, SEG_CLASSIFICATION
+  size:
+    rows: 572
+    rows_how: the downloaded rows; 571 with a volume in some year
+    road_km: 242
+    road_km_how: measured on the lines, each stretch once
+  populated_pct: null
+  updated: '2024'
+  cadence: every second year; nothing for 2022
+  coverage_notes: Main, collector and some local streets of the city.
+  quality_notes: 'Short counts, not annual averages: the city calls them average daily traffic (ADT) counts and says nothing on days or an adjustment, so this is
+    our reading. Every row has the flag short_count_not_annual_average. Rounded to 100. Nine comments of 2020 show that the value is the total of both directions;
+    which streets are one-way is not in the layer.'
+  match_notes: Lines along the street, one per stretch.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: low
+    reason: 173 of 571 stretches, 60 of 242 km, have no HPMS volume within 20 m.

@@ -1,0 +1,56 @@
+# Eure-et-Loir, mean daily traffic of the year (MJA) on the counted sections of the département's roads, all vehicles. Each section has
+# the count of its own year. Some at the border take the count of the neighbouring département ("Donnees CD45 ...").
+id: fr_eure_et_loir_trafics
+
+# data.gouv.fr's own exports of the publisher's two csv files, linked in its record. The département's portal closes /api/ to scripts in its robots.txt.
+fetch:
+  method: file
+  files:
+    sections.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/c9a667cc-9c13-45ca-a0d2-40561bd7f9a9.parquet
+    second.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/9843f818-dacc-41d8-84da-bb8dea293635.parquet
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/sections-de-comptage-du-trafic-routier/", says: ['"license": "lov2"', 'c9a667cc-9c13-45ca-a0d2-40561bd7f9a9', '9843f818-dacc-41d8-84da-bb8dea293635']}
+  publisher_page.html: {url: "https://data.eurelien.fr/explore/dataset/section_trafic_routier/", says: ['ETALAB-Licence-Ouverte-v2.0.pdf', 'section_trafic_routier']}
+
+read: select *, ST_GeomFromGeoJSON(geo_shape) as line from '{dir}/sections.parquet'
+
+columns:
+  source_record_id: "concat_ws(':', axe, cumuld, cumulf)"
+  road_ref: "regexp_replace(axe, '^\\d+_([A-Z]+)0*', '\\1')"
+  route_id: axe
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  length_source_m: cumulf - cumuld
+  year: annee_comp
+  geometry: line
+
+extra:
+  count_method: "case type_compt when 'Permanent' then 'permanent counter' when 'Tournant' then 'temporary counter, in turn' end"
+  publisher_note: observatio
+  section_start: origine_se
+  section_end: fin_sectio
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: mja_tv::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]              # one row says 857,989 with 18 trucks (D116 A): a slip of the pen, so it gets no value
+    extra:
+      heavy_vehicles_per_day: mja_pl
+      heavy_share_pct: pourcentag
+
+areas: {FR-28: }
+
+expected:
+  traffic: {rows: "select count(*) from '{dir}/second.parquet'"}
+
+sample:
+  against: the export of the publisher's other csv file
+  max_offset_m: 0.05
+  sql: >-
+    select concat_ws(':', axe, cumuld, cumulf) as id, mja_tv::varchar, ST_GeomFromGeoJSON(geo_shape) from '{dir}/second.parquet' where id in ({ids})

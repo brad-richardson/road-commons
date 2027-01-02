@@ -1,0 +1,94 @@
+# Alberta, weighted average daily volume of 2025 per traffic control section of the provincial highways. The workbook has no lines. They are drawn
+# from the same department's "LRS Kilometre Points": a point every 100 m with highway, control section and km. Column meanings: its second sheet.
+id: ca_ab_traffic_volumes
+extensions: [excel]
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  files:
+    tec-traffic-volume-highway-network-2025.xlsx: https://open.alberta.ca/dataset/06a254aa-4cec-4d89-9d93-34845b4873f1/resource/777c6e10-ce41-40c5-a3de-bf8af81626eb/download/tec-traffic-volume-highway-network-2025.xlsx
+  layers:
+    km_points:
+      url: https://services3.arcgis.com/mSGO1HzZze9kkZcj/arcgis/rest/services/km_index/FeatureServer/0
+      columns: ROAD_NAME,CONTROL_SECTION_NUMBER,LABEL_AND_OFFSET,Measure
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  volumes.html: {url: "https://open.alberta.ca/opendata/traffic-volumes-on-links-in-the-highway-network", says: ['Licence Open Government Licence - Alberta', 'https://open.alberta.ca/licence']}
+  km_points_record.json: {url: "https://www.arcgis.com/sharing/rest/content/items/b0db49d4d46e4104b90bf056fb3921d7?f=json", says: ['Open Government Licence - Alberta', 'Government of Alberta']}
+
+# Subtotal rows have no traffic control section (E). A divided highway has points for each carriageway (L1, R1); it is drawn once, on R1. The
+# ends of a section lie between two points and are placed in proportion. Where neighbouring points are much farther apart than their km say, the
+# line is broken. L1 is used only where no other point is near. Points of ramps and service roads (C1-1OR and so on) are not used.
+read: >-
+  with s as (select trim(B) || coalesce(trim(C), '') as road, D::double::int as cs, E::double::int as tcs, F as muni, G as from_text, H as to_text, I::double as k0, J::double as k1,
+  L as volume, M as summer, N as pv, O as rv, P as bu, Q as su, R as tt from read_xlsx('{dir}/tec-traffic-volume-highway-network-2025.xlsx', sheet='Primary (1 - 986)', range='B10:X4960',
+  header=false, all_varchar=true, stop_at_empty=false) where try_cast(D as double) is not null and try_cast(E as double) is not null),
+  points as (select f->'properties'->>'ROAD_NAME' as road, (f->'properties'->>'CONTROL_SECTION_NUMBER')::int as cs, (f->'properties'->>'Measure')::double as m,
+  (f->'geometry'->'coordinates'->>0)::double as x, (f->'geometry'->'coordinates'->>1)::double as y, f->'properties'->>'LABEL_AND_OFFSET' as label
+  from (select unnest(features) as f from read_json('{dir}/km_points.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  near as (select *, max(m) filter (label in ('C1', 'R1')) over (partition by road, cs order by m range between 0.15 preceding and 0.15 following) as main from points where label in ('C1', 'R1', 'L1')),
+  single as (select * from near where label <> 'L1' or main is null qualify row_number() over (partition by road, cs, m order by label = 'C1' desc, label = 'R1' desc, x, y) = 1),
+  steps as (select *, lead(m) over w as m2, lead(x) over w as x2, lead(y) over w as y2 from single window w as (partition by road, cs order by m)),
+  pieces as (select road, cs, tcs, m, greatest(m, k0) as a, least(m2, k1) as b, steps.* exclude (road, cs, m),
+  sqrt(((x2 - x) * cos(radians(y))) ** 2 + (y2 - y) ** 2) * 111195 > 1500 * (m2 - m) + 50 as jump
+  from s join steps using (road, cs) where m < k1 and m2 > k0),
+  runs as (select *, count(*) filter (jump) over (partition by road, cs, tcs order by m) as run from pieces),
+  strings as (select road, cs, tcs, run, max(b - a) as gap, ST_MakeLine(list_prepend(ST_Point(arg_min(x + (x2 - x) * (a - m) / (m2 - m), m), arg_min(y + (y2 - y) * (a - m) / (m2 - m), m)),
+  list(ST_Point(x + (x2 - x) * (b - m) / (m2 - m), y + (y2 - y) * (b - m) / (m2 - m)) order by m))) as string from runs where not jump group by all),
+  lines as (select road, cs, tcs, if(count(*) = 1, the_one(string), ST_Collect(list(string order by run))) as line, max(gap) as gap from strings group by all)
+  select s.*, line, gap, abs(points_end - max(k1) over (partition by road, cs)) >= 0.5 as moved from s left join lines using (road, cs, tcs)
+  left join (select road, cs, max(m) as points_end from single group by all) using (road, cs)
+
+columns:
+  source_record_id: concat_ws(':', road, cs, tcs)
+  road_ref: "'AB-' || road"
+  route_id: concat_ws(':', road, cs)      # highway and control section; the km start again in each
+  route_from: k0
+  route_to: k1
+  direction: "'both'"                     # "the average daily two-way traffic volume for a section of highway"
+  length_source_m: (k1 - k0) * 1000
+  year: "2025"
+  geometry: line
+
+extra:
+  traffic_control_section: tcs
+  from: from_text
+  to: to_text
+  municipality_code: muni
+  summer_volume: round(summer::double)::int           # May to September
+  passenger_vehicles_pct: round(pv::double, 1)
+  recreational_vehicles_pct: round(rv::double, 1)
+  buses_pct: round(bu::double, 1)
+  single_unit_trucks_pct: round(su::double, 1)
+  tractor_trailers_pct: round(tt::double, 1)
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: volume::double::bigint::varchar
+    basis: "'estimated'"                  # "weighted" averages over a section, made from counts at points; which sections were counted is not said
+    valid_range: [1, 500000]
+    flags:
+      approximate_line: line is not null          # the line is ours: drawn through the department's km points
+      place_doubtful: coalesce(moved, false)       # the control section is 0.5 km or more longer or shorter in the km points, released 2021
+      coarse_line: coalesce(gap > 0.5, false)     # drawn straight across a gap in the km points
+
+areas: {CA-AB: }
+
+expected:                                 # counted in the workbook with openpyxl: rows with a control section and a traffic control section
+  traffic: {rows: select 2277}
+
+sample:
+  # The workbook is the only copy of the volumes, so they are read from it again. The lines are drawn a second time, with every point between the ends.
+  against: the same workbook (volumes) and a plain drawing of the km points (lines)
+  max_offset_m: 110
+  by_shape: true
+  sql: >-
+    with s as (select concat_ws(':', trim(B) || coalesce(trim(C), ''), try_cast(D as double)::int, try_cast(E as double)::int) as id, trim(B) || coalesce(trim(C), '') as road, try_cast(D as double)::int as cs, try_cast(I as double) as k0, try_cast(J as double) as k1, try_cast(L as double)::bigint::varchar as v
+    from read_xlsx('{dir}/tec-traffic-volume-highway-network-2025.xlsx', sheet='Primary (1 - 986)', range='B10:X4960', header=false, all_varchar=true, stop_at_empty=false) where try_cast(D as double) is not null and try_cast(E as double) is not null)
+    select id, any_value(v), ST_MakeLine(list(ST_GeomFromGeoJSON(f->'geometry') order by (f->'properties'->>'Measure')::double)) from s join
+    (select unnest(features) as f from read_json('{dir}/km_points.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) on f->'properties'->>'ROAD_NAME' = road
+    and (f->'properties'->>'CONTROL_SECTION_NUMBER')::int = cs and (f->'properties'->>'Measure')::double between k0 - 0.1 and k1 + 0.1
+    where id in ({ids}) and f->'properties'->>'LABEL_AND_OFFSET' in ('C1', 'R1') group by id

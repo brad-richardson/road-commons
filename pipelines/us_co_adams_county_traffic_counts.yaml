@@ -1,0 +1,63 @@
+# Adams County, Colorado, count sites on roads of the unincorporated county: the newest year of each.
+id: us_co_adams_county_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    rows:
+      url: https://services3.arcgis.com/4PNQOtAivErR7nbT/arcgis/rest/services/Traffic_Counts/FeatureServer/4
+      columns: "*"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/d3cb10d13c3a46c3b6fd4ffb3d8ad3c6?f=json", says: ['creativecommons.org/licenses/by/4.0', 'traffic count locations and the average daily traffic']}
+
+read: >-
+  with s as (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  y as (select (p->>'OBJECTID')::bigint as id, unnest(range(2021, 2027)) as yr, p from s),
+  v as (select id, yr, (p->>('ADT' || yr))::int as adt from y),
+  n as (select id, max(yr) as newest, arg_max(adt, yr) as adt, count(*) as years, count(*) filter (yr < newest_yr and adt = newest_adt) as same from
+  (select *, max(yr) over (partition by id) as newest_yr, last_value(adt) over (partition by id order by yr rows between unbounded preceding and unbounded following) as newest_adt from v where adt > 0) group by id)
+  select n.*, p, ST_Force2D(ST_GeomFromGeoJSON(g)) as point from n join s on (p->>'OBJECTID')::bigint = n.id
+
+columns:
+  source_record_id: id::varchar
+  road_name: p->>'LocationStreet'
+  route_id: p->>'AssetID'
+  direction: "'unknown'"                  # the layer does not say whether both directions are in
+  year: newest::varchar
+  geometry: point
+
+extra:
+  site: trim(concat_ws(' ', p->>'Direction', p->>'IntersectingStreet'))
+  years_with_a_value: years
+
+flags:
+  short_count_not_annual_average: "true"  # called average daily traffic (ADT); no days, method or factor are given, so this is our reading
+  carried_over_from_last_year: same > 0                # an earlier year has exactly the same number
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: adt::varchar
+    basis: "'counted'"                    # "traffic count locations and the average daily traffic (ADT) volumes"
+    valid_range: [1, 200000]
+
+areas: {US-CO: }
+
+expected:                                 # counted from the service's JSON with Python, outside this pipeline
+  traffic: {rows: select 499}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services3.arcgis.com/4PNQOtAivErR7nbT/arcgis/rest/services/Traffic_Counts/FeatureServer/4/query
+      params: {where: "OBJECTID in ({ids})", outFields: "*", outSR: 3857, f: geojson}
+  sql: >-
+    select p->>'OBJECTID', coalesce(nullif((p->>'ADT2026')::int, 0), nullif((p->>'ADT2025')::int, 0), nullif((p->>'ADT2024')::int, 0), nullif((p->>'ADT2023')::int, 0), nullif((p->>'ADT2022')::int, 0), nullif((p->>'ADT2021')::int, 0))::varchar,
+    ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'})))

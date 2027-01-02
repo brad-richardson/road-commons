@@ -1,0 +1,52 @@
+# Côtes-d'Armor, mean daily traffic of 2022 on the département's roads, from permanent counters and counters set up in turn. A count section, and its value, can span several stretches of road.
+# The tables of 2023 to 2025 (fr_cotes_d_armor_trafics) wait, as their record names no version of the Licence Ouverte; this one names 2.0. Five sections have no line.
+id: fr_cotes_d_armor_trafics_2022
+
+fetch:
+  method: file
+  files:
+    roads.geojson: "https://datarmor.cotesdarmor.fr/data-fair/api/v1/datasets/trafic-routier-sur-le-reseau-departemental-costarmoricain-de-2022/raw"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/64638b35582f2f320e216851/", says: ['"license": "lov2"', 'trafic-routier-sur-le-reseau-departemental-costarmoricain-de-2022/raw']}
+
+read: >-
+  select * exclude geom, ST_Transform(case when len(ST_Dump(geom)) = 1 then (ST_Dump(geom))[1].geom else geom end, 'EPSG:2154', 'EPSG:4326') as line from (select * replace (geom::geometry as geom) from ST_Read('{dir}/roads.geojson'))
+
+columns:
+  source_record_id: coalesce(nullif(ID_SIR_GL_TRAFIC_SECTION, 0)::bigint::varchar, NOM_SECTION)
+  road_ref: case when AXE similar to 'D[0-9].*' then regexp_replace(AXE, '_.*$', '') end
+  route_id: AXE
+  route_from: CUMULD
+  route_to: CUMULF
+  direction: "'both'"
+  length_source_m: CUMULF - CUMULD
+  year: ANNEE_TRAFIC
+  geometry: line
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: TRAFIC_JOUR::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      section: NOM_SECTION
+      count_method: "case TYPE_COMPTEUR when 'Permanent' then 'permanent counter' when 'Tournant' then 'temporary counter, in turn' end"
+      heavy_vehicles_per_day: TRAFIC_JOUR_PL::int
+      heavy_share_pct: POURCENTAGE_PL
+      aadt_direction_1: TMJA_TV_SENS_1::int
+      aadt_direction_2: TMJA_TV_SENS_2::int
+
+areas: {FR-22: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  traffic: {rows: select 326}
+
+sample:
+  against: the publisher's original file, read as JSON
+  max_offset_m: 0.05
+  where: "geometry is not null and source_record_id similar to '[0-9]+'"
+  sql: >-
+    select (f->'properties'->>'ID_SIR_GL_TRAFIC_SECTION')::double::bigint::varchar, (f->'properties'->>'TRAFIC_JOUR')::double::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:2154', 'EPSG:4326') from (select unnest(features) as f from read_json('{dir}/roads.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'properties'->>'ID_SIR_GL_TRAFIC_SECTION')::double::bigint::varchar in ({ids})

@@ -1,0 +1,57 @@
+# Valencian Community, average annual daily traffic of 2025 (IMD) on the sections of the region's own roads (CV-).
+id: es_vc_aforos
+
+fetch:
+  method: file
+  files:
+    sections.geojson: "https://terramapas.icv.gva.es/0902_Aforos?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:Aforos2025&srsName=EPSG:25830&outputFormat=application/json;%20subtype=geojson"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  capabilities.xml: {url: "https://terramapas.icv.gva.es/0902_Aforos?service=WFS&version=2.0.0&request=GetCapabilities", says: ['CC BY 4.0 Generalitat', 'No se aplican condiciones', 'Aforos2025']}
+
+read: >-
+  select * exclude geom, ST_Transform(case when len(ST_Dump(geom::geometry)) = 1 then (ST_Dump(geom::geometry))[1].geom else geom::geometry end, 'EPSG:25830', 'EPSG:4326') as line from ST_Read('{dir}/sections.geojson')
+
+columns:
+  source_record_id: clau_tramo
+  road_ref: carretera
+  route_id: carretera
+  route_from: replace(pk_inicio, '+', '')::int       # metres; written 1+300
+  route_to: replace(pk_fin, '+', '')::int
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  functional_class_original: tipo_calzada
+  length_source_m: longitudm_real
+  year: "2025"
+  geometry: line
+
+extra:
+  from: desc_inicio
+  to: desc_final
+  counter_at: pk_estacion
+  count_type: tipo_medida_trafico         # R, C, P, 1a and Est, as given; the service does not explain them
+
+tables:
+  traffic:
+    where: imd::int > 0
+    unit: vehicles/day
+    value: imd::int::varchar
+    basis: "'unknown'"                      # Est, on 25 sections, may mean "estimado"; nobody says so, and the code is in `extra`
+    valid_range: [1, 300000]
+    extra:
+      # 0 stands for "not measured" on 147 of its 148 rows: the publisher's own label for the map ("IMD: 23808    18,6%") has no percentage there. The other one is a rounded 0,4%.
+      heavy_share_pct: "case when contains(label2_planos, '%') then vehiculo_pesados_zp end"
+
+areas: {ES-VC: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  traffic:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/sections.geojson')) where (p->>'imd')::int > 0"
+
+sample:
+  against: the same layer as GML from the same map service
+  max_offset_m: 0.5
+  requests:
+    gml: {url: "https://terramapas.icv.gva.es/0902_Aforos", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "ms:Aforos2025", srsName: "EPSG:25830"}}
+  sql: >-
+    select clau_tramo, imd::int::varchar, ST_Transform(#1::geometry, 'EPSG:25830', 'EPSG:4326') from (select msGeometry, clau_tramo, imd from ST_Read('{gml}')) where clau_tramo in ({ids})

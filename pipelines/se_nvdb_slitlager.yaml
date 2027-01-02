@@ -1,0 +1,75 @@
+# Sweden, surface (paved or gravel) of all roads, cycle paths and footpaths in the national road database NVDB as it stood on 16 December 2026. Fields and origin: Trafikverket, "Dataproduktspecifikation - Slitlager" 8.0, 2024-05-13.
+# A person downloads the file, because Lastkajen needs an account: package 10180 "Sverigefiler utvalda NVDB data", the GeoPackage of Slitlager, into raw/se_nvdb_slitlager/by_hand/ (last on 2026-12-22, in a
+# browser). With a new file the name inside the zip, which ends in the number of the order, changes in `read`, and so do the rows in `expected`; se_nvdb_hastighetsgrans should be renewed first, because it tells the roads from the paths here; so should se_trafikverket_korfalt, whose file tells the state roads.
+id: se_nvdb_slitlager
+extensions: [sqlite]
+
+fetch:
+  method: file
+  by_hand: https://lastkajen.trafikverket.se/productpackages/10180
+  files:
+    slitlager.zip: "file://$RST_DATA/raw/se_nvdb_slitlager/by_hand/Sverige_Slitlager_GeoPackage*.zip"
+
+# In the zip itself, Licensinformation.txt: "Genom att öppna och använda datat som levereras med denna fil godkänner ni avtalet i helhet som finns på: https://creativecommons.org/publicdomain/zero/1.0/deed.sv"
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  specification.pdf: {url: "https://bransch.trafikverket.se/TrvSeFiler/Dataproduktspecifikationer/V%C3%A4gdataprodukter/DPS_S-T/1015slitlager.pdf", sha256: afdfc46a415d0e8ccebe4e310dff25ddeb9c2cc39b12aeb0fd74dbe6a0b2ed59}     # page 7: "Användningsrestriktioner Creative commons CC0 1.0 Universiell"
+  cc0.html: {url: "https://creativecommons.org/publicdomain/zero/1.0/deed.sv", says: ['CC0 1.0']}
+
+# Four rows that stand twice in the file, the same in every column, are read once.
+# The surface covers "bil- cykel- eller gångnät" (roads, cycle paths, footpaths), the speed limit all of "bilnät" (roads open to cars). So an element without a limit is a path. The file itself does not say which net it is.
+# Trafikverket gives a volume or a number of lanes for all state roads and for no others, so an element with one of them is a state road.
+unpack: [slitlager.zip, ../../se_nvdb_hastighetsgrans/SE/hastighetsgrans.zip, ../../se_trafikverket_korfalt/SE/lanes_and_aadt.zip]      # 3.9 GB
+
+read: >-
+  with twice as (select ELEMENT_ID from ST_Read('{unpacked}/Sverige_Slitlager_65215.gpkg') group by ELEMENT_ID, START_MEASURE, END_MEASURE, VALID_FROM having count(*) > 1)
+  select * exclude (SHAPE), ST_Transform(SHAPE, 'EPSG:3006', 'EPSG:4326') as line, ELEMENT_ID in (select ELEMENT_ID from ST_Read('{unpacked}/Sverige_Hastighetsgräns_65291.gpkg')) as has_limit,
+  ELEMENT_ID in (select ROUTE_ID from ST_Read('{unpacked}/Sweden_lanes_and_AADT.gdb') where ADT_f_117 is not null or Korfa_524 is not null) as state_road
+  from (select * from ST_Read('{unpacked}/Sverige_Slitlager_65215.gpkg') where ELEMENT_ID not in (from twice) union all select distinct on (ELEMENT_ID, START_MEASURE, END_MEASURE, VALID_FROM) * from ST_Read('{unpacked}/Sverige_Slitlager_65215.gpkg') where ELEMENT_ID in (from twice))
+
+# The file names no county and no municipality, so `county` comes from the outlines of the 21 län in areas/se_lan.geojson: Natural Earth 1:10m, public domain, 5.1.1, with the län's official two-digit code. They are drawn
+# coarsely. Checked on 58,701 rows (6,945 km) of the speed limits whose order number begins with the municipality's code: the same län on 99.6% of the rows and km; the others lie near a border. Most of these are in towns, so elsewhere it may be less.
+converter: rst.outline
+outlines: {read: "select lan as code, geom from ST_Read('areas/se_lan.geojson')", line: line}
+
+columns:
+  source_record_id: "concat_ws(':', ELEMENT_ID, round(START_MEASURE, 9), round(END_MEASURE, 9), VALID_FROM)"      # element of the reference road network, start and end on it, first day
+  county: outline                         # län, two digits
+  route_id: ELEMENT_ID
+  route_from: START_MEASURE               # share of the element's length, 0 to 1
+  route_to: END_MEASURE
+  functional_class: case when not has_limit then 'walking_and_cycling' end      # roads: null, their class is in another product
+  length_source_m: EXTENT_LENGTH
+  year: "2026"                           # "Betraktelsedatum: 2026-12-16", the day whose state the file gives: Leveransinformation in the zip
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: Slitlagertyp
+        codes: {belagd: paved, grus: gravel}
+        one_value: false                  # the assumed values are told by their date instead
+        # The specification: "För kommunalt vägnät har Trafikverkets enhet för Vägdata initialt antagit slitlager belagt. För enskilt vägnät har slitlager initialt antagits vara grus utanför tättbebyggt område och
+        # innanför tättbebyggt område belagt" (at the first load, municipal roads were assumed paved, private roads gravel outside towns and paved inside), and state roads had real data. The file does not mark the assumed values.
+        # By the dates the load ran from 2003 to 2007 (76% of all km), so the flag stands on what is dated in these years and is no state road. It is an inference: a value that was really reported in these years is flagged too.
+        suspected_default: not state_road and VALID_FROM between 20030101 and 20071231
+    extra:
+      state_road: if(state_road, true, null)
+      RLID: ELEMENT_ID                    # the publisher's own names in its other products
+      STARTAVST: START_MEASURE
+      SLUTAVST: END_MEASURE
+      valid_from: strftime(strptime(VALID_FROM::varchar, '%Y%m%d'), '%Y-%m-%d')
+      valid_to: case when VALID_TO < 99990000 then strftime(strptime(VALID_TO::varchar, '%Y%m%d'), '%Y-%m-%d') end
+
+areas: {SE: }
+
+expected:                                 # counted with SQLite
+  road_attributes: {rows: select 2555310 - 4, values: {surface: select 2555310 - 4}}
+
+sample:                                   # there is no second copy. The .gpkg is unpacked by hand beside the zip for this
+  against: the same file; the value read as an SQLite database, not with GDAL, and the line read again
+  max_offset_m: 0.01
+  sql: >-
+    with a as (select distinct concat_ws(':', ELEMENT_ID, round(START_MEASURE, 9), round(END_MEASURE, 9), VALID_FROM) as rid, 'surface=' || Slitlagertyp as v from sqlite_scan('{dir}/../by_hand/Sverige_Slitlager_65215.gpkg', 'NVDB_DK_O_30_Slitlager')),
+    b as (select concat_ws(':', ELEMENT_ID, round(START_MEASURE, 9), round(END_MEASURE, 9), VALID_FROM) as rid, ST_Transform(SHAPE, 'EPSG:3006', 'EPSG:4326') as line from ST_Read('{dir}/../by_hand/Sverige_Slitlager_65215.gpkg'))
+    select rid, v, line from a join b using (rid) where rid in ({ids})

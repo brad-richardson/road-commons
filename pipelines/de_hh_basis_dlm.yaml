@@ -1,0 +1,63 @@
+# Hamburg, roads and ways of the ATKIS Basis-DLM: width of all that is paved, number of lanes, and the surface where the state records it.
+# What the fields mean, by the catalogue of the model (GeoInfoDok 7.1.2, AX_Strassenachse, AX_Fahrbahnachse, AX_Fahrwegachse, AX_WegPfadSteig):
+# - BRF "Breite der Fahrbahn": "die Breite der befestigten Fläche in Meter, auf 0,5 Meter gerundet"; shoulders and crawler lanes belong to it. Required on motorways, federal, state and county roads only.
+# - FSZ "Anzahl der Fahrstreifen": "die tatsächliche Anzahl"; shoulders do not count. The catalogue names no default. 2 has no flag as filled in here: there are no widths of narrow roads to test it with, and 22% of the undivided km have one lane, 6% three or more. Under 4.5 m the flag lanes_doubtful.
+# - BRV "Breite des Verkehrsweges" is a class of 6, 9, 12 m ... with slopes and ditches, and is not used.
+# - The surface is taken only from a field that names it (OFM, BEF), never from the class: the catalogue calls every road "befestigt" and a Hauptwirtschaftsweg one "mit fester Fahrbahndecke", but in Bavaria three quarters of the km of those are gravel.
+# A divided road has a line for each carriageway, each with its own lanes and width; the line in the middle has no values and is left out. Roads out of use are left out.
+# An axis of class Bundesautobahn that is not divided (Strassenachse) is most likely a slip road or a connecting road. The state's file does not say so, so it keeps the class `autobahn` and has no `road_type`; only the flag
+# lanes_suspected_default makes use of it (`undivided_motorway`).
+id: de_hh_basis_dlm
+
+fetch:
+  method: file
+  files: {dlm.gpkg: "https://basemap.de/dienste/opendata/basisviews/basisviews_bdlm_HH_EPSG4326_${basemap_de}.gpkg"}
+
+licence_evidence:
+  basemap.html: {url: "https://basemap.de/open-data/", says: ["Basis-DLM Daten der \"Open Data Länder\"", "die entsprechenden Lizenzverweise verlinkt"]}
+
+read: >-
+  select id, name, concat_ws(';', nummer, e_nummer1, e_nummer2) as ref, klasse as class, objektart = 'Fahrbahnachse' as carriageway, case when klasse = 'Bundesautobahn' and objektart = 'Strassenachse' then true end as undivided_motorway,
+  case when objektart in ('Strassenachse', 'Fahrbahnachse') and breite > 0 then breite end as width, case when objektart in ('Strassenachse', 'Fahrbahnachse') and anzahl > 0 then anzahl end as lanes,
+  case when zustand = 4000 then '4000' end as state, richtung in ('1', 'true') as as_drawn, funktion = 1808 as pedestrian, bedeutung_name as traffic, geom
+  from st_read('{dir}/dlm.gpkg', layer='verkehrslinie_bdlm') where objektart in ('Strassenachse', 'Fahrbahnachse') and zustand is distinct from 2100 and not (objektart = 'Strassenachse' and coalesce(fahrbahn = 2000, false) and breite is null and anzahl is null)
+
+columns:
+  source_record_id: id
+  road_name: "case when name not in ('', '-9998', '-9999') then name end"
+  road_ref: "case when ref not in ('', '-9998', '-9999') then ref end"
+  direction: "case when as_drawn then 'forward' else 'unknown' end"        # one way; the line then runs with the traffic
+  road_type: "case when state in ('4000', 'Im Bau') then 'unbuilt' when carriageway or as_drawn then 'one_way' end"
+  functional_class: >-
+    case when class = 'Bundesautobahn' then 'autobahn' when class = 'Bundesstraße' then 'bundesstrasse' when class in ('Landesstraße, Staatsstraße', 'Staatsstraße') then 'landesstrasse' when class = 'Kreisstraße' then 'kreisstrasse' when class = 'Gemeindestraße' then 'gemeindestrasse' when class = 'Sonstige öffentliche Straße' then 'sonstige_strasse'
+    when class = 'Nicht öffentliche Straße' then 'private' when class in ('Hauptwirtschaftsweg', 'Wirtschaftsweg', 'Fahrwegspur', 'Fahrweg') then 'farm_or_forest_way' when class like '%weg%' or class like '%Steig%' or class like '%steig%' or class in ('Pfad', 'Skaterstrecke') then 'walking_and_cycling' end
+  functional_class_original: class
+  geometry: "ST_Force2D(geom)"
+
+flags:
+  lanes_doubtful: "lanes = 2 and width < 4.5"        # two lanes do not fit
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: lanes::int, valid_range: [1, 12]}
+      paved_width_m: {value: width, unit: m, valid_range: [1, 60]}
+    extra:
+      pedestrian_zone: "case when pedestrian then true end"
+      traffic_function: "traffic"
+      two_carriageways: "case when carriageway then true end"
+
+areas: {DE-HH: }
+
+expected:
+  road_attributes:
+    rows: "select count(*) from st_read('{dir}/dlm.gpkg', layer='verkehrslinie_bdlm') where objektart in ('Strassenachse', 'Fahrbahnachse') and zustand is distinct from 2100 and (breite > 0 or anzahl > 0)"
+    values:
+      lanes: "select count(*) from st_read('{dir}/dlm.gpkg', layer='verkehrslinie_bdlm') where objektart in ('Strassenachse', 'Fahrbahnachse') and zustand is distinct from 2100 and anzahl > 0"
+      paved_width_m: "select count(*) from st_read('{dir}/dlm.gpkg', layer='verkehrslinie_bdlm') where objektart in ('Strassenachse', 'Fahrbahnachse') and zustand is distinct from 2100 and breite > 0"
+
+sample:
+  against: the publisher's file, read again (no second copy is open to programs)
+  max_offset_m: 0.05
+  sql: >-
+    select id, concat_ws('; ', 'lanes=' || case when objektart in ('Strassenachse', 'Fahrbahnachse') and anzahl > 0 then anzahl end, 'paved_width=' || case when objektart in ('Strassenachse', 'Fahrbahnachse') and breite > 0 then breite end), geom from st_read('{dir}/dlm.gpkg', layer='verkehrslinie_bdlm') where id in ({ids})

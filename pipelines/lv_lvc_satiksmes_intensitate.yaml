@@ -1,0 +1,90 @@
+# Latvia, average annual daily traffic on state main (A), regional (P) and local (V) roads: per section the newest year with a value,
+# 2014 to 2023. The table has road number and km only; lines are drawn through the road's kilometre posts
+# (lv_lvc_kilometru_stabini, about 1 km apart), so they are approximate.
+id: lv_lvc_satiksmes_intensitate
+extensions: [excel]
+
+fetch:
+  method: file
+  files:
+    aadt.xlsx: https://data.gov.lv/dati/eng/dataset/0a2da21d-9cb2-41a8-b003-83e3ec4017dc/resource/c8a4729e-1811-49b2-b649-452a35fae803/download/satiksmes-dati-2014_2023.xlsx
+    aadt_to_2021.xlsx: https://data.gov.lv/dati/eng/dataset/0a2da21d-9cb2-41a8-b003-83e3ec4017dc/resource/de870a7c-ee1b-46aa-878f-ff1c6d1e1ad1/download/satiksmes-intensitate-valsts-autocelos-galvenajos-regionalajos-un-vietejos-laika-no-2012.-lidz-.xlsx
+    km_posts.csv: https://data.lvceli.lv/maps/csv/CSV_LVC_KM.csv
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://data.gov.lv/dati/api/3/action/package_show?id=0a2da21d-9cb2-41a8-b003-83e3ec4017dc", says: ['"license_id": "CC0-1.0"', 'satiksmes-dati-2014_2023.xlsx']}
+  km_posts.json: {url: "https://data.gov.lv/dati/api/3/action/package_show?id=kilometru-stabini", says: ['"license_id": "CC0-1.0"', 'CSV_LVC_KM.csv']}
+
+# A road's number stands only on its first row. Sheet columns: A road, B name, C and D km from and to, E to N the years 2014
+# to 2023, O to X the share of heavy vehicles in the same years.
+# A line needs posts on both sides or within 1 km of each end, no more than 3 km apart, and none that lies much farther from the
+# next one than their km say. The ends are placed between two posts by km.
+read: >-
+  with cells as (select 'A' as class, row_number() over () as row_no, * from read_xlsx('{dir}/aadt.xlsx', sheet='Galvenie', header=false, all_varchar=true, range='A2:X3000', stop_at_empty=false)
+  union all select 'P', 10000 + row_number() over () as row_no, * from read_xlsx('{dir}/aadt.xlsx', sheet='Reģionālie', header=false, all_varchar=true, range='A2:X3000', stop_at_empty=false)
+  union all select 'V', 20000 + row_number() over () as row_no, * from read_xlsx('{dir}/aadt.xlsx', sheet='Vietējie', header=false, all_varchar=true, range='A2:X3000', stop_at_empty=false)),
+  filled as (select *, regexp_replace(last_value(A ignore nulls) over w, '[\s-]', '', 'g') as road, trim(last_value(B ignore nulls) over w) as name,
+  round(C::double, 3) as km_from, round(D::double, 3) as km_to, [E, F, G, H, I, J, K, L, M, N] as volumes, [O, P, Q, R, S, T, U, V, W, X] as shares
+  from cells window w as (partition by class order by row_no)),
+  sections as (select *, list_max([i for i in range(1, 11) if volumes[i] is not null]) as newest from filled where C is not null),
+  posts as (select AC_INDEX as road, regexp_extract(SEARCH_STR, 'km(\d+(?:\.\d+)?)$', 1)::double as km, avg(Longitude::double order by Longitude) as lon, avg(Latitude::double order by Latitude) as lat
+  from read_csv('{dir}/km_posts.csv', all_varchar=true, header=true) where regexp_matches(SEARCH_STR, 'km\d+(\.\d+)?$') group by all),
+  pairs as (select *, lead(km) over w as km2, lead(lon) over w as lon2, lead(lat) over w as lat2 from posts window w as (partition by road order by km)),
+  parts as (select row_no, greatest(km_from, km) as k1, least(km_to, km2) as k2, p.*,
+  111.32 * sqrt(pow((lon2 - lon) * cos(radians(lat)), 2) + pow(lat2 - lat, 2)) as apart
+  from sections s join pairs p on p.road = s.road and km2 > km_from and km < km_to),
+  lines as (select row_no, min(k1) as first_km, max(k2) as last_km, max(km2 - km) as widest, bool_or(apart > 1.2 * (km2 - km) + 0.3) as jump,
+  list(ST_Point(lon + (lon2 - lon) * (k1 - km) / (km2 - km), lat + (lat2 - lat) * (k1 - km) / (km2 - km)) order by k1)
+  || [last(ST_Point(lon + (lon2 - lon) * (k2 - km) / (km2 - km), lat + (lat2 - lat) * (k2 - km) / (km2 - km)) order by k1)] as points from parts group by row_no)
+  select s.*, 2013 + newest as newest_year, volumes[newest] as volume, try_cast(shares[newest] as double) as heavy_share,
+  case when first_km <= km_from + 1 and last_km >= km_to - 1 and widest <= 3 and not jump then ST_MakeLine(points) end as line
+  from sections s left join lines using (row_no)
+
+columns:
+  source_record_id: "concat_ws(':', road, km_from, km_to)"
+  road_name: name
+  road_ref: road
+  route_id: road
+  route_from: km_from
+  route_to: km_to
+  # LVC's manual of the count system: AADT is the total number of vehicles through the cross-section of the road in a year, divided by 365 (page 5), and the mean daily traffic is worked out from "transportlīdzekļa uzskaites
+  # perioda intensitāte abos kustības virzienos", in both directions (page 28, formula 5.2). https://lvceli.lv/wp-content/uploads/2020/09/Rokasgramata_Satiksmes_intensitates_uzskaites_sistema.pdf
+  direction: "'both'"
+  functional_class: "case class when 'A' then 'main' when 'P' then 'regional' when 'V' then 'local' end"
+  functional_class_original: class
+  length_source_m: (km_to - km_from) * 1000
+  year: newest_year
+  geometry: line
+
+tables:
+  traffic:
+    where: volume is not null             # one section has no value in any year
+    unit: vehicles/day                    # "gada vidējā satiksmes intensitāte": average day of the year
+    value: volume
+    basis: "'unknown'"                    # the file does not say how a value was made
+    no_value_codes: {≤100: at_most_100}   # the publisher gives no number, only "at most 100 vehicles"
+    valid_range: [1, 100000]
+    extra:
+      heavy_share_pct: round(heavy_share, 2)          # KT%
+      aadt_at_most: "case when volume = '≤100' then 100 end"
+      up_to_year: "case when newest = 1 and class <> 'A' then 2014 end"     # the first column is "2014 or earlier"
+    flags:
+      approximate_line: line is not null
+
+areas: {LV: }
+
+expected:                                 # sections with an entry in any year, counted with openpyxl
+  traffic: {rows: select 1934}
+
+sample:                                   # only values to 2021 have a second copy; it writes <100 where the newer file has ≤100
+  against: the publisher's older workbook, for sections whose newest value is of 2021 or earlier (it has no lines)
+  where: year between 2015 and 2021
+  max_offset_m: 0
+  sql: >-
+    select m.id, replace(volumes[m.year - 2011], '<100', '≤100'), m.geometry from mine m join
+    (select regexp_replace(last_value(A ignore nulls) over (partition by class order by row_no), '[\s-]', '', 'g') as road,
+    round(C::double, 3) as a, round(D::double, 3) as b, [E, F, G, H, I, J, K, L, M, N] as volumes from
+    (select 'A' as class, row_number() over () as row_no, * from read_xlsx('{dir}/aadt_to_2021.xlsx', sheet='Galvenie', header=false, all_varchar=true, range='A2:N3000', stop_at_empty=false)
+    union all select 'P', row_number() over () as row_no, * from read_xlsx('{dir}/aadt_to_2021.xlsx', sheet='Reģionālie', header=false, all_varchar=true, range='A2:N3000', stop_at_empty=false)
+    union all select 'V', row_number() over () as row_no, * from read_xlsx('{dir}/aadt_to_2021.xlsx', sheet='Vietējie', header=false, all_varchar=true, range='A2:N3000', stop_at_empty=false)))
+    on concat_ws(':', road, a, b) = m.id where a is not null

@@ -1,0 +1,73 @@
+# Kentucky: the lowest height over each road at or under a bridge, from the state's list of bridges ("Kentucky Bridge Locations", open layer). A row is one road at one bridge: a bridge over three roads has three, and a truss bridge one
+# for the road on it. The names of the fields are those of the federal bridge inventory (SNBI): B.H.13 "Highway Minimum Vertical Clearance" and B.H.12 "Highway Maximum Usable Vertical Clearance", and the publisher writes that the
+# "information provided complies with FHWA's NBIP". No field gives the unit; feet is what that inventory uses. It is not said whether a sign has the number, so none is a limit here. 99.9 means that nothing is over the road.
+id: us_ky_bridge_clearances
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads: {url: https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/Kentucky_Bridge_Locations_view/FeatureServer/0, where: HWY_MINVERTICALCLEARANCE < 99 or HWY_MAXVERTICALCLEARANCE < 99}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/9e9eb0c56c174ab9ace2213420228038?f=json", says: ['Creative Commons Zero (CC0)', 'KYTC does not warrant the data', 'is not to be used for legal permitting']}
+
+read: >-
+  select *, row_number() over (partition by bridge, road, inventory, mile, low order by fid) as again, row_number() over (partition by bridge, road, inventory order by fid) as nth from (
+  select p.OBJECTID as fid, p.BR_BRIDGEID as bridge, p.RT_UNIQUE as road, p.TYPE as inventory, p.LEADING_MP as mile, p.TRAILING_MP as mile_to, p.HWY_MINVERTICALCLEARANCE as low, p.HWY_MAXVERTICALCLEARANCE as usable, p.*, ST_GeomFromGeoJSON(f->'geometry') as geom
+  from (select f, from_json(f->'properties', '{"OBJECTID":"BIGINT","BR_BRIDGEID":"VARCHAR","RT_UNIQUE":"VARCHAR","TYPE":"VARCHAR","LEADING_MP":"DOUBLE","TRAILING_MP":"DOUBLE","HWY_MINVERTICALCLEARANCE":"DOUBLE","HWY_MAXVERTICALCLEARANCE":"DOUBLE",
+  "CNTY_NAME":"VARCHAR","RT_DESCR":"VARCHAR","RT_PREFIX":"VARCHAR","RT_NUMBER":"INTEGER","D_LOCATION_BR":"VARCHAR","D_RTI_SERVICETYPE":"VARCHAR","BR_FACILITYCARRIED":"VARCHAR","BR_FEATUREINTERSECTED":"VARCHAR","D_BR_OWNER":"VARCHAR","D_BR_STATUS":"VARCHAR",
+  "D_BR_LIFECYCLEPHASE":"VARCHAR","BRINSP_DATECOMPLETED":"BIGINT"}') p from (select unnest(features) as f from read_json('{dir}/roads.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=30000000))))
+
+columns:
+  source_record_id: concat_ws(':', bridge, road, inventory, case when nth > 1 then nth end)
+  county: CNTY_NAME
+  road_name: nullif(trim(RT_DESCR), '')
+  road_ref: case when RT_PREFIX in ('I', 'US', 'KY') then RT_PREFIX || ' ' || RT_NUMBER end
+  route_id: road
+  route_from: mile::varchar               # miles of the road
+  route_to: mile_to::varchar
+  direction: "'unknown'"
+  road_type: case when D_RTI_SERVICETYPE like 'Ramp%' then 'ramp' end
+  year: "null"                            # the publisher names none
+  geometry: geom
+
+tables:
+  clearances:
+    signs_compared: {places: 0, equal: 0}
+    where: low < 99
+    columns:
+      kind: "'height'"
+      clearance_original: low::varchar
+      clearance_unit: "'ft'"
+      clearance_value: low
+      method: "'unknown'"                 # the inventory asks for what was measured, but the layer does not say so
+      measured_at: "'lowest'"
+      structure: bridge
+    extra:
+      usable_height_ft: case when usable < 99 then usable end    # the greatest height that a lane's width of the road has, B.H.12
+      road_is: D_LOCATION_BR              # "Below bridge", or "Carried on bridge": then it is the bridge's own steel that is over the road
+      on_the_bridge: BR_FACILITYCARRIED
+      under_the_bridge: BR_FEATUREINTERSECTED
+      owner: D_BR_OWNER
+      inspected: strftime(make_timestamp_ms(BRINSP_DATECOMPLETED), '%Y-%m-%d')
+    flags:
+      above_usable_height: coalesce(low > usable, false)
+      closed: coalesce(D_BR_STATUS = 'Closed', false)
+      unbuilt: coalesce(D_BR_LIFECYCLEPHASE = 'Design', false)
+      repeated_row: again > 1
+      unit_unclear: "true"                # no field gives it, see the top
+
+areas: {US-KY: }
+
+expected: {clearances: {rows: select 2810}}   # counted with Python alone in another query of the service: 2,833 rows, less 23 that have only the greater of the two heights
+
+sample:
+  against: the publisher's live service, asked again by the number of the bridge
+  max_offset_m: 0.01
+  where: not list_contains(flags, 'repeated_row')
+  requests:
+    bridges: {key: "'''' || structure || ''''", url: https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/Kentucky_Bridge_Locations_view/FeatureServer/0/query, params: {f: geojson, outSR: 4326, outFields: "BR_BRIDGEID,RT_UNIQUE,TYPE,HWY_MINVERTICALCLEARANCE", where: "BR_BRIDGEID in ({ids})"}}
+  sql: >-
+    select distinct on (id) * from (select concat_ws(':', p->>'BR_BRIDGEID', p->>'RT_UNIQUE', p->>'TYPE') as id, 'height ' || (p->>'HWY_MINVERTICALCLEARANCE')::double || ' ft', ST_GeomFromGeoJSON(g)
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) f from read_json('{bridges}', columns={features: 'JSON[]'})))) where id in ({ids})

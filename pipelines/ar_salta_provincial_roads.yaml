@@ -1,0 +1,51 @@
+# Argentina, Salta: surface of the province's primary and secondary roads, with the national roads that complete the network, from the province's road agency (Dirección de Vialidad de Salta), state of December 2025.
+# SHARE-ALIKE (CC BY-SA 4.0). ar_provincial_roads_surface (CC BY) has 3,362 km of roads in the province from an older map, drawn otherwise.
+#
+# Consolidado is a compacted layer of gravel or similar (the words are those of the national mapping agency, see ar_provincial_roads_surface). Huella is a wheel track. "Variable" (48 rows: more than one surface, place not said),
+# "Sin abrir" (not opened) and three empty rows have no value.
+# RN 40, RN IV 40 and RN 86 (406 km) contradict themselves: `rst` says "Pavimentada", the kind `typ` "Camino de Ripio/Tierra", "Camino de Ripio" and "Camino de Tierra" (gravel, earth). "Pavimentada"
+# stands on 18 of the 19 national roads and on no other, so it looks filled in for the class. Their surface is empty; the word stays in surface_original.
+id: ar_salta_provincial_roads
+
+fetch:
+  method: file
+  files:
+    roads.geojson: https://geoportal.salta.gob.ar/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=geonode:red_vial_cc2a06125d06188e13129a57caa71dff&outputFormat=application/json&srsName=EPSG:4326
+    roads.csv: https://geoportal.salta.gob.ar/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typename=geonode:red_vial_cc2a06125d06188e13129a57caa71dff&outputFormat=csv&srs=EPSG:4326      # the publisher's other format, only to compare with
+
+licence_evidence:
+  record.xml: {url: "https://geoportal.salta.gob.ar/catalogue/csw?request=GetRecordById&service=CSW&version=2.0.2&id=7e8e4b27-d4ac-44a2-825b-1ecfc4ee5d33&outputschema=http%3A%2F%2Fwww.isotc211.org%2F2005%2Fgmd&elementsetname=full", says: ['Red Vial Provincial', 'CREATIVE COMMONS BY-SA (cc-by-sa)', 'https://creativecommons.org/licenses/by-sa/4.0/']}
+
+read: select * from ST_Read('{dir}/roads.geojson')
+
+columns:
+  source_record_id: fid
+  road_name: fna
+  road_ref: id
+  direction: "'unknown'"
+  functional_class: case rtn when 'Nacional' then 'national_road' when 'Primaria' then 'primary' when 'Secundaria' then 'secondary' end
+  functional_class_original: rtn
+  year: "2025"
+  geometry: ST_Force2D(geom)
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: case when rst not in ('Variable', 'Sin abrir') then rst end
+        codes: {Pavimentado: paved, Pavimentada: paved, Consolidado: compacted, Tierra: dirt, Huella: dirt}
+        not_believed: typ like 'Camino de %' and rst like 'Paviment%'
+    extra:
+      kind: typ                           # Calzada Simple, Autopista, Autovía ...
+      operator: sag                       # DVS: the province, DNV: the national road agency
+
+areas: {AR: }
+
+expected:                                 # counted in the agency's CSV with Python
+  road_attributes: {rows: select 270, values: {surface: select 270}}
+
+sample:
+  against: the agency's CSV of the same layer (fid_1 is its second column fid; the first, FID, is the server's own)
+  max_offset_m: 0.05
+  sql: >-
+    select fid_1, 'surface=' || rst, ST_Force2D(ST_GeomFromText(geom)) from read_csv('{dir}/roads.csv', header=true, all_varchar=true) where fid_1 in ({ids})

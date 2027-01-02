@@ -1,0 +1,68 @@
+# Barrie, Ontario, the city's traffic counts since 2000: the newest count at each place. Two kinds, and the file does not mix them: a recorder in the street (ATR), whose daily total is counted, and turning counts at
+# junctions (TMC), one point for each leg, whose daily total is exactly 1.8 times the field PEAKHOUR on every row. So it is most likely worked out from the vehicles of a short count, which that field would then hold; the city does not say so, and the basis of these rows is unknown.
+# A place is a kind of count with the same description; the older recorders have none and are told apart by position (4 decimals, about 10 m).
+id: ca_on_barrie_traffic
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    rows:
+      url: https://gispublic.barrie.ca/arcgis/rest/services/Open_Data/FacilitiesStreets/MapServer/5
+      where: DAILYTOTVOL > 0
+      columns: OBJECTID,DAILYTOTVOL,DATE_YEAR,TYPE,PEAKHOUR,HEAVYVEHIC,LOCATION
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  licence.pdf: {url: "https://www.barrie.ca/Online%20Services/PublishingImages/OpenData_Images/COB_DataLicense.pdf", sha256: d23050c0c893d2d08328d63c7ed21cb8964e4deeae18a96ae960f231fa991bbd}   # Open Government Licence - Barrie, sections 2 to 4
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/63470ecaa72541efb081c1493e25f996?f=json", says: ['COB_DataLicense.pdf']}
+
+read: >-
+  with r as (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "DAILYTOTVOL":"INTEGER", "DATE_YEAR":"INTEGER", "TYPE":"VARCHAR", "PEAKHOUR":"INTEGER", "HEAVYVEHIC":"INTEGER", "LOCATION":"VARCHAR"}')),
+  ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) as point
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  p as (select *, concat_ws('|', TYPE, coalesce(lower(nullif(trim(LOCATION), '')), round(ST_X(point), 4) || ',' || round(ST_Y(point), 4))) as place from r
+  where TYPE in ('ATR', 'TMC') and DATE_YEAR between 2000 and 2026 and point is not null)
+  select *, count(*) over (partition by place) as counts from p qualify row_number() over (partition by place order by DATE_YEAR desc, OBJECTID desc) = 1
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(LOCATION), '')     # the place in words, for a junction with its leg
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  year: DATE_YEAR
+  geometry: point
+
+extra:
+  count_method: case TYPE when 'ATR' then 'recorder in the street' else 'turning count at a junction, this leg' end
+  peak_hour: "case when TYPE = 'TMC' then PEAKHOUR end"      # the publisher's name; see above
+  heavy_vehicles: nullif(HEAVYVEHIC, 0)
+  counts_at_this_place: counts
+
+flags:
+  short_count_not_annual_average: "true"
+  measured_over_5_years_old: DATE_YEAR < 2021
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: DAILYTOTVOL::varchar
+    basis: "case TYPE when 'ATR' then 'counted' else 'unknown' end"
+    valid_range: [1, 200000]
+
+areas: {CA-ON: }
+
+expected:                                 # counted from the service's JSON with Python, outside this pipeline
+  traffic: {rows: select 5949}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    rows:
+      key: source_record_id
+      url: https://gispublic.barrie.ca/arcgis/rest/services/Open_Data/FacilitiesStreets/MapServer/5/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,DAILYTOTVOL", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'DAILYTOTVOL', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

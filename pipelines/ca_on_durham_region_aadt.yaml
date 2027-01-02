@@ -1,0 +1,68 @@
+# Durham Region, Ontario, the yearly average volume of every section of the regional roads. The newest year with a value counts; the years before are kept beside it.
+id: ca_on_durham_region_aadt
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    rows:
+      url: https://maps.durham.ca/arcgis/rest/services/Open_Data/Durham_OpenData/MapServer/33
+      columns: OBJECTID,SLRN_ID,REGIONAL_ROAD,SEGMENT_NAME,MUNICIPALITY,JURISDICTION,AADT_2017,AADT_2018,AADT_2019,AADT_2022,AADT_2023,AADT_2024,COMMENTS_2024
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/220f74c8a4214e49b9c43ae5c7413eda?f=json", says: ['OpenDataLicenceAgreement.pdf']}
+  licence_page.html: {url: "https://www.durham.ca/regional-government/access-to-information/open-data/", says: ['Use the information commercially']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "SLRN_ID":"BIGINT", "REGIONAL_ROAD":"VARCHAR", "SEGMENT_NAME":"VARCHAR", "MUNICIPALITY":"VARCHAR", "JURISDICTION":"VARCHAR", "AADT_2017":"BIGINT", "AADT_2018":"BIGINT", "AADT_2019":"DOUBLE", "AADT_2022":"BIGINT", "AADT_2023":"BIGINT", "AADT_2024":"BIGINT", "COMMENTS_2024":"VARCHAR"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(REGIONAL_ROAD), '')
+  route_id: SLRN_ID::varchar
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(JURISDICTION), '')
+  year: case when AADT_2024 > 0 then '2024' when AADT_2023 > 0 then '2023' when AADT_2022 > 0 then '2022' when AADT_2019 > 0 then '2019' when AADT_2018 > 0 then '2018' else '2017' end
+  geometry: line
+
+extra:
+  section: nullif(trim(SEGMENT_NAME), '')
+  municipality: nullif(trim(MUNICIPALITY), '')
+  aadt_2023: nullif(AADT_2023, 0)
+  aadt_2022: nullif(AADT_2022, 0)
+  aadt_2019: nullif(AADT_2019, 0)::int
+  comment_2024: nullif(trim(COMMENTS_2024), '')
+
+flags:
+  carried_over_from_last_year: COMMENTS_2024 ilike 'carry over%'
+  affected_by_construction: COMMENTS_2024 ilike '%construction%'
+
+tables:
+  traffic:
+    where: line is not null and greatest(AADT_2017, AADT_2018, AADT_2019, AADT_2022, AADT_2023, AADT_2024) > 0
+    unit: vehicles/day
+    value: coalesce(nullif(AADT_2024, 0), nullif(AADT_2023, 0), nullif(AADT_2022, 0), nullif(AADT_2019, 0)::bigint, nullif(AADT_2018, 0), nullif(AADT_2017, 0))::varchar
+    basis: "'counted'"                       # from the region's recorders and count stations, each of which stands for one or more sections
+    valid_range: [1, 200000]
+
+areas: {CA-ON: }
+
+expected:                                 # the server's counts on 2026-12-22
+  traffic: {rows: select 1883}   # 48 more, not of the region, have no line
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  where: "year = '2024'"
+  requests:
+    rows:
+      key: source_record_id
+      url: https://maps.durham.ca/arcgis/rest/services/Open_Data/Durham_OpenData/MapServer/33/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,AADT_2024", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'AADT_2024', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

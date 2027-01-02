@@ -1,0 +1,48 @@
+# Kitchener, Ontario, width of the pavement in whole metres and lanes of the open streets, from the city's road layer. The bulbs of cul-de-sacs are left out; so is the surface, which is PAVED on all but 5 rows.
+id: ca_on_kitchener_road_width
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services1.arcgis.com/qAo1OsXi67t7XgmS/arcgis/rest/services/Roads/FeatureServer/0
+      columns: OBJECTID,ROADSEGMENTID,STREET,FROM_STREET,TO_STREET,LANES,OWNERSHIP,CARTO_CLASS,SOURCE,CATEGORY,SUBCATEGORY,STATUS,FLOW_DIRECTION,SURFACE_LAYER_TYPE,PAVEMENT_WIDTH_M,SPEED_LIMIT_KM
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/c2a28a64955943ffad68e7ce099c5556?f=json", says: ['including for commercial purposes']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'STATUS' = 'ACTIVE' and p->>'CATEGORY' in ('ROAD', 'ROUNDABOUT', 'RAMP', 'HIGHWAY') and ((p->>'LANES')::int > 0 or (p->>'PAVEMENT_WIDTH_M')::double > 0)
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'STREET'), '')
+  route_id: p->>'ROADSEGMENTID'
+  direction: "case p->>'FLOW_DIRECTION' when 'TwoWay' then 'both' when 'FromTo' then 'forward' when 'ToFrom' then 'backward' else 'unknown' end"
+  functional_class_original: nullif(trim(p->>'CARTO_CLASS'), '')
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "nullif(p->>'LANES', '0')", valid_range: [1, 10]}
+      paved_width_m: {value: "nullif((p->>'PAVEMENT_WIDTH_M')::double, 0)", unit: m, valid_range: [2, 60]}
+    extra:
+      from_street: nullif(trim(p->>'FROM_STREET'), '')
+      to_street: nullif(trim(p->>'TO_STREET'), '')
+
+areas: {CA-ON: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 5647, values: {lanes: select 5647, paved_width_m: select 5600}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services1.arcgis.com/qAo1OsXi67t7XgmS/arcgis/rest/services/Roads/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,LANES,PAVEMENT_WIDTH_M", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'lanes=' || (nullif(p->>'LANES', '0')), 'paved_width=' || (nullif((p->>'PAVEMENT_WIDTH_M')::double, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

@@ -1,0 +1,49 @@
+# Madrid region without the capital's streets: how wide the roads are, in whole metres mostly, from the survey of local infrastructure of 2023 (EIEL). A row is a road within one municipality.
+# What the survey means by ANCHO was not found, so it is `width_unspecified_m`; 6 and 7 m on two-lane roads and 14 on divided ones (both carriageways) are the widths of the lanes without shoulders, so it is most likely that. FIRME holds the values of SENALIZADO by mistake: no surface.
+id: es_md_eiel_tramo_carretera_2023
+fetch:
+  method: file
+  files:
+    tramos.csv: https://idem.comunidad.madrid/geoidem/RedesTransporte/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=RedesTransporte:IDEM_EIEL_TRAMO_CARRETERA_23&outputFormat=csv
+licence_evidence:
+  capabilities.xml: {url: "https://idem.comunidad.madrid/geoidem/RedesTransporte/ows?service=WFS&version=2.0.0&request=GetCapabilities", says: ['CC BY 4.0 Comunidad de Madrid', 'IDEM_EIEL_TRAMO_CARRETERA_23']}
+read: "select *, GEOMETRY1 as line, replace(KM_INICIAL, ',', '.')::double as km0, replace(KM_FINAL, ',', '.')::double as km1 from read_csv('{dir}/tramos.csv', header=true, all_varchar=true, max_line_size=20000000, buffer_size=40000000)"
+
+columns:
+  source_record_id: concat_ws(':', COD_CARRT, MUN, KM_INICIAL, KM_FINAL)       # FID is another one at every request
+  road_ref: "case when regexp_matches(COD_CARRT, '^[A-Z]{1,3}-[0-9]') then COD_CARRT end"
+  route_id: COD_CARRT
+  route_from: km0
+  route_to: km1
+  # The publisher does not say whether a row is one or both directions.
+  direction: "'unknown'"
+  functional_class: "case TITULAR when 'ESTADO' then 'state' when 'COMUNIDAD AUTONOMA' then 'regional' when 'MUNICIPAL' then 'municipal' end"
+  functional_class_original: TITULAR
+  length_source_m: replace(LONGITUD, ',', '.')::double * 1000
+  year: FASE
+  geometry: ST_Transform(ST_GeomFromText(line), 'EPSG:25830', 'EPSG:4326')
+
+tables:
+  road_attributes:
+    attributes:
+      width_unspecified_m: {value: "replace(ANCHO, ',', '.')", unit: m, valid_range: [2, 60]}
+    extra:
+      municipality_code: MUN
+      condition: "case ESTADO when 'BUENO' then 'good' when 'REGULAR' then 'fair' when 'MALO' then 'poor' end"
+      narrow_places: ESTRECHO = 'SI'
+
+areas: {ES-MD: }
+
+expected:                                 # two widths of 100 m are not believed, but counted here
+  road_attributes:
+    rows: &n "select count(*) from read_csv('{dir}/tramos.csv', header=true, all_varchar=true, max_line_size=20000000, buffer_size=40000000) where ANCHO is not null"
+    values: {width_unspecified_m: *n}
+
+sample:
+  against: the same service's GeoJSON
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://idem.comunidad.madrid/geoidem/RedesTransporte/ows", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "RedesTransporte:IDEM_EIEL_TRAMO_CARRETERA_23", outputFormat: application/json, srsName: "EPSG:25830"}}
+  sql: >-
+    select concat_ws(':', p.COD_CARRT, p.MUN, p.KM_INICIAL, p.KM_FINAL), 'width_unspecified=' || replace(p.ANCHO, ',', '.'), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:25830', 'EPSG:4326') from (select f.properties as p, f.geometry as g from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000)))
+    where concat_ws(':', p.COD_CARRT, p.MUN, p.KM_INICIAL, p.KM_FINAL) in ({ids})

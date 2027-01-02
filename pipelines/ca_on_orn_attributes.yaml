@@ -1,0 +1,154 @@
+# Ontario Road Network, the road itself: number of lanes and paved or unpaved, of every road. The package is the one of ca_on_orn_speed_limit, copied; the limits join by
+# route_id (the road net element) and the measures. The folder name inside holds the package's date and changes every week.
+# Fields: "ORN Road Net Element - User Guide", https://www.publicdocs.mnr.gov.on.ca/mirb/ORN%20Road%20Net%20Element%20-%20User%20Guide-EN.docx
+id: ca_on_orn_attributes
+
+fetch:
+  method: file
+  files:
+    ORNELEM.zip: https://ws.gisetl.lrc.gov.on.ca/fmedatadownload/Packages/ORNELEM.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.arcgis.com/sharing/rest/content/items/2fd52bccdb77479da0133c86545503f8?f=json", says: ['Open Government Licence', 'including for commercial purposes']}
+  licence.html: {url: "https://www.ontario.ca/page/open-government-licence-ontario", says: ['Copy, modify, publish, translate, adapt, distribute']}
+  licensed_sources.docx: {url: "https://www.publicdocs.mnr.gov.on.ca/mirb/Ontario%20Road%20Network-Licensed%20Sources.docx", says: []}
+
+# Lanes and surface are two tables of stretches (from and to in metres from the start of the element, in either order), and each covers every road element without gaps
+# or overlaps. A row here is a stretch on which both are the same. NAD83 is taken as WGS84, as the publisher's own service does.
+read: >-
+  with l as (select EVENT_ID, ORN_ROAD_NET_ELEMENT_ID as element, least(FROM_MEASURE::double, TO_MEASURE::double) as lo, greatest(FROM_MEASURE::double, TO_MEASURE::double) as hi,
+  NUMBER_OF_LANES, AGENCY_NAME, EFFECTIVE_DATETIME from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_NUMBER_OF_LANES.csv')),
+  p as (select EVENT_ID, ORN_ROAD_NET_ELEMENT_ID as element, least(FROM_MEASURE::double, TO_MEASURE::double) as lo, greatest(FROM_MEASURE::double, TO_MEASURE::double) as hi,
+  PAVEMENT_STATUS, nullif(SURFACE_TYPE, '') as SURFACE_TYPE, AGENCY_NAME, EFFECTIVE_DATETIME from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_SURFACE.csv')),
+  s as (select l.EVENT_ID || ':' || p.EVENT_ID as event_id, l.element, greatest(l.lo, p.lo) as lo, least(l.hi, p.hi) as hi, NUMBER_OF_LANES, PAVEMENT_STATUS, SURFACE_TYPE,
+  nullif(l.AGENCY_NAME, '') as lanes_agency, nullif(p.AGENCY_NAME, '') as surface_agency, l.EFFECTIVE_DATETIME as lanes_date, p.EFFECTIVE_DATETIME as surface_date
+  from l join p using (element) where least(l.hi, p.hi) - greatest(l.lo, p.lo) > 0)
+  select s.*, element as route, ST_Force2D(case when lo <= 0 and hi >= LENGTH - 0.002 then geom else ST_LocateBetween(geom, lo, hi) end) as line, DIRECTION, ELEM_TYPE, TOLL_ROAD, NID
+  from s join ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_NET_ELEMENT.shp') e on s.element = e.OGF_ID::bigint::varchar
+
+converter: rst.events
+events:
+  road_class: &event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_CLASS.csv')
+    element: ORN_ROAD_NET_ELEMENT_ID
+    from: FROM_MEASURE
+    to: TO_MEASURE
+    value: ROAD_CLASS
+  street_name:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_OFFICIAL_STREET_NAME.csv')
+    value: FULL_STREET_NAME
+  alternate_names:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ALTERNATE_STREET_NAME.csv')
+    value: FULL_STREET_NAME
+    keep: all
+  jurisdiction_left:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_JURISDICTION.csv')
+    where: STREET_SIDE in ('Both', 'Left')
+    value: JURISDICTION
+  jurisdiction_right:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_JURISDICTION.csv')
+    where: STREET_SIDE in ('Both', 'Right')
+    value: JURISDICTION
+  routes:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROUTE_NUMBER.csv')
+    value: "{'number': ROUTE_NUMBER, 'shield': lower(nullif(SHIELD_TYPE, ''))}"
+    keep: all
+  route_names:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROUTE_NAME.csv')
+    value: nullif(ROUTE_NAME_ENGLISH, '')
+    keep: all
+  structures:
+    <<: *event
+    read: select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_STRUCTURE.csv')
+    value: "case when STRUCTURE_NAME_ENGLISH <> '' then STRUCTURE_TYPE || ': ' || STRUCTURE_NAME_ENGLISH else STRUCTURE_TYPE end"
+    keep: parts
+
+columns:
+  source_record_id: event_id
+  road_name: street_name
+  road_ref: "array_to_string(list_sort(list_distinct(list_transform(routes, lambda r: r.number))), ';')"
+  route_id: route                         # the road net element
+  route_from: lo                          # metres from the start of the element
+  route_to: hi
+  # Positive: "Traffic is in the same direction as the geometry".
+  direction: "case DIRECTION when 'Both' then 'both' when 'Positive' then 'forward' when 'Negative' then 'backward' else 'unknown' end"
+  road_type: "case when road_class = 'Ramp' then 'ramp' when DIRECTION = 'Both' then 'two_way' when DIRECTION is not null then 'one_way' end"
+  functional_class: "trim(regexp_replace(lower(road_class), '[^a-z]+', '_', 'g'), '_')"
+  functional_class_original: road_class
+  length_source_m: hi - lo
+  year: "null"                            # the publisher names none: the package is an export of the current network
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      # "The number of lanes of a road." A one-way element (each side of a freeway, a ramp) has its own number: on freeways 2, 3 or 4, on two-way roads 2 or 4.
+      lanes: {value: "case when DIRECTION = 'Both' then NUMBER_OF_LANES end", valid_range: [1, 16]}
+      lanes_forward: {value: "case when DIRECTION = 'Positive' then NUMBER_OF_LANES end", valid_range: [1, 12]}
+      lanes_backward: {value: "case when DIRECTION = 'Negative' then NUMBER_OF_LANES end", valid_range: [1, 12]}
+      # The kind of surface is given on 0.2% of the km; the national guide calls flexible "asphalt or tar gravel" and rigid "concrete or steel decks", so both are no more than paved.
+      surface:
+        value: "concat_ws(', ', PAVEMENT_STATUS, SURFACE_TYPE)"
+        codes: {Paved: paved, Unpaved: unpaved, "Unpaved, Gravel": gravel, "Unpaved, Dirt": dirt, "Paved, Flexible": paved, "Paved, Rigid": paved, "Paved, Blocks": paving_stones}
+    extra:
+      jurisdiction: jurisdiction_left
+      jurisdiction_right: "case when jurisdiction_right is distinct from jurisdiction_left then jurisdiction_right end"
+      toll_road: "case when TOLL_ROAD = 'Yes' then true end"
+      alternate_names: alternate_names
+      routes: routes
+      structures: structures
+      lanes_agency: lanes_agency            # who supplied the number; empty on many rows
+      surface_agency: surface_agency
+      lanes_effective_date: "lanes_date[:4] || '-' || lanes_date[5:6] || '-' || lanes_date[7:8]"
+      surface_effective_date: "surface_date[:4] || '-' || surface_date[5:6] || '-' || surface_date[7:8]"
+      national_id: NID                      # the key of the same element in Statistics Canada's National Road Network
+
+areas: {CA-ON: }
+
+expected:                                 # the places where a stretch of either table starts, counted without joining the two
+  road_attributes:
+    rows: >-
+      select count(*) from (select distinct element, lo from (select distinct ORN_ROAD_NET_ELEMENT_ID as element, least(FROM_MEASURE::double, TO_MEASURE::double) as lo from (select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_NUMBER_OF_LANES.csv') union all by name select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_SURFACE.csv')) where TO_MEASURE <> FROM_MEASURE)) join ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_NET_ELEMENT.shp') e on element = e.OGF_ID::bigint::varchar
+    values:
+      lanes: >-
+        select count(*) from (select distinct element, lo from (select distinct ORN_ROAD_NET_ELEMENT_ID as element, least(FROM_MEASURE::double, TO_MEASURE::double) as lo from (select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_NUMBER_OF_LANES.csv') union all by name select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_SURFACE.csv')) where TO_MEASURE <> FROM_MEASURE)) join ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_NET_ELEMENT.shp') e on element = e.OGF_ID::bigint::varchar where DIRECTION = 'Both'
+      lanes_forward: >-
+        select count(*) from (select distinct element, lo from (select distinct ORN_ROAD_NET_ELEMENT_ID as element, least(FROM_MEASURE::double, TO_MEASURE::double) as lo from (select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_NUMBER_OF_LANES.csv') union all by name select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_SURFACE.csv')) where TO_MEASURE <> FROM_MEASURE)) join ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_NET_ELEMENT.shp') e on element = e.OGF_ID::bigint::varchar where DIRECTION = 'Positive'
+      lanes_backward: >-
+        select count(*) from (select distinct element, lo from (select distinct ORN_ROAD_NET_ELEMENT_ID as element, least(FROM_MEASURE::double, TO_MEASURE::double) as lo from (select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_NUMBER_OF_LANES.csv') union all by name select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_SURFACE.csv')) where TO_MEASURE <> FROM_MEASURE)) join ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_NET_ELEMENT.shp') e on element = e.OGF_ID::bigint::varchar where DIRECTION = 'Negative'
+      surface: >-
+        select count(*) from (select distinct element, lo from (select distinct ORN_ROAD_NET_ELEMENT_ID as element, least(FROM_MEASURE::double, TO_MEASURE::double) as lo from (select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_NUMBER_OF_LANES.csv') union all by name select * from ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_SURFACE.csv')) where TO_MEASURE <> FROM_MEASURE)) join ST_Read('/vsizip/{dir}/ORNELEM.zip/LIO-2026-12-08/ORN_ROAD_NET_ELEMENT.shp') e on element = e.OGF_ID::bigint::varchar
+
+sample:
+  against: the publisher's live map service, which gives measures in whole metres
+  max_offset_m: 1
+  by_shape: true                          # those measures can put a cut on the other side of a point of the line
+  requests:
+    lanes:
+      key: route_id
+      url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open09/MapServer/6/query
+      params: {where: "ORN_ROAD_NET_ELEMENT_ID in ({ids})", outFields: "EVENT_ID,ORN_ROAD_NET_ELEMENT_ID,FROM_MEASURE,TO_MEASURE,NUMBER_OF_LANES", f: json}
+    surfaces:
+      key: route_id
+      url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open09/MapServer/10/query
+      params: {where: "ORN_ROAD_NET_ELEMENT_ID in ({ids})", outFields: "EVENT_ID,ORN_ROAD_NET_ELEMENT_ID,FROM_MEASURE,TO_MEASURE,PAVEMENT_STATUS,SURFACE_TYPE", f: json}
+    elements:
+      key: route_id
+      url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open09/MapServer/0/query
+      params: {where: "OGF_ID in ({ids})", outFields: "OGF_ID,LENGTH,DIRECTION_OF_TRAFFIC_FLOW", returnGeometry: "true", returnM: "true", outSR: 4326, f: json}
+  sql: >-
+    with l as (select unnest(a, recursive := true) from (select unnest(features).attributes a from read_json('{lanes}', columns={features: 'STRUCT(attributes STRUCT(EVENT_ID DOUBLE,
+    ORN_ROAD_NET_ELEMENT_ID DOUBLE, FROM_MEASURE DOUBLE, TO_MEASURE DOUBLE, NUMBER_OF_LANES INT))[]'}))),
+    p as (select unnest(a, recursive := true) from (select unnest(features).attributes a from read_json('{surfaces}', columns={features: 'STRUCT(attributes STRUCT(EVENT_ID DOUBLE,
+    ORN_ROAD_NET_ELEMENT_ID DOUBLE, FROM_MEASURE DOUBLE, TO_MEASURE DOUBLE, PAVEMENT_STATUS VARCHAR, SURFACE_TYPE VARCHAR))[]'}))),
+    s as (select l.EVENT_ID::bigint || ':' || p.EVENT_ID::bigint as id, l.ORN_ROAD_NET_ELEMENT_ID as element, NUMBER_OF_LANES as n, concat_ws(', ', PAVEMENT_STATUS, nullif(SURFACE_TYPE, '')) as surface,
+    greatest(least(l.FROM_MEASURE, l.TO_MEASURE), least(p.FROM_MEASURE, p.TO_MEASURE)) as lo, least(greatest(l.FROM_MEASURE, l.TO_MEASURE), greatest(p.FROM_MEASURE, p.TO_MEASURE)) as hi
+    from l join p using (ORN_ROAD_NET_ELEMENT_ID))
+    select id, concat_ws('; ', case DIRECTION_OF_TRAFFIC_FLOW when 'Both' then 'lanes=' when 'Positive' then 'lanes_forward=' when 'Negative' then 'lanes_backward=' end || n, 'surface=' || surface),
+    ST_Force2D(case when lo <= 0 and hi >= LENGTH - 0.002 then geom else ST_LocateBetween(geom, lo, hi) end) from s join ST_Read('{elements}') on OGF_ID = element where id in ({ids})

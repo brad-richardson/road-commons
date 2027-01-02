@@ -1,0 +1,67 @@
+# Santa Monica, California, the city's map of speed limits by street section. Left out: 0 (no value) and footpaths. The field has no definition, so
+# the basis is unknown.
+id: us_santa_monica_ca_streets
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://gis.santamonica.gov/server/rest/services/Speed_Limits/MapServer/0
+      columns: objectid_1,fullname,type,luce_class,jurisd,hwy_shield,speed
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/69e7b62be78146b89b1f15cb490b5905?f=json", says: ['Open Data Commons Attribution License']}
+
+# `one_value` marks the most common limit of the county, or of a road class in it (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(objectid_1 BIGINT, fullname VARCHAR, type VARCHAR, luce_class VARCHAR, jurisd VARCHAR, hwy_shield INTEGER, speed INTEGER))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(case when type = 'STREET' then coalesce(nullif(trim(luce_class), ''), type) else type end), '') as class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where speed > 0 and line is not null and coalesce(type, '') <> 'WALKWAY'),
+  shares as (select *, sum(m) over () as county_m, sum(m) over (partition by speed) as county_value_m,
+  sum(m) over (partition by class) as class_m, sum(m) over (partition by class, speed) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: objectid_1::varchar
+  county: "'Los Angeles County'"
+  road_name: nullif(trim(fullname), '')
+  road_type: "case when type = 'RAMP' then 'ramp' end"
+  functional_class_original: class
+  year: "null"                            # the publisher names none: the live layer; its item was last changed in September 2026
+  geometry: line
+
+extra:
+  street_type: type
+  route_number: nullif(hwy_shield, 0)
+  jurisdiction: nullif(trim(jurisd), '')
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: (speed::int)::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-CA: }
+
+expected:                                 # the live service, counted on 2026-12-22 with the same condition
+  speed_limits: {rows: select 3333}   # one more has no line
+
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://gis.santamonica.gov/server/rest/services/Speed_Limits/MapServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid_1,speed", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'objectid_1', (f->'properties'->>'speed')::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

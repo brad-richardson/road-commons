@@ -1,0 +1,51 @@
+# Calgary, the maximum speeds that differ from the residential default of 40 km/h, which the city does not list.
+id: ca_ab_calgary_speed_limits
+
+fetch:
+  method: file
+  files:
+    data.geojson: https://data.calgary.ca/resource/2bwu-t32v.geojson?$select=:id,street_name,bound,distance,speed,modified_attribute_dt,multiline&$order=:id&$limit=500000
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://data.calgary.ca/api/views/2bwu-t32v.json", says: ['See Terms of Use']}
+  licence.html: {url: "https://data.calgary.ca/stories/s/Open-Calgary-Terms-of-Use/u45n-7awa"}
+
+read: >-
+  select p->>':id' as row_id, p->>'street_name' as street, p->>'bound' as bound, (p->>'distance')::double as km, try_cast(p->>'speed' as int) as kmh, p->>'modified_attribute_dt' as modified, line
+  from (select f->'properties' as p, case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/data.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+columns:
+  source_record_id: row_id
+  road_name: nullif(trim(street), '')
+  direction: "case when bound in ('E/W', 'N/S') then 'both' when bound in ('N', 'S', 'E', 'W') then 'one_way' else 'unknown' end"
+  length_source_m: km * 1000
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  bound: nullif(bound, 'N/A')
+  modified_on: left(modified, 10)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: kmh::varchar
+    basis: "'posted'"
+    valid_range: [20, 110]
+
+areas: {CA-AB: }
+
+expected:                                 # the portal's counts on 2026-12-22
+  speed_limits: {rows: select 3565}
+
+sample:
+  against: the portal's CSV export
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: "'''' || split_part(source_record_id, ':', 1) || ''''"
+      url: https://data.calgary.ca/resource/2bwu-t32v.csv
+      params: {$select: ":id,speed,multiline", $where: ":id in ({ids})"}
+  sql: select ":id", speed, ST_GeomFromText(multiline) from read_csv('{lines}', all_varchar=true)

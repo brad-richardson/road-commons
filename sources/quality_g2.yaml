@@ -1,0 +1,241 @@
+# Lanes, surface and width from layers that were held for their limits only; same layer, same download, same licence record. Added on 2026-12-24, see handback/quality-g2.md.
+- id: us_napa_county_ca_roads_attributes
+  name: Road Centerlines, lanes
+  publisher: Napa County, California
+  region: Napa County, California
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=672af75a8edb4f3288efd41f092e3aae
+  data_url: https://services1.arcgis.com/Ko5rxt00spOfjMqj/arcgis/rest/services/Road_Centerlines1/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: PDDL 1.0
+    spdx: PDDL-1.0
+    url: https://opendatacommons.org/licenses/pddl/1-0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=672af75a8edb4f3288efd41f092e3aae
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Napa County
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"This data is made available under the Public Domain Dedication and License version v1.0"'
+    read_on: '2026-12-22'
+    how: read twice on the publisher's own pages, the second time by a reader who did not know the first result
+  origin_of_values:
+    verdict: not stated
+    said: The county's "official dataset for road centerlines", maintained "in part by the addressing model". Where these values come from is not said.
+    url: https://www.arcgis.com/home/item.html?id=672af75a8edb4f3288efd41f092e3aae
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'Read: fullname, roadclass, onewaydir, functionalclass, owned_by, lanes'
+  size:
+    rows: 11375
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 2402
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: 2024-05
+  cadence: null
+  coverage_notes: 11,375 rows, 2,402 km. Lanes 2,402 km. The same layer and download as us_napa_county_ca_roads. Not yet compared with what we hold for these roads.
+  quality_notes: '`lanes` has no definition. 2 stands on 87% of the km with a number, so part of it is probably filled in. 4 lanes on one side of a divided road is probably the number of both sides: flag
+    `lanes_doubtful`.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: small'
+- id: us_college_station_tx_streets_attributes
+  name: Streets, surface, width and lanes
+  publisher: City of College Station
+  region: College Station, Texas
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=84e449c1748e47d69b04579e66359666
+  data_url: https://gis.cstx.gov/csgis/rest/services/_OpenData/OpenData_PWS/FeatureServer/1
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=84e449c1748e47d69b04579e66359666
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of College Station, Public Works Department
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement
+    third_party: null
+    evidence: The full text of "Creative Commons Attribution 4.0 International Public License" stands on the item (read twice on 2026-12-22)
+    read_on: '2026-12-22'
+    how: publisher's record or API
+  origin_of_values:
+    verdict: not stated
+    said: '"Streets maintained and created by the City of College Station." Where these values come from is not said.'
+    url: https://www.arcgis.com/home/item.html?id=84e449c1748e47d69b04579e66359666
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'Read: FULL_NAME, FSC, ONE_WAY, FacilityID, Owner, Surface (coded: asphalt, concrete, gravel), Paved_Width (feet), FT_Lanes, TF_Lanes'
+  size:
+    rows: 7594
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 986
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-12-18'
+  cadence: null
+  coverage_notes: 7,594 rows, 986 km. Surface 984 km, paved width 632 km, lanes 482 km, lanes of one direction 33 km. The same layer and download as us_college_station_tx_streets. Not yet compared with
+    what we hold for these roads.
+  quality_notes: Paved width in whole feet, many different values. On one-way streets lanes are taken only where FT_Lanes or TF_Lanes alone has a number; about 160 one-way streets have both and are left
+    without.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: small'
+- id: us_sandy_springs_streets_attributes
+  name: Streets, lanes
+  publisher: City of Sandy Springs
+  region: Sandy Springs, Georgia
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=6f8923f73dbe48818bd5c4bead7ca170
+  data_url: https://gis2.sandyspringsga.gov/arcgis/rest/services/OpenData/General_Reference/MapServer/101
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=6f8923f73dbe48818bd5c4bead7ca170
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Sandy Springs GIS Department
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement
+    third_party: null
+    evidence: '"This work is licensed under the Creative Commons Attribution 4.0 International License." (licence text on the ArcGIS item page, read 2026-12-21). Independent check 2026-12-21: "This work
+      is licensed under the Creative Commons Attribution 4.0 International License.".'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: not stated
+    said: '"Maintained by the Sandy Springs GIS Department". Where these values come from is not said.'
+    url: https://www.arcgis.com/home/item.html?id=6f8923f73dbe48818bd5c4bead7ca170
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'Read: Label, FuncRoadClass, OneWay, Segment_Type, Gate, NumberLanes'
+  size:
+    rows: 8033
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 956
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: null
+  cadence: null
+  coverage_notes: 8,033 rows, 956 km. Lanes 956 km. The same layer and download as us_sandy_springs_streets. Not yet compared with what we hold for these roads.
+  quality_notes: 'NumberLanes has no definition. 4 lanes or more on one side of a divided road (up to 12 on the freeways) is probably the number of both sides: flag `lanes_doubtful`.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: small'
+- id: us_draper_ut_streets_attributes
+  name: Streets, surface and lanes
+  publisher: City of Draper, Utah
+  region: Draper, Utah
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=6045d8af0ac94f418df1071c6e471ff1
+  data_url: https://services2.arcgis.com/nAPVXppTJAHM40Se/arcgis/rest/services/Centerlines_Public/FeatureServer/15
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=6045d8af0ac94f418df1071c6e471ff1
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Draper City GIS Division
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License"'
+    read_on: '2026-12-22'
+    how: read twice on the publisher's own pages, the second time by a reader who did not know the first result
+  origin_of_values:
+    verdict: not stated
+    said: '"Street centerlines of Draper City, including public and private." Where these values come from is not said.'
+    url: https://www.arcgis.com/home/item.html?id=6045d8af0ac94f418df1071c6e471ff1
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'Read: LABEL, ACS_TYPE, ONE_WAY, SURFACE, NB_LANES'
+  size:
+    rows: 3047
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 453
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: 2026-12
+  cadence: null
+  coverage_notes: 3,047 rows, 453 km. Surface 453 km, lanes 436 km. The same layer and download as us_draper_ut_streets. Not yet compared with what we hold for these roads.
+  quality_notes: SURFACE and NB_LANES have no definition. Asphalt or concrete on nearly all streets.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: small'
+- id: us_dunwoody_ga_streets_attributes
+  name: Streets, lanes
+  publisher: City of Dunwoody
+  region: Dunwoody, Georgia
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=e27ed3698d324229b7f6821d2debc6d9
+  data_url: https://dungisapp.dunwoodyga.gov/arcgis/rest/services/OpenData/MapServer/4
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=e27ed3698d324229b7f6821d2debc6d9
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Dunwoody
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"CC BY" on the item of this layer, linked to https://creativecommons.org/licenses/by/4.0/. The city''s open data site: "Contents credited to City of Dunwoody are licensed through a Creative
+      Commons License". The layer says that original data "may have been obtained from GDOT and updated as needed by City GIS".'
+    read_on: '2026-12-22'
+    how: read twice on the publisher's own pages, the second time by a reader who did not know the first result
+  origin_of_values:
+    verdict: not stated
+    said: The city's own street centerlines. The description does not mention lanes.
+    url: https://www.arcgis.com/home/item.html?id=e27ed3698d324229b7f6821d2debc6d9
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'Read: FullName, Class, City, Lanes'
+  size:
+    rows: 1615
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 235
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: 2023-09
+  cadence: null
+  coverage_notes: 1,615 rows, 235 km. Lanes 235 km. The same layer and download as us_dunwoody_ga_streets. Not yet compared with what we hold for these roads.
+  quality_notes: Lanes has no definition, and "?" on private streets and highways is left out. The layer was last changed in 2023.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: small'

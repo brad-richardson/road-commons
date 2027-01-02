@@ -1,0 +1,45 @@
+# Guatemala, paved and unpaved roads: "all roads in Guatemala, paved, unpaved and paths", published by the World Bank; the column `origen` names the national mapping agency
+# (ign) for 98% of the rows. OLD: the file is of 2012-04-20, and nobody says of which year the roads are.
+# Left out: the 7,055 paths ("Veredas", 24,561 km), which are not roads for cars. All rows that lie in Belize are among them.
+id: gt_ign_roads_surface
+
+fetch:
+  method: file
+  files:
+    caminos_gtm.zip: https://datacatalogfiles.worldbank.org/ddh-published/0040452/1/DR0050434/caminos_gtm.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  public_licenses.html: {url: "https://datacatalog.worldbank.org/public-licenses", says: ['allows users to copy, modify and distribute data in any format for any purpose, including commercial use']}
+  dataset.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040452/roads-in-guatemala", says: ['This dataset is licensed under Creative Commons Attribution 4.0', 'This shapefile contains all roads in Guatemala, paved, unpaved and paths.']}
+
+# The country's own grid (GTM). One unpaved row is there twice.
+read: >-
+  select *, ST_Transform(geom, '+proj=tmerc +lat_0=0 +lon_0=-90.5 +k=0.9998 +x_0=500000 +y_0=0 +datum=WGS84 +units=m +no_defs', 'EPSG:4326') as line
+  from (select *, row_number() over (partition by gid, ST_AsWKB(geom) order by OGC_FID) as copy from ST_Read('/vsizip/{dir}/caminos_gtm.zip/caminos_gtm.shp')) where copy = 1 and cobertura <> 'Veredas'
+
+columns:
+  source_record_id: "'GT-' || gid"
+  road_ref: nullif(replace(numero, '-', ''), 'dato falta')      # CA9 and CA-9 are the same road
+  direction: "'unknown'"
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: cobertura, codes: {Asfaltado: asphalt, No Asfaltado: unpaved}}
+    extra:
+      origin: origen                      # ign, or "500 000", a map scale
+
+areas: {GT: }
+
+expected:                                 # counted straight from the .dbf and .shp bytes with other software (Python's struct): 1,858 paved, and 2,748 unpaved less one copy
+  road_attributes:
+    rows: select 4605
+    values: {surface: select 4605}
+
+sample:
+  against: the publisher's second copy of the file, read live from its other address
+  max_offset_m: 0.01
+  sql: >-
+    select distinct 'GT-' || gid, 'surface=' || cobertura, ST_Transform(geom, '+proj=tmerc +lat_0=0 +lon_0=-90.5 +k=0.9998 +x_0=500000 +y_0=0 +datum=WGS84 +units=m +no_defs', 'EPSG:4326')
+    from ST_Read('/vsizip//vsicurl/https://datacatalogfiles.worldbank.org/ddh-published-v2/0040452/1/DR0050434/caminos_gtm.zip/caminos_gtm.shp')

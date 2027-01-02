@@ -1,0 +1,72 @@
+# Bavaria, roads and ways of the ATKIS Basis-DLM: width of all that is paved, number of lanes, and the surface where the state records it.
+# What the fields mean, by the catalogue of the model (GeoInfoDok 7.1.2, AX_Strassenachse, AX_Fahrbahnachse, AX_Fahrwegachse, AX_WegPfadSteig):
+# - BRF "Breite der Fahrbahn": "die Breite der befestigten Fläche in Meter, auf 0,5 Meter gerundet"; shoulders and crawler lanes belong to it. Required on motorways, federal, state and county roads only.
+# - FSZ "Anzahl der Fahrstreifen": "die tatsächliche Anzahl"; shoulders do not count. The catalogue names no default. But of the undivided roads 3.5 to under 4.5 m wide (12,026 km), too narrow for two lanes, 98.8% have 2, so on undivided roads 2 is a rule and no count: flag lanes_suspected_default, our judgment from these figures. Under 4.5 m also lanes_doubtful.
+# - BRV "Breite des Verkehrsweges" is a class of 6, 9, 12 m ... with slopes and ditches, and is not used.
+# - The surface is taken only from a field that names it (OFM, BEF), never from the class: the catalogue calls every road "befestigt" and a Hauptwirtschaftsweg one "mit fester Fahrbahndecke", but in Bavaria three quarters of the km of those are gravel.
+# The lanes through rest and service areas ("Rastplatz-, Raststättenachse") have the class of their road in the model. The publisher does not call them slip roads, so they are `non_mainline` and have no class here; with them Bavaria's motorways were 13% too long.
+# A divided road has a line for each carriageway, each with its own lanes and width; the line in the middle has no values and is left out. Roads out of use are left out.
+id: de_by_basis_dlm
+
+fetch:
+  method: file
+  files: {dlm.zip: "https://geodaten.bayern.de/odd/m/2/basisdlm/plus/by_basisdlm_plus.zip"}
+
+licence_evidence:
+  nutzungsbedingungen.html: {url: "https://www.geodaten.bayern.de/odd/m/3/html/nutzungsbedingungen.html", says: ["Abschluss einer Nutzungsvereinbarung zur Nutzung dieser Daten ist nicht erforderlich", "CC BY 4.0"]}
+  products.json: {url: "https://geodaten.bayern.de/opengeodata/json/opengeodata_datensaetze.json", says: ["by_basisdlm_plus.zip", "CC BY 4.0"]}
+
+unpack: [dlm.zip]                         # 5.5 GB
+read: >-
+  select ONR_objektnummer as id, NAM_name as name, replace(BEZ_bezeichnung, '; ', ';') as ref, WDM_widmung as class, false as carriageway, try_cast(replace(BRF_breiteDerFahrbahn::varchar, ',', '.') as double) as width, try_cast(replace(FSZ_anzahlDerFahrstreifen::varchar, ',', '.') as double) as lanes, ZUS_zustand as state,
+  FAR_fahrtrichtung::varchar like 'Einbahn%' as as_drawn, case when BVB_besondereVerkehrsbedeutung <> 'Attribut wird nicht geführt' then BVB_besondereVerkehrsbedeutung end as traffic, ADA_aenderungsdatum as since, FKT_funktion = 'Auf- oder Abfahrt' or BVB_besondereVerkehrsbedeutung = 'Rastplatz-, Raststättenachse' as ramp, BVB_besondereVerkehrsbedeutung = 'Rastplatz-, Raststättenachse' as rest_area, FKT_funktion = 'Kreisverkehr' as roundabout, FKT_funktion = 'Fußgängerzone' as pedestrian, OEB_oeffentlichBefahrbar_BY as access, case when OFM_oberflaechenmaterial not in ('Unbekannt', 'Attribut wird nicht geführt') then OFM_oberflaechenmaterial end as surface, geom from st_read('{unpacked}/by_basisdlm_plus.gpkg', layer='L_42003_Strassenachse') where ZUS_zustand not like 'Außer%' and FTR_fahrbahntrennung is distinct from 'Getrennt'
+  union all by name select ONR_objektnummer as id, NAM_name as name, replace(BEZ_bezeichnung, '; ', ';') as ref, WDM_widmung as class, true as carriageway, try_cast(replace(BRF_breiteDerFahrbahn::varchar, ',', '.') as double) as width, try_cast(replace(FSZ_anzahlDerFahrstreifen::varchar, ',', '.') as double) as lanes, ZUS_zustand as state,
+  FAR_fahrtrichtung::varchar like 'Einbahn%' as as_drawn, case when BVB_besondereVerkehrsbedeutung <> 'Attribut wird nicht geführt' then BVB_besondereVerkehrsbedeutung end as traffic, ADA_aenderungsdatum as since,  geom from st_read('{unpacked}/by_basisdlm_plus.gpkg', layer='L_42005_Fahrbahnachse') where ZUS_zustand not like 'Außer%'
+
+columns:
+  source_record_id: id
+  road_name: "case when name not in ('', '-9998', '-9999') then name end"
+  road_ref: "case when ref not in ('', '-9998', '-9999') then ref end"
+  direction: "case when as_drawn then 'forward' else 'unknown' end"        # one way; the line then runs with the traffic
+  road_type: "case when state in ('4000', 'Im Bau') then 'unbuilt' when rest_area then 'non_mainline' when ramp then 'ramp' when carriageway or as_drawn then 'one_way' end"
+  functional_class: >-
+    case when ramp and not coalesce(rest_area, false) then 'ramp' when rest_area then null when class = 'Bundesautobahn' then 'autobahn' when class = 'Bundesstraße' then 'bundesstrasse' when class in ('Landesstraße, Staatsstraße', 'Staatsstraße') then 'landesstrasse' when class = 'Kreisstraße' then 'kreisstrasse' when class = 'Gemeindestraße' then 'gemeindestrasse' when class = 'Sonstige öffentliche Straße' then 'sonstige_strasse'
+    when class = 'Nicht öffentliche Straße' then 'private' when class in ('Hauptwirtschaftsweg', 'Wirtschaftsweg', 'Fahrwegspur', 'Fahrweg') then 'farm_or_forest_way' when class like '%weg%' or class like '%Steig%' or class like '%steig%' or class in ('Pfad', 'Skaterstrecke') then 'walking_and_cycling' end
+  functional_class_original: "class || case when rest_area then ', Rastplatz' when ramp then ', Auf- oder Abfahrt' else '' end"
+  geometry: "ST_Transform(ST_Force2D(geom), 'EPSG:25832', 'EPSG:4326')"
+
+flags:
+  lanes_doubtful: "lanes = 2 and width < 4.5"        # two lanes do not fit
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: lanes::int, valid_range: [1, 12], suspected_default: "lanes = 2 and not coalesce(carriageway or as_drawn or ramp, false)"}
+      paved_width_m: {value: width, unit: m, valid_range: [1, 60]}
+      surface: {value: surface, codes: {"Beton, Asphalt, Pflaster": paved, "Asphaltiert, betoniert, gepflastert": paved, "Bitumen, Asphalt": asphalt, Beton: concrete, Pflaster: paving_stones, "Gestein, zerkleinert": gravel, "Geschottert, gekiest": gravel, "Gewachsen, naturbelassen": dirt, "Gras, Rasen": dirt, Leicht befestigt: unpaved, Unbefestigt: unpaved, Befestigt: other}}      # "Leicht befestigt": gravel, chippings and the like; "Befestigt" is said of paths only, "z.B. Asphalt, Schotter"
+    extra:
+      pedestrian_zone: "case when pedestrian then true end"
+      traffic_function: "traffic"
+      two_carriageways: "case when carriageway then true end"
+      roundabout: "case when roundabout then true end"
+      access: "case when access <> 'Öffentlich' then access end"
+      changed_on: "left(since::varchar, 10)"
+
+areas: {DE-BY: }
+
+expected:
+  road_attributes:
+    rows: "select 1519528 + 17569"
+    values:
+      lanes: "select 1517173 + 17569"
+      paved_width_m: "select 868376 + 17480"
+      surface: "select 1519528"
+
+sample:
+  against: the state's live service, asked by id (its answer has no surface, so that is not compared)
+  where: "extra->>'two_carriageways' is null and lanes_original is not null and paved_width_original is not null"
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://geoservices.bayern.de/wfs/v1/ogc_atkis_basisdlm.cgi", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "adv:AX_Strassenachse", resourceId: "{ids}"}}
+  sql: >-
+    select gml_id, concat_ws('; ', 'lanes=' || anzahlDerFahrstreifen, 'paved_width=' || breiteDerFahrbahn, 'surface=' || (select surface_original from mine where id = gml_id)), ST_Transform(position, 'EPSG:25832', 'EPSG:4326') from st_read('{live}')

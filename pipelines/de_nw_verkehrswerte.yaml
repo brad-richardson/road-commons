@@ -1,0 +1,80 @@
+# North Rhine-Westphalia, volumes of the national road traffic count 2021 (SVZ) on federal, state and county roads, on the lines of
+# the state's road register; no motorways. Columns: "Datenbeschreibung Straßennetz", 2 July 2025, in the same folder as the files.
+# The values on federal roads (B) are those of de_bast_svz_2021: equal on all 2,657 lines that have both.
+id: de_nw_verkehrswerte
+
+fetch:
+  method: file
+  files:
+    Verkehrswerte_EPSG25832_Shape.zip: https://www.opengeodata.nrw.de/produkte/transport_verkehr/strassennetz/Verkehrswerte_EPSG25832_Shape.zip
+    Zaehlstellen_EPSG25832_Shape.zip: https://www.opengeodata.nrw.de/produkte/transport_verkehr/strassennetz/Zaehlstellen_EPSG25832_Shape.zip
+    datenbeschreibung_strassennetz.pdf: https://www.opengeodata.nrw.de/produkte/transport_verkehr/strassennetz/datenbeschreibung_strassennetz.pdf
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  wfs_capabilities.xml: {url: "https://www.wfs.nrw.de/wfs/strassen_nrw?REQUEST=GetCapabilities&SERVICE=WFS", says: ["'Datenlizenz Deutschland Namensnennung 2.0' (https://www.govdata.de/dl-de/by-2-0)", 'Land NRW, Abrufdatum', 'ms:Verkehrswerte']}
+
+# The method of a count is in the file of count stations, by station number.
+read: >-
+  select v.*, ERFASSART as method, try_cast(regexp_extract(ERFASSART, '(?:Jahr \(|Jahr )(\d{4})\)?(?:,|$)', 1) as int) as earlier,
+  ST_Transform(v.geom, 'EPSG:25832', 'EPSG:4326') as line
+  from ST_Read('/vsizip/{dir}/Verkehrswerte_EPSG25832_Shape.zip/VERKEHRSWERTE_line.shp') v
+  left join ST_Read('/vsizip/{dir}/Zaehlstellen_EPSG25832_Shape.zip/ZAEHLSTELLEN_point.shp') z on z.ZSTNR = v.ZSTNR
+
+columns:
+  source_record_id: concat_ws(':', ABS, VSTAT::int, ZSTNR)
+  county: VWKRKNZ
+  road_ref: STRBEZ
+  route_id: ABS                           # section of the road register, by its two network nodes
+  route_from: VSTAT                       # metres along the section
+  route_to: BSTAT
+  # Definition of the count program, the national road traffic count (SVZ): "DTV durchschnittliche tägliche Verkehrsstärke aller Tage des Jahres in beiden Fahrtrichtungen [Fz/24 h]"
+  # (BASt, Verkehrstechnik V 326, page 10 of the text, 11 of the file, https://bast.opus.hbz-nrw.de/frontdoor/deliver/index/docId/2352/file/V326.pdf); the same in V 327, page 12 of the file. The state itself does not repeat it.
+  direction: "'both'"
+  functional_class: "case STRKL when 'B' then 'bundesstrasse' when 'L' then 'landesstrasse' when 'K' then 'kreisstrasse' end"
+  functional_class_original: STRKL
+  length_source_m: BSTAT - VSTAT
+  year: "2021"                            # year of the count; the road network is as of 30 October 2026
+  geometry: line
+
+extra:
+  count_station: ZSTNR                    # as in de_bast_svz_2021 on federal roads
+  count_method: method
+  count_year: "case when earlier is not null then earlier when method not like '%(2016/2017%' then 2021 end"
+  lanes: nullif(ANZFAHRSTR, 0)::int       # both ways together
+  e_road: EUROSTR
+  note: GBHINWEIS                         # diversions, floods, weather
+  municipality: VWGEM
+
+tables:
+  traffic:
+    where: DTVKFZA > 0                    # 0 stands for no value: 1,019 of these 1,020 are marked "Keine Werte" or have no station
+    unit: vehicles/day                    # "DTV für KFZ-Verkehr alle Tage": motor vehicles, every day of the year
+    value: DTVKFZA::int::varchar
+    # Counted in 2021, or a count of 2016 to 2020 brought forward to 2021. 583 stations say only "2016/2017/2018/2019/2020"; the
+    # federal file gives 136 of them the code for a count in 2021, so these stay unknown.
+    basis: "case when earlier is not null then 'estimated' when method is null or method like '%(2016/2017%' then 'unknown' else 'counted' end"
+    valid_range: [1, 500000]
+    flags:
+      estimate_from_count: "earlier is not null"
+    extra:
+      aadt_light: DTVLVA::int
+      aadt_heavy: DTVSVA::int             # buses, lorries over 3.5 t, lorries with a trailer; not told apart here
+      aadt_weekday_school_term: DTVKFZW::int
+      aadt_weekday_holidays: DTVKFZU::int
+      aadt_sunday: DTVKFZS::int
+
+areas: {DE-NW: }
+
+expected:                                 # DTVKFZA above 0, counted in the .dbf with plain Python
+  traffic: {rows: select 12417}
+
+sample:
+  against: the same layer in the state's live map service (WFS)
+  max_offset_m: 0.5
+  requests:
+    lines:
+      url: https://www.wfs.nrw.de/wfs/strassen_nrw
+      params: {SERVICE: WFS, VERSION: 1.0.0, REQUEST: GetFeature, TYPENAME: "ms:Verkehrswerte", OUTPUTFORMAT: "text/xml; subtype=gml/2.1.2", MAXFEATURES: 20000}
+  sql: >-
+    select id, value, line from (select concat_ws(':', ABS, VSTAT::double::int, ZSTNR) as id, DTVKFZA::double::int::varchar as value,
+    ST_Transform(Shape, 'EPSG:25832', 'EPSG:4326') as line from ST_Read('{lines}')) where id in ({ids})

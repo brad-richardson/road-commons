@@ -1,0 +1,62 @@
+# Métropole de Lyon, the limit on every street and road of its 58 municipalities and Lyon, from the inventory of roadways and pavements. One line per road, cut at every obstacle; divided roads are two lines.
+id: fr_lyon_vitesse
+
+fetch:
+  method: file
+  files:
+    roads.json: "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvochausseetrottoir&outputFormat=application/json&SRSNAME=EPSG:4326"
+
+licence_evidence:                         # the publisher's own record on data.gouv.fr; its own portal shows its pages only by script
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/6233be975d2ba3466f431d58/", says: ['"license": "lov2"', 'pvo_patrimoine_voirie.pvochausseetrottoir', 'limitation de vitesse']}
+
+read: select * exclude geom, geom as line from ST_Read('{dir}/roads.json')
+
+columns:
+  source_record_id: gid
+  county: insee1
+  road_name: nomvoie1
+  road_ref: denominationroutiere
+  direction: "case senscirculation when 'Double' then 'both' when 'Conforme' then 'forward' when 'Inverse' then 'backward' else 'unknown' end"
+  road_type: "case senscirculation when 'Double' then 'two_way' when 'Conforme' then 'one_way' when 'Inverse' then 'one_way' end"
+  functional_class_original: hierarchiefonctionnelle
+  length_source_m: longueurcalculee
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  municipality: commune1
+  street_section: codetroncon
+  zone: "case reglementationzca when 'Zone 30' then 'zone 30' when 'Zone de rencontre' then 'shared street' when 'Aire Piétonne' then 'pedestrian area' else reglementationzca end"
+  official_order: "case when precisionreglementation like '%Arrêté%' then precisionreglementation end"
+  owner: domanialite
+  lanes: nullif(nombrevoies, 0)
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(limitationvitesse::int not in (20, 30, 50, 80, 90, 110, 130) and limitationvitesse::int <> 5, false)   # 5 has its own flag
+  # 615 km of paths, private ways and small streets at 5 km/h without being a pedestrian area; the file does not say why
+  low_value_unexplained: limitationvitesse::int < 20 and reglementationzca is null
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: limitationvitesse
+    # Posted where the file names the order of a zone 30, a shared street or a pedestrian area. For the rest it does not say whether a limit is signed or the general one.
+    basis: "case when reglementationzca in ('Zone 30', 'Zone de rencontre', 'Aire Piétonne') and precisionreglementation like '%Arrêté%' then 'posted' else 'unknown' end"
+    valid_range: [5, 130]
+    usual_values: [5]
+    other_limits: true
+
+areas: {FR-69: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits: {rows: "select len(json_extract(content, '$.features[*].id')) from read_text('{dir}/roads.json')"}
+
+sample:
+  against: the same layer as GML from the same map service
+  max_offset_m: 0.5
+  requests:
+    gml: {url: "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows", params: {service: WFS, version: 1.0.0, request: GetFeature, typeName: "metropole-de-lyon:pvo_patrimoine_voirie.pvochausseetrottoir", outputFormat: GML2, srsName: "EPSG:4326", cql_filter: "gid in ({ids})"}}
+  sql: >-
+    select gid::varchar, limitationvitesse::varchar, the_geom from ST_Read('{gml}') where gid::varchar in ({ids})

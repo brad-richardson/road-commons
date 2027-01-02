@@ -1,0 +1,118 @@
+# Tennessee, all public roads: width of the roadway and of shoulders and medians, and lanes, from the road inventory of the state's Department of Transportation (TRIMS), "derived from visual surveys by field crew driving along the road".
+# The services are marked as deprecated, with last updates "in 2024 or 2025". Fetched on 2026-12-23.
+# Road Description has a row for every part of the cross-section, numbered from the left side of the road to the right: shoulder, pavement, turn lane, median and so on, each with its width in feet and its log miles. "Pavement" is the lanes for
+# through traffic without turn lanes and shoulders. 145,400 km have one Pavement row and 9,700 km two: 5,900 km with a median between them (divided roads) and 3,800 with a turn lane or nothing between them. So adding up rows counts these twice, and
+# a single row is only half of the road there. `read` puts the cross-section together again and cuts it where a part of it changes:
+#   no median: one row, carriageway = all lanes, turn lanes included, without shoulders, bike lanes and parking;
+#   median between two pavements: one row for each side, both on the same line. The one of the lower log miles' left has road_type non_inventory_direction, so that km count once.
+# lanes: THRU_LANES of the layer Road Geometrics, both directions together, a row for each of its rows; the number with turn lanes is in `extra`.
+# Not believed: a width of less than 7.5 ft for each of three or more through lanes, where most likely only one half of the road was written down.
+# Left out: 1,072 km of widths and 1,096 km of lanes whose rows have no line at the publisher.
+# Drainage and 78 rows without a kind are not used. Median and shoulders have a width and no kind.
+id: us_tn_tdot_road_description
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    pavement:
+      url: https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Description/FeatureServer/0
+      where: "TYP_FEAT = 'Pavement'"
+    others:                               # every other part of the cross-section but drainage, without lines: they lie on the same log miles
+      url: https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Description/FeatureServer/0
+      where: "TYP_FEAT <> 'Pavement' and TYP_FEAT <> 'Drainage' or TYP_FEAT is null"
+      params: {returnGeometry: "false"}
+    lanes:
+      url: https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Geometrics/FeatureServer/0
+    segments:                             # class, name and owner of the road, on the same log miles
+      url: https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Segment/FeatureServer/0
+      params: {returnGeometry: "false"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  how_to_page.json: {url: "https://www.arcgis.com/sharing/rest/content/items/98c9d6e3333f4f05a68dba3a47b501ff/data?f=json", says: ['There are no restrictions on the data use. The data is in the public domain.']}
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/500e65397304406dbc6cc6a8e4b89af8?f=json", says: ['Classified for Public use, Open Data', 'visual surveys by field crew']}
+  layer.json: {url: "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Description/FeatureServer/0?f=json", says: ['visual surveys by field crew']}
+
+read: >-
+  with roads as (select p->>'OBJECTID' as id, concat_ws('|', p->>'NBR_TENN_CNTY', p->>'NBR_RTE', p->>'SPCL_CSE', p->>'CNTY_SEQ') as k, p->>'NBR_TENN_CNTY' as county_name, p->>'NBR_RTE' as rte, p->>'SPCL_CSE' as special, p->>'ID_NUMBER' as inventory_id, round((p->>'RD_BEG_LOG_MLE')::double, 3) as a, round((p->>'RD_END_LOG_MLE')::double, 3) as b,
+  p->>'DRCT_ONE_WAY' as one_way, (p->>'SPD_LMT')::int as spd, (p->>'NBR_LANES')::int as all_lanes, (p->>'THRU_LANES')::int as thru, p->>'ACCESS_CTRL' as access, p->>'TY_TERRAIN' as terrain, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/lanes.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))),
+  segments as (select concat_ws('|', p->>'NBR_TENN_CNTY', p->>'NBR_RTE', p->>'SPCL_CSE', p->>'CNTY_SEQ') as k, (p->>'RS_BEG_LOG_MLE')::double as sa, (p->>'RS_END_LOG_MLE')::double as sb, p->>'FUNC_CLASS' as class, p->>'ADM_SYS' as system, p->>'GOVT_CTRL' as run_by, nullif(trim(p->>'RTE_NME'), '') as name,
+  nullif(trim(p->>'NBR_US_RTE'), '') as us from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/segments.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))),
+  drawn as (select (p->>'OBJECTID')::int as id, concat_ws('|', p->>'NBR_TENN_CNTY', p->>'NBR_RTE', p->>'SPCL_CSE', p->>'CNTY_SEQ') as k, round((p->>'RD_BEG_LOG_MLE')::double, 3) as a, round((p->>'RD_END_LOG_MLE')::double, 3) as b, (p->>'NBR_FEAT_SEQ')::int as seq, p->>'TYP_FEAT' as t, (p->>'FEAT_WIDTH')::double as w, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line
+  from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/pavement.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))),
+  parts as (select * exclude (line) from drawn union all select (p->>'OBJECTID')::int, concat_ws('|', p->>'NBR_TENN_CNTY', p->>'NBR_RTE', p->>'SPCL_CSE', p->>'CNTY_SEQ'), round((p->>'RD_BEG_LOG_MLE')::double, 3), round((p->>'RD_END_LOG_MLE')::double, 3), (p->>'NBR_FEAT_SEQ')::int, p->>'TYP_FEAT', (p->>'FEAT_WIDTH')::double
+  from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/others.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where p->>'TYP_FEAT' in ('Median', 'Shoulder, Outside', 'Shoulder, Inside', 'Pavement', 'Two-way Left Turn Lane', 'Left Turn Lane', 'Right Turn Lane', 'Truck Climbing Lane', 'Acceleration/Deceleration Lane', 'Collector/Distributor Lane', 'HOV Lane (AM)', 'HOV Lane (PM)', 'Reversible Lane')),
+  cuts as (select k, x as a, lead(x) over (partition by k order by x) as b from (select distinct k, unnest([a, b]) as x from parts)),
+  pieces as (select cuts.k, cuts.a, cuts.b, list(struct_pack(seq := p.seq, t := p.t, w := p.w, id := p.id) order by p.seq, p.id) as x from cuts join parts p on p.k = cuts.k and p.a < cuts.b and p.b > cuts.a where cuts.b is not null group by all),
+  whole as (select *, list_filter(x, lambda e: e.t = 'Pavement') as pave, list_filter(x, lambda e: e.t = 'Median' and e.seq > pave[1].seq and e.seq < pave[-1].seq) as med from pieces where len(list_filter(x, lambda e: e.t = 'Pavement')) > 0),
+  sides as (select k, a, b, 'all' as side, x, med from whole where len(med) = 0
+  union all select k, a, b, 'right', list_filter(x, lambda e: e.seq > med[-1].seq), med from whole where len(med) > 0
+  union all select k, a, b, 'left', list_filter(x, lambda e: e.seq < med[1].seq), med from whole where len(med) > 0),
+  widths as (select k, a, b, side, list_filter(x, lambda e: e.t = 'Pavement') as pv, list_sum(list_transform(list_filter(x, lambda e: e.t in ('Pavement', 'Two-way Left Turn Lane', 'Left Turn Lane', 'Right Turn Lane', 'Truck Climbing Lane', 'Acceleration/Deceleration Lane', 'Collector/Distributor Lane', 'HOV Lane (AM)', 'HOV Lane (PM)', 'Reversible Lane')), lambda e: e.w)) as road_w, list_sum(list_transform(pv, lambda e: e.w)) as through_w,
+  list_filter(x, lambda e: e.t = 'Shoulder, Outside' and e.seq < pv[1].seq)[-1].w as out_left, list_filter(x, lambda e: e.t = 'Shoulder, Outside' and e.seq > pv[-1].seq)[1].w as out_right,
+  list_filter(x, lambda e: e.t = 'Shoulder, Inside')[1].w as inside, list_sum(list_transform(med, lambda e: e.w)) as median_w,
+  list_aggregate(list_distinct(list_transform(list_filter(x, lambda e: e.t in ('Pavement', 'Two-way Left Turn Lane', 'Left Turn Lane', 'Right Turn Lane', 'Truck Climbing Lane', 'Acceleration/Deceleration Lane', 'Collector/Distributor Lane', 'HOV Lane (AM)', 'HOV Lane (PM)', 'Reversible Lane') and e.t <> 'Pavement'), lambda e: e.t)), 'string_agg', ', ') as more, pv[1].id as pid from sides),
+  runs as (select *, sum(fresh) over (partition by k, side order by a) as run from (select *, case when lag(b) over w = a and lag((pid, road_w, through_w, out_left, out_right, inside, median_w, more)) over w is not distinct from (pid, road_w, through_w, out_left, out_right, inside, median_w, more) then 0 else 1 end as fresh
+  from widths window w as (partition by k, side order by a))),
+  merged as (select k, side, min(a) as a, max(b) as b, pid, road_w, through_w, out_left, out_right, inside, median_w, more from runs group by k, side, pid, road_w, through_w, out_left, out_right, inside, median_w, more, run),
+  widths_drawn as (select 'width:' || pid || ':' || side || ':' || m.a as row_id, m.*, case when m.a <= d.a and m.b >= d.b then d.line else ST_LineSubstring(ST_LineMerge(d.line), greatest((m.a - d.a) / (d.b - d.a), 0), least((m.b - d.a) / (d.b - d.a), 1)) end as line
+  from merged m join drawn d on d.id = m.pid where d.line is not null),
+  facts as (select row_id, w.k, w.a, w.b, side, road_w, through_w, median_w, more, case side when 'left' then out_left else out_right end as sh_right, case side when 'all' then out_left else inside end as sh_left, r.one_way, r.thru as beside_lanes, null as thru, null as all_lanes, null as access, r.inventory_id, r.rte, r.special, w.line
+  from widths_drawn w left join roads r on r.k = w.k and r.a <= (w.a + w.b) / 2 and r.b > (w.a + w.b) / 2
+  union all by name select 'lanes:' || id as row_id, k, a, b, 'all' as side, one_way, thru, all_lanes, access, inventory_id, rte, special, line from roads where thru is not null and line is not null)
+  select facts.*, class, system, run_by, name, us from facts left join segments s on s.k = facts.k and s.sa <= (facts.a + facts.b) / 2 and s.sb > (facts.a + facts.b) / 2
+
+columns:
+  source_record_id: row_id
+  county: "case when inventory_id is not null then '47' || lpad((2 * left(inventory_id, 2)::int - 1)::varchar, 3, '0') end"     # Tennessee numbers its counties 1 to 95 by the alphabet, as FIPS does with odd numbers
+  road_name: name
+  road_ref: "case when special <> '0' then null when rte like 'I0%' then 'I-' || ltrim(substr(rte, 2), '0') when us is not null then 'US-' || us when rte like 'SR%' then 'TN-' || ltrim(substr(rte, 3), '0') end"
+  route_id: k                             # county, route, special case, how often the route has entered the county
+  route_from: a                           # log miles
+  route_to: b
+  # Of the two sides of a divided road the publisher does not say which way the traffic goes; `non_inventory_direction` only keeps the road from counting twice.
+  direction: "case when side <> 'all' then 'unknown' when one_way = 'Two-Way Traffic' then 'both' when one_way = 'One-Way Traffic' then 'one_way' else 'unknown' end"
+  road_type: "case when side = 'left' then 'non_inventory_direction' when side = 'right' then null when one_way = 'Two-Way Traffic' then 'two_way' when one_way = 'One-Way Traffic' then 'one_way' end"
+  functional_class: >-
+    case class when 'Rural Interstate' then 'interstate' when 'Urban Interstate' then 'interstate' when 'Rural/Freeway or Expressway' then 'other_freeway_expressway' when 'Urban Freeway or Expressway' then 'other_freeway_expressway'
+    when 'Rural Other Principal Arterial' then 'other_principal_arterial' when 'Urban Other Principal Arterial' then 'other_principal_arterial' when 'Rural Minor Arterial' then 'minor_arterial' when 'Urban Minor Arterial' then 'minor_arterial'
+    when 'Rural Major Collector' then 'major_collector' when 'Urban Major Collector' then 'major_collector' when 'Rural Minor Collector' then 'minor_collector' when 'Urban Minor Collector' then 'minor_collector' when 'Rural Local' then 'local' when 'Urban Local' then 'local' end
+  functional_class_original: class
+  length_source_m: (b - a) * 1609.344
+  geometry: line
+
+flags:
+  non_inventory_direction: side = 'left'
+  one_line_for_two_carriageways: side <> 'all'
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "nullif(thru, 0)", valid_range: [1, 16]}
+      access_control: {value: access, codes: {Full: full, Partial: partial, None: none}, one_value: false}       # as for HPMS
+      carriageway_width_m: {value: road_w, unit: ft, valid_range: [6, 200], not_believed: "side = 'all' and beside_lanes >= 3 and through_w < 7.5 * beside_lanes"}
+      median_width_m: {value: median_w, unit: ft, valid_range: [0, 1000], not_believed: median_w = 999}    # all nines: the most that three digits hold, not a measure
+      shoulder_width_right_m: {value: sh_right, unit: ft, valid_range: [0, 30]}
+      shoulder_width_left_m: {value: sh_left, unit: ft, valid_range: [0, 30]}
+    extra:
+      lanes_with_turn_lanes: "case when all_lanes <> thru then all_lanes end"
+      through_width_ft: "case when through_w <> road_w then through_w end"      # without turn lanes and other extra lanes
+      other_lanes: more
+      side: "case when side <> 'all' then side end"      # of a divided road, left or right as the log miles run
+      run_by: run_by
+
+areas: {US-TN: }
+
+expected:                                 # the cross-sections put together a second time in plain Python, with the same rules, and the rows with a line counted
+  road_attributes: {rows: select 207217 + 234997, values: {lanes: select 207216, access_control: select 207217, carriageway_width_m: select 234997, median_width_m: select 31616 - 50, shoulder_width_right_m: select 172521, shoulder_width_left_m: select 161588}}
+
+sample:                                   # only the rows with lanes; those with widths come from many rows of the publisher and were compared by hand, see handback/round3-open.md
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  where: "source_record_id like 'lanes:%'"
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines: {key: "split_part(source_record_id, ':', 2)", url: "https://services2.arcgis.com/nf3p7v7Zy4fTOh6M/arcgis/rest/services/Road_Geometrics/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,THRU_LANES,ACCESS_CTRL", outSR: 3857, f: geojson}}
+  sql: >-
+    select 'lanes:' || (p->>'OBJECTID'), concat_ws('; ', 'lanes=' || nullif((p->>'THRU_LANES')::int, 0), 'access_control=' || (p->>'ACCESS_CTRL')), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

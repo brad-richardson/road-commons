@@ -1,0 +1,51 @@
+# British Columbia, surface of the roads that the province's Ministry of Transportation keeps up, numbered highways and side roads: hot mix, cold mix, surface treated (a seal of bitumen and chippings), concrete, gravel, dirt.
+# "Cleared" and "Uncleared" (2,422 km) say whether a right of way is cleared, not what the road is made of; they and "Other" and "Unknown" are left out.
+id: ca_bc_mot_surface_type
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://delivery.maps.gov.bc.ca/arcgis/rest/services/mpcm/bcgwpub/MapServer/339
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/044bba08da6948f5a3b090b973ccb514?f=json", says: ['licensed under Open Government Licence - British Columbia']}
+  licence.html: {url: "https://www2.gov.bc.ca/gov/content/data/policy-standards/data-policies/open-data/open-government-licence-bc", says: ['Copy, modify, publish, translate, adapt, distribute']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'SURFACE_TYPE' in ('Hot Mix', 'Cold Mix', 'Surface Treated', 'Concrete', 'Gravel', 'Dirt')
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_ref: nullif(trim(p->>'HIGHWAY_NUMBER'), '')
+  route_id: p->>'CHRIS_ANCHOR_SECTION_ID'
+  route_from: (p->>'START_EVENT_LOCATION')::double
+  route_to: (p->>'END_EVENT_LOCATION')::double
+  direction: "'unknown'"
+  length_source_m: (p->>'FEATURE_LENGTH_M')::double
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'SURFACE_TYPE'", codes: {Hot Mix: asphalt, Cold Mix: asphalt, Surface Treated: chipseal, Concrete: concrete, Gravel: gravel, Dirt: dirt}, one_value: false}
+    extra:
+      year_paved: nullif(trim(p->>'YEAR_PAVED'), '')
+      year_surface_treated: nullif(trim(p->>'YEAR_SURFACE_TREATED'), '')
+      service_area: nullif(trim(p->>'ADMIN_UNIT_NAME'), '')
+
+areas: {CA-BC: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 48820, values: {surface: select 48820}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://delivery.maps.gov.bc.ca/arcgis/rest/services/mpcm/bcgwpub/MapServer/339/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SURFACE_TYPE", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (p->>'SURFACE_TYPE')), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

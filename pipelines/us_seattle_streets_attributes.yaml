@@ -1,0 +1,43 @@
+# Seattle, surface and width of every block, from the city's asset register.
+# SURFACETYPE_1: PCC concrete, AC asphalt, AC/PCC asphalt over concrete, AC/AC asphalt over asphalt, ST bituminous surface treatment (chip seal), GRAVEL. SURFACETYPE_2, on 3% of the blocks, is a second material beside the first.
+# SURFACEWIDTH is "segment width in feet" (the city's field list, https://www.seattle.gov/Documents/Departments/SDOT/GIS/Seattle_Streets_OD.pdf), to the whole foot, with the parking lanes; 0 is no value. 25 ft stands on 31% of the km with a width: the city's usual street, though part of it may be filled in.
+id: us_seattle_streets_attributes
+
+raw_of: us_seattle_streets                 # the same pages, downloaded once
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where coalesce(p->>'STATUS', '') not in ('OUTSVC', 'PLANNED', 'UNDERCONS') and coalesce(p->>'PVMTCATEGORY', '') not in ('MLTUSETRL', 'PATHWAY') and (p->>'SURFACETYPE_1' is not null or (p->>'SURFACEWIDTH')::double > 0)
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'ONSTREET'), '')
+  route_id: p->>'COMPKEY'
+  # ONEWAY: "One Way Street (Y/N)" (the city's field list, page 2, https://www.seattle.gov/Documents/Departments/SDOT/GIS/Seattle_Streets_OD.pdf); 35 blocks have neither.
+  direction: "case when p->>'ONEWAY' = 'Y' then 'one_way' when p->>'ONEWAY' = 'N' then 'both' else 'unknown' end"
+  road_type: "case when p->>'ONEWAY' = 'Y' then 'one_way' when p->>'ONEWAY' = 'N' then 'two_way' end"
+  functional_class_original: nullif(trim(p->>'ARTDESCRIPT'), '')
+  length_source_m: (p->>'SEGLENGTH')::double * 0.3048
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(trim(p->>'SURFACETYPE_1'), '')", codes: {PCC: concrete, AC: asphalt, AC/PCC: asphalt, AC/AC: asphalt, ST: chipseal, GRAVEL: gravel}, one_value: false}
+      paved_width_m: {value: "nullif((p->>'SURFACEWIDTH')::double, 0)", unit: ft, valid_range: [6, 200]}
+    extra:
+      second_surface: nullif(trim(p->>'SURFACETYPE_2'), '')
+
+areas: {US-WA: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 22679, values: {surface: select 22561, paved_width_m: select 20135}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_Streets_1/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SURFACETYPE_1,SURFACEWIDTH", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (nullif(trim(p->>'SURFACETYPE_1'), '')), 'paved_width=' || (nullif((p->>'SURFACEWIDTH')::double, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

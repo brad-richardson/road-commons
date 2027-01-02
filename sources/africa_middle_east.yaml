@@ -1,0 +1,1997 @@
+# Africa and the Middle East, searched on 2026-12-21. The AICD files are a World Bank series of 2007 to 2009: old, and not labelled as counted or estimated.
+- id: sd_wb_aicd_roads
+  name: Sudan (north) roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Sudan (north)
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0039328/sudan-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0039328/1/DR0048820/north-sudan_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0039328/sudan-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 314 rows, 24,032 km; 24,032 km with AADT above 0 (measured, geodesic)
+  populated_pct: 100.0
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: Few distinct round values, so read these as assumed by class, not counted. The file does not say row by row whether a value was counted or estimated. 6 distinct
+    values; 10 vehicles a day on 59% of km. Year of the traffic data not established; the series was compiled from 2007 to 2009.
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: values look assumed'
+
+- id: ng_wb_aicd_roads
+  name: Nigeria roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Nigeria
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0042080/nigeria-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0042080/1/DR0052649/nigeria_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0042080/nigeria-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 901 rows, 19,769 km; 19,769 km with AADT above 0 (measured, geodesic)
+  populated_pct: 100.0
+  updated: '1998'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. Metadata: data pertains to 1998, from the Nigeria Road Network Study (Sheladia
+    Associates). 611 distinct values, median 1,560. 901 rows; read with invalid geometry ignored. '
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: za_wb_aicd_roads
+  name: South Africa roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: South Africa
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0039617/south-africa-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0039617/1/DR0049257/south-africa_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0039617/south-africa-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 1803 rows, 21,166 km; 19,352 km with AADT above 0 (measured, geodesic)
+  populated_pct: 91.4
+  updated: '2006'
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0040513 repeats the same AADT inside a 185,126 km network (29,521 rows), useful for surface
+    and class.'
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. Metadata: 2006 data collected from SANRAL. 431 distinct values. '
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: ao_wb_aicd_roads
+  name: Angola roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Angola
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041996/angola-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041996/1/DR0052465/angola_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041996/angola-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 408 rows, 19,262 km; 19,262 km with AADT above 0 (measured, geodesic)
+  populated_pct: 100.0
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: Few distinct round values, so read these as assumed by class, not counted. The file does not say row by row whether a value was counted or estimated. One value
+    covers 50% of km. 49 distinct values. Year of the traffic data not established; the series was compiled from 2007 to 2009.
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: values look assumed'
+
+- id: na_wb_aicd_roads
+  name: Namibia roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Namibia
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0042020/namibia-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0042020/1/DR0052511/namibia_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0042020/namibia-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 1073 rows, 15,476 km; 15,416 km with AADT above 0 (measured, geodesic)
+  populated_pct: 99.6
+  updated: '2006'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. Metadata: traffic 2006, condition 2001, from the Roads Authority. 80 distinct values. '
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: mg_wb_aicd_roads
+  name: Madagascar roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Madagascar
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041447/roads-madagascar
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041447/1/DR0051741/madagascar_roads_version4.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041447/roads-madagascar
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: 'Not established: no metadata file found'
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 1284 rows, 22,470 km, one row twice; 782 rows and 13,117 km with AADT above 0 (measured, geodesic)
+  populated_pct: 58.5
+  updated: '2006'
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0039325 is a 2,211 km subset whose metadata says 2006.'
+  quality_notes: The file does not say row by row whether a value was counted or estimated. 181 distinct values. The metadata gives 2006 as the year of the traffic.
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: zw_wb_aicd_roads
+  name: Zimbabwe roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Zimbabwe
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040273/zimbabwe-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040273/1/DR0050208/zimbabwe_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040273/zimbabwe-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 1849 rows, 12,014 km; 12,014 km with AADT above 0 (measured, geodesic)
+  populated_pct: 100.0
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0040458 has 63,711 km, but 25 vehicles a day on 83% of them.'
+  quality_notes: The file does not say row by row whether a value was counted or estimated. 131 distinct values. Year of the traffic data not established; the series was compiled
+    from 2007 to 2009.
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: ss_wb_aicd_roads
+  name: South Sudan roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: South Sudan
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041705/south-sudan-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041705/1/DR0052097/south-sudan_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041705/south-sudan-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 345 rows, 19,005 km; 11,210 km with AADT above 0 (measured, geodesic)
+  populated_pct: 59.0
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0040281 is the same data.'
+  quality_notes: Few distinct round values, so read these as assumed by class, not counted. The file does not say row by row whether a value was counted or estimated. 6 distinct
+    values; one covers 50% of the km with a value. Year of the traffic data not established; the series was compiled from 2007 to 2009.
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: values look assumed'
+
+- id: ml_wb_aicd_roads
+  name: Mali roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Mali
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041434/mali-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041434/1/DR0051709/mali_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041434/mali-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies; geometry joined to VMAP0 (US public domain)
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 1462 rows, 33,995 km; 10,840 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 31.9
+  updated: '2008'
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0039810 is the same data.'
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. Metadata: values are for 2005 and 2008 (AADT_DATE), from the Direction Nationale
+    des Routes, in passenger car units (a heavy vehicle counts as 2). Missing links were estimated by Tecsult and labelled in AADT_SOURC. 148 distinct values. '
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: cm_wb_aicd_roads
+  name: Cameroon roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Cameroon
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040245/cameroon-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040245/1/DR0050141/cameroon_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040245/cameroon-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies; geometry joined to VMAP0 (US public domain)
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 1443 rows, 23,534 km; 10,042 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 42.7
+  updated: '2005'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. 199 distinct values.  In passenger car units, says the metadata: a vehicle of 5
+    tons or more counts as 2. The metadata gives 2005 as the year of the traffic.'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: mw_wb_aicd_roads
+  name: Malawi roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Malawi
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0039932/malawi-road-network
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0039932/1/DR0049696/malawi_roads_version2.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0039932/malawi-road-network
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: 'Not established: no metadata file found'
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 628 rows, 10,228 km; 618 rows and 10,081 km with AADT above 0 (measured, geodesic)
+  populated_pct: 98.5
+  updated: '2006'
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0040789 covers main roads only, 3,537 km, metadata says 2006.'
+  quality_notes: The file does not say row by row whether a value was counted or estimated. 56 distinct values; 1077 repeats on 139 rows. Read with invalid geometry ignored.  The
+    lines of three rows contain stray parts of one point, which some software refuses to read. The metadata gives 2006 as the year of the traffic.
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: tz_wb_aicd_roads
+  name: Tanzania roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Tanzania
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041099/tanzania-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041099/1/DR0051276/tanzania_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041099/tanzania-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 518 rows, 9,872 km; 9,872 km with AADT above 0 (measured, geodesic)
+  populated_pct: 100.0
+  updated: '2004'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. Metadata: traffic 2004, condition 2005, from TANROADS. 135 distinct values. '
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: ne_wb_aicd_roads
+  name: Niger roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Niger
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040195/niger-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040195/1/DR0050011/niger_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040195/niger-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies; geometry joined to VMAP0 (US public domain)
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 450 rows, 13,399 km; 8,466 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 63.2
+  updated: '2006'
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0041484 and 0042034 are the same data.'
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. AADT_YEAR runs from 1999 to 2006. 109 distinct values. In passenger car units,
+    says the metadata: a vehicle of 5 tons or more counts as 2.'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: sn_wb_aicd_roads
+  name: Senegal roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Senegal
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041164/senegal-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041164/1/DR0051365/senegal_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041164/senegal-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies; geometry joined to VMAP0 (US public domain)
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 1140 rows, 15,672 km; 6,598 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 42.1
+  updated: '2002'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. Source field gives 2002. 85 distinct values. '
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: bf_wb_aicd_roads
+  name: Burkina Faso roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Burkina Faso
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041083/burkina-faso-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041083/1/DR0051247/burkina-faso_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041083/burkina-faso-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 507 rows, 6,703 km; 6,384 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 95.2
+  updated: '2006'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. 216 distinct values.  In passenger car units, says the metadata: a vehicle of 5
+    tons or more counts as 2. The metadata gives 2006 as the year of the traffic.'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: ke_wb_aicd_roads
+  name: Kenya roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Kenya
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0042061/kenya-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0042061/1/DR0052599/kenya_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0042061/kenya-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 973 rows, 8,266 km, of which 287 rows (2,749 km) are exact copies of another row; without them 468 rows and 4,154 km with AADT above 0 (measured, geodesic)
+  populated_pct: 76.1
+  updated: '2005'
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0041430 has these rows and the secondary and tertiary roads, see ke_wb_roads; 0037586 was not opened.'
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. Metadata: December 2005 data from the Kenya Roads Board. 146 distinct values. A
+    third of the rows are exact copies, which our tables leave out.'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: gn_wb_aicd_roads
+  name: Guinea roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Guinea
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040284/guinea-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040284/1/DR0050232/guinea_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040284/guinea-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies; geometry joined to VMAP0 (US public domain)
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 178 rows, 6,302 km; 5,596 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 88.8
+  updated: '2005'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. 68 distinct values. The metadata gives 2002, 2004 and 2005 as the years of the
+    traffic. Unit unclear: the metadata says passenger vehicle units, and then "sum of all vehicles".'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: ga_wb_aicd_roads
+  name: Gabon roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Gabon
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040793/gabon-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040793/1/DR0050928/gabon_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040793/gabon-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies; geometry joined to VMAP0 (US public domain)
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 480 rows, 12,072 km; 5,254 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 43.5
+  updated: '2008'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. 82 distinct values. The metadata gives 2008 as the year of the traffic. Unit unclear:
+    the metadata says passenger vehicle units, and then "sum of all vehicles".'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: et_wb_aicd_roads
+  name: Ethiopia roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Ethiopia
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0039933/ethiopia-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0039933/1/DR0049698/ethiopia_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0039933/ethiopia-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 76 rows, 5,139 km; 5,139 km with AADT above 0 (measured, geodesic)
+  populated_pct: 100.0
+  updated: '2006'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. Metadata: 2005/2006 data from the Ethiopian Roads Authority. 41 distinct values. '
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: er_wb_aicd_roads
+  name: Eritrea roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Eritrea
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0039076/eritrea-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0039076/1/DR0048498/eritrea_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0039076/eritrea-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: 'Not established: no metadata file found'
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 145 rows, 4,391 km; 4,358 km with AADT above 0 (measured, geodesic)
+  populated_pct: 99.2
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0042031 has the same values on 4,358 km.'
+  quality_notes: Few distinct round values, so read these as assumed by class, not counted. The file does not say row by row whether a value was counted or estimated. 10 distinct
+    round values. Year of the traffic data not established; the series was compiled from 2007 to 2009.
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: values look assumed'
+
+- id: bw_wb_aicd_roads
+  name: Botswana roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Botswana
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0042056/botswana-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0042056/1/DR0052587/botswana_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0042056/botswana-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 258 rows, 4,034 km; 4,034 km with AADT above 0 (measured, geodesic)
+  populated_pct: 100.0
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: The file does not say row by row whether a value was counted or estimated. 65 distinct values. Year of the traffic data not established; the series was compiled
+    from 2007 to 2009.
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: bj_wb_aicd_roads
+  name: Benin roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Benin
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041170/benin-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041170/1/DR0051385/benin_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041170/benin-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies; geometry joined to VMAP0 (US public domain)
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 747 rows, 8,053 km; 3,561 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 44.2
+  updated: '2006'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. AADT_YEAR runs from 2001 to 2006. 96 distinct values. In passenger car units, says
+    the metadata: a vehicle of 5 tons or more counts as 2.'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: ug_wb_aicd_roads
+  name: Uganda roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Uganda
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041482/uganda-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041482/1/DR0051828/uganda_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041482/uganda-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 87 rows, 3,225 km; 3,225 km with AADT above 0 (measured, geodesic)
+  populated_pct: 100.0
+  updated: '2004'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. Metadata: 2004 data from the Road Agency Formation Unit. 79 distinct values. '
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: zm_wb_aicd_roads
+  name: Zambia roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Zambia
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040693/zambia-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040693/1/DR0050756/zambia_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040693/zambia-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 1656 rows, 2,970 km; 2,970 km with AADT above 0 (measured, geodesic)
+  populated_pct: 100.0
+  updated: '2006'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. Metadata: 2006 data from the Road Development Agency. 88 distinct values. '
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: sz_wb_aicd_roads
+  name: Eswatini roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Eswatini
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0039077/swaziland-road-network-layer
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0039077/1/DR0048500/final_swaziland_roads_version01.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0039077/swaziland-road-network-layer
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: 'Not established: no metadata file found'
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 665 rows, 4,301 km; 2,929 km with AADT above 0 (measured, geodesic)
+  populated_pct: 68.1
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0042353 has 1,379 km with a value.'
+  quality_notes: The file does not say row by row whether a value was counted or estimated. 271 distinct values. Year of the traffic data not established; the series was compiled
+    from 2007 to 2009.
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: sl_wb_aicd_roads
+  name: Sierra Leone roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Sierra Leone
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041442/sierra-leone-road-network-layer
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041442/1/DR0051727/final_sierra_leone_roads_version01.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041442/sierra-leone-road-network-layer
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: 'Not established: no metadata file found'
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 180 rows, 4,683 km; 2,863 km with AADT above 0 (measured, geodesic)
+  populated_pct: 61.1
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0039321 has the same AADT.'
+  quality_notes: The file does not say row by row whether a value was counted or estimated. 48 distinct values. Year of the traffic data not established; the series was compiled
+    from 2007 to 2009.
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: ls_wb_aicd_roads
+  name: Lesotho roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Lesotho
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041429/lesotho-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041429/1/DR0051695/lesotho_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041429/lesotho-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 454 rows, 2,812 km; 2,812 km with AADT above 0 (measured, geodesic)
+  populated_pct: 100.0
+  updated: '2007'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. Metadata: 2007 data from the Ministry of Public Works and Transport. 160 distinct
+    values. '
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: tg_wb_aicd_roads
+  name: Togo roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Togo
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0042280/togo-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0042280/1/DR0052895/togo_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0042280/togo-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies; geometry joined to VMAP0 (US public domain)
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: ADDT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 230 rows, 4,626 km; 2,349 km with ADDT_VALUE above 0 (measured, geodesic)
+  populated_pct: 50.8
+  updated: '2002'
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0039065 is the same data.'
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. The traffic column is spelled ADDT_VALUE. 54 distinct values. The metadata gives
+    2002 as the year of the traffic. Unit unclear: the metadata says passenger vehicle units, and then "sum of all vehicles".'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: old, but the only open traffic volume found for this country'
+
+- id: lr_wb_aicd_roads
+  name: Liberia roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Liberia
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041708/liberia-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041708/1/DR0052111/liberia_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041708/liberia-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 150 rows, 2,379 km; 2,335 km with AADT above 0 (measured, geodesic)
+  populated_pct: 98.2
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: Few distinct round values, so read these as assumed by class, not counted. The file does not say row by row whether a value was counted or estimated. 7 distinct
+    values. Year of the traffic data not established; the series was compiled from 2007 to 2009.
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: values look assumed'
+
+- id: bi_wb_aicd_roads
+  name: Burundi roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Burundi
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040699/burundi-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040699/1/DR0050779/burundi_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040699/burundi-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 278 rows, 4,074 km; 948 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 23.3
+  updated: '2008'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. 32 distinct values. The metadata gives 2008 as the year of the traffic. Unit unclear:
+    the metadata says passenger vehicle units, and then "sum of all vehicles".'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: few km with a value'
+
+- id: rw_wb_aicd_roads
+  name: Rwanda roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Rwanda
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040262/rwanda-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040262/1/DR0050181/rwanda_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040262/rwanda-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 202 rows, 1,059 km; 907 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 85.6
+  updated: '2003'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. 15 distinct values.  In passenger car units, says the metadata: a vehicle of 5
+    tons or more counts as 2. The metadata gives 2003 as the year of the traffic.'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: few km with a value'
+
+- id: mr_wb_aicd_roads
+  name: Mauritania roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Mauritania
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040460/mauritania-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040460/1/DR0050454/mauritania_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040460/mauritania-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies; geometry joined to VMAP0 (US public domain)
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 196 rows, 12,410 km; 861 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 6.9
+  updated: '2006'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. 3 distinct values on 12 rows. The metadata gives 2006 as the year of the traffic.
+    Unit unclear: the metadata says passenger vehicle units, and then "sum of all vehicles".'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: few km with a value'
+
+- id: gm_wb_aicd_roads
+  name: Gambia roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Gambia
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0039489/roads-in-gambia
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0039489/1/DR0049034/final_the_gambia_roads_version01.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0039489/roads-in-gambia
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: 'Not established: no metadata file found'
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface type
+    and condition; not every file has all of them.
+  size: 147 rows, 1,659 km; 707 km with AADT above 0 (measured, geodesic)
+  populated_pct: 42.6
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: 'Classified main roads. No speed limits. Same country, other files: 0042023 has 648 km with a value.'
+  quality_notes: The file does not say row by row whether a value was counted or estimated. 20 distinct values. Year of the traffic data not established; the series was compiled
+    from 2007 to 2009.
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: few km with a value'
+
+- id: cd_wb_aicd_roads
+  name: DR Congo roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: DR Congo
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040251/congo-dem-rep-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040251/2/DR0050161/Democratic_of_Congo_Roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040251/congo-dem-rep-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies; geometry joined to VMAP0 (US public domain)
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 859 rows, 33,997 km; 323 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 1.0
+  updated: '2004'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. 5 rows, 2 distinct values. The metadata gives 2004 as the year of the traffic.
+    Unit unclear: the metadata says passenger vehicle units, and then "sum of all vehicles".'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: few km with a value'
+
+- id: cg_wb_aicd_roads
+  name: Congo roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Congo
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0039608/congo-rep-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0039608/2/DR0049241/ReofCongo_Roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0039608/congo-rep-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors from national road agencies; geometry joined to VMAP0 (US public domain); IGN France named as a source
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use. Weakest of the group, because of IGN France.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: AADT_VALUE (vehicles a day, both directions assumed; the direction handling is not stated). Also road number, start and end description, class, width, lanes, surface
+    type and condition; not every file has all of them.
+  size: 447 rows, 12,736 km; 95 km with AADT_VALUE above 0 (measured, geodesic)
+  populated_pct: 0.7
+  updated: '2008'
+  cadence: one-off, never updated
+  coverage_notes: Classified main roads. No speed limits.
+  quality_notes: 'The file does not say row by row whether a value was counted or estimated. 3 rows, 2 distinct values. The metadata gives 2008 as the year of the traffic.
+    Unit unclear: the metadata says passenger vehicle units, and then "sum of all vehicles".'
+  match_notes: WGS84 lines, coarse by modern standards; expect offsets from Overture. populated_pct is by km.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: few km with a value'
+
+- id: ci_wb_aicd_roads
+  name: Cote d'Ivoire roads (AICD)
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Cote d'Ivoire
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0039320/roads-in-the-ivory-coast
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0039320/1/DR0048793/civ-roads_0.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0039320/roads-in-the-ivory-coast
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: 'Not established: no metadata file found'
+    evidence: 'Dataset page: ''This dataset is licensed under Creative Commons Attribution 4.0'' Independent check 2026-12-21: "This dataset is licensed under Creative Commons
+      Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: 'AADT_CODE, a band and not a value: 1 = 0-10, 2 = 10-30, 3 = 30-100, 4 = 100-300, 5 = 300-1,000, 6 = 1,000-3,000, 7 = 3,000-10,000, 8 = 10,000-30,000, 9 = 30,000-100,000
+    vehicles a day. Also class, width, lanes, surface, condition.'
+  size: 2053 rows, 25,536 km; 12,481 km with a band (measured, geodesic)
+  populated_pct: 48.9
+  updated: '2001'
+  cadence: one-off, never updated
+  coverage_notes: 'Same country, other files: 0041171 has bands on 5,693 of 5,917 km and holds the metadata quoted here; 0041456 is network geometry with no traffic.'
+  quality_notes: 'Bands only. The metadata of 0041171 says of the AGEROUTE data: ''The quality is very good but they are quite old : 2000 - 2001''.'
+  match_notes: WGS84 lines.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: bands only, 2000 to 2001'
+
+- id: re_rn_aadt
+  name: Trafic moyen journalier annuel sur les routes nationales de La Reunion
+  publisher: Region Reunion (DEER)
+  region: La Reunion, national roads
+  kind:
+  - traffic_volume
+  landing_url: https://data.regionreunion.com/explore/dataset/trafic-mja-rn-lareunion/
+  data_url: https://data.regionreunion.com/api/explore/v2.1/catalog/datasets/trafic-mja-rn-lareunion/exports/geojson
+  format: geojson, csv, shapefile, api
+  license:
+    name: Licence Ouverte 1.0 (Etalab)
+    spdx: LicenseRef-Licence-Ouverte-1.0
+    url: https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf
+    dataset_terms_url: https://data.regionreunion.com/explore/dataset/trafic-mja-rn-lareunion/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Région Réunion, mise à jour du 08/12/2026'
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date; no suggestion of endorsement
+    third_party: null
+    evidence: 'Dataset metadata: license ''Licence Ouverte (Etalab)'', linking to the licence text Independent check 2026-12-21: "Licence Ouverte (Etalab)". The record links
+      the 2014 licence PDF, which is version 1.0, not 2.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: annee, tmja (vehicles a day), nb_pl and pourcentag (heavy vehicles, NR where not recorded), evolution, linear reference
+  size: >-
+    1,643 rows over 20 years from 1992 to 2025. Of 2025, 104 rows with a volume, 317 km each road once, 445.8 km of line (measured
+    2026-12-22; the 475 of before counted both carriageways)
+  populated_pct: null
+  updated: '2025'
+  cadence: yearly
+  coverage_notes: National roads. Daily counts by station are in debit-journalier-rn-crlaeunion (705 rows).
+  quality_notes: >-
+    Annual averages from the traffic database. In 2025 no row says whether it was counted or estimated. The minimum is 0 in most years;
+    three rows of 2025 hold 0. The file of 2026-12-24 is byte for byte the one of 2026-12-22.
+    The publisher does not say whether a volume is that of one or both directions.
+  match_notes: Lines with linear reference.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded in a browser on 2026-12-24, whole file read and converted
+  priority: 'high: yearly and openly licensed, though small'
+
+- id: za_lp_ral_traffic_2016
+  name: 2016_17 Traffic Volume
+  publisher: Roads Agency Limpopo (RAL)
+  region: Limpopo, South Africa, provincial roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=5a5ba97b960b439d82dbf6f0dadb5bb6
+  data_url: https://services1.arcgis.com/y5nh01o94HeOWrz1/arcgis/rest/services/2016_17_Traffic_Volume_WFL1/FeatureServer/1
+  format: arcgis_rest
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=5a5ba97b960b439d82dbf6f0dadb5bb6
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: Roads Agency Limpopo
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'The ArcGIS items have blank licence and credit fields; no terms were found Independent check 2026-12-21: Licence field is blank.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: AADT, Lights, Heavies, Vheavies, Buses, Taxis, EstNrPass, SurfType, FuncClass, RoadType, GIS_km, DateProj
+  size: 3,785 rows, 19,991 km; 19,981 km with AADT (measured, GIS_km)
+  populated_pct: 99.9
+  updated: 2016-12
+  cadence: irregular
+  coverage_notes: All of the agency's roads, paved and unpaved. Newer layers cover part of the network.
+  quality_notes: 'Probably factored: every row is projected to 1 December 2016 and the types read U-Avg (13,074 km) and P-Avg (6,087 km). 1,291 distinct values, maximum 31,055.'
+  match_notes: Lines in web mercator with road and link numbers.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high if licensed: a full provincial network with vehicle classes'
+
+- id: za_lp_ral_traffic_counts
+  name: Traffic Information (2021 to 2023 counts)
+  publisher: Roads Agency Limpopo (RAL)
+  region: Limpopo, South Africa, provincial roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=fb7213ba960e4f84b6c80796a6184159
+  data_url: https://services1.arcgis.com/y5nh01o94HeOWrz1/arcgis/rest/services/Traffic_Information_WFL1/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=fb7213ba960e4f84b6c80796a6184159
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: Roads Agency Limpopo
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'The ArcGIS items have blank licence and credit fields; no terms were found Independent check 2026-12-21: Licence field is blank.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: ADT, vehicle class split, Surface, Date (count date)
+  size: '2,572 rows, 2,562 with ADT (measured); about 13,000 km (estimated: mercator length 14,237 km divided by the 1.096 ratio of the 2016 layer)'
+  populated_pct: 99.6
+  updated: '2023'
+  cadence: irregular
+  coverage_notes: 'Dates by row: 690 in 2021, 1,047 in 2022, 776 in 2023, 58 in 2019. 2021_22_Traffic_Volume_WFL1 has 700 links, 3,109 km, with a last count date, and may overlap.'
+  quality_notes: Each row has a count date, so read as counted; method not stated.
+  match_notes: Lines in web mercator.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high if licensed: the most recent large set of counts found in Africa'
+
+- id: za_cape_town_road_centreline
+  name: Road Centreline
+  publisher: City of Cape Town
+  region: Cape Town, South Africa
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=43fbfe1e262e4b0fbc2945bd6593a411
+  data_url: https://citymaps.capetown.gov.za/agsext/rest/services/Theme_Based/ODP_SPLIT_6/FeatureServer/8
+  format: arcgis_rest
+  license:
+    name: City of Cape Town Open Data terms of use
+    spdx: null
+    url: https://www.capetown.gov.za/General/Terms-of-use-open-data
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=43fbfe1e262e4b0fbc2945bd6593a411
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: City of Cape Town
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'The terms make data available ''without any remuneration'' but give no right to redistribute; the layer metadata says ''All rights reserved''. The Open Data Policy
+      PDF was not read Independent check 2026-12-21: The terms are a disclaimer; no grant to redistribute.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: SPD_LMT (km/h), SPD_LMT_SRC (Confirmed or Inferred), NR_LANES, RD_WIDTH, SURF_TYPE, ONE_WAY, class, ownership
+  size: 110,333 rows, 12,074 km; 11,559 km with a limit of 10 or more (measured)
+  populated_pct: 95.7
+  updated: null
+  cadence: null
+  coverage_notes: 'All public roads in the city. Confirmed limits: 7,984 rows, 1,900 km. Inferred: 95,663 rows, 9,662 km.'
+  quality_notes: 'Use Confirmed only for posted limits. Inferred is a default: 60 km/h alone covers 8,728 km of it. populated_pct is by km.'
+  match_notes: Detailed centrelines; easy to join.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: the only posted limits found in mainland Africa, and it labels which are real'
+
+- id: il_count_sites_2018_on
+  name: Count locations since 2018 (sfirot)
+  publisher: Ministry of Transport, Israel
+  region: Israel
+  kind:
+  - traffic_volume
+  landing_url: https://data.gov.il/dataset/sfirot
+  data_url: https://data.gov.il/api/3/action/datastore_search?resource_id=cb930bf3-388f-48da-b501-a69038ea959a
+  format: api, csv
+  license:
+    name: Creative Commons Attribution, version not stated
+    spdx: LicenseRef-CC-BY-unversioned
+    url: https://data.gov.il/
+    dataset_terms_url: https://data.gov.il/dataset/sfirot
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ministry of Transport, Israel
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "Creative Commons Attribution". Upgraded: the national portal API record for this dataset has licence cc-by. Version not stated;
+      portal terms page returned 404. The first reading said unclear: Licence field not recorded for this dataset'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: count id, X and Y, date; no volumes
+  size: 8,219 rows (measured)
+  populated_pct: 0
+  updated: '2026-06-01'
+  cadence: null
+  coverage_notes: An index of where counts were made, 'without the count files'.
+  quality_notes: Holds no volumes itself. This is the resource that il_vehicle_counts wrongly gives as its data_url. The API answered with the User-Agent datagov-external-client;
+    others were not tried.
+  match_notes: Points; join to il_vehicle_counts for the values.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low alone: the location index for il_vehicle_counts'
+
+- id: il_bus_speed_2021
+  name: Bus speed (bus_speed)
+  publisher: Ministry of Transport, Israel
+  region: Israel
+  kind:
+  - observed_speed
+  landing_url: https://data.gov.il/dataset/bus_speed
+  data_url: null
+  format: shapefile, api
+  license:
+    name: Other (Open)
+    spdx: null
+    url: https://data.gov.il/
+    dataset_terms_url: https://data.gov.il/dataset/bus_speed
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: See publisher
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'The portal''s licence field says ''Other (Open)''; the portal terms page was not read Independent check 2026-12-21: "Other (Open)". Label only, no terms given.
+      Second look 2026-12-22: an archive copy (2026-10-31) of the portal''s terms allows copying, distribution, derived works and commercial use; open the live page, https://data.gov.il/he/terms-of-use,
+      which refused. The dataset itself says "Other (Open)", with no text.'
+    read_on: '2026-12-22'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: mean bus speed by link, day type and hour band
+  size: 713,943 rows (measured); shapefile is 125 MB and was not downloaded
+  populated_pct: null
+  updated: 2021-11
+  cadence: one-off
+  coverage_notes: Links used by buses.
+  quality_notes: OBSERVED, buses only, so slower than general traffic. km not measured.
+  match_notes: Lines; not inspected.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: wide coverage, buses only'
+
+- id: il_cbs_traffic_counts
+  name: Traffic counts 2018 (traffic-counts) and 2019 (sfirot_tnua_2019)
+  publisher: Central Bureau of Statistics, Israel
+  region: Israel
+  kind:
+  - traffic_volume
+  landing_url: https://data.gov.il/dataset/traffic-counts
+  data_url: null
+  format: files
+  license:
+    name: CC Attribution (2018), Other (Open) (2019)
+    spdx: null
+    url: https://data.gov.il/
+    dataset_terms_url: https://data.gov.il/dataset/traffic-counts
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: See publisher
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'The portal''s licence field says ''CC Attribution (2018), Other (Open) (2019)''; the portal terms page was not read Independent check 2026-12-21: "המוצר מופץ בכפוף
+      לרשיון שימוש PUF בלבד [EN: the product is distributed subject to the PUF use licence only]". The licence field says cc-by but the description limits it to a PUF use licence
+      that was not found; the stricter wins.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: null
+  fields: null
+  size: 2019 files are 5.7 and 2.2 MB (read); not opened
+  populated_pct: null
+  updated: '2019'
+  cadence: null
+  coverage_notes: Not established.
+  quality_notes: Counted, by title; contents not opened.
+  match_notes: null
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: a national count, contents still to be read'
+
+- id: il_ayalon_traffic_counts
+  name: Ayalon Highway traffic counts (ayalontrafficcounts)
+  publisher: Not recorded; published on data.gov.il
+  region: Tel Aviv, Israel, road 20
+  kind:
+  - traffic_volume
+  landing_url: https://data.gov.il/dataset/ayalontrafficcounts
+  data_url: null
+  format: files
+  license:
+    name: Creative Commons Attribution, version not stated
+    spdx: LicenseRef-CC-BY-unversioned
+    url: https://data.gov.il/
+    dataset_terms_url: https://data.gov.il/dataset/ayalontrafficcounts
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ministry of Transport, Israel
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Independent check 2026-12-21: "Creative Commons Attribution". Upgraded: the national portal API record for this dataset has licence cc-by. Version not stated;
+      portal terms page returned 404. The first reading said unclear: Portal terms page not read'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: null
+  fields: quarter-hourly volumes for ramps and mainline over one week
+  size: 2019 and 2021 editions (read)
+  populated_pct: null
+  updated: '2021'
+  cadence: irregular
+  coverage_notes: One motorway.
+  quality_notes: Counted.
+  match_notes: Needs ramp names matched by hand.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: one road'
+
+- id: ir_rmto_traffic_counters
+  name: Road traffic counter files (141.ir)
+  publisher: Road Maintenance and Transportation Organization, Iran
+  region: Iran, intercity roads
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://141.ir/otf-data
+  data_url: null
+  format: null
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://141.ir/otf-data
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'No licence found; the page redirects to a login Independent check 2026-12-21: Page goes to a login; no licence seen.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher not reachable'
+  geometry: point
+  fields: 'read from the site text: volume by day and hour in 5 vehicle classes, mean speed, speeding counts'
+  size: 1,631 active counters according to a news report (read)
+  populated_pct: null
+  updated: null
+  cadence: monthly, by the site text
+  coverage_notes: Intercity roads.
+  quality_notes: Counted. The site states about 90% accuracy and publishes unedited data.
+  match_notes: Counter locations not seen.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'high if opened: likely the largest counter network in the region'
+
+- id: ae_dubai_speed_and_radar_limits
+  name: Speed and radar limits (dp_speed_and_radar_limits-open)
+  publisher: Dubai Pulse (likely Dubai Police, from the dp prefix; not confirmed)
+  region: Dubai, UAE
+  kind:
+  - speed_limit
+  landing_url: https://www.dubaipulse.gov.ae/data/dp-traffic/dp_speed_and_radar_limits-open
+  data_url: null
+  format: csv, api
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.dubaipulse.gov.ae/data/dp-traffic/dp_speed_and_radar_limits-open
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'The page did not load from here Independent check 2026-12-21: Site timed out.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher not reachable'
+  geometry: none
+  fields: limit by road name (from a search summary)
+  size: null
+  populated_pct: null
+  updated: '2022-09-15'
+  cadence: null
+  coverage_notes: Named roads.
+  quality_notes: Known from a search summary only. Nothing here was verified.
+  match_notes: Road names only, so sections with a changing limit need care.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: posted limits by road, if it opens'
+
+- id: sa_mot_road_speed_and_flow
+  name: Average Speed on Road; Traffic Flow Data
+  publisher: Ministry of Transport and Logistic Services, Saudi Arabia
+  region: Saudi Arabia
+  kind:
+  - observed_speed
+  - traffic_volume
+  landing_url: https://mot.gov.sa/ar/open-data
+  data_url: null
+  format: null
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://mot.gov.sa/ar/open-data
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'open.data.gov.sa did not connect from here Independent check 2026-12-21: "جميع الحقوق محفوظة لوزارة النقل والخدمات اللوجستية [EN: all rights reserved to the Ministry
+      of Transport and Logistic Services]". Page footer reserves all rights; no open licence on the open data page.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: null
+  fields: null
+  size: null
+  populated_pct: null
+  updated: '2025-11-02'
+  cadence: null
+  coverage_notes: Not established. An undated ministry news headline mentions 185 traffic monitoring units.
+  quality_notes: Known from the ministry listing through a search summary only. It may be a small summary table.
+  match_notes: null
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: check whether it is by road'
+
+- id: re_rn_speed_limits
+  name: Les limitations de vitesse sur les routes nationales de La Reunion
+  publisher: Region Reunion (DEER)
+  region: La Reunion, national roads
+  kind:
+  - speed_limit
+  landing_url: https://data.regionreunion.com/explore/dataset/limitations-vitesse-rn-lareunion/
+  data_url: https://data.regionreunion.com/api/explore/v2.1/catalog/datasets/limitations-vitesse-rn-lareunion/exports/geojson
+  format: geojson, csv, shapefile, api
+  license:
+    name: Licence Ouverte 1.0 (Etalab)
+    spdx: LicenseRef-Licence-Ouverte-1.0
+    url: https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf
+    dataset_terms_url: https://data.regionreunion.com/explore/dataset/limitations-vitesse-rn-lareunion/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Région Réunion, mise à jour du 17/06/2026'
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date; no suggestion of endorsement
+    third_party: null
+    evidence: 'Dataset metadata: license ''Licence Ouverte (Etalab)'', linking to the licence text Independent check 2026-12-21: "Licence Ouverte (Etalab)". The record links
+      the 2014 licence PDF, which is version 1.0, not 2.0. Same dataset as fr_la_reunion_rn_vitesse.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: vitesse_m (km/h), axe, plod/absd to plof/absf (linear reference), cote (Centre 975, Gauche 312, Droite 280 rows), date_creat, date_modif
+  size: >-
+    1,567 rows. Each road once 484 km (390 km of main road, the rest ramps and roundabouts); 944.9 km of line, a line for each carriageway,
+    some of them twice (measured 2026-12-22)
+  populated_pct: 100
+  updated: 2026-06-17 in the portal record; the source line says 2024
+  cadence: irregular
+  coverage_notes: 'National roads only; the network file rrn_graphe_arc is 696 km (measured). Values: 30, 50, 60, 70, 80, 90, 110. A copy on data.opendatasoft.com (limitations-vitesse-rn-lareunion@lareunion)
+    has the same 1,567 rows and 946 km.'
+  quality_notes: >-
+    From the region's road information system. Whether each value is signed or a legal default is not stated: 60 km have a value that cannot
+    be the general limit, 424 km may be the general limit (each road once). The file of 2026-12-24 has the same rows, values and lines as
+    that of 2026-12-22; only date_creat and date_modif are written in another time zone (-04:00 for
+    UTC), for the same moments.
+  match_notes: Lines with side and linear reference; easy to join.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded in a browser on 2026-12-24, whole file read and converted
+  priority: 'high: complete and openly licensed, though small'

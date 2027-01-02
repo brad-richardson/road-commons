@@ -1,0 +1,71 @@
+# Australia, Geoscape's National Roads as opened by Geoscience Australia. Only South Australia and Tasmania are taken, and only the rows with a
+# limit: the other states' limits have their own, better sources.
+id: au_ga_national_roads
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services/National_Roads/FeatureServer/0
+      where: "state='{state}' and speed is not null"
+      columns: OBJECTID,road_id,contributor_id,jurisdiction_control,date_created,date_modified,national_route,state_route,full_street_name,feature_type,hierarchy,subtype,ground_relationship,one_way,status,surface,trafficability,travel_direction,speed,state,source
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/3128b5993f4544b287779afbe76f3d72?f=json", says: ['Creative Commons Attribution 4.0', 'data-copyright-and-disclaimer']}
+
+areas:
+  AU-SA: {state: SA}
+  AU-TAS: {state: TAS}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","road_id":"VARCHAR","jurisdiction_control":"VARCHAR","date_created":"BIGINT","date_modified":"BIGINT","national_route":"VARCHAR",
+  "state_route":"VARCHAR","full_street_name":"VARCHAR","feature_type":"VARCHAR","hierarchy":"VARCHAR","subtype":"VARCHAR","one_way":"VARCHAR","status":"VARCHAR","surface":"VARCHAR",
+  "travel_direction":"VARCHAR","speed":"INTEGER"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f->'geometry') end as line
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: road_id
+  road_name: nullif(trim(full_street_name), '')
+  road_ref: "coalesce(national_route, state_route)"
+  direction: "case travel_direction when 'BOTH' then 'both' when 'FROM TO' then 'forward' when 'TO FROM' then 'backward' else 'unknown' end"
+  road_type: "case when subtype = 'RAMP' then 'ramp' when one_way = 'ONE WAY' then 'one_way' when one_way = 'TWO WAY' then 'two_way' end"
+  functional_class_original: hierarchy
+  year: "2026"                           # "The data was obtained from Geoscape Australia on 30 November 2026": the item's description
+  geometry: line
+
+extra:
+  object_id: OBJECTID                    # row number in the service
+  control: jurisdiction_control
+  feature_type: lower(feature_type)
+  status: nullif(lower(status), 'operational')
+  surface: lower(surface)
+  record_date: case when coalesce(date_modified, date_created) is not null then strftime(epoch_ms(coalesce(date_modified, date_created)), '%Y-%m-%d') end
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: speed::varchar
+    # The service's list of fields defines speed as "Posted speed limit for the section of road to which it is attributed", so posted is the publisher's word.
+    # Geoscape names the state's road authority (South Australia) and theLIST's "Speed Limits" (Tasmania) as the sources.
+    # South Australia's local roads say 100 on 98% of their length, the state's limit outside towns where no sign says otherwise. That is our doubt: class_default below flags them.
+    basis: "'posted'"
+    valid_range: [5, 130]
+    class_default: {network: rows, classes: ['LOCAL ROAD', 'COLLECTOR ROAD', 'SUB-ARTERIAL ROAD', 'ARTERIAL ROAD', 'NATIONAL OR STATE HIGHWAY'], min_coverage: 0.0, min_share: 0.9, top_values: 1}
+
+expected:                                 # the server's counts on 2026-12-22
+  speed_limits: {rows: "select case '{state}' when 'SA' then 37828 else 16746 end"}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: extra->>'object_id'
+      url: https://services-ap1.arcgis.com/ypkPEy1AmwPKGNNv/arcgis/rest/services/National_Roads/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "road_id,speed", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'road_id', f->'properties'->>'speed', ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

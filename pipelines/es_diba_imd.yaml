@@ -1,0 +1,56 @@
+# Spain, province of Barcelona: average annual daily traffic of 2025 on the count sections of the local roads that the provincial council keeps.
+id: es_diba_imd
+
+fetch:
+  method: arcgis
+  page_rows: 500
+  layers:
+    traffic: {url: "https://gissrv.diba.cat/arcgis/rest/services/SITCAR/AforamentsPublic/MapServer/1"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://dadesobertes.diba.cat/datasets/trams-daforament-amb-informacio-de-la-intensitat-mitjana-diaria-de-transit-imd", says: ['Creative Commons CCZero']}
+
+read: >-
+  select p."SITCAR.AFO.TRAMS_AFORAMENT_NOU.OBJECTID" as id, p."SITCAR.AFO.TRAMS_AFORAMENT_NOU.CAR_CARRETERA" as road, p."SITCAR.AFO.TRAMS_AFORAMENT_NOU.PKI_POS" as lo,
+  p."SITCAR.AFO.TRAMS_AFORAMENT_NOU.PKF_POS" as hi, p."SITCAR.AFO.TRAMS_AFORAMENT_NOU.PKAFO_POS" as station_m, p."SITCAR.AFO.TRAMS_AFORAMENT_NOU.EAF_CODI_ESTACIO" as station,
+  p."SITCAR.AFO.TRAMS_AFORAMENT_NOU.EAF_ORIGEN" as a, p."SITCAR.AFO.TRAMS_AFORAMENT_NOU.EAF_FINAL" as b, p."SITCAR.AFO.TRAMS_AFORAMENT_NOU.EAF_CATEGORIA" as station_type,
+  p."SITCAR.AFO.VW_IMD_ULTIM_ANY.IMD_ANY" as count_year, p."SITCAR.AFO.VW_IMD_ULTIM_ANY.IMD" as imd, line
+  from (select f.properties as p, ST_GeomFromGeoJSON(f.geometry) as line from (select unnest(features) as f from read_json('{dir}/traffic.*.json.gz', maximum_object_size=100000000)))
+
+columns:
+  source_record_id: station               # one for each section
+  road_ref: road
+  road_name: concat_ws(' - ', a, b)
+  route_id: road
+  route_from: lo / 1000                   # km
+  route_to: hi / 1000
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  year: count_year::varchar
+  geometry: line
+
+extra:
+  station_km: station_m / 1000
+  station_type: station_type
+
+tables:
+  traffic:
+    where: imd > 0
+    unit: vehicles/day
+    value: imd::int::varchar
+    basis: "'counted'"                    # at the station of the section
+    valid_range: [1, 200000]
+
+areas: {ES-B: }
+
+expected:                                 # the server's own count on 2026-12-22
+  traffic: {rows: select 590}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://gissrv.diba.cat/arcgis/rest/services/SITCAR/AforamentsPublic/MapServer/1/query", params: {where: "1=1", outFields: "*", outSR: 4326, f: geojson}}
+  sql: >-
+    select f.properties."SITCAR.AFO.TRAMS_AFORAMENT_NOU.EAF_CODI_ESTACIO", f.properties."SITCAR.AFO.VW_IMD_ULTIM_ANY.IMD"::int::varchar, ST_GeomFromGeoJSON(f.geometry)
+    from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

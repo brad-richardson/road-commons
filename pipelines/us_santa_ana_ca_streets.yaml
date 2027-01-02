@@ -1,0 +1,73 @@
+# Santa Ana, California, right-of-way centre lines with a speed limit, also some in neighbouring cities. Left out: 0 and empty, railways and the
+# class COMMUTER. SPEEDLIMIT has no definition, so the basis is unknown.
+id: us_santa_ana_ca_streets
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://gis.santa-ana.org/server/rest/services/Public/PWA_ROWCenterlines/FeatureServer/0
+      columns: OBJECTID,FULLNAME,ALTNAME,ONEWAYDIR,SPEEDLIMIT,OWNER,STATE_FCS,CITY_FCS,MUNILEFT,MUNIRIGHT
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/14b8f79f6ea5457bbd223a21e8e53766?f=json", says: ['PDDL']}
+
+# `one_value` marks the most common limit of the county, or of a road class in it (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, FULLNAME VARCHAR, ALTNAME VARCHAR, ONEWAYDIR VARCHAR, SPEEDLIMIT INTEGER, OWNER VARCHAR, STATE_FCS INTEGER, CITY_FCS VARCHAR, MUNILEFT VARCHAR, MUNIRIGHT VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(CITY_FCS), '') as class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where SPEEDLIMIT > 0 and line is not null and coalesce(CITY_FCS, '') not in ('RAILROAD', 'COMMUTER')),
+  shares as (select *, sum(m) over () as county_m, sum(m) over (partition by SPEEDLIMIT) as county_value_m,
+  sum(m) over (partition by class) as class_m, sum(m) over (partition by class, SPEEDLIMIT) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: "'Orange County'"
+  road_name: nullif(trim(FULLNAME), '')
+  direction: "if(nullif(trim(ONEWAYDIR), '') is null, 'unknown', 'one_way')"   # a compass direction, not one along the line
+  road_type: "case when CITY_FCS in ('ON RAMP', 'OFF RAMP', 'FREEWAY INTERCHANGE') then 'ramp' when nullif(trim(ONEWAYDIR), '') is not null then 'one_way' end"
+  functional_class: >-
+    case STATE_FCS when 1 then 'interstate' when 2 then 'other_freeway_expressway' when 3 then 'other_principal_arterial' when 4 then 'minor_arterial'
+    when 5 then 'major_collector' when 6 then 'minor_collector' when 7 then 'local' end
+  functional_class_original: class
+  year: "null"                            # the publisher names none: the live layer; its item was last changed in October 2023
+  geometry: line
+
+extra:
+  bound: nullif(trim(ONEWAYDIR), '')
+  owner: nullif(trim(OWNER), '')
+  other_name: nullif(trim(ALTNAME), '')
+  city_left: nullif(trim(MUNILEFT), '')
+  city_right: nullif(trim(MUNIRIGHT), '')
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: (SPEEDLIMIT::int)::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-CA: }
+
+expected:                                 # the live service, counted on 2026-12-22 with the same condition
+  speed_limits: {rows: select 9795}   # one more has no line
+
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://gis.santa-ana.org/server/rest/services/Public/PWA_ROWCenterlines/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPEEDLIMIT", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'SPEEDLIMIT')::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

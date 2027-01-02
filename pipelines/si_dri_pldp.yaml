@@ -1,0 +1,80 @@
+# Slovenia, average annual daily traffic (PLDP) of 2025 on every section of the state roads. The table has road, section and stations in metres, but no lines;
+# the publisher's road axis is for research only (podatki.gov.si, digitalna-os-drzavnih-cest).
+# 41 sections of motorways and expressways, 25.9 km, are called "PRIKLJ. <place>" (priključek, junction) under a section number of their own, such as A1:0137 "PRIKLJ. DRAMLJE - CE", with 350 to 18,800 vehicles beside 30,000 and more
+# on the road itself. By the name they are the junction's own roads and not the motorway. The table has no field that says so and no lines to check it on a map, so they have the flag junction_road_by_name and no road_type.
+# Downloaded by hand: robots.txt closes the files' address to scripts. For a new edition a person downloads the two files at the `by_hand` page into raw/si_dri_pldp/by_hand/ (last on 2026-12-22, in a browser).
+id: si_dri_pldp
+geometry: none
+extensions: [excel]
+
+fetch:
+  method: file
+  by_hand: https://podatki.gov.si/dataset/pldp-karte-prometnih-obremenitev
+  files:
+    pldp2025.csv: "file://$RST_DATA/raw/si_dri_pldp/by_hand/*.csv"
+    pldp2025.xlsx: "file://$RST_DATA/raw/si_dri_pldp/by_hand/*.xlsx"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://podatki.gov.si/dataset/pldp-karte-prometnih-obremenitev", says: ['(CC BY 4.0)', 'Ni omejitev (navedba vira)', 'pldp2025noo.csv']}
+
+# Numbers are written 25.800 for 25,800. The table ends with a list of abbreviations, which has no section number.
+read: >-
+  select "Kat. ceste" as category, "Štev. ceste" as road, "Štev. odseka" as section, "Prometni odsek" as name, replace("Stac. začetka", '.', '')::int as m_from,
+  replace("Stac. konca", '.', '')::int as m_to, "Števno mesto" as site, "Ime števnega mesta" as site_name, trim("Tip   štetja") as method,
+  replace("Vsa vozila (PLDP)", '.', '') as volume, replace(Motorji, '.', '')::int as motorcycles, replace("Osebna vozila", '.', '')::int as cars, replace(Avtobusi, '.', '')::int as buses,
+  replace("Lah. tov.  < 3,5t", '.', '')::int as vans, replace("Sr. tov.  3,5-7t", '.', '')::int as medium, replace("Tež. tov. nad 7t", '.', '')::int as heavy,
+  replace("Tov. s prik.", '.', '')::int as trailers, replace(Vlačilci, '.', '')::int as articulated,
+  "Kat. ceste" in ('AC', 'HC') and bool_and("Prometni odsek" like 'PRIKLJ%') over (partition by "Štev. ceste", "Štev. odseka") as junction
+  from read_csv('{dir}/pldp2025.csv', delim=';', header=true, all_varchar=true) where regexp_matches("Štev. odseka", '^N?\d') and regexp_matches("Stac. konca", '^\d')
+
+columns:
+  source_record_id: "concat_ws(':', road, section, m_from, m_to)"
+  road_name: name
+  road_ref: road
+  route_id: "concat_ws(':', road, section)"
+  route_from: m_from                      # metres in the section
+  route_to: m_to
+  # "PLDP ... je povprečno število motornih vozil, ki v 24 urah peljejo v obe smeri mimo števnega mesta na povprečni dan v letu" (https://podatki.gov.si/dataset/pldp-karte-prometnih-obremenitev)
+  direction: "'both'"
+  functional_class_original: category     # AC motorway, HC expressway, G1 and G2 main roads, R1 to R3 regional, RT regional tourist road
+  length_source_m: m_to - m_from
+  year: "2025"
+
+extra:
+  section: section
+  site: nullif(site, '')
+  site_name: nullif(site_name, '')
+  count_method: method                    # QLTC and others: kinds of counter; P: "Promet je privzet, ocenjen" (assumed, estimated)
+
+flags:
+  junction_road_by_name: junction         # every part of the section number is called PRIKLJ.
+
+tables:
+  traffic:
+    where: volume::int > 0
+    unit: vehicles/day
+    value: volume
+    basis: "case when method = 'P' then 'estimated' when method = 'Prazno' then 'unknown' else 'counted' end"
+    valid_range: [1, 200000]
+    flags:
+      estimate_without_count: "method = 'P'"  # "privzet, ocenjen": assumed, estimated
+    columns:
+      aadt_single_unit: medium + heavy + buses        # over 3.5 t without a trailer, buses
+      aadt_combination: trailers + articulated
+    extra:
+      aadt_motorcycles: motorcycles
+      aadt_cars: cars
+      aadt_vans: vans
+      aadt_buses: buses
+
+areas: {SI: }
+
+expected:                                 # rows of the workbook with a section number and a volume, counted with openpyxl
+  traffic: {rows: select 1226}
+
+sample:
+  against: the publisher's workbook of the same table (it has no lines)
+  max_offset_m: 0
+  sql: >-
+    select concat_ws(':', B, C, E::double::int, F::double::int), J, null::geometry from read_xlsx('{dir}/pldp2025.xlsx', header=false, all_varchar=true, range='A2:T1400', stop_at_empty=false)
+    where concat_ws(':', B, C, try_cast(E as double)::int, try_cast(F as double)::int) in ({ids})

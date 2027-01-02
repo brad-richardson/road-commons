@@ -1,0 +1,64 @@
+# City of Madrid, volumes by street section and direction in 2020: THE YEAR OF THE PANDEMIC, the newest edition there is, with more places than the one of 2019 (es_madrid_imd). Do not add the two up. Volumes of 2020 are no measure of a usual year.
+# aadt is the city's IMD ("intensidad media diaria"), here a count of about a week at the place (extra.count_from and count_to), so its season and the lockdown of the spring are in it. The city's own estimate of the year's mean from it, by the months of
+# a permanent station, is in extra.year_mean_by_city. Each row is one direction of a street between two crossings and stands as a point, without a length.
+# The numbers are read from the workbook, because the map file has a point for the thousands (3.795 is 3,795) and for nothing else (681.0 is 681). The rows are joined by their order, and the names of all but one agree;
+# that one (Avenida Niceto Alcalá Zamora toward Miguel Ángel Asturias) is broken in two in the map file, and is left out.
+# A person downloaded them at the `by_hand` page into raw/es_madrid_imd_2020/by_hand/ (2026-12-23).
+id: es_madrid_imd_2020
+
+fetch:
+  method: file
+  by_hand: https://datos.madrid.es/dataset/203962-0-trafico-imd/downloads
+  files:
+    imd_2020.zip: "file://$RST_DATA/raw/es_madrid_imd_2020/by_hand/203962-16-trafico-imd-zip.zip"
+    imd_2020_list.xlsx: "file://$RST_DATA/raw/es_madrid_imd_2020/by_hand/203962-0-trafico-imd-xlsx.xlsx"
+unpack: [imd_2020.zip]
+extensions: [excel]
+
+licence_evidence:
+  dataset_page.html: {url: "https://datos.madrid.es/dataset/203962-0-trafico-imd", says: ['Creative Commons Attribution 4.0 International (CC BY 4.0)', 'Intensidad media diaria anual por tramos']}
+
+read: >-
+  with x0 as (select row_number() over () as n_1, * from read_xlsx('{unpacked}/IMD_2020.xlsx', all_varchar=true)), x as (select *, n_1 - 1 as n from x0),
+  j as (select x.*, s.CODIGO as code, s."IMD ANUAL" as yr, s."DESC ESTAC" as station, s.geom as place, trim(s.SENTIDO) is not distinct from trim(x.SENTIDO) as same, try_strptime(left(s.DESDE, 10), '%d/%m/%Y')::date as d1, try_strptime(left(s.HASTA, 10), '%d/%m/%Y')::date as d2
+  from x join ST_Read('{unpacked}/IMD 2020.shp') s on s.OGC_FID = case when x.n < 2705 then x.n else x.n + 1 end)
+  select *, IMD::int as imd, case when yr > 0 then round(case when abs(ln(yr / IMD::int)) < abs(ln(1000 * yr / IMD::int)) then yr else 1000 * yr end) end as year_mean from j where same
+
+columns:
+  source_record_id: code
+  road_name: nullif(trim(NOMBRE), '')
+  direction: "'one_way'"
+  year: "'2020'"
+  geometry: place
+
+flags:
+  short_count_not_annual_average: "true"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: imd::varchar
+    basis: "'counted'"
+    valid_range: [1, 300000]
+    columns: {measured_date: d1}
+    extra:
+      from: nullif(trim(ENTRE), '')
+      to: nullif(trim(Y), '')
+      way: nullif(trim(SENTIDO), '')      # the crossing it runs to
+      count_from: d1::varchar
+      count_to: d2::varchar
+      year_mean_by_city: year_mean
+      station_for_the_year: nullif(trim(station), '')
+
+areas: {ES: }
+
+expected:                                 # counted with Python's openpyxl in the workbook: 3,523 rows less the broken one
+  traffic: {rows: select 3522}
+
+sample:
+  against: the workbook that the city offers apart from the map file, read by row; the points are the map file's own columns LATITUD and LONGITUD
+  max_offset_m: 0.05
+  sql: >-
+    with x as (select row_number() over () - 1 as n, IMD::int as v from read_xlsx('{dir}/imd_2020_list.xlsx', all_varchar=true))
+    select s.CODIGO, x.v::varchar, ST_Point(s.LONGITUD, s.LATITUD) from ST_Read('{unpacked}/IMD 2020.shp') s join x on s.OGC_FID = case when x.n < 2705 then x.n else x.n + 1 end where s.CODIGO in ({ids})

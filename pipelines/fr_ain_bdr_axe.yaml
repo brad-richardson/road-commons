@@ -1,0 +1,62 @@
+# Ain, limits on the département's roads in each direction, from survey ("terrain") and orders. "Informations non contractuel[les]".
+id: fr_ain_bdr_axe
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    limits: {url: "https://geodata.ain.fr/server/rest/services/Hosted/externe_BDR_RD_AXE/FeatureServer/15"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  arcgis_item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/916108867f754c0bb78bacddaa12b179?f=json", says: ['Licence ouverte étalab version 2.0', 'externe_BDR_RD_AXE/FeatureServer/15', 'La valeur -1 signifie']}
+
+# One row when both directions have the same limit, else one for each.
+read: >-
+  select unnest(p), ST_GeomFromGeoJSON(g) as line, unnest(case when p.sens_croissant_pr = p.sens_decroissant_pr
+  then [{'dir': 'both', 'kmh': p.sens_croissant_pr::int}] else [{'dir': 'forward', 'kmh': p.sens_croissant_pr::int}, {'dir': 'backward', 'kmh': p.sens_decroissant_pr::int}] end) as l
+  from (select f.properties as p, f.geometry as g from (select unnest(features) as f from read_json('{dir}/limits.*.json.gz', maximum_object_size=100000000)))
+
+columns:
+  source_record_id: "identifiant || case l.dir when 'forward' then ':forward' when 'backward' then ':backward' else '' end"
+  road_ref: axe
+  route_id: axe_cd01
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  direction: l.dir                        # forward: with increasing reference points
+  length_source_m: cumulf - cumuld
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  found_by: "case source when 'terrain' then 'survey' when 'arrete' then 'order' end"
+  order_date: "case when date_arrete is not null then make_timestamp(date_arrete::bigint * 1000)::date end"
+  note: observations
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(l.kmh > 0 and l.kmh not in (20, 30, 50, 80, 90, 110, 130), false)
+
+tables:
+  speed_limits:
+    where: l.kmh > 0                      # -1: not filled in; 2,814 of the 5,946 sections, in neither direction
+    unit: km/h
+    value: l.kmh::varchar
+    # The publisher says where it found the limit: "arrete" is an order, so the limit was set. "terrain" (survey) or nothing does not say whether it
+    # was a sign or the general limit.
+    basis: "case when source = 'arrete' then 'posted' else 'unknown' end"
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {FR-01: }
+
+expected:                                 # from the layer's attributes, counted with Python: 3,014 alike in both directions, 235 values where they differ
+  speed_limits: {rows: select 3249}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://geodata.ain.fr/server/rest/services/Hosted/externe_BDR_RD_AXE/FeatureServer/15/query", params: {where: "identifiant in ({ids})", outFields: "*", outSR: 4326, f: geojson}, key: "chr(39) || split_part(id, ':', 1) || chr(39)"}
+  sql: >-
+    select m.id, case when m.id like '%:backward' then f.properties.sens_decroissant_pr else f.properties.sens_croissant_pr end::varchar, ST_GeomFromGeoJSON(f.geometry) from
+    (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000)) join mine m on split_part(m.id, ':', 1) = f.properties.identifiant::varchar

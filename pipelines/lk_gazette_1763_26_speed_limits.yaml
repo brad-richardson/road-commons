@@ -1,0 +1,78 @@
+# Sri Lanka, the built-up sections of the A, AB and B roads and of Colombo's streets with a limit of 50 km/h: the schedule of the Motor Traffic (Speed Limits) Regulations, No. 1 of 2012, Gazette Extraordinary 1763/26 of
+# 22 June 2012. There is no license: section 8(b) of the Intellectual Property Act, No. 36 of 2003, leaves official texts of a legislative, administrative or legal nature out of copyright. NO LINES: road number and kilometers
+# (parts I to III), or the name of the street and of both ends (part IV, Colombo).
+#
+# The limit does not stand in the table but in regulation 2(2): 50 km/h for all motor vehicles on the listed sections, 40 for land vehicles, motor tricycles, motor tricycle vans and special purpose vehicles. A section is in the
+# list because somebody put it there, by road and kilometer, so this is a limit by road and no default. All other roads have 70, 60 for motor coaches and lorries, 40 for the slow vehicles (regulation 3); that is not here.
+#
+# In force? No later limits were found: gazette 1779/17 of 10 October 2012 changes only regulation 4 (signs), and in May 2026 the road authority told the press that its study on new limits would end in 2027.
+#
+# Misprints that the gazette has: on six rows the two posts and the length do not fit (B122 0.00 to 17.00, length 1.70); they have the flag length_mismatch, and the printed length counts. One row, B416 at Thihariya, has no
+# kilometers at all and is left out. Maradana Road and Baseline Road stand in part IV as a whole and again "in sections by names" (extra.repeats_other_rows).
+id: lk_gazette_1763_26_speed_limits
+geometry: none
+converter: rst.orders
+
+fetch:
+  method: file
+  files:
+    gazette_1763_26.pdf: https://documents.gov.lk/api/content-file-proxy?file=/extra-gazette-content/1763-26_E_1784556771.pdf
+
+licence_evidence:                         # the law, not a license
+  ip_act_36_2003.html: {url: "https://www.wipo.int/wipolex/es/text/597541", says: ['no protection shall be extended under this Part', 'to any official text of a legislative, administrative or legal nature']}
+
+orders:
+  table: lk_1763_26_2012
+  of: limits
+  pdf:
+    gazette_1763_26.pdf: eab90a198ae360ce00443d13f3cd2f6556f2e58b5e91b07c3d0dc8b897f88d64
+
+read: select 1 as nothing                 # the converter puts the rows here
+
+columns:
+  source_record_id: id
+  road_name: road
+  road_ref: road_ref
+  route_id: road_ref
+  route_from: least(km_from::double, km_to::double)      # B111 at Divulapitiya is printed as 19.70 to 19.00
+  route_to: greatest(km_from::double, km_to::double)
+  # The publisher does not say whether the limit holds for one or both directions. The text names the road and no direction.
+  direction: "'unknown'"
+  functional_class: case part when 'I' then 'A road' when 'II' then 'AB road' when 'III' then 'B road' else 'street of Colombo Municipal Council' end
+  length_source_m: length_km::double * 1000
+  year: "2012"
+
+extra:
+  township: township
+  province: province
+  place_from: place_from
+  place_to: place_to
+  limit_of_slow_vehicles: "'40 for land vehicles, motor tricycles, motor tricycle vans and special purpose vehicles'"
+  repeats_other_rows: case when state = 'repeats_other_rows' then true end
+  order: '"order"'
+  order_date: order_date
+  page: page
+  part: part
+  number: number
+
+flags:
+  geometry_missing: "true"
+  length_mismatch: state = 'km_do_not_fit'
+
+tables:
+  speed_limits:
+    where: state <> 'no_section'
+    unit: km/h
+    value: '"limit"'
+    basis: "'unknown'"                    # set by order for this section; whether signs say the same is not known
+    valid_range: [50, 50]
+
+areas: {LK: }
+
+expected:                                 # the second reading
+  speed_limits: {rows: select count(*) from second_reading where state <> 'no_section'}
+
+sample:
+  against: the second reading of the same pages, by another program; tests/test_orders.py compares kilometers and lengths of every row
+  max_offset_m: 0
+  sql: select id, value, null::geometry from second_reading where id in ({ids})

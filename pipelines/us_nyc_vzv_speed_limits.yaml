@@ -1,0 +1,65 @@
+# Speed limits of all streets of New York City, from its transport department ("VZV Speed Limits"), updated monthly.
+# "Unless otherwise signed, all streets in New York City are governed by this 25 mph speed limit" (the dataset's own page). So 25 mph
+# where postvz_sg is NO is the city's default, set by law, and any limit where it is YES is taken as posted. The column has no description:
+# that YES means "signed" is read from its name and that sentence. Other limits with NO have an unknown basis.
+# The default stands also on roads it can hardly be true for, such as expressways and the bridges and tunnels of the Port Authority and the MTA.
+# Those rows keep it and get the flag default_doubtful (see `flags`): 1,080 rows, 71 km.
+# Rows with 0 (5,754 on 2026-12-22) have no limit and are left out, as are 4 rows without a line.
+id: us_nyc_vzv_speed_limits
+
+fetch:
+  method: file
+  files:
+    limits.geojson: "https://data.cityofnewyork.us/resource/5mad-ntua.geojson?$select=:id,the_geom,street,postvz_sl,postvz_sg&$order=:id&$limit=1000000"
+
+licence_evidence:
+  faq.html: {url: "https://www.nyc.gov/opendata/get-started/FAQs", says: ['There are no restrictions on the use of Open Data']}
+  dataset.json: {url: "https://data.cityofnewyork.us/api/views/5mad-ntua.json", says: ['Unless otherwise signed, all streets in New York City are governed by this 25 mph speed limit']}
+
+read: >-
+  with page as (select unnest(features) f from read_json('{dir}/limits.geojson', format='unstructured', maximum_object_size=400000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(":id" VARCHAR, street VARCHAR, postvz_sl VARCHAR, postvz_sg VARCHAR))[]'}))
+  select *, 2 * count(*) filter (signed = 'YES' and postvz_sl::double >= 40) over (partition by street) > count(*) filter (signed = 'YES') over (partition by street) as fast_name
+  from (select f.properties.":id" as id, f.properties.street as street, f.properties.postvz_sl as postvz_sl, upper(trim(f.properties.postvz_sg)) as signed,
+  case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from page where f.properties.postvz_sl::double > 0 and f.geometry::varchar <> 'null')
+
+columns:
+  source_record_id: id                    # row number of the city's portal; it can change with an update
+  road_name: nullif(trim(street), '')
+  direction: "'unknown'"
+  geometry: line
+
+flags:                                    # the city's default, where most signed rows of the same street have 40 mph or more, or the name says expressway,
+  # thruway or tunnel (not a service road, SR), or one of the bridges that are not the city's (they have no signed rows, and nothing else tells them apart)
+  default_doubtful: >-
+    signed = 'NO' and postvz_sl::double = 25 and (fast_name
+    or regexp_matches(upper(street), '\b(EXPRESSWAY|EXPWY|EP|THRUWAY|TUNNEL|TNNL)\b') and not regexp_matches(upper(street), '\bSR\b')
+    or regexp_matches(upper(street), '^(THROGS NECK|WHITESTONE|VERRAZZANO|GW|RFK|HENRY HUDSON|MARINE PARKWAY|CROSS BAY|BAYONNE|GOETHALS|OUTERBRIDGE)( \w+)* (BRIDGE|BR|CROSSING)\b'))
+
+extra:
+  signed: "case signed when 'YES' then 'yes' when 'NO' then 'no' end"
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: trim(postvz_sl)
+    basis: "case when signed = 'YES' then 'posted' when signed = 'NO' and postvz_sl::double = 25 then 'statutory_default' else 'unknown' end"
+    valid_range: [5, 85]
+
+areas: {US-NY: }
+
+expected:                                 # count of the live service on 2026-12-22, rows above 0, less the 4 without a line
+  speed_limits: {rows: select 135686}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: concat(chr(39), source_record_id, chr(39))
+      url: https://data.cityofnewyork.us/resource/5mad-ntua.geojson
+      params: {$where: ":id in ({ids})", $select: ":id,the_geom,postvz_sl"}
+  sql: >-
+    select f.properties.":id", f.properties.postvz_sl, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', format='unstructured', columns={features: 'STRUCT(geometry JSON, properties STRUCT(":id" VARCHAR, postvz_sl VARCHAR))[]'}))

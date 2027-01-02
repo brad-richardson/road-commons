@@ -1,0 +1,53 @@
+# Alaska, kind of surface of the roads in the state's inventory, from the transport department. The layer was last changed on 2021-10-15; most rows were collected in 2019.
+# Pavement_Desc, a free text, names the material on 38% of the km (asphalt, gravel, dirt, concrete, chipseal); elsewhere there is only paved or unpaved, and that is what the row says. "3" is Other: boardwalks and steel gratings.
+# About half of the km were read from aerial pictures ("Digitized From Imagery"), which `collected_by` says. The department's permission covers only its own rights, so left out are the rows from cities, boroughs and "Other" (collection source 7, 8 and 11), and those
+# whose comment names Google, Street View, Bing or Esri pictures or a list that a town sent in (CPRM).
+# Lane_Width, the sister layer, is not used: it does not say who collected its values.
+id: us_ak_akdot_road_surface
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services.arcgis.com/r4A0V7UzH9fcLVvv/arcgis/rest/services/Road_Surface/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/85eda5cf21ef4014b03d1819dd388869?f=json", says: ['permits users to access, download, copy, analyze, modify, and redistribute', 'including commercial use']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where coalesce((p->>'Collection_Source')::int, 0) not in (7, 8, 11) and not regexp_matches(coalesce(p->>'Edit_Comment', ''), 'google|street ?view|esri|world ?view|world imagery|bing|cprm', 'i')
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'Route_Name'), '')
+  route_id: p->>'Route_ID'
+  route_from: (p->>'From_MPT')::double
+  route_to: (p->>'To_MPT')::double
+  direction: "'unknown'"
+  length_source_m: (p->>'Seg_Length_Miles')::double * 1609.344
+  year: p->>'Collection_Year'
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "case when lower(trim(p->>'Pavement_Desc')) in ('gravel', 'dirt', 'asphalt', 'ashpalt', 'concrete', 'chipseal') then lower(trim(p->>'Pavement_Desc')) else p->>'Road_Surface' end", codes: {asphalt: asphalt, ashpalt: asphalt, gravel: gravel, dirt: dirt, concrete: concrete, chipseal: chipseal, '1': paved, '2': unpaved, '3': other}, one_value: false}
+    extra:
+      collected_by: "case (p->>'Collection_Source')::int when 1 then 'GPS' when 2 then 'design file' when 3 then 'Navstar' when 4 then 'Mandli' when 5 then 'digitized from imagery' when 6 then 'pavement management' when 9 then 'native corporation' when 10 then 'change order' when 12 then 'HPMS collector' when 13 then 'Fugro' end"
+      kind: nullif(trim(p->>'Pavement_Desc'), '')
+
+areas: {US-AK: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 25580, values: {surface: select 25580}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services.arcgis.com/r4A0V7UzH9fcLVvv/arcgis/rest/services/Road_Surface/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,Road_Surface,Pavement_Desc", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (case when lower(trim(p->>'Pavement_Desc')) in ('gravel', 'dirt', 'asphalt', 'ashpalt', 'concrete', 'chipseal') then lower(trim(p->>'Pavement_Desc')) else p->>'Road_Surface' end)), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

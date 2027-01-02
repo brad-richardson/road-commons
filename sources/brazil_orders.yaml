@@ -1,0 +1,59 @@
+# Tables annexed to decrees and laws of Brazilian states. There is no license: Article 8, IV of the copyright law (Lei 9.610/1998) leaves official texts out of copyright. The rule: SCHEMA.md, "Which licenses count", no. 4; the search: handback/p-brazil.md.
+- id: br_pr_decreto_9774_road_surface
+  name: 'Paraná, state road system (Sistema Rodoviário Estadual) 2024: surface and carriageways by section, annex of state decree 9.774 of 29 April 2025'
+  publisher: Governo do Estado do Paraná (decree); Departamento de Estradas de Rodagem do Paraná, DER/PR (annex)
+  region: 'Brazil, Paraná, state roads'
+  kind:
+  - road_attribute
+  landing_url: https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=exibir&codAto=358724&indice=1&totalRegistros=1&dt=5.4.2025.9.5.11.518
+  data_url: https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=abrirAnexo&codArquivoAnexado=75972
+  format: PDF with a table as text
+  license:
+    name: 'No license, but a law: Article 8, IV of Brazil''s copyright law (Lei 9.610/1998) leaves laws, decrees and other official acts out of copyright'
+    spdx: LicenseRef-BR-Lei-9610-1998-Art-8
+    url: https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-normaatualizada-pl.html
+    dataset_terms_url: https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=exibir&codAto=358724&indice=1&totalRegistros=1&dt=5.4.2025.9.5.11.518
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Estado do Paraná, Decreto nº 9.774, de 29 de abril de 2025 (Diário Oficial nº 11.892), annex: DER/PR, Sistema Rodoviário Estadual 2024'
+    share_alike: 'no'
+    other_conditions: 'Name the decree and its date. The page says "Este texto não substitui o publicado no Diário Oficial do Estado" [EN: this text does not replace the one in the state gazette]'
+    third_party: 'Pages 59 to 66 of the annex list federal roads "with base on" the federal department DNIT, and pages 89 and 90 are a map: neither is taken.'
+    evidence: >-
+      Lei 9.610/1998, Art. 8: "Não são objeto de proteção como direitos autorais de que trata esta Lei: [...] IV - os textos de tratados ou convenções, leis, decretos, regulamentos, decisões judiciais e demais atos oficiais"
+      [EN: not protected by copyright under this law are the texts of treaties or conventions, laws, decrees, regulations, court decisions and other official acts]. Annexes are not named in the article. The decree, Art. 1:
+      "Aprova o Sistema Rodoviário Estadual do ano de 2024 – S.R.E 2024, elaborado pela Departamento de Estradas de Rodagem do Paraná – DER/PR, segundo discriminações e conteúdo dos Anexos deste Decreto"
+      [EN: approves the state road system of 2024 [...] by the details and content of the annexes of this decree]. So the table is what the decree decides, and the state's law portal carries it with the decree.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: at the Chamber of Deputies (updated text in Portuguese) and in WIPO Lex''s English text of the law (wipolex/en/text/125393). planalto.gov.br gave no answer. The decree was read on the state''s law portal'
+  origin_of_values:
+    verdict: own
+    said: >-
+      Page 6 of the annex: "As informações foram obtidas a partir de levantamentos efetuados por técnicos" [EN: the information comes from surveys by staff] of the state's infrastructure office and of the road department since 2004, with GPS receivers.
+    url: https://www.legislacao.pr.gov.br/legislacao/pesquisarAto.do?action=abrirAnexo&codArquivoAnexado=75972
+    read_on: '2026-12-24'
+  geometry: linear_ref
+  fields: 'Rodovia, Tipo, Trecho (code), km inicial, km final, Extensão (km), Pista (S, D, NPV, EOP, EOD, PLA), De, Para, Jurisdição, SR, ER, Área de gestão, latitude and longitude of both ends, section shared with another road'
+  size:
+    rows: 1644
+    rows_how: 'sections kept of the 2,203 rows of the table, the same in two readings; 1,632 have a surface'
+    road_km: 12481
+    road_km_how: 'sum of the printed lengths of the rows with a surface, each stretch once: 11,052.8 km paved (445.2 of them dual, 77.2 being made dual) and 1,428.2 km unpaved; 163.9 km more are being paved and have none'
+  populated_pct: 98.7
+  updated: '2025-04-29'
+  cadence: 'a new decree every one to two years (2019, 2021, 2022 three times, 2023, 2025)'
+  coverage_notes: >-
+    State roads (PR, and PRC where they run in the corridor of a federal road), 11,628 km under the road department, 470 km run by federal concessions and 547 km handed to towns. Without federal roads, planned roads and town streets.
+  quality_notes: >-
+    Read by two programs, by places on the page and as lines of text; road, code, both kilometers, length and "pista" agree on all 2,203 rows, and kilometers and length fit on every row. The sums by kind are those the annex prints: one carriageway 9,676.6 km,
+    dual 297.5, unpaved 1,413.0, being paved 163.9, being made dual 77.2, under concession 344.3 and 125.6. For stretches of towns the annex prints 547.9 km and the rows give 546.9. Paved can be asphalt, concrete or stone; the kind is not said.
+    Coordinates of ends come from handheld GPS, "precisão relativamente baixa".
+    Page 7 says that WGS84 was chosen because it suits Google Earth, "que auxilia nas diversas análises dos trechos rodoviários" [EN: which helps in analyses of the sections]; no value is said to come from it.
+    The publisher does not say whether a row stands for one or both directions.
+  match_notes: No lines. The road number with the kilometer, and the coordinates of both ends, are the keys for a later join.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: the whole state network of Paraná by section, without lines'

@@ -1,0 +1,49 @@
+# Canton of Fribourg, mean daily traffic (TJM) on the cantonal roads and a few others, 2025, with the heavy vehicles. A value for every stretch; the page does not say which were counted, so the basis is `unknown`.
+id: ch_fr_trafic_journalier_moyen
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://maps.fr.ch/ags/rest/services/OpenData/Trafic_journalier_moyen/MapServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  iteminfo.json: {url: "https://maps.fr.ch/ags/rest/services/OpenData/Trafic_journalier_moyen/MapServer/info/iteminfo?f=json", says: ['Source : Etat de Fribourg']}
+  geoportal.html: {url: "https://www.fr.ch/dfin/sgeo/actualites/le-geoportail-de-letat-de-fribourg-pour-des-geodonnees-publiques-librement-accessibles", says: ['applications commerciales']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  route_id: nullif(trim(p->>'COMPTEUR_ID'), '')
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(p->>'TYPE_ROUTE_VALEUR'), '')
+  year: p->>'ANNEE_MESURE'
+  geometry: line
+
+tables:
+  traffic:
+    where: (p->>'TJM')::int > 0
+    unit: vehicles/day
+    basis: "'unknown'"
+    valid_range: [1, 200000]
+    value: "p->>'TJM'"
+    extra:
+      heavy_vehicles_per_day: nullif((p->>'TJM_LOURD')::int, 0)
+
+areas: {CH-FR: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 321}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://maps.fr.ch/ags/rest/services/OpenData/Trafic_journalier_moyen/MapServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,TJM", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (p->>'TJM')::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

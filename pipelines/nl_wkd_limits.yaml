@@ -1,0 +1,94 @@
+# Netherlands, Wegkenmerkendatabase (WKD), 1 December 2026: greatest height (sign C19), length (C17), weight (C21) and axle load (C20) as stretches of road. Rijkswaterstaat makes them from the signs of the national sign
+# register, the same signs as in nl_ndw_limit_signs: NO SECOND OPINION, do not add the two up. What this file adds is the stretch, and numbers that were read by hand from the pictures of the signs. How it is made: chapters 17 to 20 of
+# "Gebruikersinformatie Wegkenmerkendatabase WKD 1.5" (https://downloads.rijkswaterstaatdata.nl/wkd/Documentatie/) and https://docs.ndw.nu/handleidingen/wkd/wkd_hoogtebeperkingen/
+#
+# Its numbers are ROUNDED TO ONE DECIMAL, mostly up: 2.75 m on the sign is 2.8 m here, 5 cm too much. So each row is compared with the signs of its kind on the same section in the register's own file, not more than 25 m from the
+# stretch. Where one of them has a number that differs by rounding alone (81 rows), `extra.number_on_sign` has the sign's number, with the flag `rounded_by_publisher`; limit_value stays what the road file says. Nothing else is taken from there.
+id: nl_wkd_limits
+
+fetch:
+  method: file
+  files:
+    height.zip: https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Hoogtebeperkingen/01-12-2026.zip
+    weight.zip: https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Lastbeperkingen/01-12-2026.zip
+    axle_weight.zip: https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Aslastbeperkingen/01-12-2026.zip
+    length.zip: https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Lengtebeperkingen/01-12-2026.zip
+    signs.csv.gz: https://opendata.ndw.nu/verkeersborden_actueel_beeld.csv.gz   # the register, as in nl_ndw_limit_signs: only to compare with
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  own_register.xml: {url: "https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/5433f0c8-3e2f-4c49-9f52-bb4383347951", says: ['Geen gebruiksbeperkingen', 'Geen beperkingen', 'publicdomain/mark/1.0', 'WKD Geopackage bestanden', 'Hoogtebeperkingen (maandelijks)', 'Aslastbeperkingen (maandelijks)', 'Lastbeperkingen (maandelijks)', 'Lengtebeperkingen (maandelijks']}
+  terms.html: {url: "https://docs.ndw.nu/algemeen/data-gebruiksvoorwaarden/", says: ['Creative Commons Zero (CC0 1.0) licentie', 'zowel voor commerciële als niet-commerciële', 'Bronvermelding is niet verplicht']}   # the register
+
+read: >-
+  with signs as (select id, roadSectionId as section, case rvvCode when 'C17' then 'length' when 'C18' then 'width' when 'C19' then 'height' when 'C20' then 'axle_weight' else 'weight' end as kind, blackCode as said,
+  try_cast(replace(blackCode, ',', '.') as double) as number, ST_Point(rdX::double, rdY::double) as place from read_csv('{dir}/signs.csv.gz', header = true, all_varchar = true)
+  where rvvCode in ('C17', 'C18', 'C19', 'C20', 'C21') and status = 'PLACED' and coalesce(zoneCode, '') <> 'ZE'),
+  stretches as (select *, kind || ':' || WVK_ID || ':' || VAN || '-' || TOT as record_id, BEP_WAARDE::double as number from (
+  select 'height' as kind, * from st_read('/vsizip/{dir}/height.zip/01-12-2026/WKD_HOOGTEBPV2.gpkg') union all by name
+  select 'weight' as kind, * from st_read('/vsizip/{dir}/weight.zip/01-12-2026/WKD_LASTBPV2.gpkg') union all by name
+  select 'axle_weight' as kind, * from st_read('/vsizip/{dir}/axle_weight.zip/01-12-2026/WKD_ASLASTBPV2.gpkg') union all by name
+  select 'length' as kind, * from st_read('/vsizip/{dir}/length.zip/01-12-2026/WKD_LENGTEBPV2.gpkg'))),
+  beside as (select s.record_id, bool_or(n.kind = s.kind and n.number = s.number) as equal,
+  list({'id': n.id, 'said': n.said, 'number': n.number} order by n.id) filter (n.kind = s.kind and ST_Distance(s.geom, n.place) <= 25) as own,
+  list(distinct n.kind order by n.kind) filter (n.kind <> s.kind and n.number = s.number and ST_Distance(s.geom, n.place) <= 25) as elsewhere
+  from stretches s join signs n on n.section = s.WVK_ID::varchar and n.number is not null group by 1),
+  rounded as (select record_id, list_filter(own, lambda o: abs(o.number - number) < 0.0501) as exact from beside join stretches using (record_id) where not equal)
+  select s.*, ST_Transform(s.geom, 'EPSG:28992', 'EPSG:4326') as line, equal, own, coalesce(elsewhere, []) as elsewhere, case when len(list_distinct(list_transform(exact, lambda o: o.number))) = 1 then exact[1] end as sign
+  from stretches s left join beside using (record_id) left join rounded using (record_id)
+
+columns:
+  source_record_id: record_id             # kind, road section, metres along it; the file's own `id` counts its rows and changes with the edition
+  route_id: WVK_ID::varchar               # section of the national road network (NWB), as in nl_ndw_limit_signs and nl_wkd_maximumsnelheden
+  route_from: VAN                         # metres along the section
+  route_to: TOT
+  direction: "'unknown'"                  # the side of the sign was used in making the file, but is not in it
+  length_source_m: TOT - VAN
+  year: "2026"                           # the monthly edition, 01-12-2026 in the publisher's file names
+  geometry: line
+
+tables:
+  restrictions:
+    signs_compared: {places: 8, equal: 8, note: "Of 13 suspicious numbers whose sign was seen, 10 were right, 1 had lost a digit and 2 belonged to a sign of another kind."}
+    where: "true"
+    columns:
+      kind: kind
+      limit_original: BEP_WAARDE          # "de beperkingswaarde (in meters of ton) die weergegeven is op het relevante bord of is afgeleid van relevante borden"
+      limit_value: number
+      limit_unit: case when kind in ('height', 'length') then 'm' else 't' end
+      weight_meaning: case when kind like '%weight' then 'actual' end   # C21 and C20, as in nl_ndw_limit_signs
+      vehicles_original: case kind when 'length' then 'vehicles and combinations of vehicles' when 'weight' then 'vehicles or combinations of vehicles' end
+      basis: "'posted'"
+      drawn_at: "'stretch'"
+    extra:
+      sign: right(BRON, 3)                # "verkeersbord C19"
+      sign_register_version: strftime(V_VRKSBRD at time zone 'Europe/Amsterdam', '%Y-%m-%d')   # "welke versie van het verkeersbordenbestand is gebruikt"; it differs from row to row, and some (1899, 1951) cannot be
+      valid_from_day: strftime(BEGINDAT at time zone 'Europe/Amsterdam', '%Y-%m-%d')  # "de eerste datum waarop het wegkenmerk geldig is": from 2021 on, so not the day the sign was put up
+      source_code: BRON_ID                # 2715 or 2716, explained nowhere
+      number_on_sign: sign.said           # as the register has it, only where it differs from limit_value by rounding
+      sign_id: sign.id                    # source_record_id in nl_ndw_limit_signs
+      kind_on_signs: case when not equal and sign is null and len(elsewhere) > 0 then array_to_string(elsewhere, ', ') end
+
+flags:
+  a_place_not_a_stretch: TOT - VAN <= 1   # where only one sign was found, the "stretch" is a metre or less
+  rounded_by_publisher: sign is not null  # the sign's number is in extra.number_on_sign
+  number_of_another_kind: coalesce(not equal and sign is null and len(elsewhere) > 0, false)      # beside the stretch the number stands only on a sign of another kind
+  tenth_on_sign: "coalesce(len(list_filter(own, lambda o: abs(o.number * 10 - number) < 0.001)) > 0, false)"  # a sign of this kind beside the stretch says a tenth: 15 t here and on one sign, 1.5 t on another
+  signs_have_another_number: coalesce(not equal and sign is null and len(elsewhere) = 0 and len(own) > 0, false)
+
+areas: {NL: }
+
+expected: {restrictions: {rows: select 8526}}   # counted with Python's sqlite3: 2,786 heights, 1,887 weights, 2,346 axle loads, 1,507 lengths
+
+sample:
+  against: the same edition in the publisher's shapefiles, downloaded for this
+  max_offset_m: 0.1
+  requests:                               # {name} is the downloaded zip, without an ending that GDAL knows, so GDAL needs braces of its own around it
+    height: {key: source_record_id, params: {}, url: "https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Shape/Hoogtebeperkingen/01-12-2026.zip"}
+    weight: {key: source_record_id, params: {}, url: "https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Shape/Lastbeperkingen/01-12-2026.zip"}
+    axle_weight: {key: source_record_id, params: {}, url: "https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Shape/Aslastbeperkingen/01-12-2026.zip"}
+    length: {key: source_record_id, params: {}, url: "https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Shape/Lengtebeperkingen/01-12-2026.zip"}
+  sql: >-
+    select kind || ':' || WVK_ID::bigint || ':' || VAN::int || '-' || TOT::int, concat_ws(' ', kind, BEP_WAARDE, case when kind in ('height', 'length') then 'm' else 't' end), ST_Transform(geom, 'EPSG:28992', 'EPSG:4326') from (
+    select 'height' as kind, * from st_read('/vsizip/{{height}}/01-12-2026/WKD_HOOGTEBPV2.shp') union all by name select 'weight' as kind, * from st_read('/vsizip/{{weight}}/01-12-2026/WKD_LASTBPV2.shp') union all by name
+    select 'axle_weight' as kind, * from st_read('/vsizip/{{axle_weight}}/01-12-2026/WKD_ASLASTBPV2.shp') union all by name select 'length' as kind, * from st_read('/vsizip/{{length}}/01-12-2026/WKD_LENGTEBPV2.shp'))
+    where kind || ':' || WVK_ID::bigint || ':' || VAN::int || '-' || TOT::int in ({ids})

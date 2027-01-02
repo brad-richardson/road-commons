@@ -1,0 +1,222 @@
+# HPMS of earlier years for the road itself, in the states whose HPMS 2025 is emptier (compared in handback/us-attributes-2.md).
+- id: us_fhwa_hpms_2024_attributes
+  name: HPMS Spatial All Sections 2024, road attributes
+  publisher: Federal Highway Administration (FHWA)
+  region: 'United States: Arkansas, Arizona, Idaho, Maryland, Tennessee, West Virginia'
+  kind:
+  - road_attribute
+  landing_url: https://data.transportation.gov/d/42um-tgh5
+  data_url: https://data.transportation.gov/resource/42um-tgh5.json
+  format: socrata_api, geojson
+  license:
+    name: Public Domain U.S. Government
+    url: https://www.usa.gov/government-works
+    redistribute: 'yes'
+    attribution: 'U.S. Department of Transportation, Federal Highway Administration, Office of Highway Policy Information: 2024 Highway Performance Monitoring System (HPMS)'
+    evidence: 'Dataset record at the publisher (api/views/42um-tgh5.json), read 2026-12-23: licence "Public Domain U.S. Government" (USGOV_WORKS). The publisher''s README for the 2024 data: "All data contained in the described file are in the public domain" and "citation as to source is required".'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: 'The README asks for a credit, so it is given.'
+    third_party: 'The rows are submitted by the states; the federal record''s label covers the whole file and no state terms are mentioned.'
+    read_on: '2026-12-23'
+    spdx: LicenseRef-US-Government-Work
+    dataset_terms_url: https://data.transportation.gov/d/42um-tgh5
+    how: publisher's dataset record
+  geometry: line
+  fields: the same as in us_fhwa_hpms_2025_attributes
+  size:
+    rows: 1195838
+    rows_how: converted rows with at least one value
+    road_km_by_attribute: {lanes: 250615, lanes_one_direction: 57645, surface: 260147, iri: 90622, access_control: 351000, lane_width: 29296, median: 30016, median_width: 8942, shoulder: 64383, shoulder_width_right: 29392, shoulder_width_left: 25891}
+    road_km_without_one_value: {lanes: 157564, lanes_one_direction: 57645, surface: 246680, iri: 90622, access_control: 351000, lane_width: 15365, median: 22238, median_width: 8942, shoulder: 64383, shoulder_width_right: 29392, shoulder_width_left: 25239}
+    road_km_how: section lengths, one side of the road, without unbuilt roads
+  populated_pct: 100.0
+  updated: '2024'
+  cadence: yearly
+  coverage_notes: "Only the six states where 2024 has far more than 2025: surface in Arkansas, West Virginia and Arizona, lanes in Maryland, Tennessee and Idaho."
+  quality_notes: "As in us_fhwa_hpms_2025_attributes. Use 2025 where it has a value. In Maryland the lanes of one direction are all the lanes there are on 51 km of two-way roads; ours are empty there."
+  match_notes: "The same rows as us_fhwa_hpms_2024 (limits)."
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: medium
+    reason: Public domain; fills what 2025 leaves empty in six states.
+- id: us_fhwa_hpms_2022
+  name: HPMS 2022, full state layers, speed limits
+  publisher: Federal Highway Administration (FHWA)
+  region: 'United States: Arizona, Louisiana, North Carolina, Oklahoma, West Virginia'
+  kind:
+  - speed_limit
+  landing_url: https://data.transportation.gov/d/fsfq-kawt
+  data_url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_OK_2022/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Public Domain U.S. Government
+    url: https://www.usa.gov/government-works
+    redistribute: 'yes'
+    attribution: 'U.S. Department of Transportation, Federal Highway Administration, Office of Highway Policy Information: 2022 Highway Performance Monitoring System (HPMS)'
+    evidence: 'The layers on geo.dot.gov have no license text of their own. The same values are published by the same office as "HPMS Roadway Events Data 2022" (api/views/fsfq-kawt.json), read 2026-12-23: licence "Public Domain U.S. Government" (USGOV_WORKS). README of the office''s HPMS archive on GitHub: "Public Domain U.S. Government" for "HPMS related Python script and dataset metadata".'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: 'The README of the 2024 data asks for a credit, so it is given here too.'
+    third_party: 'The rows are submitted by the states; the federal record''s label covers the whole file and no state terms are mentioned.'
+    read_on: '2026-12-23'
+    spdx: LicenseRef-US-Government-Work
+    dataset_terms_url: https://data.transportation.gov/d/fsfq-kawt
+    how: publisher's dataset record
+  geometry: line
+  fields: speed_limit (mph), f_system, facility_type, routeid, beginpoint, endpoint (miles)
+  size:
+    rows: 951151
+    rows_how: converted rows with at least one value
+    road_km: 233147
+    road_km_how: section lengths, one side of the road, without unbuilt roads
+  populated_pct: 100.0
+  updated: '2022'
+  cadence: yearly
+  coverage_notes: "Only the five states that had more limits in 2022 than in 2024 and 2025 and whose own open files do not have them."
+  quality_notes: "Limits of 2022: some have changed since. Use HPMS 2025, then 2024, where they have a value; a release holds only the rest. The file does not say whether a limit is on a sign or follows from the law, so the basis is unknown. The flag may_be_general_limit marks the values that the law gives a road where nobody set another one: 35 and 55 mph in North Carolina (75,090 of the 91,630 km that no later year has), 55, 65 and 70 in Louisiana (21,133 of 22,354 km), 55 on county roads in Oklahoma (331 of 16,642 km), 25 in districts and 65 elsewhere in Arizona (6,887 of 20,093 km), 25 and 55 in West Virginia (513 of 1,042 km). rst/us_general_limits.csv has the laws. North Carolina's own metadata for the same limits says that they come from traffic ordinances, and that the limit is 35 in towns and 55 outside where there is none; the file does not say which are which. In Louisiana all but 4 km of the 998 km of ramps have 55, also beside Interstates with 70 or 75, which looks filled in (flag suspected_class_default). In Oklahoma 65 mph stands on most state highways of the smaller classes; the law names no number there, the state sets each limit."
+  match_notes: "routeid, beginpoint and endpoint (miles) as the state used them in 2022."
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: high
+    reason: Public domain; fills what later years leave empty in five states.
+- id: us_fhwa_hpms_2022_attributes
+  name: HPMS 2022, full state layers, road attributes
+  publisher: Federal Highway Administration (FHWA)
+  region: 'United States: Arizona, Michigan, North Dakota, Oklahoma'
+  kind:
+  - road_attribute
+  landing_url: https://data.transportation.gov/d/fsfq-kawt
+  data_url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_OK_2022/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Public Domain U.S. Government
+    url: https://www.usa.gov/government-works
+    redistribute: 'yes'
+    attribution: 'U.S. Department of Transportation, Federal Highway Administration, Office of Highway Policy Information: 2022 Highway Performance Monitoring System (HPMS)'
+    evidence: 'The layers on geo.dot.gov have no license text of their own. The same values are published by the same office as "HPMS Roadway Events Data 2022" (api/views/fsfq-kawt.json), read 2026-12-23: licence "Public Domain U.S. Government" (USGOV_WORKS). README of the office''s HPMS archive on GitHub: "Public Domain U.S. Government" for "HPMS related Python script and dataset metadata".'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: 'The README of the 2024 data asks for a credit, so it is given here too.'
+    third_party: 'The rows are submitted by the states; the federal record''s label covers the whole file and no state terms are mentioned.'
+    read_on: '2026-12-23'
+    spdx: LicenseRef-US-Government-Work
+    dataset_terms_url: https://data.transportation.gov/d/fsfq-kawt
+    how: publisher's dataset record
+  geometry: line
+  fields: the same as in us_fhwa_hpms_2025_attributes
+  size:
+    rows: 922643
+    rows_how: converted rows with at least one value
+    road_km_by_attribute: {lanes: 448380, lanes_one_direction: 189377, surface: 342450, iri: 53076, access_control: 119678, lane_width: 48382, median: 211101, median_width: 13981, shoulder: 232265, shoulder_width_right: 45416, shoulder_width_left: 37307}
+    road_km_without_one_value: {lanes: 123610, lanes_one_direction: 55670, surface: 342450, iri: 53076, access_control: 119678, lane_width: 44379, median: 40134, median_width: 13981, shoulder: 103365, shoulder_width_right: 44544, shoulder_width_left: 37307}
+    road_km_how: section lengths, one side of the road, without unbuilt roads
+  populated_pct: 100.0
+  updated: '2022'
+  cadence: yearly
+  coverage_notes: "Only the four states with far more surface in 2022 than in 2024 and 2025."
+  quality_notes: "As in us_fhwa_hpms_2025_attributes. Use 2025 where it has a value. Oklahoma has the total in the lanes of one direction on 180,380 km of two-way roads, nearly all of them, so ours are empty there. It says of 1,166 of 1,501 km of its Interstates of four lanes or more, and of 1,502 km for their other side, that they have no median; ours is empty there. The same on 755 km of its other roads with full control of access, and on 80 km in Michigan, has the flag median_doubtful."
+  match_notes: "routeid, beginpoint and endpoint (miles) as the state used them in 2022."
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: medium
+    reason: Public domain; fills what later years leave empty in four states.
+- id: us_fhwa_hpms_2023_attributes
+  name: HPMS 2023, full state layers, road attributes
+  publisher: Federal Highway Administration (FHWA)
+  region: 'United States: Minnesota'
+  kind:
+  - road_attribute
+  landing_url: https://data.transportation.gov/d/8gz6-23ex
+  data_url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_MN_2023/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Public Domain U.S. Government
+    url: https://www.usa.gov/government-works
+    redistribute: 'yes'
+    attribution: 'U.S. Department of Transportation, Federal Highway Administration, Office of Highway Policy Information: 2023 Highway Performance Monitoring System (HPMS)'
+    evidence: 'The layers on geo.dot.gov have no license text of their own. The same values are published by the same office as "HPMS Roadway Events Data 2023" (api/views/8gz6-23ex.json), read 2026-12-23: licence "Public Domain U.S. Government" (USGOV_WORKS). README of the office''s HPMS archive on GitHub: "Public Domain U.S. Government" for "HPMS related Python script and dataset metadata".'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: 'The README of the 2024 data asks for a credit, so it is given here too.'
+    third_party: 'The rows are submitted by the states; the federal record''s label covers the whole file and no state terms are mentioned.'
+    read_on: '2026-12-23'
+    spdx: LicenseRef-US-Government-Work
+    dataset_terms_url: https://data.transportation.gov/d/8gz6-23ex
+    how: publisher's dataset record
+  geometry: line
+  fields: the same as in us_fhwa_hpms_2025_attributes
+  size:
+    rows: 340413
+    rows_how: converted rows with at least one value
+    road_km: 242383
+    road_km_how: section lengths, one side of the road, without unbuilt roads
+  populated_pct: 100.0
+  updated: '2023'
+  cadence: yearly
+  coverage_notes: "Only Minnesota was looked at. Its surfaces seem to be more than in 2025 (37,394 km against 20,132) because 2023 has a row for the other side of 17,277 km of divided or two-way roads; on one side they are 20,117 km. All of the year adds 471 km, 56 km of it with a surface."
+  quality_notes: "As in us_fhwa_hpms_2025_attributes. Use 2025 where it has a value."
+  match_notes: "routeid, beginpoint and endpoint (miles) as the state used them in 2023."
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: low
+    reason: Not converted for release. Whatever Minnesota gave in 2023 it gave in 2025 as well.
+- id: us_fhwa_hpms_2016_attributes
+  name: 2016 HPMS - Dynamically Segmented, surface and lanes
+  publisher: Federal Highway Administration (FHWA)
+  region: 'United States: Georgia, Illinois, Kansas, Nebraska, New Mexico'
+  kind:
+  - road_attribute
+  landing_url: https://data.transportation.gov/d/buwj-ggyf
+  data_url: https://data.transportation.gov/resource/buwj-ggyf.json
+  format: socrata_api, geojson
+  license:
+    name: Public Domain U.S. Government
+    url: https://www.usa.gov/government-works
+    redistribute: 'yes'
+    attribution: 'U.S. Department of Transportation, Federal Highway Administration, Office of Highway Policy Information: 2016 Highway Performance Monitoring System (HPMS)'
+    evidence: 'Dataset record at the publisher (api/views/buwj-ggyf.json), read 2026-12-23: licence "Public Domain U.S. Government" (USGOV_WORKS, terms link https://www.usa.gov/government-works), Rights "public", publisher Federal Highway Administration.'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: 'The record asks for no credit; the README of later years does, so it is given.'
+    third_party: 'The rows are submitted by the states; the federal record''s label covers the whole file and no state terms are mentioned.'
+    read_on: '2026-12-23'
+    spdx: LicenseRef-US-Government-Work
+    dataset_terms_url: https://data.transportation.gov/d/buwj-ggyf
+    how: publisher's dataset record
+  geometry: line
+  fields: taken are surface_ty and through_la, with facility_t, f_system, ownership, urban_code and route_id with begin_poin and end_point (miles). 0 stands for not reported. The file also has limits, medians, shoulders and roughness, which are not taken.
+  size:
+    rows: 1620679
+    rows_how: converted rows, all with a surface or lanes; 19,719 more have no line
+    road_km: 551541
+    road_km_how: section lengths, one side of the road, without unbuilt roads; 292,029 km have a surface
+  updated: '2016'
+  cadence: yearly
+  coverage_notes: "Only five states that reported far more in 2016 than in 2024 and 2025."
+  quality_notes: "Ten years old: gravel roads may have been paved since, and lanes added. Every row has the flag older_than_five_years. Use any later year that has a value; a release holds only the rest."
+  match_notes: "route_id and milepoints as the states used them in 2016; many states have changed theirs since."
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: medium
+    reason: Public domain; the only open surface for many main roads of these states.

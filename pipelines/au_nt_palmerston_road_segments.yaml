@@ -1,0 +1,49 @@
+# Palmerston, Northern Territory, surface and width of the city's road segments. The roads of the territory in the same layer have neither, so they are not here. Most widths are whole meters. "Spray seal with asphalt cul de sac" is given as chip seal, the greater part.
+id: au_nt_palmerston_road_segments
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services-ap1.arcgis.com/PjwIgmNDvkMlgeWY/arcgis/rest/services/Roads/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/857e65b1c37b465f83d4ade41e426c00?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where nullif(trim(p->>'MATERIAL'), '') is not null or (p->>'WIDTH')::double > 0
+
+columns:
+  source_record_id: p->>'FID'
+  road_name: nullif(trim(p->>'ROAD_LABEL'), '')
+  route_id: nullif(trim(p->>'ASSET_ID'), '')
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(p->>'HIERARCHY'), '')
+  length_source_m: (p->>'LENGTH')::double
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "lower(nullif(trim(p->>'MATERIAL'), ''))", codes: {asphalt: asphalt, aspalt work: asphalt, ashpalt: asphalt, spray seal: chipseal, spray seal with asphalt cul de sac: chipseal, "concrete, stencilled/aggregate": concrete, concrete pavers: paving_stones}}
+      carriageway_width_m: {value: "nullif((p->>'WIDTH')::double, 0)", unit: m, valid_range: [2, 40]}
+    extra:
+      place: nullif(trim(p->>'LOCATION_D'), '')
+      suburb: nullif(trim(p->>'SUBURB'), '')
+      owner: nullif(trim(p->>'OWNER'), '')
+
+areas: {AU-NT: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 1832, values: {surface: select 1825, carriageway_width_m: select 1830}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services-ap1.arcgis.com/PjwIgmNDvkMlgeWY/arcgis/rest/services/Roads/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "FID,MATERIAL,WIDTH", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'FID', concat_ws('; ', 'surface=' || (lower(nullif(trim(p->>'MATERIAL'), ''))), 'carriageway_width=' || (nullif((p->>'WIDTH')::double, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

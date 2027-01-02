@@ -1,0 +1,70 @@
+# Russia, Novgorod region: the limits of weight, axle load and width at 106 bridges on regional roads, by the order of the regional government no. 214-рг of 2024-03-29: signs 3.11 (weight), 3.12 (axle load) and
+# 3.14 (width). The speed limits of the same order are in ru_novgorod_bridge_speed_limits, whose first comment has the law, the reading of the PDF and what is missing.
+#
+# THE ORDER HAS ENDED: it held from 2024-05-01 to 2026-05-01, which valid_from and valid_to say. Two signs for the least distance between vehicles (3.16) are left out.
+id: ru_novgorod_bridge_weight_limits
+geometry: none
+converter: rst.orders
+
+fetch:
+  method: file
+  files:
+    order_214.pdf: https://mintrans.novreg.ru/upload/iblock/330/hx4tbyleoikvk9v1fpakhyne0axibnd1/29.03.2024%20%E2%84%96%20214-%D1%80%D0%B3.pdf
+
+licence_evidence:                         # the law, not a license
+  civil_code_1259.html: {url: "https://legalacts.ru/kodeks/GK-RF-chast-4/razdel-vii/glava-70/statja-1259/", says: ['Не являются объектами авторских прав', 'официальные документы государственных органов и органов местного самоуправления муниципальных образований, в том числе законы, другие нормативные акты']}
+
+orders:
+  table: ru_novgorod_214_2024
+  of: limits
+  pdf:
+    order_214.pdf: 05aa58877c2c87d733650d067ce2e52c8be4e1cd97443f6064ad7565f92bc488
+
+read: select 1 as nothing                 # the converter puts the rows here
+
+columns:
+  source_record_id: id
+  road_name: road
+  route_from: km
+  route_to: km
+  direction: "'unknown'"
+  year: "2024"
+
+extra:
+  bridge_number: number
+  bridge_over: obstacle
+  bridge_km: post
+  district: district
+  sign: sign
+  sign_name: sign_name
+  other_signs: other_signs
+  order: '"order"'
+  order_date: order_date
+  page: page
+
+flags:
+  order_ended: "true"
+
+tables:
+  restrictions:
+    signs_compared: {places: 0, equal: 0}
+    where: state in ('weight', 'axle_weight', 'width')
+    columns:
+      kind: state
+      limit_original: '"limit"'
+      limit_unit: case when state = 'width' then 'm' else 't' end
+      weight_meaning: case when state <> 'width' then 'actual' end   # the traffic rules on 3.11 and 3.12 speak of the actual mass ("фактическая масса")
+      basis: "'ordered'"
+      drawn_at: "'structure'"             # the kilometer is that of the bridge
+      valid_from: "'2024-05-01'"
+      valid_to: "'2026-05-01'"
+
+areas: {RU-NGR: }
+
+expected:                                 # the second reading
+  restrictions: {rows: "select count(*) from second_reading where state in ('weight', 'axle_weight', 'width')"}
+
+sample:
+  against: the second reading of the same pages, by another program
+  max_offset_m: 0
+  sql: select id, concat_ws(' ', state, value, case when state = 'width' then 'm' else 't' end), null::geometry from second_reading where id in ({ids})

@@ -1,0 +1,48 @@
+# Oxford County, Ontario, newest mean daily traffic (AADT) at 192 points on the county roads, counted in turns of two years ("2026/2027"); the year is the first of the two. Older turns, back to 2006, are left in the raw file.
+id: ca_on_oxford_county_traffic
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://public.oxfordcounty.ca/gis/rest/services/OpenData/OXFORD_OpenData/MapServer/18
+      columns: OBJECTID,ID,LOCATION,LOCATION_DESCRIPTION,AADT,YEAR,AADT_1,YEAR_1,AADT_2,YEAR_2,AADT_3,YEAR_3,AADT_4,YEAR_4,AADT_5,YEAR_5,AADT_6,YEAR_6,AADT_7,YEAR_7,AADT_8,YEAR_8,AADT_9,YEAR_9,AADT_10,YEAR_10
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/937d10fb789a4543bc4754aedfacf105?f=json", says: ['Open Government Licence- County of Oxford']}
+  licence.pdf: {url: "https://webresources.oxfordcounty.ca/documents/mapping/OpenGovernmentLicence-OxfordCounty.pdf", says: ['including for commercial purposes']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'LOCATION_DESCRIPTION'), '')
+  route_id: nullif(trim(p->>'LOCATION'), '')
+  direction: "'unknown'"
+  year: "case when (p->>'AADT_8')::int > 0 then left(p->>'YEAR_8', 4) when (p->>'AADT_7')::int > 0 then left(p->>'YEAR_7', 4) when (p->>'AADT_6')::int > 0 then left(p->>'YEAR_6', 4) when (p->>'AADT_5')::int > 0 then left(p->>'YEAR_5', 4) when (p->>'AADT_4')::int > 0 then left(p->>'YEAR_4', 4) when (p->>'AADT_3')::int > 0 then left(p->>'YEAR_3', 4) when (p->>'AADT_2')::int > 0 then left(p->>'YEAR_2', 4) when (p->>'AADT_1')::int > 0 then left(p->>'YEAR_1', 4) when (p->>'AADT')::int > 0 then p->>'YEAR' end"
+  geometry: line
+
+tables:
+  traffic:
+    where: "coalesce(nullif((p->>'AADT_8')::int, 0), nullif((p->>'AADT_7')::int, 0), nullif((p->>'AADT_6')::int, 0), nullif((p->>'AADT_5')::int, 0), nullif((p->>'AADT_4')::int, 0), nullif((p->>'AADT_3')::int, 0), nullif((p->>'AADT_2')::int, 0), nullif((p->>'AADT_1')::int, 0), nullif((p->>'AADT')::int, 0)) > 0"
+    unit: vehicles/day
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    value: "coalesce(nullif((p->>'AADT_8')::int, 0), nullif((p->>'AADT_7')::int, 0), nullif((p->>'AADT_6')::int, 0), nullif((p->>'AADT_5')::int, 0), nullif((p->>'AADT_4')::int, 0), nullif((p->>'AADT_3')::int, 0), nullif((p->>'AADT_2')::int, 0), nullif((p->>'AADT_1')::int, 0), nullif((p->>'AADT')::int, 0))::varchar"
+
+areas: {CA-ON: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 192}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://public.oxfordcounty.ca/gis/rest/services/OpenData/OXFORD_OpenData/MapServer/18/query", params: {objectIds: "{ids}", outFields: "OBJECTID,AADT,YEAR,AADT_8,AADT_7,AADT_6,AADT_5,AADT_4,AADT_3,AADT_2,AADT_1", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (coalesce(nullif((p->>'AADT_8')::int, 0), nullif((p->>'AADT_7')::int, 0), nullif((p->>'AADT_6')::int, 0), nullif((p->>'AADT_5')::int, 0), nullif((p->>'AADT_4')::int, 0), nullif((p->>'AADT_3')::int, 0), nullif((p->>'AADT_2')::int, 0), nullif((p->>'AADT_1')::int, 0), nullif((p->>'AADT')::int, 0))::varchar)::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

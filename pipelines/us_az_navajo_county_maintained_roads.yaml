@@ -1,0 +1,44 @@
+# Navajo County, Arizona, surface of the roads that the county maintains: asphalt, chip seal, graded (taken as unpaved) and millings (ground-up old asphalt, `other`). The codes are explained in the layer's own list.
+id: us_az_navajo_county_maintained_roads
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services.arcgis.com/cghC2lEIpJ2TRrs5/arcgis/rest/services/MaintainedRoadsGeneral/FeatureServer/1
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/bc7e108e578a4d0a8e98904d33214669?f=json", says: ['Creative Commons Attribution 4.0 International License (CC BY 4.0)']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'Surface' in ('AC', 'CS', 'GD', 'ML')
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'Name'), '')
+  direction: "'unknown'"
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'Surface'", codes: {AC: asphalt, CS: chipseal, GD: unpaved, ML: other}, one_value: false}
+    extra:
+      from_road: nullif(trim(p->>'FromRoad'), '')
+      to_road: nullif(trim(p->>'ToRoad'), '')
+
+areas: {US-AZ: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 1211, values: {surface: select 1211}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services.arcgis.com/cghC2lEIpJ2TRrs5/arcgis/rest/services/MaintainedRoadsGeneral/FeatureServer/1/query", params: {objectIds: "{ids}", outFields: "OBJECTID,Surface", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (p->>'Surface')), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

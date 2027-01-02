@@ -1,0 +1,72 @@
+# Spokane County, Washington, public roads of the county and its towns from the county's road log: surface, lanes and pavement width. Private and projected roads (3,543 of 9,941 rows) are left out: nearly all of them say 2 lanes and "unimproved".
+id: us_spokane_county_wa_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://gismo.spokanecounty.org/arcgis/rest/services/OpenData/Transportation/MapServer/0
+      columns: RoadlogID,RoadNumber,RoadName,BeginMP,EndMP,JurDesc,FFC,FFCDesc,Primitive,ThruLanes,ThruLaneSurface,Surface,ADTSource,ADT,ADTYear,PavementWidth,OperationalWidth,CrossSectionWidth
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/be28331d99c146bfb568833480d3b9c3?f=json", says: ['CC-BY']}
+
+read: >-
+  select p->>'OBJECTID' as object_id, p->>'RoadNumber' as number, nullif(trim(p->>'RoadName'), '') as name, (p->>'BeginMP')::double as begin_mp, (p->>'EndMP')::double as end_mp, p->>'JurDesc' as jurisdiction,
+  p->>'FFC' as ffc, p->>'FFCDesc' as class, p->>'Primitive' as primitive, nullif(p->>'ThruLanes', '0') as lanes, nullif(trim(p->>'ThruLaneSurface'), '') as surface, nullif((p->>'PavementWidth')::double, 0) as width,
+  nullif((p->>'OperationalWidth')::double, 0) as operational_width, p->>'ADT' as adt, p->>'ADTYear' as adt_year, p->>'ADTSource' as adt_source, ST_Force2D(ST_GeomFromGeoJSON(g)) as line
+  from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+  where (g->'coordinates'->0) is not null and p->>'JurDesc' in ('County', 'City/municipal', 'County, non-County Road')
+
+columns:
+  source_record_id: object_id
+  county: "'53063'"
+  road_name: name
+  route_id: number
+  route_from: begin_mp
+  route_to: end_mp
+  functional_class: >-
+    case when class like '%Principal Arterial%' then 'other_principal_arterial' when class like '%Minor Arterial%' then 'minor_arterial' when class like '%Major Collector%' then 'major_collector'
+    when class like '%Minor Collector%' then 'minor_collector' when class like '%Local Access%' then 'local' end
+  functional_class_original: class
+  geometry: line
+
+flags:
+  unit_unclear: "coalesce(greatest(width, operational_width) > 0, false)"   # the county does not state the unit; read as feet
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: lanes, valid_range: [1, 16]}
+      surface:
+        value: surface
+        codes: {ACP: asphalt, HMA: asphalt, SAC: asphalt, BST: chipseal, PCC: concrete, GRV: gravel, GRD: dirt, UNI: unpaved}   # the layer's field Surface: BST low type bituminous surface-treated, GRD graded and drained, UNI unimproved
+      carriageway_width_m: {value: width, unit: ft, valid_range: [8, 150]}    # field PavementWidth
+    extra:
+      jurisdiction: jurisdiction
+      primitive: primitive
+      operational_width_ft: operational_width
+      adt: adt
+      adt_year: adt_year
+      adt_source: adt_source
+
+areas: {US-WA: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+      where (g->'coordinates'->0) is not null and p->>'JurDesc' in ('County', 'City/municipal', 'County, non-County Road') and ((p->>'ThruLanes')::int > 0 or trim(p->>'ThruLaneSurface') <> '' or (p->>'PavementWidth')::double > 0)
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://gismo.spokanecounty.org/arcgis/rest/services/OpenData/Transportation/MapServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,ThruLanes,ThruLaneSurface,PavementWidth", outSR: 3857, f: geojson}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'lanes=' || nullif(p->>'ThruLanes', '0'), 'surface=' || nullif(trim(p->>'ThruLaneSurface'), ''), 'carriageway_width=' || nullif((p->>'PavementWidth')::double, 0)), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

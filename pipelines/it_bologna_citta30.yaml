@@ -1,0 +1,65 @@
+# Bologna, limits on every street arc under the city's "Città 30" rules of 2026: one layer up to 30 km/h, one from 40 up. The publisher warns that some
+# values in the second layer may be wrong, as the project worked on the streets up to 30.
+# robots.txt closes the files to scripts, so a person downloaded them at the `by_hand` page into raw/it_bologna_citta30/by_hand/ (2026-12-23). They are byte for byte the files that we held before.
+# The second file has its own page: https://opendata.comune.bologna.it/explore/dataset/velocita-citta-30-nuove-disposizioni-anno-2026-40-superiore/
+id: it_bologna_citta30
+
+fetch:
+  method: file
+  by_hand: https://opendata.comune.bologna.it/explore/dataset/velocitacitta-30-2026-inferiore-30/
+  files:
+    to30.geojson: "file://$RST_DATA/raw/it_bologna_citta30/by_hand/velocitacitta-30-2026-inferiore-30*.geojson"
+    from40.geojson: "file://$RST_DATA/raw/it_bologna_citta30/by_hand/velocita-citta-30-nuove-disposizioni-anno-2026-40-superiore*.geojson"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  to30_page.html: {url: "https://opendata.comune.bologna.it/explore/dataset/velocitacitta-30-2026-inferiore-30/", says: ['CC BY 4.0']}
+  from40_page.html: {url: "https://opendata.comune.bologna.it/explore/dataset/velocita-citta-30-nuove-disposizioni-anno-2026-40-superiore/", says: ['CC BY 4.0', 'potrebbero non essere corrette']}
+
+read: >-
+  select arcstra_id, nomevia, vel2024, lunghezz, larghezz, cfp191105, proprieta, zona30, nomezona30, codvia, case when len(ST_Dump(geom::geometry)) = 1 then (ST_Dump(geom::geometry))[1].geom else geom::geometry end as line, layer
+  from (select *, 'to30' as layer from ST_Read('{dir}/to30.geojson') union all by name select *, 'from40' as layer from ST_Read('{dir}/from40.geojson'))
+
+columns:
+  source_record_id: arcstra_id
+  road_name: nomevia
+  route_id: codvia
+  direction: "'unknown'"
+  functional_class_original: nullif(cfp191105, '')
+  length_source_m: lunghezz
+  year: "2026"                           # "nuove disposizioni anno 2026": the title of the data set
+  geometry: line
+
+extra:
+  owner: nullif(proprieta, '')
+  zone_30: zona30::int = 1
+  zone_30_name: nomezona30
+  width_m: larghezz
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(vel2024::int not in (50, 90, 110, 130), false)
+
+tables:
+  speed_limits:
+    where: vel2024 > 0                    # 0: 44 arcs without motor traffic
+    unit: km/h
+    value: vel2024::int::varchar
+    # The source does not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "'unknown'"
+    valid_range: [5, 130]
+    other_limits: true
+    flags:
+      publisher_doubts_value: layer = 'from40'
+
+areas: {IT-BO: }
+
+expected:                                 # the same files read as JSON, not with GDAL
+  speed_limits:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text(['{dir}/to30.geojson', '{dir}/from40.geojson'])) where (p->>'vel2024')::double > 0"
+
+sample:
+  against: the same file read as JSON, not with GDAL (one download by hand; the portal has no second copy open to scripts)
+  max_offset_m: 0.05
+  sql: >-
+    select (f->'properties'->>'arcstra_id') as id, (f->'properties'->>'vel2024'), ST_GeomFromGeoJSON(f->'geometry')
+    from (select unnest(json_extract(content, '$.features[*]')) as f from read_text(['{dir}/to30.geojson', '{dir}/from40.geojson'])) where id in ({ids})

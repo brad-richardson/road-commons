@@ -1,0 +1,37 @@
+# Faroe Islands, surface of the roads (asphalt, tiles, gravel, trodden earth) and the lanes that stand in the kind of the main roads ("Landavegur, 2 spor"; 1½ lanes is left out). The field for the width is empty.
+id: fo_us_vegir_attributes
+
+raw_of: fo_us_vegir                 # the same pages, downloaded once
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where (p->>'road_status')::int = 1 and (p->>'road_type')::int between 20 and 100 and (p->>'road_type')::int <> 93 and ((p->>'road_surface')::int in (1, 2, 5, 7) or (p->>'road_type')::int in (20, 40))
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'street_name'), '')
+  road_ref: nullif(p->>'route_no', '0')
+  route_id: p->>'feature_id'
+  direction: "case p->>'travel_direction' when 'B' then 'both' when 'F' then 'forward' when 'R' then 'backward' else 'unknown' end"
+  functional_class_original: "case (p->>'road_type')::int when 20 then 'main road, 2 lanes' when 30 then 'main road, 1½ lanes' when 40 then 'main road, 1 lane' when 60 then 'ring road' when 70 then 'connecting road' when 80 then 'town road' when 90 then 'village road' when 97 then 'access road' when 100 then 'other road' end"
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "case when (p->>'road_surface')::int > 0 then p->>'road_surface' end", codes: {'1': asphalt, '2': paving_stones, '5': gravel, '7': dirt}, one_value: false}
+      lanes: {value: "case (p->>'road_type')::int when 20 then '2' when 40 then '1' end", valid_range: [1, 4]}
+
+areas: {FO: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 7585, values: {surface: select 7576, lanes: select 702}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://gis.us.fo/arcgis/rest/services/vegir/us_vegir/MapServer/13/query", params: {objectIds: "{ids}", outFields: "OBJECTID,road_surface,road_type", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (case when (p->>'road_surface')::int > 0 then p->>'road_surface' end), 'lanes=' || (case (p->>'road_type')::int when 20 then '2' when 40 then '1' end)), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

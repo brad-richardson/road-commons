@@ -1,0 +1,54 @@
+# Wodonga, Victoria, surface and carriageway width of the roads that the council manages, from its asset system. "Thin Surfaced Flexible" is a chip seal or thin asphalt, so no more than paved; "Bridge" says nothing of the surface.
+# Lanes are 2 on 99.5% of the rows and are left out as filled in; so are the classes of traffic, which have more than 20,000 vehicles a day on 154 mostly small streets. Two roads on the border with Indigo Shire (15 km by length) are shared.
+id: au_vic_wodonga_road_segments
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services-ap1.arcgis.com/w6r4LlwgJu8O0neQ/arcgis/rest/services/Council_managed_roads/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/c8b94f6d48d14612be5a893b243f82a5?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'road_name'), '')
+  route_id: p->>'road_id'
+  route_from: (p->>'carrway_start_m')::double
+  route_to: (p->>'carrway_end_m')::double
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(p->>'cway_hierarchy'), '')
+  length_source_m: (p->>'length_m')::double
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(p->>'pavement_type', 'Bridge')", codes: {Thin Surfaced Flexible: paved, Unsealed: unpaved, Concrete: concrete}}
+      carriageway_width_m: {value: "(p->>'cway_width')::double", unit: m, valid_range: [2, 40]}
+    extra:
+      carriageway: p->>'carr_way_no'
+      from: nullif(trim(p->>'start_name'), '')
+      to: nullif(trim(p->>'end_name'), '')
+      urban_or_rural: nullif(trim(p->>'urban_rural'), '')
+      owner: nullif(trim(p->>'asset_owner'), '')
+
+areas: {AU-VIC: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 2079, values: {surface: select 2078, carriageway_width_m: select 2079}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services-ap1.arcgis.com/w6r4LlwgJu8O0neQ/arcgis/rest/services/Council_managed_roads/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,pavement_type,cway_width", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (nullif(p->>'pavement_type', 'Bridge')), 'carriageway_width=' || ((p->>'cway_width')::double)), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

@@ -1,0 +1,55 @@
+# Texts that a publisher writes where a road has no name or no number. rst/no_name.py reads this; a release leaves names.primary or the part of `routes` empty there and keeps the text in
+# extra.road_name_original or extra.road_ref_original. The tables in out/ keep them as they are.
+# The whole text has to fit, without spaces around it; capitals do not matter. `like` are regular expressions (RE2) for the whole text.
+# A word goes under `everywhere` only if no road can be called so. All others stand with the source where somebody looked: roads are really named No Name Road (Colorado, Florida Keys), Null, None, Private Road.
+# Not here, because they say something: LANE, PARKING LOT, RAMP, FIETSPAD, Caminho, PRIVATE ROAD. And these are names: 0, 0.00, X and 1 (county roads in Colorado), Rue Sans Nom, Avenue du Soldat Inconnu, Unknown Soldier Rd.
+# Checked by a second person over all 6.27 million names and numbers of the edition: handback/edition-review-2.md on branch edition-review.
+everywhere:
+  names:
+    is: ["<null>", "(null)", "(no nametext)", "unknown road name", "road name unknown", "not named"]
+    like: ['[^\pL\pN]+', 'unnamed( .+)?']   # only signs, such as *****, - or ?; no real name that begins with Unnamed was seen
+  refs:
+    is: ["<null>"]
+    like: ['[^\pL\pN]+', '-?0+', '-[0-9]+', '[A-Z]+-']   # 0, -1, and a prefix without its number: OH-
+only_in:
+  africa_wb_aicd_road_attributes: {refs: {is: [unknown]}}
+  ar_provincial_roads_surface: {refs: {is: [sin nombre]}}
+  at_gip_ogd: {names: {is: [unbenannte verkehrsfläche]}}
+  au_wa_legal_speed_limits: {names: {is: [no name], like: ['unknown rd( [a-z])?']}}
+  br_rio_logradouros: {names: {like: ['((rua|beco|travessa|vila|servidão|estrada|praça|acesso|viaduto|escadaria|escada|particular|passagem|avenida|caminho|largo) )?sem nome( ?-? ?cl ?[0-9]+| [0-9]+)?']}}  # the CL number is route_id
+  ca_nb_nbrn: {names: {is: [none]}}
+  ca_qc_montreal_speed_limits: {names: {is: [voie non-nommée]}}
+  ca_qc_rqrr: {names: {is: [voie]}}  # the kind of way alone, 17,201 rows
+  ca_statcan_nrn_attributes: {names: {is: [none, unsigned, "null", dryweather]}}  # Dryweather: 14,188 rows in Nova Scotia, all resource and recreation roads; a kind of road
+  fr_lyon_vitesse: {names: {is: [voie sans dénomination]}}
+  fr_toulouse_zones_30: {names: {is: [voie anonyme]}}
+  mx_sict_datos_viales: {refs: {is: [sin dato]}}
+  us_blm_public_roads_attributes: {names: {is: [unknown, unk]}}
+  us_co_cdot_local_roads_attributes: {names: {is: [unk]}}
+  us_columbus_regional_centerlines: {names: {is: [unknown]}}
+  us_columbus_regional_centerlines_attributes: {names: {is: [unknown]}}
+  us_fhwa_hpms_2024_traffic: {names: {is: [unknown street, unknown rd]}}
+  # Numbers of five digits and more after US-, I- or TX- are identifiers of ramps in Texas, such as US-1634774632: 2,988 rows. No other state has one after US- or I-. Virginia's VA-90005 stay.
+  us_fhwa_hpms_2025: {names: {is: [unknown street, unknown st, unknown rd, unknown forest service, unnamedpvt, unknown 750]}, refs: {like: ['(us|i|tx)-[0-9]{5,}']}}
+  us_fhwa_hpms_2025_attributes: {names: {is: [unknown street, unknown road, unknown rd, unknown forest service, unknown forest service roads, unknown mhp, unnamedpvt, unsigned, forest service unknown, forest service unknown roads, unknown apartments, unknown forest roads, unknown forest service rd], like: ['unknown ?[0-9]+', 'unknown (alley|st)( [a-z]{1,2})?']}, refs: {like: ['(us|i|tx)-[0-9]{5,}']}}
+  us_ky_kytc_all_roads: {names: {is: [unknown]}}
+  us_ky_kytc_all_roads_attributes: {names: {is: [unknown, unknown rd, no name, none known], like: ['unknown [0-9]+']}}
+  us_waupaca_county_wi_roads: {names: {is: [unknown]}}
+# Names with something in them that is none. `steps` are done one after the other: a regular expression (capitals matter) and what stands in its place. Only in the area, if there is one.
+cut:
+  # Arizona's names are its route_id: 32 characters, filled up with ~. Four in front, 20 for the name, 4 for the kind of road, 2 for the direction, 2 behind: 15~~AVENUE~49~~~~~~~~~~~~~~~E~~~.
+  # Found by looking at 212,274 rows; the state's own description was not looked up. Those that begin with ~~ are a number and no name.
+  - {sources: [us_fhwa_hpms_2024, us_fhwa_hpms_2024_traffic, us_fhwa_hpms_2025, us_fhwa_hpms_2025_attributes], area: US-AZ,
+     steps: [['^~~.*$', ''], ['^.{4}(.{20})(.{4})(?:([NSEW])~|..)..$', '\1~\2~\3'], ['~+', ' ']]}
+  - {sources: [us_fhwa_hpms_2024, us_fhwa_hpms_2024_traffic, us_fhwa_hpms_2025, us_fhwa_hpms_2025_attributes], area: US-MI, steps: [[' +None$', '']]}   # Old US 27 None
+  - {sources: [us_blm_public_roads_attributes], steps: [[' +<Null>$', '']]}   # Lower San Rafael <Null>
+# Numbers with a sign that the rest of the row speaks against. `rows` is SQL on the table in out/.
+refs:
+  # 3,904 rows, 478 km of Tennessee's Interstates have the publisher's code for a US route, while its road class and its route_id (01I007501P00000) both say Interstate, with the same number.
+  # Looked for in all states and both years: nowhere else.
+  - {sources: [us_fhwa_hpms_2025, us_fhwa_hpms_2025_attributes], area: US-TN, steps: [['^US-', 'I-']],
+     rows: "functional_class = 'interstate' and regexp_full_match(road_ref, 'US-[0-9]+( [A-Z].*)?') and regexp_extract(route_id, '^[0-9]{2}I([0-9]{4})', 1) = lpad(regexp_extract(road_ref, '[0-9]+'), 4, '0')"}
+  # Tennessee's other US- numbers, 38,814 rows and 7,785 km of the volumes: route_id has S, state route, and the same number in every one of them (18S002401P00000 is State Route 24, signed as US 70).
+  # So the number is not that of the sign. TN- is not written in its place, because the road is signed with another number. Alabama's US- numbers of 2024 are other numbers than in its route_id, and real ones.
+  - {sources: [us_fhwa_hpms_2025, us_fhwa_hpms_2025_attributes], area: US-TN, steps: [['^US-.*$', '']],
+     rows: "regexp_full_match(road_ref, 'US-[0-9]+( [A-Z].*)?') and regexp_extract(route_id, '^[0-9A-Z]{2}S([0-9]{4})', 1) = lpad(regexp_extract(road_ref, '[0-9]+'), 4, '0')"}

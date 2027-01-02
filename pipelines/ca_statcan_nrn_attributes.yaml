@@ -1,0 +1,98 @@
+# National Road Network, the road itself: lanes and surface in every province and territory but Ontario, whose own network (ca_on_orn_attributes) is newer.
+# The files of three provinces are those of ca_statcan_nrn (limits), copied; source_record_id is the same there.
+# Fields: chapter 5 of the reference guide, https://geo.statcan.gc.ca/nrn_rrn/doc/nrn-rrn_documentation.zip
+id: ca_statcan_nrn_attributes
+
+fetch:
+  method: file
+  files:
+    "nrn_rrn_{code}_GPKG.zip": https://geo.statcan.gc.ca/nrn_rrn/{code}/nrn_rrn_{code}_GPKG.zip
+    "nrn_rrn_{code}_SHAPE.zip": https://geo.statcan.gc.ca/nrn_rrn/{code}/nrn_rrn_{code}_SHAPE.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://open.canada.ca/data/api/3/action/package_show?id=3d282116-e556-400c-9306-ca1a3cada77f", says: ['ca-ogl-lgo']}
+  licence.html: {url: "https://open.canada.ca/en/open-government-licence-canada", says: ['Copy, modify, publish, translate, adapt, distribute', 'including for commercial purposes']}
+
+# Saskatchewan: "Both directions" stands there on 4,360 rows (1,925 km), and not on ordinary two-way roads, which are "Unknown"; no row says "Opposite direction". On 2,882 of them (1,629 km) the lines
+# show the second carriageway of a divided road, beside a "Same direction" line of the same class and road; the same in all of the publisher's files. So the word is not believed: the direction of
+# all 4,360 is unknown, the publisher's word is in `extra`, and `lanes` may be the lanes of one side.
+# NAD83(CSRS) is taken as WGS84, about 1 to 2 m apart. "Unknown" and "None" are the publisher's words for no value.
+read: >-
+  select * replace (case when '{code}' = 'sk' and TRAFFICDIR = 'Both directions' then 'Unknown' else TRAFFICDIR end as TRAFFICDIR), TRAFFICDIR as said from ST_Read('/vsizip/{dir}/nrn_rrn_{code}_GPKG.zip/{folder}NRN_{file}_GPKG_en.gpkg', layer='NRN_{file}_ROADSEG')
+
+columns:
+  source_record_id: "lower(right(area, 2)) || ':' || ROADSEGID::bigint"    # numbered from 1 in each province's release
+  road_name: coalesce(nullif(R_STNAME_C, 'Unknown'), nullif(L_STNAME_C, 'Unknown'))
+  road_ref: >-
+    nullif(array_to_string(list_filter([RTNUMBER1, RTNUMBER2, RTNUMBER3, RTNUMBER4, RTNUMBER5],
+    lambda r: r not in ('Unknown', 'None')), ';'), '')
+  route_id: NID                           # permanent id of the road element; a segment is the part with one address range
+  # "Same direction": one way, the way the line is drawn. Unknown on 97% of Saskatchewan and everywhere in five provinces and territories.
+  direction: >-
+    case TRAFFICDIR when 'Both directions' then 'both' when 'Same direction' then 'forward'
+    when 'Opposite direction' then 'backward' else 'unknown' end
+  road_type: >-
+    case when ROADCLASS = 'Ramp' then 'ramp' when TRAFFICDIR = 'Both directions' then 'two_way'
+    when TRAFFICDIR <> 'Unknown' then 'one_way' end
+  functional_class: "trim(regexp_replace(lower(ROADCLASS), '[^a-z]+', '_', 'g'), '_')"
+  functional_class_original: ROADCLASS
+  # The release notes' validity date; Manitoba and Newfoundland are of 2012, Québec of 2016, British Columbia of 2017.
+  year: "case area when 'CA-AB' then 2024 when 'CA-BC' then 2017 when 'CA-MB' then 2012 when 'CA-NL' then 2012 when 'CA-PE' then 2024 when 'CA-QC' then 2016 else 2025 end"
+  geometry: geom
+
+tables:
+  road_attributes:
+    attributes:
+      # "The number of lanes existing on a Road Element." So the number is that of the line, whichever way it is driven, which is what
+      # `lanes` means. A one-way line has it as lanes_forward or lanes_backward. Where the direction is unknown it stays in `lanes`, and the line can be one side of a divided road: in British Columbia freeway lines have 2 or 3.
+      lanes: {value: "case when TRAFFICDIR in ('Both directions', 'Unknown') then nullif(NBRLANES, -1)::int end", valid_range: [1, 16]}
+      lanes_forward: {value: "case when TRAFFICDIR = 'Same direction' then nullif(NBRLANES, -1)::int end", valid_range: [1, 12]}
+      lanes_backward: {value: "case when TRAFFICDIR = 'Opposite direction' then nullif(NBRLANES, -1)::int end", valid_range: [1, 12]}
+      # Pavement status, then the kind of surface if there is one. Flexible is "asphalt or tar gravel" and rigid "concrete or steel decks", so both are no more than paved.
+      surface:
+        value: "nullif(concat_ws(', ', case when PAVSTATUS not in ('Unknown', '-1') then PAVSTATUS end, case when PAVSURF not in ('Unknown', 'None') then PAVSURF end, case when UNPAVSURF not in ('Unknown', 'None') then UNPAVSURF end), '')"
+        codes: {Paved: paved, "Paved, Flexible": paved, "Paved, Rigid": paved, "Paved, Blocks": paving_stones, Unpaved: unpaved, "Unpaved, Gravel": gravel, "Unpaved, Dirt": dirt, Gravel: gravel, Dirt: dirt, Flexible: paved}
+    extra:
+      direction_published: "case when area = 'CA-SK' and said = 'Both directions' then said end"    # not believed, see above
+      closed_in: "case when CLOSING not in ('Unknown', 'None') then lower(CLOSING) end"    # season without maintained access
+      jurisdiction: nullif(ROADJURIS, 'Unknown')
+      provider: lower(nullif(PROVIDER, 'Unknown'))
+      structure: "case when STRUCTTYPE not in ('Unknown', 'None') then lower(STRUCTTYPE) end"
+      place: coalesce(nullif(R_PLACENAM, 'Unknown'), nullif(L_PLACENAM, 'Unknown'))
+      created: "case when try_cast(CREDATE as bigint) > 0 then CREDATE::bigint::varchar end"     # YYYYMMDD, or shorter; of the segment
+      revised: "case when try_cast(REVDATE as bigint) > 0 then REVDATE::bigint::varchar end"
+
+areas:                                    # the names inside the zips hold the release number, so they change with it
+  CA-PE: {code: pe, file: PE_22_1, folder: NRN_RRN_PE_GPKG/, shape_folder: NRN_RRN_PE_SHAPE/}
+  CA-NB: {code: nb, file: NB_15_0, folder: NRN_RRN_NB_GPKG/, shape_folder: NRN_RRN_NB_SHAPE/}
+  CA-SK: {code: sk, file: SK_15_0, folder: "", shape_folder: ""}
+  CA-AB: {code: ab, file: AB_17_0, folder: NRN_RRN_AB_GPKG/, shape_folder: NRN_RRN_AB_SHAPE/}
+  CA-BC: {code: bc, file: BC_14_0, folder: "", shape_folder: ""}
+  CA-MB: {code: mb, file: MB_6_0, folder: "", shape_folder: ""}
+  CA-NL: {code: nl, file: NL_7_0, folder: "", shape_folder: ""}
+  CA-NS: {code: ns, file: NS_18_0, folder: NRN_RRN_NS_GPKG/, shape_folder: NRN_RRN_NS_SHAPE/}
+  CA-NT: {code: nt, file: NT_16_0, folder: NRN_RRN_NT_GPKG/, shape_folder: NRN_RRN_NT_SHAPE/}
+  CA-NU: {code: nu, file: NU_13_0, folder: NRN_RRN_NU_GPKG/, shape_folder: NRN_RRN_NU_SHAPE/}
+  CA-QC: {code: qc, file: QC_9_0, folder: "", shape_folder: ""}
+  CA-YT: {code: yt, file: YT_20_0, folder: NRN_RRN_YT_GPKG/, shape_folder: NRN_RRN_YT_SHAPE/}
+
+expected:                                 # counted in the separately published shapefile
+  road_attributes:
+    rows: >-
+      select count(*) from ST_Read('/vsizip/{dir}/nrn_rrn_{code}_SHAPE.zip/{shape_folder}NRN_{file}_SHAPE_en/NRN_{file}_ROADSEG.shp') where NBRLANES <> -1 or nullif(concat_ws(', ', case when PAVSTATUS not in ('Unknown', '-1') then PAVSTATUS end, case when PAVSURF not in ('Unknown', 'None') then PAVSURF end, case when UNPAVSURF not in ('Unknown', 'None') then UNPAVSURF end), '') is not null
+    values:
+      lanes: >-
+        select count(case when TRAFFICDIR in ('Both directions', 'Unknown') then nullif(NBRLANES, -1)::int end) from (select * replace (case when '{code}' = 'sk' and TRAFFICDIR = 'Both directions' then 'Unknown' else TRAFFICDIR end as TRAFFICDIR) from ST_Read('/vsizip/{dir}/nrn_rrn_{code}_SHAPE.zip/{shape_folder}NRN_{file}_SHAPE_en/NRN_{file}_ROADSEG.shp'))
+      lanes_forward: >-
+        select count(case when TRAFFICDIR = 'Same direction' then nullif(NBRLANES, -1)::int end) from (select * replace (case when '{code}' = 'sk' and TRAFFICDIR = 'Both directions' then 'Unknown' else TRAFFICDIR end as TRAFFICDIR) from ST_Read('/vsizip/{dir}/nrn_rrn_{code}_SHAPE.zip/{shape_folder}NRN_{file}_SHAPE_en/NRN_{file}_ROADSEG.shp'))
+      lanes_backward: >-
+        select count(case when TRAFFICDIR = 'Opposite direction' then nullif(NBRLANES, -1)::int end) from (select * replace (case when '{code}' = 'sk' and TRAFFICDIR = 'Both directions' then 'Unknown' else TRAFFICDIR end as TRAFFICDIR) from ST_Read('/vsizip/{dir}/nrn_rrn_{code}_SHAPE.zip/{shape_folder}NRN_{file}_SHAPE_en/NRN_{file}_ROADSEG.shp'))
+      surface: >-
+        select count(nullif(concat_ws(', ', case when PAVSTATUS not in ('Unknown', '-1') then PAVSTATUS end, case when PAVSURF not in ('Unknown', 'None') then PAVSURF end, case when UNPAVSURF not in ('Unknown', 'None') then UNPAVSURF end), '')) from ST_Read('/vsizip/{dir}/nrn_rrn_{code}_SHAPE.zip/{shape_folder}NRN_{file}_SHAPE_en/NRN_{file}_ROADSEG.shp')
+
+sample:
+  against: the publisher's shapefile of the same release
+  max_offset_m: 0.05
+  sql: >-
+    select '{code}:' || ROADSEGID::bigint, concat_ws('; ', 'lanes=' || case when TRAFFICDIR in ('Both directions', 'Unknown') then nullif(NBRLANES, -1)::int end, 'lanes_forward=' || case when TRAFFICDIR = 'Same direction' then nullif(NBRLANES, -1)::int end, 'lanes_backward=' || case when TRAFFICDIR = 'Opposite direction' then nullif(NBRLANES, -1)::int end, 'surface=' || nullif(concat_ws(', ', case when PAVSTATUS not in ('Unknown', '-1') then PAVSTATUS end, case when PAVSURF not in ('Unknown', 'None') then PAVSURF end, case when UNPAVSURF not in ('Unknown', 'None') then UNPAVSURF end), '')), ST_GeomFromWKB(ST_AsWKB(geom)) from (select * replace (case when '{code}' = 'sk' and TRAFFICDIR = 'Both directions' then 'Unknown' else TRAFFICDIR end as TRAFFICDIR) from ST_Read('/vsizip/{dir}/nrn_rrn_{code}_SHAPE.zip/{shape_folder}NRN_{file}_SHAPE_en/NRN_{file}_ROADSEG.shp'))
+    where '{code}:' || ROADSEGID::bigint in ({ids})

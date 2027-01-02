@@ -1,0 +1,68 @@
+# Kitchener, Ontario, the yearly average volume of the streets, of mixed years. Round values on small streets are likely estimates; the file does not say which.
+id: ca_on_kitchener_traffic_volumes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    rows:
+      url: https://services1.arcgis.com/qAo1OsXi67t7XgmS/arcgis/rest/services/Traffic_Volumes/FeatureServer/0
+      where: AADT > 0
+      columns: OBJECTID,ROADSEGMENTID,STREET,FROM_STREET,TO_STREET,AADT,AADT_YEAR,SUBCATEGORY,OWNERSHIP,FLOW_DIRECTION,LANES,SPEED_LIMIT,SPEED_85TH_KM,SPEED_AVE_KM,Shape__Length
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/426089c5166c4f8f8f4000acb2fef840?f=json", says: ['distribute or otherwise use the Information in any medium, mode or format for any lawful purpose']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "ROADSEGMENTID":"BIGINT", "STREET":"VARCHAR", "FROM_STREET":"VARCHAR", "TO_STREET":"VARCHAR", "AADT":"BIGINT", "AADT_YEAR":"INTEGER", "SUBCATEGORY":"VARCHAR", "OWNERSHIP":"VARCHAR", "FLOW_DIRECTION":"VARCHAR", "LANES":"INTEGER", "SPEED_LIMIT":"INTEGER", "SPEED_85TH_KM":"INTEGER", "SPEED_AVE_KM":"INTEGER", "Shape__Length":"DOUBLE"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(STREET), '')
+  route_id: ROADSEGMENTID::varchar
+  # FromTo and ToFrom: one way, between the two cross streets; whether the line is drawn that way is not said
+  direction: case when FLOW_DIRECTION = 'TwoWay' then 'both' when FLOW_DIRECTION in ('FromTo', 'ToFrom') then 'one_way' else 'unknown' end
+  road_type: case when FLOW_DIRECTION = 'TwoWay' then 'two_way' when FLOW_DIRECTION in ('FromTo', 'ToFrom') then 'one_way' end
+  functional_class_original: SUBCATEGORY
+  length_source_m: Shape__Length
+  year: nullif(AADT_YEAR, 0)::varchar
+  geometry: line
+
+extra:
+  from: nullif(trim(FROM_STREET), '')
+  to: nullif(trim(TO_STREET), '')
+  owner: "case OWNERSHIP when 'KIT' then 'city' when 'REG' then 'region' when 'MTO' then 'province' when 'WAT' then 'Waterloo' end"
+  speed_limit_kmh: nullif(SPEED_LIMIT, 0)
+  speed_85th_percentile_kmh: nullif(SPEED_85TH_KM, 0)
+  mean_speed_kmh: nullif(SPEED_AVE_KM, 0)
+
+flags:
+  year_missing: AADT_YEAR is null
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: AADT::varchar
+    basis: "'unknown'"
+    valid_range: [1, 200000]
+
+areas: {CA-ON: }
+
+expected:                                 # the server's counts on 2026-12-22
+  traffic: {rows: select 5423}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services1.arcgis.com/qAo1OsXi67t7XgmS/arcgis/rest/services/Traffic_Volumes/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,AADT", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'AADT', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

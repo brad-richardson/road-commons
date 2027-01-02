@@ -1,0 +1,58 @@
+# City of Madrid, volumes by street section and direction in 2019, the last year before the pandemic. The newest edition, of 2020, is es_madrid_imd_2020; do not add the two up, many places are in both and their numbers are not comparable.
+# aadt is the city's IMD ("intensidad media diaria"). At 169 permanent stations (code PERM_...) it is the mean of the twelve months. At the other places it is a count of about a week (as the dates in the 2020 file show; this one has none),
+# with `short_count_not_annual_average`; the city's own estimate of the year's mean from it (IMD ANUAL, by the months of a permanent station) is in extra.year_mean_by_city.
+# Each row is one direction of a street between two crossings and stands as a point, without a length. Left out: 24 rows with 0, most of them the second row of a place that has a count.
+# The map file does not name its coordinate system; the numbers are degrees and fall on the streets of Madrid. A person downloaded them at the `by_hand` page into raw/es_madrid_imd/by_hand/ (2026-12-23).
+id: es_madrid_imd
+
+fetch:
+  method: file
+  by_hand: https://datos.madrid.es/dataset/203962-0-trafico-imd/downloads
+  files:
+    imd_2019.zip: "file://$RST_DATA/raw/es_madrid_imd/by_hand/203962-5-trafico-imd-zip.zip"
+    imd_2019.xlsx: "file://$RST_DATA/raw/es_madrid_imd/by_hand/203962-2-trafico-imd-xlsx.xlsx"
+unpack: [imd_2019.zip]
+extensions: [excel]
+
+licence_evidence:
+  dataset_page.html: {url: "https://datos.madrid.es/dataset/203962-0-trafico-imd", says: ['Creative Commons Attribution 4.0 International (CC BY 4.0)', 'Intensidad media diaria anual por tramos']}
+
+read: >-
+  with t as (select trim(CODIGO, E' \n') as code, trim(NOMBRE, E' \n') as street, trim(TRAMO, E' \n') as section, trim(SENTIDO, E' \n') as toward, replace(trim("iMD 0-23H", E' \n'), ',', '.')::double as imd,
+  try_cast(replace(trim("IMD ANUAL", E' \n'), ',', '.') as double) as year_mean, OGC_FID as n, ST_Force2D(geom) as place from ST_Read('{unpacked}/IMD_2019.shp'))
+  select *, code like 'PERM%' as permanent from t
+
+columns:
+  source_record_id: code
+  road_name: nullif(street, '')
+  direction: "'one_way'"
+  year: "'2019'"
+  geometry: place
+
+flags:
+  short_count_not_annual_average: not permanent
+
+tables:
+  traffic:
+    where: imd > 0
+    unit: vehicles/day
+    value: round(imd)::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 300000]
+    extra:
+      section: nullif(nullif(section, ''), '-')     # from, to and toward
+      way: nullif(toward, '')             # the crossing it runs to
+      count_kind: "case when permanent then 'permanent' else 'temporary' end"
+      year_mean_by_city: "case when not permanent then round(year_mean) end"
+
+areas: {ES: }
+
+expected:                                 # counted with Python's openpyxl in the workbook of the same edition: 2,175 rows less 24 with 0
+  traffic: {rows: select 2151}
+
+sample:
+  against: the city's workbook of the same edition, which has the same rows in the same order; the points are from the map file, as the workbook has none
+  max_offset_m: 0.05
+  sql: >-
+    with x as (select row_number() over () - 1 as n, replace(trim(IMD, E' \n'), ',', '.')::double as v from read_xlsx('{dir}/imd_2019.xlsx', all_varchar=true))
+    select trim(s.CODIGO, E' \n'), round(x.v)::int::varchar, ST_Force2D(s.geom) from ST_Read('{unpacked}/IMD_2019.shp') s join x on x.n = s.OGC_FID where trim(s.CODIGO, E' \n') in ({ids}) and x.v > 0

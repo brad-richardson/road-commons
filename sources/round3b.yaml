@@ -1,0 +1,2690 @@
+# Finds of the third round of the matrix, second group, converted on 2026-12-24. What each lacks is in handback/round3b.md.
+- id: nl_wkd_road_width
+  name: WKD Wegbreedte (Weggegevens, state of 31 January 2026)
+  publisher: Rijkswaterstaat
+  region: Netherlands
+  kind:
+  - road_attribute
+  landing_url: https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/734153dd-f1da-44d8-8582-1b970959b32c
+  data_url: https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Wegbreedte/01-01-2026.zip
+  format: file
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/734153dd-f1da-44d8-8582-1b970959b32c
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Rijkswaterstaat, WKD Wegbreedte
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Geen beperkingen"; "creativecommons.org/publicdomain/zero/1.0"; "Geen beperkingen"; "creativecommons.org/publicdomain/zero/1.0".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Computed by the publisher every 10 m from the areas of the large-scale map (BGT) and, on state roads, every 5 or 20 m from its own survey (DTB).
+    url: https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/734153dd-f1da-44d8-8582-1b970959b32c
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: source_record_id from concat(WVK_ID, '':'', VAN, ''-'', TOT); route_id from WVK_ID::varchar; route_from from VAN; route_to from TOT; direction from ''unknown''; functional_class_original
+    from category; length_source_m from TOT - VAN; year from ''2026''; geometry from line'
+  size:
+    rows: 1012364
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 141738
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-01-31'
+  cadence: a new state from time to time; the file names its reference date
+  coverage_notes: '1,012,364 rows, 141,738 km. Paved width 126,344 km, carriageway width 15,014 km, surface 8,808 km. Beyond what we hold, with a point every 100 m and 25 m to each side: widths 140,864
+    km, surface 479 km.'
+  quality_notes: 'Measured, median of many scan lines, with least and greatest beside it. Two meanings, by `bron`: all that is paved (BGT) and between the paint lines (DTB). Take these widths and not the
+    classes of nl_brt_top10nl_roads (under 2, 2 to 4, 4 to 7, over 7 m) wherever this has a value; the classes are left for about 7,000 km without one. On 78,600 km that both have, 82% of these widths lie
+    in the class and 7.6% lie more than 1 m outside: 1.4% for the class 2 to 4 m, 2.9% for 4 to 7 m, 21% for over 7 m. Of the last, 3,270 km have less than 5 m here, and beside 89% of them runs another
+    section: mostly divided roads, where this gives the width of one side. TOP10NL draws a line for each side only where they are apart for more than 500 m. 249 km are not believed as they are under 2 m.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: measured widths for a whole country'
+- id: us_ak_akdot_road_surface
+  name: Road Surface (state road inventory)
+  publisher: Alaska Department of Transportation & Public Facilities
+  region: Alaska
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=85eda5cf21ef4014b03d1819dd388869
+  data_url: https://services.arcgis.com/r4A0V7UzH9fcLVvv/arcgis/rest/services/Road_Surface/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Permission of the Alaska DOT&PF in the item of the layer
+    spdx: LicenseRef-Alaska-DOTPF
+    url: https://www.arcgis.com/home/item.html?id=85eda5cf21ef4014b03d1819dd388869
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=85eda5cf21ef4014b03d1819dd388869
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Alaska Department of Transportation & Public Facilities
+    share_alike: 'no'
+    other_conditions: The permission covers only the rights the department itself has. Its disclaimer of warranty and liability asks for nothing.
+    third_party: The permission does not cover rights of others; rows collected by cities and boroughs are left out
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "permits users to access, download, copy, analyze, modify, and redistribute"; "including commercial use".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: 'The rows name how each was collected: read from imagery on most, by contractors with vehicles (Fugro, Mandli) on 2,176.'
+    url: https://www.arcgis.com/home/item.html?id=85eda5cf21ef4014b03d1819dd388869
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: Collection_Source, Collection_Year, Edit_Comment, From_MPT, OBJECTID, Pavement_Desc, Road_Surface, Route_ID, Route_Name, Seg_Length_Miles, To_MPT'
+  size:
+    rows: 25580
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 21894
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2021-10-15'
+  cadence: none seen since 2021
+  coverage_notes: '25,580 rows, 21,894 km. Surface 21,894 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 16,473 km.'
+  quality_notes: Half of the km were read from aerial pictures. Rows from cities, boroughs and "Other" (643 km) are left out, as the permission covers only the rights of the department, and rows whose comment
+    names pictures of a commercial map.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: first surface for most of Alaska beyond HPMS'
+- id: dk_vejle_geodanmark_vejmidte
+  name: GeoDanmark Vejmidte (copy on the map server of Vejle)
+  publisher: GeoDanmark; copy by Vejle Kommune
+  region: Denmark, complete in 12 municipalities
+  kind:
+  - road_attribute
+  landing_url: https://kortservice.vejle.dk/gis/rest/services/VEJE/Geodanmark_veje/MapServer/0
+  data_url: https://kortservice.vejle.dk/gis/rest/services/VEJE/Geodanmark_veje/MapServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.geodanmark.dk/home/vejledninger/vilkaar-for-data-anvendelse/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: GeoDanmark, Styrelsen for Dataforsyning og Infrastruktur and the Danish municipalities
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "CC BY 4.0 licens gælder for GeoDanmark grunddata"; "GeoDanmark Vejmidte".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The common map of the state and the municipalities; the field "overflade" is paved or unpaved.
+    url: https://www.geodanmark.dk/home/vejledninger/vilkaar-for-data-anvendelse/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: id_lokalid, kommunekode, NAVN, navn, OBJECTID, overflade, rundkoersel, status, tilogfrakoersel, trafikart, vejkategori, vejmidtetype, virkningtil'
+  size:
+    rows: 355259
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 41920
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: 2026-10-26 (newest row)
+  cadence: not stated for the copy
+  coverage_notes: '355,259 rows, 41,920 km. Surface 41,920 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 41,832 km.'
+  quality_notes: 'Two values only. Not the national file: outside 12 municipalities only motorways and a few roads. The whole file needs a free key.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: high until the national file is there
+- id: fr_meuse_trafics
+  name: Comptages routiers - Meuse (GL_COMPTAGES)
+  publisher: Conseil départemental de la Meuse
+  region: Meuse
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/fr-225500016-11200-gl-comptages/
+  data_url: https://services2.arcgis.com/Ev6XuwCs54vc4bxa/arcgis/rest/services/V_ARCGIS_GL_COMPTAGES/FeatureServer/1
+  format: arcgis_rest
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/fr-225500016-11200-gl-comptages/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Département de la Meuse, mise à jour du 04/07/2025
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "sous licence Etalab v2"; "ETALAB-Licence-Ouverte-v2.0.pdf"; "V_ARCGIS_GL_COMPTAGES".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Counts made on the road network; the owner is the roads directorate of the département.
+    url: https://www.data.gouv.fr/datasets/fr-225500016-11200-gl-comptages/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: ANNEE, ID_SOURCE, LONG_SEC, MOIS, NAPL_XX, OBJECTID, PR_DEB, PR_FIN, ROUTE, TMJA_XX'
+  size:
+    rows: 1478
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 3349
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2025-07-04'
+  cadence: not stated
+  coverage_notes: '1,478 rows, 3,349 km. Beyond what we hold, with a point every 100 m and 25 m to each side: volumes 3,232 km.'
+  quality_notes: 'Counts of one week put on a whole section, 1,090 of 1,478 of them from 2020 on. The publisher calls the value a yearly mean and does not say whether it is adjusted: flag `short_count_not_annual_average`.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: first volumes of the département roads'
+- id: fr_indre_et_loire_trafics
+  name: Comptages routiers permanents et temporaires 2025
+  publisher: Conseil départemental d'Indre-et-Loire
+  region: Indre-et-Loire
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=a748089c395842698d67fddf6efc4477
+  data_url: https://services-eu1.arcgis.com/pN4r55LW9lt5IhRc/arcgis/rest/services/OD_Routes/FeatureServer/33
+  format: arcgis_rest
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=a748089c395842698d67fddf6efc4477
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Département d''Indre-et-Loire, mise à jour du 01/09/2026. Tracés des routes : IGN, BD TOPO®, Licence Ouverte 2.0, édition non indiquée.'
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: Road lines from the BD TOPO of IGN, itself under Licence Ouverte 2.0, which asks for a credit; the publisher does not say so. Measured 2026-12-24 against the edition of 2026-09-15, 97%
+      of the sampled lines of 5 points or more have more than half of their points within 3 cm of IGN's.
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "sous Licence Ouverte v2.0"; "sous Licence Ouverte v2.0"; "sous Licence Ouverte v2.0"; "sous Licence Ouverte v2.0"; "sous Licence
+      Ouverte v2.0".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The own counts of the département, permanent and temporary.
+    url: https://www.arcgis.com/home/item.html?id=a748089c395842698d67fddf6efc4477
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: annee, extremite, idroute, mja, objectid_1, origine, pl, typecomp'
+  size:
+    rows: 330
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 2108
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-09-01'
+  cadence: every year
+  coverage_notes: '330 rows, 2,108 km. Beyond what we hold, with a point every 100 m and 25 m to each side: volumes 1,682 km.'
+  quality_notes: 146 of 330 values are those of an older year; the year of the first table with the number is in extra.same_number_in_table_of and a flag says so. That it was counted then is not said.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: high
+- id: fr_seine_maritime_trafics
+  name: Comptages routiers CD76 2022
+  publisher: Département de la Seine-Maritime
+  region: Seine-Maritime
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=e5f602a62eb6473fb135da008e446d1c
+  data_url: https://services-eu1.arcgis.com/Nt9PzCzX9tz2k5Lq/arcgis/rest/services/Comptage_2022/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=e5f602a62eb6473fb135da008e446d1c
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Département de la Seine-Maritime, mise à jour du 08/08/2023
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Licence ouverte version 2.0".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Permanent stations of the département, completed by short counts in a cycle of two years.
+    url: https://www.arcgis.com/home/item.html?id=e5f602a62eb6473fb135da008e446d1c
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: Annee_Com_, axe, code_stat_, cumuld, cumulf, FID, Pourcenta_, TMJA_sen_0, TMJA_sens_, Trafic_Mo_'
+  size:
+    rows: 694
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 1988
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2023-08-08'
+  cadence: not stated; only 2022 seen
+  coverage_notes: '694 rows, 1,988 km. Beyond what we hold, with a point every 100 m and 25 m to each side: volumes 1,357 km.'
+  quality_notes: 240 stations stand behind 694 sections. Which value is a short count is not said.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: high
+- id: fr_seine_maritime_largeur_chaussee
+  name: Largeur de chaussée des routes départementales, 31/12/2019
+  publisher: Département de la Seine-Maritime
+  region: Seine-Maritime
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=267729b485a94abe80d1b4268c6021e0
+  data_url: https://services-eu1.arcgis.com/Nt9PzCzX9tz2k5Lq/arcgis/rest/services/sir_gl_largeur_chaussee/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=267729b485a94abe80d1b4268c6021e0
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Département de la Seine-Maritime, mise à jour du 27/08/2020. Tracés des routes : IGN, BD TOPO®, Licence Ouverte 2.0, édition non indiquée.'
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: Road lines from the BD TOPO of IGN, itself under Licence Ouverte 2.0, which asks for a credit; the publisher does not say so. Measured 2026-12-24 against the edition of 2026-09-15, 89%
+      of the sampled lines of 5 points or more have more than half of their points within 3 cm of IGN's.
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Licence ouverte version 2.0".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The département's own road data bank; how the widths were taken is not said on the page.
+    url: https://www.arcgis.com/home/item.html?id=267729b485a94abe80d1b4268c6021e0
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: axe, cumuld, cumulf, larg_chaussee, objectid'
+  size:
+    rows: 27220
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 5802
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2019-12-31'
+  cadence: none seen
+  coverage_notes: '27,220 rows, 5,802 km. Carriageway width 5,802 km. Beyond what we hold, with a point every 100 m and 25 m to each side: widths 5,757 km.'
+  quality_notes: 868 different widths, the commonest on 2% of the rows, so measured and no class.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: widths of a whole département'
+- id: ca_on_waterloo_region_aadt
+  name: Roads of the Region of Waterloo, field AADT_2022
+  publisher: Regional Municipality of Waterloo
+  region: Region of Waterloo, Ontario
+  kind:
+  - traffic_volume
+  landing_url: https://www.regionofwaterloo.ca/government-and-council/transparency-and-accountability/open-data/
+  data_url: https://utility.arcgis.com/usrsvcs/servers/ab85e142e5de445aa75a678b049048dd/rest/services/OpenData/OpenData/MapServer/2
+  format: arcgis_rest
+  license:
+    name: Open Government Licence - Region of Waterloo, version 2.0
+    spdx: LicenseRef-OGL-Region-of-Waterloo-2.0
+    url: https://www.regionofwaterloo.ca/government-and-council/transparency-and-accountability/open-data/
+    dataset_terms_url: https://www.regionofwaterloo.ca/government-and-council/transparency-and-accountability/open-data/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence - Region of Waterloo
+    share_alike: 'no'
+    other_conditions: Name the source and, where possible, link the licence; no suggestion of official status or endorsement; no rights in personal information or in what third parties own; the rights end
+      by themselves when a condition is broken
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Use the Information commercially"; "Copy, publish, distribute and transmit the Information"; "GIS Section Region of Waterloo";
+      "AADT_2022".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The region's own layer (GIS Section, Region of Waterloo); how the volumes were made is not said.
+    url: https://utility.arcgis.com/usrsvcs/servers/ab85e142e5de445aa75a678b049048dd/rest/services/OpenData/OpenData/MapServer/2
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: AADT, CartoClass, CrossFrom, CrossTo, DividedRoad, FlowDirection, FullStreetName, LeftMunicipality, Length, LifeStatus, OBJECTID, RMWID, RoadNumber'
+  size:
+    rows: 3343
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 791
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2022'
+  cadence: not stated
+  coverage_notes: '3,343 rows, 791 km. Beyond what we hold, with a point every 100 m and 25 m to each side: volumes 578 km.'
+  quality_notes: 'On a divided road each side most likely has the total of both, which the region does not say: flag `total_on_both_sides`, direction unknown.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: ca_ns_nsrn_attributes
+  name: Nova Scotia Road Network (NSRN), surface and lanes
+  publisher: Province of Nova Scotia, GeoNOVA
+  region: Nova Scotia
+  kind:
+  - road_attribute
+  landing_url: https://data.novascotia.ca/d/484g-adjn
+  data_url: https://data.novascotia.ca/resource/484g-adjn.geojson?$order=:id&$limit=1000000
+  format: file
+  license:
+    name: Open Government Licence - Nova Scotia
+    spdx: LicenseRef-OGL-Nova-Scotia
+    url: https://novascotia.ca/opendata/licence.asp
+    dataset_terms_url: https://data.novascotia.ca/d/484g-adjn
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence – Nova Scotia.
+    share_alike: 'no'
+    other_conditions: Link the licence where possible; No suggestion of official status or endorsement; Does not cover third-party rights or personal information; Rights end automatically on breach
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Nova Scotia Open Government Licence".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: 'The province''s own mapping: ''Field inspections verify road way types such as surface and number of lanes''.'
+    url: https://data.novascotia.ca/d/484g-adjn
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: date_rev, feat_desc, owner_desc, roadc_desc, roadsegid, rte_no, street, traff_desc, trafficdir'
+  size:
+    rows: 119528
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 50863
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-12-05'
+  cadence: the portal renews it
+  coverage_notes: '119,528 rows, 50,863 km. Surface 50,863 km, lanes 50,862 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 50,259 km, lanes 1,211 km.'
+  quality_notes: 'Two values only, paved or unpaved. Lanes are 1 or 2 by the class of the road on 20,600 km: flag `lanes_one_value`. OpenStreetMap and the national network have the same lines from the province.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: surface for the whole province, which the national network lacks'
+- id: us_seattle_streets
+  name: Seattle Streets, speed limits
+  publisher: City of Seattle, Department of Transportation
+  region: Seattle, Washington
+  kind:
+  - speed_limit
+  landing_url: https://cos-data.seattle.gov/d/jyjy-n3ap
+  data_url: https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_Streets_1/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: PDDL 1.0
+    spdx: PDDL-1.0
+    url: https://opendatacommons.org/licenses/pddl/1-0/
+    dataset_terms_url: https://cos-data.seattle.gov/d/jyjy-n3ap
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of Seattle, Department of Transportation
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "PDDL: https://opendatacommons.org/licenses/pddl/"; "Seattle Streets".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The asset register of the city (Hansen).
+    url: https://www.seattle.gov/Documents/Departments/SDOT/GIS/Seattle_Streets_OD.pdf
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: ARTDESCRIPT, COMPKEY, OBJECTID, ONEWAY, ONSTREET, PVMTCATEGORY, SEGLENGTH, SPEEDLIMIT, STATUS'
+  size:
+    rows: 23554
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 2974
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-12-23'
+  cadence: weekly by the field list
+  coverage_notes: '23,554 rows, 2,974 km. Beyond what we hold, with a point every 100 m and 25 m to each side: limits 2,498 km.'
+  quality_notes: '20 mph on streets that are no arterials is the general limit of the city: 2,007 km carry `general_limit_likely`; 967 km say more.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: high
+- id: us_seattle_streets_attributes
+  name: Seattle Streets, surface and width
+  publisher: City of Seattle, Department of Transportation
+  region: Seattle, Washington
+  kind:
+  - road_attribute
+  landing_url: https://cos-data.seattle.gov/d/jyjy-n3ap
+  data_url: https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_Streets_1/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: PDDL 1.0
+    spdx: PDDL-1.0
+    url: https://opendatacommons.org/licenses/pddl/1-0/
+    dataset_terms_url: https://cos-data.seattle.gov/d/jyjy-n3ap
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of Seattle, Department of Transportation
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "PDDL: https://opendatacommons.org/licenses/pddl/"; "Seattle Streets".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The asset register of the city (Hansen); SURFACEWIDTH is the "segment width in feet".
+    url: https://www.seattle.gov/Documents/Departments/SDOT/GIS/Seattle_Streets_OD.pdf
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: ARTDESCRIPT, COMPKEY, OBJECTID, ONEWAY, ONSTREET, PVMTCATEGORY, SEGLENGTH, STATUS, SURFACETYPE_1, SURFACETYPE_2, SURFACEWIDTH'
+  size:
+    rows: 22679
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 2740
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-12-23'
+  cadence: weekly by the field list
+  coverage_notes: '22,679 rows, 2,740 km. Surface 2,726 km, paved width 2,453 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 2,432 km, widths 2,416 km.'
+  quality_notes: 25 ft stands on 31% of the km with a width, the usual street of the city; part of it may be filled in.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: high
+- id: fr_lorient_voirie
+  name: Tronçons de voirie de Lorient Agglomération, vitesse
+  publisher: Lorient Agglomération
+  region: Lorient Agglomération, Morbihan
+  kind:
+  - speed_limit
+  landing_url: https://www.data.gouv.fr/datasets/691bb70b33a083928ba376a7/
+  data_url: https://carto.lorient-agglo.bzh/LA/ref_adresse/gpkg/Voirie%20Lorient%20Agglom%C3%A9ration.gpkg
+  format: file
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/691bb70b33a083928ba376a7/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Lorient Agglomération, mise à jour du 22/04/2026
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: ""license": "lov2""; "Voirie%20Lorient".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The agglomeration's own street data base, made from the land register, aerial pictures, its own layers and council decisions.
+    url: https://www.data.gouv.fr/datasets/691bb70b33a083928ba376a7/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: source_record_id from id_troncon::varchar; road_name from coalesce(nullif(nom_voie_d, ''''), nullif(nom_voie_g, '''')); route_id from id_troncon::varchar; direction from ''unknown''; functional_class_original
+    from lib_cl_admin; length_source_m from longueur; geometry from line'
+  size:
+    rows: 15886
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 1390
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-04-22'
+  cadence: not stated
+  coverage_notes: '15,886 rows, 1,390 km. Beyond what we hold, with a point every 100 m and 25 m to each side: limits 1,379 km.'
+  quality_notes: 50 on 690 km, 80 on 403, 30 on 193; how the limits were taken is not said, so the basis is unknown. Width and lanes look filled in and are not taken.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: fr_dordogne_restriction_vitesse
+  name: OPENDATA_DPRPM, Restriction de vitesse
+  publisher: Conseil départemental de la Dordogne
+  region: Dordogne
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=60d5a2bafc39485f90b5790123499164
+  data_url: https://services3.arcgis.com/UKtII1EgVcU9HY68/arcgis/rest/services/OPENDATA_DPRPM/FeatureServer/3
+  format: arcgis_rest
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=60d5a2bafc39485f90b5790123499164
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Département de la Dordogne, mise à jour du 27/01/2026
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "sous le régime de la Licence ouverte ETALAB"; "ETALAB-Licence-Ouverte-v2.0.pdf".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Orders of the département, with number and date on 1,223 of 1,282 rows.
+    url: https://www.arcgis.com/home/item.html?id=60d5a2bafc39485f90b5790123499164
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: AXE, COMMUNE, CUMULD, CUMULF, DATE_ARRETE, LIMITATION_VITESSE, NUMERO_ARRETE, OBJECTID'
+  size:
+    rows: 1282
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 1201
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-01-27'
+  cadence: not stated; the publisher calls the list not complete
+  coverage_notes: '1,282 rows, 1,201 km. Beyond what we hold, with a point every 100 m and 25 m to each side: limits 1,198 km.'
+  quality_notes: Only limits set by order; what is missing has the general limit or an order that is not in the list. The address of the older record has moved; this is the one of today.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: signed limits with their orders'
+- id: us_sd_local_traffic_counts
+  name: Traffic Count Locations, off the state trunk system
+  publisher: South Dakota Department of Transportation
+  region: South Dakota
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=076d9cf8ceb64315b2dcd055313c22bf
+  data_url: https://sdgis.sd.gov/dot/rest/services/TIM/DOT_TrafficCountLoc/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: South Dakota DOT data terms
+    spdx: LicenseRef-South-Dakota-DOT
+    url: https://www.arcgis.com/home/item.html?id=37842d8acb30417f957e6d4cc18bf05a
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=076d9cf8ceb64315b2dcd055313c22bf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: South Dakota Department of Transportation
+    share_alike: 'no'
+    other_conditions: Clearly mark data that was updated, modified or altered; User agrees not to hold the State liable
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "may utilize and redistribute the data or maps for commercial use".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"Actual weekday counts from counters along the roadway, factored with seasonal adjustment and axle correction factors".'
+    url: https://www.arcgis.com/home/item.html?id=076d9cf8ceb64315b2dcd055313c22bf
+    read_on: '2026-12-24'
+  geometry: point
+  fields: 'Read: DESCRIPTION, Latest_Count, OBJECTID, STATION, TYPE, YRLatest_Count'
+  size:
+    rows: 4536
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: null
+    road_km_how: points or areas, no length
+  populated_pct: 100
+  updated: '2025'
+  cadence: every place in turn, every 4 or 6 years
+  coverage_notes: 4,536 rows, points.
+  quality_notes: 'Weekdays, not the average day: flag. 625 places counted by an unnamed "Outside Source" are left out. All but 77 places lie on roads that already have a volume from HPMS; what is new is
+    the count and its year.'
+  match_notes: Points, to be put on the nearest road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: no new roads, but counts behind estimates'
+- id: us_ottawa_county_mi_traffic_counts
+  name: Ottawa County Traffic Counts
+  publisher: Ottawa County, Michigan
+  region: Ottawa County, Michigan
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=a72dd2b8c96f4dfc9cd3f7e88780aa40
+  data_url: https://services2.arcgis.com/ixRLoNIl4gmM9jgg/arcgis/rest/services/Ottawa_County_Traffic_Counts/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Ottawa County GIS Open Data Terms of Use
+    spdx: LicenseRef-Ottawa-County-GIS-Open-Data
+    url: https://www.arcgis.com/home/item.html?id=80cd1e825c7a4331b11bdbff60cc5cb8
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=a72dd2b8c96f4dfc9cd3f7e88780aa40
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Data provided by Ottawa County, Michigan (Geospatial Insights & Solutions)
+    share_alike: 'no'
+    other_conditions: Give the fixed credit and the retrieval date, and say that the data was changed.
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "commercial products"; "Data provided by Ottawa County, Michigan".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Counts of the road commission, the state, regional agencies and towns, with tubes, radar and permanent stations.
+    url: https://www.arcgis.com/home/item.html?id=a72dd2b8c96f4dfc9cd3f7e88780aa40
+    read_on: '2026-12-24'
+  geometry: point
+  fields: 'Read: Location, OBJECTID, Route, StationID, Township, Type'
+  size:
+    rows: 834
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: null
+    road_km_how: points or areas, no length
+  populated_pct: 100
+  updated: '2026-10-28'
+  cadence: every year
+  coverage_notes: 834 rows, points.
+  quality_notes: 'Counts of 24 hours, not adjusted as far as is said: flag. All but 6 stations lie on roads with a volume from HPMS.'
+  match_notes: Points, to be put on the nearest road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: no new roads, but counts of 2024 to 2026'
+- id: fr_brest_trafics
+  name: Trafic routier, comptages sur voies
+  publisher: Brest métropole
+  region: Brest métropole
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/6480956dee39c6b7774817bd/
+  data_url: https://geo.brest-metropole.fr/arcgis/rest/services/public/GPB_DEP/MapServer/1717006
+  format: arcgis_rest
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6480956dee39c6b7774817bd/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Brest métropole, mise à jour du 24/12/2026
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: ""license": "lov2""; "GPB_DEP/MapServer/1717006".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The metropolis's own measurements, dated section by section.
+    url: https://www.data.gouv.fr/datasets/6480956dee39c6b7774817bd/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: CIRCULATIO, DATE_COMP, LIBRU, LONGUEUR, OBJECTID, ORIG_COMPT, TAUX_PL, TMJA, TMJO, TRONCON'
+  size:
+    rows: 2215
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 544
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026'
+  cadence: continuous
+  coverage_notes: '2,215 rows, 544 km. Beyond what we hold, with a point every 100 m and 25 m to each side: volumes 476 km.'
+  quality_notes: Last counts from 2005 to 2026; 29 rows are marked as estimates.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: fr_brest_voies_comptees
+  name: 'Trafic routier, comptages sur voies: lanes and width'
+  publisher: Brest métropole
+  region: Brest métropole
+  kind:
+  - road_attribute
+  landing_url: https://www.data.gouv.fr/datasets/6480956dee39c6b7774817bd/
+  data_url: https://geo.brest-metropole.fr/arcgis/rest/services/public/GPB_DEP/MapServer/1717006
+  format: arcgis_rest
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6480956dee39c6b7774817bd/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Brest métropole, mise à jour du 24/12/2026
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: ""license": "lov2""; "GPB_DEP/MapServer/1717006".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Attributes of the counted sections in the own layer of the metropolis; how the width was taken is not said.
+    url: https://www.data.gouv.fr/datasets/6480956dee39c6b7774817bd/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: CIRCULATIO, LARGEUR__M, LIBRU, LONGUEUR, NBVOI, OBJECTID, TRONCON'
+  size:
+    rows: 2223
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 551
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026'
+  cadence: continuous
+  coverage_notes: '2,223 rows, 551 km. Lanes 551 km, carriageway width 550 km. Beyond what we hold, with a point every 100 m and 25 m to each side: widths 542 km, lanes 543 km.'
+  quality_notes: Widths in whole metres.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: fr_cotes_d_armor_trafics_2022
+  name: Trafic routier sur le réseau départemental costarmoricain de 2022
+  publisher: Département des Côtes d'Armor
+  region: Côtes-d'Armor
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/64638b35582f2f320e216851/
+  data_url: https://datarmor.cotesdarmor.fr/data-fair/api/v1/datasets/trafic-routier-sur-le-reseau-departemental-costarmoricain-de-2022/raw
+  format: file
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/64638b35582f2f320e216851/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Département des Côtes d'Armor, mise à jour du 29/01/2026
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: ""license": "lov2""; "trafic-routier-sur-le-reseau-departemental-costarmoricain-de-2022/raw".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: 'Counts of the département: the mean of the vehicles on a section in a day over the year.'
+    url: https://www.data.gouv.fr/datasets/64638b35582f2f320e216851/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: source_record_id from coalesce(nullif(ID_SIR_GL_TRAFIC_SECTION, 0)::bigint::varchar, NOM_SECTION); road_ref from case when AXE similar to ''D[0-9].*'' then regexp_replace(AXE, ''_.*$'',
+    '''') end; route_id from AXE; route_from from CUMULD; route_to from CUMULF; direction from ''both''; length_source_m from CUMULF - CUMULD; year from ANNEE_TRAFIC; geometry from line'
+  size:
+    rows: 326
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 1329
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2022'
+  cadence: every year; the years 2023 to 2025 stand under a record without a version of the licence
+  coverage_notes: '326 rows, 1,329 km. Beyond what we hold, with a point every 100 m and 25 m to each side: volumes 1,328 km.'
+  quality_notes: Holds the place until the license of fr_cotes_d_armor_trafics (2023 to 2025) is clear. 5 rows have no line.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: fr_alpes_maritimes_comptages_temporaires
+  name: Comptages temporaires depuis 2004
+  publisher: Département des Alpes-Maritimes
+  region: Alpes-Maritimes
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/68108b06b49b7c6c559e6b76/
+  data_url: https://www.datasud.fr/fr/dataset/datasets/3894/resource/6729/download/
+  format: file
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/68108b06b49b7c6c559e6b76/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Département des Alpes-Maritimes, mise à jour du 24/12/2026
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: ""license": "lov2""; "3894/resource/6729".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Temporary counters of the département.
+    url: https://www.data.gouv.fr/datasets/68108b06b49b7c6c559e6b76/
+    read_on: '2026-12-24'
+  geometry: point
+  fields: 'Read: source_record_id from id::varchar; road_ref from regexp_replace(route, ''^RD ?'', ''D''); route_id from route; direction from case when tmj_tv_s1 > 0 and tmj_tv_s2 > 0 then ''both'' else
+    ''unknown'' end; year from annee::varchar; geometry from line'
+  size:
+    rows: 1368
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: null
+    road_km_how: points or areas, no length
+  populated_pct: 100
+  updated: '2026'
+  cadence: continuous
+  coverage_notes: 1,368 rows, points.
+  quality_notes: 'Counts of about a week, not adjusted as far as is said: flag. The 46 permanent stations of the sister layer are left out (under 100).'
+  match_notes: Points, to be put on the nearest road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: 1,357 of 1,368 places have no other volume'
+- id: uk_nh_pams_network_lanes
+  name: P-AMS (former HAPMS) network layer, permanent lanes
+  publisher: National Highways
+  region: England, motorways and trunk roads
+  kind:
+  - road_attribute
+  landing_url: https://www.data.gov.uk/dataset/64df0f9e-cb98-4413-a88c-31dc55dd75f0/hapms
+  data_url: https://s3.eu-west-2.amazonaws.com/data.nationalhighways.co.uk/HAPMS-geometry/network_20261201.zip
+  format: file
+  license:
+    name: Open Government Licence v3.0
+    spdx: OGL-UK-3.0
+    url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+    dataset_terms_url: https://www.data.gov.uk/dataset/64df0f9e-cb98-4413-a88c-31dc55dd75f0/hapms
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Contains public sector information licensed under the Open Government Licence v3.0. Source: National Highways'
+    share_alike: 'no'
+    other_conditions: link to the licence where possible; no suggestion of official status or endorsement; does not cover third-party rights the provider cannot license
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Open Government Licence"; "network_20261201.zip".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"The data are entered and maintained by the Service Providers" of National Highways; the lines come from GPS and from 1:10,000 maps of Ordnance Survey.'
+    url: https://www.data.gov.uk/dataset/64df0f9e-cb98-4413-a88c-31dc55dd75f0/hapms
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: source_record_id from sect_label; road_ref from roa_number; route_id from sect_label; direction from case dual_name when ''Two Way Single Carriageway'' then ''both'' when ''Not Specified''
+    then ''unknown'' else ''one_way'' end, and ''forward'' on main carriageways whose line runs the way of direc_code; road_type from case when funct_name = ''Slip Road'' then ''ramp'' when funct_name = ''Roundabout'' then ''roundabout'' when dual_name = ''Two Way Single Carriageway''
+    then ''two_way'' when dual_name <> ''Not Specified'' then ''one_way'' end; functional_class_original from class_name; length_source_m from sec_length; geometry from line'
+  size:
+    rows: 21556
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 15619
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-12-01'
+  cadence: every month
+  coverage_notes: '21,556 rows, 15,619 km. Lanes 15,619 km. Beyond what we hold, with a point every 100 m and 25 m to each side: lanes 9,409 km.'
+  quality_notes: >-
+    Lanes of each carriageway. 9,409 km of road, as most is dual. direc_code gives the direction of the traffic by the compass. 10,926 one-way main carriageways, 9,618 km, are drawn that way and have direction
+    `forward`; 26 lines run against their code and keep `one_way`, as do slip roads, roundabouts and lines that run across their code.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: first lanes for England'
+- id: fo_us_vegir
+  name: Vegir (us_vegir), speed limits
+  publisher: Umhvørvisstovan
+  region: Faroe Islands, mostly Tórshavn
+  kind:
+  - speed_limit
+  landing_url: https://gis.us.fo/arcgis/rest/services/vegir/us_vegir/MapServer/13
+  data_url: https://gis.us.fo/arcgis/rest/services/vegir/us_vegir/MapServer/13
+  format: arcgis_rest
+  license:
+    name: Terms of use of Føroyakort (Umhvørvisstovan, 2019)
+    spdx: LicenseRef-Foroyakort-terms-2019
+    url: https://www.foroyakort.fo/um-foeroyakort/bruksraettur-og-treytir
+    dataset_terms_url: https://www.foroyakort.fo/um-foeroyakort/bruksraettur-og-treytir
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Umhvørvisstovan, 2026-12-24
+    share_alike: 'no'
+    other_conditions: The credit names Umhvørvisstovan and the date of the data; the terms go with the data to the next user
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "nýtast bæði vinnuligt og ikki-vinnuligt"; "broytast og samansetast".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The authority's own road register; 2,902 of 2,969 rows with a limit are kept by the municipality of Tórshavn.
+    url: https://gis.us.fo/arcgis/rest/services/vegir/us_vegir/MapServer/13
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: feature_id, OBJECTID, road_status, road_type, route_no, speed_limit, street_name, travel_direction'
+  size:
+    rows: 2573
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 394
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026'
+  cadence: kept up by the road service; no date for the whole
+  coverage_notes: '2,573 rows, 394 km. Beyond what we hold, with a point every 100 m and 25 m to each side: limits 390 km.'
+  quality_notes: '30 on 37% of the km, 50 on 32%, 80 on 27%: 50 and 80 are the general limits too.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: first data of the Faroe Islands'
+- id: fo_us_vegir_attributes
+  name: Vegir (us_vegir), surface and lanes
+  publisher: Umhvørvisstovan
+  region: Faroe Islands
+  kind:
+  - road_attribute
+  landing_url: https://gis.us.fo/arcgis/rest/services/vegir/us_vegir/MapServer/13
+  data_url: https://gis.us.fo/arcgis/rest/services/vegir/us_vegir/MapServer/13
+  format: arcgis_rest
+  license:
+    name: Terms of use of Føroyakort (Umhvørvisstovan, 2019)
+    spdx: LicenseRef-Foroyakort-terms-2019
+    url: https://www.foroyakort.fo/um-foeroyakort/bruksraettur-og-treytir
+    dataset_terms_url: https://www.foroyakort.fo/um-foeroyakort/bruksraettur-og-treytir
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Umhvørvisstovan, 2026-12-24
+    share_alike: 'no'
+    other_conditions: The credit names Umhvørvisstovan and the date of the data; the terms go with the data to the next user
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "nýtast bæði vinnuligt og ikki-vinnuligt"; "broytast og samansetast".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The authority's own road register.
+    url: https://gis.us.fo/arcgis/rest/services/vegir/us_vegir/MapServer/13
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: feature_id, OBJECTID, road_status, road_surface, road_type, route_no, street_name, travel_direction'
+  size:
+    rows: 7585
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 1248
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026'
+  cadence: kept up by the road service; no date for the whole
+  coverage_notes: '7,585 rows, 1,248 km. Surface 1,240 km, lanes 426 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 1,231 km, lanes 423 km.'
+  quality_notes: 'Lanes stand in the kind of the road, so each kind has one number: flag `lanes_one_value`.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: first data of the Faroe Islands'
+- id: ch_zh_verkehrsmessstellen
+  name: Verkehrsmessstellen Kantonsstrassen (OGD)
+  publisher: Kanton Zürich, Tiefbauamt
+  region: Canton of Zürich
+  kind:
+  - traffic_volume
+  landing_url: https://www.zh.ch/de/politik-staat/opendata.html
+  data_url: https://maps.zh.ch/wfs/OGDZHWFS?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ms:ogd-0223_giszhpub_tba_verkehrsmessstellen_p&OUTPUTFORMAT=application/json;%20subtype=geojson&SRSNAME=EPSG:2056
+  format: file
+  license:
+    name: Kanton Zürich, Open Government Data
+    spdx: LicenseRef-ZH-OGD
+    url: https://www.zh.ch/de/politik-staat/opendata.html
+    dataset_terms_url: https://www.zh.ch/de/politik-staat/opendata.html
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Kanton Zürich, Tiefbauamt
+    share_alike: 'no'
+    other_conditions: Name the source
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "vervielfältigen, verbreiten"; "anreichern und bearbeiten"; "kommerziell nutzen".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Permanent count stations of the civil engineering office.
+    url: https://maps.zh.ch/wfs/OGDZHWFS
+    read_on: '2026-12-24'
+  geometry: point
+  fields: 'Read: source_record_id from geodb_oid::varchar; route_id from messst_nr::varchar; direction from ''unknown''; year from dtv_bezugsjahr::varchar; geometry from line'
+  size:
+    rows: 343
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: null
+    road_km_how: points or areas, no length
+  populated_pct: 100
+  updated: '2025'
+  cadence: every year
+  coverage_notes: 343 rows, points.
+  quality_notes: 'Bicycle stations are left out. All but 10 stations lie on roads with a modelled volume (ch_zh_strassenlaerm_emission): here are the counts.'
+  match_notes: Points, to be put on the nearest road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: counts with V85'
+- id: ch_zh_tempo_30_20_zonen
+  name: Tempo-30- und Begegnungszonen (verfügt)
+  publisher: Kanton Zürich, Kantonspolizei
+  region: Canton of Zürich without the cities of Zürich and Winterthur
+  kind:
+  - speed_limit
+  landing_url: https://www.zh.ch/de/politik-staat/opendata.html
+  data_url: https://maps.zh.ch/wfs/OGDZHWFS?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ms:ogd-0065_giszhpub_ogd_tempo_30_20_f&OUTPUTFORMAT=application/json;%20subtype=geojson&SRSNAME=EPSG:2056
+  format: file
+  license:
+    name: Kanton Zürich, Open Government Data
+    spdx: LicenseRef-ZH-OGD
+    url: https://www.zh.ch/de/politik-staat/opendata.html
+    dataset_terms_url: https://www.zh.ch/de/politik-staat/opendata.html
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Kanton Zürich, Kantonspolizei
+    share_alike: 'no'
+    other_conditions: Name the source
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "vervielfältigen, verbreiten"; "anreichern und bearbeiten"; "kommerziell nutzen".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Orders of the cantonal police with the date of the order.
+    url: https://maps.zh.ch/wfs/OGDZHWFS
+    read_on: '2026-12-24'
+  geometry: polygon
+  fields: 'Read: source_record_id from geodb_oid::varchar; year from nullif(left(vfg_dat, 4), ''''); geometry from shape'
+  size:
+    rows: 710
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: null
+    road_km_how: points or areas, no length
+  populated_pct: 100
+  updated: '2026'
+  cadence: continuous
+  coverage_notes: 710 rows, areas.
+  quality_notes: Ordered, not necessarily built, so basis is `unknown` (whether signs stand there is not said). Areas, so a limit holds for the streets inside.
+    The publisher does not say whether a limit holds for one or both directions.
+  match_notes: 'Areas: a limit holds for the streets inside.'
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: us_sd_sioux_falls_streets
+  name: Streets, speed limits
+  publisher: City of Sioux Falls
+  region: Sioux Falls, South Dakota, and the towns around it
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=b40ddb01e4c24b29b05a40b8834df379
+  data_url: https://gis.siouxfalls.gov/arcgis/rest/services/Data/Transportation/MapServer/6
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=b40ddb01e4c24b29b05a40b8834df379
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Sioux Falls
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Creative Commons Attribution 4.0 International License".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The city's own street layer; who set the limits is not said.
+    url: https://www.arcgis.com/home/item.html?id=b40ddb01e4c24b29b05a40b8834df379
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: GISID, HWYNO1, MaintainedBy, OBJECTID, ONEWAY, PRTYP1, SPEEDLIMIT, STATUS, STREETNAME, UNITTYPE'
+  size:
+    rows: 10889
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 2028
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: 2026-12-24 (service read)
+  cadence: continuous
+  coverage_notes: '10,889 rows, 2,028 km. Beyond what we hold, with a point every 100 m and 25 m to each side: limits 294 km.'
+  quality_notes: 25 mph on residential, local and private streets carries `may_be_general_limit` (988 km); the other 1,040 km differ by street.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: us_sd_sioux_falls_streets_attributes
+  name: Streets, surface, lanes and width
+  publisher: City of Sioux Falls
+  region: Sioux Falls, South Dakota, and the towns around it
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=b40ddb01e4c24b29b05a40b8834df379
+  data_url: https://gis.siouxfalls.gov/arcgis/rest/services/Data/Transportation/MapServer/6
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=b40ddb01e4c24b29b05a40b8834df379
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Sioux Falls
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Creative Commons Attribution 4.0 International License".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The city's own street layer; how the width was taken is not said.
+    url: https://www.arcgis.com/home/item.html?id=b40ddb01e4c24b29b05a40b8834df379
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: GISID, HWYNO1, NOLANES, OBJECTID, ONEWAY, PARKLANES, PRTYP1, STATUS, STREETNAME, STREETWIDTH, SURFTYPE, SURFWID, UNITTYPE'
+  size:
+    rows: 10796
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 2004
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: 2026-12-24 (service read)
+  cadence: continuous
+  coverage_notes: '10,796 rows, 2,004 km. Surface 2,004 km, lanes 2,001 km, paved width 1,686 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 152 km, lanes 184 km, widths
+    80 km.'
+  quality_notes: 'Lanes are 2 on 90% of the km: flag `lanes_one_value` on 1,288 km. Most roads have the same attributes in us_sd_local_roads_attributes.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: low
+- id: us_az_navajo_county_maintained_roads
+  name: Navajo County Maintained Roads
+  publisher: Navajo County, Arizona
+  region: Navajo County, Arizona
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=bc7e108e578a4d0a8e98904d33214669
+  data_url: https://services.arcgis.com/cghC2lEIpJ2TRrs5/arcgis/rest/services/MaintainedRoadsGeneral/FeatureServer/1
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=bc7e108e578a4d0a8e98904d33214669
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Navajo County, Arizona
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Creative Commons Attribution 4.0 International License (CC BY 4.0)".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The roads that the county maintains, with its own code of the surface.
+    url: https://www.arcgis.com/home/item.html?id=bc7e108e578a4d0a8e98904d33214669
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: FromRoad, Name, OBJECTID, Surface, ToRoad'
+  size:
+    rows: 1211
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 1134
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-10-09'
+  cadence: not stated
+  coverage_notes: '1,211 rows, 1,134 km. Surface 1,134 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 831 km.'
+  quality_notes: Asphalt on 600 rows, graded earth or gravel on 550, chip seal on 51, millings on 10.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: ca_on_oshawa_aadt
+  name: Traffic Volumes (AADT)
+  publisher: City of Oshawa
+  region: Oshawa, Ontario
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=5306a62472bc43bb9ae42f7ab203f99d
+  data_url: https://map.oshawa.ca/arcgis/rest/services/Operational/OpenData/MapServer/20
+  format: arcgis_rest
+  license:
+    name: Open Government Licence version 2.0 - Oshawa
+    spdx: LicenseRef-OGL-Oshawa-2.0
+    url: https://map.oshawa.ca/OpenData/Open%20Government%20Licence%20version%202.0%20-%20Oshawa.pdf
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=5306a62472bc43bb9ae42f7ab203f99d
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence - Oshawa
+    share_alike: 'no'
+    other_conditions: Name the source and, where possible, link the licence; no suggestion of official status or endorsement; no rights in personal information or in what third parties own; the rights end
+      by themselves when a condition is broken
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Open Data Licence Agreement"; "Copy, modify, publish, translate, adapt, distribute".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The city's own counts, with the year of each.
+    url: https://www.arcgis.com/home/item.html?id=5306a62472bc43bb9ae42f7ab203f99d
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: AADT, AADT_COUNT_YEAR, FROM_, NAME, OBJECTID, TO_'
+  size:
+    rows: 367
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 119
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2025'
+  cadence: not stated
+  coverage_notes: '367 rows, 119 km. Beyond what we hold, with a point every 100 m and 25 m to each side: volumes 119 km.'
+  quality_notes: Counts of 2019, 2020 and 2025; those of 2020 fall in the pandemic. The layer is offset by up to 0.1 m between its two forms.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: us_nd_williams_county_surface
+  name: County State Roads, surface
+  publisher: Williams County GIS
+  region: Williams County, North Dakota
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=ce4d51d28e5f455a96ae81621a273526
+  data_url: https://services1.arcgis.com/D85sDZoJyameepNh/arcgis/rest/services/County_State_Roads/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=ce4d51d28e5f455a96ae81621a273526
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Williams County GIS
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Creative Commons Attribution 4.0 International License".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The own layer of the county, "digitized by using the recorded plats and using the aerial imagery"; how the surface was found is not said.
+    url: https://www.arcgis.com/home/item.html?id=ce4d51d28e5f455a96ae81621a273526
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: FULL_NAME, OBJECTID, OneWay, OwnerRoad, RoadClass, SurfaceType'
+  size:
+    rows: 5830
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 5213
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-10-05'
+  cadence: not stated
+  coverage_notes: '5,830 rows, 5,213 km. Surface 5,213 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 4,701 km.'
+  quality_notes: Gravel, dirt and paved; 460 km without a value, mostly in towns.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: township roads, which HPMS does not have'
+- id: ca_bc_mot_surface_type
+  name: Ministry of Transportation (MOT) Surface Type
+  publisher: Province of British Columbia, Ministry of Transportation and Transit
+  region: British Columbia
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=044bba08da6948f5a3b090b973ccb514
+  data_url: https://delivery.maps.gov.bc.ca/arcgis/rest/services/mpcm/bcgwpub/MapServer/339
+  format: arcgis_rest
+  license:
+    name: Open Government Licence - British Columbia, version 2.0
+    spdx: LicenseRef-OGL-British-Columbia
+    url: https://www2.gov.bc.ca/gov/content/data/policy-standards/data-policies/open-data/open-government-licence-bc
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=044bba08da6948f5a3b090b973ccb514
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence - British Columbia
+    share_alike: 'no'
+    other_conditions: Name the source and, where possible, link the licence; no suggestion of official status or endorsement; no rights in personal information or in what third parties own; the rights end
+      by themselves when a condition is broken
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "licensed under Open Government Licence - British Columbia"; "Copy, modify, publish, translate, adapt, distribute".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The ministry's own asset inventory (CHRIS), with the year of paving on 19,000 km.
+    url: https://www.arcgis.com/home/item.html?id=044bba08da6948f5a3b090b973ccb514
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: ADMIN_UNIT_NAME, CHRIS_ANCHOR_SECTION_ID, END_EVENT_LOCATION, FEATURE_LENGTH_M, HIGHWAY_NUMBER, OBJECTID, START_EVENT_LOCATION, SURFACE_TYPE, YEAR_PAVED, YEAR_SURFACE_TREATED'
+  size:
+    rows: 48820
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 43721
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-01-28'
+  cadence: not stated
+  coverage_notes: '48,820 rows, 43,721 km. Surface 43,721 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 2,430 km.'
+  quality_notes: Kinds of surface where the national network has only paved or unpaved. OpenStreetMap has many of the same lines, from the province or through the national network.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: finer kinds, 2,430 km that were empty'
+- id: ie_westmeath_road_width
+  name: Road Schedule, average width
+  publisher: Westmeath County Council
+  region: County Westmeath, Ireland
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=4fd3d25b8f784da88ac3e5c53441a6a9
+  data_url: https://services-eu1.arcgis.com/DsXSaNAVVnwb89Pt/arcgis/rest/services/Road_Schedule/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=4fd3d25b8f784da88ac3e5c53441a6a9
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Westmeath County Council
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Creative Commons".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Extracted from the pavement management system of the council; whether widths are measured or estimated is not said.
+    url: https://www.arcgis.com/home/item.html?id=4fd3d25b8f784da88ac3e5c53441a6a9
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: AverageWidth, OBJECTID, RoadCategory, RoadName, RouteNumber, SegmentCode'
+  size:
+    rows: 2540
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 2225
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2025-11-03'
+  cadence: not stated
+  coverage_notes: '2,540 rows, 2,225 km. Paved width 2,225 km. Beyond what we hold, with a point every 100 m and 25 m to each side: widths 2,272 km.'
+  quality_notes: 153 different widths, 6 m on 20% of the rows. Values under 2 m or over 25 m are left out, and so are 56 cycleways, footways and greenways, 53.9 km, told by their name. 31 rows have no line.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: first widths in Ireland'
+- id: es_la_palma_eiel_viario
+  name: EIEL 2023, viario
+  publisher: Cabildo Insular de La Palma, Servicio de Infraestructura
+  region: La Palma, Canary Islands
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=002f36b250f7493ca92c0c03cb2a787c
+  data_url: https://services.arcgis.com/hkQNLKNeDVYBjvFE/arcgis/rest/services/EIEL/FeatureServer/20
+  format: arcgis_rest
+  license:
+    name: Condiciones generales de reutilización del Cabildo Insular de La Palma
+    spdx: LicenseRef-La-Palma-reutilizacion
+    url: https://www.arcgis.com/home/item.html?id=002f36b250f7493ca92c0c03cb2a787c
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=002f36b250f7493ca92c0c03cb2a787c
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Cabildo Insular de La Palma, EIEL 2023, actualizado el 18/11/2024
+    share_alike: 'no'
+    other_conditions: Cite the source and the date of the last update; do not distort the meaning; no suggestion that the Cabildo takes part or supports the use; keep the metadata on date and conditions
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "fines comerciales y no comerciales".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The survey of local infrastructure (Encuesta de Infraestructura y Equipamientos Locales) of 2023.
+    url: https://www.arcgis.com/home/item.html?id=002f36b250f7493ca92c0c03cb2a787c
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: ancho, codigo_via, ejercicio, FID, material, nombre, t_clase_vi'
+  size:
+    rows: 6943
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 1206
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2023'
+  cadence: every few years
+  coverage_notes: '6,943 rows, 1,206 km. Surface 1,205 km, paved width 1,206 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 1,199 km, widths 1,200 km.'
+  quality_notes: Municipal streets and roads only. The survey also says how the width was found (`tipo_ancho`), which is not explained.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: ca_bc_kamloops_streets_attributes
+  name: Street centrelines, surface and width
+  publisher: City of Kamloops
+  region: Kamloops, British Columbia
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=32ca8d59c4634899be3ae0e10e5abdec
+  data_url: https://maps.kamloops.ca/arcgis/rest/services/OpenData/OpenDataPlanimetric/MapServer/28
+  format: arcgis_rest
+  license:
+    name: Open Government Licence - Kamloops
+    spdx: LicenseRef-OGL-Kamloops
+    url: https://www.arcgis.com/home/item.html?id=32ca8d59c4634899be3ae0e10e5abdec
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=32ca8d59c4634899be3ae0e10e5abdec
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence - Kamloops
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Open Government Licence - Kamloops".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The city's own street layer with its pavement management fields; how the width was measured is not said.
+    url: https://www.arcgis.com/home/item.html?id=32ca8d59c4634899be3ae0e10e5abdec
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: ASSETSTATUS, CLASSIFICATION, FACILITYID, FEATURELENGTH, OBJECTID, RESPONSIBLEORG, STREETNAME, SURFACEMATERIAL, SURFACEWIDTH'
+  size:
+    rows: 5233
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 1431
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: 2026-12
+  cadence: continuous
+  coverage_notes: '5,233 rows, 1,431 km. Surface 1,431 km, paved width 1,328 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 214 km, widths 1,318 km.'
+  quality_notes: 117 different widths, 8 m on 15% of the km. The lanes, 2 on 91%, look filled in and are not taken.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: ca_bc_abbotsford_road_width
+  name: Roads (road classification), width and lanes
+  publisher: City of Abbotsford
+  region: Abbotsford, British Columbia
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=382a00d6bbc9411fa45e8c41c1b34d73
+  data_url: https://services8.arcgis.com/ZYlQy38aWlfDG1Qh/arcgis/rest/services/Transportation_Layers_External_Feature/FeatureServer/229
+  format: arcgis_rest
+  license:
+    name: Open Government Licence - City of Abbotsford
+    spdx: LicenseRef-OGL-Abbotsford
+    url: https://opendata-abbotsford.hub.arcgis.com/pages/city-of-abbotsford-open-data-licence
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=382a00d6bbc9411fa45e8c41c1b34d73
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licenced under the Open Government Licence – City of Abbotsford.
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "city-of-abbotsford-open-data-licence"; "distribute or otherwise use the Information in any medium, mode or format for any lawful
+      purpose".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The city's own layer of the public roads; how the width was measured is not said.
+    url: https://www.arcgis.com/home/item.html?id=382a00d6bbc9411fa45e8c41c1b34d73
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: ASSET_ID, FROM_STREET, LIFECYCLE_STATUS, NUMBER_LANES, OBJECTID, ROAD_CLASSIFICATION, STREET_NAME, SURFACE_WIDTH, TO_STREET, YEAR_CONSTRUCTED'
+  size:
+    rows: 5789
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 995
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-12-24'
+  cadence: continuous
+  coverage_notes: '5,789 rows, 995 km. Lanes 993 km, paved width 992 km. Beyond what we hold, with a point every 100 m and 25 m to each side: widths 991 km, lanes 29 km.'
+  quality_notes: '261 different widths, 10 m on 13% of the rows. Lanes are 2 on 86%: flag `lanes_one_value` on 779 km.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: ca_bc_burnaby_street_width
+  name: Street, width of the surface
+  publisher: City of Burnaby
+  region: Burnaby, British Columbia
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=18cb9099908640c68910b76033309d75
+  data_url: https://gis.burnaby.ca/arcgis/rest/services/OpenData/OpenData5/MapServer/8
+  format: arcgis_rest
+  license:
+    name: Open Government Licence - Burnaby, version 1.0
+    spdx: LicenseRef-OGL-Burnaby-1.0
+    url: https://data.burnaby.ca/pages/open-government-licence
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=18cb9099908640c68910b76033309d75
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence – Burnaby.
+    share_alike: 'no'
+    other_conditions: Name the source and, where possible, link the licence; no suggestion of official status or endorsement; no rights in personal information or in what third parties own; the rights end
+      by themselves when a condition is broken
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "https://data.burnaby.ca/pages/open-government-licence"; "This is version 1.0 of the Open Government Licence"; "distribute or
+      otherwise use the Information in any medium, mode or format for any lawful purpose".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The city's own street inventory; how the width was measured is not said.
+    url: https://www.arcgis.com/home/item.html?id=18cb9099908640c68910b76033309d75
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: COMPKEY, NOLANES, OBJECTID, SERVSTAT, STREETCLASS_desc, STREETNAME, SURFWID'
+  size:
+    rows: 4477
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 686
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: 2026-12-24 (service read)
+  cadence: continuous
+  coverage_notes: '4,477 rows, 686 km. Lanes 680 km, paved width 685 km. Beyond what we hold, with a point every 100 m and 25 m to each side: widths 685 km, lanes 7 km.'
+  quality_notes: '184 different widths, 8.5 m on 8% of the rows. Lanes are 2 on nearly every residential street: flag `lanes_one_value`.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: ca_on_kitchener_road_width
+  name: Roads, pavement width and lanes
+  publisher: City of Kitchener
+  region: Kitchener, Ontario
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=c2a28a64955943ffad68e7ce099c5556
+  data_url: https://services1.arcgis.com/qAo1OsXi67t7XgmS/arcgis/rest/services/Roads/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Open Government Licence of Kitchener (text in the item)
+    spdx: LicenseRef-OGL-Kitchener
+    url: https://www.arcgis.com/home/item.html?id=426089c5166c4f8f8f4000acb2fef840
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=c2a28a64955943ffad68e7ce099c5556
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence - The Corporation of the City of Kitchener.
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "including for commercial purposes".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The city's own centre lines; the field SOURCE names plans of subdivisions. How the width was taken is not said.
+    url: https://www.arcgis.com/home/item.html?id=c2a28a64955943ffad68e7ce099c5556
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: CARTO_CLASS, CATEGORY, FLOW_DIRECTION, FROM_STREET, LANES, OBJECTID, PAVEMENT_WIDTH_M, ROADSEGMENTID, STATUS, STREET, TO_STREET'
+  size:
+    rows: 5647
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 1002
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-12-14'
+  cadence: daily
+  coverage_notes: '5,647 rows, 1,002 km. Lanes 1,002 km, paved width 998 km. Beyond what we hold, with a point every 100 m and 25 m to each side: widths 992 km, lanes 138 km.'
+  quality_notes: Whole metres; 9 m on 38% of the rows, which could be the standard of the city and not a measurement.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: ca_ab_grande_prairie_city_roads
+  name: Transportation Road Network, surface, width and lanes
+  publisher: City of Grande Prairie
+  region: City of Grande Prairie, Alberta
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=6521e0dcd566477f949e0a3a289942f8
+  data_url: https://services7.arcgis.com/2IF4itZw5lplW9PO/arcgis/rest/services/Transportation_Road_Network/FeatureServer/2
+  format: arcgis_rest
+  license:
+    name: Open Data License - City of Grande Prairie, version 1.0
+    spdx: LicenseRef-Open-Data-License-City-of-Grande-Prairie-1.0
+    url: https://www.arcgis.com/home/item.html?id=6521e0dcd566477f949e0a3a289942f8
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=6521e0dcd566477f949e0a3a289942f8
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Data License - City of Grande Prairie
+    share_alike: 'no'
+    other_conditions: Name the source and, where possible, link the licence; no suggestion of official status or endorsement; no rights in personal information or in what third parties own; the rights end
+      by themselves when a condition is broken
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Copy, modify, publish, translate, adapt, distribute"; "This is version 1.0 of the Open Data License".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The city's asset register of roads, with mix and depth of the surface.
+    url: https://www.arcgis.com/home/item.html?id=6521e0dcd566477f949e0a3a289942f8
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: ASSET_ID, NUM_LANES, OWNERSHIP, ROAD_TYPE, SDE_ID, STREET_NAME, SURFACE_TYPE, SURFACE_WIDTH'
+  size:
+    rows: 3129
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 553
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-12-17'
+  cadence: continuous
+  coverage_notes: '3,129 rows, 553 km. Surface 550 km, lanes 550 km, paved width 484 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 50 km, widths 483 km, lanes 142 km.'
+  quality_notes: '7.5 m stands on 41% of the rows with a width: the standard of local streets. Lanes are 2 on every local street: flag `lanes_one_value`.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: ca_ab_grande_prairie_city_speed_limits
+  name: Transportation Bylaws, speed limits
+  publisher: City of Grande Prairie
+  region: City of Grande Prairie, Alberta
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=9038bedc4c2a4fa389c9345729e4072c
+  data_url: https://services7.arcgis.com/2IF4itZw5lplW9PO/arcgis/rest/services/Transportation_Bylaws/FeatureServer/3
+  format: arcgis_rest
+  license:
+    name: Open Data License - City of Grande Prairie, version 1.0
+    spdx: LicenseRef-Open-Data-License-City-of-Grande-Prairie-1.0
+    url: https://www.arcgis.com/home/item.html?id=6521e0dcd566477f949e0a3a289942f8
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=9038bedc4c2a4fa389c9345729e4072c
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Data License - City of Grande Prairie
+    share_alike: 'no'
+    other_conditions: Name the source and, where possible, link the licence; no suggestion of official status or endorsement; no rights in personal information or in what third parties own; the rights end
+      by themselves when a condition is broken
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Copy, modify, publish, translate, adapt, distribute"; "This is version 1.0 of the Open Data License".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: 'The city''s bylaw layer: limits that differ from the general one, and school and playground zones.'
+    url: https://www.arcgis.com/home/item.html?id=9038bedc4c2a4fa389c9345729e4072c
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: MAX_POSTED_SPEED, SDE_ID, SPEED_LIMIT_TYPE'
+  size:
+    rows: 329
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 181
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: 2026-12
+  cadence: continuous
+  coverage_notes: '329 rows, 181 km. Beyond what we hold, with a point every 100 m and 25 m to each side: limits 164 km.'
+  quality_notes: The hours of the 220 school and playground zones are not in the layer; `applies_when` says so.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: no defaults'
+- id: us_ca_nevada_county_road_centerlines
+  name: Road Centerlines, surface and lanes
+  publisher: County of Nevada, GIS Division
+  region: Nevada County, California
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=504d7ac45ee3469fb0f0dbc8b00a3c09
+  data_url: https://maps.nevadacountyca.gov/arcgis/rest/services/web_public/Open_Data_Layers_Nevada_County/FeatureServer/1200
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=504d7ac45ee3469fb0f0dbc8b00a3c09
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Nevada County GIS
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Creative Commons Attribution 4.0 International License".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Compiled by the county from its GPS collection (10,320 of 12,621 rows), "TNF data" (Tahoe National Forest, as we read it) and digitised segments.
+    url: https://www.arcgis.com/home/item.html?id=504d7ac45ee3469fb0f0dbc8b00a3c09
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: FULLNAME, GISFCLASS, NUM_LANES, OBJECTID, SOURCE, SURF_TYPE'
+  size:
+    rows: 12534
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 5371
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2024-07-12'
+  cadence: not stated
+  coverage_notes: '12,534 rows, 5,371 km. Surface 5,368 km, lanes 5,353 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 4,215 km, lanes 3,058 km.'
+  quality_notes: 'Roads of all owners, private ones too. Lanes: 2 on 55% of the rows, 1 on 44%.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: 4,200 km of local roads that HPMS does not have'
+- id: ch_fr_trafic_journalier_moyen
+  name: Trafic journalier moyen
+  publisher: Etat de Fribourg, Service de la mobilité
+  region: Canton of Fribourg
+  kind:
+  - traffic_volume
+  landing_url: https://maps.fr.ch/ags/rest/services/OpenData/Trafic_journalier_moyen/MapServer/0
+  data_url: https://maps.fr.ch/ags/rest/services/OpenData/Trafic_journalier_moyen/MapServer/0
+  format: arcgis_rest
+  license:
+    name: Etat de Fribourg, open data notice on the layer
+    spdx: LicenseRef-Fribourg-OGD
+    url: https://maps.fr.ch/portal/sharing/rest/content/items/515e5af714864406afcb2a23966cfa6c?f=json
+    dataset_terms_url: https://www.fr.ch/dfin/sgeo/actualites/le-geoportail-de-letat-de-fribourg-pour-des-geodonnees-publiques-librement-accessibles
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Source : Etat de Fribourg'
+    share_alike: 'no'
+    other_conditions: Naming the source is mandatory, although opendata.swiss only recommends it
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Source : Etat de Fribourg"; "applications commerciales".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The canton's own layer; each line has the number of a counter. How a count is carried along the section is not said.
+    url: https://maps.fr.ch/ags/rest/services/OpenData/Trafic_journalier_moyen/MapServer/0
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: ANNEE_MESURE, COMPTEUR_ID, OBJECTID, TJM, TJM_LOURD, TYPE_ROUTE_VALEUR'
+  size:
+    rows: 321
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 780
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2025'
+  cadence: not stated
+  coverage_notes: '321 rows, 780 km. Beyond what we hold, with a point every 100 m and 25 m to each side: volumes 779 km.'
+  quality_notes: Basis unknown. 43 rows have no heavy vehicles.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: first volumes of the canton'
+- id: ca_on_oxford_county_traffic
+  name: Traffic Counts
+  publisher: County of Oxford
+  region: Oxford County, Ontario
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=937d10fb789a4543bc4754aedfacf105
+  data_url: https://public.oxfordcounty.ca/gis/rest/services/OpenData/OXFORD_OpenData/MapServer/18
+  format: arcgis_rest
+  license:
+    name: Open Government Licence - County of Oxford
+    spdx: LicenseRef-OGL-County-of-Oxford
+    url: https://webresources.oxfordcounty.ca/documents/mapping/OpenGovernmentLicence-OxfordCounty.pdf
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=937d10fb789a4543bc4754aedfacf105
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence - County of Oxford
+    share_alike: 'no'
+    other_conditions: Name the source and, where possible, link the licence; no suggestion of official status or endorsement; no rights in personal information or in what third parties own; the rights end
+      by themselves when a condition is broken
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Open Government Licence- County of Oxford"; "including for commercial purposes".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Counts on roads that the county owns.
+    url: https://www.arcgis.com/home/item.html?id=937d10fb789a4543bc4754aedfacf105
+    read_on: '2026-12-24'
+  geometry: point
+  fields: 'Read: AADT, AADT_1, AADT_2, AADT_3, AADT_4, AADT_5, AADT_6, AADT_7, AADT_8, LOCATION, LOCATION_DESCRIPTION, OBJECTID, YEAR, YEAR_1, YEAR_2, YEAR_3, YEAR_4, YEAR_5, YEAR_6, YEAR_7, YEAR_8'
+  size:
+    rows: 192
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: null
+    road_km_how: points or areas, no length
+  populated_pct: 100
+  updated: '2026-11-28'
+  cadence: two years for a round
+  coverage_notes: 192 rows, points.
+  quality_notes: 'Points. 118 values are of the round 2026/2027, 74 of 2024/2025; the year given is the first of the two. The older statement that this layer names no licence is corrected: the item names
+    it.'
+  match_notes: Points, to be put on the nearest road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: 189 of 192 places have no other volume'
+- id: is_vegagerdin_slitlag
+  name: Vegakerfi ÍST 120 (vegakerfi_ist120_2024_1), wearing course
+  publisher: Vegagerðin (Icelandic Road and Coastal Administration)
+  region: Iceland, roads of the state
+  kind:
+  - road_attribute
+  landing_url: https://gagnaveita.vegagerdin.is/geoserver/web/
+  data_url: https://gagnaveita.vegagerdin.is/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=gis:vegakerfi_ist120_2024_1&outputFormat=application/json&srsName=EPSG:4326
+  format: file
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.vegagerdin.is/vegagerdin/gagnasafn/vefthjonustur/terms-and-conditions
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Vegagerðin / Icelandic Road and Coastal Administration (IRCA), vegakerfi_ist120_2024_1, downloaded 2026-12-24, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: The credit must name IRCA, the dataset, the download date and CC BY 4.0; no suggestion of endorsement; mark what is ours and what is IRCA's
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "CC BY 4.0".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The road administration's own register, coded by the standard ÍST 120.
+    url: https://gagnaveita.vegagerdin.is/geoserver/web/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: KAFLANR, LENGD, NAFNFITJU, OBJECTID, SLITLAG, VEGNR, VEGTEGUND'
+  size:
+    rows: 5541
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 13000
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: 2024 by the name of the layer
+  cadence: not stated
+  coverage_notes: '5,541 rows, 13,000 km. Surface 13,000 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 30 km, as is_natt_is50v_roads has the same roads; 12,909 km without
+    that one.'
+  quality_notes: Paved or gravel. 63% of the rows are gravel. The same roads are in the national map (is_natt_is50v_roads), which names the road administration as their owner. On the 12,927 km that both
+    have they differ on 115 km (0.9%), and on 97 of these this register says paved and the map gravel. Roads get paved far more often than the other way round, so this register is probably the newer one
+    there. Where both have a value take this one, elsewhere the map.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: adds 30 km; to be taken before is_natt_is50v_roads where the two differ'
+- id: us_in_bloomington_street_width
+  name: City Maintained Streets, width, lanes, surface
+  publisher: City of Bloomington, Indiana
+  region: Bloomington, Indiana
+  kind:
+  - road_attribute
+  landing_url: https://data.bloomington.in.gov/d/bb3b-6hg6
+  data_url: https://data.bloomington.in.gov/resource/bb3b-6hg6.geojson?$select=id,fullname,oneway,funcclas,roadclas,maincust,cltype,costatus,width_ft,lanes,surface_type,the_geom&$order=id&$limit=100000
+  format: file
+  license:
+    name: PDDL 1.0
+    spdx: PDDL-1.0
+    url: https://opendatacommons.org/licenses/pddl/1-0/
+    dataset_terms_url: https://data.bloomington.in.gov/d/bb3b-6hg6
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of Bloomington, Indiana
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Open Data Commons Public Domain Dedication and License".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The city's own street inventory; how width and lanes were measured is not said.
+    url: https://data.bloomington.in.gov/d/bb3b-6hg6
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: cltype, fullname, id, lanes, oneway, roadclas, surface_type, width_ft'
+  size:
+    rows: 2970
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 387
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-12-07'
+  cadence: not stated
+  coverage_notes: '2,970 rows, 387 km. Surface 387 km, lanes 387 km, paved width 386 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 6 km, widths 386 km, lanes 5 km.'
+  quality_notes: >-
+    30 ft, the commonest width, stands on 9% of the rows. Surface and lanes are nearly all known from HPMS. 1 lane stands on 851 two-way streets of 18 ft or more (104 km), most likely one for each direction: flag
+    `lanes_doubtful`.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: 386 km of widths'
+- id: ca_mb_winnipeg_street_surface
+  name: Street Pavement Surface Condition Data
+  publisher: City of Winnipeg, Public Works
+  region: Winnipeg, Manitoba
+  kind:
+  - road_attribute
+  landing_url: https://data.winnipeg.ca/d/enpg-8cug
+  data_url: https://data.winnipeg.ca/resource/enpg-8cug.geojson?$select=:id,surface_type,description,street_name,general_condition,from_street,to_street,location&$order=:id&$limit=100000
+  format: file
+  license:
+    name: Open Government Licence - Winnipeg
+    spdx: LicenseRef-OGL-Winnipeg
+    url: https://data.winnipeg.ca/open-data-licence
+    dataset_terms_url: https://data.winnipeg.ca/d/enpg-8cug
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence – Winnipeg.
+    share_alike: 'no'
+    other_conditions: Link the licence where possible; No suggestion of official status or endorsement; Does not cover third-party rights or personal information; Rights end automatically on breach
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Open Government Licence - Winnipeg".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The city's own rating of its streets, season of 2023.
+    url: https://data.winnipeg.ca/d/enpg-8cug
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: description, from_street, general_condition, street_name, surface_type, to_street'
+  size:
+    rows: 11285
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 3459
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2023'
+  cadence: every year
+  coverage_notes: '11,285 rows, 3,459 km. Surface 3,459 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 302 km.'
+  quality_notes: Kinds of surface where the national network has only paved or unpaved. The text says that gravel and chip seal are not rated, yet 391 such rows are there, so these are not complete.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: finer kinds'
+- id: ca_ab_edmonton_road_surface
+  name: Road Network, surface layers
+  publisher: City of Edmonton
+  region: Edmonton, Alberta
+  kind:
+  - road_attribute
+  landing_url: https://data.edmonton.ca/d/9j8t-zm52
+  data_url: https://data.edmonton.ca/resource/9j8t-zm52.geojson?$select=centerlineid,centerline_type,road_segment_type_description,functional_class_code,responsible_party_description,street_name_full,digitizing_code_description,surface_layer_type,surface_layer_thickness,geometry&$order=:id&$limit=200000
+  format: file
+  license:
+    name: Open Government Licence - City of Edmonton
+    spdx: LicenseRef-OGL-Edmonton-1.0
+    url: https://data.edmonton.ca/stories/s/msh8-if28
+    dataset_terms_url: https://data.edmonton.ca/d/9j8t-zm52
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence – City of Edmonton.
+    share_alike: 'no'
+    other_conditions: Attribution statement, and where possible a link to the licence; no suggestion of endorsement; rights end automatically on breach
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "See Terms of Use".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The city's own road network; how the layers were recorded is not said.
+    url: https://data.edmonton.ca/d/9j8t-zm52
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: centerline_type, centerlineid, road_segment_type_description, street_name_full, surface_layer_type'
+  size:
+    rows: 28790
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 3777
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-12-23'
+  cadence: daily
+  coverage_notes: '28,790 rows, 3,777 km. Surface 3,777 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 1,055 km.'
+  quality_notes: 25,195 of 53,985 rows have no surface. 9,772 of the rows are back lanes.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: 1,055 km that were empty, mostly back lanes'
+- id: it_lodi_rete_viaria
+  name: Provincia Lodi, rete viaria
+  publisher: Provincia di Lodi, on the portal of Lombardy
+  region: Province of Lodi
+  kind:
+  - road_attribute
+  landing_url: https://www.dati.lombardia.it/d/c5yt-6udw
+  data_url: https://www.dati.lombardia.it/resource/c5yt-6udw.geojson?$order=:id&$limit=100000
+  format: file
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.dati.lombardia.it/d/c5yt-6udw
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Provincia di Lodi
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "CC0_10"; "Provincia di Lodi".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: not stated
+    said: The portal does not say; the field words are those of the topographic data base of the province.
+    url: https://www.dati.lombardia.it/d/c5yt-6udw
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: descrizi_1, descrizi_2, descrizi_3, descrizi_4, descrizion, feature_id, localit, tp_str_nom'
+  size:
+    rows: 41866
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 2253
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2018-06-28'
+  cadence: none
+  coverage_notes: '41,866 rows, 2,253 km. Surface 2,253 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 2,247 km.'
+  quality_notes: Paved on 96% of the rows. The class of the width, of three, is kept in `extra`.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: medium
+- id: ie_tii_carriageway_type_2015
+  name: CwayType_2015, lanes of single carriageways
+  publisher: Transport Infrastructure Ireland
+  region: Ireland, national roads
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=481e3b5f627d43b39781b0426a95092d
+  data_url: https://www.arcgis.com/sharing/rest/content/items/481e3b5f627d43b39781b0426a95092d/data
+  format: file
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=481e3b5f627d43b39781b0426a95092d
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Transport Infrastructure Ireland
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: "Creative Commons".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: Carriageway type of the national road network as of 31/12/2015, kept by the publisher.
+    url: https://www.arcgis.com/home/item.html?id=481e3b5f627d43b39781b0426a95092d
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: source_record_id from ROUTE_ID || '':'' || OGC_FID; road_ref from ROUTE; route_id from ROUTE_ID; direction from ''both''; functional_class_original from CWAYTYPE_D; length_source_m from
+    LENGTH_km * 1000; year from ''2015''; geometry from line'
+  size:
+    rows: 157
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 4069
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2015-12-31'
+  cadence: none seen since 2016
+  coverage_notes: '157 rows, 4,069 km. Lanes 4,069 km. Beyond what we hold, with a point every 100 m and 25 m to each side: lanes 4,066 km.'
+  quality_notes: 'Eleven years old: roads that were dualled since then have changed.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: first lanes in Ireland'
+- id: fr_lyon_chaussees
+  name: Chaussées et trottoirs, surface, lanes and width
+  publisher: Métropole de Lyon
+  region: Métropole de Lyon
+  kind:
+  - road_attribute
+  landing_url: https://www.data.gouv.fr/datasets/6233be975d2ba3466f431d58/
+  data_url: https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvochausseetrottoir&outputFormat=application/json&SRSNAME=EPSG:4326
+  format: file
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6233be975d2ba3466f431d58/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Métropole de Lyon, Chaussées et trottoirs, mise à jour du 22/12/2026
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: 'Read on the pages of the publisher and kept as dated copies: ""license": "lov2""; "pvo_patrimoine_voirie.pvochausseetrottoir"; "limitation de vitesse".'
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: The metropolis's own street inventory; geometry data exist for its own roads.
+    url: https://www.data.gouv.fr/datasets/6233be975d2ba3466f431d58/
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: source_record_id from gid; county from insee1; road_name from nomvoie1; road_ref from denominationroutiere; direction from case senscirculation when ''Double'' then ''both'' when ''Conforme''
+    then ''forward'' when ''Inverse'' then ''backward'' else ''unknown'' end; functional_class_original from hierarchiefonctionnelle; length_source_m from longueurcalculee; year from 2026; geometry from
+    line'
+  size:
+    rows: 26825
+    rows_how: rows of our table; what was left out is in the comment of the config
+    road_km: 3364
+    road_km_how: length of the lines, each road once
+  populated_pct: 100
+  updated: '2026-12-22'
+  cadence: continuous
+  coverage_notes: '26,825 rows, 3,364 km. Surface 3,351 km, lanes 3,179 km, carriageway width 3,345 km. Beyond what we hold, with a point every 100 m and 25 m to each side: surface 3,116 km, lanes 3,007
+    km, widths 3,122 km.'
+  quality_notes: 267 different widths, 6 m on 2% of the km. Asphalt on 99% of the km with a surface.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: measured widths'
+- id: us_nps_great_smoky_mountains_roads
+  name: Great Smoky Mountains National Park Road Centerlines
+  publisher: National Park Service, Great Smoky Mountains National Park
+  region: Great Smoky Mountains National Park, Tennessee and North Carolina
+  kind:
+  - road_attribute
+  landing_url: https://irma.nps.gov/DataStore/Reference/Profile/2219243
+  data_url: https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/GRSM_ROADS/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Public Domain (NPS DataStore)
+    spdx: LicenseRef-US-Government-Work
+    url: http://www.usa.gov/publicdomain/label/1.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=cbe5d107b9bf451fa9e1ca903d7a9f48
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: National Park Service, Great Smoky Mountains National Park, Road Centerlines, 2025
+    share_alike: 'no'
+    other_conditions: None is binding. The item asks those who pass the data on to read its metadata and not to show roads that the data do not have; it disclaims liability.
+    third_party: null
+    evidence: The record of this data set in the NPS DataStore says "License Public Domain"; the item of the layer names that record.
+    read_on: '2026-12-24'
+    how: read on 2026-12-24 before the download; `rst evidence` keeps dated copies and checks the words
+  origin_of_values:
+    verdict: own
+    said: '"These data depict Road Segment Centerlines and attributes for roads that are managed and maintained by the National Park Service"; drawn by the park, how lanes and surface were found is not
+      said.'
+    url: https://irma.nps.gov/DataStore/Reference/Profile/2219243
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Read: OBJECTID, PARK_FUNCT, PUBRESTRICT, RDCLASS, RDLANES, RDNAME, RDONEWAY, RDSTATUS, RDSURFACE, ROUTEID, FEDROUTE, STROUTE'
+  size: 1,383 rows, 415 km; without 542 loops and lanes of parking lots, 32 km
+  populated_pct: 100
+  updated: '2025-11-13'
+  cadence: not stated
+  coverage_notes: '1,383 rows, 415 km (271 in Tennessee, 144 in North Carolina). Beyond what we hold, with a point every 100 m and 25 m to each side: surface 375 km, lanes 158 km.'
+  quality_notes: Asphalt or gravel, no other surface. One or two lanes, nothing says that they were counted. 41% of the length was "Temporarily Closed" on the day of the download. The number of a US highway comes from FEDROUTE, that of a state road from STROUTE.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: gravel roads of a park, which the state tables do not have'
+- id: at_wien_strassenverkehrszaehlung_2010
+  name: Straßenverkehrszählung 2010 Wien
+  publisher: Stadt Wien
+  region: Austria, Vienna
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gv.at/katalog/datasets/a0279fdf-230e-493d-bd50-3865ad29f825
+  data_url: https://www.wien.gv.at/stadtentwicklung/ogd/strassenverkehrszaehlung-2010.zip
+  format: zipped shapefile
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.data.gv.at/katalog/datasets/a0279fdf-230e-493d-bd50-3865ad29f825
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Datenquelle: Stadt Wien, data.wien.gv.at'
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: The license field of every file in the record of data.gv.at links CC BY 4.0.
+    read_on: '2026-12-23'
+    how: record in the catalogue of the state
+  origin_of_values:
+    verdict: own
+    said: The city's own counts between its permanent counters.
+    url: https://www.data.gv.at/katalog/datasets/a0279fdf-230e-493d-bd50-3865ad29f825
+    read_on: '2026-12-23'
+  geometry: point
+  fields: R1JDTVGES, R2JDTVGES (yearly mean per day, one for each direction), R1JDTVSV, R2JDTVSV (heavy vehicles), R1JDTVwGES, R2JDTVwGES (workdays)
+  size: 226 points; 184 of them with a volume
+  populated_pct: 81.4
+  updated: '2010'
+  cadence: none seen
+  coverage_notes: 'Vienna: 184 places, 142 with both directions and 42 with one. 177 of them are more than 25 m from the permanent counters we hold.'
+  quality_notes: Sixteen years old. Use it only where nothing newer stands. -1 (direction not counted) and -99 (no value) are left out. The file has no .prj; the numbers are read as MGI / Austria GK East (EPSG:31256), and 172 of the 184 places then lie within about 40 m of a street of the same name in the national road graph (at_gip_ogd).
+  match_notes: Points, to be put on the nearest road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: 184 places, a count of 2010'
+- id: at_ooe_punktuelle_verkehrszaehlungen
+  name: Punktuelle Verkehrszählungsdaten Oberösterreich
+  publisher: Land Oberösterreich
+  region: Austria, Upper Austria
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gv.at/katalog/datasets/0c9b0365-dba6-44cb-ac33-5d7720ea42fa
+  data_url: https://e-gov.ooe.gv.at/at.gv.ooe.dorisdaten/DORIS_V/VERKEHRSZAEHLUNGEN_GEO.zip
+  format: zipped shapefile
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.data.gv.at/katalog/datasets/0c9b0365-dba6-44cb-ac33-5d7720ea42fa
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Datenquelle: Land Oberösterreich, data.ooe.gv.at'
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: The license field of the file in the record of data.gv.at links CC BY 4.0.
+    read_on: '2026-12-24'
+    how: 'record in the catalogue of the state, read twice: 2026-12-23 and again on 2026-12-24 before the conversion'
+  origin_of_values:
+    verdict: own
+    said: The state's own permanent counters, motor vehicles and heavy ones for each period.
+    url: https://www.data.gv.at/katalog/datasets/0c9b0365-dba6-44cb-ac33-5d7720ea42fa
+    read_on: '2026-12-24'
+  geometry: point
+  fields: DZNR (counter), DZNAME, STRASSENNR, TAFERLNATU and OFFSET (kilometre), ZAEHLUNGVO and ZAEHLUNGBI (first and last day), DTV_GESAMT, DTV_WERK, SV_GESAMT, JDTV_WERK
+  size:
+    rows: 146
+    rows_how: counters with a count of a whole calendar year and a point, counted with pyshp; the file has 27,560 counts of 152 counters
+    road_km: null
+    road_km_how: null
+  populated_pct: 96
+  updated: '2026-12-19'
+  cadence: daily, one row more for each period that ends
+  coverage_notes: State roads B and L. The newest whole year is 2025 at 92 counters, 2024 at 16, and an older one, back to 2006, at 38.
+  quality_notes: >-
+    One row for each period of counting (days, months or a year); only those from 1 January to 31 December are used. The host answers 403 for its robots.txt, which means that there are no rules (RFC 9309); the file itself is open.
+  match_notes: Points, to be put on the nearest road; the road number is given.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: 80 of the 146 places lie on no road of at_umgebungslaerm_strassen_2025'
+
+- id: fr_cantal_comptages_2015
+  name: Comptages routiers 2015 (Cantal)
+  publisher: Direction Départementale des Territoires du Cantal
+  region: France, Cantal
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/660bf6aff6c536876500c512
+  data_url: https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=a0273e08-67d8-4c01-aecc-89b278d4b905&dataType=dataset
+  format: shapefile, WFS
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/api/1/datasets/660bf6aff6c536876500c512/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: DDT du Cantal, source CD 15 et DIR MC, mise à jour du 29/09/2016
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: The license field of the record on data.gouv.fr is "lov2". The metadata inside the file name version 1.0 of the same licence, which is open too and also asks for a credit.
+    read_on: '2026-12-24'
+    how: record in the catalogue
+  origin_of_values:
+    verdict: own
+    said: '"Source : CD 15 et DIR MC", the counts of the département and of the state roads.'
+    url: https://www.data.gouv.fr/datasets/660bf6aff6c536876500c512
+    read_on: '2026-12-24'
+  geometry: point
+  fields: a volume for each year from 2004 to 2015 (2015_MJA), counted or estimated (2015_ESTIM), share of heavy vehicles (2015___PL)
+  size: 134 points
+  populated_pct: 100
+  updated: '2016-09-29'
+  cadence: none seen
+  coverage_notes: '134 places on the main roads of the Cantal, 123 on roads of the département and 11 on the A75 and N122. 126 are more than 25 m from the counts we hold.'
+  quality_notes: 'Eleven years old. 71 of the values of 2015 are estimates; we take the newest counted year instead (57 of 2015, 32 of 2014, 45 of 2013). The map service gives 133 points and no yearly values. How the counts at temporary places were made is not said; the publisher''s word for the place is in extra.count_words.'
+  match_notes: Points, to be put on the nearest road.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: 134 places, counts of 2013 to 2015'
+- id: fr_limoges_limitation_vitesse
+  name: Informations sur la voirie de la ville de Limoges - Limitation de vitesse
+  publisher: Ville de Limoges
+  region: France, Limoges
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=638ba7566f26423995057b9c03645bca
+  data_url: https://geo.limoges.fr/services2/rest/services/OpenData/WS_publication_limitation_vitesse/FeatureServer/2
+  format: arcgis_rest
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=638ba7566f26423995057b9c03645bca
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ville de Limoges, base de données des voiries, consultée le 24/12/2026
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: '"LICENCE OUVERTE / OPEN LICENCE Version 2.0" (license field of the item)'
+    read_on: '2026-12-24'
+    how: item read on 2026-12-24 before the rows
+  origin_of_values:
+    verdict: own
+    said: The city's own street data base, kept up to date all the time.
+    url: https://www.arcgis.com/home/item.html?id=638ba7566f26423995057b9c03645bca
+    read_on: '2026-12-24'
+  geometry: line
+  fields: vitesse, typelimitation
+  size: 1,186 lines, 304 km; 1,122 of them with a limit, 297 km (291 with each stretch once)
+  populated_pct: 94.6
+  updated: '2026-12-24'
+  cadence: live
+  coverage_notes: 'Limoges: 201 km in zones 30 and 47 km more at 30 by other rules, 41 km at 50, 9 km at 20. Streets that are not in it are not covered.'
+  quality_notes: 'Kinds: Zone 30, Nouvelle zone 30, Zone extra blvd, Limitation extra blvd, Zone de rencontre (20), Régime général (50 streets, 40 km, basis statutory_default). 64 footways have 0 and are left out.'
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: 291 km, set street by street'
+- id: fr_versailles_grand_parc_zone_30
+  name: Zone 30, Versailles Grand Parc
+  publisher: Communauté d'agglomération Versailles Grand Parc
+  region: France, Versailles and the towns around it
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=ed32759f12f74d04886190fba7cc1383
+  data_url: https://services.arcgis.com/d3voDfTFbHOCRwVR/arcgis/rest/services/Zone_30/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=ed32759f12f74d04886190fba7cc1383
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Versailles Grand Parc, mise à jour du 02/10/2017. Tracés des routes : IGN, BD TOPO®, Licence Ouverte 2.0, édition non indiquée.'
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: Road lines from the BD TOPO of IGN (the numbers TRONROUT are its own), itself under Licence Ouverte 2.0, which asks for a credit; the publisher does not say so. Measured 2026-12-24 against the edition of 2026-09-15, 68% of the sampled lines of 5 points or more have more than half of their points within 3 cm of IGN's.
+    evidence: '"Les données mises à disposition sont sous licence ouverte ou Open Licence V2.0" (license field of the item)'
+    read_on: '2026-12-24'
+    how: item read on 2026-12-24 before the rows
+  origin_of_values:
+    verdict: not stated
+    said: '"Voies en zone 30". Who drew them is not said.'
+    url: https://www.arcgis.com/home/item.html?id=ed32759f12f74d04886190fba7cc1383
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'no field with a limit: a street is in the layer, so it is in a zone 30'
+  size: 2,214 lines, 222 km (220 with each stretch once)
+  populated_pct: 100
+  updated: '2017-10-02'
+  cadence: none seen
+  coverage_notes: Streets in a zone 30 of the city region, state of 2017.
+  quality_notes: Nine years old; the towns have made more zones since.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: 220 km of zones 30, state of 2017'
+- id: fr_argenteuil_zones_30
+  name: Les zones limitées à 30km/h à Argenteuil
+  publisher: Ville d'Argenteuil
+  region: France, Argenteuil
+  kind:
+  - speed_limit
+  landing_url: https://www.data.gouv.fr/datasets/les-zones-limitees-a-30km-h-a-argenteuil-2
+  data_url: https://services.arcgis.com/r0pok8eBaO080DqT/arcgis/rest/services/ZONE_30/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/api/1/datasets/les-zones-limitees-a-30km-h-a-argenteuil-2/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Ville d''Argenteuil, mise à jour de novembre 2021. Tracés des routes : IGN, BD TOPO®'
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: Lines of the BD TOPO of IGN, itself under Licence Ouverte 2.0, which asks for a credit.
+    evidence: The license field of the record on data.gouv.fr is "lov2".
+    read_on: '2026-12-24'
+    how: record read on 2026-12-24 before the rows
+  origin_of_values:
+    verdict: own
+    said: The zones or streets limited to 30 km/h, drawn by the city at 1:500 on the BD TOPO.
+    url: https://www.data.gouv.fr/datasets/les-zones-limitees-a-30km-h-a-argenteuil-2
+    read_on: '2026-12-24'
+  geometry: line
+  fields: N_ARRETE (number of the order), NOM_RUE, QUARTIER
+  size: 187 lines, 43 km
+  populated_pct: 100
+  updated: 2021-11
+  cadence: none seen
+  coverage_notes: Streets at 30 km/h in Argenteuil.
+  quality_notes: Small, but each street has the number of its order.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: looked at and not converted, as it adds less than 300 km or 300 places'
+- id: pl_kielce_osie_jezdni
+  name: Infrastruktura drogowa, osie jezdni
+  publisher: Urząd Miasta Kielce
+  region: Poland, Kielce
+  kind:
+  - road_attribute
+  landing_url: https://dane.kielce.eu/en/api/infrastruktura-drogowa?version=v1
+  data_url: https://dane.kielce.eu/api/public/infrastruktura-drogowa/axes?version=v1
+  format: GeoJSON, WFS, GeoPackage
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://dane.kielce.eu/en/api/infrastruktura-drogowa?version=v1
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Urząd Miasta Kielce, CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"License Creative Commons Attribution 4.0 International" (page of the data set)'
+    read_on: '2026-12-23'
+    how: page of the data set
+  origin_of_values:
+    verdict: own
+    said: The city's register of its roads.
+    url: https://dane.kielce.eu/en/api/infrastruktura-drogowa?version=v1
+    read_on: '2026-12-23'
+  geometry: line
+  fields: nawierzchnia (surface), jednokierunkowa (one-way), dlugosc_m
+  size: 2,648 axes, 638 km; 750 with a surface, 222 km
+  populated_pct: 28.3
+  updated: '2026'
+  cadence: not stated
+  coverage_notes: 'Kielce: surface on 222 km.'
+  quality_notes: Bituminous on 680 of the 750, paving stones 28, unpaved 28, aggregate 13, stabilized 1. The rows without a value speak against a filler.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: surface on 222 km of one city'
+- id: ie_south_dublin_road_schedule_2020
+  name: Road Schedule SDCC, December 2020
+  publisher: South Dublin County Council
+  region: Ireland, South Dublin
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=080a557a407f44d681fbc72bb3865fc3
+  data_url: https://services1.arcgis.com/PxbTDTskGHCe4sv6/arcgis/rest/services/Road_Schedule_Full/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=080a557a407f44d681fbc72bb3865fc3
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains Irish Public Sector Data (South Dublin County Council) licensed under CC BY 4.0
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence
+    third_party: null
+    evidence: '"licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence" (license field of the item)'
+    read_on: '2026-12-24'
+    how: item read
+  origin_of_values:
+    verdict: own
+    said: Extract of the council from MapRoad, the pavement management system of the Irish councils.
+    url: https://www.arcgis.com/home/item.html?id=080a557a407f44d681fbc72bb3865fc3
+    read_on: '2026-12-24'
+  geometry: line
+  fields: MinWidth, MaxWidth
+  size: 4,183 rows, 969 km; 348 with a width above 0, 129 km
+  populated_pct: 8.3
+  updated: 2020-12
+  cadence: none seen
+  coverage_notes: 'South Dublin: width on 129 km.'
+  quality_notes: 0 on 92% of the rows means that there is no width. Both widths are equal on 319 of the 348.
+  match_notes: Own lines, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority: 'low: looked at and not converted, as it adds less than 300 km or 300 places'

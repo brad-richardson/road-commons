@@ -1,0 +1,53 @@
+# Liège, highest speed on every street axis of the city. The publisher gives them "à titre indicatif": as an indication, not as the legal limits.
+# robots.txt closes the address to scripts, so a person downloaded the file at the `by_hand` page into raw/be_liege_vitesses/by_hand/ (2026-12-24).
+id: be_liege_vitesses
+
+fetch:
+  method: file
+  by_hand: https://www.odwb.be/explore/dataset/axes-de-rues-vitesses-maximales/
+  files:
+    streets.geojson: "file://$RST_DATA/raw/be_liege_vitesses/by_hand/*.geojson"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://www.odwb.be/explore/dataset/axes-de-rues-vitesses-maximales/", says: ['"license": "https://creativecommons.org/licenses/by/4.0/"']}
+
+read: >-
+  select * exclude geom, geom::geometry as line from ST_Read('{dir}/streets.geojson')
+
+columns:
+  source_record_id: gid
+  road_name: nullif(street_name, '')
+  route_id: "case when icar_street_id::varchar <> '0' then icar_street_id::varchar end"     # number of the street in the Walloon address register
+  direction: "'unknown'"
+  # No year: `last_modified` is the day a row was edited, on 6,527 of 6,818 rows that of one load, 2025-02-12, and not the day of the limit. It is in extra.
+  geometry: line
+
+extra:
+  modified: last_modified::date
+
+flags:
+  # general limits: areas/general_limits.csv. No flag at 5 either, taken as walking pace in pedestrian streets.
+  differs_from_general_limit: coalesce(maxspeed::int <> 5 and maxspeed::int not in (20, 30, 50, 70, 90, 120), false)
+
+tables:
+  speed_limits:
+    where: maxspeed > 0
+    unit: km/h
+    value: maxspeed::int::varchar
+    # The source does not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "'unknown'"
+    valid_range: [5, 120]
+    other_limits: true
+
+areas: {BE-WLG: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/streets.geojson')) where (p->>'maxspeed')::double > 0"
+
+sample:
+  against: the same file read as JSON, not with GDAL (one download by hand; the portal has no second copy open to scripts)
+  max_offset_m: 0.05
+  sql: >-
+    select (f->'properties'->>'gid') as id, (f->'properties'->>'maxspeed'), ST_GeomFromGeoJSON(f->'geometry')
+    from (select unnest(json_extract(content, '$.features[*]')) as f from read_text('{dir}/streets.geojson')) where id in ({ids})

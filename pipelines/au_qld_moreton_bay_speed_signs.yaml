@@ -1,0 +1,56 @@
+# City of Moreton Bay, Queensland, speed signs (R4-1, the red ring) in the council's register: only a small part of the signs of the city. The number stands in free text ("60", "60KM/H", "50 LIMIT SPEED").
+# Left out: signs without a number in the text, school zones, shared zones, signs for an area and for its end, and the signs in waste stations. Some signs stand on the drives of sports grounds: the name says so.
+# Which way a sign looks is not recorded.
+id: au_qld_moreton_bay_speed_signs
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services-ap1.arcgis.com/152ojN3Ts9H3cdtl/arcgis/rest/services/CMB_Council_Assets/FeatureServer/0
+      where: MUTCD_SIGN_CODE LIKE 'R4%'
+      columns: OBJECTID,ASSETNUMBER,DESCR,LONG_DESCR,ASSET_STATUS,COMMDATE,OWNER,CUSTODIANDESCRIPTION,SPATIAL_INTEGRITYDESCRIPTION,MUTCD_SIGN_CODE,SIGN_TEXT,SUBURB,ASSETOPERATIONSTATUS
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/3480f37df39d4b4782196b1664ad723e?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where regexp_matches(p->>'MUTCD_SIGN_CODE', '^(R4 ?-1([^01].*)?|R4|R4-40)$') and regexp_matches(p->>'SIGN_TEXT', '^[^0-9A-Za-z]*[0-9]') and coalesce(p->>'CUSTODIANDESCRIPTION', '') <> 'Waste'
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'DESCR'), '')
+  direction: "'unknown'"
+  year: "null"                            # the publisher names none
+  geometry: line
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    basis: "'posted'"
+    valid_range: [5, 110]
+    value: "regexp_extract(p->>'SIGN_TEXT', '[0-9]+')"
+    extra:
+      sign: nullif(trim(p->>'MUTCD_SIGN_CODE'), '')
+      sign_text: nullif(trim(p->>'SIGN_TEXT'), '')
+      asset_number: nullif(trim(p->>'ASSETNUMBER'), '')
+      suburb: nullif(trim(p->>'SUBURB'), '')
+      put_up_on: epoch_ms((p->>'COMMDATE')::bigint)::date
+      place_known_from: nullif(trim(p->>'SPATIAL_INTEGRITYDESCRIPTION'), '')
+
+areas: {AU-QLD: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  speed_limits: {rows: select 201}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services-ap1.arcgis.com/152ojN3Ts9H3cdtl/arcgis/rest/services/CMB_Council_Assets/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SIGN_TEXT", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (regexp_extract(p->>'SIGN_TEXT', '[0-9]+'))::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

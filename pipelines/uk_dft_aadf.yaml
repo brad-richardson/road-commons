@@ -1,0 +1,90 @@
+# Great Britain, annual average daily flow of 2025 by count point: every link of the motorways and A roads, and a sample of minor
+# roads. Columns: "Road Traffic Statistics Metadata", https://storage.googleapis.com/dft-statistics/road-traffic/all-traffic-data-metadata.pdf
+# The table is a point per link. The Major Roads Database of the same year has the link's two ends, joined by a straight line.
+id: uk_dft_aadf
+
+fetch:
+  method: file
+  files:
+    dft_traffic_counts_aadf.zip: https://storage.googleapis.com/dft-statistics/road-traffic/downloads/data-gov-uk/dft_traffic_counts_aadf.zip
+    dft_traffic_counts_aadf_by_direction.zip: https://storage.googleapis.com/dft-statistics/road-traffic/downloads/data-gov-uk/dft_traffic_counts_aadf_by_direction.zip
+    mrdb-2025.zip: https://storage.googleapis.com/dft-statistics/road-traffic/mrdb-2025.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  downloads_page.html: {url: "https://roadtraffic.dft.gov.uk/downloads", says: ['All content is available under the', 'Open Government Licence v3.0', 'Major Roads Database 2025']}
+
+read: >-
+  with links as (select * from ST_Read('/vsizip/{dir}/dft_traffic_counts_aadf.zip/dft_traffic_counts_aadf.csv') where year = '2025'),
+  ways as (select count_point_id, string_agg(direction_of_travel, '' order by direction_of_travel) as ways,
+  to_json(map_from_entries(list((direction_of_travel, all_motor_vehicles::int) order by direction_of_travel))) as by_direction
+  from ST_Read('/vsizip/{dir}/dft_traffic_counts_aadf_by_direction.zip/dft_traffic_counts_aadf_by_direction.csv')
+  where year = '2025' group by 1),
+  ends as (select CP_Number::int::varchar as count_point_id, ST_Transform(geom, 'EPSG:27700', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/mrdb-2025.zip/MRDB_2025_published2.shp'))
+  select *, coalesce(line, ST_Point(longitude::double, latitude::double)) as shape from links left join ways using (count_point_id) left join ends using (count_point_id)
+
+columns:
+  source_record_id: count_point_id
+  county: local_authority_code
+  # Minor roads have only their class here: B, C or U (unclassified).
+  road_ref: case when road_type = 'Major' or length(road_name) > 1 then road_name end
+  route_id: count_point_id
+  # "C" is both directions together; a single N, E, S or W is a one-way link.
+  direction: "case when length(ways) = 2 or ways = 'C' then 'both' when length(ways) = 1 then 'one_way' else 'unknown' end"
+  functional_class: >-
+    case road_category when 'TM' then 'motorway_trunk' when 'PM' then 'motorway_principal' when 'TA' then 'a_road_trunk'
+    when 'PA' then 'a_road_principal' when 'MB' then 'b_road' when 'MCU' then 'c_or_unclassified' end
+  functional_class_original: road_category
+  length_source_m: nullif(link_length_km, 'NA')::double * 1000      # rounded to 100 m; not given for minor roads
+  year: year
+  geometry: shape
+
+extra:
+  major_or_minor: lower(road_type)
+  estimation_method: estimation_method_detailed
+  from_junction: nullif(start_junction_road_name, 'NA')
+  to_junction: nullif(end_junction_road_name, 'NA')
+  count_point: "case when line is not null then [longitude::double, latitude::double] end"
+  local_authority: local_authority_name
+  region: region_name
+  aadt_by_direction: "case when length(ways) = 2 or ways <> 'C' then by_direction end"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: all_motor_vehicles             # both directions together, all days of the year, without pedal cycles
+    basis: lower(estimation_method)       # counted in 2025, by hand on one day or by a machine all year, or estimated
+    valid_range: [1, 500000]
+    columns:
+      # buses and rigid lorries; articulated lorries
+      aadt_single_unit: buses_and_coaches::double + HGVs_2_rigid_axle::double + HGVs_3_rigid_axle::double + HGVs_4_or_more_rigid_axle::double
+      aadt_combination: HGVs_3_or_4_articulated_axle::double + HGVs_5_articulated_axle::double + HGVs_6_articulated_axle::double
+    extra:
+      aadt_pedal_cycles: pedal_cycles::int
+      aadt_motorcycles: two_wheeled_motor_vehicles::int
+      aadt_cars: cars_and_taxis::int
+      aadt_vans: LGVs::int
+      aadt_buses: buses_and_coaches::int
+    flags:
+      estimate_from_count: "estimation_method_detailed = 'Estimated using AADF from previous year on this link'"  # the value of the year before on the same link, which may itself be an estimate
+      estimate_without_count: "estimation_method_detailed = 'Estimated from nearby links'"
+      straight_line: line is not null
+      value_missing: all_motor_vehicles = '0'          # six links, all "estimated from nearby links"
+
+areas: {GB: }
+
+expected:                                 # `total` in the reply of the publisher's API for 2025, on 2026-12-22
+  traffic: {rows: select 22334}
+
+sample:
+  against: the publisher's API (volumes and count points); the lines only against a second reading of the same file
+  max_offset_m: 0.5
+  requests:
+    api:
+      key: source_record_id
+      url: https://roadtraffic.dft.gov.uk/api/average-annual-daily-flow
+      params: {"filter[year]": 2025, "filter[count_point_id]": "{ids}", "page[size]": 50}
+  sql: >-
+    select r.count_point_id::varchar, r.all_motor_vehicles::varchar, coalesce(line, ST_Point(r.longitude::double, r.latitude::double))
+    from (select unnest(data) as r from read_json('{api}', columns={data: 'STRUCT(count_point_id INT, all_motor_vehicles INT, longitude VARCHAR, latitude VARCHAR)[]'}))
+    left join (select CP_Number::int as id, ST_Transform(geom, 'EPSG:27700', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/mrdb-2025.zip/MRDB_2025_published2.shp')) on id = r.count_point_id

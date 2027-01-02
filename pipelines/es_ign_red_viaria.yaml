@@ -1,0 +1,65 @@
+# Spain, the national reference network of roads (IGR-RT). PREPARED, NOT RUN: the button on the download page has a robot check, so a person downloads the file. Tried on a made-up GeoPackage with the tables of the data model only.
+# Which file: "Toda España", GeoPackage. Put the zip, unopened, in raw/es_ign_red_viaria/. By the download page the national file holds the roads only; streets, cycle tracks and country roads are in the 52 files by province, which hold
+# the roads again. So it is one or the other, never both: for the provinces give `areas` a code each and `file` its name.
+# Names and codes: "Modelo físico de la IGR-RT, V1.9", tables rt_tramo_l, rt_vial_a and rrt_tramo_vial. The file may have them joined in one layer (rt_tramo_vial): then a stretch stands in it once for every road it belongs to (A-7 and
+# E-15), and `read` becomes `select the_one(...) of every column from st_read(..., layer='rt_tramo_vial') group by id_tramo`.
+# What `firme` is worth, by the same model: "mostly obtained by photo-interpretation of the PNOA orthophotos". And it follows the class in part: motorways are paved by rule (flagged below), a track found to be paved is made a road,
+# and country roads (Camino, Senda) can only be 2 or 3. `ncarriles` is of the stretch's own carriageway, filled in "when there is information", for roads and streets in use and paved.
+# It takes in the Valencia region's road catalogue (es_vc_catalogo_viario) and the Basque Country's data (es_bizkaia_red_foral_carreteras), so on those roads the lanes are the same facts twice. It has no widths.
+# After the first run: 1. hold 30 ids against https://api-features.idee.es/collections/roadlink/items/VIAL_TR<id_tramo>?f=json (surfacecategory, numberoflanes); it cannot be asked for several at once, so there is no `sample` here;
+# 2. see which lane counts lean on one value for a class (2 on nearly all?); 3. run the check against OpenStreetMap's lines; 4. bring size and notes up to date.
+id: es_ign_red_viaria
+
+fetch:
+  method: file
+  by_hand: https://centrodedescargas.cnig.es/CentroDescargas/redes-transporte
+  files:
+    red_viaria.zip: "file://$RST_DATA/raw/es_ign_red_viaria/{file}"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  download_page.html: {url: "https://centrodedescargas.cnig.es/CentroDescargas/redes-transporte", says: ['IGR-RT', 'CC-BY 4.0', 'en el archivo de ámbito nacional sólo contiene los datos relativos a la red de carreteras']}
+
+read: >-
+  select t.*, t.geom as line, v.refs, v.names from st_read('/vsizip/{dir}/red_viaria.zip', layer='rt_tramo_l') t left join (
+  select r.id_tramo::bigint as id_tramo, string_agg(distinct a.nombre, ';' order by a.nombre) filter (regexp_matches(a.nombre, '^[A-Z]{1,3}-[0-9]')) as refs, string_agg(distinct a.nombre, ' / ' order by a.nombre) filter (not regexp_matches(a.nombre, '^([A-Z]{1,3}-[0-9]|-99[78]|Básica|No básica)')) as names
+  from st_read('/vsizip/{dir}/red_viaria.zip', layer='rrt_tramo_vial') r join st_read('/vsizip/{dir}/red_viaria.zip', layer='rt_vial_a') a on a.id_vial::bigint = r.id_vial::bigint group by 1) v on v.id_tramo = t.id_tramo::bigint
+  where estadofis::int <> 3
+
+columns:
+  source_record_id: id_tramo::bigint::varchar
+  road_name: names
+  road_ref: refs
+  # 1 one way, 3 reversible; whether as drawn is not said
+  direction: "case when sentido::int = 2 then 'both' else 'unknown' end"
+  road_type: "case when estadofis::int = 2 then 'unbuilt' when tipo_tramo::int = 2 then 'ramp' when tipo_tramo::int in (3, 5) then 'non_mainline' when sentido::int = 2 then 'two_way' when sentido::int = 1 then 'one_way' end"
+  functional_class: >-
+    case when tipo_tramo::int = 2 then 'ramp' when clase::int in (1001, 1002) then 'motorway' when clase::int in (1003, 1005) then case trim(orden) when 'P' then 'main' when '1' then 'main' when '2' then 'secondary' when '3' then 'local' when 'N' then 'rural' end
+    when clase::int = 1004 then 'walking_and_cycling' when clase::int in (2000, 2001) then case when trim(tipovehic) in ('010', '100', '110') then 'walking_and_cycling' else 'municipal' end when clase::int = 3001 then 'rural' when clase::int = 3002 then 'walking_and_cycling' end
+  functional_class_original: "concat_ws(', ', case clase::int when 1001 then 'Autopista de peaje' when 1002 then 'Autopista libre o autovía' when 1005 then 'Carretera multicarril' when 1003 then 'Carretera convencional' when 1004 then 'Carril bici' when 2000 then 'Urbano' when 2001 then 'Urbano diseminado' when 3001 then 'Camino' when 3002 then 'Senda' end, case when trim(orden) <> '-998' then 'orden ' || trim(orden) end)"
+  geometry: line                          # ETRS89, on the Canaries REGCAN95: both within decimetres of WGS 84
+
+flags:
+  surface_from_the_road_type: clase::int in (1001, 1002, 1005) and tipo_tramo::int <> 3 and firme::int = 1
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: firme::int, codes: {1: paved, 2: unpaved, 3: unpaved, 4: other}}      # 2 "tratamiento superficial", which the IGN's own service calls unpaved; 4 partly paved
+      lanes: {value: "case when ncarriles::int > 0 then ncarriles::int end", valid_range: [1, 12]}      # -997 unknown, -998 not for this kind of road
+    extra:
+      surface_text: "case firme::int when 2 then 'surface treatment' when 3 then 'no surface treatment' when 4 then 'partly paved' end"
+      owner: "case titular::int when 1 then 'state' when 2 then 'regional' when 3 then 'provincial' when 4 then 'island' when 5 then 'municipal' when 10 then 'autonomous city' end"
+      two_carriageways: calzada::int = 2
+      structure: "case situacion::int when 2 then 'tunnel' when 3 then 'bridge' when 4 then 'ford' when 5 then 'ferry' when 6 then 'dam' end"
+      toll: "case when acceso::int = 2 then true end"
+      source_of_line: "case when fuente::int > 0 then fuente::int end"      # list 2.2 of the model
+      changed_on: left(fecha_alta::varchar, 10)
+
+areas: {ES: {file: "*.zip"}}
+
+expected:                                 # the rows of the file with a surface, not counted by the converter's own rule for the codes
+  road_attributes:
+    rows: "select count(*) from st_read('/vsizip/{dir}/red_viaria.zip', layer='rt_tramo_l') where estadofis::int in (1, 2) and (firme::int > 0 or ncarriles::int > 0)"
+    values:
+      surface: "select count(*) from st_read('/vsizip/{dir}/red_viaria.zip', layer='rt_tramo_l') where estadofis::int in (1, 2) and firme::int > 0"
+      lanes: "select count(*) from st_read('/vsizip/{dir}/red_viaria.zip', layer='rt_tramo_l') where estadofis::int in (1, 2) and ncarriles::int > 0"

@@ -1,0 +1,57 @@
+# Brest métropole, mean daily traffic (TMJA) on the sections of the metropolis's counts, each with the date of its last count, 2005 to 2026. TMJA is 0.88 of the mean weekday (TMJO) in the middle, so it is adjusted; how is not said.
+# 29 sections are marked "Estimation". The limits of the layer are not taken: fr_brest_vitemax has them.
+id: fr_brest_trafics
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://geo.brest-metropole.fr/arcgis/rest/services/public/GPB_DEP/MapServer/1717006
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/6480956dee39c6b7774817bd/", says: ['"license": "lov2"', 'GPB_DEP/MapServer/1717006']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'LIBRU'), '')
+  route_id: p->>'TRONCON'
+  direction: "case p->>'CIRCULATIO' when 'Double sens' then 'both' when 'Sens unique' then 'one_way' else 'unknown' end"
+  road_type: "case p->>'CIRCULATIO' when 'Double sens' then 'two_way' when 'Sens unique' then 'one_way' end"
+  length_source_m: (p->>'LONGUEUR')::double
+  year: year(epoch_ms((p->>'DATE_COMP')::bigint))::varchar
+  geometry: line
+
+flags:
+  year_missing: p->>'DATE_COMP' is null
+  estimate_unexplained: p->>'ORIG_COMPT' = 'Estimation'
+
+tables:
+  traffic:
+    where: (p->>'TMJA')::int > 0
+    unit: vehicles/day
+    basis: "case when p->>'ORIG_COMPT' = 'Estimation' then 'estimated' else 'counted' end"
+    valid_range: [1, 200000]
+    value: "p->>'TMJA'"
+    extra:
+      count_method: "case when lower(p->>'ORIG_COMPT') like '%perma%' then 'permanent counter' when p->>'ORIG_COMPT' like '%occasionnel%' then 'temporary count' end"
+      weekday_volume: nullif((p->>'TMJO')::int, 0)
+      heavy_share_pct: nullif((p->>'TAUX_PL')::double, 0)
+
+areas: {FR-29: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 2215}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://geo.brest-metropole.fr/arcgis/rest/services/public/GPB_DEP/MapServer/1717006/query", params: {objectIds: "{ids}", outFields: "OBJECTID,TMJA", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (p->>'TMJA')::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

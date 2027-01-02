@@ -1,0 +1,46 @@
+# Island of La Palma, width and surface of the municipal streets and roads from the survey of local infrastructure (EIEL) of 2023: asphalt mix, concrete, earth, blocks (adoquín), stabilised gravel.
+# The width is that of the roadway in metres (ancho); the rows with none stay without.
+id: es_la_palma_eiel_viario
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services.arcgis.com/hkQNLKNeDVYBjvFE/arcgis/rest/services/EIEL/FeatureServer/20
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/002f36b250f7493ca92c0c03cb2a787c?f=json", says: ['fines comerciales y no comerciales']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where (p->>'material' in ('MB', 'HR', 'TI', 'AD', 'ZE', 'OT') or (p->>'ancho')::double > 0)
+
+columns:
+  source_record_id: p->>'FID'
+  road_name: nullif(trim(p->>'nombre'), '')
+  route_id: nullif(trim(p->>'codigo_via'), '')
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(p->>'t_clase_vi'), '')
+  year: nullif(trim(p->>'ejercicio'), '')
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "case when p->>'material' in ('MB', 'HR', 'TI', 'AD', 'ZE', 'OT') then p->>'material' end", codes: {MB: asphalt, HR: concrete, TI: dirt, AD: paving_stones, ZE: compacted, OT: other}, one_value: false}
+      paved_width_m: {value: "nullif((p->>'ancho')::double, 0)", unit: m, valid_range: [1.5, 40]}
+
+areas: {ES: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 6943, values: {surface: select 6937, paved_width_m: select 6943}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services.arcgis.com/hkQNLKNeDVYBjvFE/arcgis/rest/services/EIEL/FeatureServer/20/query", params: {objectIds: "{ids}", outFields: "FID,material,ancho", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'FID', concat_ws('; ', 'surface=' || (case when p->>'material' in ('MB', 'HR', 'TI', 'AD', 'ZE', 'OT') then p->>'material' end), 'paved_width=' || (nullif((p->>'ancho')::double, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

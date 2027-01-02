@@ -1,0 +1,56 @@
+# Montréal, the posted limits of the city's own streets, put together from its nineteen boroughs in February 2026. Column meanings: the dictionary on the dataset's page.
+# In a release these rows take the place of the province's (ca_qc_rqrr) on the city's streets.
+id: ca_qc_montreal_speed_limits
+
+fetch:
+  method: file
+  files:
+    limites_de_vitesses_20260226.zip: https://donnees.montreal.ca/fr/dataset/1ef0211f-8101-410c-9266-b1f2db360669/resource/579f1179-c7db-4453-adbb-0729db8d4764/download/limites_de_vitesses_20260226.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://www.donneesquebec.ca/recherche/dataset/vmtl-limites-vitesse", says: ['Attribution (CC-BY 4.0)', 'https://www.donneesquebec.ca/licence/#cc-by', 'Limite permanente de vitesse affichée']}
+  licence.html: {url: "https://www.donneesquebec.ca/licence/", says: ['distribuer, remixer, arranger et adapter votre œuvre, même à des fins commerciales']}
+
+# 0 means that no posted limit is known: the 15 other towns on the island, 9,389 rows, and 72 streets of the city.
+# Vit_period: "Limite temporaire de vitesse affichée en vigueur durant la période scolaire". It is 30 on 138 segments (21 km) whose permanent limit is 40 or 50: they have a second row for it.
+# The hours stand on the signs (P-70-3) and not in the file.
+read: >-
+  select *, unnest(case when Vitesse > 0 and Vit_period > 0 and Vit_period <> Vitesse
+  then [{'kmh': Vitesse, 'applies': 'outside the school period; hours not given', 'suffix': ''}, {'kmh': Vit_period, 'applies': 'school period; hours not given', 'suffix': ':school_period'}]
+  else [{'kmh': Vitesse, 'applies': null, 'suffix': ''}] end, recursive := true) from
+  (select * exclude geom, ST_Transform(geom, 'EPSG:32188', 'EPSG:4269') as line
+  from ST_Read('/vsizip/{dir}/limites_de_vitesses_20260226.zip/limites_de_vitesses_20260226/limites_vitesse.shp'))
+
+columns:
+  source_record_id: ID_Troncon::varchar || suffix   # the segment in the city's road network (Géobase)
+  road_name: ODONYME
+  direction: "'unknown'"                  # the file does not say which streets are one-way
+  year: "'2026'"                         # "Couverture temporelle 2026": the data set's page; DT_MAJ in the file is 2026-02-16
+  geometry: line
+
+extra:
+  borough: Arrond
+  updated: DT_MAJ
+
+tables:
+  speed_limits:
+    where: Vitesse > 0
+    unit: km/h
+    value: kmh::varchar
+    basis: "'posted'"                     # "Limite permanente de vitesse affichée"
+    valid_range: [5, 130]
+    applies_when: applies
+    other_limits: true
+
+areas: {CA-QC: }
+
+expected:
+  speed_limits: {rows: "select count(*) + count(*) filter (Vit_period > 0 and Vit_period <> Vitesse) from ST_Read('/vsizip/{dir}/limites_de_vitesses_20260226.zip/limites_de_vitesses_20260226/limites_vitesse.shp') where Vitesse > 0 and Ville = 'Montréal'"}
+
+sample:
+  against: the same file, since the city publishes no other copy
+  max_offset_m: 0.05
+  where: "source_record_id not like '%:%'"
+  sql: >-
+    select ID_Troncon::varchar, Vitesse::varchar, ST_Transform(geom, 'EPSG:32188', 'EPSG:4269')
+    from ST_Read('/vsizip/{dir}/limites_de_vitesses_20260226.zip/limites_de_vitesses_20260226/limites_vitesse.shp') where ID_Troncon in ({ids})

@@ -1,0 +1,172 @@
+# Stop signs, yield signs and traffic signals (2026-12-23): the Netherlands, Norway, US rail crossings, Japan. Design and warnings: handback/controls.md, results: handback/controls-results.md.
+# Nothing of this is published until the owner says yes; rst publish-check refuses the table.
+- id: nl_ndw_controls
+  name: 'Verkeersborden, actueel beeld: yield signs (B6) and stop signs (B7)'
+  publisher: Nationaal Dataportaal Wegverkeer (NDW)
+  region: Netherlands
+  kind:
+  - control
+  landing_url: https://docs.ndw.nu/producten/verkeersborden/
+  data_url: https://opendata.ndw.nu/verkeersborden_actueel_beeld.csv.gz
+  format: CSV, gzip, 246 MB; the same signs as GeoJSON
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://docs.ndw.nu/algemeen/data-gebruiksvoorwaarden/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: NDW (appreciated, not required)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: NDW says it is not necessarily the owner of the underlying source data
+    evidence: 'Read again on 2026-12-23, twice: "Tenzij bij een specifieke dataset, API of ander dataproduct uitdrukkelijk anders is vermeld, wordt de door NDW als open data beschikbaar gestelde informatie aangeboden onder de
+      Creative Commons Zero (CC0 1.0) licentie", to be used "zowel voor commerciële als niet-commerciële doeleinden. Bronvermelding is niet verplicht". The page of the signs says "Deze data wordt als open data beschikbaar
+      gesteld" and names no other terms.'
+    read_on: '2026-12-23'
+    how: 'independent check: publisher''s page, read on 2026-12-21, 2026-12-22 and 2026-12-23'
+  geometry: point
+  fields: rvvCode, textSigns (plates), bearing, drivingDirection, roadSectionId, firstSeenOn, lastSeenOn
+  size: 'counted on 2026-12-23: 193,001 signs, 187,971 yield and 5,030 stop'
+  populated_pct: null
+  updated: '2026-12-05'
+  cadence: monthly
+  coverage_notes: 'No list of signs is complete: a place without a row is not a place without a sign. Collected from 2020 to early 2023 for the ministry by cars that drive around; since then changed only where a road authority does it. Painted yield lines without a sign, signals, and
+    crossings where the traffic from the right goes first are not in it.'
+  quality_notes: 'Four of five signs were last seen in 2022 or before (seen_on). 13,021 stand before the place, with the distance on a plate (advance_sign). The heading of 98% of the signs fits the line of their section. Where
+    the publisher does not say whether the sign looks along the section, the section is mostly the road that is crossed (section_of_other_road_likely).'
+  match_notes: source_record_id is the publisher's id of the sign; route_id is the section of the national road network, as in nl_wkd_maximumsnelheden. bearing_deg is the way the road user looks.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: the signs of a whole country, CC0'
+- id: no_nvdb_controls
+  name: 'NVDB: yield signs (202) and stop signs (204) of object type 96 Skiltplate, and signal systems (type 89 Signalanlegg)'
+  publisher: Statens vegvesen
+  region: Norway, mostly European, national and county roads
+  kind:
+  - control
+  landing_url: https://dataut.vegvesen.no/dataset/trafikkskilt
+  data_url: https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/96
+  format: api (JSON)
+  license:
+    name: Norsk lisens for offentlige data (NLOD), version not stated by the publisher
+    spdx: LicenseRef-NLOD
+    url: https://data.norge.no/nlod/no
+    dataset_terms_url: https://dataut.vegvesen.no/dataset/trafikkskilt
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Statens vegvesen
+    share_alike: 'no'
+    other_conditions: credit must follow the licensor wording and link to the licence; say if the information was changed; must not mislead or distort
+    third_party: null
+    evidence: 'Read again on 2026-12-23. The publisher''s pages of the datasets "Trafikkskilt" and "Nasjonal vegdatabank (NVDB)" have "Lisens: Norsk lisens for offentlige data (NLOD)", linked to https://data.norge.no/nlod/no, and name the
+      API as the download. That page allows "å kopiere og tilgjengeliggjøre" and "å benytte datasettet kommersielt", if "du navngir lisensgiver" and "du ikke bruker dataene på en måte som fremstår som villedende".'
+    read_on: '2026-12-23'
+    how: 'independent check: publisher''s page, read for no_nvdb_fartsgrense on 2026-12-21 and again on 2026-12-23'
+  geometry: point (signs), line (signal systems)
+  fields: 'Skiltnummer (5530), Ansiktsside (1894), post (type 95), additional plates; of signal systems Bruksområde (1273), Navn (7570)'
+  size: 'counted on 2026-12-23: 68,835 yield signs, 279 stop signs, 1,494 signal systems'
+  populated_pct: null
+  updated: '2026-12-22'
+  cadence: daily
+  coverage_notes: 'No list of signs is complete: a place without a row is not a place without a sign. Signs on European, national and county roads; few on municipal ones.'
+  quality_notes: 'Whether the road has one direction or two is not said (road_type is empty). Two of three signs are for the traffic that comes out of a side road; which one is not recorded (for_side_road). The compass direction that a few signs have does not fit the roads well enough to be used as a
+    heading. Plates on the same post are given, but it is not recorded to which sign they belong. A signal system is a line from its first post to its last. 333 systems have no stated use.'
+  match_notes: source_record_id is the id of the NVDB object. The point is the place on the road line, not beside the road.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: the main roads of a country, renewed daily'
+- id: us_fra_controls
+  name: 'Crossing Inventory Data (Form 71) - Current: rail crossings with stop signs, yield signs or highway traffic signals'
+  publisher: Federal Railroad Administration
+  region: United States
+  kind:
+  - control
+  landing_url: https://data.transportation.gov/Railroads/Crossing-Inventory-Data-Form-71-Current/m2f8-22s6
+  data_url: https://data.transportation.gov/resource/m2f8-22s6.csv
+  format: api (Socrata), CSV
+  license:
+    name: Public domain, as stated by the publisher
+    spdx: LicenseRef-US-Government-Work
+    url: https://data.transportation.gov/d/m2f8-22s6
+    dataset_terms_url: https://data.transportation.gov/api/views/m2f8-22s6.json
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Federal Railroad Administration, Crossing Inventory
+    share_alike: 'no'
+    other_conditions: null
+    third_party: Reported by the railroads and the state Departments of Transportation on a federal form
+    evidence: 'Read on 2026-12-23, twice: the record of the dataset has "license": "Public Domain" (licenseId PUBLIC_DOMAIN). It says that the crossings "are reported by railroads and state Department of Transportations
+      to the FRA on Form FRA F 6180.71".'
+    read_on: '2026-12-23'
+    how: 'publisher''s record of the dataset, read twice on 2026-12-23'
+  geometry: point
+  fields: numberstopsigns, numberyieldsigns, highwaytrafficsignal, crossingposition, crossingtype, revisiondate, latitude, longitude, latlongsource
+  size: 'counted on 2026-12-23: 40,862 crossings with stop signs, 25,357 with yield signs, 1,315 with a highway traffic signal, out of 242,718 that are not closed'
+  populated_pct: null
+  updated: '2026-12'
+  cadence: monthly
+  coverage_notes: 'No list of signs is complete: a place without a row is not a place without a sign. Only the signs at rail crossings, one row per crossing and kind. Stop signs at road junctions are not in it. Gates and flashing lights are not signals here.'
+  quality_notes: Filled in by the railroads and the states. The date is that of the last change of the form, not of a look at the sign. It says how many signs there are, not on which side of the crossing. 41 rows have no
+    coordinates, and 98 say that the road goes over or under the railway.
+  match_notes: source_record_id is the crossing number of the U.S. Department of Transportation and the kind.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: the whole country, but only rail crossings and without the approach'
+- id: jp_jartic_controls
+  name: 'Traffic regulation information (交通規制情報): stops (一時停止), priority road ahead (前方優先道路) and signals (信号機)'
+  publisher: Prefectural police through JARTIC
+  region: Japan, 47 prefectures
+  kind:
+  - control
+  landing_url: https://www.jartic.or.jp/service/opendata/
+  data_url: 'https://www.jartic.or.jp/d/opendata/202612010000/typeD_<pref>.zip (index: https://www.jartic.or.jp/d/opendata/opendata.json)'
+  format: zip (csv, cp932)
+  license:
+    name: JARTIC open data terms of use (compatible with CC BY 4.0)
+    url: https://www.jartic.or.jp/d/opendata/riyou_kiyaku.pdf
+    redistribute: 'yes'
+    spdx: LicenseRef-JARTIC-Open-Data
+    attribution: 出典：「交通規制情報」（公益財団法人日本道路交通情報センター）（https://www.jartic.or.jp/service/opendata/）（2026年12月21日に利用）
+    evidence: 'Terms PDF, article 2, read 2026-12-21: "複製、公衆送信、翻訳・変形等の翻案等、自由に利用できます。商用利用も可能です" (free to copy, transmit to the public and adapt; commercial use is also possible).
+      Article 6: compatible with CC BY 4.0, whose terms may be followed instead.'
+    dataset_terms_url: https://www.jartic.or.jp/service/opendata/
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: State the edit apart from the credit, for example 「交通規制情報」（公益財団法人日本道路交通情報センター）（https://www.jartic.or.jp/service/opendata/）を加工して作成. Never present the edited
+      data as made by JARTIC, the state or a ministry. The date in the credit is the date of use. Using the data counts as agreeing to the terms (article 1).
+    third_party: The regulations come from the 47 prefectural police forces. The terms say some data may hold rights of others, unmarked, and that checking this is up to the
+      user; nothing in these files names any.
+    read_on: '2026-12-23'
+    how: 'independent check: publisher''s terms PDF, in Japanese, read on 2026-12-21 and again in full on 2026-12-23 (same file, by its hash)'
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the databases of traffic regulations that the police of each prefecture keep.
+    url: https://www.jartic.or.jp/service/opendata/
+    read_on: '2026-12-22'
+  geometry: point
+  fields: 共通規制種別コード (62, 63, 98), 県別規制種別名称, 規制場所の経度緯度, 進入方向(座標), 対象車両, 規制条件, 交差点名称
+  size: 'counted on 2026-12-23: 1,723,546 records (1,524,042 stops, 199,453 signals, 51 of a priority road ahead), 1,830,090 rows, as a record can name several approaches'
+  populated_pct: null
+  updated: '2026-10-31'
+  cadence: monthly; the older month is removed, so archive it
+  coverage_notes: 'No list of signs is complete: a place without a row is not a place without a sign. The publisher says itself that some regulations are missing. Kanagawa and Kumamoto have no signals in the files. Stops before rail crossings hold by law and are not here.'
+  quality_notes: 'Orders of the police, not signs: the publisher says that not all agree with what stands on the road. The approach that has to stop is given for about half of the stops, in 14 prefectures for none, among them
+    Tokyo, Hokkaido, Aichi, Kanagawa and Shizuoka. The heading is worked out from two points. The place is the stop line or the middle of the junction, and which of the two is not said.'
+  match_notes: source_record_id is prefecture, code of the rule, the publisher's key and, where a record names several approaches, their number; the keys of 24 prefectures change every month.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: by far the largest open list of stops; an order, not a sign'

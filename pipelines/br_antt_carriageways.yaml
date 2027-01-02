@@ -1,0 +1,120 @@
+# Brazil, lanes and kind of pavement of the federal highways run by concessionaires: two tables of the federal transport agency's (ANTT) road information system,
+# "Pista principal" (3,475 rows: a stretch, one direction, the number of lanes) and "Tipo de pavimento" (8,302 rows, 7,496 of them main carriageway). They are given as
+# road, direction and km, with the coordinates of both ends. The service roads ("marginal") are left out.
+#
+# The lines are ours, and all of their points the agency's: the ends of the sections, the ends of every curve, tangent and slope in "Traçado" and "Perfil do terreno", and the points
+# every 10 to 200 m of "Quilômetro principal". That file has some operators under earlier names; its points are used where 60% of an operator's own section ends on a road
+# lie within 150 m of the point with the same km. Points that jump off the road are left out, twice over. Two neighbours are joined when they are at most 1 km apart along the road
+# and their distance fits the km. A section is given when that draws at least 80% of it, with gaps where it could not; the others are left out, since only their two ends are known.
+# So are 199 sections that are drawn whole but have an end that lies more than about 300 m off the line: there km and coordinates disagree.
+# Checked with DNIT's own road lines on BR-101, BR-153 and BR-163, 2026-12-23: the middle between two points lies 2 m (median) from them at up to 150 m apart, 4 m at up to 500 m, 6 m at up to 1 km.
+id: br_antt_carriageways
+
+fetch:
+  method: file
+  files:
+    pista.csv: https://dados.antt.gov.br/dataset/3dc433fd-c4ab-41e7-b5d8-2bf4d6499bad/resource/7e029b04-46c6-4de4-9cbd-24ddaf954df5/download/informacoes-sobre-as-pistas-principais.csv
+    pavimento.csv: https://dados.antt.gov.br/dataset/47fc88eb-8e62-4efa-9081-d163b5b56b2f/resource/d3294295-3c0d-42a6-9e75-6d24dafac928/download/informacoes-sobre-o-tipo-de-pavimento.csv
+    tracado.csv: https://dados.antt.gov.br/dataset/3600263e-a708-416d-bb6e-a345ba1b2db1/resource/831682c3-60c2-4fad-9ca2-ca32d0bd98c0/download/informacoes-sobre-o-tipo-de-tracado.csv
+    perfil.csv: https://dados.antt.gov.br/dataset/2c146f6e-24a1-4f5c-93b7-a5d9e496b7d6/resource/0761852a-ce54-45d0-a9c9-d771a10eb523/download/informacoes-sobre-o-tipo-de-perfil-do-terreno.csv
+    km.zip: https://dados.antt.gov.br/dataset/9c0951da-0ca9-43b8-b158-f8bd591209c1/resource/49bcce5a-b183-4c25-8908-c8debb6fabc3/download/shp-km-principal.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  lanes.html: {url: "https://dados.antt.gov.br/dataset/pista-principal", says: ['Creative Commons Atribuição', 'http://www.opendefinition.org/licenses/cc-by']}
+  pavement.html: {url: "https://dados.antt.gov.br/dataset/tipo-de-pavimento", says: ['Creative Commons Atribuição', 'http://www.opendefinition.org/licenses/cc-by']}
+  alignment.html: {url: "https://dados.antt.gov.br/dataset/tracado", says: ['Creative Commons Atribuição', 'http://www.opendefinition.org/licenses/cc-by']}
+  slopes.html: {url: "https://dados.antt.gov.br/dataset/perfil-do-terreno", says: ['Creative Commons Atribuição', 'http://www.opendefinition.org/licenses/cc-by']}
+  km_points.html: {url: "https://dados.antt.gov.br/dataset/quilometro-principal", says: ['Creative Commons Atribuição', 'http://www.opendefinition.org/licenses/cc-by']}
+
+# In `read` a km post is a whole number of hundredths of a km (m, h1, h2), so that no choice hangs on a rounding.
+read: >-
+  with files as (select 'lanes' as kind, 'Principal' as tipo_de_pista, numero_de_faixas as word, * exclude numero_de_faixas from read_csv('{dir}/pista.csv', delim=';', header=true, all_varchar=true, encoding='latin-1', parallel=false)
+  union all by name select 'surface' as kind, tipo_de_pavimento as word, * exclude tipo_de_pavimento from read_csv('{dir}/pavimento.csv', delim=';', header=true, all_varchar=true, encoding='latin-1', parallel=false)
+  union all by name select 'shape' as kind, * from read_csv(['{dir}/tracado.csv', '{dir}/perfil.csv'], delim=';', header=true, all_varchar=true, encoding='latin-1', union_by_name=true)),
+  f as (select *, replace(km_m_inicial, ',', '.')::double as a, replace(km_m_final, ',', '.')::double as b,
+  try_cast(replace(longitude_inicial, ',', '.') as double) as x1, try_cast(replace(latitude_inicial, ',', '.') as double) as y1,
+  try_cast(replace(longitude_final, ',', '.') as double) as x2, try_cast(replace(latitude_final, ',', '.') as double) as y2 from files where tipo_de_pista = 'Principal'),
+  t as (select *, least(a, b) as km1, greatest(a, b) as km2, floor(least(a, b) * 100 + 0.500001)::int as h1, floor(greatest(a, b) * 100 + 0.500001)::int as h2 from f where kind <> 'shape'
+  qualify row_number() over (partition by kind, concessionaria, rodovia_uf, sentido, a order by b, word, subtipo_de_pista, x1, y1, x2, y2) = 1),
+  km as (select concession, rodovia, sentido, km_m, longitude as x, latitude as y from ST_Read('/vsizip/{dir}/km.zip/shp-km-principal/dados_km_principal.shp') where rodovia is not null and longitude between -74 and -34 and latitude between -34 and 6),
+  own as (select concessionaria, rodovia_uf, sentido, concession from (select t.kind, concessionaria, rodovia_uf, t.sentido, a, concession,
+  min(sqrt(((km.x - x1) * cos(radians(y1))) ** 2 + (km.y - y1) ** 2) * 111.195) as away
+  from t join km on rodovia = rodovia_uf and km.sentido = t.sentido and abs(km_m - a) <= 0.06 group by all) group by all having avg((away < 0.15)::int) >= 0.6),
+  every as (select concessionaria, rodovia_uf, sentido, a as m, x1 as x, y1 as y from f union all select concessionaria, rodovia_uf, sentido, b, x2, y2 from f
+  union all select concessionaria, own.rodovia_uf, own.sentido, km_m, x, y from own join km on km.concession = own.concession and rodovia = own.rodovia_uf and km.sentido = own.sentido),
+  p0 as (select concessionaria, rodovia_uf, sentido, floor(m * 100 + 0.500001)::int as m, median(x) as x, median(y) as y from every group by all),
+  p1 as (select concessionaria, rodovia_uf, sentido, m, x, y from (select *, lag(m) over w as m0, lag(x) over w as x0, lag(y) over w as y0, lead(m) over w as m2, lead(x) over w as x2, lead(y) over w as y2
+  from p0 window w as (partition by concessionaria, rodovia_uf, sentido order by m)) where not coalesce(sqrt(((x2 - x0) * cos(radians(y0))) ** 2 + (y2 - y0) ** 2) * 111.195 <= (m2 - m0) * 0.0105 + 0.05
+  and (sqrt(((x - x0) * cos(radians(y0))) ** 2 + (y - y0) ** 2) * 111.195 > (m - m0) * 0.011 + 0.06 or sqrt(((x2 - x) * cos(radians(y))) ** 2 + (y2 - y) ** 2) * 111.195 > (m2 - m) * 0.011 + 0.06), false)),
+  p2 as (select concessionaria, rodovia_uf, sentido, m, x, y from (select *, lag(m) over w as m0, lag(x) over w as x0, lag(y) over w as y0, lead(m) over w as m2, lead(x) over w as x2, lead(y) over w as y2
+  from p1 window w as (partition by concessionaria, rodovia_uf, sentido order by m)) where not coalesce(sqrt(((x2 - x0) * cos(radians(y0))) ** 2 + (y2 - y0) ** 2) * 111.195 <= (m2 - m0) * 0.0105 + 0.05
+  and (sqrt(((x - x0) * cos(radians(y0))) ** 2 + (y - y0) ** 2) * 111.195 > (m - m0) * 0.011 + 0.06 or sqrt(((x2 - x) * cos(radians(y))) ** 2 + (y2 - y) ** 2) * 111.195 > (m2 - m) * 0.011 + 0.06), false)),
+  steps as (select *, lead(m) over w as m2, lead(x) over w as x2, lead(y) over w as y2 from p2 window w as (partition by concessionaria, rodovia_uf, sentido order by m)),
+  good as (select *, sqrt(((x2 - x) * cos(radians(y))) ** 2 + (y2 - y) ** 2) * 111.195 as d from steps where m2 - m <= 100),
+  mine as (select kind, t.concessionaria, t.rodovia_uf, t.sentido, t.a, h2 - h1 as whole, m, g.m2 as mm, g.x, g.y, g.x2 as xx, g.y2 as yy from t join good g on g.concessionaria = t.concessionaria and g.rodovia_uf = t.rodovia_uf
+  and g.sentido = t.sentido and m >= h1 and g.m2 <= h2 where d between (g.m2 - m) * 0.008 - 0.1 and (g.m2 - m) * 0.0115 + 0.1 and d > 0),
+  runs as (select *, sum(new::int) over (partition by kind, concessionaria, rodovia_uf, sentido, a order by m rows unbounded preceding) as run from
+  (select *, m is distinct from lag(mm) over (partition by kind, concessionaria, rodovia_uf, sentido, a order by m) as new from mine)),
+  parts as (select kind, concessionaria, rodovia_uf, sentido, a, run, the_one(whole) as whole, sum(mm - m) as drawn, ST_MakeLine(list_prepend(ST_Point(arg_min(x, m), arg_min(y, m)), list(ST_Point(xx, yy) order by m))) as part from runs group by all),
+  lines as (select kind, concessionaria, rodovia_uf, sentido, a, if(count(*) = 1, the_one(part), ST_Collect(list(part order by run))) as line, count(*) as pieces, sum(drawn) / 100 as drawn_km from parts
+  group by all having sum(drawn) * 10 >= 8 * the_one(whole) - 50)
+  select t.*, line, pieces, drawn_km from t join lines using (kind, concessionaria, rodovia_uf, sentido, a)
+  where drawn_km * 100 < h2 - h1 - 10 or (ST_Distance(line, ST_Point(x1, y1)) < 0.0027 and ST_Distance(line, ST_Point(x2, y2)) < 0.0027)
+
+columns:
+  source_record_id: concat_ws(':', kind, concessionaria, rodovia_uf, sentido, km_m_inicial)
+  road_ref: "case when rodovia_uf like 'BR-%' then split_part(rodovia_uf, '/', 1) end"
+  road_name: "case when rodovia_uf not like 'BR-%' then split_part(rodovia_uf, '/', 1) end"
+  route_id: rodovia_uf                    # the km start again in each state
+  route_from: km1
+  route_to: km2
+  direction: "case sentido when 'Crescente' then 'forward' when 'Decrescente' then 'backward' end"       # the lines run with rising km
+  road_type: "case sentido when 'Decrescente' then 'non_inventory_direction' end"       # the same road once more, so its km count once
+  length_source_m: (km2 - km1) * 1000
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes_forward:
+        value: "case when kind = 'lanes' and sentido = 'Crescente' then word end"
+        valid_range: [1, 6]
+      lanes_backward:
+        value: "case when kind = 'lanes' and sentido = 'Decrescente' then word end"
+        valid_range: [1, 6]
+      surface:
+        value: "case when kind = 'surface' then word end"
+        codes: {Pavimento Flexível: paved, Pavimento Rígido: concrete}
+    extra:
+      state: right(rodovia_uf, 2)
+      concessionaire: concessionaria
+      carriageway: "case subtipo_de_pista when 'Simples' then 'single' when 'Dupla' then 'dual' when 'Multifaixa' then 'multilane' end"
+      km_reference_year: ano_do_pnv_snv
+      drawn_km: round(drawn_km, 2)
+
+flags:
+  line_with_gaps: pieces > 1
+
+areas: {BR: }
+
+expected:                                 # the same drawing written a second time in plain Python, straight from the files' bytes
+  road_attributes:
+    rows: select 1065 + 840 + 5807
+    values: {lanes_forward: select 1065, lanes_backward: select 840, surface: select 5807}
+
+sample:
+  # The lines are our own drawing, so the place is checked at the two ends that the JSON gives: our line is handed back only where both lie within 300 m of it.
+  against: the agency's JSON copies, read live (values, and both ends of the section within 300 m of our line)
+  where: (extra->>'drawn_km')::double * 1000 >= length_source_m - 100
+  max_offset_m: 0.01
+  requests:
+    lanes: {url: "https://dados.antt.gov.br/dataset/3dc433fd-c4ab-41e7-b5d8-2bf4d6499bad/resource/95c0594f-35f6-45c1-8625-2182bb0395f3/download/informacoes-sobre-as-pistas-principais.json", params: {}}
+    pavement: {url: "https://dados.antt.gov.br/dataset/47fc88eb-8e62-4efa-9081-d163b5b56b2f/resource/8fefdf15-d3bd-4b03-8a3a-8458980d9baf/download/informacoes-sobre-o-tipo-de-pavimento.json", params: {}}
+  sql: >-
+    select id, any_value(said order by said), any_value(if(ST_Distance(line, ST_Point(x1, y1)) < 0.0027 and ST_Distance(line, ST_Point(x2, y2)) < 0.0027, line, null)) from
+    (select concat_ws(':', kind, r->>'concessionaria', r->>'rodovia_uf', r->>'sentido', r->>'km_m_inicial') as id,
+    case when kind = 'surface' then 'surface=' || (r->>'tipo_de_pavimento') when r->>'sentido' = 'Crescente' then 'lanes_forward=' || (r->>'numero_de_faixas') else 'lanes_backward=' || (r->>'numero_de_faixas') end as said,
+    replace(r->>'longitude_inicial', ',', '.')::double as x1, replace(r->>'latitude_inicial', ',', '.')::double as y1, replace(r->>'longitude_final', ',', '.')::double as x2, replace(r->>'latitude_final', ',', '.')::double as y2
+    from (select 'lanes' as kind, unnest("pista-principal") as r from read_json('{lanes}', columns={'pista-principal': 'JSON[]'}, maximum_object_size=100000000)
+    union all select 'surface', unnest("tipo-pavimento") from read_json('{pavement}', columns={'tipo-pavimento': 'JSON[]'}, maximum_object_size=100000000)) where coalesce(r->>'tipo_de_pista', 'Principal') = 'Principal')
+    join (select id, geometry as line from mine) using (id) group by 1

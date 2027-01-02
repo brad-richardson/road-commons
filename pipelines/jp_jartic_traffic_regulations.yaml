@@ -1,0 +1,97 @@
+# Traffic regulations of the 47 prefectural police forces, monthly. The address below holds the month (state of end October
+# 2026) and the older month is taken offline, so keep the raw files. Every other kind of regulation in them (stop signs,
+# crossings, signals, one-way roads, turn and parking bans) stays there unread; rst/README.md has the counts.
+# Fields: https://www.jartic.or.jp/d/opendata/typeD_kisei_73_k_2.1.pdf
+id: jp_jartic_traffic_regulations
+
+fetch:
+  method: file
+  files:
+    "typeD_{code}.zip": https://www.jartic.or.jp/d/opendata/202612010000/typeD_{code}.zip
+
+licence_evidence:                         # what the licence was read on; the terms are a PDF, so its hash stands for its text
+  terms.pdf: {url: "https://www.jartic.or.jp/d/opendata/riyou_kiyaku.pdf", sha256: b1ada2fc58d068ed95b1973932f4882dfb5d49e888f17ded934f777d545cd285, says: ['商用利用も可能です']}
+  format.pdf: {url: "https://www.jartic.or.jp/d/opendata/typeD_kisei_73_k_2.1.pdf", sha256: 2e937751af2779531bb1b3af7920e42de7d83704542ed5cfde1f2c182cfd7ef4}
+  opendata.html: {url: "https://www.jartic.or.jp/service/opendata/", says: []}
+
+read: select 1                            # not used: the converter opens the zip itself
+converter: rst.jartic
+
+columns:
+  source_record_id: id                    # 24 prefectures have keys that change every month, see the catalogue; :1 and :2 on variable limits
+  # Which side a one-sided limit is on is not given. Without a code, most lines stand for both directions.
+  direction: "case sides when '3' then 'both' else 'unknown' end"
+  functional_class: "case road_type when '1' then 'ordinary' when '2' then 'national_expressway' when '3' then 'motor_vehicles_only' when '99' then 'other' end"
+  functional_class_original: road_type
+  # Aichi cuts a decision into pieces and gives each the length of the whole.
+  length_source_m: "case when kind = 'line' and area <> 'JP-23' then nullif(length_m::double, 0) end"
+  year: "2026"                           # "2026年10月末日現在" (as of the end of October 2026), said of all 47 forces: the publisher's list of reference dates
+  geometry: geometry
+
+flags:
+  value_missing: value_text is null
+  other_vehicles_only: for_cars = 'no'
+  vehicle_class_unclear: for_cars = 'unclear'
+  outline_not_closed: geometry_flags like '%outline_not_closed%'
+  part_without_shape: geometry_flags like '%part_without_shape%'
+  geometry_repaired: kind = 'area' and not valid
+  coarse_line: kind = 'line' and longest_gap_m::double > 1000
+  # Ten areas of Aichi have the hours 0 to 24. The format writes hours as hhmm, so that says until 00:24, and the end of the day is 2400, as Aichi's 285 other areas have it. Likely all day, but the codes do not prove it.
+  source_error_likely: area = 'JP-23' and applies like '%00:00-00:24%'
+
+extra:
+  vehicles: vehicles
+  sides: "case sides when '2' then 'one' when '3' then 'both' end"
+  rule_name: rule_name
+  condition: condition
+  excluded_part: excluded_part
+  decision_number: decision_number
+  decision_branch: branch
+  decided_on: decided_on
+  revised_on: revised_on
+  updated_on: updated_on                  # of the record, not of the limit
+  decision_length_m: "case when area = 'JP-23' then nullif(length_m::double, 0) end"
+  stated_area_m2: nullif(area_m2::double, 0)
+  zone: "case zone_type when '1' then 'zone_30' when '2' then 'zone_30_plus' end"
+  boundary_roads_included: "case boundary_roads when '1' then true when '2' then false end"
+  police_station: nullif(police_station, '-1')
+  longest_gap_m: "case when longest_gap_m::double > 1000 then longest_gap_m::double end"
+
+tables:
+  speed_limits: &limits
+    where: kind = 'line'
+    unit: km/h
+    value: value_text
+    # The rows are decisions of the public safety commissions, put up on signs. The statutory limits (60 on ordinary roads,
+    # 100 on expressways) are left out by design (format description, 3.6.2 (5)); a variable limit can name them.
+    basis: "case when value_text = '法' then 'statutory_default' else 'posted' end"
+    no_value_codes: {'0': code_undocumented, 法: code_statutory_limit}
+    valid_range: [5, 120]
+    applies_when: applies
+    other_limits: true
+  speed_limit_areas:                      # every road inside the outline: zone 30 and other areas
+    <<: *limits
+    where: kind = 'area'
+    other_limits: false
+
+areas: {JP-01: hokkaido, JP-02: aomori, JP-03: iwate, JP-04: miyagi, JP-05: akita, JP-06: yamagata, JP-07: fukushima,
+  JP-08: ibaraki, JP-09: tochigi, JP-10: gumma, JP-11: saitama, JP-12: chiba, JP-13: tokyo, JP-14: kanagawa,
+  JP-15: niigata, JP-16: toyama, JP-17: ishikawa, JP-18: fukui, JP-19: yamanashi, JP-20: nagano, JP-21: gifu,
+  JP-22: shizuoka, JP-23: aichi, JP-24: mie, JP-25: shiga, JP-26: kyoto, JP-27: osaka, JP-28: hyogo, JP-29: nara,
+  JP-30: wakayama, JP-31: tottori, JP-32: shimane, JP-33: okayama, JP-34: hiroshima, JP-35: yamaguchi,
+  JP-36: tokushima, JP-37: kagawa, JP-38: ehime, JP-39: kochi, JP-40: fukuoka, JP-41: saga, JP-42: nagasaki,
+  JP-43: kumamoto, JP-44: oita, JP-45: miyazaki, JP-46: kagoshima, JP-47: okinawa}
+
+expected:                                 # the zip read again with other tools (unzip, iconv, DuckDB)
+  # A variable limit gives two rows, unless its condition text lists the two periods: then each has a record of its own.
+  speed_limits: {rows: "select sum(case when code = '113' and coalesce(condition, '') not like '%;%' then 2 else 1 end) from publisher where shape = '2'"}
+  speed_limit_areas: {rows: "select count(*) from publisher where shape = '3'"}
+
+sample:
+  against: the raw file read with other tools (there is no second copy)
+  where: "source_record_id not like '%:%' and not list_has_any(flags, ['geometry_repaired', 'outline_not_closed', 'part_without_shape'])"
+  max_offset_m: 0.01
+  sql: >-
+    select id, original, ST_GeomFromText(case when shape = '2' then 'MULTILINESTRING((' || p || '))' else 'MULTIPOLYGON(((' ||
+    replace(p, '),(', ')),((') || ')))' end) from (select *, replace(replace(points, ';', ','), '/', '),(') p from publisher)
+    where id in ({ids})

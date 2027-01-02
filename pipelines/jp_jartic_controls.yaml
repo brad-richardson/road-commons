@@ -1,0 +1,67 @@
+# Japan, traffic regulations of the 47 prefectural police forces as of the end of October 2026: stops (63 一時停止), signals (98 信号機), and in Okinawa "priority road ahead" (62 前方優先道路). The same files as
+# jp_jartic_traffic_regulations. Design: handback/controls.md; reading: rst/jartic_controls.py. The format description: typeD_kisei_73_k_2.1.pdf.
+# THESE ARE ORDERS, NOT SIGNS: a decision of the police, which is then put up as a sign. The publisher says that not all of them agree with the road, and that some regulations are missing.
+# Stops before rail crossings hold by law without an order and are not here.
+id: jp_jartic_controls
+
+raw_of: jp_jartic_traffic_regulations     # the same files, downloaded once
+
+read: select 1                            # not used: the converter opens the zip itself
+converter: rst.jartic_controls
+
+columns:
+  source_record_id: id                    # prefecture, code of the rule, the publisher's key (in 24 prefectures it changes every month); :1, :2 for the approaches of one record; #1, #2 where a key comes more than once
+  road_name: road
+  direction: "'unknown'"
+  year: "2026"                           # "2026年10月末日現在" (as of the end of October 2026), said of all 47 forces: the publisher's list of reference dates
+  geometry: geometry
+
+tables:
+  controls:
+    where: "true"
+    columns:
+      kind: kind
+      kind_original: code || coalesce(' ' || rule, '')
+      basis: "'ordered'"
+      # 停止線位置(または交差点中央部): the stop line, or in some cases the middle of the junction. Nobody says which of the two a record has, only that several approaches come with the middle.
+      drawn_at: case when kind = 'yield' then 'stretch' when kind = 'signal' then 'unknown' when approaches > 1 then 'junction' else 'stop_line_or_junction' end
+      approach: case when bearing is not null then 'two_points' else 'unknown' end
+      # From the point in 進入方向(座標), where the vehicles come from, to the place of the stop. Checked on 23 December 2026 in 15 prefectures against the only other lines of these files, those with a speed limit, mostly the road
+      # that is crossed: of 189,000 stops within 15 m of one, 74% are within 15 degrees of along it or square to it, where chance gives 33%. The share is the same for points 0.5 to 30 m away; beyond 100 m it is 54%.
+      bearing_deg: bearing
+      # The classes of the code list, or where only the name of the rule says it, that. `all_vehicles` with anything beside it is everybody, and so must be `other` alone, which all 28,650 records of Okayama have.
+      vehicles: >-
+        case when rule like '%特定小型原動機付自転車・自転車%' then 'bicycle specified_small_moped' when rule like '%(自転車,歩行者)%' then 'bicycle pedestrian' when rule like '%(自転車)%' then 'bicycle'
+        when vehicles not like '%all_vehicles%' and vehicles <> 'other' then vehicles end
+      vehicles_original: vehicles
+      exceptions: exceptions
+      applies_when: applies
+      valid_from: try_cast(decided as date)
+    extra: {condition: condition, junction_name: junction, approaches: case when approaches > 1 then approaches end, approach_point: approach_point, approach_point_m: gap_m, revised_on: revised, updated_on: updated}
+
+flags:
+  several_approaches: approaches > 1
+  several_places: shape = 'points'        # one record with more than one place: which approach belongs to which is not said
+  approach_far: bearing is not null and gap_m > 100   # the way there may have a bend, so the heading is less sure
+  approach_too_near: approach_point is not null and bearing is null and shape = 'point'
+
+areas: {JP-01: hokkaido, JP-02: aomori, JP-03: iwate, JP-04: miyagi, JP-05: akita, JP-06: yamagata, JP-07: fukushima,
+  JP-08: ibaraki, JP-09: tochigi, JP-10: gumma, JP-11: saitama, JP-12: chiba, JP-13: tokyo, JP-14: kanagawa,
+  JP-15: niigata, JP-16: toyama, JP-17: ishikawa, JP-18: fukui, JP-19: yamanashi, JP-20: nagano, JP-21: gifu,
+  JP-22: shizuoka, JP-23: aichi, JP-24: mie, JP-25: shiga, JP-26: kyoto, JP-27: osaka, JP-28: hyogo, JP-29: nara, JP-30: wakayama,
+  JP-31: tottori, JP-32: shimane, JP-33: okayama, JP-34: hiroshima, JP-35: yamaguchi,
+  JP-36: tokushima, JP-37: kagawa, JP-38: ehime, JP-39: kochi, JP-40: fukuoka, JP-41: saga, JP-42: nagasaki,
+  JP-43: kumamoto, JP-44: oita, JP-45: miyazaki, JP-46: kagoshima, JP-47: okinawa}
+
+expected: {controls: {rows: select sum(rows) from publisher, no_place: {JP-13: 1}}}   # the zip read again with other tools (unzip, iconv, DuckDB). One signal of Tokyo has "#VALUE!" as its place
+
+sample:
+  against: the raw file read with other tools (there is no second copy)
+  where: "source_record_id not like '%#%' and ST_GeometryType(geometry) = 'POINT'"
+  max_offset_m: 0.01
+  sql: >-
+    select id, concat_ws(' ', case code when '63' then 'stop' else 'signal' end, code || coalesce(' ' || rule, ''),
+    case when d >= 0.5 then round(round((degrees(atan2((x - u) * cos(radians(v)) * 111320, (y - v) * 110950)) + 360) % 360, 1) % 360)::int end), ST_Point(x, y)
+    from (select *, sqrt(((x - u) * cos(radians(v)) * 111320) ** 2 + ((y - v) * 110950) ** 2) as d from (select area || ':' || code || ':' || key || case when len(come_from) > 1 then ':' || i else '' end as id, code, rule,
+    split_part(trim(split_part(points, ';', 1)), ' ', 1)::double as x, split_part(trim(split_part(points, ';', 1)), ' ', -1)::double as y, split_part(come_from[i], ' ', 1)::double as u, split_part(come_from[i], ' ', -1)::double as v
+    from publisher, unnest(range(1, rows + 1)) as r(i))) where id in ({ids})

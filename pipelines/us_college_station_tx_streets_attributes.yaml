@@ -1,0 +1,49 @@
+# College Station, Texas, surface, width and lanes of the same streets as us_college_station_tx_streets (limits), also of those without a limit.
+# Surface is a coded field of the layer: 0 asphalt, 1 concrete, 2 gravel. Paved_Width has no unit; its numbers are read as feet. FT_Lanes and TF_Lanes, the lanes of the two directions, are added up on two-way streets. On
+# one-way streets they are used only where one of the two has a number; where both have one, or a two-way street has lanes one way only, they are left out.
+id: us_college_station_tx_streets_attributes
+
+raw_of: us_college_station_tx_streets                 # the same pages, downloaded once
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where (p->>'Surface' in ('0', '1', '2') or nullif((p->>'Paved_Width')::double, 0) > 0 or (case when upper(trim(p->>'ONE_WAY')) = 'B' and coalesce((p->>'FT_Lanes')::int, 0) > 0 and coalesce((p->>'TF_Lanes')::int, 0) > 0 then coalesce((p->>'FT_Lanes')::int, 0) + coalesce((p->>'TF_Lanes')::int, 0) end) is not null or (case when upper(trim(p->>'ONE_WAY')) in ('F', 'T') and (coalesce((p->>'FT_Lanes')::int, 0) > 0) <> (coalesce((p->>'TF_Lanes')::int, 0) > 0) then greatest(coalesce((p->>'FT_Lanes')::int, 0), coalesce((p->>'TF_Lanes')::int, 0)) end) is not null)
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  county: "'Brazos County'"
+  road_name: nullif(trim(p->>'FULL_NAME'), '')
+  direction: "case upper(trim(p->>'ONE_WAY')) when 'B' then 'both' when 'F' then 'one_way' when 'T' then 'one_way' else 'unknown' end"   # which way is not explained, see us_college_station_tx_streets
+  road_type: "case upper(trim(p->>'ONE_WAY')) when 'B' then 'two_way' when 'F' then 'one_way' when 'T' then 'one_way' end"
+  functional_class: "case p->>'FSC' when 'MAJOR COLLECTOR' then 'major_collector' when 'MINOR COLLECTOR' then 'minor_collector' when 'MINOR ARTERIAL' then 'minor_arterial' when 'LOCAL STREET' then 'local' end"
+  functional_class_original: nullif(trim(p->>'FSC'), '')
+  year: "null"                            # the publisher names none: edited continuously
+  geometry: line
+
+flags:
+  unit_unclear: "coalesce((p->>'Paved_Width')::double > 0, false)"   # the layer does not state the unit of Paved_Width; read as feet
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'Surface'", codes: {'0': asphalt, '1': concrete, '2': gravel}, one_value: false}
+      paved_width_m: {value: "nullif((p->>'Paved_Width')::double, 0)", unit: ft, valid_range: [6, 200]}
+      lanes: {value: "case when upper(trim(p->>'ONE_WAY')) = 'B' and coalesce((p->>'FT_Lanes')::int, 0) > 0 and coalesce((p->>'TF_Lanes')::int, 0) > 0 then coalesce((p->>'FT_Lanes')::int, 0) + coalesce((p->>'TF_Lanes')::int, 0) end", valid_range: [1, 16]}
+      lanes_one_direction: {value: "case when upper(trim(p->>'ONE_WAY')) in ('F', 'T') and (coalesce((p->>'FT_Lanes')::int, 0) > 0) <> (coalesce((p->>'TF_Lanes')::int, 0) > 0) then greatest(coalesce((p->>'FT_Lanes')::int, 0), coalesce((p->>'TF_Lanes')::int, 0)) end", valid_range: [1, 12]}
+    extra:
+      section_id: nullif(trim(p->>'FacilityID'), '')
+      owner: nullif(trim(p->>'Owner'), '')          # COCS the city, TAMU the university
+
+areas: {US-TX: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 7594, values: {surface: select 7576, paved_width_m: select 5182, lanes: select 3788, lanes_one_direction: select 232}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 1.0
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://gis.cstx.gov/csgis/rest/services/_OpenData/OpenData_PWS/FeatureServer/1/query", params: {objectIds: "{ids}", outFields: "OBJECTID,ONE_WAY,Surface,FT_Lanes,TF_Lanes,Paved_Width", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || p->>'Surface', 'paved_width=' || nullif((p->>'Paved_Width')::double, 0), 'lanes=' || case when upper(trim(p->>'ONE_WAY')) = 'B' and coalesce((p->>'FT_Lanes')::int, 0) > 0 and coalesce((p->>'TF_Lanes')::int, 0) > 0 then coalesce((p->>'FT_Lanes')::int, 0) + coalesce((p->>'TF_Lanes')::int, 0) end, 'lanes_one_direction=' || case when upper(trim(p->>'ONE_WAY')) in ('F', 'T') and (coalesce((p->>'FT_Lanes')::int, 0) > 0) <> (coalesce((p->>'TF_Lanes')::int, 0) > 0) then greatest(coalesce((p->>'FT_Lanes')::int, 0), coalesce((p->>'TF_Lanes')::int, 0)) end), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

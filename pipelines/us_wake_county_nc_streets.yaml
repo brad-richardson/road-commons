@@ -1,0 +1,60 @@
+# Wake County, North Carolina, with Raleigh and eleven more towns: the limit on the county's street centre lines, field SPEED, state of 2026-12-23. The county does not say what the field is, so the basis is unknown, but it was tested:
+# - Next to HPMS 2025, on 1,090 km where the lines of both run within about 10 m of each other, it is the same number on 68% of the km, lower on 13% and higher on 19%: 76% on state roads (CLASSNAME STATE), 66% on city streets, 51% on US highways, 41% on NC highways.
+# - It is not the speed that the county's own route search uses: the travel times in the same table (FT_COST, TF_COST) are for a speed 10 mph below it on 65% of the km, and 5 below on 17%.
+# - It is not the state's general limit filled in, which is 35 mph in towns and 55 outside (General Statutes 20-141): city streets have 25 on 80% of the km, and state roads 35 on 48%, 45 on 46% and 55 on 1%.
+# But 25 on city streets may still be a number that the county enters unless it knows better. `suspected_class_default` marks a class of road in a town where one limit stands on at least 90% of 20 km or more: city streets of Wake Forest and Zebulon.
+# Left out: ramps, 270 km, which have 40 mph on 61% of the km, a value by class. The county writes "cannot be construed to be a legal document".
+# robots.txt closes the county's map service to scripts, so a person downloaded the file at the `by_hand` page into raw/us_wake_county_nc_streets/by_hand/ (2026-12-23).
+id: us_wake_county_nc_streets
+
+fetch:
+  method: file
+  by_hand: https://data.wake.gov/datasets/3d28e04feaa34079bfb8fc1efc88a0e0/explore
+  files:
+    streets.geojson: "file://$RST_DATA/raw/us_wake_county_nc_streets/by_hand/*.geojson"
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/3d28e04feaa34079bfb8fc1efc88a0e0?f=json", says: ['License: https://creativecommons.org/licenses/by/4.0/', 'Streets in Wake County, NC']}
+
+read: >-
+  with roads as (select * exclude geom, geom::geometry as line, ST_Length_Spheroid(geom::geometry) as m from ST_Read('{dir}/streets.geojson') where CLASSNAME <> 'RAMP')
+  select *, sum(m) over (partition by CLASSNAME, CORP, SPEED) >= 0.9 * sum(m) over (partition by CLASSNAME, CORP) and sum(m) over (partition by CLASSNAME, CORP) >= 20000 as one_value from roads
+
+columns:
+  source_record_id: OBJECTID
+  county: "case when CLASSNAME not in ('OOC', 'OCITY') then 'Wake County' end"      # the two are streets just over the county line
+  road_name: nullif(trim(CARTONAME), '')
+  # Left without a number: USBUS, USALT, NCBUS (business and alternate routes), 0, above 999, and rows whose name gives another number.
+  road_ref: "case when STATEROAD between 1 and 999 and not (regexp_matches(CARTONAME, '\\b[0-9]+\\b') and not regexp_matches(CARTONAME, '\\b' || STATEROAD::int || '\\b')) then case CLASSNAME when 'INT' then 'I-' when 'USHWY' then 'US-' when 'NCHWY' then 'NC-' end || STATEROAD::int end"
+  route_id: nullif(STATEROAD, 0)          # number of the road: of the state's secondary road, or of the highway
+  direction: "case ONE_WAY when 'BI' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  road_type: "case when ONE_WAY = 'BI' then 'two_way' when ONE_WAY in ('FT', 'TF') then 'one_way' end"
+  functional_class_original: CLASSNAME    # INT Interstate, USHWY, NCHWY, STATE state roads, CITY city streets, LOCAL not explained, OOC and OCITY over the county line
+  length_source_m: round(SHAPELEN * 0.3048006, 1)   # feet
+  geometry: line
+
+extra:
+  town: nullif(CORP, 'WC')                # RA Raleigh, CA Cary, AP Apex, WF Wake Forest and so on; WC is the county outside the towns
+  edited: year(EDIT_DATE)
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: SPEED::varchar
+    basis: "'unknown'"
+    valid_range: [5, 70]
+
+areas: {US-NC: }
+
+expected:                                 # counted in Python's json: 74,215 lines less 1,033 ramps
+  speed_limits: {rows: select 73182}
+
+sample:
+  against: the same file read as JSON, not with GDAL (one download by hand; the map service is closed to scripts)
+  max_offset_m: 0.05
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'SPEED', ST_GeomFromGeoJSON(f->'geometry') from (select unnest(features) as f from read_json('{dir}/streets.geojson', columns={features: 'JSON[]'}, format='unstructured', maximum_object_size=300000000)) where f->'properties'->>'OBJECTID' in ({ids})

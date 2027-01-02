@@ -1,0 +1,162 @@
+# Permissions that a publisher gave to OpenStreetMap for its own data. They belong to the source, not to the license, and do not hold for anybody else.
+# Read by rst/license_use.py: a source on this list has osm_import "yes, permission on file" where its license alone says "needs permission" or "not settled". It never turns a "no" into a yes.
+#
+# A permission counts where we read its own words, or where the wiki has or links to its text. Where nobody of us read the letter, `note` says so.
+# Only what a page says plainly is here: who gave it, for which data, and that our data set is among them. Left out for that reason, though a page mentions the publisher:
+#   au_wa_legal_speed_limits       the mail names two other data sets (roads, road hierarchy); the signed letter is closed to scripts
+#   au_nsw_speed_zones             a signed letter exists, but it is closed to scripts, and the wiki names it only for other data sets
+#   fi_digiroad_*                  the wiki speaks of a permission for data fetched in 2016 and 2017, and does not show it
+#   de_st_basis_dlm                allowed for tracing by hand; "KEINE automatischen Imports" (no automatic imports)
+#   de_bw_basis_dlm, de_th_basis_dlm   aerial images only
+#   de_ka_tempozonen               network of cycle routes only
+#   at_wien_dauerzaehlstellen      the letter is about basemap.at
+#   mx_*                           data released on 2015-10-23 only
+#
+# what      the data the permission is for, as the page has it
+# given_on  day of the permission, or null if the page has none
+# page      where it can be read;  quote: its words;  read_on: when we read it
+
+au_qld_traffic_census:
+  by: Department of Transport and Main Roads, Queensland
+  what: data sets of the department on the data portal of Queensland
+  given_on: '2013-12-16'
+  page: https://wiki.openstreetmap.org/wiki/Attribution/qld.data.gov.au_explicit_permission
+  quote: grants OSM permission to access and use the TMR-provided datasets
+  read_on: '2026-12-24'
+  asks: name each data set on the wiki's page of contributors, with date and license
+
+au_sa_traffic_volumes:
+  by: Government of South Australia
+  what: data on data.sa.gov.au under CC BY 3.0 and, since July 2016, CC BY 4.0
+  given_on: '2013-07-25'
+  page: https://wiki.openstreetmap.org/wiki/Attribution/sa.data.gov.au_explicit_permission
+  quote: explicit permission previously provided is extended to include data published under the CC-BY-4.0 licence
+  read_on: '2026-12-24'
+  asks: name each data set on the wiki's page of contributors, with date and license
+
+br_rio_logradouros:
+  by: Instituto Pereira Passos, city of Rio de Janeiro
+  what: data of the platform Data.Rio
+  given_on: '2021-10-08'
+  page: https://wiki.openstreetmap.org/wiki/File:Autoriza%C3%A7%C3%A3o_Data_Rio_-_Rio_de_Janeiro.png
+  quote: authorizes the use of data from the Data.Rio platform in OpenStreetMap
+  read_on: '2026-12-24'
+
+ca_ns_halifax_speed_limits: &halifax
+  by: Halifax Regional Municipality
+  what: Halifax's open data
+  given_on: '2016-10-21'
+  page: https://wiki.openstreetmap.org/wiki/Halifax/Import
+  quote: adding our credit to the contributors section of your wiki meets the attribution clause
+  read_on: '2026-12-24'
+
+ca_ns_halifax_traffic_studies: *halifax
+
+ca_on_kitchener_traffic_volumes:
+  by: City of Kitchener
+  what: data under the open data license of Kitchener
+  given_on: null
+  page: https://wiki.openstreetmap.org/wiki/Waterloo_region/Kitchener_authorization
+  quote: has no objections to geodata derived in part from its Open Government Licensed data
+  read_on: '2026-12-24'
+
+ca_qc_montreal_speed_limits:
+  by: Ville de Montréal
+  what: open data of the city
+  given_on: '2014-09-02'
+  page: https://wiki.openstreetmap.org/wiki/Montr%C3%A9al/Imports/Ville_de_Montr%C3%A9al
+  quote: autorisation explicite d'incorporer les données ouvertes de la Ville de Montréal
+  read_on: '2026-12-24'
+
+ca_qc_mtmd_aadt:
+  by: Ministère des Transports et de la Mobilité durable, Québec
+  what: open data of the ministry
+  given_on: '2026-05-21'
+  page: https://wiki.openstreetmap.org/wiki/FR:Minist%C3%A8re_des_Transports_et_de_la_Mobilit%C3%A9_Durable
+  quote: j’autorise l’incorporation des données ouvertes du
+  read_on: '2026-12-24'
+  asks: name the ministry on the wiki's page of contributors
+
+ca_qc_rqrr:
+  by: Ministère des Ressources naturelles et des Forêts, Québec
+  what: a list of data sets with "Référentiel québécois du réseau routier" on it
+  given_on: null
+  page: https://wiki.openstreetmap.org/wiki/FR:Minist%C3%A8re_des_Ressources_naturelles_et_des_For%C3%AAts
+  quote: est suffisante pour fournir une attribution au MRNF
+  read_on: '2026-12-24'
+  asks: name "©Gouvernement du Québec" on the wiki's page of contributors
+
+ch_swisstopo_tlm3d_roads:
+  by: Federal Office of Topography swisstopo
+  what: free geodata of swisstopo in any database with many sources
+  given_on: null
+  page: https://www.swisstopo.admin.ch/en/source-reference-ogd-swisstopo
+  quote: it is sufficient to mention swisstopo in the list of sources of this database
+  read_on: '2026-12-24'
+  asks: name swisstopo in the list of sources
+
+de_hh_basis_dlm:
+  by: Landesbetrieb Geoinformation und Vermessung Hamburg
+  what: data and services of the office
+  given_on: '2021'
+  page: https://wiki.openstreetmap.org/wiki/DE:Permissions/LGV_Hamburg_2021
+  quote: wir bestehen nicht auf die Datenlizenz Deutschland Version
+  read_on: '2026-12-24'
+  asks: show that the data are the office's, and of which year
+
+de_mv_basis_dlm:
+  by: Landesamt für innere Verwaltung Mecklenburg-Vorpommern
+  what: the open base geodata of the state
+  given_on: '2025-09-26'
+  page: https://www.laiv-mv.de/Geoinformation/FAQ/
+  quote: Erlaubnis, CC-BY-Daten für OpenStreetMap zu nutzen
+  read_on: '2026-12-24'
+  asks: name the office on the wiki's page of contributors
+
+de_rp_basis_dlm:
+  by: Vermessungs- und Katasterverwaltung Rheinland-Pfalz
+  what: base geodata of the administration
+  given_on: '2025-09-25'
+  page: https://wiki.openstreetmap.org/wiki/DE:Permissions/2025-lvermggeo-rlp
+  quote: Wir stimmen der Veröffentlichung / Verwendung der Geobasisdaten der VermKV RLP in OSM
+  read_on: '2026-12-24'
+  asks: a set entry on the wiki's page of contributors
+
+de_sn_basis_dlm:
+  by: Landesamt für Geobasisinformation Sachsen
+  what: data and services of the office under Datenlizenz Deutschland, attribution 2.0
+  given_on: '2026-03-06'
+  page: https://wiki.openstreetmap.org/wiki/GeoSN_Open_Data
+  quote: für die Änderung und Ergänzung von OpenStreetMap-Daten wird ausdrücklich erlaubt
+  read_on: '2026-12-24'
+  asks: name the office on the wiki's page of contributors
+
+es_navarra_imd:
+  by: Sistema de Información Territorial de Navarra (SITNA), Gobierno de Navarra
+  what: SITNA's information, of which this layer is a part
+  given_on: '2022-04-27'
+  page: https://wiki.openstreetmap.org/wiki/File:CartaAbiertaSITNA_signed.pdf
+  quote: Permiso explícito de SITNA para la utilización de su información
+  read_on: '2026-12-24'
+  note: We have not read the letter itself. The page has it as a file, which is closed to scripts; the words are those of its description.
+
+nl_brt_top10nl_roads:
+  by: Ministerie van Binnenlandse Zaken en Koninkrijksrelaties
+  what: Basisregistratie Topografie (BRT) under CC BY 4.0
+  given_on: null
+  page: https://wiki.openstreetmap.org/wiki/Contributors
+  quote: gave permission to use the Basisregistratie Grootschalige Topografie (BGT) and Basisregistratie Topografie (BRT)
+  read_on: '2026-12-24'
+  note: We have not read the letter itself. The page says that there is a permission, and neither shows it nor links to it.
+
+no_nvdb_attributes: &nvdb
+  by: Statens vegvesen
+  what: data of the national road database (NVDB)
+  given_on: '2018-08-20'
+  page: https://community.openstreetmap.org/viewtopic.php?pid=712312
+  quote: slik bruk av NVDB-data er definitivt innafor
+  read_on: '2026-12-24'
+
+no_nvdb_fartsgrense: *nvdb
+
+no_nvdb_trafikkmengde: *nvdb

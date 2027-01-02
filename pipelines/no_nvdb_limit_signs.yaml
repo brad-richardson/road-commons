@@ -1,0 +1,102 @@
+# Norway, road database NVDB, object type 96 Skiltplate (sign plate): the plates 306.5, 312, 314, 316, 318.1, 318.2, 320 and 322, and what else hangs on the same post (type 95), as valid on
+# 22 December 2026. What the numbers mean: https://nvdbapiles.atlas.vegvesen.no/datakatalog/api/v1/vegobjekttyper/96?inkluder=alle. A sign is a point beside the road, often far before the place it is about.
+# The same height can be in no_nvdb_height_limits, as the signed height of a bridge: do not add the two up.
+id: no_nvdb_limit_signs
+
+fetch:
+  method: nvdb
+  url: https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter
+  page_rows: 800
+  params: {tidspunkt: "2026-12-22"}
+  layers:
+    # 306.5 no trucks, 312 width, 314 height, 316 length, 318.1 weight of a vehicle, 318.2 of a combination, 320 axle load, 322 bogie load
+    signs: {type: 96, params: {inkluder: "metadata,egenskaper,lokasjon,vegsegmenter,relasjoner", egenskap: "egenskap(5530)=7654 OR egenskap(5530)=7659 OR egenskap(5530)=7660 OR egenskap(5530)=7661 OR egenskap(5530)=7662 OR egenskap(5530)=7663 OR egenskap(5530)=7664 OR egenskap(5530)=7665"}}
+    posts: {type: 95, of: signs, gone: 14, params: {inkluder: "relasjoner"}}   # 14 posts ended years ago, 2010 to 2017 for the three looked at, though their signs still count as standing
+    plates: {type: 96, of: posts, gone: 9, params: {inkluder: "egenskaper"}}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  signs.html: {url: "https://dataut.vegvesen.no/dataset/trafikkskilt", says: ['Trafikkskilt', 'Norsk lisens for offentlige data (NLOD)', 'https://data.norge.no/nlod/no', '96/Skiltplate']}
+  nlod.html: {url: "https://data.norge.no/nlod/no", says: ['å kopiere og tilgjengeliggjøre', 'å benytte datasettet kommersielt', 'at du navngir lisensgiver']}
+
+converter: rst.nvdb_limits                # a row per plate
+read: select 1                            # the converter reads the pages
+
+columns:
+  source_record_id: object_id::varchar
+  county: municipality::varchar           # municipality number; the first two digits are the county
+  road_name: road_name
+  road_ref: case when category in ('E', 'R', 'F') then case category when 'E' then 'E' when 'R' then 'Rv' else 'Fv' end || road_number end
+  route_id: reference                     # road system reference with the metre
+  # Faces "traffic in the direction of the kilometres" or against it: along or against the numbering of the road in route_id, as a point has no direction of its own
+  direction: case face when 'Trafikk i metreringsretning' then 'forward' when 'Trafikk mot metreringsretning' then 'backward' when 'Tosidig' then 'both' else 'unknown' end
+  road_type: case when phase in ('A', 'P') then 'unbuilt' when way = 'Rampe' then 'ramp' end   # two-way or one-way is not said
+  functional_class: >-
+    case category when 'E' then 'european' when 'R' then 'national' when 'F' then 'county' when 'K' then 'municipal' when 'P' then 'private' when 'S' then 'forest' end
+  functional_class_original: category
+  year: "null"                           # the publisher names none: the state of the day that we asked for, which is that of the download
+  geometry: geom
+
+tables:
+  restrictions:
+    signs_compared: {places: 6, equal: 6, note: "One suspicious width was the number of a length sign."}
+    where: "true"
+    columns:
+      kind: >-
+        case split_part(number, ' ', 1) when '306.5' then 'ban' when '312' then 'width' when '314' then 'height' when '316' then 'length' when '318.1' then 'weight' when '318.2' then 'combination_weight'
+        when '320' then 'axle_weight' when '322' then 'axle_group_weight' end
+      limit_original: said                # the text as it is stored, with the marks @ and $ of the publisher's system
+      limit_unit: case when number like '306.5%' then case when number_read is not null then 't' end when left(number, 3) in ('312', '314', '316') then 'm' else 't' end
+      limit_value: number_read            # only a text with a single number and no other words than height, max, metres and tonnes; for a ban, trucks over that weight
+      # The regulation on signs (skiltforskriften) says what 318 to 322 mean, and its publisher closes that page to scripts: a person has to read it.
+      weight_meaning: case when left(number, 3) in ('318', '320', '322') then 'unknown' end
+      vehicles: case when number like '306.5%' then 'truck' end
+      vehicles_original: case when number like '306.5%' then 'lastebil og trekkbil' end
+      exceptions: exceptions
+      applies_when: conditions
+      basis: "'posted'"
+      drawn_at: "'sign'"
+    extra:
+      sign: number
+      plates_on_post: others              # additional plates on the same post that face the same way; that they belong to this sign is likely, not recorded
+      signs_on_post: case when signs_on_post > 1 then signs_on_post end
+      face: face
+      face_compass: face_compass
+      side: side
+      owner: owner
+      put_up_on: put_up_on
+      replaced_on: replaced_on
+      decision_number: decision
+      remark: nullif(nullif(remark, 'N/A'), '.')
+      link_position: placement
+
+flags:
+  unbuilt: coalesce(phase in ('A', 'P'), false)
+  advance_sign: coalesce(regexp_matches(others, '(^|; )802 '), false)                   # a plate gives the distance to the place
+  for_another_road: coalesce(regexp_matches(others, '(^|; )810[.]'), false)             # a plate with an arrow
+  exceptions_on_plate: exceptions is not null
+  plate_may_belong_to_other_sign: others is not null and signs_on_post > 1
+  number_on_plate: "coalesce(regexp_matches(regexp_replace(others, '(^|; )80[24] [^;]*', '', 'g'), '[0-9][.,]?[0-9]* ?(t|tonn|m)( |;|$|[^a-zæøå])', 'i') and regexp_matches(others, 'sentrisk|tonn|trykk|vekt|maks|max', 'i'), false)"   # another limit, such as the height in the middle of an arch
+  post_ended: post_ended                  # the register has ended the post, but not the sign
+  face_unknown: coalesce(face, '') not like 'Trafikk %' and coalesce(face, '') <> 'Tosidig'
+
+areas:
+  "NO": {}
+
+expected: {restrictions: {rows: "select count(*) from (select unnest(objekter) o from read_json('{dir}/signs.[0-9]*.json.gz', columns={objekter: 'struct(id bigint)[]'}, maximum_object_size=200000000))"}}
+
+sample:
+  against: the publisher's live service, which turns the coordinates into EPSG:4326 itself
+  # Our geometry is the place on the road network (`lokasjon`). The publisher also has the object's own shape (`geometri`), as it was surveyed or drawn, which can lie metres away.
+  max_offset_m: 2                         # its short formula drifts by up to 1.7 m near the Russian border, see no_nvdb_fartsgrense
+  requests:
+    live:
+      key: source_record_id
+      url: https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/96
+      headers: {X-Client: road-data-pipeline}
+      params: {ider: "{ids}", tidspunkt: "2026-12-22", srid: 4326, inkluder: "egenskaper,lokasjon"}
+  sql: >-
+    select id, concat_ws(' ', case when no = '306.5' then 'ban' when no = '312' then 'width' when no = '314' then 'height' when no = '316' then 'length' when no = '318.1' then 'weight' when no = '318.2' then 'combination_weight'
+    when no = '320' then 'axle_weight' when no = '322' then 'axle_group_weight' end, said, case when no in ('312', '314', '316') then 'm' when no <> '306.5' or said similar to '.*[0-9] ?t.*' then 't' end), geom
+    from (select o.id::varchar id, split_part(list_filter(o.egenskaper, lambda x: x.id = 5530)[1].verdi->>'$', ' ', 1) no, list_filter(o.egenskaper, lambda x: x.id = 1910)[1].verdi->>'$' said,
+    ST_FlipCoordinates(ST_Force2D(ST_GeomFromText(replace(o.lokasjon.geometri.wkt, ' NaN', ' 0')))) geom
+    from (select unnest(objekter) o from read_json('{live}', columns={objekter: 'struct(id bigint, egenskaper struct(id bigint, verdi json)[], lokasjon struct(geometri struct(wkt varchar)))[]'})))

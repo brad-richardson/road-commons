@@ -1,0 +1,88 @@
+# Finland, traffic volumes of 2025 on state roads, a row per section with the same traffic. Codes and methods: "Maanteiden
+# liikennelaskentajärjestelmä 2026" (the state road counting system), Fintraffic, 6 April 2026,
+# https://www.fintraffic.fi/sites/default/files/2026-05/Maanteiden%20liikennelaskentaj%C3%A4rjestelm%C3%A4%202026.pdf
+id: fi_vayla_liikennemaarat
+
+fetch:
+  method: file
+  cookies: true                           # the file host's redirect sets one for this download; no login, terms or check (looked at on 2026-12-22)
+  files:
+    liikennemaarat.gpkg: https://aineistot.vayla.fi/api/download/ava/Tie/Paikkatieto/liikennemaarat.gpkg
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  file_page.html: {url: "https://aineistot.vayla.fi/spa/?path=/ava/Tie/Paikkatieto", says: ['https://creativecommons.org/licenses/by/4.0/deed.fi', 'Creative Commons Lisenssi']}
+
+# Ramps have road numbers from 20001. Since 2023 many ramp volumes are worked out from TomTom data (sections 1.5, 2.4 and 3.11 of
+# the report), stored with a 15% margin like some sample counts. They cannot be told apart, so every ramp with that margin and a
+# count year from 2023 is left out: 1,204 rows. The margin says how a value was made: 1% a counter all year; 5% and 6% scaled from
+# the counter on the next section; 8% a week's count, with the season taken from mobile phone data; 10%, 15% and 20% older ways to
+# scale a count of one or two weeks; 18% an older count changed by the trend in mobile phone data (Telia).
+read: >-
+  select * exclude geom, alkusijainti_tie::int as road, coalesce(alkusijainti_tie::int >= 20000 and laskentatarkkuus = '15 % virhemarginaali'
+  and laskentavuosi::int >= 2023, false) as tomtom, regexp_extract(laskentatarkkuus, '\d+') as margin,
+  ST_Transform(ST_Force2D(case when len(ST_Dump(geom::geometry)) = 1 then (ST_Dump(geom::geometry))[1].geom else geom::geometry end), 'EPSG:3067', 'EPSG:4326') as line
+  from ST_Read('{dir}/liikennemaarat.gpkg')
+
+columns:
+  source_record_id: oid
+  road_ref: "case when road < 20000 then road::varchar end"
+  route_id: "concat_ws('/', alkusijainti_tie, alkusijainti_osa)"   # road number and road part; the end can lie in a later part
+  route_from: alkusijainti_etaisyys       # metres from the start of the part
+  route_to: "case when alkusijainti_osa = loppusijainti_osa then loppusijainti_etaisyys end"
+  # "Tieto kuvaa tien poikkileikkauksen liikennettä": the whole cross-section. For ramps it is not said how many ways they carry.
+  direction: "case when road < 20000 then 'both' else 'unknown' end"
+  road_type: "case when road >= 20000 then 'ramp' end"
+  # By road number: 1-39 main roads class I, 40-99 class II, 100-999 regional roads, 1000-19999 connecting roads.
+  functional_class: "case when road < 40 then 'main_1' when road < 100 then 'main_2' when road < 1000 then 'regional' when road < 20000 then 'connecting' end"
+  length_source_m: "case when alkusijainti_osa = loppusijainti_osa then loppusijainti_etaisyys::int - alkusijainti_etaisyys::int end"
+  year: "2025"
+  geometry: line
+
+extra:
+  route_to_part: "case when alkusijainti_osa <> loppusijainti_osa then loppusijainti_osa::varchar end"
+  route_to_part_m: "case when alkusijainti_osa <> loppusijainti_osa then loppusijainti_etaisyys::int end"
+  count_year: laskentavuosi::int
+  margin_of_error: "case laskentatarkkuus when 'Yli 20 % virhemarginaali' then 'over 20%' when 'Ei laskenta' then 'no count' else margin || '%' end"
+  heavy_count_year: raskaiden_laskentavuosi::int
+  aawt: kavl::int                         # average working day, Monday to Thursday
+  summer_adt: kkvl::int                   # June to August
+  aawt_heavy: kavl_raskas::int
+  aawt_combination: kavl_yhdistelma::int
+  aadt_long_combination: kvl_hct::int     # high capacity transport
+  hour_50: arvo_50_huipputunnin::int      # 50th, 100th and 300th busiest hour of the year, worked out from the AADT
+  hour_100: arvo_100_huipputunnin::int
+  hour_300: arvo_300_huipputunnin::int
+  day_pct: paivaajan_liikenteen_osuus::double       # 7-19, 19-22 and 22-7
+  evening_pct: ilta_ajan_liikenteen_osuus::double
+  night_pct: yoajan_liikenteen_osuus::double
+  region: elinvoimak
+
+tables:
+  traffic:
+    where: not tomtom and kvl is not null
+    unit: vehicles/day                    # "vuoden keskimääräinen vuorokausiliikennemäärä, ajon/vrk": every day of the year
+    value: kvl::int::varchar
+    # Counted: from a count on the section itself in 2025. The rest is an older count, brought forward by a growth factor on busier
+    # roads or left as it was, or a value from another section or from mobile phone data.
+    basis: "case when laskentavuosi = '2025' and margin in ('1', '8', '10', '15', '20') then 'counted' else 'estimated' end"
+    valid_range: [1, 500000]
+    columns:
+      aadt_single_unit: kvl_raskas::double - kvl_yhdistelma::double   # buses and lorries without a trailer
+      aadt_combination: kvl_yhdistelma::double
+    flags:
+      estimate_from_count: "laskentavuosi <> '2025' and margin in ('1', '8', '10', '15', '20') or margin = '18'"  # an older count, brought forward by a factor or by the trend in phone data, or left as it was
+      estimate_without_count: "margin in ('5', '6') or laskentatarkkuus = 'Ei laskenta'"  # scaled from the counter on the next section; no count at all
+      bought_data_input: margin in ('6', '8', '18')            # mobile phone data of Telia helped to make the value, by the report; the company's own figures are not in the file
+      measured_over_5_years_old: coalesce(laskentavuosi::int < 2020, false)
+
+areas: {FI: }
+
+expected:                                 # the server's own count on 2026-12-22 (resultType=hits) with the same conditions
+  traffic: {rows: select 16883}
+
+sample:                                   # no request: that service's robots.txt has answered with an error since, so scripts stay away from it
+  against: the same table as the publisher's WFS service gave it on 2026-12-22, which we still hold
+  max_offset_m: 0.05
+  sql: >-
+    select oid, kvl, ST_Transform(ST_GeomFromText(geom), 'EPSG:3067', 'EPSG:4326')
+    from read_csv('$RST_DATA/raw/fi_vayla_liikennemaarat/wfs_2026-12-22/volumes.*.csv.gz', header=true, all_varchar=true) where oid in ({ids})

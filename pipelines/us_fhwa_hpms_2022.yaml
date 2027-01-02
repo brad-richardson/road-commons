@@ -1,0 +1,111 @@
+# HPMS 2022, speed limits, from FHWA's own layer for each state, in the states that then reported more than in HPMS 2024 and 2025: Arizona (36,442 km against 11,409 in 2024 and 9,740 in 2025, both sides of the road),
+# Louisiana (33,445 against 6,097), Oklahoma (28,455 against 7,811), West Virginia (8,367 against 6,849) and
+# North Carolina (130,036 against 37,804: the state's own statutory limits, whose file us_nc_ncdot_speed_limits has no clear terms).
+# Montana had 10,214 against 8,318, but only 32 km of it are on roads without a limit in 2025, so it is left out.
+# All states are compared in handback/us-attributes-2.md. Use 2025, then 2024, where they have a value; this table for the rest.
+# data.transportation.gov has the same values without lines (HPMS Roadway Events Data 2022, fsfq-kawt), and there the license stands.
+id: us_fhwa_hpms_2022
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_{code}_2022/FeatureServer/0
+      where: speed_limit > 0
+      columns: objectid,stateid,year_record,routeid,beginpoint,endpoint,f_system,facility_type,is_restricted,county_id,route_signing,route_number,speed_limit
+
+converter: rst.general_limits   # adds the column may_be_general
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://data.transportation.gov/api/views/fsfq-kawt.json", says: ['HPMS Roadway Events Data 2022', 'USGOV_WORKS', 'Public Domain U.S. Government']}
+  readme.md: {url: "https://raw.githubusercontent.com/FHWA/HPMS/main/README.md", says: ['HPMS related Python script and dataset metadata', 'Public Domain U.S. Government']}
+
+read: >-
+  select cast(columns(* exclude (line)) as varchar), line from (
+  select unnest(from_json(f->'properties', '{"objectid": "BIGINT", "stateid": "BIGINT", "year_record": "BIGINT", "routeid": "VARCHAR", "beginpoint": "VARCHAR", "endpoint": "VARCHAR", "f_system": "BIGINT", "facility_type": "BIGINT", "is_restricted": "BIGINT", "county_id": "BIGINT", "route_signing": "BIGINT", "route_number": "BIGINT", "speed_limit": "DOUBLE"}')), ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) as line
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))
+  where (f->'geometry'->'coordinates'->0) is not null)
+
+# SQL expressions over the raw text columns. Anything left out becomes null.
+columns:
+  source_record_id: "right(area, 2) || '-' || objectid"
+  county: "case when county_id is not null then lpad(stateid, 2, '0') || lpad(county_id, 3, '0') end"
+  road_ref: >-
+    case route_signing when '2' then 'I-' || route_number when '3' then 'US-' || route_number
+    when '4' then right(area, 2) || '-' || route_number else route_number end
+  route_id: routeid
+  route_from: beginpoint::double
+  route_to: endpoint::double
+  # From facility type: 2 = two-way roadway, 1 = one-way. Type 6 (the other side of a divided road) stays unknown: 58% of
+  # Wisconsin's repeat the two-way row's AADT and the rest differ, so what the value covers is not clear.
+  direction: "case facility_type when '2' then 'both' when '1' then 'one_way' else 'unknown' end"
+  road_type: >-
+    case facility_type when '1' then 'one_way' when '2' then 'two_way' when '4' then 'ramp' when '5' then 'non_mainline'
+    when '6' then 'non_inventory_direction' when '7' then 'unbuilt' end
+  functional_class: >-
+    case f_system when '1' then 'interstate' when '2' then 'other_freeway_expressway'
+    when '3' then 'other_principal_arterial' when '4' then 'minor_arterial' when '5' then 'major_collector'
+    when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: f_system
+  length_source_m: (endpoint::double - beginpoint::double) * 1609.344
+  year: year_record::int
+  geometry: line
+
+flags:
+  non_inventory_direction: facility_type = '6'
+  unbuilt: facility_type = '7'
+  restricted: is_restricted = '1'
+  # The value that the state's law gives such a road where nobody set another one (rst/us_general_limits.csv: value, kind of road, paragraph, address). Neither FHWA's file nor the state's own says which roads have an order
+  # or a sign, so such a limit may be the general one. North Carolina says of the same limits that "where there is no ordinance, the speed limit is 35 within municipalities and 55 outside".
+  may_be_general_limit: may_be_general
+  # Louisiana's ramps: 55 mph on 994 of 998 km. And a limit that stands on at least 90% of the km of a road class in a county, 20 km or more, Interstates left out: probably filled in, as in us_fhwa_hpms_2024.
+  suspected_class_default: >-
+    area = 'US-LA' and facility_type = '4' and speed_limit::double = 55 or f_system <> '1' and county_id is not null
+    and sum(endpoint::double - beginpoint::double) filter (coalesce(facility_type, '') not in ('6', '7')) over (partition by county_id, f_system) * 1.609344 >= 20
+    and sum(endpoint::double - beginpoint::double) filter (coalesce(facility_type, '') not in ('6', '7')) over (partition by county_id, f_system, speed_limit::double)
+      >= 0.9 * sum(endpoint::double - beginpoint::double) filter (coalesce(facility_type, '') not in ('6', '7')) over (partition by county_id, f_system)
+
+tables:
+  speed_limits:
+    where: speed_limit is not null
+    unit: mph
+    value: speed_limit
+    basis: "'unknown'"      # as in us_fhwa_hpms_2025
+    no_value_codes: {'999.0': code_no_legal_limit}
+    valid_range: [5, 85]
+
+areas: {US-AZ: AZ, US-LA: LA, US-NC: NC, US-OK: OK, US-WV: WV}
+
+expected:                                 # counted in the publisher's pages, without `read`
+  speed_limits:
+    rows: >-
+      select count(*) from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where (g->'coordinates'->0) is not null and (p->>'speed_limit')::double > 0
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    az:
+      key: "case when area = 'US-AZ' then split_part(source_record_id, '-', 2) else '0' end"
+      url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_AZ_2022/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,speed_limit", outSR: 3857, f: geojson}
+    la:
+      key: "case when area = 'US-LA' then split_part(source_record_id, '-', 2) else '0' end"
+      url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_LA_2022/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,speed_limit", outSR: 3857, f: geojson}
+    nc:
+      key: "case when area = 'US-NC' then split_part(source_record_id, '-', 2) else '0' end"
+      url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_NC_2022/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,speed_limit", outSR: 3857, f: geojson}
+    ok:
+      key: "case when area = 'US-OK' then split_part(source_record_id, '-', 2) else '0' end"
+      url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_OK_2022/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,speed_limit", outSR: 3857, f: geojson}
+    wv:
+      key: "case when area = 'US-WV' then split_part(source_record_id, '-', 2) else '0' end"
+      url: https://geo.dot.gov/server/rest/services/Hosted/HPMS_FULL_WV_2022/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,speed_limit", outSR: 3857, f: geojson}
+  sql: >-
+    select st || (p->>'objectid'), (p->>'speed_limit')::double::varchar, ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select st, f->'properties' as p, f->'geometry' as g from (select 'AZ-' as st, unnest(features) as f from read_json('{az}', columns={features: 'JSON[]'}) union all select 'LA-' as st, unnest(features) as f from read_json('{la}', columns={features: 'JSON[]'}) union all select 'NC-' as st, unnest(features) as f from read_json('{nc}', columns={features: 'JSON[]'}) union all select 'OK-' as st, unnest(features) as f from read_json('{ok}', columns={features: 'JSON[]'}) union all select 'WV-' as st, unnest(features) as f from read_json('{wv}', columns={features: 'JSON[]'})))

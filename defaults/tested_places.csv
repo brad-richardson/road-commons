@@ -1,0 +1,107 @@
+place,test,official_rows,rows_drawn,secondary_rows_not_tested
+AD,test of the expansion,6,1,0
+AL,none: only secondary rows,0,0,36
+AT,test of the expansion,55,8,0
+AU-NT,test of the expansion,17,4,0
+AU-QLD,test of the expansion,21,4,0
+AU-SA,test of the expansion,29,6,0
+AU-TAS,test of the expansion,19,5,0
+BA,none: only secondary rows,0,0,28
+BA-SRP,test of the expansion,4,1,0
+BE,none: only secondary rows,0,0,31
+BE-BRU,none: only secondary rows,0,0,3
+BE-VLG,test of the expansion,4,0,0
+BG,none: only secondary rows,0,0,57
+BR,last test,16,2,0
+CA-AB,none: only secondary rows,0,0,4
+CA-NB,test of the expansion,12,3,0
+CA-NL,test of the expansion,8,0,0
+CA-NS,test of the expansion,12,7,0
+CA-NT,test of the expansion,2,0,0
+CA-ON,test of the expansion,32,8,0
+CH,test of the expansion,31,8,0
+CZ,none: only secondary rows,0,0,28
+DE,last test,63,10,0
+DK,test of the expansion,25,4,0
+EE,test of the expansion,27,4,0
+ES,last test,53,4,0
+FI,last test,42,5,0
+GB,last test,64,13,0
+GB-ENG,last test,6,3,0
+GB-NIR,test of the expansion,83,8,0
+GB-SCT,last test,7,1,0
+GB-WLS,last test,6,1,0
+GR,test of the expansion,68,8,0
+HR,test of the expansion,33,8,0
+HU,none: only secondary rows,0,0,30
+IE,test of the expansion,23,8,0
+IN,last test,5,1,22
+IN-PY,last test,8,1,0
+IS,test of the expansion,7,1,0
+IT,last test,40,3,0
+JP,last test,19,3,0
+LI,test of the expansion,23,8,0
+LU,test of the expansion,28,8,0
+LV,test of the expansion,24,8,0
+MK,none: only secondary rows,0,0,37
+NL,none: only secondary rows,0,0,37
+NO,none: only secondary rows,0,0,5
+PL,none: only secondary rows,0,0,38
+PT,test of the expansion,65,8,1
+RS,none: only secondary rows,0,0,34
+SE,last test,48,8,0
+SK,test of the expansion,19,6,0
+TR,test of the expansion,79,8,0
+US-AK,none: only secondary rows,0,0,4
+US-AL,last test,7,1,0
+US-AR,last test,10,2,0
+US-AZ,last test,10,2,0
+US-CA,last test,36,6,0
+US-CO,last test,12,3,0
+US-CT,last test,1,0,3
+US-DC,last test,5,0,0
+US-DE,last test,8,2,0
+US-FL,last test,13,2,0
+US-GA,last test,9,1,0
+US-HI,last test,8,2,0
+US-IA,last test,15,3,0
+US-ID,last test,9,1,0
+US-IL,none: only secondary rows,0,0,13
+US-IN,last test,17,1,0
+US-KS,last test,7,2,0
+US-KY,last test,8,2,0
+US-LA,last test,3,0,0
+US-MA,last test,13,1,1
+US-MD,last test,13,2,0
+US-ME,last test,19,2,0
+US-MI,last test,32,2,0
+US-MN,last test,13,3,2
+US-MO,last test,10,2,1
+US-MS,last test,3,1,10
+US-MT,last test,21,3,0
+US-NC,last test,10,4,0
+US-ND,last test,14,1,0
+US-NE,last test,20,2,0
+US-NH,last test,13,0,0
+US-NJ,last test,12,2,0
+US-NM,last test,6,2,0
+US-NV,last test,7,2,0
+US-NY,last test,2,0,5
+US-OH,last test,18,3,0
+US-OK,last test,14,3,0
+US-OR,last test,39,6,1
+US-PA,last test,8,3,0
+US-RI,last test,8,1,0
+US-SC,last test,14,1,0
+US-SD,last test,17,2,0
+US-TN,none: only secondary rows,0,0,5
+US-TX,last test,22,3,0
+US-UT,last test,6,0,0
+US-VA,last test,27,4,0
+US-VT,last test,7,2,0
+US-WA,last test,19,3,2
+US-WI,last test,19,4,0
+US-WV,last test,12,1,0
+US-WY,last test,11,0,0
+XK,test of the expansion,36,8,0
+ZA,last test,1,0,10

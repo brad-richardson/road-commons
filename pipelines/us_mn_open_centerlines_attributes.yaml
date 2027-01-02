@@ -1,0 +1,95 @@
+# Minnesota's road centerlines from the counties that opted in, the road itself: surface and lanes. The files are those of us_mn_open_centerlines (limits), copied, without the same six counties; source_record_id is the same.
+# The state does not check these two fields ("Domains are not enforced for (GAC only) non NG9-1-1 fields", metadata of 2026-12-15), so counties write the same thing in several ways. "Boat", "Water Access Only" and "Not Built"
+# are no surface and give no value. A row with two kinds ("Paved & Unpaved") or a misspelled one ("GAVEL") keeps its text and gets surface_unknown_code.
+id: us_mn_open_centerlines_attributes
+raw_of: us_mn_open_centerlines                 # the same pages, downloaded once
+
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(objectid BIGINT, roadseg_id VARCHAR, route_id VARCHAR, route_sys VARCHAR, route_num VARCHAR, st_concat VARCHAR, ctu_name_l VARCHAR, ctu_name_r VARCHAR,
+  co_name_l VARCHAR, co_name_r VARCHAR, status VARCHAR, oneway VARCHAR, routespeed INT, cartoclass VARCHAR, funcls_fed VARCHAR, surf_type VARCHAR, num_lanes INT, edit_date BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, coalesce(nullif(nullif(trim(co_name_l), ''), 'Out of Jurisdiction'), nullif(nullif(trim(co_name_r), ''), 'Out of Jurisdiction')) as county_name, lpad(nullif(trim(route_sys), ''), 2, '0') as system,
+  case when trim(surf_type) not in ('', 'Unknown', 'UNKNOWN', 'Boat', 'Water Access Only', 'Not Built') then trim(surf_type) end as surf from roads)
+  select *, coalesce(map {'01': 'Interstate', '02': 'US Highway', '03': 'MN Highway', '04': 'County-State Aid Highway', '05': 'Municipal-State Aid Street', '07': 'County Road', '08': 'Township Road', 
+  '09': 'Unorganized Territory Road', '10': 'Municipal Street', '11': 'National Park Road', '12': 'National Forest Road', '13': 'Tribal Nation Road', '14': 'State Forest Road', '15': 'State Park Road', 
+  '16': 'Military Road', '17': 'Other Federal Agency Road', '18': 'Bureau of Fish and Wildlife Road', '19': 'Frontage Road', '20': 'Other State Agency Road', 
+  '21': 'Privately Maintained Public Access Road', '22': 'Connector (Ramp)', '23': 'Airport Road', '24': 'Bureau of Indian Affairs (BIA) Road', '25': 'Local Park, Forest or Reservation Agency Road', 
+  '26': 'Other Local Road', '27': 'Railroad Service Road', '28': 'State Toll Road', '29': 'Local Toll Road', '30': 'Alleyway', '31': 'US Bureau of Reclamation Road', '32': 'Other Road', 
+  '33': 'Bureau of Land Management (BLM) Road', '34': 'Non-Trafficway', '41': 'HOV/HOT Reversible lanes on Interstate', '42': 'HOV/HOT Reversible lanes on US Highway', 
+  '43': 'HOV/HOT Reversible lanes on MN Hwy', '51': 'Non-Numbered Interstate', '52': 'Non-Numbered US Highway', '53': 'Non-Numbered MN Highway', '55': 'WI Highway', '56': 'IA Highway', 
+  '57': 'ND Highway', '58': 'SD Highway', '59': 'Trans-Canada Highway', '70': 'Private Road-Restricted Access'}[system], system) as class from used
+
+columns:
+  source_record_id: objectid::varchar
+  county: county_name
+  # Two rows in Ramsey County have the house numbers of a building for a name
+  road_name: "case when not regexp_matches(st_concat, '^[0-9]{3,} .+ [0-9]+-[0-9]+$') then nullif(trim(st_concat), '') end"
+  road_ref: "case when regexp_matches(trim(route_num), '^[1-9][0-9]*[A-Z]?$') then case system when '01' then 'I-' when '02' then 'US-' when '03' then 'MN-' end || trim(route_num) end"
+  route_id: "case when regexp_matches(route_id, '[1-9]') then trim(route_id) end"      # Wright has the kind of road in it, some others 0
+  # N is "Non routable" in the standard, but whole counties have it on nearly every row (Cass, Rice, Morrison), so what they mean by it is not known
+  direction: "case oneway when 'B' then 'both' when 'F' then 'forward' when 'T' then 'backward' else 'unknown' end"
+  road_type: "case when trim(status) in ('Proposed', 'Planned', 'Not Built') then 'unbuilt' when system = '22' then 'ramp' when oneway in ('F', 'T') then 'one_way' when oneway = 'B' then 'two_way' end"
+  functional_class: >-
+    case funcls_fed when '1' then 'interstate' when '2' then 'other_freeway_expressway' when '3' then 'other_principal_arterial'
+    when '4' then 'minor_arterial' when '5' then 'major_collector' when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: class
+  geometry: line
+
+flags:
+  unbuilt: coalesce(trim(status) in ('Proposed', 'Planned', 'Not Built'), false)
+  surface_doubtful: coalesce(county_name = 'Marshall' and trim(surf_type) = 'AGGREGATE', false)      # HPMS 2025 has a paved surface on all of the 301 km that both have (of 1,000); the county calls none of its roads paved
+  lanes_doubtful: coalesce(county_name = 'Rice' and num_lanes = 1, false)      # 1 on 6,216 of the county's 6,546 roads, also two-way ones: probably the lanes of one direction; HPMS 2025 has another number on 99% of 2,169 km
+
+tables:
+  road_attributes:
+    attributes:
+      # N ("Non routable" in the standard) stands on nearly every row of whole counties, so those roads have their number here, not as one direction
+      lanes:
+        value: "case when oneway not in ('F', 'T') then nullif(num_lanes::varchar, '0') end"
+        valid_range: [1, 16]
+      lanes_forward:
+        value: "case when oneway = 'F' then nullif(num_lanes::varchar, '0') end"
+        valid_range: [1, 12]
+      lanes_backward:
+        value: "case when oneway = 'T' then nullif(num_lanes::varchar, '0') end"
+        valid_range: [1, 12]
+      surface:
+        value: surf
+        codes: {Bituminous: asphalt, Concrete: concrete, Paved: paved, PAVED: paved, Other Paved: paved, Paved Other/Unknown: paved, Gravel: gravel, GRAVEL: gravel, Gravel/Aggregate: gravel, Aggregate: gravel, AGGREGATE: gravel,
+          Dirt/Unimproved: dirt, Dirt: dirt, Unimproved: unpaved, Unpaved: unpaved, UNPAVED: unpaved, unpaved: unpaved, Other Unpaved: unpaved, Unpaved Other/Unknown: unpaved, Minimum Maintenance: other}
+    extra:
+      segment_id: nullif(trim(roadseg_id), '')
+      route_number: nullif(nullif(trim(route_num), ''), '0')
+      town: nullif(trim(ctu_name_l), '')
+      status: case when lower(trim(status)) not in ('', 'active', 'open') then trim(status) end
+      edited_on: case when edit_date > 0 then strftime(epoch_ms(edit_date), '%Y-%m-%d') end
+
+areas: {US-MN: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where nullif(p->>'num_lanes', '0') is not null or nullif(regexp_replace(trim(p->>'surf_type'), '^(Unknown|UNKNOWN|Boat|Water Access Only|Not Built)$', ''), '') is not null
+    values:
+      lanes: >-
+        select count(case when (p->>'oneway') not in ('F', 'T') then nullif(p->>'num_lanes', '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+      lanes_forward: >-
+        select count(case when (p->>'oneway') = 'F' then nullif(p->>'num_lanes', '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+      lanes_backward: >-
+        select count(case when (p->>'oneway') = 'T' then nullif(p->>'num_lanes', '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+      surface: >-
+        select count(nullif(regexp_replace(trim(p->>'surf_type'), '^(Unknown|UNKNOWN|Boat|Water Access Only|Not Built)$', ''), '')) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+# The file is made anew every quarter and may number its rows again: sample soon after the download.
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/trans_road_centerlines_open/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,num_lanes,oneway,surf_type", outSR: 3857, f: geojson}
+  sql: >-
+    select p->>'objectid', concat_ws('; ', 'lanes=' || case when (p->>'oneway') not in ('F', 'T') then nullif(p->>'num_lanes', '0') end, 'lanes_forward=' || case when (p->>'oneway') = 'F' then nullif(p->>'num_lanes', '0') end, 'lanes_backward=' || case when (p->>'oneway') = 'T' then nullif(p->>'num_lanes', '0') end, 'surface=' || nullif(regexp_replace(trim(p->>'surf_type'), '^(Unknown|UNKNOWN|Boat|Water Access Only|Not Built)$', ''), '')), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

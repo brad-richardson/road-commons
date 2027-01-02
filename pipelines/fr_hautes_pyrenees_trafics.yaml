@@ -1,0 +1,49 @@
+# Hautes-Pyrénées, mean daily traffic of the year at 49 count sites on the département's roads, the newest count of each site; the file has the years 2021 to 2025.
+id: fr_hautes_pyrenees_trafics
+
+# data.gouv.fr's own exports, linked in its record: of the publisher's csv, and of its GeoJSON as map tiles. The département's portal closes /api/ to scripts.
+fetch:
+  method: file
+  files:
+    counts.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/0e152077-d2dd-4b78-a9da-5c75c38dd6c9.parquet
+    second.pmtiles: https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/fffe05fa-468c-4b8b-9768-35ac9d082766.pmtiles
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/5c4aebce9ce2e72cbf275b79/", says: ["\"license\": \"lov2\"", "0e152077-d2dd-4b78-a9da-5c75c38dd6c9", "fffe05fa-468c-4b8b-9768-35ac9d082766"]}
+  publisher_page.html: {url: "https://opendata.ha-py.fr/explore/dataset/departementdeshautespyrenees_comptages_routiers/", says: ["Licence Ouverte v2.0 (Etalab)", "departementdeshautespyrenees_comptages_routiers"]}
+
+read: >-
+  select "Point de mesure" as site, "Route" as road, "Année" as counted_in, "Moyenne Journaliere Annuelle Tous Véhicules" as aadt, "Moyenne Journaliere Annuelle % de Poids Lourds" as heavy, ST_GeomFromGeoJSON("Geo Shape") as place,
+  count(*) over (partition by "Point de mesure") as counts from '{dir}/counts.parquet' where aadt > 0 qualify row_number() over (partition by "Point de mesure" order by "Année" desc) = 1
+
+columns:
+  source_record_id: "concat_ws(':', site, counted_in)"
+  road_ref: road
+  direction: "'unknown'"                  # the page does not say whether both ways are together
+  year: counted_in
+  geometry: "case when ST_GeometryType(place) = 'MULTIPOINT' then ST_Centroid(place) else place end"
+
+extra:
+  place: "split_part(site, '_', 2)"       # distance mark + metres
+  counts_at_this_site: counts
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: aadt::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      heavy_share_pct: heavy
+
+areas: {FR-65: }
+
+expected:
+  traffic: {rows: "select count(distinct id_pme) from ST_Read('{dir}/second.pmtiles')"}
+
+sample:                                   # the tiles round the places, but have the coordinates as a field too
+  against: the map tiles made from the publisher's GeoJSON file
+  max_offset_m: 0.1
+  sql: >-
+    select concat_ws(':', id_pme, annee) as id, any_value(mja_tv)::varchar, any_value(ST_Point((geo_point_2d->>'lon')::double, (geo_point_2d->>'lat')::double)) from ST_Read('{dir}/second.pmtiles') where id in ({ids}) group by 1

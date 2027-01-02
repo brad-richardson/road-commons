@@ -1,0 +1,58 @@
+# Rennes Métropole, the limit on each street section, with the number of the order for some. ODbL: share-alike, so kept apart.
+# The city calls it not complete ("en cours de consolidation"). The file says 2021 on its page, but its rows have changes up to 2026.
+# 4,183 sections without a value are left out. So are the sections (205) whose remark says that the signs were looked up "sur maps" or in Street View: that is a map service's picture, not the city's own knowledge.
+# 6 km/h on 309 pedestrian streets stands for walking pace. An order's number makes a limit `posted`; for the others the publisher does not say how it knows them.
+id: fr_rennes_vitesse
+
+fetch:
+  method: file
+  by_hand: https://www.data.gouv.fr/datasets/vitesse-de-circulation-sur-rennes-metropole
+  files:
+    limits.geojson: "file://$RST_DATA/raw/fr_rennes_vitesse/by_hand/vitesse_circulation.geojson"
+
+licence_evidence:
+  dataset.json: {url: "https://www.data.gouv.fr/api/1/datasets/vitesse-de-circulation-sur-rennes-metropole/", says: ['"license": "odc-odbl"']}
+
+read: "select * exclude geom, geom::geometry as shape, case when len(ST_Dump(geom::geometry)) = 1 then (ST_Dump(geom::geometry))[1].geom else geom::geometry end as line, coalesce(regexp_matches(commentaire, '(?i)maps|street ?view'), false) as from_a_map_service from ST_Read('{dir}/limits.geojson')"
+
+columns:
+  source_record_id: gml_id
+  road_name: nom_voie
+  route_id: code_voie
+  direction: "'unknown'"
+  length_source_m: longueur
+  year: year(date_maj::timestamp)
+  geometry: line
+
+extra:
+  zone: circul_regl
+  order_number: ref_arrete
+  changed_on: left(date_maj::varchar, 10)
+  municipality: nom_commune
+  municipality_code: code_insee
+  section: id_troncon
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(vitesse_maxi::int not in (20, 30, 50, 80, 90, 110, 130), false)
+
+tables:
+  speed_limits:
+    where: vitesse_maxi is not null and not from_a_map_service
+    unit: km/h
+    value: vitesse_maxi::int::varchar
+    basis: "case when ref_arrete is not null then 'posted' else 'unknown' end"
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {FR-35: }
+
+expected:                                 # counted with Python's json
+  speed_limits: {rows: select 47016}
+
+sample:
+  against: the same file read as text, not with GDAL (one download by hand)
+  max_offset_m: 0.05
+  by_shape: true
+  sql: >-
+    select f->'properties'->>'gml_id', (f->'properties'->>'vitesse_maxi')::double::int::varchar, ST_GeomFromGeoJSON(f->'geometry') from (select unnest(json_extract(content, '$.features[*]')) as f from read_text('{dir}/limits.geojson')) where f->'properties'->>'gml_id' in ({ids})

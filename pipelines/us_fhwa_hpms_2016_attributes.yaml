@@ -1,0 +1,74 @@
+# HPMS 2016 ("Dynamically Segmented", with lines) for surface and lanes, in five states that then reported far more than in HPMS 2024 and 2025. Surface in 2016 against 2025, km from milepoints, both sides of the road:
+#   Nebraska 152,814 / 16,837, Illinois 57,703 / 14,117, Georgia 44,119 / 14,680, Kansas 25,211 / 8,976, New Mexico 20,623 / 7,087. Lanes: New Mexico 124,714 / 20,326.
+# West Virginia's surface is in HPMS 2024 now. Montana had more lanes (120,802 / 24,086), Colorado and Utah more surface, but their own files have it (us_co_cdot_local_roads_attributes, us_ut_ugrc_roads_attributes). Montana was not asked for.
+# Compared for 50 states and DC and the years 2015, 2016, 2022, 2024 and 2025 in handback/us-attributes-2.md. LAST in the order of rst/hpms_years.csv: use any later year that has a value. Ten years old: a gravel road may be paved by now, so
+# every row has the flag older_than_five_years, and its limits, medians, shoulders and roughness are not taken at all.
+id: us_fhwa_hpms_2016_attributes
+
+fetch:
+  method: file
+  files:
+    rows.csv: "https://data.transportation.gov/resource/buwj-ggyf.csv?$select=:id,the_geom,year_recor,state_code,route_id,begin_poin,end_point,route_numb,route_name,route_sign,f_system,facility_t,urban_code,ownership,through_la,surface_ty,year_last_,year_last1&$where=state_code={code}%20and%20(surface_ty%3E0%20or%20through_la%3E0)&$order=:id&$limit=2000000"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://data.transportation.gov/api/views/buwj-ggyf.json", says: ['USGOV_WORKS', 'Public Domain U.S. Government']}
+
+read: select * from read_csv('{dir}/rows.csv', all_varchar=true, header=true) where the_geom <> 'MULTILINESTRING EMPTY'   # 19,719 rows without a line: Georgia 3,168, Kansas 396, Nebraska 3,741, New Mexico 12,414
+
+columns:
+  source_record_id: '":id"'
+  road_name: "case when not regexp_matches(route_name, '^[\\s;]*(unknown|unk|unnamed( road)?|no ?name|none|n/?a|[?]+|0)?[\\s;]*$', 'i') then trim(route_name) end"
+  road_ref: >-
+    case when route_numb is null or route_numb = '0' then null when route_sign = '2' then 'I-' || route_numb when route_sign = '3' then 'US-' || route_numb
+    when route_sign = '4' then right(area, 2) || '-' || route_numb else route_numb end
+  route_id: route_id
+  route_from: begin_poin::double
+  route_to: end_point::double
+  direction: "case facility_t when '2' then 'both' when '1' then 'one_way' else 'unknown' end"
+  road_type: >-
+    case facility_t when '1' then 'one_way' when '2' then 'two_way' when '4' then 'ramp' when '5' then 'non_mainline'
+    when '6' then 'non_inventory_direction' when '7' then 'unbuilt' end
+  functional_class: >-
+    case f_system when '1' then 'interstate' when '2' then 'other_freeway_expressway'
+    when '3' then 'other_principal_arterial' when '4' then 'minor_arterial' when '5' then 'major_collector'
+    when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: f_system
+  length_source_m: (end_point::double - begin_poin::double) * 1609.344
+  year: year_recor::int
+  geometry: if(ST_NumGeometries(ST_GeomFromText(the_geom)) = 1, ST_Dump(ST_GeomFromText(the_geom))[1].geom, ST_GeomFromText(the_geom))   # each comes as a MULTILINESTRING; 1,157 have several parts
+
+flags:                      # as in us_fhwa_hpms_2025_attributes
+  non_inventory_direction: facility_t = '6'
+  unbuilt: facility_t = '7'
+  lanes_doubtful: facility_t = '6' and through_la::double > 0
+  older_than_five_years: 'true'      # all are of 2016
+
+tables:
+  road_attributes:
+    # Code numbers: HPMS Field Manual of December 2016, chapter 4. In this table 0 stands for "not reported". The publisher's number stays in <name>_original.
+    attributes:
+      lanes: {value: "nullif(through_la, '0')", valid_range: [1, 16]}
+      surface:
+        value: "nullif(surface_ty, '0')"
+        codes: {1: unpaved, 2: asphalt, 3: concrete, 4: concrete, 5: concrete, 6: asphalt, 7: asphalt, 8: asphalt, 9: concrete, 10: concrete, 11: other}
+    extra:                  # as published, code numbers included
+      ownership: ownership
+      urban_code: urban_code
+      year_last_improvement: nullif(year_last_, '0')
+      year_last_construction: nullif(year_last1, '0')
+
+areas: {US-GA: 13, US-IL: 17, US-KS: 20, US-NE: 31, US-NM: 35}
+
+expected:                                 # the publisher's own counts by state on 2026-12-23, less the rows without a line
+  road_attributes: {rows: "select case {code} when 13 then 446192 - 3168 when 17 then 197198 when 20 then 185114 - 396 when 31 then 443973 - 3741 when 35 then 367921 - 12414 end"}
+
+sample:
+  against: the live API
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: "'''' || source_record_id || ''''"
+      url: https://data.transportation.gov/resource/buwj-ggyf.csv
+      params: {$select: ":id,through_la,surface_ty,the_geom", $where: ":id in ({ids})"}
+  sql: >-
+    select ":id", concat_ws('; ', 'lanes=' || nullif(through_la, '0'), 'surface=' || nullif(surface_ty, '0')), ST_GeomFromText(the_geom) from read_csv('{lines}', all_varchar=true)

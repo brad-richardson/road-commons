@@ -1,0 +1,46 @@
+# France, Indre-et-Loire: volumes of 2023 from the state's list of noisy roads (classement sonore) of December 2024, made by Cerema: motorways, state and département roads and streets of Tours above about 4,700 vehicles a day.
+# One line per road ("Les voies ne sont représentées que par un seul axe") with the volume of both directions: 0.97 times the counts of 2019 in fr_tmja_rrn. The speeds are those of the noise calculation, not limits.
+id: fr_indre_et_loire_classement_sonore
+
+fetch:
+  method: file
+  files:
+    roads.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=bfde1db3-5a15-4f87-8033-b52732db3bdd&dataType=dataset"
+
+licence_evidence:                         # the publisher's record on the national portal, with the licence and the address of the file
+  record.json: {url: "https://www.data.gouv.fr/api/1/datasets/67a6b91144edbdabbcc6a498/", says: ['"lov2"', 'bfde1db3-5a15-4f87-8033-b52732db3bdd']}
+
+read: >-
+  select *, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/roads.zip/dataset/L_CS_RR_L_037_2024.TAB')
+
+columns:
+  source_record_id: "numero || '-' || Id_troncon"
+  road_name: "case when nullif(regexp_replace(regexp_extract(Nom_rue, '^R?([ADMN]0*[0-9]+[A-Z]*[0-9]*)( |$)', 1), '^([ADMN])0+', '\\1'), '') is null then Nom_rue end"
+  road_ref: "nullif(regexp_replace(regexp_extract(Nom_rue, '^R?([ADMN]0*[0-9]+[A-Z]*[0-9]*)( |$)', 1), '^([ADMN])0+', '\\1'), '')"
+  direction: "'both'"
+  year: "annee_mesure"
+  geometry: line
+
+tables:
+  traffic:
+    where: "Tmja_2023::int > 0"
+    unit: vehicles/day
+    value: "(Tmja_2023::int)::varchar"
+    basis: "'unknown'"  # the column of the year is called "annee_mesure", year measured, but has 2023 in every row
+    valid_range: [1, 300000]
+    extra:
+      manager: "Gestionnaire"
+      heavy_share_pct: "nullif(round(pour_pl_23, 2), 0)"
+
+areas: {FR-37: }
+
+expected:                                 # rows of the table, counted without GDAL
+  traffic: {rows: select 688}
+
+sample:
+  against: the same file, read again (there is no second copy)
+  max_offset_m: 0.05
+  requests:
+    again.zip: {url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource", params: {id: bfde1db3-5a15-4f87-8033-b52732db3bdd, dataType: dataset}}
+  sql: >-
+    select numero || '-' || Id_troncon, Tmja_2023::int::varchar, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') from ST_Read('/vsizip/{again.zip}/dataset/L_CS_RR_L_037_2024.TAB')

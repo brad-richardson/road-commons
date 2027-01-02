@@ -1,0 +1,62 @@
+# Queensland, the state's own bridges over roads ("Structure clearances"): the height between the road and the bridge. One row is one line of the publisher's, which has a line for each carriageway on many bridges, with the same height.
+# READ THIS BEFORE USE: the line is, as far as we can tell from the names and the shapes, the bridge itself, so the road ON it. The height is that of the road UNDER it. The Pacific Motorway has a row of 3.6 m where it goes over
+# a smaller road; the motorway has no such limit. `road_below` names the road under the bridge where the publisher does (over_roads), and is empty at 253 of the 640 rows (521 bridges).
+# It is not said whether the height was measured or stands on a sign, so it is never called signed. The plate can be lower: of two seen in pictures one was 0.1 m lower and one 0.1 m higher. The "clearance date" is that of two days in September 2025 for all rows, so it is the day of a load, and is left out.
+id: au_qld_structure_clearances
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:                                 # 39 more bridges are in layer 24, "No structure clearance data available"
+    low: {url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/StateRoadInformation/MapServer/21}
+    middle: {url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/StateRoadInformation/MapServer/22}
+    high: {url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/StateRoadInformation/MapServer/23}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  service.json: {url: "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/StateRoadInformation/MapServer/info/iteminfo?f=json", says: ['Attribution 4.0 International', 'State of Queensland (Transport and Main Roads)']}
+  dataset.html: {url: "https://www.data.qld.gov.au/dataset/structure-clearances-queensland", says: ['Creative Commons Attribution 3.0', 'vertical clearance between the road and structures']}
+
+read: >-
+  select p.*, p.vertical_clearance_m as m, ST_GeomFromGeoJSON(f->'geometry') as geom, count(*) over (partition by p.structure_id) as lines_of_bridge
+  from (select f, from_json(f->'properties', '{"objectid":"BIGINT","structure_id":"VARCHAR","structure_name":"VARCHAR","vertical_clearance_m":"DOUBLE","on_roads":"VARCHAR","over_roads":"VARCHAR","tmr_pub_date":"BIGINT"}') p
+  from (select unnest(features) as f from read_json(['{dir}/low.[0-9]*.json.gz', '{dir}/middle.[0-9]*.json.gz', '{dir}/high.[0-9]*.json.gz'], columns={features: 'JSON[]'}, maximum_object_size=30000000)))
+
+columns:
+  source_record_id: concat_ws(':', structure_id, objectid)
+  road_name: over_roads                   # the road the height is of, where it is named
+  direction: "'unknown'"
+  year: "null"                           # the publisher names none: the page has only the days of publication and of the last update
+  geometry: geom
+
+tables:
+  clearances:
+    signs_compared: {places: 2, equal: 0, note: "One plate was 0.1 m lower, the other 0.1 m higher."}
+    where: m > 0
+    columns:
+      kind: "'height'"
+      clearance_original: m::varchar
+      clearance_unit: "'m'"
+      clearance_value: m
+      method: "'unknown'"
+      measured_at: "'unknown'"
+      structure: structure_id
+    extra:
+      bridge: structure_name
+      road_on_bridge: on_roads
+      road_below: over_roads
+      lines_of_bridge: lines_of_bridge
+
+areas: {AU-QLD: }
+
+expected: {clearances: {rows: select 640}}  # counted with Python alone in a second reading of the service: 45, 266 and 329
+
+sample:
+  against: the publisher's live service, asked again row by row
+  max_offset_m: 0.01
+  requests:
+    low: {key: "split_part(source_record_id, ':', 2)", url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/StateRoadInformation/MapServer/21/query, params: {f: geojson, outSR: 4326, outFields: "objectid,structure_id,vertical_clearance_m", where: "objectid in ({ids})"}}
+    middle: {key: "split_part(source_record_id, ':', 2)", url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/StateRoadInformation/MapServer/22/query, params: {f: geojson, outSR: 4326, outFields: "objectid,structure_id,vertical_clearance_m", where: "objectid in ({ids})"}}
+    high: {key: "split_part(source_record_id, ':', 2)", url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/StateRoadInformation/MapServer/23/query, params: {f: geojson, outSR: 4326, outFields: "objectid,structure_id,vertical_clearance_m", where: "objectid in ({ids})"}}
+  sql: >-
+    select concat_ws(':', f->'properties'->>'structure_id', f->'properties'->>'objectid') as id, 'height ' || (f->'properties'->>'vertical_clearance_m')::double || ' m', ST_GeomFromGeoJSON(f->'geometry')
+    from (select unnest(features) f from read_json('{low}', columns={features: 'JSON[]'}) union all select unnest(features) f from read_json('{middle}', columns={features: 'JSON[]'}) union all select unnest(features) f from read_json('{high}', columns={features: 'JSON[]'})) where id in ({ids})

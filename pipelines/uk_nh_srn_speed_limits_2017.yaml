@@ -1,0 +1,68 @@
+# England's motorways and trunk roads, permanent limits on 15 February 2017. A row per carriageway or slip road, with the position of both
+# ends only, so the lines are straight; none where an end is missing (0, 0) or both are the same point, such as on roundabouts. Published once and never renewed; newer smart motorways are missing.
+id: uk_nh_srn_speed_limits_2017
+
+fetch:
+  method: file
+  files:
+    Speed_LRPs.csv: https://datamillnorth.org/download/em7xp/07964c91-2d1f-42ea-9a45-b44d164ae9de/Speed_LRPs.csv
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://datamillnorth.org/dataset/strategic-road-network-permanent-speed-limit-start-and-end-points-em7xp", says: ['Open Government Licence v3', 'Contains Highways England data']}
+
+read: >-
+  select * exclude (limits), trim(limits) as limits, regexp_extract_all(limits, '(\d+) mph', 1) as mph,
+  case when least(x0, y0, x1, y1) > 0 and (x0 <> x1 or y0 <> y1) then ST_Transform(ST_MakeLine(ST_Point(x0, y0), ST_Point(x1, y1)), 'EPSG:27700', 'EPSG:4326') end as line
+  from (select "Section Label" as label, "Road Class Name" as class, "Road Number" as road, "Section Length"::double as len, "Section Function Name" as function,
+  "Direction Code" as dir, "Permanent Lanes"::int as lanes, "Single or Dual Name" as dual, "Environment Name" as environment, "Local Authority Name" as authority, "Speed Limit" as limits,
+  "Start LRP Code" as lrp0, "End LRP Code" as lrp1, "Start LRP Easting"::double as x0, "Start LRP Northing"::double as y0, "End LRP Easting"::double as x1, "End LRP Northing"::double as y1
+  from read_csv('{dir}/Speed_LRPs.csv', all_varchar=true, header=true))
+
+columns:
+  source_record_id: label
+  county: authority
+  road_ref: road
+  route_id: label
+  direction: "case when dual = 'Two Way Single Carriageway' then 'both' when dual = 'Not Specified' then 'unknown' else 'one_way' end"
+  road_type: "case when function = 'Slip Road' then 'ramp' end"
+  functional_class_original: class
+  length_source_m: len
+  year: "2017"
+  geometry: line
+
+extra:
+  part: "case when function <> 'Main Carriageway' then lower(function) end"
+  carriageway: "case dir when 'NB' then 'northbound' when 'SB' then 'southbound' when 'EB' then 'eastbound' when 'WB' then 'westbound' when 'CW' then 'clockwise' when 'AC' then 'anticlockwise' end"
+  lanes: nullif(lanes, 0)
+  environment: "case when environment <> 'Not Specified' then lower(environment) end"
+  from_point: lrp0
+  to_point: lrp1
+
+tables:
+  speed_limits:
+    where: len(mph) > 0                   # 233 rows are blank and 4 "Not Specified"
+    unit: mph
+    value: limits
+    value_sql: "case when len(mph) = 1 then mph[1] end"
+    # The publisher only says "Permanent Speed Limit applied", not where signs set it and where a national limit holds: 30 on lit roads, 60 on single
+    # and 70 on dual carriageways.
+    basis: "'unknown'"
+    valid_range: [5, 70]
+    flags:
+      straight_line: line is not null
+      differs_from_general_limit: coalesce(len(mph) = 1 and mph[1]::int not in (30, 60, 70), false)   # general limits: areas/general_limits.csv
+      several_limits: len(mph) > 1        # the limit changes inside the section; the file does not say where
+
+areas: {GB-ENG: }
+
+expected:                                 # counted with Python's csv module
+  speed_limits: {rows: select 20869}
+
+sample:                                   # the line is the straight one between the two points in the row
+  against: the publisher's file, downloaded again and read again (there is no second copy)
+  url: https://datamillnorth.org/download/em7xp/07964c91-2d1f-42ea-9a45-b44d164ae9de/Speed_LRPs.csv
+  params: {}
+  max_offset_m: 0.05
+  sql: >-
+    select "Section Label", trim("Speed Limit"), ST_Transform(ST_GeomFromText(format('LINESTRING ({} {}, {} {})', "Start LRP Easting", "Start LRP Northing", "End LRP Easting", "End LRP Northing")), 'EPSG:27700', 'EPSG:4326')
+    from read_csv('{file}', all_varchar=true, header=true) where "Section Label" in ({ids})

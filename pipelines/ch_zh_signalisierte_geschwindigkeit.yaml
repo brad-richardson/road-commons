@@ -1,0 +1,46 @@
+# Canton Zürich, signed limits on the cantonal roads and motorways, without the cities of Zürich and Winterthur.
+id: ch_zh_signalisierte_geschwindigkeit
+
+fetch:
+  method: file
+  files:
+    limits.geojson: "https://maps.zh.ch/wfs/OGDZHWFS?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:ogd-0450_giszhpub_tba_str_vkm_sign_l&outputFormat=application/json;%20subtype=geojson"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  opendata.html: {url: "https://www.zh.ch/de/politik-staat/opendata.html", says: ['frei nutzen', 'anreichern und bearbeiten', 'kommerziell nutzen']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom::geometry, 'EPSG:2056', 'EPSG:4326') as line from ST_Read('{dir}/limits.geojson')
+
+columns:
+  source_record_id: geodb_oid
+  road_ref: achsnummer
+  route_id: achsnummer
+  route_from: startdista                  # metres on the axis
+  direction: "'unknown'"
+  length_source_m: laenge
+  year: "null"                           # the publisher names none: a live service; every row has dat_logo 16_12_2026, which nobody explains
+  geometry: line
+
+tables:
+  speed_limits:
+    where: geschw > 0
+    unit: km/h
+    value: geschw::int::varchar
+    basis: "'posted'"                     # "signalisierte Geschwindigkeit": the limit on the signs, 50 and 80 included
+    valid_range: [20, 120]
+    other_limits: true
+
+areas: {CH-ZH: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/limits.geojson')) where (p->>'geschw')::double > 0"
+
+sample:
+  against: the same layer as CSV from the same map service
+  max_offset_m: 0.5
+  requests:
+    csv: {url: "https://maps.zh.ch/wfs/OGDZHWFS", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "ms:ogd-0450_giszhpub_tba_str_vkm_sign_l", outputFormat: text/csv}}
+  sql: >-
+    select geodb_oid, geschw::int::varchar, ST_Transform(ST_GeomFromText(WKT), 'EPSG:2056', 'EPSG:4326') from read_csv('{csv}', header=true, max_line_size=20000000)

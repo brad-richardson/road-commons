@@ -1,0 +1,67 @@
+# Indre-et-Loire, mean daily traffic on the département's roads in the tables of 2025: 76 sections with a permanent counter and 254 counted for a time (typecomp 1 and 8). The two do not overlap.
+# The temporary counts go round in about three years, but the table calls all of them 2025. 146 have exactly the number that the table of 2024, 2023 or 2022 has on the same road, so they were most likely not counted anew: the flag `carried_over_from_last_year`
+# stands on them.
+# Heavy vehicles are given for the permanent counters only; 0 on all others is no value.
+# Probably both directions together, but the record does not say so, so the direction is unknown: the numbers are 1.01 times (in the middle of 109 sections) those of the state's list of noisy roads (fr_indre_et_loire_classement_sonore), which has "Double sens" on every row; 11 sections have about half.
+id: fr_indre_et_loire_trafics
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    p2025: {url: "https://services-eu1.arcgis.com/pN4r55LW9lt5IhRc/arcgis/rest/services/OD_Routes/FeatureServer/33"}
+    t2025: {url: "https://services-eu1.arcgis.com/pN4r55LW9lt5IhRc/arcgis/rest/services/OD_Routes/FeatureServer/34"}
+    t2024: {url: "https://services-eu1.arcgis.com/pN4r55LW9lt5IhRc/arcgis/rest/services/Comptages_routiers_temporaires_(2024)/FeatureServer/0"}   # these three only to see which numbers of 2025 are older
+    t2023: {url: "https://services-eu1.arcgis.com/pN4r55LW9lt5IhRc/arcgis/rest/services/Comptages_routiers_temporaires_(2023)/FeatureServer/0"}
+    t2022: {url: "https://services-eu1.arcgis.com/pN4r55LW9lt5IhRc/arcgis/rest/services/Comptages_routiers_temporaires_(2022)/FeatureServer/0"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  p2025.json: {url: "https://www.arcgis.com/sharing/rest/content/items/a748089c395842698d67fddf6efc4477?f=json", says: ['sous Licence Ouverte v2.0']}
+  t2025.json: {url: "https://www.arcgis.com/sharing/rest/content/items/937ac3180d7c426d9825e07dc610eabe?f=json", says: ['sous Licence Ouverte v2.0']}
+  t2024.json: {url: "https://www.arcgis.com/sharing/rest/content/items/7d3a5e9deb1d425aa734ff96e4815d26?f=json", says: ['sous Licence Ouverte v2.0']}
+  t2023.json: {url: "https://www.arcgis.com/sharing/rest/content/items/39c72e3615d844df87cbe5e858f733f0?f=json", says: ['sous Licence Ouverte v2.0']}
+  t2022.json: {url: "https://www.arcgis.com/sharing/rest/content/items/b796f11fa6b342c386c3ae96410a17e3?f=json", says: ['sous Licence Ouverte v2.0']}
+
+read: >-
+  with old as (select p->>'idroute' as r, (p->>'mja')::int as v, min(y) as earlier from (select p, 2024 as y from (select f->'properties' as p, f->'geometry' as g, 't2024' as layer from (select unnest(features) as f from read_json('{dir}/t2024.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) union all select p, 2023 from (select f->'properties' as p, f->'geometry' as g, 't2023' as layer from (select unnest(features) as f from read_json('{dir}/t2023.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) union all select p, 2022 from (select f->'properties' as p, f->'geometry' as g, 't2022' as layer from (select unnest(features) as f from read_json('{dir}/t2022.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))) group by 1, 2)
+  select p, layer, earlier, ST_GeomFromGeoJSON(g) as line from (from (select f->'properties' as p, f->'geometry' as g, 'p2025' as layer from (select unnest(features) as f from read_json('{dir}/p2025.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) union all from (select f->'properties' as p, f->'geometry' as g, 't2025' as layer from (select unnest(features) as f from read_json('{dir}/t2025.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))) left join old on layer = 't2025' and r = p->>'idroute' and v = (p->>'mja')::int
+
+columns:
+  source_record_id: left(layer, 1) || (p->>'objectid_1')
+  road_ref: regexp_replace(p->>'idroute', '^37_', '')
+  route_id: p->>'idroute'
+  direction: "'unknown'"
+  year: p->>'annee'
+  geometry: line
+
+flags:
+  carried_over_from_last_year: earlier is not null
+
+tables:
+  traffic:
+    where: (p->>'mja')::int > 0
+    unit: vehicles/day
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    value: "p->>'mja'"
+    extra:
+      from_marker: nullif(trim(p->>'origine'), '')
+      to_marker: nullif(trim(p->>'extremite'), '')
+      count_method: "case p->>'typecomp' when '1' then 'permanent counter' when '8' then 'temporary count' end"
+      same_number_in_table_of: earlier    # the first of the tables of 2022 to 2024 that has it
+      heavy_vehicles_per_day: nullif((p->>'pl')::int, 0)
+
+areas: {FR-37: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 330}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  where: "source_record_id like 't%'"                 # the layer of the temporary counts
+  by_shape: true
+  requests:
+    live: {key: "right(source_record_id, -1)", url: "https://services-eu1.arcgis.com/pN4r55LW9lt5IhRc/arcgis/rest/services/OD_Routes/FeatureServer/34/query", params: {objectIds: "{ids}", outFields: "objectid_1,mja", outSR: 3857, f: geojson}}
+  sql: >-
+    select 't' || (p->>'objectid_1'), (p->>'mja')::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

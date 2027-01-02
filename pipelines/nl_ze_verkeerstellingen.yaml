@@ -1,0 +1,64 @@
+# Netherlands, province of Zeeland: counts of motor vehicles on provincial, water board and other roads, yearly means of 2023 to 2025, one line for each counted stretch.
+# The layer does not name the unit of its volumes, so there is no value: the published number is in aadt_original, the others are in extra under the publisher's names. They are most likely hundredths of a vehicle
+# a day, seen from the same stretches in the layer for 2020 to 2022: see quality_notes of the record.
+id: nl_ze_verkeerstellingen
+
+fetch:
+  method: file
+  files:
+    counts.geojson: "https://opengeodata.zeeland.nl/geoserver/Infra/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=Infra:geocst_vrktellinjarvln&outputFormat=application/json"
+
+licence_evidence:                         # the province's record in the national register
+  record.xml: {url: "https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&version=2.0.2&request=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=9dc4f2b0-b143-4e5e-b8b1-e137113c5f19", says: ['publicdomain/zero/1.0', 'Er zijn geen condities voor toegang en gebruik', 'geocst_vrktellinjarvln']}
+
+# A stretch has a row for each counted year; the newest is taken and the others go into extra.
+read: >-
+  select *, ST_Transform(geom::geometry, 'EPSG:28992', 'EPSG:4326') as line, max(weekdag_totaal) filter (where jaar = 2024) over (partition by shape) as total_2024, max(weekdag_totaal) filter (where jaar = 2023) over (partition by shape) as total_2023
+  from (select *, ST_AsText(geom::geometry) as shape from ST_Read('{dir}/counts.geojson') where voertuig_type = 'motorvoertuigen' and telling_uitsluiten = 'n') qualify row_number() over (partition by shape order by jaar desc, weekdag_totaal desc) = 1
+
+columns:
+  source_record_id: "objectid || case when coalesce(id, '') = '' then 'b' else '' end"     # one count stands on two lines (N652), the second without a counter
+  road_name: nullif(trim(straatnaam), '')
+  road_ref: "nullif(trim(wegnr), '')"
+  route_id: wegvak_id
+  # The publisher does not say whether this is one or both directions. Some stretches have an id that ends in Li or Re, which is not explained either.
+  direction: "'unknown'"
+  functional_class_original: beheerder    # who keeps the road: Provincie, Waterschap (water board), Gemeente, Rijk (state), North Sea Port
+  year: jaar::varchar
+  geometry: line
+
+tables:
+  traffic:
+    where: weekdag_totaal > 0
+    unit: vehicles/day
+    value: weekdag_totaal::varchar        # as published; the unit is not said
+    value_sql: "null::varchar"
+    basis: "'counted'"                    # "Verkeerstellingen", from the province's own counters
+    valid_range: [1, 100000]
+    flags:
+      unit_unclear: "true"
+    extra:
+      counter: id                         # road and km of the counter
+      town: woonplaats
+      werkdag_totaal: werkdag_totaal      # working days
+      weekdag_0_560: weekdag_0_560        # by length of the vehicle, in cm in the field's name
+      weekdag_560_1220: weekdag_560_1220
+      weekdag_groter_1220: weekdag_groter_1220
+      weekdag_totaal_2024: "case when jaar > 2024 then total_2024 end"
+      weekdag_totaal_2023: "case when jaar > 2023 then total_2023 end"
+
+areas: {NL: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  traffic:
+    rows: >-
+      select count(distinct f->>'$.geometry') from (select unnest(json_extract(content, '$.features[*]')) as f from read_text('{dir}/counts.geojson'))
+      where f->>'$.properties.voertuig_type' = 'motorvoertuigen' and f->>'$.properties.telling_uitsluiten' = 'n' and (f->>'$.properties.weekdag_totaal')::bigint > 0
+
+sample:
+  against: the same layer as CSV from the same map service
+  max_offset_m: 0.5
+  requests:
+    csv: {url: "https://opengeodata.zeeland.nl/geoserver/Infra/wfs", params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: csv, typeNames: "Infra:geocst_vrktellinjarvln"}}
+  sql: >-
+    select objectid || case when coalesce(id, '') = '' then 'b' else '' end, weekdag_totaal, ST_Transform(ST_GeomFromText(shape), 'EPSG:28992', 'EPSG:4326') from read_csv('{csv}', header=true, all_varchar=true, max_line_size=20000000)

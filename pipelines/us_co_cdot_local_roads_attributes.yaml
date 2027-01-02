@@ -1,0 +1,101 @@
+# Colorado, public roads under local jurisdiction of the lowest class (streets, county roads), the road itself: surface, lanes, width. Share-alike, like the state highways in
+# us_co_cdot_highways_attributes. The fields for volumes are empty in the whole layer.
+# SURFWD is what towns and counties report as Surface Width. The state's instructions to them (HUTF Instructions 2026, section L, webhut.codot.gov/Resources): "To be measured in feet between
+# toes and curb pans. If curbs are not present, measure the width of the driving lanes from edge-of-oil to edge-of-oil. On unpaved roads, measure the width of the driving lanes. For divided
+# streets, measure total width of driving lanes in the primary and secondary direction excluding median width." So on a paved road it is the paved width, parking and paved shoulders
+# included, and on an unpaved road the carriageway. Where the surface is Other or No Data, the feet are only in `extra`.
+id: us_co_cdot_local_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/14
+      columns: OBJECTID,FIPS,ROUTE,SEG_LENGTH,FIPSCOUNTY,ROUTENAME,FUNCCLASSID,ADMINCLASS,SURFNAME,THRULNQTY,OPERATION,GOVLEVEL,BUILTYR,LRSROUTE,GISID,SURFWD,THRULNWD,RUNLENGTH_FROM,RUNLENGTH_TO
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/f031695aeaeb42a0b86e4887108d03c8?f=json", says: ['https://creativecommons.org/licenses/by-sa/4.0/']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","FIPS":"VARCHAR","ROUTE":"VARCHAR","SEG_LENGTH":"DOUBLE","FIPSCOUNTY":"VARCHAR","ROUTENAME":"VARCHAR","FUNCCLASSID":"VARCHAR","ADMINCLASS":"VARCHAR","SURFNAME":"VARCHAR","THRULNQTY":"INTEGER","OPERATION":"VARCHAR","GOVLEVEL":"VARCHAR","BUILTYR":"VARCHAR","LRSROUTE":"VARCHAR","GISID":"VARCHAR","SURFWD":"DOUBLE","THRULNWD":"DOUBLE","RUNLENGTH_FROM":"DOUBLE","RUNLENGTH_TO":"DOUBLE"}')), ST_GeomFromGeoJSON(f->'geometry') as line
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+  where (f->'geometry'->'coordinates'->0) is not null
+
+columns:
+  source_record_id: OBJECTID::varchar     # the service's row number
+  county: FIPSCOUNTY
+  road_name: "nullif(trim(regexp_replace(ROUTENAME, ' +', ' ', 'g')), '')"
+  route_id: LRSROUTE
+  route_from: RUNLENGTH_FROM              # miles
+  route_to: RUNLENGTH_TO
+  direction: "case OPERATION when '2' then 'both' else 'unknown' end"
+  road_type: "case OPERATION when '2' then 'two_way' when '1' then 'one_way' end"
+  functional_class: "case when left(FUNCCLASSID, 1) = '7' then 'local' end"
+  functional_class_original: FUNCCLASSID
+  length_source_m: SEG_LENGTH * 1609.344
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes:
+        value: "case when OPERATION is distinct from '1' then nullif(THRULNQTY, 0) end"
+        valid_range: [1, 16]
+      lanes_one_direction:
+        value: "case when OPERATION = '1' then nullif(THRULNQTY, 0) end"
+        valid_range: [1, 12]
+      surface:
+        value: "nullif(regexp_replace(SURFNAME, '^[0-9]+ *', ''), 'No Data')"
+        codes: {Asphalt: asphalt, Asphalt over Concrete: asphalt, Concrete: concrete, Concrete over Asphalt: concrete, Primitive: unpaved, Unimproved: unpaved, Graded & Drained: dirt, "Soil, Gravel or Stone": unpaved, Other: other}
+      paved_width_m:
+        value: "case when regexp_replace(SURFNAME, '^[0-9]+ *', '') in ('Asphalt', 'Asphalt over Concrete', 'Concrete', 'Concrete over Asphalt') then nullif(SURFWD, 0) end"
+        unit: ft
+        valid_range: [6, 150]
+      carriageway_width_m:
+        value: "case when regexp_replace(SURFNAME, '^[0-9]+ *', '') in ('Primitive', 'Unimproved', 'Graded & Drained', 'Soil, Gravel or Stone') then nullif(SURFWD, 0) end"
+        unit: ft
+        valid_range: [6, 150]
+      lane_width_m:
+        value: "nullif(THRULNWD, 0)"
+        unit: ft
+        valid_range: [6, 24]
+    extra:
+      surface_width_ft: "case when SURFNAME is null or regexp_replace(SURFNAME, '^[0-9]+ *', '') not in ('Asphalt', 'Asphalt over Concrete', 'Concrete', 'Concrete over Asphalt', 'Primitive', 'Unimproved', 'Graded & Drained', 'Soil, Gravel or Stone') then nullif(SURFWD, 0) end"   # the surface is not known, so neither is what was measured
+      administrative_class: ADMINCLASS
+      place: FIPS
+      government_level_code: GOVLEVEL     # 2 county, 4 city or town
+      built_year: BUILTYR
+      segment_id: "regexp_replace(GISID, ' +', ' ', 'g')"
+
+areas: {US-CO: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null) where ((case when (p->>'OPERATION') is distinct from '1' then nullif((p->>'THRULNQTY')::integer, 0) end) is not null or (case when (p->>'OPERATION') = '1' then nullif((p->>'THRULNQTY')::integer, 0) end) is not null or (nullif(regexp_replace((p->>'SURFNAME'), '^[0-9]+ *', ''), 'No Data')) is not null or (nullif((p->>'SURFWD')::double, 0)) is not null or (nullif((p->>'THRULNWD')::double, 0)) is not null)
+    values:
+      lanes: >-
+        select count(case when (p->>'OPERATION') is distinct from '1' then nullif((p->>'THRULNQTY')::integer, 0) end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      lanes_one_direction: >-
+        select count(case when (p->>'OPERATION') = '1' then nullif((p->>'THRULNQTY')::integer, 0) end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      surface: >-
+        select count(nullif(regexp_replace((p->>'SURFNAME'), '^[0-9]+ *', ''), 'No Data')) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      paved_width_m: >-
+        select count(case when regexp_replace((p->>'SURFNAME'), '^[0-9]+ *', '') in ('Asphalt', 'Asphalt over Concrete', 'Concrete', 'Concrete over Asphalt') then nullif((p->>'SURFWD')::double, 0) end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      carriageway_width_m: >-
+        select count(case when regexp_replace((p->>'SURFNAME'), '^[0-9]+ *', '') in ('Primitive', 'Unimproved', 'Graded & Drained', 'Soil, Gravel or Stone') then nullif((p->>'SURFWD')::double, 0) end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+      lane_width_m: >-
+        select count(nullif((p->>'THRULNWD')::double, 0)) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'geometry'->'coordinates'->0) is not null)
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    roads:
+      key: source_record_id
+      url: https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/14/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,OPERATION,SURFNAME,SURFWD,THRULNQTY,THRULNWD", outSR: 3857, f: geojson}
+  sql: >-
+    select (p->>'OBJECTID')::double::bigint::varchar, concat_ws('; ', 'lanes=' || case when (p->>'OPERATION') is distinct from '1' then nullif((p->>'THRULNQTY')::integer, 0) end, 'lanes_one_direction=' || case when (p->>'OPERATION') = '1' then nullif((p->>'THRULNQTY')::integer, 0) end, 'surface=' || nullif(regexp_replace((p->>'SURFNAME'), '^[0-9]+ *', ''), 'No Data'), 'paved_width=' || case when regexp_replace((p->>'SURFNAME'), '^[0-9]+ *', '') in ('Asphalt', 'Asphalt over Concrete', 'Concrete', 'Concrete over Asphalt') then nullif((p->>'SURFWD')::double, 0) end, 'carriageway_width=' || case when regexp_replace((p->>'SURFNAME'), '^[0-9]+ *', '') in ('Primitive', 'Unimproved', 'Graded & Drained', 'Soil, Gravel or Stone') then nullif((p->>'SURFWD')::double, 0) end, 'lane_width=' || nullif((p->>'THRULNWD')::double, 0)), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{roads}', columns={features: 'JSON[]'})))

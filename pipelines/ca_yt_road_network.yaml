@@ -1,0 +1,63 @@
+# Yukon, the territory's own road network: number of lanes on all roads, surface on the highways and on part of the rest.
+# BST is a bituminous surface treatment (chip seal), the usual surface of Yukon's highways. Pavement is given as paved, since the file does not say of what; so is Flexible.
+# NUM_LANES 0 is no value. 2 stands on nearly all roads, gravel tracks included, so it is a rule more than a count there.
+# The file also has stretches in British Columbia, the Northwest Territories and Alaska that lead to Yukon's roads; they are left out. Nine rows without a territory, all under 100 m, are kept.
+# By the record, roads that the territory does not run come from the federal CanVec map (open too).
+# There is no number for a row: the id is the row's place in the file, for this edition only.
+id: ca_yt_road_network
+
+fetch:
+  method: file
+  by_hand: https://map-data.service.yukon.ca/GeoYukon/Transportation/Yukon_road_network/
+  files:
+    roads.zip: "file://$RST_DATA/raw/ca_yt_road_network/by_hand/Yukon_Road_Network.shp.zip"
+
+licence_evidence:
+  licence.pdf: {by_hand: "https://yukon.ca/en/your-government/open-government/open-government-licence-yukon", file: "file://$RST_DATA/raw/ca_yt_road_network/by_hand/licence_ogl_yukon_2.0_20261224.pdf", read_on: 2026-12-24, sha256: 5dcb1807e2c9cee91e8ca3a21dc3963f77bcfe4b57fbae6510f98bb714a6e83a}
+  dataset_page.html: {url: "https://open.canada.ca/data/en/dataset/b80aaa40-caa5-4044-9fc6-b8e9b205a55f", says: ['Open Government Licence - Yukon']}
+
+read: "select * exclude geom, geom::geometry as line from ST_Read('/vsizip/{dir}/roads.zip/Yukon_Road_Network.shp') where POLDIVISIO = 'Yukon' or POLDIVISIO is null"
+
+columns:
+  source_record_id: OGC_FID
+  road_name: "coalesce(nullif(ROUTENAME1, ''), nullif(concat_ws(' ', STRDIRPRE, STRTYPEPRE, STREETNAME, STRTYPESUF, STRDIRSUF), ''))"
+  road_ref: ROUTENUM1
+  # The words of LANECONFIG. "Divided" does not say whether a line is one or both directions; the word is in `extra`.
+  direction: "case when LANECONFIG = 'Two-Way' then 'both' when LANECONFIG = 'One-Way' then 'one_way' else 'unknown' end"
+  road_type: "case when ROAD_TYPE = 'Ramp' then 'ramp' when LANECONFIG = 'Two-Way' then 'two_way' when LANECONFIG = 'One-Way' then 'one_way' end"
+  functional_class: "trim(regexp_replace(lower(ROAD_TYPE), '[^a-z]+', '_', 'g'), '_')"
+  functional_class_original: ROAD_TYPE
+  geometry: "ST_Transform(line, 'EPSG:3578', 'EPSG:4326')"
+
+flags:
+  private_road: "coalesce(ROAD_ADMIN = 'Private', false)"
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "case when NUM_LANES > 0 then NUM_LANES end", valid_range: [1, 10]}
+      surface: {value: "case when SURF_TYPE <> 'Not Identified' then SURF_TYPE end", codes: {BST: chipseal, Gravel: gravel, Pavement: paved, Flexible: paved}}
+    extra:
+      road_authority: ROAD_ADMIN
+      highway_kind: HWY_TYPE
+      lane_configuration: LANECONFIG
+      bridge: "nullif(BRIDGENAME, '-')"
+
+areas: {CA-YT: }
+
+whole:
+  rows: "select count(*) from ST_Read('/vsizip/{dir}/CA-YT/roads.zip/Yukon_Road_Network.shp')"
+  left_out:
+    in British Columbia, the Northwest Territories or Alaska: "select count(*) from ST_Read('/vsizip/{dir}/CA-YT/roads.zip/Yukon_Road_Network.shp') where POLDIVISIO <> 'Yukon'"
+
+expected:
+  road_attributes:
+    rows: "select count(*) from ST_Read('/vsizip/{dir}/roads.zip/Yukon_Road_Network.shp') where coalesce(POLDIVISIO, 'Yukon') = 'Yukon' and (NUM_LANES > 0 or SURF_TYPE in ('BST', 'Gravel', 'Pavement', 'Flexible'))"
+    values:
+      lanes: "select count(*) from ST_Read('/vsizip/{dir}/roads.zip/Yukon_Road_Network.shp') where coalesce(POLDIVISIO, 'Yukon') = 'Yukon' and NUM_LANES > 0"
+      surface: "select count(*) from ST_Read('/vsizip/{dir}/roads.zip/Yukon_Road_Network.shp') where coalesce(POLDIVISIO, 'Yukon') = 'Yukon' and SURF_TYPE in ('BST', 'Gravel', 'Pavement', 'Flexible')"
+
+sample:
+  against: the same file (one download by hand); a second reading without GDAL is in handback/byhand3.md
+  max_offset_m: 0.05
+  sql: "select OGC_FID, concat_ws('; ', 'lanes=' || nullif(NUM_LANES, 0), 'surface=' || nullif(SURF_TYPE, 'Not Identified')), ST_Transform(geom::geometry, 'EPSG:3578', 'EPSG:4326') from ST_Read('/vsizip/{dir}/roads.zip/Yukon_Road_Network.shp') where OGC_FID in ({ids})"

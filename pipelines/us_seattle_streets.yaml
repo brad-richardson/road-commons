@@ -1,0 +1,54 @@
+# Seattle, speed limit of every block, from the city's asset register. Left out: trails and pathways, blocks out of service, planned or being built, and rows with 0.
+# 20 mph on streets that are no arterials is the city's general limit there, so it says no more than the class: 2,000 km, flag `general_limit_likely`.
+# The licence is named in the portal's record of all the department's map layers, which lists "Seattle Streets"; the layer's own item has only a disclaimer.
+id: us_seattle_streets
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_Streets_1/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  portal_record.html: {url: "https://cos-data.seattle.gov/d/jyjy-n3ap", says: ['PDDL: https://opendatacommons.org/licenses/pddl/', 'Seattle Streets']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where coalesce(p->>'STATUS', '') not in ('OUTSVC', 'PLANNED', 'UNDERCONS') and coalesce(p->>'PVMTCATEGORY', '') not in ('MLTUSETRL', 'PATHWAY')
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'ONSTREET'), '')
+  route_id: p->>'COMPKEY'
+  # ONEWAY: "One Way Street (Y/N)" (the city's field list, page 2, https://www.seattle.gov/Documents/Departments/SDOT/GIS/Seattle_Streets_OD.pdf); 35 blocks have neither.
+  direction: "case when p->>'ONEWAY' = 'Y' then 'one_way' when p->>'ONEWAY' = 'N' then 'both' else 'unknown' end"
+  road_type: "case when p->>'ONEWAY' = 'Y' then 'one_way' when p->>'ONEWAY' = 'N' then 'two_way' end"
+  functional_class_original: nullif(trim(p->>'ARTDESCRIPT'), '')
+  length_source_m: (p->>'SEGLENGTH')::double * 0.3048
+  geometry: line
+
+flags:
+  general_limit_likely: p->>'SPEEDLIMIT' = '20' and p->>'ARTDESCRIPT' = 'Not Designated'
+
+tables:
+  speed_limits:
+    where: (p->>'SPEEDLIMIT')::int > 0
+    unit: mph
+    valid_range: [5, 85]
+    basis: "'unknown'"
+    value: "p->>'SPEEDLIMIT'"
+
+areas: {US-WA: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  speed_limits: {rows: select 23554}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_Streets_1/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SPEEDLIMIT", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (p->>'SPEEDLIMIT')::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

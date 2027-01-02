@@ -1,0 +1,34 @@
+# Dunwoody, Georgia, lanes of the same streets as us_dunwoody_ga_streets (limits). Lanes has no definition; "?", on private streets and highways, is no value.
+id: us_dunwoody_ga_streets_attributes
+
+raw_of: us_dunwoody_ga_streets                 # the same pages, downloaded once
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where try_cast(trim(p->>'Lanes') as int) > 0
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  county: case when p->>'City' like 'DWY%' then 'DeKalb' end
+  road_name: nullif(trim(p->>'FullName'), '')
+  functional_class_original: nullif(trim(p->>'Class'), '')
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "try_cast(trim(p->>'Lanes') as int)", valid_range: [1, 16]}
+
+areas: {US-GA: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 1615, values: {lanes: select 1615}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 1.0
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://dungisapp.dunwoodyga.gov/arcgis/rest/services/OpenData/MapServer/4/query", params: {objectIds: "{ids}", outFields: "OBJECTID,Lanes", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'lanes=' || try_cast(trim(p->>'Lanes') as int)), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

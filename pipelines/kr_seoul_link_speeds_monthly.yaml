@@ -1,0 +1,72 @@
+# Seoul, mean speeds measured by the city's traffic information system (TOPIS): one row per link and direction, the newest month in the file (November
+# 2026 for all but six links, whose last month is April). The page does not say how the speeds are measured. These are speeds driven, not limits.
+# The whole day (0 to 24 h) is the value; morning, midday, evening and 6 to 22 h of the same month, and the whole-day means of the earlier months,
+# are in extra. The table names links of the city's own network; their lengths come from its link table. Neither file has lines or coordinates.
+id: kr_seoul_link_speeds_monthly
+geometry: none
+
+fetch:
+  method: file
+  files:                                  # the page's own button opens these addresses, without a login or a check. The files are renewed every month
+    speeds.csv: https://t-data.seoul.go.kr/dataprovide/download.do?id=10225
+    links.csv: https://t-data.seoul.go.kr/dataprovide/download.do?id=10194
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=32", says: ['저작권자표시(BY)', '2차적 저작물의 작성을 포함한 자유이용을 허락합니다']}
+  links.html: {url: "https://t-data.seoul.go.kr/dataprovide/trafficdataviewfile.do?data_id=1", says: ['저작권자표시(BY)', '2차적 저작물의 작성을 포함한 자유이용을 허락합니다']}
+  policy.html: {url: "https://t-data.seoul.go.kr/userguide/trafficpolicy.do", says: ['CCL', '저작물을 복제, 배포', '저작권자 표시 조건만으로']}
+
+read: >-
+  with s as (select "링크ID" as link, "기준월" as month, "첨두시구분코드" as band, "도로명" as road, "도로방향구분명" as way, "구간순서" as seq, "시작노드명" as a, "종료노드명" as b,
+  "평균속도" as speed, "도로구분명" as class from read_csv('{dir}/speeds.csv', header=true, all_varchar=true)),
+  g as (select link, max(month) as month, count(distinct month) as months from s group by link),
+  h as (select link, to_json(map_from_entries(list((month, speed::double) order by month))) as by_month from s where band = 'TT' group by link),
+  p as (select link, month, the_one(road) as road, the_one(way) as way, the_one(seq) as seq, the_one(a) as a, the_one(b) as b, the_one(class) as class,
+  max(speed) filter (band = 'TT') as whole_day, max(speed) filter (band = 'T0') as t0, max(speed) filter (band = 'T1') as t1, max(speed) filter (band = 'T2') as t2,
+  max(speed) filter (band = 'T3') as t3 from s group by link, month)
+  select p.*, g.months, h.by_month, l."지도거리"::double as metres, l."시작노드ID" as node_a, l."종료노드ID" as node_b
+  from p join g using (link, month) join h using (link) left join read_csv('{dir}/links.csv', header=true, all_varchar=true) l on l."링크ID" = p.link
+
+columns:
+  source_record_id: link
+  road_name: road
+  route_id: "concat_ws(':', road, way)"
+  direction: "'one_way'"
+  functional_class_original: class        # 도시고속도로 urban expressway, 주간선도로 main arterial, 보조간선도로 minor arterial, 기타도로 other
+  length_source_m: metres
+  year: left(month, 4)
+
+extra:
+  month: "left(month, 4) || '-' || right(month, 2)"
+  from_place: a
+  to_place: b
+  from_node: node_a
+  to_node: node_b
+  bound: "case way when '상행' then 'up' when '하행' then 'down' end"
+  place_in_road: seq::int
+  mean_speed_6_to_22h: t0::double
+  mean_speed_7_to_9h: t1::double
+  mean_speed_12_to_14h: t2::double
+  mean_speed_17_to_19h: t3::double
+  months_in_file: months
+  mean_speed_by_month: by_month
+
+tables:
+  observed_speeds:
+    where: "true"
+    unit: km/h
+    value: whole_day
+    basis: "'unknown'"
+    valid_range: [1, 130]
+
+areas: {KR-11: }
+
+expected:                                 # different links in the file, counted with Python's csv
+  observed_speeds: {rows: select 5123}
+
+sample:
+  against: the lines of the speeds table read one by one, without the grouping of the conversion (the publisher has no other copy)
+  max_offset_m: 0
+  sql: >-
+    select split_part(l, ',', 8), replace(split_part(l, ',', 11), '"', ''), null::geometry from read_csv('{dir}/speeds.csv', columns={'l': 'VARCHAR'}, header=false, auto_detect=false, delim='\x01', quote='', escape='')
+    where split_part(l, ',', 2) = 'TT' and split_part(l, ',', 8) in ({ids}) qualify row_number() over (partition by split_part(l, ',', 8) order by split_part(l, ',', 1) desc) = 1

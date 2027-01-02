@@ -1,0 +1,57 @@
+# Seine-Maritime, mean daily traffic of 2022 on the département's roads, both directions. 240 count stations stand behind 694 sections: a station's value holds for its sections, which `station` names.
+# Permanent counters and short counts in turn, every two years, are in one table; which is which is not said (the field Type_de_C_ is empty).
+# The layer cuts its field names short; its aliases say that TMJA_sen_0 is "TMJA_sens1" and TMJA_sens_ is "TMJA_sens2" (read 24 December 2026), so they are direction 1 and 2 here. The shares of trucks by direction (Pourcent_1, "Pourcentage_PL_sens1", and
+# Pourcent_2) do not fit that in 13 sections, where direction 1 has no vehicles but a share: one of the two pairs is named the wrong way round at the publisher. They are not taken; the volume of both directions does not depend on it.
+id: fr_seine_maritime_trafics
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services-eu1.arcgis.com/Nt9PzCzX9tz2k5Lq/arcgis/rest/services/Comptage_2022/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/e5f602a62eb6473fb135da008e446d1c?f=json", says: ['Licence ouverte version 2.0']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'FID'
+  road_ref: regexp_replace(p->>'axe', '^76 D0*', 'D')
+  route_id: p->>'axe'
+  route_from: (p->>'cumuld')::double
+  route_to: (p->>'cumulf')::double
+  direction: "'both'"
+  length_source_m: (p->>'cumulf')::double - (p->>'cumuld')::double
+  year: p->>'Annee_Com_'
+  geometry: line
+
+tables:
+  traffic:
+    where: (p->>'Trafic_Mo_')::double > 0
+    unit: vehicles/day
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    value: "(p->>'Trafic_Mo_')::double::int::varchar"
+    extra:
+      heavy_share_pct: (p->>'Pourcenta_')::double
+      station: (p->>'code_stat_')::double::bigint::varchar
+      aadt_direction_1: (p->>'TMJA_sen_0')::double::int
+      aadt_direction_2: (p->>'TMJA_sens_')::double::int
+
+areas: {FR-76: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 694}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services-eu1.arcgis.com/Nt9PzCzX9tz2k5Lq/arcgis/rest/services/Comptage_2022/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "FID,Trafic_Mo_", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'FID', ((p->>'Trafic_Mo_')::double::int::varchar)::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

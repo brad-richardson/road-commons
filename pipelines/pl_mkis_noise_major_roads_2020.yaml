@@ -1,0 +1,50 @@
+# Poland, roads with more than 3 million vehicles a year, reported for the EU noise directive (round of 2020): national, provincial and city roads. The national
+# roads are also in pl_gddkia_sdrr_2025, which is newer. The service gives the northing first; GDAL turns it round in the GeoJSON, but not the CSV.
+id: pl_mkis_noise_major_roads_2020
+
+fetch:
+  method: file
+  files:
+    roads.geojson: "https://iip.ekoportal.gov.pl/geoserver/DF1_5_MRoad2020/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=DF1_5_MRoad2020:PL_a_DF1_5_Mroad_2020&outputFormat=application/json"
+
+licence_evidence:                         # "no conditions of access and use"
+  metadata.xml: {url: "https://csw.ekoportal.gov.pl/geonetwork/srv/pol/csw?service=CSW&request=GetRecordById&version=2.0.2&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=5afc14d7-b084-44d7-bf68-61c05861b943", says: ['noConditionsApply', 'Brak warunków dostępu i użytkowania', 'DF1_5_MRoad2020']}
+
+# Eight lines have a part of length zero, which is left out.
+read: >-
+  select * exclude parts, ST_Transform(case when len(parts) = 1 then parts[1] else ST_Collect(parts) end, 'EPSG:2180', 'EPSG:4326') as line from (
+  select * exclude geom, list_filter(list_transform(ST_Dump(ST_Force2D(geom::geometry)), lambda d: d.geom), lambda g: ST_Length(g) > 0) as parts from ST_Read('{dir}/roads.geojson'))
+
+columns:
+  source_record_id: unroad_id
+  road_name: nullif(nroadname, '')
+  road_ref: nullif(nroadid, '')
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  length_source_m: length
+  year: "2020"                            # year of the report
+  geometry: line
+
+tables:
+  traffic:
+    where: anualtflow > 0
+    unit: vehicles/day
+    value: anualtflow::bigint::varchar
+    value_sql: "round(anualtflow / 365.0)::bigint::varchar"           # given as vehicles a year
+    basis: "'unknown'"                    # reported by the road managers; not said how each value was made
+    valid_range: [1, 300000]
+
+areas: {PL: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  traffic:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/roads.geojson')) where (p->>'anualtflow')::bigint > 0"
+
+sample:
+  against: the same layer as CSV from the same map service
+  max_offset_m: 0.5
+  by_shape: true                          # the eight lines have fewer points here than there
+  requests:
+    csv: {url: "https://iip.ekoportal.gov.pl/geoserver/DF1_5_MRoad2020/wfs", params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: csv, typeNames: "DF1_5_MRoad2020:PL_a_DF1_5_Mroad_2020"}}
+  sql: >-
+    select unroad_id, anualtflow::bigint::varchar, ST_Transform(ST_FlipCoordinates(ST_GeomFromText(geom)), 'EPSG:2180', 'EPSG:4326') from read_csv('{csv}', header=true, all_varchar=true, max_line_size=20000000)

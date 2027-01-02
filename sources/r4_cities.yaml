@@ -1,0 +1,436 @@
+# Open finds of search round 4 outside Australia and New Zealand, 2026-12-24 (handback/r4-cities.md).
+- id: co_bogota_calzada
+  name: 'Calzada. Bogotá D.C (every carriageway of the city with width and surface), October 2026'
+  publisher: Instituto de Desarrollo Urbano (IDU), Bogotá; reference map by IDECA / Unidad Administrativa Especial de Catastro Distrital
+  region: 'Colombia, Bogotá'
+  kind:
+  - road_attribute
+  landing_url: https://datosabiertos.bogota.gov.co/dataset/calzada-bogota-d-c
+  data_url: https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/Mapa_Referencia/Mapa_Referencia/MapServer/15
+  format: ArcGIS REST (polygons), also SHP, GPKG, GeoJSON, KMZ, DXF
+  license:
+    name: Creative Commons Attribution-ShareAlike 4.0 International
+    spdx: CC-BY-SA-4.0
+    also_named: {name: CC BY 4.0, url: 'https://creativecommons.org/licenses/by/4.0/', page: 'https://datosabiertos.bogota.gov.co/dataset/calzada-bogota-d-c'}
+    url: https://creativecommons.org/licenses/by-sa/4.0/
+    dataset_terms_url: https://ideca.gov.co/recursos/mapas/mapa-de-referencia-para-bogota-dc
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Instituto de Desarrollo Urbano (IDU) and Infraestructura de Datos Espaciales para el Distrito Capital (IDECA), Bogotá D.C., Mapa de Referencia, layers Calzada and Malla Vial Integral, CC BY-SA 4.0'
+    share_alike: 'yes'
+    other_conditions: Link the license and say what was changed; pass it on only under the same license
+    third_party: None is named. The other city bodies behind the map (SDP, SDM, UAECD) are credited in its record.
+    evidence: >-
+      Two pages of the city, two licenses. The record of the data set on the city's open data portal (metadata of 2026-11-25): "Licencia: Creative Commons Attribution 4.0", with a link to https://creativecommons.org/licenses/by/4.0/.
+      IDECA's page of the whole reference map, which lists "25. Calzada" and "1. Malla vial integral" (state of 28/08/2026): "Licencia: CC BY-SA 4.0", with a link to https://creativecommons.org/licenses/by-sa/4.0/deed.es, and it sends
+      the reader to the portal ("Ir al dato abierto"). We take the stricter of the two, which is right under both: CC BY 4.0 allows passing changed copies on under CC BY-SA 4.0.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: by the audit of the search, and again on both pages before any row was taken'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The city's institute of urban development keeps the map of the carriageways, at a scale of 1:2000. Its page does not say how the width was found.
+    url: https://datosabiertos.bogota.gov.co/dataset/calzada-bogota-d-c
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'CALCODIGO (carriageway), CALCIV (street section), CALFUNCION (1 vehicles, 2 pedestrians), CALTSUPERF (surface), CALANCHO (width, m), CALLONGITU (length, m)'
+  size:
+    rows: 102107
+    rows_how: carriageways for vehicles, counted with json; the layer has 104,570, 2,463 of them for people on foot
+    road_km: 7673
+    road_km_by_attribute:
+      surface: 7673
+      carriageway_width_m: 7652
+    road_km_how: sum of the length that the table gives for each carriageway; a divided road counts with each side
+  populated_pct: 100
+  updated: '2026-10-24'
+  cadence: every three months
+  coverage_notes: >-
+    The whole city. Asphalt 4,577 km, concrete 1,615, gravel (afirmado) 939, earth 197, mixed 195, paving stones 148. Beside co_bogota_carriageway_width (2020, 93,680 carriageways) it has 21,919 carriageways more (2,717 km); of that table's 13,492
+    others (589 km) 2,879 lie on a carriageway that now has another number, and 10,613 (463 km, three in four of concrete) lie on none, mostly beside streets that the city's street lines call closed to vehicles (MVISVIA N).
+  quality_notes: >-
+    The width is the area of the outline divided by its length (within 2% on 97,082 of 102,107 rows, measured), so a mean with bays and junction mouths in it. Median 6.5 m; 374 rows (21 km) under 2 or over 40 m are flagged. 80,394 rows (6,058 km) have
+    the city's own street line, found by the key that both layers carry and tested against the outline; 21,713 (1,615 km) have a point on the outline. Of the 80,188 carriageways that the table of 2020 has too, 64,903 have
+    the same width within 5 cm, 75,292 within 50 cm, and 78,513 the same surface code. The layer Malla Vial was last changed on 2024-02-02 by the record of the map.
+  match_notes: CALCODIGO is the key MVICCALZAD of the city's street lines, CALCIV its MVICIV.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: width and surface of a whole capital'
+- id: jp_aioi_city_roads
+  name: '相生市道路台帳図 (road register of Aioi City), layer 市道 (city roads), November 2026'
+  publisher: '相生市 (Aioi City), 企画総務部企画広報課'
+  region: 'Japan, Hyogo, Aioi'
+  kind:
+  - road_attribute
+  landing_url: https://www.geospatial.jp/ckan/dataset/road-register
+  data_url: https://www.geospatial.jp/ckan/dataset/3a966563-fcb6-40de-bd03-0ed0707fa57d/resource/f8076b3d-7056-49fe-9f23-524b91f3be21/download/municipalroad.geojson
+  format: GeoJSON, FlatGeobuf
+  license:
+    name: 公共データ利用規約（第1.0版）(Public Data License 1.0, PDL1.0)
+    spdx: LicenseRef-PDL-1.0
+    url: https://www.digital.go.jp/resources/open_data/public_data_license_v1.0
+    dataset_terms_url: https://www.geospatial.jp/ckan/dataset/road-register
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: '「相生市道路台帳図」（相生市）（https://www.geospatial.jp/ckan/dataset/road-register）、PDL1.0（https://www.digital.go.jp/resources/open_data/public_data_license_v1.0）を加工して作成'
+    share_alike: 'no'
+    other_conditions: 'Name the source with its address, say that the data was edited and by whom, and do not present the edited data as the city''s own. No indemnity. PDL1.0 allows use under CC BY 4.0 as well.'
+    third_party: 'General clause 1.2: material of others needs their leave; none is named. The same account also has a layer of streets from OpenStreetMap (相生市OSM道路線), a data set of its own that is not used.'
+    evidence: >-
+      The page of the data set names under ライセンス "公共データ利用規約（第1.0版)" with a link to the text at the Digital Agency. The text: "複製、公衆送信、翻訳・変形等の翻案等、自由に利用できます" and "商用利用も可能です" [EN: free to copy, transmit and adapt; commercial use is possible too].
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: by the audit of the search, and again on the page and in the text before any row was taken'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The city keeps the register of its roads by law; smallest and largest width of each route are entries of that register.
+    url: https://www.geospatial.jp/ckan/dataset/road-register
+    read_on: '2026-12-24'
+  geometry: line
+  fields: '路線番号 (route number), 路線名 (name), 道路種別 (class), 延長 (length, m), 面積 (area, m2), 最小幅員 and 最大幅員 (smallest and largest width of the whole route, m)'
+  size:
+    rows: 1182
+    rows_how: routes with a width, counted with json; the file has 1,183, one of them a footbridge
+    road_km: 279
+    road_km_by_attribute:
+      width_unspecified_m: 0.6
+    road_km_how: measured on the lines with pyproj, each stretch once; the register says 276. One width is known for 17 short routes, for the rest a smallest and a largest one
+  populated_pct: 100
+  updated: '2026-11-25'
+  cadence: null
+  coverage_notes: >-
+    The roads that the city itself runs, not national and prefectural ones.
+  quality_notes: >-
+    The two widths are those of a whole route, which has bends and mouths in it: they differ on 1,165 of 1,182 routes. Both stand in extra (width_from_m, width_to_m), with the register's area; width_unspecified_m has the 17 where they are the same. The area divided by the length lies between the two on 1,116 of 1,179. Entries of a register,
+    to the centimeter. That mean is wider than the class of the survey office's map (jp_mlit_n13_roads) on 56% of the km and narrower on 1%, so it is most likely the width of the road's land, with more in it than the roadway; the city does not say what it takes in, hence width_unspecified_m.
+    3 km have no road of jp_mlit_n13_roads within 25 m.
+  match_notes: Lines of the citys own map, one for each route. No road of the national map is named.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: one small city, but a width for nearly every road'
+- id: jp_sapporo_city_roads
+  name: '札幌市認定路線網図 (map of the recognized city and prefectural roads of Sapporo), September 2025'
+  publisher: '札幌市 (Sapporo City), 建設局総務部道路認定課'
+  region: 'Japan, Hokkaido, Sapporo'
+  kind:
+  - road_attribute
+  landing_url: https://ckan.pf-sapporo.jp/dataset/sapporo_authorized_road
+  data_url: https://ckan.pf-sapporo.jp/dataset/adc9a088-5f4b-47c8-ae98-136d9555d642/resource/7baa220e-f0e0-4a80-a39d-dd6119e3394c/download/sapporoauthorizedroad202509.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://ckan.pf-sapporo.jp/dataset/sapporo_authorized_road
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: '札幌市「札幌市認定路線網図」（2025年9月時点）、CC BY 4.0'
+    share_alike: 'no'
+    other_conditions: >-
+      Link the license and say what was changed. Article 9(3) of the portal's terms makes a user pay for harm from acts that the terms forbid (against the law or the terms, misuse of the service), and article 5(3) leaves claims from a user's own breach to that user;
+      neither is an indemnity without a cap for ordinary use.
+    third_party: 'Article 3 of the terms: data can hold material of others, which the city does not mark. None is named for this data set.'
+    evidence: >-
+      The page of the data set: "ライセンス クリエイティブ・コモンズ 表示 4.0 国際", with a link to https://creativecommons.org/licenses/by/4.0/deed.ja. Terms of the platform (https://data.pf-sapporo.jp/tos/, from 1 June 2024), article 2: the content is licensed under the public license given for each data set.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: by the audit of the search, and again on the page and in the terms before any row was taken'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The city's office that recognizes roads makes the map. The widths are the largest and smallest of the section in the public notice of the road.
+    url: https://www.city.sapporo.jp/kensetsu/doronintei/r030318dourodaicho.html
+    read_on: '2026-12-24'
+  geometry: line
+  fields: '路線区分 (2 prefectural, 3 city), 区コード (ward), 路線番号 (route number), 路線名 (name), 幅員最小 and 幅員最大 (smallest and largest width of the section, m), 供用区分 (not yet open)'
+  size:
+    rows: 21832
+    rows_how: sections with a width that are open and not for walking only, counted in the file's own bytes; the file has 22,335
+    road_km: 6195
+    road_km_by_attribute:
+      width_unspecified_m: 2986
+    road_km_how: measured on the lines with DuckDB and with pyproj, each stretch once. One width is known for 2,986 km, for the rest a smallest and a largest one
+  populated_pct: 100
+  updated: '2025-09-16'
+  cadence: yearly
+  coverage_notes: >-
+    All recognized city roads and 38 sections of prefectural roads; no national roads. Left out are 430 roads for walking and cycling by their name, 22 not yet open, 42 without a width and 12 without a line.
+  quality_notes: >-
+    The width is that of the public notice of the road, most likely the road's land and NOT the roadway: where it says 8.0 m, the survey office's map (jp_mlit_n13_roads) has the class 3 to 5.5 m on 99% of the km. 8.0 m stands on 1,841 of the 2,986 km where both widths are the same,
+    so it may be a standard and not measured. The kind of width is not said, hence width_unspecified_m, where both are the same; both stand in extra (width_from_m, width_to_m). Do not compare them with carriageway_width_m. The edition of November 2023 has the same two widths on 22,229 of 22,335 rows. 27 km have no road of jp_mlit_n13_roads within 25 m.
+  match_notes: A route in pieces has the widths of the whole route on every piece.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: a width for every city road of a city of two million'
+- id: th_chaiyaphum_doh_aadt
+  name: 'Average daily traffic on the highways of the Chaiyaphum district office, 2021 to 2025 (31 survey points)'
+  publisher: Chaiyaphum Provincial Statistical Office, with the Chaiyaphum Highway District of the Department of Highways
+  region: 'Thailand, Chaiyaphum'
+  kind:
+  - traffic_volume
+  landing_url: https://chaiyaphum.gdcatalog.go.th/dataset/nso_traffic
+  data_url: https://chaiyaphum.gdcatalog.go.th/dataset/65a01015-c490-40ff-acb2-373784ab93a5/resource/182e5774-cf7f-456c-a638-17353b7b3c27/download/pcu-traffic-update.csv
+  format: CSV, XLSX
+  license:
+    name: Open Data Common (class G0 of the Thai government data catalogue)
+    spdx: LicenseRef-TH-GDCatalog-G0
+    url: https://standard.dga.or.th/wp-content/uploads/2023/11/ประกาศ-มสพร.-1-2566.pdf
+    dataset_terms_url: https://chaiyaphum.gdcatalog.go.th/dataset/nso_traffic
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: 'Chaiyaphum Provincial Statistical Office and Department of Highways, Thailand (credit not required)'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: >-
+      The record of the data set: "สัญญาอนุญาตให้ใช้ข้อมูล: Open Data Common" [EN: license for the use of the data]. What that means stands in standard มสพร. 1-2566 of the Digital Government Development Agency, table 1, printed p. 25-26:
+      "G0 Open Data Common อนุญาตให้ผู้อื่นสามารถนำผลงานไปใช้ ทำซ้ำ แจกจ่าย หรือดัดแปลงงานนั้นได้ โดยไม่มีข้อจำกัด" [EN: permits others to use, reproduce, distribute or modify the work, without restriction]; its second table answers commercial use with
+      yes and credit with not required. Against: the province's portal does not link to the definition, and the standard is a recommendation to agencies, as for th_drr_aadt. It is not the Open Data Commons license.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: by the audit of the search, and again on the record and in the PDF of the standard before the conversion'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The highway district's survey points on its own roads; the statistical office passes the table on.
+    url: https://chaiyaphum.gdcatalog.go.th/dataset/nso_traffic
+    read_on: '2026-12-24'
+  geometry: none; road number, control section and kilometer
+  fields: 'Road_Code, Control_Section, Survey_Point (kilometer), twelve kinds of vehicle, TOTAL, HV_Count (heavy vehicles)'
+  size:
+    rows: 31
+    rows_how: survey points with a total for 2025, counted with csv; the file has 154 rows for five years
+  populated_pct: 100
+  updated: '2026-10-20'
+  cadence: yearly
+  coverage_notes: >-
+    31 points in 24 control sections of 18 national roads, all in the province.
+  quality_notes: >-
+    All 154 totals are the sum of the twelve classes, so vehicles and not passenger car units, although the file's name says pcu; motorcycles and bicycles are in the total. The number of days counted and whether both directions are in it are not said. Some points jump from year to year: on road 201 one had 21,139, 48,919, 27,165 and 17,397 in 2022 to 2025.
+  match_notes: Road number and control section are those of the Department of Highways; the kilometer of the point needs a line with kilometer posts, which we do not hold.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: 31 points, but new and yearly'
+- id: th_samut_prakan_highway_lanes
+  name: 'เส้นทางคมนาคม (highways of the Samut Prakan district office with lanes), BE 2567 (2024)'
+  publisher: แขวงทางหลวงสมุทรปราการ (Samut Prakan Highway District, Department of Highways)
+  region: 'Thailand, Samut Prakan'
+  kind:
+  - road_attribute
+  landing_url: https://samutprakan.gdcatalog.go.th/dataset/dataset_30_04
+  data_url: https://samutprakan.gdcatalog.go.th/dataset/8dbe95b2-38bc-4238-968d-c7185697422c/resource/8e20b89e-a41a-45ad-8d4f-c639d8445ce1/download/-2.csv
+  format: CSV (TIS-620)
+  license:
+    name: Open Data Common (class G0 of the Thai government data catalogue)
+    spdx: LicenseRef-TH-GDCatalog-G0
+    url: https://standard.dga.or.th/wp-content/uploads/2023/11/ประกาศ-มสพร.-1-2566.pdf
+    dataset_terms_url: https://samutprakan.gdcatalog.go.th/dataset/dataset_30_04
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: 'Samut Prakan Highway District, Department of Highways, Thailand (credit not required)'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: >-
+      The record of the data set: "สัญญาอนุญาตให้ใช้ข้อมูล: Open Data Common" [EN: license for the use of the data]. What that means stands in standard มสพร. 1-2566 of the Digital Government Development Agency, table 1, printed p. 25-26:
+      "G0 Open Data Common อนุญาตให้ผู้อื่นสามารถนำผลงานไปใช้ ทำซ้ำ แจกจ่าย หรือดัดแปลงงานนั้นได้ โดยไม่มีข้อจำกัด" [EN: permits others to use, reproduce, distribute or modify the work, without restriction]; its second table answers commercial use with
+      yes and credit with not required. Against: the province's portal does not link to the definition, and the standard is a recommendation to agencies, as for th_drr_aadt. It is not the Open Data Commons license.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: by the audit of the search, and again on the record and in the PDF of the standard before the conversion'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The record names the department's own road network information system as the source (ระบบสารสนเทศโครงข่ายทางหลวง).
+    url: https://samutprakan.gdcatalog.go.th/dataset/dataset_30_04
+    read_on: '2026-12-24'
+  geometry: none; road number, control section and kilometer posts
+  fields: 'หมายเลขทางหลวง (road), หมายเลขควบคุม (control section), กม. (posts), จำนวนช่องทางจราจร (lanes), ลักษณะทาง (main road, frontage road, ramp, interchange, U-turn bridge), ระยะทางจริง (length, km)'
+  size:
+    rows: 269
+    rows_how: rows of the file, counted with csv; 188 are the main road
+    road_km: 203
+    road_km_how: sum of the lengths that the table gives for the main road; the 81 other rows have the length 0
+  populated_pct: 100
+  updated: '2024'
+  cadence: yearly
+  coverage_notes: >-
+    All national roads of the district office. The page promises the kind of surface too; the file has none.
+  quality_notes: >-
+    The lengths of the 188 main rows equal the difference of their posts. Whether the lanes are those of both directions is not said (flag lanes_directions_not_stated). 11 rows are under construction (ทางก่อสร้าง).
+  match_notes: Road number and control section are those of the Department of Highways.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: one province, no lines'
+- id: th_pattani_highway_surface
+  name: 'โครงสร้างพื้นฐานของถนน แขวงทางหลวงปัตตานี (surface of the highways of the Pattani district office)'
+  publisher: สำนักงานแขวงทางหลวงปัตตานี (Pattani Highway District, Department of Highways)
+  region: 'Thailand, Pattani'
+  kind:
+  - road_attribute
+  landing_url: https://pattani.gdcatalog.go.th/dataset/doh_pt_01
+  data_url: https://pattani.gdcatalog.go.th/dataset/8717f2e1-37ae-4ecc-952f-9a287bba6943/resource/c18e491d-ba81-46dc-b015-31ef2cb87e9e/download/untitled.csv
+  format: CSV, XLSX
+  license:
+    name: Open Data Common (class G0 of the Thai government data catalogue)
+    spdx: LicenseRef-TH-GDCatalog-G0
+    url: https://standard.dga.or.th/wp-content/uploads/2023/11/ประกาศ-มสพร.-1-2566.pdf
+    dataset_terms_url: https://pattani.gdcatalog.go.th/dataset/doh_pt_01
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: 'Pattani Highway District, Department of Highways, Thailand (credit not required)'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: >-
+      The record of the data set: "สัญญาอนุญาตให้ใช้ข้อมูล: Open Data Common" [EN: license for the use of the data]. What that means stands in standard มสพร. 1-2566 of the Digital Government Development Agency, table 1, printed p. 25-26:
+      "G0 Open Data Common อนุญาตให้ผู้อื่นสามารถนำผลงานไปใช้ ทำซ้ำ แจกจ่าย หรือดัดแปลงงานนั้นได้ โดยไม่มีข้อจำกัด" [EN: permits others to use, reproduce, distribute or modify the work, without restriction]; its second table answers commercial use with
+      yes and credit with not required. Against: the province's portal does not link to the definition, and the standard is a recommendation to agencies, as for th_drr_aadt. It is not the Open Data Commons license.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: by the audit of the search, and again on the record and in the PDF of the standard before the conversion'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The district's own survey of road surfaces (สำรวจลักษณะผิวทาง), by its record.
+    url: https://pattani.gdcatalog.go.th/dataset/doh_pt_01
+    read_on: '2026-12-24'
+  geometry: none; control section and kilometer posts
+  fields: 'ทางหลวงหมายเลข (road and control section), ชื่อตอน (name), กม. (posts), km of asphalt, gravel and concrete'
+  size:
+    rows: 39
+    rows_how: sections of the file, counted with csv; 34 have one kind of surface
+    road_km: 357
+    road_km_by_attribute:
+      surface: 263
+    road_km_how: sum of the km that the table gives
+  populated_pct: 87.2
+  updated: '2025-03-31'
+  cadence: yearly
+  coverage_notes: >-
+    All national roads of the district office.
+  quality_notes: >-
+    Where in a mixed section the concrete lies is not said, so five sections have no surface of their own but the km of each kind. No gravel anywhere. ลาดยาง is a bituminous cover of any kind. The table has no date; the one here is that of the record.
+  match_notes: The code is the road number and the four digits of the control section.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: one province, no lines'
+- id: th_pattani_rural_road_surface
+  name: 'โครงสร้างพื้นฐานของถนน แขวงทางหลวงชนบท (surface of the rural roads of the Pattani office)'
+  publisher: แขวงทางหลวงชนบทปัตตานี (Pattani Rural Roads Office, Department of Rural Roads)
+  region: 'Thailand, Pattani'
+  kind:
+  - road_attribute
+  landing_url: https://pattani.gdcatalog.go.th/dataset/pattanidrr
+  data_url: https://pattani.gdcatalog.go.th/dataset/866e620d-e48e-49d0-81b0-91ba34400af1/resource/ef9c380c-2be8-44e2-b78a-a6f79a0301ea/download/.csv
+  format: CSV, XLSX
+  license:
+    name: Open Data Common (class G0 of the Thai government data catalogue)
+    spdx: LicenseRef-TH-GDCatalog-G0
+    url: https://standard.dga.or.th/wp-content/uploads/2023/11/ประกาศ-มสพร.-1-2566.pdf
+    dataset_terms_url: https://pattani.gdcatalog.go.th/dataset/pattanidrr
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: 'Pattani Rural Roads Office, Department of Rural Roads, Thailand (credit not required)'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: >-
+      The record of the data set: "สัญญาอนุญาตให้ใช้ข้อมูล: Open Data Common" [EN: license for the use of the data]. What that means stands in standard มสพร. 1-2566 of the Digital Government Development Agency, table 1, printed p. 25-26:
+      "G0 Open Data Common อนุญาตให้ผู้อื่นสามารถนำผลงานไปใช้ ทำซ้ำ แจกจ่าย หรือดัดแปลงงานนั้นได้ โดยไม่มีข้อจำกัด" [EN: permits others to use, reproduce, distribute or modify the work, without restriction]; its second table answers commercial use with
+      yes and credit with not required. Against: the province's portal does not link to the definition, and the standard is a recommendation to agencies, as for th_drr_aadt. It is not the Open Data Commons license.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: by the audit of the search, and again on the record and in the PDF of the standard before the conversion'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The office's own survey of road surfaces (สำรวจลักษณะผิวทาง), by its record.
+    url: https://pattani.gdcatalog.go.th/dataset/pattanidrr
+    read_on: '2026-12-24'
+  geometry: none; road code and both ends in words
+  fields: 'รหัสสายทาง (code), ชื่อสายทาง (name), อำเภอ (district), km, km of gravel, asphalt and concrete, volume (PCU)'
+  size:
+    rows: 50
+    rows_how: roads of the file, counted with csv; 45 have one kind of surface
+    road_km: 493
+    road_km_by_attribute:
+      surface: 443
+    road_km_how: sum of the km that the table gives
+  populated_pct: 90
+  updated: '2025-03-31'
+  cadence: yearly
+  coverage_notes: >-
+    The 50 roads of the office. The page promises coordinates; the file has none.
+  quality_notes: >-
+    Where on a mixed road each kind lies is not said, so five roads have no surface of their own but the km of each kind. The volume (47 roads) is in passenger car units, mostly a round number and without a year, so it stands in extra as volume_pcu and is not offered as traffic. The table has no date; the one here is that of the record.
+  match_notes: The code (ปน.2001) is that of the Department of Rural Roads, as in th_drr_aadt.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'low: one province, no lines'
+- id: kr_police_expressway_limits
+  name: 'South Korea, expressway sections with a limit of 110 or 120 km/h (orders 2024-10 and 2024-11 of the National Police Agency)'
+  publisher: 경찰청 (National Police Agency of Korea)
+  region: South Korea, expressways
+  kind:
+  - speed_limit
+  landing_url: https://www.law.go.kr/admRulLsInfoR.do?admRulSeq=2100000252696
+  data_url: https://www.law.go.kr/admRulLsInfoR.do?admRulSeq=2100000252696
+  format: html
+  license:
+    name: 'No license, but a law: Article 7 of South Korea''s Copyright Act leaves notices, announcements and orders of the state out of copyright'
+    spdx: LicenseRef-KR-Copyright-Act-Art-7
+    url: https://www.law.go.kr/lsLinkProc.do?lsClsCd=L&lsNm=%EC%A0%80%EC%9E%91%EA%B6%8C%EB%B2%95&joNo=000700&mode=11
+    dataset_terms_url: https://www.law.go.kr/lsLinkProc.do?lsClsCd=L&lsNm=%EC%A0%80%EC%9E%91%EA%B6%8C%EB%B2%95&joNo=000700&mode=11
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'National Police Agency of Korea, orders 2024-10 and 2024-11 of 2024-12-31 (경찰청고시 제2024-10호, 제2024-11호)'
+    share_alike: 'no'
+    other_conditions: Name the order and its date
+    third_party: None. The text is that of the orders on the state's law portal.
+    evidence: >-
+      Copyright Act, Article 7 (보호받지 못하는 저작물, works that are not protected), no. 2: "국가 또는 지방자치단체의 고시ㆍ공고ㆍ훈령 그 밖에 이와 유사한 것" [EN: notices, announcements, directives and the like of the state or of local governments].
+      Both texts are 경찰청고시, notices of the National Police Agency.
+    read_on: '2026-12-24'
+    how: 'read twice on 2026-12-24: by the audit of the search, and again on the law portal before the table was written down'
+    hold: the law, not a license, allows this. Nothing goes out until the owner has decided
+  origin_of_values:
+    verdict: own
+    said: The agency that sets the limits signs the orders.
+    url: https://www.law.go.kr/admRulLsInfoR.do?admRulSeq=2100000252700
+    read_on: '2026-12-24'
+  geometry: none; road number and the interchanges at both ends
+  fields: road number and name, interchanges and districts at both ends, limit and minimum speed (km/h), limit of heavy vehicles
+  size: '26 rows for 13 sections: 13 for cars and all others (12 with 110 km/h, one with 120), 13 for heavy vehicles with 90 km/h. The orders give no lengths'
+  populated_pct: 100
+  updated: '2024-12-31'
+  cadence: null
+  coverage_notes: >-
+    Expressways 1, 15, 25, 30 (two sections), 35, 37, 45, 55, 151, 29 and 17 with 110 km/h, and 29 between Namanseong and Yongin with 120 km/h. All other expressways follow the general limit of the Road Traffic Act, which is not here.
+  quality_notes: >-
+    Written down by hand and read a second time by a program over the same pages; all 13 sections, limits and minimum speeds agree. Both orders say that a limit on a safety sign prevails, so a stretch inside a section can be lower. Three roads (25, 35, 37)
+    are named whole, with only their first and last district. Later orders were looked for on the law portal, where these two stand as in force.
+    The publisher does not say whether a limit holds for one or both directions.
+  match_notes: Names of interchanges in Korean. No line was guessed, and Korea's road lines are on hold (kr_standard_node_link).
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'medium: the only official limits by road found for South Korea that may be passed on'

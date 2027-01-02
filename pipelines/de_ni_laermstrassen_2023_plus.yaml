@@ -1,0 +1,57 @@
+# Germany, Lower Saxony, roads of the extended noise maps of 2023: main roads again, and city and smaller roads with less traffic. The main roads of 2022 are in
+# de_uba_hauptverkehrsstrassen_2022 with the same values.
+#
+# On 4,067 motorway rows, 226.8 km, the volume is 5 to 20% of the count of 2021 on the nearest stretch of the same motorway, and on 1,843 of them, 86 km, it is a tenth of another value of the same motorway to the
+# unit. The layer has no field that says what a line is. Our reading, not the publisher's: ramps, for which the noise model takes a tenth of the motorway. As the volume of a motorway they cannot be right, so they
+# have the flag source_error_likely; the values are unchanged.
+id: de_ni_laermstrassen_2023_plus
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    traffic: {url: "https://www.umweltkarten-niedersachsen.de/arcgis/rest/services/GAV_wms/MapServer/70"}
+
+licence_evidence:                         # the publisher's metadata record in the national catalogue
+  metadata.xml: {url: "https://gdk.gdi-de.org/gdi-de/srv/ger/csw?service=CSW&version=2.0.2&request=GetRecordById&elementSetName=full&outputSchema=http://www.isotc211.org/2005/gmd&id=F54EC588-2B13-4FB3-890D-8DDCDCDA1A3E", says: ['https://www.govdata.de/dl-de/by-2-0', '2023 (PLUS)']}
+
+read: >-
+  with r as (select unnest(f.properties), ST_GeomFromGeoJSON(f.geometry) as line from (select unnest(features) as f from read_json('{dir}/traffic.*.json.gz', maximum_object_size=100000000))),
+  counted as (select replace(strbez, ' ', '') as road, dtv21, geom from ST_Read('/vsizip/{dir}/../../de_ni_svz_2021/DE-NI/svz_2021.zip/svz_zaehlst-bereiche_2021.shp') where strkl = 'A' and dtv21 > 0),
+  near as (select a.OBJECTID as id, arg_min(c.dtv21, ST_Distance(a.middle, c.geom)) as count_beside
+    from (select OBJECTID, replace(strbez, ' ', '') as road, ST_Centroid(ST_Transform(line, 'EPSG:4326', 'EPSG:25832')) as middle from r where strkl = 'A') a join counted c using (road) group by 1)
+  select r.*, count_beside, coalesce(dtv_ber >= 0.05 * count_beside and dtv_ber < 0.2 * count_beside, false) as too_low from r left join near on near.id = r.OBJECTID
+
+columns:
+  source_record_id: OBJECTID
+  road_ref: nullif(trim(strbez), '')
+  route_id: nullif(trim(strbez), '')
+  direction: "'unknown'"
+  functional_class_original: strkl        # A motorway, B federal, L state, K county, G municipal road
+  year: "2023"
+  geometry: line
+
+tables:
+  traffic:
+    where: dtv_ber > 0
+    unit: vehicles/day
+    value: round(dtv_ber)::int::varchar
+    # Input of the noise calculation; not said how each value was made, so the basis is `unknown`. On motorways and federal roads 78 percent of the census's stations have exactly its value
+    # for 2019, which BASt calculated from the count of 2015 for the noise mapping: so most of those are probably such estimates.
+    basis: "'unknown'"
+    valid_range: [1, 300000]
+    flags:
+      source_error_likely: too_low        # a fifth or less of what was counted on the same motorway beside it
+
+areas: {DE-NI: }
+
+expected:                                 # the server's own count of `dtv_ber > 0` on 2026-12-22
+  traffic: {rows: select 24670}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://www.umweltkarten-niedersachsen.de/arcgis/rest/services/GAV_wms/MapServer/70/query", params: {where: "objectid in ({ids})", outFields: "*", outSR: 4326, f: geojson}}
+  sql: >-
+    select f.properties.objectid::varchar, round(f.properties.dtv_ber)::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

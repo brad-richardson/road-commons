@@ -1,0 +1,75 @@
+# Germany, Thuringia, road traffic census of 2015: motorways, federal roads and state roads. The federal roads are also in de_bast_svz_2021, which is newer.
+id: de_th_svz_2015
+
+fetch:
+  method: file
+  files:
+    volumes.gml: "https://www.geoproxy.geoportal-th.de/geoproxy/services/STRNETZ_SVZ_wfs?SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=tlbv:SVZ2015_VMenge"
+    lines.gml: "https://www.geoproxy.geoportal-th.de/geoproxy/services/STRNETZ_SVZ_wfs?SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=tlbv:SVZ2015_ZstBer"
+
+licence_evidence:                         # the service's own description
+  capabilities.xml: {url: "https://www.geoproxy.geoportal-th.de/geoproxy/services/STRNETZ_SVZ_wfs?SERVICE=WFS&VERSION=1.1.0&REQUEST=GetCapabilities", says: ['Creative Commons BY 4.0', 'tlbv:SVZ2015_VMenge', '© GDI-Th']}
+
+# The volumes come as coloured bands beside the road; the lines have no volume. They are joined by the number of the counting station, which has one volume
+# everywhere, and where the band has another number, by the section (nodes and stations). Where both work they agree. 110 lines have no band.
+# 111 lines come two or three times, for two counting stations: one row is kept if the volume is the same (97), both if not (14 lines, 24 km).
+read: >-
+  with v as (select *, concat_ws('/', coalesce(von_nk, ''), coalesce(von_np, ''), coalesce(nach_nk, ''), coalesce(nach_np, ''), von_stat, bis_stat) as section from ST_Read('{dir}/volumes.gml', open_options=['WRITE_GFS=NO'])),
+  l as (select *, concat_ws('/', coalesce(von_nk, ''), coalesce(von_np, ''), coalesce(nach_nk, ''), coalesce(nach_np, ''), von_stat, bis_stat) as section from ST_Read('{dir}/lines.gml', open_options=['WRITE_GFS=NO'])),
+  by_station as (select zst_nr, the_one(dtv_kfz) as kfz, the_one(dtv_sv) as sv, the_one(zaehlart) as kind from v group by zst_nr),
+  by_section as (select section, arg_min(zst_nr, (zaehlart, zst_nr)) as zst_nr, the_one(dtv_kfz) as kfz, the_one(dtv_sv) as sv, min(zaehlart) as kind from v group by section having count(distinct dtv_kfz) = 1)
+  select l.gml_id, l.str_name, l.str_klasse, l.charakter, l.section, l.von_nk, l.nach_nk, l.von_stat, l.bis_stat, coalesce(a.zst_nr, b.zst_nr) as station, coalesce(a.kfz, b.kfz) as kfz,
+  coalesce(a.sv, b.sv) as sv, coalesce(a.kind, b.kind) as kind, if(a.zst_nr is null, 'section', 'station') as joined_by, ST_Transform(l.geom::geometry, 'EPSG:25832', 'EPSG:4326') as line
+  from l left join by_station a using (zst_nr) left join by_section b on b.section = l.section
+  qualify row_number() over (partition by l.geom, coalesce(a.kfz, b.kfz) order by joined_by desc, l.gml_id) = 1
+
+columns:
+  source_record_id: gml_id
+  road_ref: str_name
+  route_id: concat_ws('-', von_nk, nach_nk)          # network nodes
+  route_from: von_stat                    # metres from the first node
+  route_to: bis_stat
+  # Definition of the count program, the national road traffic count (SVZ): "DTV durchschnittliche tägliche Verkehrsstärke aller Tage des Jahres in beiden Fahrtrichtungen [Fz/24 h]"
+  # (BASt, Verkehrstechnik V 326, page 10 of the text, 11 of the file, https://bast.opus.hbz-nrw.de/frontdoor/deliver/index/docId/2352/file/V326.pdf); the same in V 327, page 12 of the file. The state itself does not repeat it.
+  direction: "'both'"
+  functional_class_original: str_klasse   # A motorway, B federal, L state, K county
+  year: "2015"
+  geometry: line
+
+extra:
+  station: station::varchar             # without the schema of the service, which is not asked for, GDAL takes these for numbers
+  joined_by: joined_by
+
+tables:
+  traffic:
+    where: kfz > 0
+    unit: vehicles/day
+    value: kfz::int::varchar
+    basis: "'unknown'"                    # a census, but the codes for the kind of count (A, B, D, O, S) are not explained
+    valid_range: [1, 300000]
+    extra:
+      count_kind_original: kind
+      aadt_heavy: sv::int
+
+areas: {DE-TH: }
+
+expected:                                 # stations and sections matched on the text of the two files, not with GDAL
+  traffic:
+    rows: >-
+      with t as (select filename, unnest(regexp_extract_all(content, '(?s)<tlbv:SVZ2015_(?:VMenge|ZstBer) .*?</tlbv:SVZ2015_(?:VMenge|ZstBer)>')) as x from read_text(['{dir}/volumes.gml', '{dir}/lines.gml'])),
+      r as (select filename like '%volumes%' as band, regexp_extract(x, '<tlbv:zst_nr>([^<]*)', 1) as z, regexp_extract(x, '<tlbv:dtv_kfz>([^<]*)', 1) as d, concat_ws('/', regexp_extract(x, '<tlbv:von_nk>([^<]*)', 1), regexp_extract(x, '<tlbv:von_np>([^<]*)', 1),
+      regexp_extract(x, '<tlbv:nach_nk>([^<]*)', 1), regexp_extract(x, '<tlbv:nach_np>([^<]*)', 1), regexp_extract(x, '<tlbv:von_stat>([^<]*)', 1), regexp_extract(x, '<tlbv:bis_stat>([^<]*)', 1)) as s, regexp_extract(x, '<gml:posList[^>]*>([^<]*)', 1) as g from t),
+      z as (select z, any_value(d) as d from r where band group by z), s as (select s, any_value(d) as d from r where band group by s having count(distinct d) = 1)
+      select count(distinct (g, coalesce(z.d, s.d))) from r left join z using (z) left join s using (s) where not band and coalesce(z.d, s.d) is not null
+
+sample:
+  against: the same two layers in another format (GML 3.2.1) from the same service; the volume from the layer of counting stations where it has the station
+  max_offset_m: 0.5
+  requests:
+    volumes: {url: "https://www.geoproxy.geoportal-th.de/geoproxy/services/STRNETZ_SVZ_wfs", params: {SERVICE: WFS, VERSION: 1.1.0, REQUEST: GetFeature, TYPENAME: "tlbv:SVZ2015_VMenge", OUTPUTFORMAT: "text/xml; subtype=gml/3.2.1"}}
+    lines: {url: "https://www.geoproxy.geoportal-th.de/geoproxy/services/STRNETZ_SVZ_wfs", params: {SERVICE: WFS, VERSION: 1.1.0, REQUEST: GetFeature, TYPENAME: "tlbv:SVZ2015_ZstBer", OUTPUTFORMAT: "text/xml; subtype=gml/3.2.1"}}
+    stations: {url: "https://www.geoproxy.geoportal-th.de/geoproxy/services/STRNETZ_SVZ_wfs", params: {SERVICE: WFS, VERSION: 1.1.0, REQUEST: GetFeature, TYPENAME: "tlbv:SVZ2015_Zst"}}
+  sql: >-
+    with s as (select zst_nr, any_value(dtv_kfz) as d from ST_Read('{stations}') group by 1), v as (select * from ST_Read('{volumes}'))
+    select l.gml_id, coalesce(s.d, (select any_value(dtv_kfz) from v where v.zst_nr = l.zst_nr), (select any_value(dtv_kfz) from v where (v.von_nk, v.nach_nk, v.von_stat, v.bis_stat) = (l.von_nk, l.nach_nk, l.von_stat, l.bis_stat)))::int::varchar,
+    ST_Transform(l.geom::geometry, 'EPSG:25832', 'EPSG:4326') from ST_Read('{lines}') l left join s using (zst_nr)

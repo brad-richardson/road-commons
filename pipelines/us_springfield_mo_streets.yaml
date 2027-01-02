@@ -1,0 +1,65 @@
+# Streets of Springfield and Greene County, Missouri, with parts of Dallas, Polk, Webster, Christian and Lawrence County.
+# SPEED has no definition, so the basis is unknown. Railways carry 9 mph and are left out. Most lines without a class have 30 mph: these
+# are flagged as a default. The layer does not name counties.
+id: us_springfield_mo_streets
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://maps.springfieldmo.gov/arcgis/rest/services/Maps/OpenData/MapServer/1
+      columns: CLASS,Subclassification,PRE_DIR,STREET_NAM,STREET_TYP,SPEED,L_CITY,R_CITY
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/1dbe0e9966c843368880c99581325a2c?f=json", says: ['https://www.springfieldmo.gov/disclaimer']}
+  disclaimer.html: {url: "https://www.springfieldmo.gov/disclaimer", says: ['open data systems must include the following disclaimer on the website, software application or other means of distributing this information']}
+
+# `one_value` marks the most common limit of a road class (20 km or more), when it stands on at least 90% of the km that have a limit:
+# probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, CLASS VARCHAR, Subclassification VARCHAR, PRE_DIR VARCHAR, STREET_NAM VARCHAR, STREET_TYP VARCHAR, SPEED DOUBLE, L_CITY VARCHAR, R_CITY VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim("CLASS"), '') as road_class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where SPEED > 0 and "CLASS" is distinct from 'RAILROAD'),
+  shares as (select *, sum(m) over (partition by road_class) as class_m, sum(m) over (partition by road_class, SPEED) as class_value_m from used)
+  select *, (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(concat_ws(' ', nullif(trim(PRE_DIR), ''), nullif(trim(STREET_NAM), ''), nullif(trim(STREET_TYP), '')), '')
+  functional_class_original: road_class
+  geometry: line
+
+extra:
+  subclass: nullif(trim(Subclassification), '')
+  city_left: nullif(trim(L_CITY), '')
+  city_right: nullif(trim(R_CITY), '')
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when SPEED = floor(SPEED) then SPEED::int::varchar else SPEED::varchar end"
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-MO: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 31525}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://maps.springfieldmo.gov/arcgis/rest/services/Maps/OpenData/MapServer/1/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPEED", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SPEED::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SPEED DOUBLE))[]'}))

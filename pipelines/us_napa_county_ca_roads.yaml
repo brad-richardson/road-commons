@@ -1,0 +1,70 @@
+# Roads of Napa County, California, from its address centerlines.
+# speedlimit has no definition, so the basis is unknown. cadspeedlimit, a dispatch speed, is not fetched.
+id: us_napa_county_ca_roads
+
+fetch:
+  method: arcgis
+  page_rows: 500
+  layers:
+    roads:
+      url: https://services1.arcgis.com/Ko5rxt00spOfjMqj/arcgis/rest/services/Road_Centerlines1/FeatureServer/0
+      columns: fullname,roadclass,onewaydir,speedlimit,functionalclass,lanes,owned_by,status
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/672af75a8edb4f3288efd41f092e3aae?f=json", says: ['Public Domain Dedication and License version v1.0']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(objectid BIGINT, fullname VARCHAR, roadclass VARCHAR, onewaydir VARCHAR, speedlimit DOUBLE, functionalclass VARCHAR, lanes VARCHAR, owned_by VARCHAR, status VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, 'Napa County' as county_name, nullif(trim(roadclass), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where speedlimit > 0),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, speedlimit) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, speedlimit) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: objectid::varchar
+  county: county_name
+  road_name: nullif(trim(fullname), '')
+  direction: "case trim(onewaydir) when 'From-To' then 'forward' when 'To-From' then 'backward' else 'unknown' end"
+  road_type: "case when trim(onewaydir) in ('From-To', 'To-From') then 'one_way' end"
+  functional_class_original: class
+  geometry: line
+
+extra:
+  functional_class: nullif(trim(functionalclass), '')
+  lanes: nullif(trim(lanes), '')
+  owner: nullif(trim(owned_by), '')
+  status: nullif(trim(status), '')
+
+flags:
+  suspected_class_default: one_value
+  restricted: coalesce(class = 'Recreation' or upper(fullname) like '%VINE TRAIL%', false)     # Napa River Trail and Napa Valley Vine Trail, paths for walking and cycling: 24 rows with 5 mph
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when speedlimit = floor(speedlimit) then speedlimit::int::varchar else speedlimit::varchar end"
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-CA: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 8505}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services1.arcgis.com/Ko5rxt00spOfjMqj/arcgis/rest/services/Road_Centerlines1/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,speedlimit", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.objectid::bigint::varchar, f.properties.speedlimit::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(objectid DOUBLE, speedlimit DOUBLE))[]'}))

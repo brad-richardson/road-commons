@@ -1,0 +1,1626 @@
+# Latin America and the Caribbean, second search, 2026-12-22. What was searched, also without a result: handback/archive/searched_2026-12-22/.
+- id: br_sp_der_vdm_sections
+  name: DER-SP daily mean volume by road section (Contagem Volumétrica Classificatória)
+  publisher: DER-SP
+  region: Sao Paulo state roads, run by DER and by concessionaires
+  kind:
+  - traffic_volume
+  landing_url: https://dadosabertos.sp.gov.br/dataset/contagem-volumetrica-classificatoria
+  data_url: http://200.144.30.103:8081/vdm/Page/Index.aspx
+  format: html table, one page per year (ASP.NET form post)
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://dadosabertos.sp.gov.br/dataset/contagem-volumetrica-classificatoria
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Departamento de Estradas de Rodagem - DER
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed
+    third_party: null
+    evidence: 'CKAN record contagem-volumetrica-classificatoria on dadosabertos.sp.gov.br, read 2026-12-22: "Creative Commons Attribution 4.0". The record''s only resource is a link to the DER-SP site on a bare IP address.
+      That site shows no licence text of its own.'
+    read_on: '2026-12-23'
+    how: read twice on the state's own portal
+    hold: 'closed to scripts: robots.txt of the server with the table answers 500 (2026-12-23), so no program may ask it. A person can open the page in a browser and save the table of each year; the licence itself is open'
+  geometry: linear_ref
+  fields: road, municipality, section number, km from, km to, length, equipment code, peak hour and count, direction, cars, commercial, motorcycles, total per direction, two-way VDM, growth in per cent
+  size: 'Measured on the 2024 page: 262 sections, 3,954 km (sum of Extensão), all with a two-way volume. 2026 page (part year): 305 sections, 304 with a volume, 4,482 km'
+  populated_pct: 100
+  updated: 2024 full year ("31/12/2024 às 23:59:59"); 2026 running
+  cadence: yearly, choices from 2013 to 2026
+  coverage_notes: '68 roads. 2024: 2,851 km from concession speed cameras (RAC), 1,103 km from DER counters (ATD).'
+  quality_notes: COUNTED. In 2024, 86 sections (1,145 km) have a counter in one direction only, and the "two-way" figure there is the sum of the one direction, so it is too low. Median 7,637 a day, 2 sections under 100. Page
+    legend says part of the data is historical or still in development.
+  match_notes: Road and km only; needs the DER-SP road lines. The shapefile already used (br_dersp_vdm) has 69 sections, 546 km. Overlap with it and with br_artesp_daily_volume not checked.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded the 2024 and 2026 pages and parsed them
+  priority: 'high: open, 7 times the km of the known shapefile'
+- id: br_antt_toll_plaza_volume
+  name: ANTT vehicles through toll plazas (Volume de Tráfego nas Praças de Pedágio)
+  publisher: ANTT
+  region: Federal concession highways
+  kind:
+  - traffic_volume
+  landing_url: https://dados.antt.gov.br/dataset/volume-trafego-praca-pedagio
+  data_url: https://dados.antt.gov.br/dataset/5bf70ec3-b24e-4f73-99a0-78b200f5e915/resource/b475d3ac-e804-4ca3-94f7-106bbd40d2b5/download/volume-trafego-praca-pedagio-2026_mensal_consolidado.csv
+  format: csv, json
+  license:
+    name: Creative Commons Attribution (no version given)
+    spdx: LicenseRef-CC-BY-unversioned
+    url: http://www.opendefinition.org/licenses/cc-by
+    dataset_terms_url: https://dados.antt.gov.br/dataset/volume-trafego-praca-pedagio
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: ANTT
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed
+    third_party: null
+    evidence: 'CKAN record volume-trafego-praca-pedagio, read 2026-12-22: "Creative Commons Atribuição". The plaza table praca-de-pedagio has the same licence. No version is given.'
+    read_on: '2026-12-22'
+    how: read twice in the publisher's record, 2026-12-22
+  geometry: point
+  fields: 'operator, month, direction, plaza, payment type, axle class, vehicle type, volume; plaza table: road, state, km, latitude, longitude, status'
+  size: 'Measured: 2026 monthly file 115,393 rows, 284 plaza names of 34 operators, all with a volume; plaza table 289 rows, all with coordinates; 271 of 284 join by operator and name'
+  populated_pct: 100
+  updated: 2026-08 (last month in the file); record changed 2026-12-17
+  cadence: yearly files from 2010, daily and monthly
+  coverage_notes: 'Plazas on federal concessions. States with most plazas: SP 73, PR 50, MG 47, GO 32, RJ 25.'
+  quality_notes: 'COUNTED tolled vehicles for the month, not a daily mean: divide by days. Some plazas toll one direction only, and some free-flow gantries are separate names, so sum with care.'
+  match_notes: Coordinates in the plaza table; join on operator and plaza name. 13 names (CONCEBRA, EPR Paraná free flow) need a manual match.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded the 2026 monthly file and the plaza table
+  priority: 'high: open and complete'
+- id: br_sp_saopaulo_cet_camera_limits
+  name: São Paulo city, places with speed cameras and their limit (CET)
+  publisher: Companhia de Engenharia de Tráfego (CET), Prefeitura de São Paulo
+  region: São Paulo city
+  kind:
+  - speed_limit
+  landing_url: https://dados.prefeitura.sp.gov.br/dataset/fiscalizacao-eletronica-do-transito
+  data_url: null
+  format: csv, by hand in a browser
+  license:
+    name: CC BY (no version named)
+    spdx: LicenseRef-CC-BY-unversioned
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://dados.prefeitura.sp.gov.br/dataset/fiscalizacao-eletronica-do-transito
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Companhia de Engenharia de Tráfego (CET), Prefeitura de São Paulo
+    share_alike: 'no'
+    other_conditions: indicate if changes were made; link to the licence; no suggestion of endorsement
+    third_party: null
+    evidence: '"Licença: Creative Commons Atribuição" on the page of the data set, with no version and no link to one.'
+    read_on: '2026-12-23'
+    how: read on the publisher's page of this data set, by a person in a browser
+    hold: the page says "Creative Commons Atribuição" without a version, so we do not know which text holds
+  origin_of_values:
+    verdict: own
+    said: The city's traffic company lists its own cameras.
+    url: https://dados.prefeitura.sp.gov.br/dataset/fiscalizacao-eletronica-do-transito
+    read_on: '2026-12-23'
+  geometry: point
+  fields: CÓDIGO LOCAL, ATIVAÇÃO, DESATIVAÇÃO, DESCRIÇÃO DO LOCAL, LATITUDE, LONGITUDE, FAIXAS, VELOCIDADE
+  size:
+    rows: 2074
+    rows_how: rows of the file; 879 have no end date
+    km: null
+  populated_pct: 100
+  updated: '2026-11-26'
+  cadence: twice a year
+  coverage_notes: Streets with a fixed camera; 879 places at work in November 2026.
+  quality_notes: 79 of the 879 have several limits, such as 90/60, which the dictionary does not explain; they get no number.
+  match_notes: Points with coordinates in degrees; the direction is only in the text of the address.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: posted limits, points only'
+- id: br_mg_der_vmdat
+  name: DER-MG daily mean volume by road section (VMDAT 2026)
+  publisher: DER-MG / Observatório da Infraestrutura
+  region: Minas Gerais, state and federal roads
+  kind:
+  - traffic_volume
+  landing_url: https://observatorio.infraestrutura.mg.gov.br/portal/home/item.html?id=171d64753f8b4c158877a10b50486dd5
+  data_url: https://observatorio.infraestrutura.mg.gov.br/server/rest/services/Hosted/Vmdat_2026/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: Not stated on the layer; "restricted use" on the public app
+    spdx: null
+    url: null
+    dataset_terms_url: https://observatorio.infraestrutura.mg.gov.br/portal/sharing/rest/content/items/bc9459a141d3412a948b5b8aef7d0272?f=json
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: DER-MG
+    share_alike: unclear
+    other_conditions: Ask DER-MG. The app that shows this data says its use is restricted.
+    third_party: null
+    evidence: 'Layer item 171d64753f8b4c158877a10b50486dd5: licence field empty. App "VMDAT - Tráfego de Veículos" (item bc9459a141d3412a948b5b8aef7d0272), read 2026-12-22: "Informação de uso restrito DER-MG". dados.mg.gov.br
+      says its data are "livre para qualquer finalidade ou atividade", but these layers are not on that portal. State decree 48.383 of 18 March 2022, art. 22 (https://www.almg.gov.br/legislacao-mineira/texto/DEC/48383/2022/, read
+      2026-12-24): "Os dados disponibilizados pelos prestadores de serviços públicos e qualquer informação de transparência ativa são de livre utilização pela sociedade". That is general and names no data set.'
+    read_on: '2026-12-22'
+    how: publisher's own server or portal
+  geometry: line
+  fields: section code, km length, jurisdiction, cars, buses, light/medium/heavy trucks, vmdat, fonte_do_dado, ano 202602
+  size: 'Measured: 3,647 lines; 3,155 with vmdat > 0, 37,605 km (kmext), 37,358 km by geometry'
+  populated_pct: 86.5
+  updated: 2026-02
+  cadence: new count round in 2026
+  coverage_notes: State roads 12,376 km, links 7,164, state coincident 6,197, federal 9,860, accesses 1,977.
+  quality_notes: 'By fonte_do_dado: count programme PECT 26,826 km (COUNTED), Macrossimulação 9,790 km (MODELLED), Estimativa 990 km (estimated). Coincident sections can overlap.'
+  match_notes: Lines with section code.
+  checked:
+    'on': '2026-12-22'
+    how: server statistics and geometry
+  priority: highest by km, but the licence blocks it
+- id: br_mg_der_radar_limits
+  name: DER-MG speed cameras with limit
+  publisher: DER-MG
+  region: Minas Gerais state roads
+  kind:
+  - speed_limit
+  landing_url: https://observatorio.infraestrutura.mg.gov.br/server/rest/services/00_PUBLICACOES/radares/FeatureServer
+  data_url: https://observatorio.infraestrutura.mg.gov.br/server/rest/services/00_PUBLICACOES/radares/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: Not stated
+    spdx: null
+    url: null
+    dataset_terms_url: null
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: DER-MG
+    share_alike: unclear
+    other_conditions: Same publisher as br_mg_der_vmdat; ask together.
+    third_party: null
+    evidence: Item credits DER-MG; licence field empty, read 2026-12-22.
+    read_on: '2026-12-22'
+    how: publisher's own server or portal
+  geometry: point
+  fields: limit in km/h
+  size: 'Measured: 537 points, 536 with a readable limit'
+  populated_pct: 99.8
+  updated: null
+  cadence: null
+  coverage_notes: Camera sites on state roads.
+  quality_notes: '60: 401, 40: 102, 110/80: 12, 80: 12, 50: 5, 60/40: 4.'
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: server statistics
+  priority: 'low: small, licence silent'
+- id: br_pr_curitiba_speed_limits
+  name: Curitiba street sections with speed limit (tra_velocidade_max)
+  publisher: IPPUC / Prefeitura de Curitiba
+  region: Curitiba
+  kind:
+  - speed_limit
+  landing_url: https://geocuritiba.ippuc.org.br/
+  data_url: https://geocuritiba.ippuc.org.br/server/rest/services/GeoCuritiba/Publico_Interno_GeoCuritiba_BaseCartografica_para_BC/MapServer/76
+  format: ArcGIS REST
+  license:
+    name: Not stated
+    spdx: null
+    url: null
+    dataset_terms_url: https://dadosabertos.curitiba.pr.gov.br/informacoes/regrasutilizacao/5
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: IPPUC
+    share_alike: unclear
+    other_conditions: No licence on the layer. Ask IPPUC ([address held back]) whether the city open data rules cover it.
+    third_party: null
+    evidence: 'Item 14244c3af7be4c5cab31502dce2dffee: licenceInfo null, read 2026-12-22. The city open data portal (CC BY 4.0) says its data are "livre para qualquer finalidade" but covers only data on that portal; this layer
+      was not found there. Those rules also hold an indemnity-like clause.'
+    read_on: '2026-12-22'
+    how: publisher's own server or portal
+  geometry: line
+  fields: street name, class, tra_velocidade_max ("Trânsito - Velocidade Máxima")
+  size: 'Measured: 54,510 lines; 54,487 with a value, about 5,005 km (server length, UTM metres)'
+  populated_pct: 99.9
+  updated: '2026'
+  cadence: null
+  coverage_notes: Whole city.
+  quality_notes: 'km by value: 40: 3,969; 30: 459; 50: 330; 60: 95; 80: 77; 70: 62; 110: 12. 40 on local streets (3,123 km) looks like a default; on 50 to 80 the values differ by street.'
+  match_notes: Lines with street code.
+  checked:
+    'on': '2026-12-22'
+    how: server statistics
+  priority: high if the licence is cleared
+- id: br_df_der_tmd_ctb_limits
+  name: DER-DF road system with daily traffic and legal limit
+  publisher: DER-DF
+  region: Distrito Federal
+  kind:
+  - traffic_volume
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=af5d315ccbf84923818cf80039015080
+  data_url: https://services7.arcgis.com/mLiYCaoVbEXk2abA/arcgis/rest/services/Rodovias_DER_DF_2023_2024/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: DERGeo terms (custom)
+    spdx: null
+    url: https://www.arcgis.com/home/item.html?id=af5d315ccbf84923818cf80039015080
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=af5d315ccbf84923818cf80039015080
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: DER/DF
+    share_alike: unclear
+    other_conditions: 'No rent or sale of the data, in whole or part; commercial_use: derived works only; sale of the data is banned; Redistribution is not named and sale of the data is banned.'
+    third_party: null
+    evidence: 'Item page read 2026-12-22: "É vedada a locação ou comercialização, parcial ou integral, dos dados contidos no DERGeo. Entretanto, os usuários podem comercializar obras derivadas, desde que citadas as fontes"
+      and "podem ser usados para qualquer propósito, exceto para praticar atos ilícitos". The newer copy Rodovias_2025 (item d6d875b4f6324bd5a72279679b385e9a) has no licence text.'
+    read_on: '2026-12-22'
+    how: publisher's own server or portal
+  geometry: line
+  fields: road, km from/to, section code, TMD (text), Vel_Max (text), ClassCTB
+  size: 'Measured: 506 lines. TMD number in 359 rows, 1,302 km; Vel_Max in 363 rows, 1,304 km (server length)'
+  populated_pct: 71
+  updated: 2024 layer; 2025 copy has TMD in 357 rows, 1,298 km
+  cadence: null
+  coverage_notes: All roads in the district road system that exist.
+  quality_notes: 'Vel_Max follows the road class exactly and is called "Velocidade Máxima CTB" in a sister layer: limits by law for the class, not posted. km by value: 60: 788, 100/90: 404, 80: 68, 110/90: 32. TMD method not
+    stated.'
+  match_notes: Lines with section code. 45 coincident sections in the 2025 copy.
+  checked:
+    'on': '2026-12-22'
+    how: paged the whole layer
+  priority: medium
+- id: br_sp_santoandre_counts
+  name: Santo Andre 24-hour vehicle counts
+  publisher: Prefeitura de Santo André
+  region: Santo André
+  kind:
+  - traffic_volume
+  landing_url: https://sigamapa.santoandre.sp.gov.br/
+  data_url: https://sigamapa.santoandre.sp.gov.br/geoserver/siga/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=siga:SIGA_MUR_CONTAG_VEICULAR&outputFormat=application/json
+  format: WFS
+  license:
+    name: Not stated
+    spdx: null
+    url: null
+    dataset_terms_url: null
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Prefeitura de Santo André
+    share_alike: unclear
+    other_conditions: No licence text; "NONE" in the capabilities is the software default, not a permission.
+    third_party: null
+    evidence: 'WFS capabilities read 2026-12-22: "Fees NONE", "AccessConstraints NONE". Site terms not looked for.'
+    read_on: '2026-12-22'
+    how: publisher's own server or portal
+  geometry: point
+  fields: post, crossing, cars, motorcycles, buses, trucks, bicycles, total, period, month of count, link to spreadsheet
+  size: 'Measured: 639 points, all with a total; 510 different places'
+  populated_pct: 100
+  updated: 2019-12 to 2025-11
+  cadence: counts added over time
+  coverage_notes: City crossings.
+  quality_notes: COUNTED on one day of 24 h. The total is often for a whole crossing, not one street. Median 30,750, max 460,910. A second layer (SIGA_MUR_RADARES) has a limit at 43 of 77 cameras.
+  match_notes: Points at crossings.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded attributes
+  priority: low to medium
+- id: br_go_goinfra_cameras
+  name: GOINFRA speed camera sites with limit
+  publisher: GOINFRA
+  region: Goias state roads
+  kind:
+  - speed_limit
+  landing_url: https://services2.arcgis.com/7dQGISjrwMAayhWe/arcgis/rest/services/Pontos_REV_CEM_CEV/FeatureServer/0
+  data_url: https://services2.arcgis.com/7dQGISjrwMAayhWe/arcgis/rest/services/Pontos_REV_CEM_CEV/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: Not stated
+    spdx: null
+    url: null
+    dataset_terms_url: null
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: GOINFRA
+    share_alike: unclear
+    other_conditions: No licence; ask GOINFRA. Owner account is GestaoDSV, not proven to be the agency.
+    third_party: null
+    evidence: Licence field null on all items of the account, read 2026-12-22.
+    read_on: '2026-12-22'
+    how: publisher's own server or portal
+  geometry: point
+  fields: Velocidade (regulated), Velocida_1 (enforced), status
+  size: 'Measured: 983 points, 980 with a value above 0; 543 existing, 440 planned'
+  populated_pct: 99.7
+  updated: null
+  cadence: null
+  coverage_notes: State roads.
+  quality_notes: 'Regulated: 80: 590, 60: 326, 40: 54, 110: 9, 50: 1. Enforced differs: 40: 526, 60: 315, 80: 127.'
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: server statistics
+  priority: low to medium
+- id: br_rs_caxias_speed_signs
+  name: Caxias do Sul speed limit signs
+  publisher: Prefeitura de Caxias do Sul, SMTTM
+  region: Caxias do Sul
+  kind:
+  - speed_limit
+  landing_url: https://gis.caxias.rs.gov.br/server/rest/services/MapViewerSMTTM/MapServer/96
+  data_url: https://gis.caxias.rs.gov.br/server/rest/services/MapViewerSMTTM/MapServer/96
+  format: ArcGIS REST
+  license:
+    name: Not stated
+    spdx: null
+    url: null
+    dataset_terms_url: null
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Prefeitura de Caxias do Sul
+    share_alike: unclear
+    other_conditions: No licence; ask the city.
+    third_party: null
+    evidence: 'Service iteminfo read 2026-12-22: licenseInfo and accessInformation empty.'
+    read_on: '2026-12-22'
+    how: publisher's own server or portal
+  geometry: point
+  fields: tipo = VELOCIDADE, detalhe = value
+  size: 'Measured: 2,710 speed sign points, 2,710 with a value'
+  populated_pct: 100
+  updated: null
+  cadence: null
+  coverage_notes: 'City. Layer 104 has 605 speed markings on the road (40: 534, 60: 48, 30: 23).'
+  quality_notes: '40: 1,336, 30: 946, 60: 314, 50: 62, 80: 35, 70: 8, 20: 8, 10: 1.'
+  match_notes: Sign points; direction not checked.
+  checked:
+    'on': '2026-12-22'
+    how: server statistics
+  priority: medium if the licence is cleared
+- id: br_sc_sie_bridge_vmda
+  name: Santa Catarina state road bridges with VMDA
+  publisher: SIE Santa Catarina
+  region: Santa Catarina state roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=82e79499ed7b4ef589a02e20e2e0ddf9
+  data_url: https://services3.arcgis.com/S2Zh9mHsC9YBwjGH/arcgis/rest/services/obras_de_arte/FeatureServer/0
+  format: ArcGIS REST
+  license:
+    name: Not stated
+    spdx: null
+    url: null
+    dataset_terms_url: null
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: SIE Santa Catarina
+    share_alike: unclear
+    other_conditions: No licence; ask SIE.
+    third_party: null
+    evidence: 'Item 82e79499ed7b4ef589a02e20e2e0ddf9 (owner gecar-sie): licenceInfo empty, read 2026-12-22.'
+    read_on: '2026-12-22'
+    how: publisher's own server or portal
+  geometry: point
+  fields: vmda, vmdacarga (trucks), vmda_vc1, vmda_vc2
+  size: 'Measured: 482 bridge points with vmda > 0'
+  populated_pct: null
+  updated: item changed 2026-02
+  cadence: null
+  coverage_notes: Bridges only.
+  quality_notes: Bridges on one section share a value (30 rows hold 4,020), so sites are fewer than rows. Year and method not stated.
+  match_notes: Points on the road.
+  checked:
+    'on': '2026-12-22'
+    how: server statistics and full attribute read
+  priority: low
+- id: mx_guanajuato_datos_viales
+  name: Datos Viales 2024, red estatal de carreteras de Guanajuato
+  publisher: Secretaría de Obra Pública, Gobierno del Estado de Guanajuato
+  region: Mexico, Guanajuato, state roads
+  kind:
+  - traffic_volume
+  landing_url: https://obrapublica.guanajuato.gob.mx/
+  data_url: https://obrapublica.guanajuato.gob.mx/docs/4482/Datos_Viales_22_05.pdf
+  format: pdf
+  license:
+    name: 'Terms of the state site: refused'
+    spdx: null
+    url: null
+    dataset_terms_url: https://informacion.guanajuato.gob.mx/aviso-legal
+    redistribute: 'no'
+    commercial_use: 'no'
+    derivatives: 'no'
+    attribution_required: unclear
+    attribution: null
+    share_alike: unclear
+    other_conditions: Written consent of the owner needed
+    third_party: null
+    evidence: 'Legal notice linked from the publisher''s page (it names www.guanajuato.gob.mx), read 2026-12-22: "Los usuarios del Sitio se comprometen a no reproducir, modificar, exhibir, vender, o distribuir el Contenido,
+      ni a usarlo de cualquier otro modo con objeto comercial o público." and "La retransmisión o publicación de cualquier material se encuentra prohibida sin el previo consentimiento escrito del ''Titular''." The PDF has
+      no licence text of its own.'
+    read_on: '2026-12-22'
+    how: publisher's terms page
+  geometry: point
+  fields: 'per station: KM, TDPA (vehicles/day), share by vehicle class, K, VHP, D, Latitud, Longitud, road code and name, region, Sentido, Año'
+  size:
+    rows: 325
+    rows_how: rows read from the text of pages 52-121; equals the 325 points the book names
+    road_km: 2867.85
+    road_km_how: length of the state network as the book gives it (297 sections); the counts are points
+  populated_pct: 100
+  updated: '2024'
+  cadence: yearly; the 2023 edition's address now answers 404
+  coverage_notes: '258 roads. Years: 226 rows 2024, 99 rows 2023.'
+  quality_notes: Short pneumatic counts turned into a yearly figure by the publisher. TDPA 40 to 84,103, median 3,548.
+  match_notes: Has coordinates. 13 of 325 points lie within 0.5 km of a count in mx_sict_datos_viales, 77 within 2 km.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'needs permission: 325 state-road counts, mostly not in the federal book'
+- id: mx_juarez_simatra_tdpa
+  name: SIMATRA, tránsito diario promedio anual, Ciudad Juárez
+  publisher: Instituto Municipal de Investigación y Planeación (IMIP), Ciudad Juárez
+  region: Mexico, Chihuahua, Ciudad Juárez
+  kind:
+  - traffic_volume
+  landing_url: https://sigimip.org.mx/descargas.html
+  data_url: https://sigimip.org.mx/server/rest/services/Simatra/MapServer/0
+  format: arcgis_rest
+  license:
+    name: 'Terms of the download page: unclear'
+    spdx: null
+    url: null
+    dataset_terms_url: https://sigimip.org.mx/descargas.html
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: Instituto Municipal de Investigación y Planeación (IMIP), Ciudad Juárez
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: 'Download page read 2026-12-22: "pone a disposición del público en general una serie de capas de información geoespacial en diferentes formatos para su descarga" and "Al hacer uso de la información se deberán
+      de dar los créditos correspondientes al IMIP como propietario de la fuente de información geoespacial". Redistribution and commercial use are not named; the count layer is on the map service, not in the download list.'
+    read_on: '2026-12-22'
+    how: publisher's download page
+  geometry: point
+  fields: CALLE_, TRAMO_INIC, TRAMO_TERM, TDPA_2006 to TDPA_2030 (vehicles/day, 0 = none)
+  size:
+    rows: 86
+    rows_how: count at the server
+    road_km: null
+    road_km_how: points
+  populated_pct: 100
+  updated: '2026'
+  cadence: null
+  coverage_notes: 'Latest year with a value: 2026 for 30 points, 2025 1, 2024 37, 2023 6, 2022 4, 2020 8.'
+  quality_notes: 'The field TDPA is the sum of all years: do not use it. Yearly values 3,275 to 119,014.'
+  match_notes: EPSG:32613 points with street name and section ends.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: 86 points, licence unclear'
+- id: mx_sict_spot_speeds
+  name: Velocidades de Punto (2024 speeds, book of 2025)
+  publisher: Secretaría de Infraestructura, Comunicaciones y Transportes (SICT), Dirección General de Servicios Técnicos
+  region: Mexico, main roads
+  kind:
+  - observed_speed
+  landing_url: https://micrs.sct.gob.mx/index.php/infraestructura/direccion-general-de-servicios-tecnicos/velocidades-de-punto
+  data_url: https://micrs.sct.gob.mx/images/DireccionesGrales/DGST/Velocidades_de_punto/Vel-DV2025.pdf
+  format: pdf
+  license:
+    name: No licence text found
+    spdx: null
+    url: null
+    dataset_terms_url: https://micrs.sct.gob.mx/index.php/infraestructura/direccion-general-de-servicios-tecnicos/velocidades-de-punto
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: null
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: 'Publication page read 2026-12-22: no licence, terms or copyright text. The start and other parts of the PDF that were read have none either; the whole PDF was not read.'
+    read_on: '2026-12-22'
+    how: publisher's page
+  geometry: point
+  fields: 'per station: LUGAR, KM, TE, SC, TDP, mean, P85 and P98 speed (km/h) for cars, buses and trucks, Latitud, Longitud, CLAVE, RUTA, year'
+  size:
+    rows: null
+    rows_how: 'not checked: 97 station blocks in the 1 MB read out of 32 MB'
+    road_km: null
+    road_km_how: not checked
+  populated_pct: null
+  updated: '2024'
+  cadence: yearly; editions for 2012 and 2019 to 2024 are linked
+  coverage_notes: Only parts of the file were read (Chiapas and neighbours in the file).
+  quality_notes: 'Observed speeds. No column for a posted limit in the parts read: NOT a speed limit source. File is 26 to 32 MB per edition.'
+  match_notes: Has coordinates, route and chainage.
+  checked:
+    'on': '2026-12-22'
+    how: partly read
+  priority: 'side find: observed speeds; licence silent'
+- id: mx_capufe_section_counts
+  name: Aforo en tramos carreteros y puentes de la Red Propia y Red FONADIN
+  publisher: Caminos y Puentes Federales (CAPUFE)
+  region: Mexico, toll roads and bridges run by CAPUFE
+  kind:
+  - traffic_volume
+  landing_url: https://www.datos.gob.mx/dataset/aforo_tramos_carreteros_puentes_red_propia_capufe_fonadin
+  data_url: https://www.datos.gob.mx/dataset/aforo_tramos_carreteros_puentes_red_propia_capufe_fonadin
+  format: csv
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.datos.gob.mx/dataset/aforo_tramos_carreteros_puentes_red_propia_capufe_fonadin
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Caminos y Puentes Federales de Ingresos y Servicios Conexos (CAPUFE), datos.gob.mx
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement
+    third_party: null
+    evidence: 'Dataset record at the national portal, read through its API 2026-12-22: license_id "CC-BY-4.0".'
+    read_on: '2026-12-22'
+    how: read twice in the publisher's record, 2026-12-22
+  geometry: none
+  fields: anio, mes, fecha, tramo, total (vehicles in the month), counts by vehicle class
+  size:
+    rows: 3159
+    rows_how: 'all rows of two files read through the portal API: 1,221 FONADIN (39 sections), 1,938 own network (34, mostly bridges)'
+    road_km: 3916
+    road_km_how: sum of the section lengths in the companion list infraestructura_red_propia (73 sections and bridges); names not matched to the counts
+  populated_pct: 96.6
+  updated: 2025-09
+  cadence: monthly rows
+  coverage_notes: FONADIN 2023 to September 2025; own network 2021 to September 2025.
+  quality_notes: 'Same tolls as mx_capufe_toll_counts, added up by section: a section with several plazas can count one vehicle more than once (not checked). In 33 rows of the own network `anio` runs from 2026 to 2058 while
+    `fecha` says 2025: use `fecha`.'
+  match_notes: No geometry; section names only.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: another view of counts we have'
+- id: jm_nwa_main_road_speed_limit
+  name: Jamaica main road network with speed limit (NWA_Main_Road_Network_2026)
+  publisher: National Works Agency (NWA), on the ArcGIS account of the Government of Jamaica
+  region: Jamaica, main roads
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=6d0d799b1bc5480da58c24aefed5ca3d
+  data_url: https://services6.arcgis.com/3R3y1KXaPJ9BFnsU/arcgis/rest/services/NWA_Main_Road_Network_Public_View/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: NWA text on the item, no named licence
+    spdx: LicenseRef-NWA-Jamaica
+    url: https://www.arcgis.com/home/item.html?id=6d0d799b1bc5480da58c24aefed5ca3d
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=6d0d799b1bc5480da58c24aefed5ca3d
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: National Works Agency, Jamaica
+    share_alike: unclear
+    other_conditions: Not to be the sole basis for navigation, engineering design, emergency routing or legal determinations; no liability for loss from relying on it "or its use for purposes beyond those stated"; "may be
+      updated, corrected or withdrawn without notice"
+    third_party: null
+    evidence: 'Item licence field, read twice on 2026-12-22: "provided by the National Works Agency (NWA) for public information and general reference"; no liability for "its use for purposes beyond those stated"; "Any reproduction
+      or redistribution should acknowledge the National Works Agency, Jamaica as the data source." Redistribution is foreseen, but commercial use and changed copies are not mentioned and a purpose is stated. An NWA fee list
+      with a price for this network was seen only as a web search snippet.'
+    read_on: '2026-12-22'
+    how: publisher's item
+  geometry: line
+  fields: SPEED_LIMI (alias SPEED LIMIT), ROAD_CLASS, SECTION_, PARISH, STREET_NAM, Local_Name, FROM_, TO_, LENGTH_KM, CONSTRUCTI, AVERAGEWID
+  size: 'Measured: 770 sections, 4,916.6 km; a value on 704 sections, 4,356.4 km (50: 672 sections, 3,993.0 km; 80: 32 sections, 363.4 km); 0 on 66 sections, 560.3 km'
+  populated_pct: 91.4
+  updated: 2026-10-07 (dataLastEditDate); service last edited 2026-12-21
+  cadence: null
+  coverage_notes: Main roads only (class A, B, C); parish and municipal roads are not in it.
+  quality_notes: '92% of the valued km carry 50, in all three classes, and only 50 and 80 occur: looks partly like a default. The unit is not stated; km/h presumed. An older layer of the same account (Main_roads, 840 sections,
+    no licence text) has 50, 80 and two sections of 70.'
+  match_notes: Lines, EPSG:3448, with road section number and end nodes.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'high: only speed limit lines found for the region; licence wording and the 50 value need a decision'
+- id: jm_mtm_main_road_aadt
+  name: Jamaica main road network with AADT (Ministry of Transport and Mining copy)
+  publisher: Ministry of Transport and Mining, on the ArcGIS account of the Government of Jamaica
+  region: Jamaica, main roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=5b6a4fab69964673a22d1ee17ba91c94
+  data_url: https://services6.arcgis.com/3R3y1KXaPJ9BFnsU/arcgis/rest/services/Traffic_Wardens2_Web_Map/FeatureServer/11
+  format: arcgis_rest
+  license:
+    name: None stated
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=5b6a4fab69964673a22d1ee17ba91c94
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: null
+    share_alike: unclear
+    other_conditions: null
+    third_party: Road sections and probably the AADT are from the National Works Agency; not stated
+    evidence: Item licence field empty, read 2026-12-22. The item is about pedestrian crossings ("Pedestrian Crossing Re-verification exercise"); the road network is one of its layers.
+    read_on: '2026-12-22'
+    how: publisher's item
+  geometry: line
+  fields: AADT, SECTION_, PARISH, ROAD_CLASS, FROM_, TO_, IRI, surface distress, width; speed_km_h nearly empty
+  size: 'Measured: 826 sections, 5,180.7 km; AADT above 0 on 567 sections, 4,575.2 km, 197 different values'
+  populated_pct: 68.6
+  updated: 2022-08 (last edit)
+  cadence: null
+  coverage_notes: Main roads only.
+  quality_notes: Year of the counts and counted or estimated are not stated. Second copy MTM_RdNtwrk_speedLimit_ (item b3e1bd7ff47e4e1fb081d8a963b287ca, 2022-11) repeats sections; each section once gives 555 sections, 4,414.0
+    km with AADT.
+  match_notes: Lines; SECTION_ is the same kind of number as in jm_nwa_main_road_speed_limit.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'high if permission is given: the only volumes found for Jamaica'
+- id: pa_ena_corridor_volume
+  name: Panama toll motorways, monthly vehicles per corridor
+  publisher: Empresa Nacional de Autopistas (ENA)
+  region: 'Panama City: Corredor Norte, Corredor Sur, Corredor Este'
+  kind:
+  - traffic_volume
+  landing_url: https://www.datosabiertos.gob.pa/dataset/ena-2025-estadistica-de-aforo-vehicular-por-corredor
+  data_url: https://ena.com.pa/wp-content/uploads/2025/12/ENA_Nov_2025-Aforo.csv
+  format: csv, xlsx, pdf
+  license:
+    name: Creative Commons Attribution
+    spdx: CC-BY-4.0
+    url: http://www.opendefinition.org/licenses/cc-by
+    dataset_terms_url: https://www.datosabiertos.gob.pa/pages/terms-and-conditions
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Empresa Nacional de Autopistas (ENA), datosabiertos.gob.pa
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Dataset record: license_id "cc-by", "Creative Commons Attribution". Portal terms, 2026-12-22: "Se indican las licencias de uso de los conjuntos de datos al ser descargados: Creative Commons Attribution 4.0 o
+      Creative Commons CCZero". The version 4.0 comes from the portal terms, not from the dataset record.'
+    read_on: '2026-12-22'
+    how: read twice in the publisher's record, 2026-12-22
+  geometry: none
+  fields: corridor, month, vehicles
+  size: 'Measured: 3 rows (corridors) by month, January to November 2025; October 2025: Norte 5,207,565, Sur 6,042,385, Este 1,168,033. Nine yearly datasets, 2018 to 2026'
+  populated_pct: 100
+  updated: 2025-11 (2025 file); the 2026 dataset has January only
+  cadence: monthly, with gaps
+  coverage_notes: Three toll roads in all.
+  quality_notes: Vehicles through the tolls of a whole corridor, not a daily average at a place; no plaza or direction.
+  match_notes: No geometry; corridor name only.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: open, but three values'
+- id: cr_conavi_toll_counts
+  name: Costa Rica toll plazas, monthly vehicles by class, 2016-2020
+  publisher: Consejo Nacional de Vialidad (CONAVI)
+  region: Costa Rica, four state-run toll plazas
+  kind:
+  - traffic_volume
+  landing_url: https://conavi.go.cr/datos-abiertos
+  data_url: https://conavi.go.cr/documents/20126/467108/Tabla+de+Peajes+2016-2020.xlsx/97a504f1-b821-d3e5-cd06-a8ac69566936?t=1592585292376&download=true
+  format: xlsx
+  license:
+    name: '"Creative Commons", type not named'
+    spdx: null
+    url: https://creativecommons.org/about/cclicenses/
+    dataset_terms_url: https://conavi.go.cr/datos-abiertos
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: CONAVI
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: 'Site footer, 2026-12-22: "Contenido bajo licencia Creative Commons", linked to the general list of licences; which one is not said.'
+    read_on: '2026-12-22'
+    how: publisher's page
+  geometry: none
+  fields: plaza, month, vehicles by class, amount collected
+  size: 'Measured: one workbook, 5 year sheets, 4 plazas (Alajuela, Tres Ríos, Zurquí, Naranjo); the 2020 sheet has 2 plazas'
+  populated_pct: 100
+  updated: 2020-06
+  cadence: null
+  coverage_notes: Four plazas; concession motorways are not in it.
+  quality_notes: Counted at the toll. The sheets state the period; 2020 is marked "Al 15/06/2020".
+  match_notes: Names only; four plazas, easy to place by hand.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: four points, old, licence type not named'
+- id: sv_mop_vmt_speed_corridors
+  name: El Salvador speed limits on two photo-enforced roads
+  publisher: Ministerio de Obras Públicas y de Transporte, Viceministerio de Transporte
+  region: 'El Salvador: Boulevard Monseñor Romero, CA road to the port of La Libertad'
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=354446c94b0c44269eadaa402fcc4dbb
+  data_url: https://services9.arcgis.com/4ZwMO9wShTnUDuWy/arcgis/rest/services/Velocidades_Fotomultas/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: None stated
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=354446c94b0c44269eadaa402fcc4dbb
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: null
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: 'Item licence field empty, read 2026-12-22. Second item: dd9fcefed9184ec8975820439d7c42af.'
+    read_on: '2026-12-22'
+    how: publisher's item
+  geometry: line
+  fields: Name (text such as "90 Km/h")
+  size: 'Measured: 9 and 5 lines, all with a value (60, 70, 80, 90, 110 km/h); the length field is in degrees, together about 0.29 degrees, so roughly 30 km'
+  populated_pct: 100
+  updated: 2025-01 (item date)
+  cadence: null
+  coverage_notes: Two roads only.
+  quality_notes: Second layer is described as "Límites velocidad Boulevard Monseñor Romero".
+  match_notes: Lines drawn by hand (from KML).
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: two roads'
+- id: gp_mq_gf_fixed_speed_cameras
+  name: Fixed speed cameras with limit in Guadeloupe, Martinique and French Guiana (part of the national list)
+  publisher: Ministère de l'intérieur
+  region: Guadeloupe, Martinique, French Guiana
+  kind:
+  - speed_limit
+  landing_url: https://www.data.gouv.fr/datasets/liste-des-radars-fixes-en-france
+  data_url: https://static.data.gouv.fr/resources/liste-des-radars-fixes-en-france/20251230-134204/jeu-de-donnees-liste-des-radars-fixes-en-france-12-2025.csv
+  format: csv
+  license:
+    name: Licence Ouverte / Open Licence 2.0
+    spdx: etalab-2.0
+    url: https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+    dataset_terms_url: https://www.data.gouv.fr/datasets/liste-des-radars-fixes-en-france
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Source and date of the list
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Dataset record on data.gouv.fr: license "lov2" (Licence Ouverte 2.0), read 2026-12-22. The licence text itself was not re-read.'
+    read_on: '2026-12-22'
+    how: read twice in the publisher's record, 2026-12-22
+  geometry: point
+  fields: radar number, type, date, VMA (limit), latitude, longitude
+  size: 'Measured: 79 points west of 20 W among 3,309 rows: Martinique 41, Guadeloupe 30, French Guiana 8 (split by coordinates); limits 50 to 110 km/h'
+  populated_pct: 100
+  updated: '2025-12-30'
+  cadence: null
+  coverage_notes: Cameras only. The same file covers mainland France.
+  quality_notes: 67 of the 79 are type ETT and 12 type ETF.
+  match_notes: Points with coordinates.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low here: 79 points; check whether the national list is already in use for France'
+- id: co_medellin_carriageway_tpd
+  name: Medellin carriageways with daily traffic (road management system, tpd_total)
+  publisher: Distrito de Medellin (GeoMedellin map server)
+  region: Medellin
+  kind:
+  - traffic_volume
+  landing_url: https://www.medellin.gov.co/servidormapas/rest/services/vivienda_ciudad_terri/VA_SGVial_MV/MapServer
+  data_url: https://www.medellin.gov.co/servidormapas/rest/services/vivienda_ciudad_terri/VA_SGVial_MV/MapServer/3
+  format: arcgis_rest
+  license:
+    name: Not established
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.medellin.gov.co/servidormapas/rest/services/vivienda_ciudad_terri/VA_SGVial_MV/MapServer/info/iteminfo?f=json
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Distrito de Medellin
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: Copyright text, service description, licenseInfo and accessInformation of the service are all empty. The city open data portal medata has 433 sets; none of the titles or texts matching road words is this layer.
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: line
+  fields: tpd_total (daily traffic), numero_ejes, longitud_calzada, numero_carriles, id_op, iri; layers 0 to 2 carry tpd with the road class via_pot
+  size: 'Measured at the server: 25,039 lines, 24,577 with tpd_total > 0; 2,131 km by the length field. Check on 381 lines: 31.05 km from geometry, 30.99 km from the field'
+  populated_pct: 98.2
+  updated: not stated; pavement calculation dates run from 2007 to 2025
+  cadence: not stated
+  coverage_notes: City of Medellin, all street classes. 13,272 of the lines in layer 0 are service streets.
+  quality_notes: 'LOOKS ESTIMATED, not counted: 797 distinct values on 24,577 lines, many shared by hundreds of lines (363 on 1,437, 3098 on 1,294, 146 on 1,093, 1393 on 1,029). Maximum 730,000 is not a credible volume. Neither
+    method nor year of the TPD is given. Parallel carriageways are separate lines.'
+  match_notes: Lines with own ids (id_op).
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'medium: large, but estimated, undated and without a licence'
+- id: co_bogota_vertical_signs
+  name: Bogota vertical sign inventory and installed signs (SR-30 speed limit)
+  publisher: Secretaria Distrital de Movilidad (SDM)
+  region: Bogota
+  kind:
+  - speed_limit
+  landing_url: https://sig.simur.gov.co/arcgis/rest/services/DCV/Senalizacion_Vertical/FeatureServer
+  data_url: https://sig.simur.gov.co/arcgis/rest/services/DCV/Senalizacion_Vertical/FeatureServer/3
+  format: arcgis_rest
+  license:
+    name: Not established
+    spdx: null
+    url: null
+    dataset_terms_url: https://sig.simur.gov.co/arcgis/rest/services/DCV/Senalizacion_Vertical/MapServer/info/iteminfo?f=json
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Secretaria Distrital de Movilidad
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: Copyright text, licenseInfo and accessInformation of the service are empty. The service was not found on datos.movilidadbogota.gov.co or datosabiertos.bogota.gov.co.
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: point
+  fields: TIPO_SENAL (SR-30 = maximum speed, also combined such as SP-47/SR-30), CONTENIDO_1 (value), ESTADO, FASE, ACCION, FECHA_FASE
+  size: 'Measured: layer 3 inventory 57,530 signs, 7,185 with SR-30. Layer 4 implementation 107,933 records, 20,298 with SR-30, 19,101 of these with a value'
+  populated_pct: 100
+  updated: 'inventory: sampled phase dates about 2005; implementation 1997 to 2024-08'
+  cadence: not stated
+  coverage_notes: City of Bogota.
+  quality_notes: 'POSTED signs. Inventory values: 30 on 7,089; 40 on 30; 20 on 26; 50 on 22; 60 on 16; 10 on 2. 98.7 percent say 30. Layer 4 also holds removals (3,990) and relocations (392): only ACCION INSTALACION and REEMPLAZAR
+    put a sign up. Layers 1 (design) and 2 (programme) are plans.'
+  match_notes: Points; the direction and the road must be derived.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'medium: posted values, but nearly all 30 and no licence'
+- id: co_bogota_camaras_salvavidas
+  name: Bogota speed cameras with enforced speed (Camaras Salvavidas)
+  publisher: Secretaria Distrital de Movilidad (SDM)
+  region: Bogota
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=f717f1f43b0c4f37bf5ab519f24fdb85
+  data_url: https://sig.simur.gov.co/arcgis/rest/services/DatosAbiertos/CamarasSalvavidas/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=f717f1f43b0c4f37bf5ab519f24fdb85
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Secretaria Distrital de Movilidad
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed
+    third_party: null
+    evidence: 'Item licence: "Creative Commons Attribution 4.0".'
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: point
+  fields: VELOCIDAD_FISCALIZACION
+  size: 'Measured: 128 cameras, 102 with a value'
+  populated_pct: 79.7
+  updated: null
+  cadence: null
+  coverage_notes: City of Bogota.
+  quality_notes: 'ENFORCED limit at the camera: 50 on 100, 30 on 2, empty on 26.'
+  match_notes: Points on main roads.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: small, but openly licensed'
+- id: co_ansv_photo_enforcement
+  name: Colombia authorised photo enforcement sites with speed (FotodeteccionANSV)
+  publisher: ANSV data, hosted in the ArcGIS account of the Ministerio de Transporte
+  region: Colombia
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=22b6c9ec23ff4ce9b1608050264d040a
+  data_url: https://services3.arcgis.com/PpJ89hvCx3B7cBIO/arcgis/rest/services/FotodeteccionANSV/FeatureServer/34
+  format: arcgis_rest
+  license:
+    name: Not established
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=22b6c9ec23ff4ce9b1608050264d040a
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Agencia Nacional de Seguridad Vial
+    share_alike: unclear
+    other_conditions: null
+    third_party: Uploaded by a personal account (jtalero6) inside the organisation; that it is an official release is not checked.
+    evidence: licenseInfo, accessInformation and description of the item are empty.
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: point
+  fields: Velocidad, Direccion (often route and PR), Estado_operacion, Municipio, Latitud, Longitud
+  size: 'Measured: 1,137 sites, 455 with a speed'
+  populated_pct: 40.0
+  updated: 2025-09
+  cadence: not stated
+  coverage_notes: National, urban and rural.
+  quality_notes: 'Speed at the enforcement site: 50 on 242, 30 on 97, 40 on 44, 60 on 39, 80 on 18, 70 on 9, 90 on 4, 100 on 2. Not all sites work: 333 "Autorizada instalar", 225 "Vencida".'
+  match_notes: Points with coordinates and direction text.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: few sites, no licence'
+- id: co_ansv_psi_corridor_tpda
+  name: Colombia national road corridors with mean TPDA (PSI_ViasNacionales)
+  publisher: ANSV, Observatorio Nacional de Seguridad Vial
+  region: Colombia, national roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=bb7bd10cbfd644ef9524ff9572f3a6fe
+  data_url: https://services9.arcgis.com/cCK0fP0sWCjveNe8/arcgis/rest/services/PSI_ViasNacionales_WFL1/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Not established
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=bb7bd10cbfd644ef9524ff9572f3a6fe
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Agencia Nacional de Seguridad Vial
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: licenseInfo of the item is empty.
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: line
+  fields: MEAN_TPDA, CV_TPDA
+  size: 'Measured from geometry: 303 corridors; 246 with MEAN_TPDA > 0, 15,579 km'
+  populated_pct: 81.2
+  updated: null
+  cadence: null
+  coverage_notes: National roads.
+  quality_notes: MEAN over a whole corridor (about 63 km each), not a section count. The year and the source of the TPDA are not stated; INVIAS counts are the likely source, not checked. Minimum value 1.
+  match_notes: Long lines; too coarse for sections.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: coarser than co_invias_tpds on much the same roads'
+- id: co_invias_tpd_tables
+  name: INVIAS yearly traffic tables (TPD 2019 to 2025, and 1997 to 2018)
+  publisher: INVIAS
+  region: Colombia, national primary roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.invias.gov.co/publicaciones/4154/documentos-tecnicos/
+  data_url: https://www.invias.gov.co/loader.php?lServicio=Tools2&lTipo=descargas&lFuncion=descargar&idFile=34334&id_comunidad=portal
+  format: xlsx (by search snippet; not opened)
+  license:
+    name: INVIAS website terms
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.invias.gov.co/publicaciones/4237/politicas-de-seguridad-de-la-informacion/
+    redistribute: 'no'
+    commercial_use: 'no'
+    derivatives: 'no'
+    attribution_required: unclear
+    attribution: INVIAS
+    share_alike: unclear
+    other_conditions: Written consent needed
+    third_party: null
+    evidence: '"Ningún contenido de este sitio puede ser copiado, reproducido, recopilado, cargado, publicado, transmitido, distribuido, o utilizado para la creación de servicios derivados de PORTAL INSTITUTO NACIONAL DE VÍAS
+      - INVIAS sin su consentimiento previo por escrito"; viewing is allowed "únicamente en su equipo y para su uso personal y no comercial". The terms make room for downloads with their own licence; none was seen beside the
+      TPD files.'
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: none
+  fields: not opened
+  size: 'Not measured: every download answered HTTP 403 to our client'
+  populated_pct: null
+  updated: '2025'
+  cadence: yearly
+  coverage_notes: 'Links listed: TPD 2025, 2024, 2023, 2022, 2021, 2020, 2019, 1997-2018, 1997-2017.'
+  quality_notes: Not opened. A search snippet says the later files hold toll station counts and 36-hour counts; not checked.
+  match_notes: Unknown.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'high if INVIAS agrees: eight years newer than co_invias_tpds'
+- id: co_ani_toll_points
+  name: ANI toll plazas with location and yearly traffic figure (SigAni Peajes)
+  publisher: ANI
+  region: Colombia, concession roads
+  kind:
+  - traffic_volume
+  landing_url: https://sig.ani.gov.co/arcgissrv/rest/services/SigAni/Peajes/FeatureServer
+  data_url: https://sig.ani.gov.co/arcgissrv/rest/services/SigAni/Peajes/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Not established
+    spdx: null
+    url: null
+    dataset_terms_url: https://sig.ani.gov.co/arcgissrv/rest/services/SigAni/Peajes/FeatureServer/info/iteminfo?f=json
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Agencia Nacional de Infraestructura
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: The service has only the title "Peajes"; no licence text. ANI tables on datos.gov.co, such as 8yi9-t44c, are CC BY-SA 4.0, but this layer was not found there.
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: point
+  fields: TRAFICO_UA, NOMBRE, COD_VIA, PR, SENTIDO, ID_PEA_IRE
+  size: 'Measured: 183 plazas, 108 with TRAFICO_UA > 0'
+  populated_pct: 59.0
+  updated: not stated
+  cadence: null
+  coverage_notes: Concession plazas; 87 of the 108 are marked Actual, 16 Revertido.
+  quality_notes: 'TRAFICO_UA runs from 204 to 32,988, mean 6,766. The size fits a daily mean over the last year ("UA"), but the unit is not documented: check it against co_ani_toll_traffic.'
+  match_notes: Gives the coordinates, road code and PR that co_ani_toll_traffic lacks.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'medium: supplies plaza locations for a set we already have'
+- id: co_medellin_simm_counts
+  name: Medellin vehicle counts by sensor (Conteo Vehicular, Simmtrafficdata)
+  publisher: Distrito de Medellin, Secretaria de Movilidad
+  region: Medellin
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://medata.app.medellin.gov.co/
+  data_url: http://medata.app.medellin.gov.co/sites/default/files/distribution/1-023-25-000300/simmtrafficdata.csv
+  format: csv
+  license:
+    name: CC BY-SA 4.0
+    spdx: CC-BY-SA-4.0
+    url: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+    dataset_terms_url: https://medata.app.medellin.gov.co/
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Distrito de Medellin (medata)
+    share_alike: 'yes'
+    other_conditions: Adapted data must carry CC BY-SA 4.0; link the licence and say what was changed
+    third_party: null
+    evidence: Portal metadata (data.json) gives "https://creativecommons.org/licenses/by-sa/4.0/legalcode".
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: point
+  fields: device, longitude, latitude, count, speed, occupancy
+  size: File size 855,523,521 bytes. Rows and number of devices not measured (above the file limit)
+  populated_pct: null
+  updated: from 2021-01; portal record modified 2021-09-22
+  cadence: null
+  coverage_notes: Main roads with sensors.
+  quality_notes: COUNTED by sensors at short intervals; a daily mean must be computed. Speeds are observed, not limits.
+  match_notes: Points; road and direction must be derived.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'medium: share-alike, needs a full read to count the sites'
+- id: co_medellin_speed_intensity
+  name: Medellin hourly speed and vehicle intensity by lane
+  publisher: Distrito de Medellin, Secretaria de Movilidad
+  region: Medellin
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://medata.app.medellin.gov.co/
+  data_url: http://medata.app.medellin.gov.co/sites/default/files/distribution/1-023-25-000296/velocidad_e_intensidad_vehicular_en_medellin.csv
+  format: csv
+  license:
+    name: CC BY-SA 4.0
+    spdx: CC-BY-SA-4.0
+    url: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+    dataset_terms_url: https://medata.app.medellin.gov.co/
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Distrito de Medellin (medata)
+    share_alike: 'yes'
+    other_conditions: Adapted data must carry CC BY-SA 4.0; link the licence and say what was changed
+    third_party: null
+    evidence: Portal metadata (data.json) gives "https://creativecommons.org/licenses/by-sa/4.0/legalcode".
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: point
+  fields: intensidad, velocidad_km_h, lane, vehicle classes, x, y, hour
+  size: File size 79,409,137 bytes. Rows and sites not measured
+  populated_pct: null
+  updated: from 2020-07; portal record modified 2021-08-10
+  cadence: null
+  coverage_notes: Main roads with sensors.
+  quality_notes: COUNTED, hourly by lane. Speeds are observed. 2020 is a pandemic year.
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'medium: share-alike, sites not counted'
+- id: co_cali_peak_volumes_2015
+  name: Cali peak-hour mixed traffic volumes 2015
+  publisher: Alcaldia de Santiago de Cali (IDESC, planning department)
+  region: Cali
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://ws-idesc.cali.gov.co/geoserver/ows
+  data_url: https://ws-idesc.cali.gov.co/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dapm_movilidad:mv_aiv_cv_vvm_hpm
+  format: wfs
+  license:
+    name: IDESC terms of use
+    spdx: null
+    url: null
+    dataset_terms_url: https://idesc.cali.gov.co/download/normatividad/terminos_condiciones_uso_pagina_web_idesc.pdf
+    redistribute: 'no'
+    commercial_use: 'no'
+    derivatives: 'no'
+    attribution_required: unclear
+    attribution: IDESC, Alcaldia de Santiago de Cali
+    share_alike: unclear
+    other_conditions: No publication, no change, no commercial use
+    third_party: null
+    evidence: '"queda prohibida toda comercialización o usufructo de esta información"; "No publicar por cualquier medio, multiplicar, vender, suministrar, comercializar, difundir o transferir"; "No realizar modificación alguna".
+      The WFS itself says Fees NONE and Access constraints NONE.'
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: line
+  fields: vmix_hpm, vmix_hpmd, vmix_hpt (morning, midday, evening); vpm_* mean speed
+  size: 'Measured from geometry: 701 lines by direction, 538.9 km; about 465 km when lines with the same bounds count once'
+  populated_pct: 100
+  updated: '2015'
+  cadence: null
+  coverage_notes: Main and secondary arterials of Cali.
+  quality_notes: PEAK-HOUR volume, 13 to 5,918, not a daily volume. Counted or modelled is not stated.
+  match_notes: Lines by direction.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: refused, and not daily'
+- id: co_cali_vertical_signs
+  name: Cali vertical sign inventory
+  publisher: Alcaldia de Santiago de Cali (IDESC)
+  region: Cali
+  kind:
+  - speed_limit
+  landing_url: https://ws-idesc.cali.gov.co/geoserver/ows
+  data_url: https://ws-idesc.cali.gov.co/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=movilidad:mt_sdv_inventario_senalizacion_vertical
+  format: wfs
+  license:
+    name: IDESC terms of use
+    spdx: null
+    url: null
+    dataset_terms_url: https://idesc.cali.gov.co/download/normatividad/terminos_condiciones_uso_pagina_web_idesc.pdf
+    redistribute: 'no'
+    commercial_use: 'no'
+    derivatives: 'no'
+    attribution_required: unclear
+    attribution: IDESC, Alcaldia de Santiago de Cali
+    share_alike: unclear
+    other_conditions: No publication, no change, no commercial use
+    third_party: null
+    evidence: '"queda prohibida toda comercialización o usufructo de esta información"; "No publicar por cualquier medio, multiplicar, vender, suministrar, comercializar, difundir o transferir"; "No realizar modificación alguna".
+      The WFS itself says Fees NONE and Access constraints NONE.'
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: point
+  fields: sign code (SR-30), detsen (text with value)
+  size: 'Measured: 2,360 signs, 344 SR-30, 165 of these with a value'
+  populated_pct: 7.0
+  updated: null
+  cadence: null
+  coverage_notes: Part of Cali.
+  quality_notes: POSTED; the texts read are "30 km/h".
+  match_notes: Points.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: refused and small'
+- id: ar_freight_assignment_2018
+  name: Argentina road freight assignment 2018 (modelled truck flow by section)
+  publisher: Secretaria de Transporte, Direccion de Observatorio Nacional de Transporte
+  region: Argentina, national and main provincial roads
+  kind:
+  - traffic_volume
+  landing_url: https://datos.transporte.gob.ar/dataset/matriz-od-vial-cargas
+  data_url: https://ide.transporte.gob.ar/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=idera:Carga%20transportada%20total%202018&outputFormat=application/json
+  format: wfs
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datos.transporte.gob.ar/dataset/matriz-od-vial-cargas
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Secretaria de Transporte de la Nacion
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed
+    third_party: null
+    evidence: The dataset record of matriz-od-vial-cargas gives "Creative Commons Attribution 4.0". The WFS layer itself carries no licence text.
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: line
+  fields: ruta, jurisdic (RN, RP), provincia, length, asignaciontotal2018_ab_flow, _ba_flow, _tot_flow, vel_liv, vel_pes
+  size: 'Measured: 1,731 lines, 58,058 km by the length field; 1,118 lines and 46,625 km with a flow (33,484 km national, 13,060 km provincial)'
+  populated_pct: 64.6
+  updated: '2018'
+  cadence: 2012, 2014, 2016, 2018
+  coverage_notes: National routes and main provincial routes.
+  quality_notes: MODELLED freight only, NOT total traffic. The layer title says "Flujo en camiones", but the maximum of 3,483,220 cannot be trucks a day; the unit (trucks or tonnes a year) is not documented. vel_liv and vel_pes
+    are model speeds by surface and terrain (109, 99, 70, 112), NOT limits.
+  match_notes: Lines with route number.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low for AADT: the only openly licensed national flow layer, but trucks from a model'
+- id: ar_tmda_2013_2010_2001
+  name: Argentina TMDA 2013, and 2010 with 2001, national routes
+  publisher: Vialidad Nacional, served by the transport ministry
+  region: Argentina, national routes
+  kind:
+  - traffic_volume
+  landing_url: https://ide.transporte.gob.ar/
+  data_url: https://ide.transporte.gob.ar/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=observ:_3.4.1.4.1.tmda_a_view&outputFormat=application/json
+  format: wfs
+  license:
+    name: Not established
+    spdx: null
+    url: null
+    dataset_terms_url: https://datos.transporte.gob.ar/dataset/tmda
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Direccion Nacional de Vialidad
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: Dataset record of tmda gives "Otra (Abierta)" (other-open), and covers the 2017 resource only; it names no licence text. The WFS says Fees NONE and AccessConstraints NONE.
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: line
+  fields: ruta, inicio_km, fin_km, tmda; second layer observ:_3.4.1.4.2.var_tmda_ont_sigplan_a_view has tmda_2010 and tmda_2001 with chainage
+  size: 'Measured: 2013 layer 1,374 sections, 1,216 with a volume, 38,945 km by chainage. 2001-2010 layer 1,334 sections, 1,274 with a 2010 and 1,240 with a 2001 volume'
+  populated_pct: 88.5
+  updated: '2013'
+  cadence: stopped
+  coverage_notes: National routes.
+  quality_notes: AADT per section. URB (140) = urban, INT (18) = no value. Counted or estimated is not stated.
+  match_notes: Same sections style as ar_tmda_2016.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: older years of ar_tmda_2016'
+- id: ar_ondat_tmda_tables
+  name: Argentina TMDA tables by national route, 2006 to 2016 (ONDaT)
+  publisher: Observatorio Nacional de Datos de Transporte, Universidad Tecnologica Nacional; source Direccion Nacional de Vialidad
+  region: Argentina, national routes
+  kind:
+  - traffic_volume
+  landing_url: https://ondat.c3t-utn.ar/?p=1308
+  data_url: https://ondat.c3t-utn.ar/wp-content/uploads/2023/05/TMDA-RN-40.xlsx
+  format: xlsx, one file per route
+  license:
+    name: Not established
+    spdx: null
+    url: null
+    dataset_terms_url: https://ondat.c3t-utn.ar/?p=1308
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Direccion Nacional de Vialidad; ONDaT
+    share_alike: unclear
+    other_conditions: null
+    third_party: A university copy of Vialidad Nacional figures, not the publisher.
+    evidence: The page footer says "Copyright 2015"; no licence was seen on the page.
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: none
+  fields: district, section limits, start km, end km, TMDA; one sheet per year
+  size: '136 route files linked; two opened (RN 3 and RN 40): sheets from 2006 on, "Ultimo dato disponible: diciembre 2016"'
+  populated_pct: null
+  updated: '2016'
+  cadence: stopped
+  coverage_notes: National routes.
+  quality_notes: AADT per section as given by Vialidad Nacional.
+  match_notes: Route and chainage; joins to ar_tmda_2016.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: eleven years of history, no licence'
+- id: ar_buenos_aires_ausa_tolls
+  name: Buenos Aires city motorway toll flow (AUSA)
+  publisher: Autopistas Urbanas S.A., Buenos Aires city data portal
+  region: Buenos Aires city
+  kind:
+  - traffic_volume
+  landing_url: https://data.buenosaires.gob.ar/dataset/flujo-vehicular-por-unidades-de-peaje-ausa
+  data_url: https://data.buenosaires.gob.ar/dataset/flujo-vehicular-por-unidades-de-peaje-ausa
+  format: csv
+  license:
+    name: CC BY 2.5 AR
+    spdx: CC-BY-2.5-AR
+    url: https://creativecommons.org/licenses/by/2.5/ar/
+    dataset_terms_url: https://data.buenosaires.gob.ar/dataset/flujo-vehicular-por-unidades-de-peaje-ausa
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: AUSA; Gobierno de la Ciudad de Buenos Aires
+    share_alike: 'no'
+    other_conditions: Name the source
+    third_party: null
+    evidence: The portal record gives CC-BY-2.5-AR.
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: none
+  fields: hourly vehicles per toll unit; locations in the portal file of toll plazas and gantries
+  size: 2008 to 2026; 11 plazas and gantries with coordinates. Rows not counted
+  populated_pct: null
+  updated: '2026'
+  cadence: regular
+  coverage_notes: City motorways.
+  quality_notes: COUNTED at tolls, hourly.
+  match_notes: Join on the plaza name.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: 11 sites, but current and open'
+- id: cl_mop_permanent_counters
+  name: Chile permanent traffic counters with TMDA 2000 to 2012
+  publisher: Direccion de Vialidad, MOP
+  region: Chile
+  kind:
+  - traffic_volume
+  landing_url: https://rest-sit.mop.gob.cl/arcgis/rest/services/VIALIDAD/Puntos_Censales_Equipos/MapServer
+  data_url: https://rest-sit.mop.gob.cl/arcgis/rest/services/VIALIDAD/Puntos_Censales_Equipos/MapServer/0
+  format: arcgis_rest
+  license:
+    name: Not established
+    spdx: null
+    url: null
+    dataset_terms_url: https://rest-sit.mop.gob.cl/arcgis/rest/services/VIALIDAD/Puntos_Censales_Equipos/MapServer/info/iteminfo?f=json
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: Direccion de Vialidad, MOP
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: licenseInfo of this service is empty. (The census service on the same server says "Sin Restricciones de uso", see log.md.)
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: point
+  fields: TMDA_2000 ... TMDA_2012, ROL, KM, NOM_CAMINO, Tipo
+  size: 'Measured: 131 counters with a 2012 value, 38 with 2008, 28 with 2001'
+  populated_pct: null
+  updated: '2012'
+  cadence: stopped
+  coverage_notes: All regions.
+  quality_notes: COUNTED by permanent equipment. 0 = no value.
+  match_notes: Road code and chainage.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: old; the census covers more'
+- id: ec_guayaquil_cantonal_speed
+  name: Guayaquil cantonal road network with speed by road class
+  publisher: Ministry (MIT) ArcGIS account; attributes from the Guayaquil land-use ordinance
+  region: Guayaquil canton
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=9f8fd6ac519e42f99b41ba8dde5e3fbe
+  data_url: https://services6.arcgis.com/7VeuPjsMUY1CwfEq/arcgis/rest/services/Quinto_Puente/FeatureServer/10
+  format: arcgis_rest
+  license:
+    name: Not established
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=9f8fd6ac519e42f99b41ba8dde5e3fbe
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: GAD Municipal de Guayaquil; MIT
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: licenseInfo of the item is empty. Ecuador national policy on public geographic data restricts sale and internet redistribution (quoted in log.md).
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: line
+  fields: VELOCIDAD, VELO_MINIM, CLASIFICAC, N_CARRILES, PUBLICACIO
+  size: 'Measured from geometry: 567 lines, 714.7 km, all with VELOCIDAD'
+  populated_pct: 100
+  updated: ordinance in Gaceta Oficial 20, 2015-02-13
+  cadence: null
+  coverage_notes: Main network of Guayaquil canton.
+  quality_notes: 'BY ROAD CLASS in the ordinance: 30 on 479 lines (439.8 km), 70 on 42 (182.4 km), 50 on 46 (92.5 km). It may be a planning or design speed: in one V2 row VELOCIDAD is 50 and VELO_MINIM 70. Do not call it a
+    limit before the ordinance is read.'
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'medium: only speed layer found for Ecuador'
+- id: ec_provincial_roads_velprom
+  name: Ecuador provincial road inventory with mean speed (velprom)
+  publisher: MIT ArcGIS account; provincial governments (CONGOPE inventory)
+  region: Ecuador, provincial roads
+  kind:
+  - observed_speed
+  landing_url: https://www.arcgis.com/home/item.html?id=778fa06611474a5dbf1d43a7332824ed
+  data_url: https://services5.arcgis.com/7Rnt0OlY77eBTvP2/arcgis/rest/services/Red_vial_Provincial/FeatureServer/7
+  format: arcgis_rest
+  license:
+    name: Not established
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=778fa06611474a5dbf1d43a7332824ed
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: CONGOPE; provincial governments
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: licenseInfo of the item is empty. The same network without attributes is in the CONGOPE account (9e77a5279cfb4d1fb46dd49178e9d824), also without a licence.
+    read_on: '2026-12-22'
+    how: 'first reading only: publisher''s record or API'
+  geometry: line
+  fields: velprom, tsuperf, esuperf, carriles, anchoca, anchovi, esenhori, esenvert, longitud
+  size: 'Measured: 27,603 lines, 27,597 with velprom > 0; 72,193 km by the length field'
+  populated_pct: 100
+  updated: not stated
+  cadence: null
+  coverage_notes: All provinces.
+  quality_notes: velprom is a MEAN SPEED from the inventory (values such as 27.32 and 69.45), NOT a limit. Mean 30.7, maximum 90.
+  match_notes: Lines with codes.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: 'low: note only, no limit and no volume'
+- id: br_dersp_road_surface
+  name: São Paulo state road register, surface (Sistema Rodoviário Estadual)
+  publisher: Departamento de Estradas de Rodagem do Estado de São Paulo (DER-SP)
+  region: Brazil, São Paulo state
+  kind:
+  - road_attribute
+  landing_url: https://dadosabertos.sp.gov.br/dataset/sistema-rodoviario-estadual
+  data_url: https://dersp.der.sp.gov.br/WebSite/Arquivos/DadosAbertos/MalhaRodoviariaEstadual/MalhaRodoviariaEstadual/Sistema%20Rodovi%C3%A1rio%20Estadual.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://dadosabertos.sp.gov.br/dataset/sistema-rodoviario-estadual
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Departamento de Estradas de Rodagem do Estado de São Paulo (DER-SP), Sistema Rodoviário Estadual
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement
+    third_party: null
+    evidence: 'The dataset''s page: "Licença Creative Commons Attribution 4.0", linked to https://creativecommons.org/licenses/by/4.0/. Read twice on 2026-12-23. The files lie on the department''s own server, which the page names.'
+    read_on: '2026-12-23'
+    how: publisher's page, read twice
+  origin_of_values:
+    verdict: own
+    said: >-
+      The road department's own register: "Informações sobre a malha rodoviária sob jurisdição do DER-SP." It is kept section by section, with the law or contract behind each.
+    url: https://dadosabertos.sp.gov.br/dataset/sistema-rodoviario-estadual
+    read_on: '2026-12-23'
+  geometry: line
+  fields: Rodovia, KmInicial, KmFinal, TipoPista (surface), TipoRodovi, Jurisdicao, Administra, Municipio, Sobreposic
+  size: 'Measured 2026-12-23: 4,616 rows, 20,912 km with each stretch once (20,994 km drawn): paved 13,331, two carriageways 6,595, unpaved 987'
+  populated_pct: 100
+  updated: '2026-12-04'
+  cadence: not stated
+  coverage_notes: State roads run by the department and by concessionaires, access roads, and about 990 km of federal roads. Not the municipal roads and not the interchanges.
+  quality_notes: The three words of the surface column are not explained in the register. Paved is concluded from the two carriageways on the DUP rows, which carry a flag.
+  match_notes: SIRGAS 2000 polyconic (EPSG:5880), drawn once also where the road has two carriageways.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: the first surface of Brazil'
+- id: br_antt_carriageways
+  name: ANTT main carriageways and pavement type of the concession highways (Pista principal, Tipo de pavimento)
+  publisher: Agência Nacional de Transportes Terrestres (ANTT)
+  region: Brazil, federal highways run by concessionaires
+  kind:
+  - road_attribute
+  landing_url: https://dados.antt.gov.br/dataset/pista-principal
+  data_url: https://dados.antt.gov.br/dataset/3dc433fd-c4ab-41e7-b5d8-2bf4d6499bad/resource/7e029b04-46c6-4de4-9cbd-24ddaf954df5/download/informacoes-sobre-as-pistas-principais.csv
+  format: csv
+  license:
+    name: Creative Commons Attribution (no version given)
+    spdx: LicenseRef-CC-BY-unversioned
+    url: http://www.opendefinition.org/licenses/cc-by
+    dataset_terms_url: https://dados.antt.gov.br/dataset/pista-principal
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Agência Nacional de Transportes Terrestres - ANTT
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement
+    third_party: The operators report the values to the agency
+    evidence: 'All five dataset pages used (pista-principal, tipo-de-pavimento, tracado, perfil-do-terreno, quilometro-principal) say "Licença Creative Commons Atribuição", linked to http://www.opendefinition.org/licenses/cc-by. Read twice on 2026-12-23. The version is not named.'
+    read_on: '2026-12-23'
+    how: publisher's page, read twice
+  origin_of_values:
+    verdict: own
+    said: >-
+      The dictionary: "Arquivo com os dados registrados no Sistema de Informação de Rodovias da ANTT"; concessionaria is the "Nome da Concessionária que prestou as informações".
+    url: https://dados.antt.gov.br/dataset/3dc433fd-c4ab-41e7-b5d8-2bf4d6499bad/resource/c8777308-d430-4498-be26-543714405ada/download/pista_principal_dicionario_dados.pdf
+    read_on: '2026-12-23'
+  geometry: line
+  fields: concessionaria, rodovia_uf, sentido, subtipo_de_pista, numero_de_faixas, tipo_de_pavimento, km_m_inicial, km_m_final, latitude, longitude
+  size: 'Measured 2026-12-23: converted 7,712 rows: lanes 10,314 km of rising direction and 7,068 km of falling, pavement 10,139 and 6,869 km (section lengths). In the files: lanes on 3,475 rows, 37,093 km of one direction; pavement on 7,496 rows of main carriageways, 33,694 km'
+  populated_pct: 100
+  updated: not stated; the SNV years in the rows run from 1996 to 2026
+  cadence: not stated
+  coverage_notes: 38 operators of federal highways. A section is converted only where at least 80% of it can be drawn from the agency's own km points; the rest has just its two ends.
+  quality_notes: Lanes are per direction. 199 whole sections whose km and coordinates disagree by over 300 m are left out. Third lanes, shoulders and service roads are in other tables of the agency (tipo-faixa, pista-marginal), not converted yet. The year is that of the km reference, not of the survey. 8 lanes in one direction on four rows is out of range.
+  match_notes: Lines drawn by us from the agency's points; the middle between two points lies 2 to 6 m (median) from DNIT's own lines on three roads.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: the first lanes of Brazil'

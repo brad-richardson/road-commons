@@ -1,0 +1,70 @@
+# Bogotá, the street map of the city, the road itself: lanes of every carriageway (MVINUMC, "Carriles por calzada"). All segments but 8,470 "Sin sentido"
+# (N, without a direction of traffic: nearly all of class 4, none with a limit, so footways by the look of it), unlike co_bogota_street_regulated_speed, which has
+# only those with a limit; source_record_id is the same in both. A divided road has a line for each carriageway.
+id: co_bogota_street_regulated_speed_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    rows:
+      url: https://services1.arcgis.com/J5ltM0ovtzXUbp7B/arcgis/rest/services/Mapa_Referencia/FeatureServer/13
+      columns: OBJECTID,MVICCALZAD,MVITCLA,MVIETIQUET,MVINOMBRE,MVISVIA,MVICIV,MVINUMC,MVIVELREG
+
+licence_evidence:                         # both pages: they do not agree, we take the stricter one
+  dataset.html: {url: "https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia", says: ['creativecommons.org/licenses/by/4.0']}
+  map.html: {url: "https://ideca.gov.co/recursos/mapas/mapa-de-referencia-para-bogota-dc", says: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/deed.es', '1. Malla vial integral']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "MVICCALZAD":"BIGINT", "MVITCLA":"INTEGER", "MVIETIQUET":"VARCHAR", "MVINOMBRE":"VARCHAR", "MVISVIA":"VARCHAR", "MVICIV":"BIGINT", "MVINUMC":"INTEGER", "MVIVELREG":"VARCHAR"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+  where upper(f->'properties'->>'MVISVIA') <> 'N'
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(MVIETIQUET), '')
+  route_id: MVICIV::varchar
+  direction: "case MVISVIA when 'B' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  road_type: "case when MVISVIA = 'B' then 'two_way' when MVISVIA in ('FT', 'TF') then 'one_way' end"
+  functional_class_original: MVITCLA::varchar
+  year: "2026"                           # "Fecha del dato 2026-06-30": the record of the reference map
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      # B is both ways; SD (not defined) is taken with it and has direction unknown.
+      lanes: {value: "case when MVISVIA in ('B', 'SD') then MVINUMC::int end", valid_range: [1, 12]}
+      lanes_forward: {value: "case when MVISVIA = 'FT' then MVINUMC::int end", valid_range: [1, 12]}
+      lanes_backward: {value: "case when MVISVIA = 'TF' then MVINUMC::int end", valid_range: [1, 12]}
+    extra:
+      name: nullif(nullif(trim(MVINOMBRE), ''), 'SIN_NMG')
+      carriageway_id: MVICCALZAD
+
+areas: {CO-DC: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(p->>'MVINUMC') from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where (p->>'MVISVIA') not in ('N', 'n')
+    values:
+      lanes: >-
+        select count(case when (p->>'MVISVIA') in ('B', 'SD') then (p->>'MVINUMC')::int end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+      lanes_forward: >-
+        select count(case when (p->>'MVISVIA') = 'FT' then (p->>'MVINUMC')::int end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+      lanes_backward: >-
+        select count(case when (p->>'MVISVIA') = 'TF' then (p->>'MVINUMC')::int end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services1.arcgis.com/J5ltM0ovtzXUbp7B/arcgis/rest/services/Mapa_Referencia/FeatureServer/13/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,MVINUMC,MVISVIA", outSR: 3857, f: geojson}
+  sql: >-
+    select (p->>'OBJECTID'), concat_ws('; ', 'lanes=' || case when (p->>'MVISVIA') in ('B', 'SD') then (p->>'MVINUMC')::int end, 'lanes_forward=' || case when (p->>'MVISVIA') = 'FT' then (p->>'MVINUMC')::int end, 'lanes_backward=' || case when (p->>'MVISVIA') = 'TF' then (p->>'MVINUMC')::int end), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'})))

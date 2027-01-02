@@ -1,0 +1,71 @@
+# Vienna, permanent counters on main and city streets: the city's own mean daily traffic of ONE MONTH, the newest of 2025 that a site has, both directions together (extra.month).
+# The city gives a mean for every month and none for the year. A yearly mean of the twelve would be ours, so it is not made (DECISIONS.md, 2026-12-24).
+id: at_wien_dauerzaehlstellen
+
+fetch:
+  method: file
+  files:
+    counts.csv: https://www.wien.gv.at/gogv/l9ogddauerzaehlstellen
+    sites.json: "https://data.wien.gv.at/daten/geo?service=WFS&request=GetFeature&version=1.1.0&srsName=EPSG:4326&outputFormat=json&typeName=ogdwien:DAUERZAEHLOGD"
+
+licence_evidence:                         # the city's records on the national portal: of the counts, and of the sites
+  counts_record.json: {url: "https://www.data.gv.at/api/hub/search/datasets/4707e82a-154f-48b2-864c-89fffc6334e1", says: ['https://creativecommons.org/licenses/by/4.0/', 'l9ogddauerzaehlstellen']}
+  sites_record.json: {url: "https://www.data.gv.at/api/hub/search/datasets/3d66f423-def8-467e-af82-2fa98146b967", says: ['https://creativecommons.org/licenses/by/4.0/', 'DAUERZAEHLOGD']}
+
+# Negative values mean "not available" (a failure, or the other way of a one-way street)
+# Nine sites (1203, 1204, 1210, 1213, 1214, 1222, 1600, 1607, 1615) have twelve months of one direction, -29 for the other and -29 for the total ("Gesamt") too. Their row is the count of the one direction, with the flag one_direction_counted; the city's list of sites
+# names no second direction for any of them. 1197 has nothing at all for 2025.
+read: >-
+  with t as (select * replace (case when lone then 'Gesamt' else RINAME end as RINAME), case when lone then RINAME end as counted_way from (select *, count(*) filter (v > 0 and FZTYP = 'Kfz' and RINAME = 'Gesamt') over (partition by ZNR) = 0
+    and count(distinct case when v > 0 and FZTYP = 'Kfz' then RINAME end) over (partition by ZNR) = 1 as lone from (select *, DTVMS::int as v, DTVMF::int as mf, list_position(['JAN', 'FEB', 'MÄRZ', 'APRIL', 'MAI', 'JUNI', 'JULI', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ'], rtrim(MONAT, '.')) as mon
+  from read_csv('{dir}/counts.csv', delim=';', encoding='latin-1', all_varchar=true, header=true) where JAHR = '2025')) where not lone or v > 0),
+  k as (select ZNR, mon, max(v) filter (FZTYP = 'Kfz' and RINAME = 'Gesamt') as aadt, max(v) filter (FZTYP <> 'Kfz' and RINAME = 'Gesamt') as heavy, max(mf) filter (FZTYP = 'Kfz' and RINAME = 'Gesamt' and mf > 0) as workday from t where v > 0 group by all),
+  newest as (select * from k where aadt > 0 qualify row_number() over (partition by ZNR order by mon desc) = 1),
+  w as (select ZNR, count(distinct RINAME) filter (RINAME <> 'Gesamt') as ways, min(counted_way) as counted_way from t where v > 0 group by 1),
+  m as (select ZNR::int as ZST_ID, mon, aadt, heavy, workday, ways, counted_way from newest join w using (ZNR))
+  select s.* exclude geom, m.* exclude ZST_ID, geom as place from ST_Read('{dir}/sites.json') s join m using (ZST_ID)
+
+columns:
+  source_record_id: ZST_ID
+  road_ref: STR_NR
+  road_name: ZST_NAME
+  direction: "case when ways > 1 then 'both' else 'one_way' end"
+  year: "2025"
+  geometry: place
+
+extra:
+  place: LAGE
+  direction_1: RICHTUNG_1
+  direction_2: RICHTUNG_2
+  counted_direction: counted_way          # only where no total is given
+  month: "'2025-' || lpad(mon::varchar, 2, '0')"     # the month that the mean is of
+
+flags:
+  one_month_not_annual_average: "true"
+  one_direction_counted: counted_way is not null
+
+tables:
+  traffic:
+    where: aadt > 0
+    unit: vehicles/day                    # "Kfz", all motor vehicles, Monday to Sunday
+    value: aadt::varchar
+    basis: "'counted'"
+    valid_range: [1, 300000]
+    extra:
+      heavy_vehicles_per_day: heavy                   # "Lkw-ähnliche Kraftfahrzeuge"
+      weekday_volume: workday                         # Monday to Friday without holidays
+
+areas: {AT-9: }
+
+expected:                                 # sites with a number of motor vehicles in any month of 2025, for both directions or one
+  traffic: {rows: "select count(distinct ZNR) from read_csv('{dir}/counts.csv', delim=';', encoding='latin-1', all_varchar=true, header=true) where JAHR = '2025' and FZTYP = 'Kfz' and DTVMS[1] <> '-' and DTVMS <> '0'"}
+
+sample:                                   # one copy of the counts; the month is looked up another way
+  against: the same counts, the last month with a number in the order of the calendar, and the sites as csv from the map service
+  max_offset_m: 1
+  requests:
+    table: {url: "https://data.wien.gv.at/daten/geo", params: {service: WFS, version: 1.1.0, request: GetFeature, srsName: "EPSG:4326", typeName: "ogdwien:DAUERZAEHLOGD", outputFormat: csv}}
+  sql: >-
+    with c as (select ZNR, DTVMS::int as v, case left(MONAT, 3) when 'JAN' then 1 when 'FEB' then 2 when 'MÄR' then 3 when 'APR' then 4 when 'MAI' then 5 when 'JUN' then 6 when 'JUL' then 7 when 'AUG' then 8 when 'SEP' then 9 when 'OKT' then 10 when 'NOV' then 11 when 'DEZ' then 12 end as m
+    from read_csv('{dir}/counts.csv', delim=';', encoding='latin-1', all_varchar=true, header=true) where JAHR = '2025' and FZTYP = 'Kfz' and DTVMS::int > 0 qualify RINAME = 'Gesamt' or count(*) filter (RINAME = 'Gesamt') over (partition by ZNR) = 0)
+    select ZNR, arg_max(v, m)::varchar, any_value(ST_GeomFromText(p."SHAPE")) from c join read_csv('{table}', all_varchar=true) p on p."ZST_ID" = ZNR where ZNR in ({ids}) group by 1

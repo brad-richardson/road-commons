@@ -1,0 +1,56 @@
+# Maine-et-Loire, traffic on the département's roads in 2025, only as a class ("4 000 à 5 000 véh/j"), all vehicles. `aadt` is empty: the class stands in aadt_original, and its
+# two ends in extra (aadt_from, aadt_to).
+id: fr_maine_et_loire_trafics
+
+# data.gouv.fr's own exports, linked in its record: of the publisher's csv, and of its GeoJSON as map tiles. The département's portal closes /api/ to scripts.
+fetch:
+  method: file
+  files:
+    sections.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/90aee4c3-a485-4074-91aa-829a8bca8fd3.parquet
+    second.pmtiles: https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/43108669-35a8-4c40-863a-d1d7df28c20d.pmtiles
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/niveau-de-trafic-des-routes-departementales-de-maine-et-loire/", says: ['"license": "lov2"', '90aee4c3-a485-4074-91aa-829a8bca8fd3', '43108669-35a8-4c40-863a-d1d7df28c20d']}
+  publisher_page.html: {url: "https://data.maine-et-loire.fr/explore/dataset/224900019_trafic-des-routes-departementales-de-maine-et-loire/", says: ['Licence Ouverte v2.0 (Etalab)', 'de l’année précédente']}
+
+read: >-
+  select *, regexp_extract_all(replace("Niveau trafic", ' ', ''), '\d+')::int[] as ends, case when len(ST_Dump(shape)) = 1 then (ST_Dump(shape))[1].geom else shape end as line
+  from (select *, ST_GeomFromGeoJSON("Geo Shape") as shape from '{dir}/sections.parquet') where "Niveau trafic" <> 'PAS DE DONNEES'
+
+columns:
+  source_record_id: "coalesce(concat_ws(':', axe, cumuld, cumulf) || case when count(*) over (partition by axe, cumuld, cumulf) > 1 or axe is null then '@' || \"Geo Point\" else '' end, \"Geo Point\")"
+  road_ref: "regexp_replace(axe, '^\\d+ ([A-Z]+)0*', '\\1')"
+  route_id: axe
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  direction: "'unknown'"
+  length_source_m: cumulf - cumuld
+  year: "2025"                            # "de l'année précédente à l'année de la date de modification", which is 2026-09-30
+  geometry: line
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: "\"Niveau trafic\""
+    value_sql: "nullif('', '')"           # a class is no number, and none is made up
+    basis: "'unknown'"                    # counted or estimated is not said
+    valid_range: [1, 200000]
+    flags:
+      only_a_range: "true"
+    extra:                                # "Inférieur à 500" has no lower end, "Supérieur à 30 000" no upper one
+      aadt_from: "case when \"Niveau trafic\" like 'Inf%' then null else ends[1] end"
+      aadt_to: "case when \"Niveau trafic\" like 'Inf%' then ends[1] when \"Niveau trafic\" like 'Sup%' then null else ends[2] end"
+      heavy_vehicle_class: "\"Classe PL\""
+
+areas: {FR-49: }
+
+expected:
+  traffic: {rows: "select count(distinct geo_point_2d) from ST_Read('{dir}/second.pmtiles') where niveau_trafic <> 'PAS DE DONNEES'"}
+
+sample:                                   # map tiles cut the lines at their edges and round them to about 2 m
+  against: the map tiles made from the publisher's GeoJSON file
+  max_offset_m: 5
+  by_shape: true
+  sql: >-
+    select concat_ws(':', axe, cumuld, cumulf) as id, any_value(niveau_trafic), ST_Transform(ST_Collect(flatten(list(list_transform(ST_Dump(geom::geometry), lambda d: d.geom)))), 'EPSG:3857', 'EPSG:4326') from ST_Read('{dir}/second.pmtiles') where concat_ws(':', axe, cumuld, cumulf) in ({ids}) group by 1

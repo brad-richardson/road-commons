@@ -1,0 +1,69 @@
+# Bavaria, volumes of the national road traffic count 2021 (SVZ) on motorways, federal, state and county roads, a line per count
+# section. Codes as in the national file: "Datensatzbeschreibung" of de_bast_svz_2021. That file has the A and B roads too.
+id: de_by_svz_2021
+
+fetch:
+  method: arcgis
+  page_rows: 2500                         # the layer allows 100,000
+  layers:
+    sections: {url: "https://gisportal-stmb.bayern.de/server/rest/services/WFS/BAYSIS_Verkehrsdaten/MapServer/1"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  wfs_capabilities.xml: {url: "https://gisportal-stmb.bayern.de/server/services/WFS/BAYSIS_Verkehrsdaten/MapServer/WFSServer?service=WFS&request=GetCapabilities", says: ['Creative Commons Namensnennung 4.0 Lizenz', 'Datenquelle: Bayerische Straßenbauverwaltung - BAYSIS (https://www.baysis.bayern.de)', 'svz2021_zaehlstellenbereiche']}
+
+read: >-
+  select unnest(p), case when regexp_matches(p.Zaehlart, '^TMt?\d\d$') then 2000 + right(p.Zaehlart, 2)::int
+  when p.Zaehlart <> 'FZ' then 2021 end as counted_in, ST_GeomFromGeoJSON(g) as line from (select f.properties as p, f.geometry as g
+  from (select unnest(features) as f from read_json('{dir}/sections.*.json.gz', maximum_object_size=100000000)))
+
+columns:
+  source_record_id: Zaehlstelle           # number of the count section, as in the national file
+  road_ref: Strasse
+  # "Die durchschnittliche tägliche Verkehrsstärke (Kfz/24h) gibt die Zahl der Kfz in beiden Richtungen an" (leaflet "Straßenverkehrszählung 2010" of the state's Oberste Baubehörde, August 2012, page 2; a copy at
+  # https://altoetting.bund-naturschutz.de/fileadmin/kreisgruppen/altoetting/pdf/Themen/Verkehr/Umgehung_BG/Faltblatt_SVZ2010.pdf). The national count defines DTV in the same way: see de_ni_svz_2021.
+  direction: "'both'"
+  functional_class: "case StrKlasse when 'A' then 'autobahn' when 'B' then 'bundesstrasse' when 'St' then 'landesstrasse' when 'K' then 'kreisstrasse' end"
+  functional_class_original: StrKlasse
+  length_source_m: Laenge * 1000
+  year: "2021"
+  geometry: line
+
+extra:
+  from: Anfang
+  to: Ende
+  through_town: "case FSOD when 'OD' then true when 'FS' then false end"
+  count_method: Zaehlart                  # DZ all-year counter, TM some weeks, MZ by hand; e: less data than planned
+  count_year: counted_in
+
+tables:
+  traffic:
+    where: DTV_Kfz > 0                    # -1 stands for no value
+    unit: vehicles/day                    # Kfz/24h, every day of the year, motorcycles included, bicycles not
+    value: DTV_Kfz::int::varchar
+    # TM16 to TM20 are counts of those years and FZ older values, brought forward to 2021 by the publisher
+    basis: "case when counted_in = 2021 then 'counted' else 'estimated' end"
+    valid_range: [1, 500000]
+    flags:
+      estimate_from_count: "counted_in is distinct from 2021"
+    columns:
+      aadt_single_unit: case when DTVBus >= 0 and DTVLoA >= 0 then DTVBus + DTVLoA end    # buses, lorries over 3.5 t without a trailer
+      aadt_combination: case when DTVLZ >= 0 then DTVLZ end                               # with a trailer, articulated lorries
+    extra:
+      aadt_light: case when DTV_LV >= 0 then DTV_LV::int end
+      aadt_heavy: case when DTV_SV >= 0 then DTV_SV::int end
+      aadt_motorcycles: case when DTVKrad >= 0 then DTVKrad::int end
+      aadt_bicycles: case when DTVRad >= 0 then DTVRad::int end
+
+areas: {DE-BY: }
+
+expected:                                 # the layer's own count of DTV_Kfz > 0
+  traffic: {rows: select 9431}
+
+sample:
+  against: the same layer in the state's download service (WFS)
+  max_offset_m: 0.5
+  requests:
+    wfs:
+      url: https://gisportal-stmb.bayern.de/server/services/WFS/BAYSIS_Verkehrsdaten/MapServer/WFSServer
+      params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "BAYSIS_Verkehrsdaten:svz2021_zaehlstellenbereiche", outputFormat: GEOJSON}
+  sql: select "Zählstelle", DTV_Kfz::int::varchar, geom from ST_Read('{wfs}') where "Zählstelle" in ({ids})

@@ -1,0 +1,65 @@
+# Finistère, mean daily traffic on the département's roads. The file has a column for the year N and five before it (N1 to N5) and does not say which year N is,
+# so `year` is empty. Most likely N is 2025, the newest year of a count in the file, and N5 is 2020, the lowest. "Données, mesurées ou calculées": measured or calculated.
+# robots.txt closes the address to scripts, so a person downloaded the file at the `by_hand` page into raw/fr_finistere_trafics/by_hand/ (2026-12-24).
+id: fr_finistere_trafics
+extensions: [sqlite_scanner]                # for `expected` and the sample
+
+fetch:
+  method: file
+  by_hand: "https://geobretagne.fr/geonetwork/srv/fre/catalog.search#/metadata/00eee565-21c5-4a8a-bdba-d8358e3f067f"
+  files:
+    traffic.gpkg: "file://$RST_DATA/raw/fr_finistere_trafics/by_hand/*.gpkg"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.xml: {url: "https://geobretagne.fr/geonetwork/srv/api/records/00eee565-21c5-4a8a-bdba-d8358e3f067f/formatters/xml", says: ['Licence ouverte v2.0', 'trafic_routier_29', 'mesurées ou calculées']}
+
+read: >-
+  select * exclude the_geom, ST_Transform(case when len(ST_Dump(the_geom)) = 1 then (ST_Dump(the_geom))[1].geom else the_geom end, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('{dir}/traffic.gpkg')
+
+columns:
+  source_record_id: OBJECTID
+  road_name: nullif(LIBELLE, '')
+  road_ref: "regexp_replace(AXE, '^29_([A-Z]+)0*', '\\1')"
+  route_id: AXE
+  route_from: CUMULD                      # metres from the start of the road
+  route_to: CUMULF
+  # The département's brochure on the traffic of 2023 has the same table of MJA for all points (page 17 on). It explains S3 as "tous sens confondus (S3 = S1+S2)" (page 4), "données cumulées des 2 sens en TV et PL" (page 9), and the MJA
+  # of a permanent counter in the table is its S3 (RD 5 at Guilers: 15726). https://geobretagne.fr/geonetwork/srv/api/records/00eee565-21c5-4a8a-bdba-d8358e3f067f/attachments/brochure_trafic_23.pdf
+  direction: "'both'"
+  length_source_m: SHAPE_LEN
+  year: "null::varchar"                   # not said
+  geometry: line
+
+extra:
+  municipality: nullif(COMMUNE, '')
+  counted_in: "case when ANNEE_COMP > '0' then ANNEE_COMP::int end"
+  traffic_class: nullif(CLASSE, '')
+
+tables:
+  traffic:
+    where: MJATV_N > 0
+    unit: vehicles/day                    # "MJATV": mean daily traffic, all vehicles
+    value: MJATV_N::int::varchar
+    # counted: the count is of 2025, the newest year in the file. Older counts: "mesurées ou calculées" is all the publisher says, and not for which rows; extra.counted_in has the year. 55 rows name none
+    basis: "case when ANNEE_COMP = '2025' then 'counted' else 'unknown' end"
+    valid_range: [1, 200000]
+    flags:
+      year_missing: "true"
+    extra:
+      heavy_vehicles_per_day: nullif(MJAPL_N::int, 0)
+      heavy_share_pct: nullif(round(POURC_PL, 2), 0)
+      mjatv_n1: nullif(MJATV_N1::int, 0)             # the year before N, and so on
+      mjatv_n2: nullif(MJATV_N2::int, 0)
+      mjatv_n3: nullif(MJATV_N3::int, 0)
+      mjatv_n4: nullif(MJATV_N4::int, 0)
+      mjatv_n5: nullif(MJATV_N5::int, 0)
+
+areas: {FR-29: }
+
+expected:                                 # the GeoPackage read as an SQLite table, not with GDAL
+  traffic: {rows: "select count(*) from sqlite_scan('{dir}/traffic.gpkg', 'trafic_routier_29') where MJATV_N > 0"}
+
+sample:
+  against: the values in the GeoPackage read as an SQLite table, not with GDAL (one download by hand; the host has no second copy open to scripts); the line is from the same file
+  max_offset_m: 0.05
+  sql: "select s.OBJECTID::varchar, s.MJATV_N::bigint::varchar, ST_Transform(g.the_geom::geometry, 'EPSG:2154', 'EPSG:4326') from sqlite_scan('{dir}/traffic.gpkg', 'trafic_routier_29') s join ST_Read('{dir}/traffic.gpkg') g on g.OBJECTID = s.OBJECTID where s.OBJECTID::varchar in ({ids})"

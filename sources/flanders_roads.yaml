@@ -1,0 +1,57 @@
+# The road register of Flanders, see handback/flanders-roads.md. The file was downloaded by a person on 2026-12-24.
+- id: be_vlg_wegenregister
+  name: Wegenregister in afbouw (road register of Flanders, version 1.10)
+  publisher: agentschap Digitaal Vlaanderen
+  region: Flanders, all roads
+  kind:
+  - road_attribute
+  landing_url: https://metadata.vlaanderen.be/srv/dut/catalog.search#/metadata/7863e3fa-63c2-4b08-9923-8990a6ad93d2
+  data_url: https://download.vlaanderen.be/product/9449
+  format: shapefile and dBASE tables in a zip, Belgian Lambert 72, encoding 1252; by hand in a browser (the button places an order, without login)
+  license:
+    name: Modellicentie voor gratis hergebruik v1.0 (Flanders)
+    spdx: LicenseRef-Modellicentie-Gratis-Hergebruik-1.0
+    url: https://data.vlaanderen.be/id/licentie/modellicentie-gratis-hergebruik/v1.0
+    dataset_terms_url: https://metadata.vlaanderen.be/srv/api/records/7863e3fa-63c2-4b08-9923-8990a6ad93d2/formatters/xml
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: ©-NGI-2026-12-23 ©-Digitaal Vlaanderen-2026-12-23
+    share_alike: 'no'
+    other_conditions: 'The credit line is prescribed and has the day of issue: change it with the edition. The record says other types of use than those stated need contact with the owner; the licence allows any re-use, so nothing is left for that'
+    third_party: 'The register was first made from the road file of the national geographic institute (NGI) of 2011, which the prescribed credit names. Read-me in the zip: "De wegsegmenten en hun bijhorende attributen zijn afkomstig uit drie basisbestanden: het wegenbestand van het NGI (2011), de wegverbindingen uit het GRB (2012) en de straatnaaminformatie uit het CRAB (2012)"'
+    evidence: 'The publisher''s metadata record of this file, under "Toegangs- en (her)gebruiksvoorwaarden", links "Modellicentie voor gratis hergebruik" at data.vlaanderen.be/id/licentie/modellicentie-gratis-hergebruik/v1.0
+      and prescribes: Bronvermeldingsvoorschrift: "©-NGI-<datum van uitgave> ©-Digitaal Vlaanderen-<datum van uitgave>". The licence page, read on 2026-12-21 for be_vlg_afgeleide_snelheidsregimes: "Elk commercieel of
+      niet-commercieel hergebruik voor onbepaalde duur is toegelaten, zonder dat daar kosten aan verbonden zijn. Als enige gebruiksvoorwaarde geldt een bronvermeldingsplicht."'
+    read_on: '2026-12-24'
+    how: read twice on the publisher's record of this file, as text and again in its XML, by one reader; the text of the licence itself was read earlier for another source
+  origin_of_values:
+    verdict: own
+    said: >-
+      First made with data of the national geographic institute, the address register and the region's large-scale survey (GRB); kept up to date from those two, by towns and cities, the road agency and the
+      association Trage Wegen, and from aerial pictures and survey. The publisher does not say who gave the width, the lanes or the surface of a single road.
+    url: https://metadata.vlaanderen.be/srv/api/records/7863e3fa-63c2-4b08-9923-8990a6ad93d2/formatters/xml
+    read_on: '2026-12-24'
+  geometry: line
+  fields: 'Wegsegment (STATUS, MORF, WEGCAT, TGBEP, BEHEER, METHODE, names); tables with positions along the section: AttWegverharding (TYPE 1 fixed, 2 loose), AttWegbreedte (BREEDTE, whole metres), AttRijstroken
+    (AANTAL, RICHTING); AttNationweg, AttEuropweg, AttGenumweg. -8 not known, -9 does not apply'
+  size:
+    rows: 688864
+    rows_how: stretches on which lanes, width and surface do not change, from 777,504 sections; counted with pyshp and plain Python, the same number as in the table
+    km: 85361
+    km_how: length of the lines used, each stretch once; 85,360 km by the positions in the file, summed with pyshp. A divided road has a line for each carriageway
+  populated_pct: 99.9
+  updated: '2026-12-23'
+  cadence: daily, while it lasts
+  coverage_notes: 'Roads in use only; 11,174 km of paths, 214 km of tram tracks and 767 sections not in use are left out. Brussels has 38 sections. By its record "alle wegen van Vlaanderen"; it gives the extent as the Flemish and the Brussels region.'
+  quality_notes: >-
+    Surface on 85,270 km, of which 15,585 km are earth roads: `unpaved` there rests on the catalogue, which calls such a road "een weg zonder wegverharding" (page 24). The other 69,685 km have the code of the stretch. Width on 67,653 km, whole metres. Lanes on 14,014 km: 1 for both directions together stands on 83.5% of the ordinary
+    roads, also on wide ones, and is not used. The dates say when a section was written, not when a value was measured. Where it differs from be_ngi_top10vector_roads in width (13% of 64,778 km), the edges of the road in the
+    region's large-scale survey lie a little nearer to the other's. Version 2, which took over in October 2026 (record 43f4c9ca-4e6d-4814-890c-8d3c4f07e599) and needs a login, has no lanes and no width; its surface has three values, and it has
+    the direction for cars, cyclists and walkers.
+  match_notes: Its sections (WS_OIDN) are the ones of be_vlg_afgeleide_snelheidsregimes.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high: lanes, width and surface of all roads of Flanders, in a file that is being phased out'

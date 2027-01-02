@@ -1,0 +1,56 @@
+# Charente-Maritime, limits set by order on the département's roads. "Non exhaustives", says the publisher: not every order is in it.
+# The file is replaced every day.
+# robots.txt closes the address to scripts, so a person downloaded the file at the `by_hand` page into raw/fr_charente_maritime_vitesse/by_hand/ (2026-12-24).
+id: fr_charente_maritime_vitesse
+
+fetch:
+  method: file
+  by_hand: https://www.data.gouv.fr/datasets/67c1ff8140513746ba62a4d8/
+  files:
+    limitation_de_vitesse.geojson: "file://$RST_DATA/raw/fr_charente_maritime_vitesse/by_hand/*json"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/67c1ff8140513746ba62a4d8/", says: ['"license": "lov2"', '8127d152-b6e2-4b29-9c27-8a9b2f1b0f25', 'non exhaustives']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('{dir}/limitation_de_vitesse.geojson')
+
+columns:
+  source_record_id: id
+  road_ref: "regexp_replace(ROUTE, '^17 D0*', 'D')"
+  route_id: ROUTE
+  route_from: CUMULD                      # metres from the start of the road
+  route_to: CUMULF
+  direction: "'unknown'"
+  length_source_m: LONGUEUR
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  from: trim(LOCD)
+  to: trim(LOCF)
+  in_town: "case S_LOCALISATION_AGGLO when 'Agglomération' then true when 'Hors agglomération' then false end"
+  order_url: LIEN_ARRETE
+  changed_on: coalesce(MODIFICATION_DATE, CREATION_DATE)
+
+tables:
+  speed_limits:
+    where: LIMITE_VITESSE is not null
+    unit: km/h
+    value: LIMITE_VITESSE
+    basis: "'posted'"                     # "couche des arrêtés de limitation de vitesse"
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {FR-17: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/limitation_de_vitesse.geojson')) where (p->>'LIMITE_VITESSE') is not null"
+
+sample:
+  against: the same file read as JSON, not with GDAL (one download by hand; the portal has no second copy open to scripts)
+  max_offset_m: 0.05
+  sql: >-
+    select (f->'properties'->>'id') as id, (f->'properties'->>'LIMITE_VITESSE'), ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:2154', 'EPSG:4326')
+    from (select unnest(json_extract(content, '$.features[*]')) as f from read_text('{dir}/limitation_de_vitesse.geojson')) where id in ({ids})

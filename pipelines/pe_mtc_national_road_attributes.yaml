@@ -1,0 +1,70 @@
+# Peru, national road network: surface and number of lanes per stretch, the state of 30 June 2026. The ministry publishes a table by route and kilometre, without
+# lines; its map server is closed to scripts. Route and chainage (CODIGO_RUTA, INICIO, FINAL) are the key for a later join.
+# The file holds six states of the network, 2022 to 2026, one after the other; only the last one is read.
+id: pe_mtc_national_road_attributes
+geometry: none
+extensions: [encodings]                   # DuckDB's own, for cp1252 text
+
+fetch:
+  method: file
+  files:
+    red_vial_nacional.csv: https://www.datosabiertos.gob.pe/sites/default/files/1_Red_vial_nacional_2022-2026_I.csv
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://www.datosabiertos.gob.pe/dataset/red-vial-nacional-del-sistema-nacional-de-carreteras-2022-2026-i-semestre-ministerio-de", says: ['opendefinition.org/licenses/odc-by', 'Ministerio de Transportes y Comunicaciones']}
+  odc_by.html: {url: "https://opendatacommons.org/licenses/by/1-0/", says: ['Open Data Commons Attribution License']}
+  metadata.docx: {url: "https://www.datosabiertos.gob.pe/sites/default/files/1_Metadatos_Red_Vial_Nacional.docx", sha256: 8207b9e4beb38d6771f3ef49f2cb1344d0323fe456e1d3dd0a08821b76cc1473}
+  dictionary.xlsx: {url: "https://www.datosabiertos.gob.pe/sites/default/files/1_Diccionario_Datos_Red_Vial_Nacional.xlsx", sha256: f336707c5a060ab7ac1e21ce3e00da07f70bbdf4227e068ec42772a32adbe202}
+
+read: >-
+  select * from read_csv('{dir}/red_vial_nacional.csv', delim=';', quote='"', header=true, all_varchar=true, encoding='CP1252') where FECHA_CORTE = '20260630'
+
+columns:
+  source_record_id: "'20260630-' || ID_RVN"  # the number starts anew in every edition
+  county: DEPARTAMENTO
+  road_ref: CODIGO_RUTA
+  road_name: TRAYECTORIA
+  route_id: CODIGO_RUTA
+  route_from: INICIO::double              # chainage in km
+  route_to: FINAL::double
+  direction: "'unknown'"                  # not said
+  functional_class: "'national'"
+  functional_class_original: CLASIFICACION_EJE
+  length_source_m: LONGITUD::double * 1000
+  year: "2026"                           # FECHA_CORTE, the reference date of the rows: 20260630
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "nullif(SUPERFICIE_L, 'Proyectado')"       # planned, not built
+        # Asfaltado económico: a thin bituminous cover on an improved base ("solución básica"). Afirmado: a compacted layer of gravel. Trocha: a track cut into the ground.
+        codes: {Pavimentado: paved, Asfaltado económico: paved, Afirmado: gravel, Sin afirmar: unpaved, Trocha: dirt}
+      lanes:
+        value: "case when SUPERFICIE_L <> 'Proyectado' then nullif(NRO_CARRILES, '-1')::int end"      # -1: "Información no disponible"
+        valid_range: [1, 12]
+    extra:
+      condition: "case ESTADO_L when 'Buena' then 'good' when 'Regular' then 'fair' when 'Mala' then 'poor' end"
+      concession: "case when ES_CONCES = '1' then NOMBRE_CONCESION end"
+
+areas: {PE: }
+
+expected:                                 # lines of the file, cut by position from the end, without the CSV reader
+  road_attributes:
+    rows: &built >-
+      select count(*) from (select l from read_csv('{dir}/red_vial_nacional.csv', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', auto_detect=false, encoding='CP1252'))
+      where l like '%;20260630;_%' and l not like '%;9;Proyectado;%'
+    values:
+      surface: *built
+      lanes: >-
+        select count(*) from (select l from read_csv('{dir}/red_vial_nacional.csv', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', auto_detect=false, encoding='CP1252'))
+        where l like '%;20260630;_%' and regexp_matches(l, ';[0-9]+;(1;Pavimentado|11;Asfaltado económico|2;Afirmado|3;Sin afirmar|4;Trocha);')
+
+sample:                                   # there is no second open copy
+  against: the same file read as text
+  max_offset_m: 0
+  sql: >-
+    select id, concat_ws('; ', 'surface=' || w[2], 'lanes=' || nullif(w[1], '-1')), null::geometry from (select '20260630-' || split_part(l, ';', 1) as id, l,
+    [regexp_extract(l, ';(-?[0-9]+);[0-9]+;(Pavimentado|Asfaltado económico|Afirmado|Sin afirmar|Trocha);', 1), regexp_extract(l, ';(Pavimentado|Asfaltado económico|Afirmado|Sin afirmar|Trocha);', 1)] as w
+    from read_csv('{dir}/red_vial_nacional.csv', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', auto_detect=false, encoding='CP1252'))
+    where l like '%;20260630;_%' and id in ({ids})

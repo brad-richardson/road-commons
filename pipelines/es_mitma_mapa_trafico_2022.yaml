@@ -1,0 +1,72 @@
+# Spain, traffic map of 2022: average annual daily traffic on every section of the state roads (Red de Carreteras del Estado). The map's own data files are
+# scripts, always Brotli-packed. The map of 2021 and those of 2023 to 2025 answer 403 at the same address.
+id: es_mitma_mapa_trafico_2022
+
+fetch:
+  method: file
+  files:
+    tramos.js: "https://mapatrafico.transportes.gob.es/2022/Visor/datos/GIS/tramos.js"
+    estaciones.js: "https://mapatrafico.transportes.gob.es/2022/Visor/datos/GIS/estaciones.js"
+
+licence_evidence:                         # the live page answers 404 to our requests, so the notice is read in the Internet Archive
+  aviso_legal.html: {url: "https://web.archive.org/web/20261017104336/https://www.transportes.gob.es/ministerio/aviso-legal", says: ['para usos comerciales y no comerciales', 'todos los Subdominios', 'distribución y comunicación']}
+
+converter: rst.members
+members:
+  sections: {path: [tramos.js], compression: br, geojson: true}
+  stations: {path: [estaciones.js], geojson: true}
+read: select 1
+# The accents of the provinces were lost on the way (UTF-8 read as code page 437). `station_with_same_volume`: a station of this road whose volume is equal to that of the section, the nearest by km. The map does not join the two.
+from_members: >-
+  select f.id as id, p.*, try_cast(p.imdtot as int) as aadt, s.*,
+  replace(replace(replace(replace(replace(replace(replace(p.provincia, '├í', 'á'), '├¿', 'è'), '├│', 'ó'), '├®', 'é'), '├▒', 'ñ'), '├¡', 'í'), '├ü', 'Á') as province,
+  case when json_array_length(f.geometry->'coordinates') = 1 then (ST_Dump(ST_GeomFromGeoJSON(f.geometry)))[1].geom else ST_GeomFromGeoJSON(f.geometry) end as line
+  from (select {'id': f.id, 'geometry': to_json(f.geometry)} as f, f.properties as p from sections) left join lateral (
+  select t.f.properties."estación" as station, t.f.properties.tipo as station_type, t.f.properties.pk as station_km from stations t
+  where t.f.properties.carretera = p.via and t.f.properties.imd_total::varchar = p.imdtot
+  order by greatest(least(p.pkinicio_t, p.pkfin_t) - t.f.properties.pk, t.f.properties.pk - greatest(p.pkinicio_t, p.pkfin_t), 0), 1 limit 1) s on true
+
+columns:
+  source_record_id: id
+  county: province
+  road_ref: via
+  route_id: via
+  route_from: pkinicio_t                  # km
+  route_to: pkfin_t
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  functional_class_original: nullif(clase, 'NULL')
+  length_source_m: longitud * 1000
+  year: "2022"
+  geometry: line
+
+extra:
+  station_with_same_volume: station
+  type_of_that_station: station_type      # Permanente: all year; Primaria, Secundaria, Cobertura: some days or weeks; Peaje: toll
+  km_of_that_station: station_km
+
+tables:
+  traffic:
+    where: aadt > 0
+    unit: vehicles/day
+    value: imdtot
+    # The map does not say where a value comes from. Where a station on this road has exactly this volume (`station_with_same_volume`), it is most likely the count there.
+    basis: "'unknown'"
+    valid_range: [1, 250000]
+    extra:
+      aadt_heavy: try_cast(imdpes as int)
+      aadt_light: try_cast(imdlig as int)
+
+areas: {ES: }
+
+expected:
+  traffic: {rows: "select count(*) from sections where f.properties.imdtot <> 'NULL'"}
+
+sample:                                   # the volume is compared with another file; the line can only be read again
+  against: the publisher's list of counting stations, for the volume; the line is that of the same file
+  where: "extra->>'station_with_same_volume' is not null"
+  max_offset_m: 0.5
+  requests: {}
+  sql: >-
+    select x.f.id, any_value(t.f.properties.imd_total::varchar), ST_GeomFromGeoJSON(any_value(to_json(x.f.geometry))) from sections x join stations t
+    on t.f.properties.carretera = x.f.properties.via and t.f.properties.imd_total::varchar = x.f.properties.imdtot group by 1

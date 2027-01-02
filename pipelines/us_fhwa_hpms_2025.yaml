@@ -1,0 +1,161 @@
+# HPMS 2025: one download, two output tables. Catalogue records: us_fhwa_hpms_2025 and us_fhwa_hpms_2025_traffic.
+id: us_fhwa_hpms_2025
+catalogue_ids: [us_fhwa_hpms_2025, us_fhwa_hpms_2025_traffic]
+
+fetch:
+  method: socrata
+  url: https://data.transportation.gov/resource/6uzi-vq42
+  key: shapeid              # unique and numeric over the whole file, so pages are "key > last key"
+  area_column: stateid
+  where: speed_limit is not null or aadt is not null    # 8.93M of 17.36M rows; the rest only count in totals
+  page_rows: 50000
+  columns: >-
+    shapeid stateid county_id route_id begin_point end_point routename route_number route_signing route_qualifier
+    f_system facility_type is_restricted year_record sectionlength speed_limit
+    aadt aadt_d aadt_single_unit aadt_combination k_factor dir_factor line
+  # Whole-network numbers from the publisher's API, per area and functional class: the denominators, and an
+  # independent count to compare the converted tables with.
+  totals:
+    class_column: f_system
+    select:
+      rows: count(*)
+      length: sum(sectionlength)
+      speed_limits_rows: count(speed_limit)
+      speed_limits_ok_rows: sum(case(speed_limit::number between 5 and 85, 1, true, 0))
+      speed_limits_ok_length: sum(case(speed_limit::number between 5 and 85, sectionlength, true, 0))
+      traffic_rows: count(aadt)
+      traffic_ok_rows: sum(case(aadt > 0, 1, true, 0))
+      traffic_ok_length: sum(case(aadt > 0, sectionlength, true, 0))
+    length_unit_m: 1609.344
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://data.transportation.gov/api/views/6uzi-vq42.json", says: ['USGOV_WORKS', 'CC0 1.0']}
+  readme.md: {url: "https://raw.githubusercontent.com/FHWA/HPMS/main/HPMS_Metadata/2025/README_2025_HPMS_All.md", says: ['citation as to source is required']}
+
+converter: rst.grouped      # finds the volumes given to a group of roads; the same measure for both years stands there
+general_flag: {facts_from: us_fhwa_hpms_2025_attributes}   # the flag may_be_general_limit, if the switch LIVE in rst/general_limits.py is on; else nothing. Owner, urban area, median, lanes and surface come from that download
+
+# SQL expressions over the raw text columns. Anything left out becomes null.
+columns:
+  source_record_id: shapeid
+  county: "case when county_id is not null then lpad(stateid, 2, '0') || lpad(county_id, 3, '0') end"
+  # Placeholders are no names. Georgia's names of 2024 end in a semicolon.
+  road_name: >-
+    case when not regexp_matches(routename, '^[\s;]*(unknown|unk|unnamed( road)?|no ?name|none|n/?a|[?]+)?[\s;]*$', 'i') then regexp_replace(routename, '\s*;[\s;]*$', '') end
+  # route_qualifier (Field Manual, item 19) tells US-64 Alternate from US-64. Asked for since 2026-12-24; pages from before do not have it, and there the number stands alone. Only behind a real number, not behind 0 or an identifier.
+  road_ref: >-
+    case route_signing when '2' then 'I-' || route_number when '3' then 'US-' || route_number
+    when '4' then right(area, 2) || '-' || route_number else route_number end
+    || case when regexp_full_match(route_number, '0*[1-9][0-9]{0,3}') then case route_qualifier when '2' then ' Alternate' when '3' then ' Business' when '4' then ' Bypass Business'
+    when '5' then ' Spur' when '6' then ' Loop' when '7' then ' Proposed' when '8' then ' Temporary' when '9' then ' Truck' else '' end else '' end
+  route_id: route_id
+  route_from: begin_point::double
+  route_to: end_point::double
+  # From facility type: 2 = two-way roadway, 1 = one-way. Type 6 (the other side of a divided road) stays unknown: 58% of
+  # Wisconsin's repeat the two-way row's AADT and the rest differ, so what the value covers is not clear.
+  direction: "case facility_type when '2' then 'both' when '1' then 'one_way' else 'unknown' end"
+  road_type: >-
+    case facility_type when '1' then 'one_way' when '2' then 'two_way' when '4' then 'ramp' when '5' then 'non_mainline'
+    when '6' then 'non_inventory_direction' when '7' then 'unbuilt' end
+  functional_class: >-
+    case f_system when '1' then 'interstate' when '2' then 'other_freeway_expressway'
+    when '3' then 'other_principal_arterial' when '4' then 'minor_arterial' when '5' then 'major_collector'
+    when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: f_system
+  length_source_m: sectionlength::double * 1609.344
+  year: year_record::int
+  geometry: ST_GeomFromText(line)
+
+flags:                      # apply to both tables
+  non_inventory_direction: facility_type = '6'     # may repeat the value already on the inventory side
+  unbuilt: facility_type = '7'
+  restricted: is_restricted = '1'
+
+tables:
+  speed_limits:
+    where: speed_limit is not null
+    unit: mph
+    value: speed_limit
+    # The file does not say, row by row, what a value rests on. The README calls the field "the posted speed limit", but
+    # the 2016 Field Manual (seen quoted in a search result; fhwa.dot.gov did not answer) asks for the limit "posted or
+    # legally mandated", and PennDOT's HPMS guide says to use the vehicle code when a limit is not posted.
+    basis: "'unknown'"
+    no_value_codes: {'999': code_no_legal_limit}   # Field Manual (same quote): 999 = no legally mandated limit
+    valid_range: [5, 85]
+    class_default: {classes: ['5', '6', '7'], min_coverage: 0.9, top_values: 2, min_share: 0.9}
+    # Known faults of the source, looked at on 2026-12-22. The value stays as published; only the flag is added.
+    # Missouri, all rows: one value per whole route. I-70 is 35 mph over 401 km, I-55 30, I-44 15 to 30; 34 of its 41
+    #   routes longer than 50 km hold a single value, and motorways come out slower (43 mph) than collectors (54).
+    # Puerto Rico, motorways: 372 of the 407 km with full access control are below 45 mph; PR-52 has 25 to 35 all the way.
+    #   Not one value per route: it changes along the road. The routes listed are motorways in full. PR-2 is one only in
+    #   part and is not flagged, and neither are the other roads, of which 35 mph alone makes up two thirds: doubtful too.
+    # California and North Carolina, Interstates: single stretches of 25 to 40 mph between stretches of 55 to 70, such as
+    #   I-8 for 16 km. North Carolina's are all 35. No second source was at hand, hence "likely".
+    # Not flagged: low Interstate values in Indiana, Oregon, Rhode Island and Iowa are ramps and frontage roads; New York's
+    #   40 mph stretches and Tennessee's (I-40, Cocke County), Alaska's and Hawaii's may be right.
+    flags:
+      source_error_likely: >-
+        area = 'US-MO'
+        or (area = 'US-PR' and f_system in ('1', '2') and speed_limit::double < 45
+            and route_id in ('PR-52', 'PR-22', 'PR-53', 'PR-30', 'PR-20', 'PR-18', 'PR-26'))
+        or (area in ('US-CA', 'US-NC') and f_system = '1' and facility_type in ('1', '2', '6') and speed_limit::double < 45)
+      # A second look for filled-in values, next to class_default. That rule missed Texas for three reasons: it looks at the
+      # classes 5 to 7 only, it wants a limit on 90% of the class, and it takes the state's own roads and the others
+      # together. In Texas the roads off the state system have 35 mph on 5,917 of 6,070 km, the same in every class from 3
+      # to 7 and in 107 counties; the state's own roads have it on 0 to 2%.
+      # The rule: in a state, one limit on at least 90% of the km of a class (3 to 7) with the same route_signing, one side
+      # of the road counted, 20 km or more and at least 10 roads: on few roads one limit is no sign of a default (Kentucky's
+      # Hal Rogers Parkway, Mississippi's Natchez Trace, Nevada's CC-215). Only for roads without an Interstate, US or state
+      # sign (2, 3, 4): with one, the same test finds real limits too, such as 55 mph on Kentucky's and Oregon's rural state roads.
+      suspected_class_default: >-
+        coalesce(route_signing, '') not in ('2', '3', '4') and f_system in ('3', '4', '5', '6', '7') and try_cast(speed_limit as double) between 5 and 85
+        and sum(sectionlength::double) filter (try_cast(speed_limit as double) between 5 and 85 and coalesce(facility_type, '') not in ('6', '7'))
+          over (partition by coalesce(route_signing, ''), f_system) * 1.609344 >= 20
+        and count(distinct coalesce(routename, route_id)) over (partition by coalesce(route_signing, ''), f_system) >= 10
+        and sum(sectionlength::double) filter (try_cast(speed_limit as double) between 5 and 85 and coalesce(facility_type, '') not in ('6', '7'))
+          over (partition by coalesce(route_signing, ''), f_system, try_cast(speed_limit as double))
+          >= 0.9 * sum(sectionlength::double) filter (try_cast(speed_limit as double) between 5 and 85 and coalesce(facility_type, '') not in ('6', '7'))
+          over (partition by coalesce(route_signing, ''), f_system)
+  traffic:
+    where: aadt is not null
+    unit: vehicles/day
+    value: aadt
+    basis: "'unknown'"                      # the file does not separate counted, factored and estimated values; `grouped` is inferred from the values, so it is a flag and no basis
+    valid_range: [1, 500000]
+    # Known faults of the source, found where roads cross a state border (rst/border_check.py) and looked at on 2026-12-23. The value stays as published; only the flag is added. Each has a second witness
+    # in its own state, besides the neighbor's value.
+    # Indiana, N 675 W in LaGrange County: 5,452 on all 4.2 km, which is to the digit the value of State Road 120, where it ends. HPMS 2024 has 1,351 on the same road; Michigan has 507 where it goes on.
+    # New Jersey, NJ-440 at the Bayonne Bridge: 127,066 on the last 0.6 km, between 39,653 on its own next piece and New York's 33,870 on the bridge.
+    # Virginia, the Virginia end of the Key Bridge (0.1 km, called N Lynn St): 365. US-29 comes to it with 16,477 in one direction, and Washington has 49,911 on the bridge.
+    # California, the road 8 beside I-8 at Winterhaven (0.3 km): 39,000, the value of I-8. The road it goes on as has 9,757, its four ramps have 15,931 together, and Arizona has 16,748 at the other end.
+    # Not flagged: New York's 10,893 in the Lincoln Tunnel, a tenth of New Jersey's 107,868. New York has it on the next piece and in 2024 too, so nothing but the neighbor speaks against it.
+    flags:
+      given_to_group: grouped
+      # Massachusetts: aadt_combination is a copy of aadt_single_unit on 124,619 of 125,156 rows with trucks; in no other state the two are equal on more than 7% of the km. The state's own table (us_ma_aadt) has the same trucks in
+      # one piece and other trucks with trailers: a median of 3,027 on Interstates against 2,070 here, of 54 on minor arterials against 435. So the copy is not taken, and no share of heavy vehicles is worked out from it.
+      aadt_combination_not_believed: area = 'US-MA' and aadt_combination::double > 0 and aadt_combination::double = aadt_single_unit::double
+      source_error_likely: >-
+        (area = 'US-IN' and route_id = '34400000377000001' and aadt::double = 5452)
+        or (area = 'US-NJ' and route_id = '00000440__' and aadt::double = 127066 and begin_point::double >= 18)
+        or (area = 'US-VA' and route_id = 'S-VA000PR N LYNN ST' and aadt::double = 365 and begin_point::double < 0.598)
+        or (area = 'US-CA' and route_id = 'SHS_008U_P' and aadt::double = 39000)
+    columns:
+      measured_date: try_cast(aadt_d as date)
+      aadt_single_unit: aadt_single_unit::double
+      aadt_combination: case when not coalesce(area = 'US-MA' and aadt_combination::double > 0 and aadt_combination::double = aadt_single_unit::double, false) then aadt_combination::double end
+      k_factor_pct: k_factor::double
+      directional_factor_pct: dir_factor::double
+    extra:                  # the publisher's number where ours is empty
+      aadt_combination_original: case when area = 'US-MA' and aadt_combination::double > 0 and aadt_combination::double = aadt_single_unit::double then aadt_combination end
+
+areas: {US-AL: 1, US-AK: 2, US-AZ: 4, US-AR: 5, US-CA: 6, US-CO: 8, US-CT: 9, US-DE: 10, US-DC: 11, US-FL: 12, US-GA: 13,
+  US-HI: 15, US-ID: 16, US-IL: 17, US-IN: 18, US-IA: 19, US-KS: 20, US-KY: 21, US-LA: 22, US-ME: 23, US-MD: 24,
+  US-MA: 25, US-MI: 26, US-MN: 27, US-MS: 28, US-MO: 29, US-MT: 30, US-NE: 31, US-NV: 32, US-NH: 33, US-NJ: 34,
+  US-NM: 35, US-NY: 36, US-NC: 37, US-ND: 38, US-OH: 39, US-OK: 40, US-OR: 41, US-PA: 42, US-RI: 44, US-SC: 45,
+  US-SD: 46, US-TN: 47, US-TX: 48, US-UT: 49, US-VT: 50, US-VA: 51, US-WA: 53, US-WV: 54, US-WI: 55, US-WY: 56,
+  US-PR: 72}
+
+# Read by validate: the catalogue's numbers to compare with.
+expected:
+  speed_limits: {ok_rows: 5706823, ok_km: 1119994, catalogue_id: us_fhwa_hpms_2025, pct_field: populated_miles_pct_by_state}
+  traffic: {ok_rows: 8702416, ok_km: 2611907, catalogue_id: us_fhwa_hpms_2025_traffic, pct_field: aadt_miles_pct_by_state}

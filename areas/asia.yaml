@@ -1,0 +1,1238 @@
+# Collection plan, Asia. primary: broadest usable source; fill: in order, sources that add roads the primary lacks.
+# status is for the primary; each fill has its own. ready = redistribution allowed, checked twice; share_alike = the same, but the license is share-alike, so the data is not republished (DECISIONS.md, 3);
+# check_licence = the terms are not clear; blocked = see blocked_by.
+# New km is a source's km minus the primary's, so it assumes the primary's roads are inside the source.
+- area: JP
+  name: Japan
+  themes:
+    speed_limit:
+      primary:
+        id: jp_jartic_traffic_regulations
+        coverage: 232,319 km, posted limits only (218,728 when lines up to 15 m apart count as one road), and 5,296 areas
+        coverage_from: measured on the converted lines of all prefectures, 2026-12-21
+      status: ready
+      skipped:
+      - id: jp_mlit_road_census_2021
+        reason: one limit per census section on roads JARTIC covers
+    traffic_volume:
+      primary:
+        id: jp_mlit_road_census_2021
+        coverage: 191,491 km with a volume, expressways to main municipal roads; 30,714 km counted for 24 h
+        coverage_from: measured, equal to the ministry's own totals, 2026-12-21
+      status: ready
+      fill:
+      - id: jp_jartic_detector_volumes
+        adds: urban main roads in 51 areas
+        why: counted every month, once detectors can be located
+        status: ready
+      - id: jp_tokyo_police_traffic_counts
+        adds: 353 rows
+        why: 353 count points in Tokyo; open the catalogue page by hand
+        status: check_licence
+      skipped:
+      - id: jp_mlit_traffic_volume_api
+        reason: about 2,600 points on roads in the census
+      - id: jp_tochigi_road_census_2015
+        reason: older edition of the national census that is already converted
+      - id: jp_kagoshima_city_counts
+        reason: small local set
+      - id: jp_sapporo_main_points
+        reason: small local set
+      - id: jp_shizuoka_city_intersections
+        reason: small local set
+      - id: jp_mlit_main_station_aadt
+        reason: small local set
+      - id: jp_miyazaki_expressway_adt
+        reason: terms are not settled
+      note: Counted and estimated volumes are told apart in the converted table. It has no lines; the ministry's web map has
+        them, with unclear rights.
+    observed_speed:
+      primary:
+        id: jp_mlit_road_census_2021
+        coverage: the same sections, peak-hour travel speed
+        coverage_from: as above
+      status: ready
+      skipped:
+      - id: jp_tochigi_road_census_2015
+        reason: older edition of the national census that is already converted
+- area: KR
+  name: South Korea
+  themes:
+    speed_limit:
+      primary:
+        id: kr_standard_node_link
+        coverage: about 108,150 km of road (216,300 km per direction), 1,556,551 links, limit on every link
+        coverage_from: measured 2026-12-22 on the newer edition in Esri Korea's copy
+      status: blocked
+      blocked_by: the ministry's site does not answer from here; a person has to download the file (ASKS.md). The pipeline
+        is prepared
+      fill:
+      - id: kr_police_expressway_limits
+        adds: 13 expressway sections with 110 or 120 km/h, by name of road and interchange, no lines
+        why: the police's own orders of 2024-12-31, free of copyright by article 7 of the Copyright Act; on hold until the owner decides
+        status: check_licence
+      - id: kr_expressway_speed_limits
+        adds: 98 expressway sections
+        why: posted limits, a check on the network file
+        status: ready
+      - id: kr_fixed_speed_cameras_national
+        adds: 44,933 rows
+        why: 34,523 posted limits with coordinates, all of Korea
+        status: blocked
+        blocked_by: data.go.kr may ask for a captcha, so a person has to download the file; our figures are from a copy that we no longer hold
+      - id: kr_chungbuk_speed_limit_changes
+        adds: 1,660 km, 1,284 rows
+        why: police orders with from and to, 1,659.9 km
+        status: blocked
+        blocked_by: data.go.kr may ask for a captcha, so a person has to download the file; our figures are from a copy that we no longer hold
+      - id: kr_paju_its_links
+        adds: 5,767 rows
+        why: limits by link id, needs the national link lines
+        status: blocked
+        blocked_by: data.go.kr may ask for a captcha, so a person has to download the file; our figures are from a copy that we no longer hold
+      - id: kr_chungju_links
+        adds: 3,176 rows
+        why: limits by road name and length, no link id
+        status: blocked
+        blocked_by: data.go.kr may ask for a captcha, so a person has to download the file; our figures are from a copy that we no longer hold
+      - id: kr_road_safety_signs_national
+        adds: 50,000 rows
+        why: 2,198 limit signs in the first 50,000 rows
+        status: check_licence
+      skipped:
+      - id: kr_its_link_speed_profiles
+        reason: same limits, fewer links
+      - id: kr_gyeongnam_provincial_road_signs
+        reason: small local set
+      - id: kr_sacheon_traffic_signs
+        reason: small local set
+      - id: kr_uiwang_traffic_signs
+        reason: small local set
+      - id: kr_namhae_traffic_signs
+        reason: small local set
+      - id: kr_uijeongbu_standard_links
+        reason: wrong contents
+      - id: kr_pedestrian_priority_roads
+        reason: terms are not settled
+      - id: kr_elderly_disabled_zones_national
+        reason: terms are not settled
+      note: Take the MOLIT file by browser from its.go.kr and confirm MAX_SPD in it; posted or class default is not stated.
+    traffic_volume:
+      primary:
+        id: kr_kict_traffic_counts
+        coverage: 3,983 stations with AADT and coordinates
+        coverage_from: measured 2026-12-21
+      status: check_licence
+      fill:
+      - id: kr_expressway_vds_statistics
+        adds: expressway detectors, by month
+        why: open terms, finer in time
+        status: ready
+      - id: kr_view_t_network
+        adds: modelled volume on every main link
+        why: fills between count stations
+        status: blocked
+        blocked_by: download needs an application to the Korea Transport Institute
+      - id: kr_expressway_aadt
+        adds: 4,392 km, 589 rows
+        why: AADT 2021 to 2025 on every expressway section, 4,391.6 km
+        status: blocked
+        blocked_by: data.go.kr may ask for a captcha, so a person has to download the file; our figures are from a copy that we no longer hold
+      skipped:
+      - id: kr_seoul_daily_volumes
+        reason: small local set
+      - id: kr_suwon_intersection_volumes
+        reason: small local set
+      - id: kr_hwaseong_intersection_volumes
+        reason: small local set
+      - id: kr_bucheon_intersection_volumes
+        reason: small local set
+      - id: kr_jeju_traffic_survey
+        reason: small local set
+      - id: kr_goyang_volumes
+        reason: small local set
+      - id: kr_changwon_volumes
+        reason: small local set
+      - id: kr_gangjin_volumes
+        reason: small local set
+      - id: kr_gwacheon_aadt
+        reason: small local set
+      - id: kr_daegu_counts_2011
+        reason: small local set
+      - id: kr_gwangju_hourly_volumes
+        reason: small local set
+      - id: kr_gwangju_main_intersections
+        reason: 'the terms do not allow it: non-commercial use only'
+      - id: kr_songdo_volumes
+        reason: 'the terms do not allow it: non-commercial use only'
+    observed_speed:
+      primary:
+        id: kr_taxi_speed_by_link
+        coverage: nationwide links, number not measured
+        coverage_from: catalogue
+      status: ready
+      fill:
+      - id: kr_standard_node_link
+        adds: live speed on 221,618 km
+        why: broader classes than taxis
+        status: blocked
+        blocked_by: the live speeds are only in Esri Korea's copy, which must not be the source; the ministry file has no
+          speeds
+      - id: kr_its_link_speed_profiles
+        adds: hourly means on 557,116 to 808,126 links
+        why: all vehicles, by season
+        status: check_licence
+      - id: kr_expressway_vds_statistics
+        adds: expressway detectors
+        why: measured at points
+        status: ready
+      - id: kr_view_t_network
+        adds: mean and percentile speeds by link
+        why: annual
+        status: blocked
+        blocked_by: download needs an application to the Korea Transport Institute
+      - id: kr_seoul_link_speeds_monthly
+        adds: 1,817 km, 281,504 rows
+        why: monthly speed on 1,816.8 km of Seoul
+        status: ready
+      note: The taxi file has link ids only and needs the node-link lines.
+      skipped:
+      - id: kr_hwaseong_intersection_volumes
+        reason: small local set
+- area: TW
+  name: Taiwan
+  themes:
+    speed_limit:
+      primary:
+        id: tw_provincial_highway_speed_signs
+        coverage: 11,989 maximum speed signs on provincial highways and expressways, points
+        coverage_from: measured on the converted table, 2026-12-23
+      status: ready
+      fill:
+      - id: tw_freeway_traffic_signs
+        adds: 1,698 maximum speed signs on freeways
+        why: freeways are not provincial highways; the list is old, probably of before 2015
+        status: ready
+      - id: tw_expressway_speed_limits
+        adds: 632 km of provincial expressways in 35 sections
+        why: limits as sections, open to scripts
+        status: ready
+      - id: tw_freeway_speed_limits
+        adds: 20 freeway sections, in words
+        why: limits as sections, not signs
+        status: ready
+      - id: tw_fixed_speed_cameras
+        adds: 1,909 camera points with their limit
+        why: other roads, all counties
+        status: ready
+      - id: tw_taipei_road_speed_limits
+        adds: 31 roads that differ from 50 km/h
+        why: city streets
+        status: ready
+      - id: tw_crash_points_speed_limit
+        adds: 403,393 rows
+        why: limit noted by the police at 403,393 crashes in 2025; a check, not a sign list
+        status: ready
+      note: The files of the provincial highways and freeways are closed to scripts; a person downloaded them on 2026-12-23.
+      skipped:
+      - id: tw_taipei_sign_inventory
+        reason: small local set
+      - id: tw_taichung_road_width_limits
+        reason: small local set
+    traffic_volume:
+      primary:
+        id: tw_provincial_highway_traffic_survey
+        coverage: 5,323 km of provincial highways by their kilometre posts, 782 stations, 2025, no lines
+        coverage_from: measured on the converted table, 2026-12-23
+      status: ready
+      fill:
+      - id: tw_taipei_road_speed_volume
+        adds: Taipei road segments
+        why: city streets
+        status: ready
+      - id: tw_freeway_daily_volume_reference
+        adds: 408 rows
+        why: daily volume by freeway section, 2010 to 2025
+        status: ready
+      note: Same browser download at thb.gov.tw.
+      skipped:
+      - id: tw_east_screenline_counts
+        reason: small local set
+      - id: tw_taipei_annual_flow_survey
+        reason: small local set
+    observed_speed:
+      primary:
+        id: tw_taipei_road_speed_volume
+        coverage: Taipei only, not measured
+        coverage_from: read
+      status: ready
+      note: National detectors are in the TDX API, which needs a key.
+- area: HK
+  name: Hong Kong
+  themes:
+    speed_limit:
+      primary:
+        id: hk_road_network_speed_limit
+        coverage: 870 km that differ from 50 km/h; every other road is 50
+        coverage_from: catalogue
+      status: check_licence
+    traffic_volume:
+      primary:
+        id: hk_annual_traffic_census
+        coverage: 1,694 stations with 2024 AADT
+        coverage_from: measured 2026-12-21
+      status: check_licence
+      fill:
+      - id: hk_strategic_road_detectors
+        adds: 762 detectors
+        why: live, by lane
+        status: check_licence
+      note: Was the detectors; the AADT table is open after all.
+    observed_speed:
+      primary:
+        id: hk_strategic_road_detectors
+        coverage: 762 detectors, live
+        coverage_from: catalogue
+      status: check_licence
+- area: SG
+  name: Singapore
+  themes:
+    speed_limit:
+      primary:
+        id: sg_lta_traffic_signs
+        coverage: 3,775 limit signs of four values; other roads follow a default
+        coverage_from: catalogue
+      status: check_licence
+    traffic_volume:
+      primary:
+        id: sg_lta_traffic_count_and_flow
+        coverage: main roads, not opened
+        coverage_from: catalogue
+      status: blocked
+      blocked_by: free LTA AccountKey for the flow API; the count file is unopened
+    observed_speed:
+      primary:
+        id: sg_lta_speed_bands
+        coverage: main roads, live
+        coverage_from: catalogue
+      status: blocked
+      blocked_by: free LTA AccountKey
+- area: IL
+  name: Israel
+  themes:
+    speed_limit:
+      primary:
+        id: il_tel_aviv_speed_limits
+        coverage: 672 km, 6,396 rows
+        coverage_from: probed 2026-12-22
+      status: blocked
+      note: il_speed_survey_2022 carries the limit at its 135 survey sites (maxspeed, truck_max, bus_max). No network layer
+        of limits found.
+      blocked_by: 'held for the owner: the terms ask for an indemnity of the city without a cap'
+    traffic_volume:
+      primary:
+        id: il_vehicle_counts
+        coverage: ad hoc counts in four files, updated 2026-05
+        coverage_from: read
+      status: ready
+      fill:
+      - id: il_cbs_traffic_counts
+        adds: national counts of 2018 and 2019
+        why: a separate programme
+        status: check_licence
+      - id: il_ayalon_traffic_counts
+        adds: road 20 ramps and mainline
+        why: motorway detail
+        status: ready
+      skipped:
+      - id: il_count_sites_2018_on
+        reason: locations only; use it to place il_vehicle_counts
+      note: Replaces the existing IL area in asia.yaml.
+    observed_speed:
+      primary:
+        id: il_speed_survey_2022
+        coverage: 135 sites, all traffic
+        coverage_from: measured
+      status: ready
+      fill:
+      - id: il_bus_speed_2021
+        adds: 713,943 link rows
+        why: far wider, but buses only
+        status: check_licence
+      skipped:
+      - id: il_tel_aviv_bus_segment_speeds
+        reason: terms are not settled
+- area: TH
+  name: Thailand
+  themes:
+    speed_limit:
+      primary:
+        id: th_doh_maximum_speed
+        coverage: not opened
+        coverage_from: catalogue
+      status: blocked
+      blocked_by: opendata.doh.go.th times out from here; try a Thai connection
+    traffic_volume:
+      primary:
+        id: th_doh_highway_traffic
+        coverage: 52,303 km network; values not opened
+        coverage_from: measured (geometry), catalogue (values)
+      status: blocked
+      blocked_by: opendata.doh.go.th times out from here; try a Thai connection
+      fill:
+      - id: th_drr_aadt
+        adds: 47,578 km of 49,173 km of rural road, volumes of 2022
+        why: a different network, already readable
+        status: ready
+      - id: th_chaiyaphum_doh_aadt
+        adds: 31 survey points on 18 national highways of Chaiyaphum, volumes of 2021 to 2025, no lines
+        why: the national highways' own counts, which we cannot fetch for the whole country; on hold until the owner accepts the label Open Data Common
+        status: check_licence
+      - id: th_exat_toll_plaza_counts
+        adds: Bangkok expressways
+        why: tolled roads run by another authority
+        status: check_licence
+      - id: th_kku_doh_unit_aadt
+        adds: 34,988 km, 377,335 rows
+        why: AADT by km on the national highways
+        status: check_licence
+      - id: th_doh_vehicle_km_sections
+        adds: size not seen
+        why: opens once data.doh.go.th answers
+        status: blocked
+        blocked_by: the file host times out from here
+      - id: th_doh_congestion_index_sections
+        adds: size not seen
+        why: opens once data.doh.go.th answers
+        status: blocked
+        blocked_by: the file host times out from here
+      - id: th_doh_motorway_toll_plaza_counts
+        adds: size not seen
+        why: opens once data.doh.go.th answers
+        status: blocked
+        blocked_by: the file host times out from here
+    observed_speed:
+      primary:
+        id: th_otp_bangkok_peak_speeds
+        coverage: Bangkok main roads, 2011 to 2020
+        coverage_from: catalogue
+      status: blocked
+      blocked_by: publisher host times out from here
+      skipped:
+      - id: th_otp_personal_car_average_speed
+        reason: terms are not settled
+- area: IR
+  name: Iran
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX and web searches in Persian: nothing found.'
+    traffic_volume:
+      primary:
+        id: ir_rmto_traffic_counters
+        coverage: about 1,631 counters
+        coverage_from: read
+      status: blocked
+      blocked_by: login on 141.ir
+    observed_speed:
+      primary:
+        id: ir_rmto_traffic_counters
+        coverage: about 1,631 counters
+        coverage_from: read
+      status: blocked
+      blocked_by: login on 141.ir
+- area: AE
+  name: United Arab Emirates
+  themes:
+    speed_limit:
+      primary:
+        id: ae_dubai_speed_and_radar_limits
+        coverage: Dubai, by road name, not verified
+        coverage_from: read
+      status: blocked
+      blocked_by: dubaipulse.gov.ae does not load from here; its API needs a key
+    traffic_volume:
+      primary: null
+      status: none
+      note: bayanat.ae and data.abudhabi answered but were not searched, so this is not confirmed empty.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online layers with maxspeed for Dubai are OpenStreetMap copies.
+- area: SA
+  name: Saudi Arabia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: A World Food Programme road layer has SPEEDLIMIT, but all 3,199 rows are 0. Riyadh layers on ArcGIS Online are
+        OpenStreetMap copies.
+    traffic_volume:
+      primary:
+        id: sa_mot_road_speed_and_flow
+        coverage: not established
+        coverage_from: read
+      status: blocked
+      blocked_by: open.data.gov.sa does not connect from here
+      skipped:
+      - id: sa_mot_station_counts_2024
+        reason: terms are not settled
+    observed_speed:
+      primary:
+        id: sa_mot_road_speed_and_flow
+        coverage: not established
+        coverage_from: read
+      status: blocked
+      blocked_by: open.data.gov.sa does not connect from here
+      skipped:
+      - id: sa_mot_station_counts_2024
+        reason: terms are not settled
+- area: QA
+  name: Qatar
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title and ArcGIS Online by country name: nothing with a value. data.gov.qa searched for road,
+        speed and traffic: statistics and crashes only.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: BH
+  name: Bahrain
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title and ArcGIS Online by country name: nothing with a value. data.gov.bh searched for road,
+        speed and traffic: statistics only.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: KW
+  name: Kuwait
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title and ArcGIS Online by country name: nothing with a value. National portal returned 403.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: OM
+  name: Oman
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title and ArcGIS Online by country name: nothing with a value. National portal search did not
+        return data.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: YE
+  name: Yemen
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. No other search made, so this is lightly checked.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: JO
+  name: Jordan
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title and ArcGIS Online by country name: nothing with a value. National portal timed out.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: LB
+  name: Lebanon
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title and ArcGIS Online by country name: nothing with a value. data.gov.lb timed out. An AUB
+        road layer exists, but it is partly OpenStreetMap with estimated speeds.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: SY
+  name: Syria
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. National portal gave no result.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: IQ
+  name: Iraq
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title and ArcGIS Online by country name: nothing with a value. National portal does not resolve.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: PS
+  name: Palestine
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. No other search made, so this is lightly checked.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: IN
+  name: India
+  themes:
+    speed_limit:
+      primary:
+        id: in_goa_gazette_nh_speed_limits
+        coverage: 251 km, 73 rows
+        coverage_from: read 2026-12-22
+      status: blocked
+      note: Searched the data.gov.in catalogue by title (45 hits for speed limit, all crash or crime statistics), IUDX, ArcGIS
+        Online, GitHub road releases and the web. State GIS servers did not answer from this network, so state data is not
+        ruled out.
+      blocked_by: 'held for the owner: rests on a law that takes official texts out of copyright, not on a licence'
+      skipped:
+      - id: in_mh_expressway_speed_limits
+        reason: 'the terms do not allow it: no reuse'
+      - id: in_dl_gazette_speed_limits_2021
+        reason: terms are not settled
+    traffic_volume:
+      primary:
+        id: in_morth_nh_gatishakti
+        coverage: 71,478 km of 166,049 km of national highway lines
+        coverage_from: measured
+      status: check_licence
+      fill:
+      - id: in_ihmcl_etc_toll_counts
+        adds: about 1,900 toll plazas, monthly
+        why: real counts to compare with the unlabelled columns
+        status: blocked
+        blocked_by: Cloudflare challenge on ihmcl.co.in; a person can download the PDFs
+      - id: in_ka_pwd_pramc_traffic
+        adds: 44,506 km, 2,996 rows
+        why: counts on 44,505.7 km of state highways and district roads
+        status: check_licence
+      skipped:
+      - id: in_esri_livingatlas_etc
+        reason: terms forbid export
+      - id: in_iudx_city_traffic
+        reason: accounts and consent needed
+    observed_speed:
+      primary:
+        id: in_morth_nh_gatishakti
+        coverage: 141,774 km of 166,049 km of national highway lines
+        coverage_from: measured
+      status: check_licence
+      note: Origin of the speed column is undocumented; may be modelled.
+- area: ID
+  name: Indonesia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: Listed all 675 public Bina Marga services and searched ArcGIS Online in Indonesian. Open data portals of the state,
+        Jakarta and Bandung did not answer; West Java returned 403.
+    traffic_volume:
+      primary:
+        id: id_bina_marga_aadt
+        coverage: 46,211 km of 47,603 km of national road
+        coverage_from: measured
+      status: check_licence
+      fill:
+      - id: id_bina_marga_regional_lhrt
+        adds: about 41,200 km of regional road in 10 provinces
+        why: a different network; filter repeated values
+        status: check_licence
+      - id: id_bpjt_toll_road_adt
+        adds: 3,020 km, 75 rows
+        why: 3,020 km of toll roads, one value a road
+        status: check_licence
+      skipped:
+      - id: id_probolinggo_traffic_performance
+        reason: terms are not settled
+      - id: id_surabaya_vc_speed
+        reason: terms are not settled
+      - id: id_jateng_provincial_lhr
+        reason: terms are not settled
+      - id: id_jatim_provincial_lhr
+        reason: terms are not settled
+      - id: id_cianjur_road_performance
+        reason: terms are not settled
+      - id: id_sidoarjo_vc
+        reason: terms are not settled
+      - id: id_bogor_city_volume_speed
+        reason: 'the terms do not allow it: no reuse'
+    observed_speed:
+      primary:
+        id: id_bina_marga_corridor_travel_time
+        coverage: 2,676 corridor rows
+        coverage_from: measured
+      status: check_licence
+      note: 'Weak: long corridors, unnamed API.'
+      skipped:
+      - id: id_jakarta_peak_hour_speeds
+        reason: terms are not settled
+      - id: id_surabaya_vc_speed
+        reason: terms are not settled
+      - id: id_cianjur_road_performance
+        reason: terms are not settled
+      - id: id_bogor_city_volume_speed
+        reason: 'the terms do not allow it: no reuse'
+- area: BD
+  name: Bangladesh
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Listed all 86 RHD services: none holds limits. Web search only for other agencies.'
+    traffic_volume:
+      primary:
+        id: bd_rhd_adt_2024
+        coverage: 1,158 stations on roads totalling 20,596 km of 22,719 km
+        coverage_from: measured
+      status: check_licence
+      note: 'LGED rural roads: its GIS server returned 503; a user guide mentions an AADT layer there.'
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the RHD services.
+- area: MY
+  name: Malaysia
+  themes:
+    speed_limit:
+      primary:
+        id: my_expressway_speed_limit_orders
+        coverage: 458 km
+        coverage_from: read 2026-12-22
+      status: blocked
+      note: Listed the MyGeoportal server and searched ArcGIS Online in Malay. JKR road furniture layers need a token.
+      blocked_by: 'held for the owner: rests on a law that takes official texts out of copyright, not on a licence'
+      skipped:
+      - id: my_federal_roads_speed_limit_orders_west
+        reason: terms are not settled
+      - id: my_federal_roads_speed_limit_orders_sarawak
+        reason: terms are not settled
+      - id: my_federal_roads_speed_limit_orders_sabah
+        reason: terms are not settled
+    traffic_volume:
+      primary:
+        id: my_kkr_traffic_census
+        coverage: 549 stations, all states, 2024
+        coverage_from: measured
+      status: check_licence
+      skipped:
+      - id: my_mot_adt_stations
+        reason: terms are not settled
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found; same search as limits.
+- area: PH
+  name: Philippines
+  themes:
+    speed_limit:
+      primary:
+        id: ph_davao_speed_limits
+        coverage: 6 rows
+        coverage_from: read 2026-12-22
+      status: blocked
+      note: Listed all 67 DPWH layers and searched ArcGIS Online. data.gov.ph and geoportal.gov.ph are script-driven sites
+        and were not searched further.
+      blocked_by: 'held for the owner: rests on a law that takes official texts out of copyright, not on a licence'
+      skipped:
+      - id: ph_baguio_speed_limits
+        reason: terms are not settled
+      - id: ph_naga_speed_limits
+        reason: terms are not settled
+      - id: ph_pulilan_speed_limits
+        reason: terms are not settled
+    traffic_volume:
+      primary:
+        id: ph_dpwh_aadt
+        coverage: not measured
+        coverage_from: web search
+      status: blocked
+      blocked_by: DPWH gives AADT on request only; its site blocks scripts
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found; same search as limits.
+- area: NP
+  name: Nepal
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: Road department site and web search only.
+    traffic_volume:
+      primary:
+        id: np_dor_ssrn_traffic
+        coverage: strategic network, 12,536 km national highway per the site
+        coverage_from: publisher site
+      status: blocked
+      blocked_by: publisher's map server cannot log in to its own database; retry later
+    observed_speed:
+      primary: null
+      status: none
+      note: Road department site and web search only.
+- area: VN
+  name: Vietnam
+  themes:
+    speed_limit:
+      primary:
+        id: vn_expressway_lane_speeds
+        coverage: 6 rows
+        coverage_from: read 2026-12-22
+      status: check_licence
+      note: 'Width, lanes and surface of 22,416 km stand in twelve decisions and five letters of provinces and road offices (vn_road_decisions,
+        sources/official_orders.yaml; vn_road_decisions_2, sources/vietnam_orders.yaml; vn_road_letters, sources/vietnam_letters.yaml), without lines and without limits. ArcGIS Online and web search in Vietnamese: only planning maps and OpenStreetMap copies. data.gov.vn and the
+        Hanoi portal do not resolve, Da Nang times out, Ho Chi Minh City sits behind a bot check. Moderate check; portals
+        not ruled out.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: 'ArcGIS Online and web search in Vietnamese: only planning maps and OpenStreetMap copies. data.gov.vn and the
+        Hanoi portal do not resolve, Da Nang times out, Ho Chi Minh City sits behind a bot check. Moderate check; portals
+        not ruled out.'
+    observed_speed:
+      primary: null
+      status: none
+      note: 'ArcGIS Online and web search in Vietnamese: only planning maps and OpenStreetMap copies. data.gov.vn and the
+        Hanoi portal do not resolve, Da Nang times out, Ho Chi Minh City sits behind a bot check. Moderate check; portals
+        not ruled out.'
+- area: PK
+  name: Pakistan
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'ArcGIS Online, web and the opendata.com.pk catalogue (18 hits for traffic: crash and aviation statistics). The
+        highway authority site blocks scripts. Moderate check.'
+    traffic_volume:
+      primary:
+        id: pk_punjab_cwd_traffic_summary
+        coverage: 763 rows
+        coverage_from: probed 2026-12-22
+      status: check_licence
+      note: 'ArcGIS Online, web and the opendata.com.pk catalogue (18 hits for traffic: crash and aviation statistics). The
+        highway authority site blocks scripts. Moderate check.'
+    observed_speed:
+      primary: null
+      status: none
+      note: 'ArcGIS Online, web and the opendata.com.pk catalogue (18 hits for traffic: crash and aviation statistics). The
+        highway authority site blocks scripts. Moderate check.'
+- area: LK
+  name: Sri Lanka
+  themes:
+    speed_limit:
+      primary:
+        id: lk_gazette_1763_26_speed_limits
+        coverage: 1,759 km, 1,001 rows, by road number and kilometer, no lines
+        coverage_from: converted 2026-12-24, the gazette's own km
+      status: ready
+      note: ArcGIS Online, web and the road authority site. Traffic counts appear only in planning reports (PDF). The national
+        geoportal's RDA and Transport services hold road lines and classes only. Moderate check. Rests on a law that takes
+        official texts out of copyright, not on a licence; the owner decided on 2026-12-24 to include it.
+    traffic_volume:
+      primary:
+        id: lk_rda_nrmp_observed_traffic_2017
+        coverage: 251 rows
+        coverage_from: read 2026-12-22
+      status: check_licence
+      note: ArcGIS Online, web and the road authority site. Traffic counts appear only in planning reports (PDF). The national
+        geoportal's RDA and Transport services hold road lines and classes only. Moderate check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online, web and the road authority site. Traffic counts appear only in planning reports (PDF). The national
+        geoportal's RDA and Transport services hold road lines and classes only. Moderate check.
+- area: BT
+  name: Bhutan
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search; data.gov.bt API not found. Only road lines. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search; data.gov.bt API not found. Only road lines. Light check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search; data.gov.bt API not found. Only road lines. Light check.
+- area: AF
+  name: Afghanistan
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'ArcGIS Online: the statistics office has Road_Network and Main_Road line layers (one asks for permission); no
+        traffic or limits seen. Light check.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: 'ArcGIS Online: the statistics office has Road_Network and Main_Road line layers (one asks for permission); no
+        traffic or limits seen. Light check.'
+    observed_speed:
+      primary: null
+      status: none
+      note: 'ArcGIS Online: the statistics office has Road_Network and Main_Road line layers (one asks for permission); no
+        traffic or limits seen. Light check.'
+- area: KH
+  name: Cambodia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'ArcGIS Online and the Open Development catalogue (1,050 road and 48 traffic hits, first 30 of each read): rural
+        road inventories in PDF, no counts or limits. Moderate check.'
+    traffic_volume:
+      primary:
+        id: kh_adb_provincial_roads_aadt
+        coverage: 156 km, 11 rows
+        coverage_from: read 2026-12-22
+      status: check_licence
+      note: 'ArcGIS Online and the Open Development catalogue (1,050 road and 48 traffic hits, first 30 of each read): rural
+        road inventories in PDF, no counts or limits. Moderate check.'
+    observed_speed:
+      primary: null
+      status: none
+      note: 'ArcGIS Online and the Open Development catalogue (1,050 road and 48 traffic hits, first 30 of each read): rural
+        road inventories in PDF, no counts or limits. Moderate check.'
+- area: LA
+  name: Laos
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'ArcGIS Online and the Open Development catalogue: road class and season layers only. Moderate check.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: 'ArcGIS Online and the Open Development catalogue: road class and season layers only. Moderate check.'
+      skipped:
+      - id: la_jica_nr13_nr9_counts
+        reason: 'the terms do not allow it: no reuse'
+    observed_speed:
+      primary: null
+      status: none
+      note: 'ArcGIS Online and the Open Development catalogue: road class and season layers only. Moderate check.'
+- area: MM
+  name: Myanmar
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'ArcGIS Online, Open Development and HDX: road and bridge lines from MIMU, no counts or limits seen. Moderate
+        check.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: 'ArcGIS Online, Open Development and HDX: road and bridge lines from MIMU, no counts or limits seen. Moderate
+        check.'
+    observed_speed:
+      primary: null
+      status: none
+      note: 'ArcGIS Online, Open Development and HDX: road and bridge lines from MIMU, no counts or limits seen. Moderate
+        check.'
+- area: BN
+  name: Brunei
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online search only. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online search only. Light check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online search only. Light check.
+- area: TL
+  name: Timor-Leste
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online and HDX search only. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online and HDX search only. Light check.
+      skipped:
+      - id: tl_wb_branch_roads_aadt
+        reason: 'the terms do not allow it: no reuse'
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online and HDX search only. Light check.
+- area: TR
+  name: Türkiye
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: The KGM panel has limits worked back from the share of speeders; they are not posted and not used. ArcGIS Online,
+        Zenodo and web searched.
+    traffic_volume:
+      primary:
+        id: tr_kgm_state_road_panel
+        coverage: 30,783 km of state roads, AADT 2025
+        coverage_from: read in the deposit
+      status: check_licence
+      note: Section numbers without lines.
+      skipped:
+      - id: tr_izmir_arterial_vehicle_counts
+        reason: small local set
+    observed_speed:
+      primary:
+        id: tr_kgm_state_road_panel
+        coverage: 28,259 km, mean and 85th-percentile spot speeds, 2025
+        coverage_from: read in the deposit
+      status: check_licence
+      skipped:
+      - id: tr_ibb_hourly_traffic_density
+        reason: grid cells, not roads
+      - id: tr_izmir_arterial_speeds
+        reason: small local set
+- area: KZ
+  name: Kazakhstan
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'data.egov.kz searched in Russian: repair lists and length statistics only. ArcGIS Online, HDX and web searched
+        too. qaj.kz (KazAvtoZhol) has a certificate that our check does not accept (2026-12-24); only the press gives its limits by stretch.'
+    traffic_volume:
+      primary:
+        id: kz_toll_zone_hourly_counts
+        coverage: 91 toll zones on 21 sections, 3,676 km
+        coverage_from: archived page of 2025-11-10
+      status: blocked
+      blocked_by: the live page returned no data on 2026-12-21
+      note: Also no licence statement.
+    observed_speed:
+      primary: null
+      status: none
+      note: Same searches.
+- area: CN
+  name: China
+  themes:
+    speed_limit:
+      primary:
+        id: cn_speed_limit_orders
+        coverage: 2,123 km of expressway in Inner Mongolia, Shandong and Hubei, 14 streets of Wuhan, by road number and km post, no lines
+        coverage_from: measured 2026-12-24, sum of the printed lengths and posts, each section once
+      status: check_licence
+      note: 'Orders of the police, free of copyright by article 5 of the Copyright Law; on hold until the owner decides. Lines and coordinates are out because of the law on surveying, and no
+        portal of open data has an open license (handback/win-china.md).'
+    traffic_volume:
+      primary: null
+      status: none
+      note: 'Searched in Chinese on 2026-12-24: sets at Zhongshan, Linyi, Tianjin and Jinhua, none with terms that we could use or read. global_eth_aadt_extraurban (modelled, 2015) is the only fallback for volumes.'
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the same searches.
+- area: MO
+  name: Macau
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Lightly checked: data.gov.mo is a script-driven site and was not searched. One ArcGIS layer of road speeds (302
+        lines) is not from an official account and has no licence.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: Nothing found. global_eth_aadt_extraurban (modelled, 2015) is the only fallback for volumes.
+      skipped:
+      - id: mo_bridge_volumes
+        reason: 'the terms do not allow it: non-commercial use only'
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the same searches.
+- area: MN
+  name: Mongolia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: ArcGIS Online, HDX, web. opendata.gov.mn is script-driven and was not searched. A national highway layer
+        has surface and load class, no limits or counts (side find).'
+    traffic_volume:
+      primary: null
+      status: none
+      note: Nothing found. global_eth_aadt_extraurban (modelled, 2015) is the only fallback for volumes.
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the same searches.
+- area: UZ
+  name: Uzbekistan
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Lightly checked: ArcGIS Online, HDX, web. data.egov.uz is script-driven and was not searched.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: Nothing found. global_eth_aadt_extraurban (modelled, 2015) is the only fallback for volumes.
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the same searches.
+- area: KG
+  name: Kyrgyzstan
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: data.gov.kg returned 0 results for roads; ArcGIS Online, HDX and web gave nothing. mtd.gov.kg answers; the page of the road strategy that a search named is gone (404, 2026-12-24).'
+    traffic_volume:
+      primary: null
+      status: none
+      note: Nothing found. global_eth_aadt_extraurban (modelled, 2015) is the only fallback for volumes.
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the same searches.
+- area: TJ
+  name: Tajikistan
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Lightly checked: ArcGIS Online, HDX and web only, the web also in Russian (2026-12-24).'
+    traffic_volume:
+      primary:
+        id: tj_dushanbe_kurgan_tyube_counts_2015
+        coverage: 7 rows
+        coverage_from: probed 2026-12-22
+      status: check_licence
+      note: Nothing found. global_eth_aadt_extraurban (modelled, 2015) is the only fallback for volumes.
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the same searches.
+- area: TM
+  name: Turkmenistan
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Lightly checked: ArcGIS Online and HDX only.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: Nothing found. global_eth_aadt_extraurban (modelled, 2015) is the only fallback for volumes.
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the same searches.
+- area: GE
+  name: Georgia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Not settled: data.gov.ge drops the connection, georoad.ge returns 403, nsdi.gov.ge opens but its catalogue was
+        not searched. ArcGIS Online, HDX and web gave nothing.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: Nothing found. global_eth_aadt_extraurban (modelled, 2015) is the only fallback for volumes.
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the same searches.
+- area: AM
+  name: Armenia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Lightly checked: data.gov.am does not resolve, roads.am refuses. ArcGIS Online has a road layer with class only;
+        another needs a token.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: Nothing found. global_eth_aadt_extraurban (modelled, 2015) is the only fallback for volumes.
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the same searches.
+- area: AZ
+  name: Azerbaijan
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Lightly checked: opendata.az opens but was not searched; ArcGIS Online and HDX gave nothing.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: Nothing found. global_eth_aadt_extraurban (modelled, 2015) is the only fallback for volumes.
+    observed_speed:
+      primary: null
+      status: none
+      note: Nothing found in the same searches.

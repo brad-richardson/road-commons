@@ -1,0 +1,47 @@
+# Bizkaia, the roads of the province: how many lanes. The two carriageways of a divided road are lines of their own, so the number is that of the line. Spain's national network (IGN) takes in the Basque data too.
+id: es_bizkaia_red_foral_carreteras
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads: {url: "https://geo.bizkaia.eus/arcgisserverinspire/rest/services/Garraioa_Transporte/Errepideak_Carreteras/MapServer/0"}
+licence_evidence:
+  feed.xml: {url: "https://opengis.bizkaia.eus/ATOM_BFA-DFB.Not-INSPIRE.xml", says: ['Provincial roads of Biscay', 'CC BY 4.0', '©Bizkaiko Foru Aldundia']}
+read: >-
+  select unnest(p), ST_GeomFromGeoJSON(g) as line from (select f.properties as p, f.geometry as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000)))
+
+columns:
+  source_record_id: CodigoTramo
+  road_name: nullif(trim(DenominacionTramoCarreteraCas), '')
+  road_ref: CodigoCarretera
+  route_id: coalesce(CodigoRamalLargo, CodigoCarretera)
+  route_from: split_part(PKInicio, ',', 1)::int + split_part(PKInicio, ',', 2)::int / 1000     # '75,00710' is 710 m after post 75
+  route_to: split_part(PKFin, ',', 1)::int + split_part(PKFin, ',', 2)::int / 1000
+  direction: "case when DescripcionSentidoAvance = 'Doble sentido' then 'both' else 'unknown' end"    # with or against the posts, not the drawn line
+  road_type: "case when DescripcionTipoVia = 'Vía auxiliar' then 'ramp' when DescripcionSentidoAvance = 'Doble sentido' then 'two_way' else 'one_way' end"
+  functional_class: "case when DescripcionTipoVia = 'Vía auxiliar' then 'ramp' when DescripcionTipoVia in ('Autopista peaje', 'Autopista libre', 'Autovía') then 'motorway' else case DescripcionRed when 'Roja' then 'main' when 'Naranja' then 'main' when 'Azul' then 'secondary' when 'Verde' then 'secondary' when 'Amarilla' then 'local' end end"
+  functional_class_original: concat_ws(', ', DescripcionTipoVia, 'red ' || lower(DescripcionRed))
+  length_source_m: LongitudTramo * 1000
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: NumeroCarriles, valid_range: [1, 12]}
+    extra:
+      sense: "case DescripcionSentidoAvance when 'Ascendente' then 'with the kilometre posts' when 'Descendente' then 'against the kilometre posts' end"
+
+areas: {ES-BI: }
+
+expected:
+  road_attributes:
+    rows: &n "select sum(len(features))::int from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000)"
+    values: {lanes: *n}
+
+sample:
+  against: the live service, asked for the lines in the publisher's own UTM
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://geo.bizkaia.eus/arcgisserverinspire/rest/services/Garraioa_Transporte/Errepideak_Carreteras/MapServer/0/query", params: {where: "CodigoTramo in ({ids})", outFields: "*", outSR: 25830, f: geojson}, key: "chr(39) || source_record_id || chr(39)"}
+  sql: >-
+    select f.properties.CodigoTramo, 'lanes=' || f.properties.NumeroCarriles, ST_Transform(ST_GeomFromGeoJSON(f.geometry), 'EPSG:25830', 'EPSG:4326') from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

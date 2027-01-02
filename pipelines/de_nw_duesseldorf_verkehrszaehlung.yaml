@@ -1,0 +1,63 @@
+# Düsseldorf, volumes on city streets: the mean of the city's counts of the last five years, or of the last ten where there is none newer. Columns: the dataset's page on opendata.duesseldorf.de.
+# The page describes the state of 2024; on 2026-12-22 the service already held 2021 to 2025.
+id: de_nw_duesseldorf_verkehrszaehlung
+
+fetch:
+  method: file
+  files:
+    all.json: "https://maps.duesseldorf.de/services/verkehrszaehlung/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=verkehrszaehlung:dtva_kfz_alle_tage&outputFormat=application/json&srsName=epsg:25832"
+    lkw_ma.json: "https://maps.duesseldorf.de/services/verkehrszaehlung/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=verkehrszaehlung:dtva_lkw_ma&outputFormat=application/json&srsName=epsg:25832"
+    lkw_oa.json: "https://maps.duesseldorf.de/services/verkehrszaehlung/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=verkehrszaehlung:dtva_lkw_oa&outputFormat=application/json&srsName=epsg:25832"
+    bus.json: "https://maps.duesseldorf.de/services/verkehrszaehlung/wfs?service=WFS&version=2.0.0&request=GetFeature&typeName=verkehrszaehlung:dtva_bus&outputFormat=application/json&srsName=epsg:25832"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://opendata.duesseldorf.de/dataset/verkehrsz%C3%A4hldaten-d%C3%BCsseldorf-2024", says: ['Datenlizenz Deutschland – Zero – Version 2.0', 'verkehrszaehlung:dtva_kfz_alle_tage']}
+
+# One layer for each kind of vehicle, with the same lines but other ids: joined on the line. A class is taken for the same period as the total.
+read: >-
+  with total as (select *, coalesce(belastung_gesamt_5j, belastung_gesamt_10j) as volume, belastung_gesamt_5j is not null as recent, ST_AsText(geom) as k from ST_Read('{dir}/all.json')),
+  ma as (select ST_AsText(geom) as k, belastung_gesamt_5j as v5, belastung_gesamt_10j as v10 from ST_Read('{dir}/lkw_ma.json')),
+  oa as (select ST_AsText(geom) as k, belastung_gesamt_5j as v5, belastung_gesamt_10j as v10 from ST_Read('{dir}/lkw_oa.json')),
+  bus as (select ST_AsText(geom) as k, belastung_gesamt_5j as v5, belastung_gesamt_10j as v10 from ST_Read('{dir}/bus.json'))
+  select total.* exclude (geom, k), case when recent then ma.v5 else ma.v10 end as with_trailer, case when recent then oa.v5 else oa.v10 end as without_trailer, case when recent then bus.v5 else bus.v10 end as buses,
+  ST_Transform(geom, 'EPSG:25832', 'EPSG:4326') as line
+  from total left join ma using (k) left join oa using (k) left join bus using (k)
+
+columns:
+  source_record_id: _uuid
+  road_name: strasse
+  # The publisher does not say whether this is one or both directions. It calls the volume "Belastung gesamt", which may be all vehicles.
+  direction: "'unknown'"
+  # Last year of the period. With no count in the last five years, the ten-year mean rests on the five before.
+  year: "right(zeitraum_10j, 4)::int - case when recent then 0 else 5 end"
+  geometry: line
+
+extra:
+  counts_from: "case when recent then left(zeitraum_5j, 4) else left(zeitraum_10j, 4) end::int"
+
+tables:
+  traffic:
+    where: volume > 0
+    unit: vehicles/day                    # "DTVa-Kfz (24h, Mo-So, Feier- und Ferientage)": motor vehicles, every day of the year
+    value: volume::varchar
+    basis: "'counted'"                    # counts of 16 hours on working days, projected to the year by the city
+    valid_range: [1, 300000]
+    columns:
+      aadt_single_unit: without_trailer::double + buses::double      # lorries without a trailer, buses
+      aadt_combination: with_trailer::double                         # lorries with a trailer
+    extra:
+      aadt_2015_2019: vergleichswert_2019_5j::int                    # the city's comparison with the years before the pandemic
+
+areas: {DE-NW: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  traffic:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/all.json')) where (p->>'belastung_gesamt_10j')::int > 0"
+
+sample:
+  against: the same layer as GML from the same map service
+  max_offset_m: 0.5
+  requests:
+    gml: {url: "https://maps.duesseldorf.de/services/verkehrszaehlung/wfs", params: {service: WFS, version: 1.0.0, request: GetFeature, typeName: "verkehrszaehlung:dtva_kfz_alle_tage", outputFormat: GML2}}
+  sql: >-
+    select _uuid, coalesce(belastung_gesamt_5j, belastung_gesamt_10j)::int::varchar, ST_Transform(_geometry::geometry, 'EPSG:25832', 'EPSG:4326') from ST_Read('{gml}') where _uuid in ({ids})

@@ -1,0 +1,591 @@
+# Collection plan, Oceania. primary: broadest usable source; fill: in order, sources that add roads the primary lacks.
+# status is for the primary; each fill has its own. ready = redistribution allowed, checked twice; share_alike = the same, but the license is share-alike, so the data is not republished (DECISIONS.md, 3);
+# check_licence = the terms are not clear; blocked = see blocked_by.
+# New km is a source's km minus the primary's, so it assumes the primary's roads are inside the source.
+- area: AU-NSW
+  name: New South Wales
+  themes:
+    speed_limit:
+      primary:
+        id: au_nsw_speed_zones
+        coverage: 205,279 km, all roads; by zone type 67,929 km signposted and 139,982 km statutory default, labelled
+        coverage_from: measured on the full file, in the catalogue
+      status: ready
+      skipped:
+      - id: au_ga_national_roads
+        reason: carries the state's own limits
+    traffic_volume:
+      primary:
+        id: au_nsw_traffic_volume_counts
+        coverage: 1,998 stations
+        coverage_from: catalogue
+      status: blocked
+      blocked_by: every file on the page asks for a login, seen 2026-12-24; a person with an account has to download them (ASKS.md)
+      fill:
+      - id: au_austroads_ausrap
+        adds: 17,737 km of major roads, divided roads once
+        why: the present source has stations only
+        status: check_licence
+      skipped:
+      - id: au_harmonised_traffic_counts
+        reason: repeats state counts
+    observed_speed:
+      primary:
+        id: au_bitre_heavy_vehicle_speed
+        coverage: median truck speed by hour in the capital, 2022
+        coverage_from: queried, second search
+      status: share_alike
+- area: AU-VIC
+  name: Victoria
+  themes:
+    speed_limit:
+      primary:
+        id: au_vic_speed_zones
+        coverage: 216,238 km, every road; 427,583 km of rows, one per direction
+        coverage_from: measured on the full file, in the catalogue
+      status: ready
+      fill:
+      - id: au_vic_ausrap_attributes
+        adds: which limits stand on a sign, on 16,820 km of arterials the primary covers; no road beyond it
+        why: the primary does not tell signs and general limits apart; where the two differ the primary is newer
+        status: ready
+      skipped:
+      - id: au_vic_speed_signs
+        reason: signs on the same roads; use as a check
+      - id: au_ga_national_roads
+        reason: carries the state's own limits
+      note: Posted and default limits are not told apart.
+    traffic_volume:
+      primary:
+        id: au_vic_historical_aadt
+        coverage: 25,788 km of declared roads in 2019; 4,387 of 48,371 directional km are counted
+        coverage_from: measured on the converted lines
+      status: ready
+      fill:
+      - id: au_vic_telemetry_and_tirtl_counts
+        adds: 470 sites
+        why: counted, and current
+        status: ready
+      - id: au_vic_traffic_signal_volume
+        adds: signalised junctions
+        why: urban streets below the declared network
+        status: ready
+      skipped:
+      - id: au_harmonised_traffic_counts
+        reason: repeats state counts
+    observed_speed:
+      primary:
+        id: au_bitre_heavy_vehicle_speed
+        coverage: median truck speed by hour in the capital, 2022
+        coverage_from: queried, second search
+      status: share_alike
+- area: AU-QLD
+  name: Queensland
+  themes:
+    speed_limit:
+      primary:
+        id: au_qld_traffic_census
+        coverage: the posted limit at 2,255 count sites; the stretches they stand for add up to 32,743 km
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+      fill:
+      - id: au_qld_speed_limits_by_lga
+        adds: local roads, not measured, 2019-2020
+        why: reaches local government roads
+        status: blocked
+        blocked_by: the portal page now redirects to a login, and downloads returned 403
+      - id: au_qld_logan_traffic_counts
+        adds: the limit at 2,082 places in Logan, 2015 to 2025
+        why: council streets
+        status: ready
+      - id: au_qld_moreton_bay_speed_signs
+        adds: 201 speed signs in the City of Moreton Bay
+        why: signs with a number
+        status: ready
+      note: The limit is the one at the count site. National Roads has almost no Queensland limits (42 rows).
+    traffic_volume:
+      primary:
+        id: au_qld_traffic_census
+        coverage: 33,472 km of state-controlled roads
+        coverage_from: measured on the file, in the catalogue
+      status: ready
+      fill:
+      - id: au_qld_logan_traffic_counts
+        adds: 2,188 places in Logan, the newest count of each, 2015 to 2025
+        why: council streets
+        status: ready
+      - id: au_qld_gold_coast_traffic_counts
+        adds: 4,202 places on the Gold Coast, 2017 to 2026
+        why: council streets
+        status: ready
+      - id: au_qld_logan_road_blocks
+        adds: 2,165 km of streets in Logan, 2017; 910 of 8,156 rows are counts, the others mostly estimates by a method that is not told
+        why: council streets
+        status: ready
+      skipped:
+      - id: au_qld_road_location_aadt
+        reason: the same AADT as 10 m points; use it for geometry
+      - id: au_harmonised_traffic_counts
+        reason: the state source is larger or fresher
+    observed_speed:
+      primary:
+        id: au_bitre_heavy_vehicle_speed
+        coverage: median truck speed by hour in the capital, 2022
+        coverage_from: sampled, in the catalogue
+      status: share_alike
+      fill: []
+- area: AU-WA
+  name: Western Australia
+  themes:
+    speed_limit:
+      primary:
+        id: au_wa_legal_speed_limits
+        coverage: '31,904 km with a number, 116,569 km with the built-up area rule'
+        coverage_from: measured on the converted lines
+      status: ready
+      fill:
+      - id: au_wa_legal_speed_zones
+        adds: school zones and children's crossings, 40 km/h at certain hours, on 756 km
+        why: the primary has only the limit at other times
+        status: ready
+      skipped:
+      - id: au_ga_national_roads
+        reason: fewer km than the state file
+      note: The rule rows (50 in built-up areas, 110 outside) need a built-up area boundary.
+    traffic_volume:
+      primary:
+        id: au_wa_traffic_digest
+        coverage: count sites, number not measured
+        coverage_from: catalogue
+      status: blocked
+      blocked_by: the server answers programs with "Request Rejected"; a person has to download the file
+      fill:
+      - id: au_austroads_ausrap
+        adds: 18,183 km of major roads, divided roads once
+        why: volumes on lines; the digest has count sites
+        status: check_licence
+      - id: au_wa_perth_traffic_counts
+        adds: 116 places in the inner city of Perth, 2022 and 2023
+        why: city streets
+        status: ready
+      note: The digest is CC BY 4.0, but the server turns programs away, so a person has to download it (areas/browser_pages.csv).
+    observed_speed:
+      primary:
+        id: au_bitre_heavy_vehicle_speed
+        coverage: median truck speed by hour in the capital, 2022
+        coverage_from: sampled, in the catalogue
+      status: share_alike
+      fill: []
+- area: AU-SA
+  name: South Australia
+  themes:
+    speed_limit:
+      primary:
+        id: au_ga_national_roads
+        coverage: 17,842 km, and 4,647 km of local roads at 100, a suspected default
+        coverage_from: measured on the converted lines
+      status: ready
+      fill:
+      - id: au_sa_regulatory_signs
+        adds: 10,450 speed signs on state roads
+        why: a check against real signs
+        status: blocked
+        blocked_by: robots.txt of www.dptiapps.com.au closes the files to programs; a person has to download them (ASKS.md)
+      note: Council roads are mostly missing.
+    traffic_volume:
+      primary:
+        id: au_sa_traffic_volumes
+        coverage: 19,187 km of state roads
+        coverage_from: measured on the converted lines
+      status: ready
+    observed_speed:
+      primary:
+        id: au_sa_adelaide_travel_speed
+        coverage: ten arterial routes in Adelaide
+        coverage_from: measured, in the catalogue
+      status: ready
+      fill:
+      - id: au_bitre_heavy_vehicle_speed
+        adds: trucks on Adelaide roads
+        why: far more roads
+        status: share_alike
+- area: AU-ACT
+  name: Australian Capital Territory
+  themes:
+    speed_limit:
+      primary:
+        id: au_act_speed_zones_2020
+        coverage: 3,555 km, of which 2,128 km at 50, the general limit in built-up areas
+        coverage_from: measured on the converted lines, 2026-12-22
+      status: ready
+      fill: []
+      skipped:
+      - id: au_act_speed_zones
+        reason: newer, but its licence refers to conditions nobody has read yet
+    traffic_volume:
+      primary:
+        id: au_austroads_ausrap
+        coverage: 465 km of major roads, divided roads once
+        coverage_from: measured, in the catalogue
+      status: check_licence
+      fill: []
+    observed_speed:
+      primary: null
+      status: none
+- area: AU-NT
+  name: Northern Territory
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 62 road and traffic datasets on data.nt.gov.au checked, none with limits. The territory map server shows a browser
+        challenge and was left alone.
+    traffic_volume:
+      primary:
+        id: au_nt_annual_traffic_report
+        coverage: a few stations, no coordinates
+        coverage_from: catalogue
+      status: ready
+      fill:
+      - id: au_austroads_ausrap
+        adds: 6,893 km of major roads, divided roads once
+        why: the present source has a few stations only
+        status: check_licence
+    observed_speed:
+      primary: null
+      status: none
+- area: AU-TAS
+  name: Tasmania
+  themes:
+    speed_limit:
+      primary:
+        id: au_ga_national_roads
+        coverage: 4,001 km of state roads
+        coverage_from: measured on the converted lines
+      status: ready
+      fill:
+      - id: au_tas_launceston_speed_limits
+        adds: 3,650 lines
+        why: city streets
+        status: ready
+      - id: au_tas_hobart_road_centre_lines
+        adds: 52 km in Hobart whose limit is not 50, 28 km of it without a limit in the primary
+        why: city streets
+        status: ready
+      skipped:
+      - id: au_tas_state_speed_limits
+        reason: the same 3,999 km with no stated licence
+      note: Same km as the state layer, but openly licensed.
+    traffic_volume:
+      primary:
+        id: au_harmonised_traffic_counts
+        coverage: 2,506 site-years
+        coverage_from: measured, in the catalogue
+      status: check_licence
+      fill: []
+    observed_speed:
+      primary: null
+      status: none
+- area: NZ
+  name: New Zealand
+  themes:
+    speed_limit:
+      primary:
+        id: nz_nslr_speed_limit_zones
+        coverage: 31,223 current zones, all roads; road km needs a join
+        coverage_from: catalogue
+      status: ready
+      skipped:
+      - id: nz_auckland_road_signs
+        reason: no licence, same roads
+      note: Register being reloaded on 2026-12-22, so not fetched; the pipeline is prepared. Polygons, so limits come from overlaying a road network, the AMDS Network Model of the same agency. Council layers seen (Selwyn, Gisborne, Dunedin, Palmerston
+        North, Auckland, Hutt) repeat the register or are proposals.
+    traffic_volume:
+      primary:
+        id: nz_rca_carriageway_volumes
+        coverage: 123,693 carriageways with AADT, 81,742 km by their positions; state highways and 58 of the councils, without Auckland, Christchurch and Dunedin
+        coverage_from: measured 2026-12-22
+      status: ready
+      fill:
+      - id: nz_state_highway_monitoring_sites
+        adds: 1,997 state highway sites, 1,794 with a volume of 2025; 646 lie more than 30 m from any volume of the primary
+        why: counted, and the primary is in no edition
+        status: ready
+      - id: nz_tms_daily_counts
+        adds: 995 sites, daily since 2018
+        why: daily values behind the averages
+        status: ready
+      - id: nz_auckland_traffic_counts
+        adds: 11,834 counts and an estimate on 7,874 km in Auckland, which the primary does not have
+        why: the largest city, with the day of each count
+        status: blocked
+        blocked_by: a hold; the item of the service gives CC BY 4.0, the page of the same counts as a table forbids republishing without approval
+      - id: nz_hamilton_traffic_counts
+        adds: 800 rows at 787 places in Hamilton, 505 of 2025; 64 places without a volume in the primary
+        why: counted, with the year
+        status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: FJ
+  name: Fiji
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search; the ministry's Major_Roads layer needs a token. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search; the ministry's Major_Roads layer needs a token. Light check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search; the ministry's Major_Roads layer needs a token. Light check.
+- area: PG
+  name: Papua New Guinea
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search. Light check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search. Light check.
+- area: SB
+  name: Solomon Islands
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search. Light check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search. Light check.
+- area: VU
+  name: Vanuatu
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search. A project traffic count file (Efate Ring Road, Santo East Coast Road) sits in the
+        MCC evaluation catalogue, whose page returned 403. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search. A project traffic count file (Efate Ring Road, Santo East Coast Road) sits in the
+        MCC evaluation catalogue, whose page returned 403. Light check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search. A project traffic count file (Efate Ring Road, Santo East Coast Road) sits in the
+        MCC evaluation catalogue, whose page returned 403. Light check.
+- area: WS
+  name: Samoa
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search. Light check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online and web search. Light check.
+- area: AS
+  name: American Samoa
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'The territory''s 138 public ArcGIS services were listed: road lines have surface and type only. No federal HPMS
+        layer for it on geo.dot.gov under that name. Good check.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: 'The territory''s 138 public ArcGIS services were listed: road lines have surface and type only. No federal HPMS
+        layer for it on geo.dot.gov under that name. Good check.'
+    observed_speed:
+      primary: null
+      status: none
+      note: 'The territory''s 138 public ArcGIS services were listed: road lines have surface and type only. No federal HPMS
+        layer for it on geo.dot.gov under that name. Good check.'
+- area: GU
+  name: Guam
+  themes:
+    speed_limit:
+      primary:
+        id: gu_govguam_road_segments
+        coverage: 1,102 km, class default
+        coverage_from: measured
+      status: check_licence
+      note: Two values tied to road class; a legal-default table would do the same job.
+    traffic_volume:
+      primary: null
+      status: none
+      note: All 537 services of the government organisation were listed; no counts. No federal HPMS layer for Guam on geo.dot.gov
+        under that name.
+    observed_speed:
+      primary: null
+      status: none
+      note: Same search as volumes.
+- area: NC
+  name: New Caledonia
+  themes:
+    speed_limit:
+      primary:
+        id: nc_dittt_speed_limits
+        coverage: 584 km of territorial road, both directions
+        coverage_from: measured on the converted lines, 2026-12-22
+      status: ready
+      fill:
+      - id: nc_bdroute
+        adds: legal limits (VMA rows only) on roads outside the first layer
+        why: 236 km of the 833 km of VMA rows are not in the first layer; 9,781 km more only have a value by kind of road
+        status: ready
+    traffic_volume:
+      primary:
+        id: nc_dittt_traffic_counts
+        coverage: 46 stations on territorial roads
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+      note: The counters estimate speed, per the publisher, but the public layer has none.
+- area: PF
+  name: French Polynesia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'All 136 services of the government organisation were listed: road lines (26,749 segments, class and direction)
+        and a trial sign inventory of 137 panels, no limits by section. data.gouv.pf gave no usable API. Moderate check.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: 'All 136 services of the government organisation were listed: road lines (26,749 segments, class and direction)
+        and a trial sign inventory of 137 panels, no limits by section. data.gouv.pf gave no usable API. Moderate check.'
+    observed_speed:
+      primary: null
+      status: none
+      note: 'All 136 services of the government organisation were listed: road lines (26,749 segments, class and direction)
+        and a trial sign inventory of 137 panels, no limits by section. data.gouv.pf gave no usable API. Moderate check.'
+- area: TO
+  name: Tonga
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'ArcGIS Online: the government''s road sign and road network layers need a token. Light check.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: 'ArcGIS Online: the government''s road sign and road network layers need a token. Light check.'
+    observed_speed:
+      primary: null
+      status: none
+      note: 'ArcGIS Online: the government''s road sign and road network layers need a token. Light check.'
+- area: PW
+  name: Palau
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'ArcGIS Online: the government''s 2025 road network has class and surface only. Light check.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: 'ArcGIS Online: the government''s 2025 road network has class and surface only. Light check.'
+    observed_speed:
+      primary: null
+      status: none
+      note: 'ArcGIS Online: the government''s 2025 road network has class and surface only. Light check.'
+- area: FM
+  name: Micronesia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online only. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online only. Light check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online only. Light check.
+- area: MH
+  name: Marshall Islands
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online only. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online only. Light check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online only. Light check.
+- area: KI
+  name: Kiribati
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online only. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online only. Light check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online only. Light check.
+- area: CK
+  name: Cook Islands
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online only. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online only. Light check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online only. Light check.
+- area: MP
+  name: Northern Mariana Islands
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: ArcGIS Online and a name search of geo.dot.gov for federal HPMS. Light check.
+    traffic_volume:
+      primary: null
+      status: none
+      note: ArcGIS Online and a name search of geo.dot.gov for federal HPMS. Light check.
+    observed_speed:
+      primary: null
+      status: none
+      note: ArcGIS Online and a name search of geo.dot.gov for federal HPMS. Light check.

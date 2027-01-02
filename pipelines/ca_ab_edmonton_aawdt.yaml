@@ -1,0 +1,48 @@
+# Edmonton, average annual weekday volumes at 4,245 places, the last year (2022). Counted and estimated values are not told apart.
+id: ca_ab_edmonton_aawdt
+
+fetch:
+  method: file
+  files:
+    data.csv: https://data.edmonton.ca/resource/b58q-nxjr.csv?$select=site_number,site_name,year,average_daily_volume,latitude,longitude&$where=year=2022&$order=site_number&$limit=100000
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://data.edmonton.ca/api/views/b58q-nxjr.json", says: ['See Terms of Use']}
+  licence.html: {url: "https://data.edmonton.ca/stories/s/msh8-if28"}
+
+read: select *, ST_Point(longitude::double, latitude::double) as place from read_csv('{dir}/data.csv', all_varchar=true)
+
+columns:
+  source_record_id: site_number
+  road_name: site_name
+  direction: "'unknown'"
+  year: year
+  geometry: place
+
+flags:
+  weekday_not_annual_average: "true"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: average_daily_volume
+    basis: "'unknown'"                    # "Actual volumes and estimated volumes are displayed", without saying which is which
+    valid_range: [1, 300000]
+
+areas: {CA-AB: }
+
+expected:                                 # the portal's count on 2026-12-22
+  traffic: {rows: select 4245}
+
+sample:
+  against: the portal's JSON table, with its own point column
+  max_offset_m: 0.05
+  requests:
+    sites:
+      key: source_record_id
+      url: https://data.edmonton.ca/resource/b58q-nxjr.geojson
+      params: {$select: "site_number,average_daily_volume,geometry_point", $where: "year=2022 and site_number in ({ids})"}
+  sql: >-
+    select f->'properties'->>'site_number', f->'properties'->>'average_daily_volume', ST_GeomFromGeoJSON(f->'geometry')
+    from (select unnest(features) as f from read_json('{sites}', format='unstructured', columns={features: 'JSON[]'}))

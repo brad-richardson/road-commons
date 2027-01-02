@@ -1,0 +1,89 @@
+# Flanders, the register of road signs (Verkeersborden.Vlaanderen) on 22 December 2026: C21 weight, C23 no goods vehicles, C25 length, C27 width, C29 height. What the signs mean: article 68 of the royal decree of
+# 1 December 1975, https://www.wegcode.be/nl/regelgeving/1975120109~hra8v386pu. A sign is a point beside the road, often far before the place it is about.
+# Some towns keep their signs elsewhere and are not in it, by the publisher's record Leuven, Hasselt, Sint-Niklaas, Genk and some municipalities (Leuven and Hasselt do have rows).
+id: be_vl_limit_signs
+
+fetch:
+  method: wfs
+  url: https://opendata.apps.mow.vlaanderen.be/opendata-geoserver/awv/ows
+  page_rows: 50000                        # the server's own maximum
+  layers:
+    signs: {type: "awv:Verkeersborden.Vlaanderen_Borden", key: UUID, text_key: true, columns: "UUID, bordcode, parameters, opstelhoogte, beheerder, datum_plaatsing, opmerkingen, id_opstelling, id_aanzicht, geometry",
+      where: "bordcode LIKE 'B1%' or bordcode LIKE 'B5%' or bordcode LIKE 'C2%' or bordcode LIKE 'G%' or bordcode LIKE 'M%'"}
+    signs_rest: {type: "awv:Verkeersborden.Vlaanderen_Borden", key: UUID, text_key: true, columns: "UUID, bordcode, parameters, opstelhoogte, beheerder, datum_plaatsing, opmerkingen, id_opstelling, id_aanzicht, geometry",
+      where: "NOT (bordcode LIKE 'B1%' or bordcode LIKE 'B5%' or bordcode LIKE 'C2%' or bordcode LIKE 'G%' or bordcode LIKE 'M%')"}
+    # a view: the signs on one post that face one way
+    views: {type: "awv:Verkeersborden.Vlaanderen_OpstellingenAanzichten", key: id_aanzicht, columns: "id_aanzicht, langs_gewestweg, naam_gelinkte_weg, straatnaam, zijde_van_rijweg, ident8, opschrift, afstand, status, wijzigingsdatum, datum_laatste_controle_op_terrein, bron, hoek, type"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  # The text of the licence was read and saved on 2026-12-22 for be_vlg_afgeleide_snelheidsregimes: 'Elk commercieel of niet-commercieel hergebruik voor onbepaalde duur is toegelaten'
+  metadata.xml: {url: "https://metadata.vlaanderen.be/srv/api/records/d50048a3-3119-4b20-8e7a-a058dde2ca4d/formatters/xml", says: ['https://data.vlaanderen.be/id/licentie/modellicentie-gratis-hergebruik/v1.0', 'Bron: MOW - AWV', 'Verkeersborden.Vlaanderen_Borden']}
+
+converter: rst.awv_limits                 # a row per sign, with the plates of its view
+read: select 1                            # the converter reads the pages
+
+columns:
+  source_record_id: record_id
+  road_name: nullif(coalesce(straatnaam, naam_gelinkte_weg), 'onbekend')
+  road_ref: "case when ident8 similar to '[A-Z][0-9]{7}' then left(ident8, 1) || ltrim(substr(ident8, 2, 3), '0') end"   # N10; the last digit of ident8 is the carriageway
+  route_id: ident8
+  direction: "'unknown'"                  # `hoek`, the angle of the view, is explained nowhere: extra.angle
+  year: year(seen_on)
+  geometry: ST_Transform(ST_GeomFromText(geometry), 'EPSG:31370', 'EPSG:4326')
+
+tables:
+  restrictions:
+    signs_compared: {places: 15, equal: 14, note: "Of 10 suspicious numbers whose sign was seen, 4 were right: 10 and 13 m under power lines."}
+    where: "true"
+    columns:
+      kind: case code when 'C21' then 'weight' when 'C23' then 'ban' when 'C25' then 'length' when 'C27' then 'width' when 'C29' then 'height' end
+      limit_original: said                # the free text of the sign, a comma between the lines on it
+      limit_unit: case when code = 'C21' then 't' when code = 'C23' then case when number_read is not null then 't' end else 'm' end
+      limit_value: number_read            # only texts with one number that can be read in one way; 3m80 and 3t5 are 3.80 m and 3.5 t
+      weight_meaning: case when code = 'C21' then 'actual' end   # "massa in beladen toestand", article 2.31: the vehicle, its load and the people in it
+      vehicles: case when code = 'C23' then 'truck' end
+      vehicles_original: case code when 'C23' then 'motorvoertuigen en slepen ontworpen en gebouwd voor het vervoer van goederen' when 'C25' then 'voertuigen of slepen, lading inbegrepen' end   # article 68
+      exceptions: exceptions
+      applies_when: conditions
+      basis: "'posted'"
+      drawn_at: "'sign'"
+    extra:
+      sign: trim(bordcode)
+      feature: feature                    # number of the row in the publisher's service, for the sample
+      plates_on_post: others              # additional plates of the same view; that they belong to this sign is likely, not recorded
+      signs_on_post: case when signs_on_post > 1 then signs_on_post end
+      side: case zijde_van_rijweg when 'RECHTS' then 'right' when 'LINKS' then 'left' when 'BOVEN' then 'above' when 'MIDDEN' then 'middle' end
+      angle: hoek::double
+      owner: beheerder
+      checked_on: checked_on
+      changed_on: changed_on
+      put_up_on: put_up_on
+      road_kilometre: opschrift
+      metres_after_it: afstand
+      remark: opmerkingen
+
+flags:
+  advance_sign: distance
+  for_another_road: arrow
+  exceptions_on_plate: exceptions is not null
+  plate_may_belong_to_other_sign: others is not null and signs_on_post > 1
+  number_on_plate: number_on_plate        # above all the weight from which a ban of goods vehicles holds, or the weight of those that may pass
+  plate_not_read: plate_not_read
+
+areas: {BE-VLG: }
+
+# Counted with Python's csv reader, without DuckDB: signs with one of the five codes on a view that is ACTUEEL. 117 others are planned, temporary or not real; 7,554 signs of zones (ZC21, ZC23, ZC29) are left out, as nothing says which begin and which end a zone.
+expected: {restrictions: {rows: select 14052}}
+
+sample:                                   # written on 23 December 2026 and not run: another server of the region had answered 403 that day, so none of them was asked
+  against: the publisher's live service
+  where: kind <> 'ban' and source_record_id not like '%:%'
+  max_offset_m: 0.05
+  requests:
+    live:
+      key: "'Verkeersborden.Vlaanderen_Borden.' || (extra->>'feature')"
+      url: https://opendata.apps.mow.vlaanderen.be/opendata-geoserver/awv/ows
+      params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "awv:Verkeersborden.Vlaanderen_Borden", outputFormat: csv, resourceId: "{ids}"}
+  sql: >-
+    select UUID, concat_ws(' ', case left(trim(bordcode), 3) when 'C21' then 'weight' when 'C25' then 'length' when 'C27' then 'width' when 'C29' then 'height' end, coalesce(nullif(trim(parameters), ''), nullif(regexp_extract(trim(bordcode), '^C2[13579][-_ ](.*)$', 1), '')),
+    case when trim(bordcode) like 'C21%' then 't' else 'm' end), ST_Transform(ST_GeomFromText(geometry), 'EPSG:31370', 'EPSG:4326') from read_csv('{live}', header = true, all_varchar = true, quote = '"', escape = '"')

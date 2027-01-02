@@ -1,0 +1,97 @@
+# ON HOLD, marked PREPARED so that no release takes it: the server's robots.txt closes /Download/ and the publisher's link says
+# /download/. By the letter that is open, but it is probably the same folder. The owner decides.
+# Virginia Road Centerlines, 2026 Q4: the lines of local governments with the route attributes of the state transport
+# department (VDOT_* columns). Column names: "VGIN Road Centerline Geospatial Data Standard" (OTH 703-00), 22 March 2016.
+# SPEED_MPH is never read: older metadata says it is partly based on Navteq data. The geodatabase of the same item
+# is in Esri's compressed form, which only Esri software opens, so this takes the shapefile the item links to.
+id: us_va_vgin_vdot_speed
+
+fetch:
+  method: file
+  files:
+    VirginiaRoadCenterline.shp.zip: https://vginmaps.vdem.virginia.gov/download/BaseMapData/SHP/VirginiaRoadCenterline.shp.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.arcgis.com/sharing/rest/content/items/cd9bed71346d4476a0a08d3685cb36ae?f=json", says: ['https://creativecommons.org/publicdomain/zero/1.0/', 'VirginiaRoadCenterline.shp.zip']}
+
+# In route names NB and EB, or SB and WB, are the two sides. VDOT_AADT is most likely the two-way total (see `traffic`), which no paper says; `both_sides` marks
+# lines of a divided road or a one-way pair that would each carry it.
+read: >-
+  with lines as (select * exclude (SPEED_MPH), ONE_WAY in ('FT', 'TF') as one_side, coalesce(VDOT_RCAT, '') like '%RMP' as ramp,
+  case when regexp_matches(VDOT_RNAM, '(NB|EB)\s*$') then 'first' when regexp_matches(VDOT_RNAM, '(SB|WB)\s*$') then 'second' end as side
+  from ST_Read('/vsizip/{dir}/VirginiaRoadCenterline.shp.zip/VirginiaRoadCenterline.shp')),
+  pairs as (select MFIPS, VDOT_RCAT, VDOT_RNUM, VDOT_AADT from lines where one_side and side is not null group by all having count(distinct side) = 2)
+  select l.*, ST_Transform(geom, 'EPSG:3968', 'EPSG:4326') as line, one_side and not ramp and (coalesce(DUAL_CW = 'Y', false)
+  or (side is not null and p.VDOT_AADT is not null)) as both_sides
+  from lines l left join pairs p using (MFIPS, VDOT_RCAT, VDOT_RNUM, VDOT_AADT)
+
+columns:
+  source_record_id: RCL_ID::bigint::varchar
+  county: MFIPS                           # county or independent city that maintains the line
+  road_name: ST_FULL
+  road_ref: >-
+    case VDOT_RCAT when 'IS' then 'I-' when 'USPRI' then 'US-' when 'STPRI' then 'VA-' when 'SEC' then 'SR-' end || VDOT_RNUM
+  route_id: trim(VDOT_RNAM)
+  direction: "case ONE_WAY when 'B' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  road_type: "case when ramp or MTFCC = 'S1630' then 'ramp' when one_side then 'one_way' when ONE_WAY = 'B' then 'two_way' end"
+  functional_class: >-
+    case VDOT_FC when 'INT' then 'interstate' when 'OFE' then 'other_freeway_expressway' when 'OPA' then 'other_principal_arterial'
+    when 'MIA' then 'minor_arterial' when 'MAC' then 'major_collector' when 'MIC' then 'minor_collector' when 'LOC' then 'local' end
+  functional_class_original: VDOT_FC
+  length_source_m: SHAPE_Leng
+  geometry: line
+
+extra:
+  lanes: nullif(VDOT_LC, 0)
+  surface_width: nullif(VDOT_SWM, 0)      # unit not given; 18 and 20 on two-lane roads, so feet
+  pavement_width: nullif(VDOT_PWM, 0)
+  pavement_type_code: VDOT_PTYP           # codes not documented; UNP looks like unpaved
+  route_category: VDOT_RCAT               # IS interstate, USPRI and STPRI primary, SEC secondary, UMS and STR city streets
+  divided_road: case when DUAL_CW = 'Y' then true end
+  hov_lane: case when MTFCC = 'S1100HOV' then true end
+  segment_type: >-
+    case SEG_TYPE when 2 then 'bridge or overpass' when 8 then 'merge' when 9 then 'separated turn lane' when 10 then 'tunnel or underpass'
+    when 20 then 'traffic circle' when 40 then 'toll booth' when 50 then 'ferry' end
+  open_for_routing: case when SEG_EXISTS = 'N' then false end
+
+tables:
+  speed_limits:
+    where: VDOT_SPD > 0                   # 0 stands for no value; the service has null there
+    unit: mph
+    value: VDOT_SPD::varchar
+    # The standard calls the column "Posted Speed Limit". It looks true: secondary roads without a sign have 55 by law, and
+    # 55 stands on 1% of the secondary km here while most of them have no value at all.
+    basis: "'posted'"
+    valid_range: [5, 85]
+  traffic:
+    where: VDOT_AADT > 0
+    unit: vehicles/day
+    value: VDOT_AADT::varchar
+    basis: "'unknown'"                    # counted and estimated values are not told apart
+    valid_range: [1, 500000]
+    # The year is not said. On routes that HPMS 2025 has too, 98% of the km carry its value, rounded, so it is most likely 2025. There the northbound or eastbound line has
+    # the two-way total, and here the other side repeats it.
+    columns:
+      direction: "case when ONE_WAY = 'B' then 'both' when both_sides then 'unknown' when ONE_WAY = 'FT' then 'forward' when ONE_WAY = 'TF' then 'backward' else 'unknown' end"
+    flags:
+      total_on_both_sides: both_sides
+      year_missing: "true"
+    repeated_value: {min_routes: 100, min_share: 0.01, min_share_round: 0.2}
+
+areas: {US-VA: }
+
+expected:                                 # counts of the live service on 2026-12-21
+  speed_limits: {rows: select 150389}
+  traffic: {rows: select 487812}
+
+# The live service is closed to scripts by the robots.txt of its host. On 2026-12-21, before that was read, 30 of 30 rows of each table matched it.
+sample:
+  against: the publisher's file read again (there is no second open copy)
+  max_offset_m: 0.01
+  sql:
+    speed_limits: >-
+      select RCL_ID::bigint::varchar, VDOT_SPD::varchar, ST_Transform(geom, 'EPSG:3968', 'EPSG:4326') from ST_Read('/vsizip/{dir}/VirginiaRoadCenterline.shp.zip/VirginiaRoadCenterline.shp')
+      where RCL_ID::bigint::varchar in ({ids})
+    traffic: >-
+      select RCL_ID::bigint::varchar, VDOT_AADT::varchar, ST_Transform(geom, 'EPSG:3968', 'EPSG:4326') from ST_Read('/vsizip/{dir}/VirginiaRoadCenterline.shp.zip/VirginiaRoadCenterline.shp')
+      where RCL_ID::bigint::varchar in ({ids})

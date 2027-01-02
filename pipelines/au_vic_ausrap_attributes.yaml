@@ -1,0 +1,91 @@
+# Victoria, the speed limits of the AusRAP road survey: what coders read from the video of a drive over the arterial roads, one row for every 100 m.
+# The page's list of columns says of Speed limit: "Record the actual posted numerical speed limit for general traffic", with the codes used below.
+# The column Landmark names the signs that were seen, "Speed Limit 60 km/hr" on 11,864 rows. A stretch is a run of rows of one road and section with the same
+# code and no gap of more than 50 m. The limit is posted, as the page says. Where no sign of the same value was seen in the stretch, nothing tells where the coder had it from: flag sign_not_recorded.
+# Carriageway B of divided roads (23,002 rows) is left out where A has the same road. It is taken on the Princes Highway East between Traralgon and Warragul, where A is missing in the file (609 rows, 61 km).
+# On 1,275 other rows of B (127 km) no row of A within 350 m has the same limit. They are not taken: of the 1,131 with a zone of the state's own file (au_vic_speed_zones) on their line, that agrees with B on 572 and with A on 469.
+# Lanes: "Record the number of traffic lanes in the direction of travel", so of one direction, on undivided roads too. The codes 1 to 3 are the number; 4 is four or more, 5 two and one, 6 three and two, which give no number (`lanes_code` in extra).
+# The volumes are left out, since their origin is not stated.
+id: au_vic_ausrap_attributes
+
+fetch:
+  method: file
+  files:
+    ausrap.csv: https://opendata.transport.vic.gov.au/dataset/da201a82-372b-4f23-8e88-9819a6672bd0/resource/4148542e-6e7b-476f-bcb2-de94114bc40a/download/ausrap.csv
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://opendata.transport.vic.gov.au/api/3/action/package_show?id=australian-road-assessment-program-ausrap", says: ['"license_id": "CC-BY-4.0"', 'https://creativecommons.org/licenses/by/4.0/']}
+  columns.html: {url: "https://opendata.transport.vic.gov.au/dataset/australian-road-assessment-program-ausrap/resource/4148542e-6e7b-476f-bcb2-de94114bc40a", says: ['Record the actual posted numerical speed limit for general traffic', '15 - 100km/h', '7 - 60km/h']}
+
+read: >-
+  with rows as (select *, "Distance"::double as d, "Length"::double as len,
+  map {'3': 40, '5': 50, '7': 60, '9': 70, '11': 80, '13': 90, '15': 100, '17': 110, '19': 120}["Speed limit"] as kmh,
+  try_cast(regexp_extract("Landmark", '(?i)speed\s*limit\D{0,12}(\d+)', 1) as int) as sign
+  from read_csv('{dir}/ausrap.csv', header = true, all_varchar = true) where "Carriageway" in ('1', '3')
+  or "Carriageway" = '2' and "Road name" = '2510_PRINCES HWY EAST_REVERSE' and "Section" = 'S3' and "Distance"::double between 347.1 and 408),
+  runs as (select *, sum(new::int) over (partition by "Road name", "Section", "Carriageway" order by d, "Location ID"::bigint rows unbounded preceding) as run
+  from (select *, "Speed limit" is distinct from lag("Speed limit") over w or d - lag(d + len) over w > 0.05 as new from rows
+  window w as (partition by "Road name", "Section", "Carriageway" order by d, "Location ID"::bigint)))
+  select *, coalesce(bool_or(sign = kmh) over (partition by "Road name", "Section", "Carriageway", run), false) as seen,
+  case when ("Longitude", "Latitude") is distinct from ("End Longitude", "End Latitude") and abs("Longitude"::double - "End Longitude"::double) + abs("Latitude"::double - "End Latitude"::double) < 0.01
+  then ST_MakeLine(ST_Point("Longitude"::double, "Latitude"::double), ST_Point("End Longitude"::double, "End Latitude"::double)) end as line from runs
+
+columns:
+  source_record_id: '"Location ID"'
+  road_name: "regexp_replace(\"Road name\", '^\\d+_', '')"
+  route_id: "regexp_extract(\"Road name\", '^(\\d+)_', 1) || ':' || \"Section\""
+  route_from: d                           # km from the start of the section
+  route_to: d + len
+  direction: "case \"Carriageway\" when '3' then 'both' else 'unknown' end"       # one carriageway of a divided road; which way it runs is not said
+  road_type: "case \"Carriageway\" when '3' then 'two_way' else 'one_way' end"
+  length_source_m: len * 1000
+  year: "nullif(right(regexp_extract(\"Road survey date\", '\\d+/\\d+/\\d{4}'), 4), '2122')"    # a slip on a few rows; survey_date has it as published
+  geometry: line
+
+extra:
+  sign_seen: seen
+  sign_here: sign                         # km/h of a sign beside this 100 m, also where the code differs
+  divided_road: "\"Carriageway\" <> '3'"
+  lanes: "\"Number of lanes\"::int"      # iRAP code: 1 to 4 lanes one way, 5 is 2 + 1, 6 is 3 + 2
+  survey_date: '"Road survey date"'
+
+tables:
+  speed_limits:
+    # Left out: code 1, under 30, on 22 rows, which has no number; and 1,010 rows without a usable line, since they start and end at the same place or end more than about 1 km away.
+    where: kmh is not null and line is not null
+    unit: km/h
+    value: kmh::varchar
+    basis: "'posted'"                     # "the actual posted numerical speed limit"
+    valid_range: [40, 120]
+    flags:
+      sign_not_recorded: not seen
+  road_attributes:
+    attributes:
+      lanes_one_direction: {value: "case when line is not null and \"Number of lanes\" in ('1', '2', '3') then \"Number of lanes\" end", valid_range: [1, 3]}
+    also: [lanes_code]
+    extra:
+      lanes_code: "case when line is not null then case \"Number of lanes\" when '4' then '4_or_more' when '5' then '2_and_1' when '6' then '3_and_2' end end"
+      divided_road: "\"Carriageway\" <> '3'"
+      survey_date: '"Road survey date"'
+
+areas: {AU-VIC: }
+
+expected:                                 # counted with Python's csv module
+  speed_limits: {rows: select 221703}
+  road_attributes: {rows: select 221723, values: {lanes_one_direction: select 217750}}
+
+sample:
+  against: the department's own map service of the same survey, asked live
+  max_offset_m: 0.05
+  requests:
+    points:
+      key: source_record_id
+      url: https://services-ap1.arcgis.com/sRWrfkKjSushj6ql/arcgis/rest/services/Victoria_AusRAP_Star_Rating/FeatureServer/0/query
+      params: {where: "Location_ID in ({ids})", outFields: "Location_ID,Speed_limit,Latitude,Longitude,End_Latitude,End_Longitude,Number_of_lanes", returnGeometry: "false", f: json}
+  sql:
+    speed_limits: >-
+      select (a->>'Location_ID')::bigint::varchar, ((a->>'Speed_limit')::int * 5 + 25)::varchar, ST_MakeLine(ST_Point((a->>'Longitude')::double, (a->>'Latitude')::double),
+      ST_Point((a->>'End_Longitude')::double, (a->>'End_Latitude')::double)) from (select unnest(features)->'attributes' as a from read_json('{points}', columns={features: 'JSON[]'}))
+    road_attributes: >-
+      select (a->>'Location_ID')::bigint::varchar, concat_ws('; ', 'lanes_one_direction=' || case when (a->>'Number_of_lanes')::int <= 3 then a->>'Number_of_lanes' end), ST_MakeLine(ST_Point((a->>'Longitude')::double, (a->>'Latitude')::double),
+      ST_Point((a->>'End_Longitude')::double, (a->>'End_Latitude')::double)) from (select unnest(features)->'attributes' as a from read_json('{points}', columns={features: 'JSON[]'}))

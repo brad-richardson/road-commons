@@ -1,0 +1,43 @@
+- id: au_act_speed_zones_2020
+  name: ACT Speed Zones, 2020 edition
+  publisher: ACT Government, Transport Canberra and City Services
+  region: Australian Capital Territory
+  kind:
+  - speed_limit
+  landing_url: https://www.data.act.gov.au/d/hy95-2hum
+  data_url: https://www.data.act.gov.au/resource/hy95-2hum.geojson
+  format: socrata
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.data.act.gov.au/d/hy95-2hum
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © Australian Capital Territory
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Licence field of the dataset on the government''s portal: "Creative Commons Attribution 4.0 International", with the link http://creativecommons.org/licenses/by/4.0/legalcode.
+      Its description adds only a disclaimer: "for general reference only", "does not have any legal status". Read twice on 2026-12-22.'
+    read_on: '2026-12-22'
+    how: publisher's record or API
+  geometry: line
+  fields: speed_zone (km/h or "SCHOOL ZONE"), ial_meanin (direction), road_name, link_betwe
+  size:
+    rows: 21669
+    rows_how: count query
+  populated_pct: null
+  updated: '2021-11-25'
+  cadence: null
+  coverage_notes: Whole territory. Older than au_act_speed_zones, whose licence field refers to a page of conditions that is still unread.
+  quality_notes: Whether a zone is signed is not said, so the basis is unknown. 765 lines read "SCHOOL ZONE" without a number, on top of the line with the ordinary limit.
+  match_notes: Own line geometry, so it needs a spatial and heading match to Overture segments.
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority:
+    level: medium
+    reason: Whole territory under a plain licence, until the 2025 edition is cleared.

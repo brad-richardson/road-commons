@@ -1,0 +1,52 @@
+# South Africa, secondary and tertiary roads: paved or unpaved, from the larger of the two road files that the World Bank publishes (dataset 0040513, "Data from the 2008 AICD report"). OLD: about 2006 to 2008.
+#
+# The 1,803 primary roads (21,166 km) are left out: they are line for line and value for value those of the other file (0039617), which is ZA in africa_wb_aicd_road_attributes and in africa_wb_aicd_roads.
+# Not taken: WIDTH, LANES, PAVETYPE, CONDITION and AADT, which are 0 or "Unknown" on all rows that stay. "Unknown" as a surface is no value (9,962 rows, 28,369 km).
+# The surface is no constant by class: both classes have paved, unpaved and unknown roads, in every province. Who looked at the roads, and when, the page does not say.
+# Five rows without a line and without a class are left out.
+#
+# THE LINES LIE BESIDE THE ROADS, 35 to 85 m too far to the southwest: in Limpopo 30 m east and 80 m north are missing, in the Western Cape 55 and 15, in the Eastern Cape 30 and 20. It is clear in six provinces, weak in Gauteng and
+# KwaZulu-Natal, and in Mpumalanga the lines do not fit with any step. The steps are those
+# between South Africa's old Cape datum and WGS 84 to about 10 m, so that change was most likely made once too often (measured on 2026-12-24 on today's roads, handback/world-bank.md). The primary roads of the same file lie right.
+# We leave the lines as they were published.
+# So the test against OpenStreetMap was made a second time with that step taken back: no line of either was OpenStreetMap's. Who drew them is not said.
+id: za_wb_roads_surface
+
+fetch:
+  method: file
+  files:
+    roads.zip: https://datacatalogfiles.worldbank.org/ddh-published/0040513/1/DR0050525/roads_0.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  public_licenses.html: {url: "https://datacatalog.worldbank.org/public-licenses", says: ['allows users to copy, modify and distribute data in any format for any purpose, including commercial use']}
+  dataset.html: {url: "https://datacatalog.worldbank.org/search/dataset/0040513/roads-in-south-africa", says: ['This dataset is licensed under Creative Commons Attribution 4.0']}
+
+read: >-
+  select 'ZA2-' || OGC_FID as row_id, * exclude (geom), ST_Force2D(geom) as line from ST_Read('/vsizip/{dir}/roads.zip/Roads_AICD.shp') where geom is not null and "CLASS" <> 'Primary'
+
+columns:
+  source_record_id: row_id                # position in the file; the publisher's LINKNO repeats on some rows
+  road_ref: case when "ROADNO" not in ('Unclassified', 'Unknown', '') then "ROADNO" end
+  route_id: LINKNO
+  direction: "'unknown'"
+  functional_class: lower("CLASS")        # Secondary, Tertiary
+  functional_class_original: '"CLASS"'
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(\"SURFTYPE\", 'Unknown')", codes: {Paved: paved, Unpaved: unpaved}}
+    extra:
+      region: nullif("REGION", 'Unknown')
+      from: nullif("STARTDESC", 'Unknown')
+      to: nullif("ENDDESC", 'Unknown')
+      data_of: "'report of 2008'"
+
+flags:
+  older_than_five_years: "true"
+
+areas: {ZA: }
+
+expected:                                 # counted from the bytes of the file with Python, without GDAL: 27,713 rows, less 9,962 with Unknown
+  road_attributes: {rows: select 17751, values: {surface: select 17751}}

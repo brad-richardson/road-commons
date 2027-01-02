@@ -1,0 +1,67 @@
+# Halifax, the limit on every street, with the state of the city's review of neighbourhood limits.
+# The file does not say which way a line is driven, so the direction is unknown; until 2026-12-24 we said "both" for all. Divided roads are two lines, whose ROUTEID differ by an R at the end
+# (1920 and 1920R): 237 lines, 325 km, run beside each other along their whole length, most of them the highways 101 to 118.
+id: ca_ns_halifax_speed_limits
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    rows:
+      url: https://services2.arcgis.com/11XBiaBYA9Ep0yNJ/arcgis/rest/services/Neighbourhood_Speed_Limit/FeatureServer/0
+      where: SPEED > 0
+      columns: OBJECTID,ROUTEID,FULL_NAME,ST_CLASS,SPEED,REVIEW_STAT,DATE_EFFECTIVE,MODDATE
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/1bbee08f88ad439d950ef450afbcdaf5?f=json", says: ['licen']}
+  licence_page.json: {url: "https://www.arcgis.com/sharing/rest/content/items/f8c920e2ecf64ae49f525c89648a275d/data?f=json", says: ['adapt, distribute or otherwise use the Information in any medium, mode or format for any lawful purpose']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "ROUTEID":"VARCHAR", "FULL_NAME":"VARCHAR", "ST_CLASS":"VARCHAR", "SPEED":"INTEGER", "REVIEW_STAT":"VARCHAR", "DATE_EFFECTIVE":"BIGINT", "MODDATE":"BIGINT"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(FULL_NAME), '')
+  route_id: ROUTEID
+  direction: "'unknown'"
+  functional_class_original: ST_CLASS
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  review: "case REVIEW_STAT when 'R_40' then '40 km/h, approved and installed' when 'D_50' then '50 km/h, default and in review' when 'NON' then '50 km/h, does not meet the criteria for 40' when 'LSNUR' then 'not under review' end"
+  effective_from: case when DATE_EFFECTIVE > 0 then strftime(epoch_ms(DATE_EFFECTIVE), '%Y-%m-%d') end
+
+flags:
+  # the general limit in Nova Scotia's towns; the city does not say where it is signed
+  suspected_class_default: SPEED = 50 and coalesce(ST_CLASS, 'LOCAL STREET') = 'LOCAL STREET'
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: SPEED::varchar
+    # "Streets that qualify for a speed limit reduction will only be updated after all posted signage is installed" (the item's own words), so a street at 40 with the status R_40 has its signs.
+    # Of all other rows the city does not say where the limit comes from.
+    basis: "case when REVIEW_STAT = 'R_40' and SPEED = 40 then 'posted' else 'unknown' end"
+    valid_range: [20, 110]
+
+areas: {CA-NS: }
+
+expected:                                 # the server's counts on 2026-12-22
+  speed_limits: {rows: select 13683}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services2.arcgis.com/11XBiaBYA9Ep0yNJ/arcgis/rest/services/Neighbourhood_Speed_Limit/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SPEED", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'SPEED', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

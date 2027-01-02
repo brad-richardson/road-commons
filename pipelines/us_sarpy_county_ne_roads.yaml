@@ -1,0 +1,71 @@
+# Roads of Sarpy County, Nebraska, with a limit in mph. SPEEDLMT has no definition, so the basis is unknown. The class Federal is Offutt Air Force Base.
+id: us_sarpy_county_ne_roads
+
+fetch:
+  method: arcgis
+  page_rows: 3000
+  layers:
+    rows:
+      url: https://geodata.sarpy.gov/arcgis/rest/services/Cadastral/LandRecordsDynamic/MapServer/3
+      where: SPEEDLMT > 0
+      columns: OBJECTID,CENTERLINEID,FULLNAME,FEDROUTE,STROUTE,ONEWAYDIR,ROADCLASS,OWNEDBY,MAINTBY,SPEEDLMT
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/94c4f93448b44752b76a6eb0fe86ae25?f=json", says: ['has waived all copyright and related or neighboring rights']}
+
+# `one_value` marks the most common limit of the file, or of a road class in it (20 km or more), when it stands on at least 90% of the km that have a limit: probably filled in, not read from signs.
+read: >-
+  with r as (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "CENTERLINEID":"VARCHAR", "FULLNAME":"VARCHAR", "FEDROUTE":"VARCHAR", "STROUTE":"VARCHAR", "ONEWAYDIR":"VARCHAR", "ROADCLASS":"VARCHAR", "OWNEDBY":"INTEGER", "MAINTBY":"INTEGER", "SPEEDLMT":"INTEGER"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+  select *, (all_m >= 20000 and value_m >= 0.9 * all_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from
+  (select *, sum(m) over () as all_m, sum(m) over (partition by SPEEDLMT) as value_m, sum(m) over (partition by ROADCLASS) as class_m, sum(m) over (partition by ROADCLASS, SPEEDLMT) as class_value_m
+  from (select *, coalesce(ST_Length_Spheroid(line), 0) as m from r where true))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: "'Sarpy County'"
+  road_name: nullif(trim(FULLNAME), '')
+  route_id: CENTERLINEID
+  direction: case ONEWAYDIR when 'FT' then 'forward' when 'TF' then 'backward' when 'TW' then 'both' else 'unknown' end   # empty on 97% of the rows
+  road_type: case when ROADCLASS = 'Ramp' then 'ramp' when ONEWAYDIR in ('FT', 'TF') then 'one_way' when ONEWAYDIR = 'TW' then 'two_way' end
+  functional_class_original: nullif(trim(ROADCLASS), '')
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  owner: >-
+    case OWNEDBY when -1 then 'private' when -2 then 'other' when 1 then 'Sarpy County' when 2 then 'City of Bellevue' when 3 then 'City of Gretna' when 4 then 'City of La Vista' when 5 then 'City of Papillion'
+    when 6 then 'City of Springfield' when 7 then 'State of Nebraska' when 8 then 'Offutt Air Force Base' when 11 then 'Sanitary and Improvement District' when 12 then 'City of Omaha' end
+
+flags:
+  suspected_class_default: one_value
+  # Roads of the state: the county has 5 mph less than HPMS 2025 on most of them, as before the state raised its limits (60 for 65, 65 for 70); the same limit on 55% of 119 km (measured 2026-12-23).
+  # The state sets these. On its own roads and those of the cities the county's value counts.
+  differs_from_hpms: OWNEDBY = 7
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: SPEEDLMT::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-NE: }
+
+expected:                                 # the server's count on 2026-12-23
+  speed_limits: {rows: select 13340}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 1.5                        # the layer has true curves, which the server cuts into other points for each reference system
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://geodata.sarpy.gov/arcgis/rest/services/Cadastral/LandRecordsDynamic/MapServer/3/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SPEEDLMT", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'SPEEDLMT')::int::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

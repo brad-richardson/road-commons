@@ -1,0 +1,90 @@
+# Taiwan, provincial highways and a few county roads: average daily traffic of 2025 (year 114) at 782 of the Highway Bureau's 783 survey stations, by direction and kind of vehicle, with the stretch each station stands for and the width of the road.
+# A row is one direction at one station: add the two up for the road. The point is the station; `length_source_m` is the length of its stretch by the bureau's own field, and route_from and route_to are its kilometre posts. No lines.
+# aadt is the bureau's total of all motor vehicles, MOTORCYCLES INCLUDED, which are 29% of the traffic here; extra.motorcycles has them, so they can be taken off.
+# The tables call it "average daily traffic", and it is the mean of a few counted days, not of the year, hence `short_count_not_annual_average`: the workbooks beside them give the days as 15 to 18 May 2025 for the eastern office (Thursday to Sunday),
+# 20 to 23 November for most of Yunlin, Chiayi and Tainan, 13 March to 29 April for the south, and 19 June to 16 December for the center. The north has 11 January to 23 November of year 115, which must mean 114. The day of a single station is not given.
+# Left out: station Ⅲ-90 on Provincial Highway 27 in Pingtung (14,296 north, 13,574 south), whose latitude is its longitude again, also in the bureau's workbook.
+# The list of the yearly files (dataset 46754) was downloaded by a person on 2026-12-23; the address of the file for 2025 stands in it. The years 88 (1999) to 113 (2024) are in the same list.
+id: tw_provincial_highway_traffic_survey
+extensions: [encodings]                   # Big5
+
+fetch:
+  method: file
+  files:
+    survey_2025.zip: https://ws.thb.gov.tw/001/Upload/436/relfile/12823/291600/351dd460-f886-421b-8539-7a53f4e04445.zip
+unpack: [survey_2025.zip]
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://data.gov.tw/dataset/46754", says: ['政府資料開放授權條款']}
+  licence.html: {url: "https://data.gov.tw/license", says: ['不限目的、時間及地域', '改作']}
+
+read: >-
+  select *, regexp_extract(filename, '1_(.+?)分局', 1) as office, try_cast(replace(c26, ',', '') as int) as cars, try_cast(replace(c27, ',', '') as int) as buses, try_cast(replace(c28, ',', '') as int) as lorries,
+  try_cast(replace(c29, ',', '') as int) as full_trailers, try_cast(replace(c30, ',', '') as int) as semi_trailers, try_cast(replace(c31, ',', '') as int) as motorcycles, trim(replace(c32, ',', '')) as total,
+  coalesce(try_cast(ltrim(c05, 'EN ') as double), regexp_extract(c05, '([0-9]+)''([0-9]+)''([0-9.]+)', 1)::double + regexp_extract(c05, '([0-9]+)''([0-9]+)''([0-9.]+)', 2)::double / 60 + regexp_extract(c05, '([0-9]+)''([0-9]+)''([0-9.]+)', 3)::double / 3600) as lon,
+  coalesce(try_cast(ltrim(c06, 'EN ') as double), regexp_extract(c06, '([0-9]+)''([0-9]+)''([0-9.]+)', 1)::double + regexp_extract(c06, '([0-9]+)''([0-9]+)''([0-9.]+)', 2)::double / 60 + regexp_extract(c06, '([0-9]+)''([0-9]+)''([0-9.]+)', 3)::double / 3600) as lat,
+  c10::double + c11::double / 1000 as km_from, c12::double + c13::double / 1000 as km_to, len(list_filter([c18, c19, c20, c21, c22], lambda x: nullif(trim(x), '') is not null)) as car_lanes
+  from read_csv('{unpacked}/*/*總表2*.csv', header=false, auto_detect=false, delim=',', quote='"', encoding='BIG5', strict_mode=false, null_padding=true, parallel=false, filename=true, columns={'c00': 'VARCHAR', 'c01': 'VARCHAR', 'c02': 'VARCHAR', 'c03': 'VARCHAR', 'c04': 'VARCHAR', 'c05': 'VARCHAR', 'c06': 'VARCHAR', 'c07': 'VARCHAR', 'c08': 'VARCHAR', 'c09': 'VARCHAR', 'c10': 'VARCHAR', 'c11': 'VARCHAR', 'c12': 'VARCHAR', 'c13': 'VARCHAR', 'c14': 'VARCHAR', 'c15': 'VARCHAR', 'c16': 'VARCHAR', 'c17': 'VARCHAR', 'c18': 'VARCHAR', 'c19': 'VARCHAR', 'c20': 'VARCHAR', 'c21': 'VARCHAR', 'c22': 'VARCHAR', 'c23': 'VARCHAR', 'c24': 'VARCHAR', 'c25': 'VARCHAR', 'c26': 'VARCHAR', 'c27': 'VARCHAR', 'c28': 'VARCHAR', 'c29': 'VARCHAR', 'c30': 'VARCHAR', 'c31': 'VARCHAR', 'c32': 'VARCHAR', 'c33': 'VARCHAR', 'c34': 'VARCHAR', 'c35': 'VARCHAR', 'c36': 'VARCHAR', 'c37': 'VARCHAR', 'c38': 'VARCHAR', 'c39': 'VARCHAR'}) where nullif(trim(c01), '') is not null and try_cast(c15 as double) is not null and c06 <> c05
+
+columns:
+  source_record_id: "concat_ws(':', office, c01, c07, c17)"    # office, station, road, direction
+  county: c00
+  road_name: "concat_ws(' - ', trim(c08), trim(c09))"          # from, to
+  road_ref: "replace(c07, '線', '')"
+  route_id: c07
+  route_from: km_from
+  route_to: km_to
+  direction: "'one_way'"
+  road_type: "case when c01 like '%匝道%' or c39 like '%匝道%' then 'ramp' end"
+  functional_class_original: "case when c07 like '台%' then '省道' else '縣道' end"   # provincial highway, county road
+  length_source_m: c15::double * 1000
+  year: "2025"
+  geometry: ST_Point(lon, lat)       # as numbers, with E and N before them, or in degrees, minutes and seconds (one station)
+
+flags:
+  length_mismatch: abs(c15::double - (km_to - km_from)) > greatest(0.05, 0.2 * c15::double)     # here: the bureau's length and its kilometre posts do not agree
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: total
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    columns:
+      aadt_single_unit: buses + lorries
+      aadt_combination: full_trailers + semi_trailers
+    flags:
+      short_count_not_annual_average: "true"
+    extra: &more
+      bound: "case c17 when '北' then 'N' when '南' then 'S' when '東' then 'E' when '西' then 'W' end"
+      station: trim(c02)
+      station_post_km: c03::double + c04::double / 1000
+      cars: cars
+      buses: buses
+      motorcycles: motorcycles
+      terrain: "case c14 when '平原區' then 'flat' when '丘陵區' then 'hilly' when '山嶺區' then 'mountain' end"
+      note: nullif(trim(c39), '')         # 快慢分隔 slow lanes apart, 側車道 side lanes, 分離車道 separate carriageway; 四, 六, 日: probably the weekday of the peak hour
+  road_attributes:
+    attributes:
+      lanes_one_direction: {value: "nullif(car_lanes, 0)", valid_range: [1, 5], one_value: false}    # how many widths of car lanes the row gives; lanes for motorcycles and slow vehicles are not in it
+      paved_width_m: {value: c16, unit: m, valid_range: [3, 80], one_value: false}                   # 路面寬度, both directions together
+    extra: *more
+
+areas: {TW: }
+
+expected:                                 # rows with a station and a length, counted with Python's csv: 1,565, less the two of station Ⅲ-90
+  traffic: {rows: select 1563}
+  road_attributes: {rows: select 1563, values: {lanes_one_direction: select 1561, paved_width_m: select 1563}}
+
+sample:
+  where: "source_record_id not like '%I27%'"   # the station in degrees, minutes and seconds, looked at by eye
+  against: the same file read as plain lines, not as a table (the totals of all 783 stations also stand in the bureau's workbooks, compared by a script apart without a difference)
+  max_offset_m: 0.01
+  sql:
+    traffic: >-
+      select concat_ws(':', regexp_extract(filename, '1_(.+?)分局', 1), x[2], x[8], x[18]), trim(replace(x[33], ',', '')), ST_Point(try_cast(ltrim(x[6], 'EN ') as double), try_cast(ltrim(x[7], 'EN ') as double)) from
+      (select filename, list_transform(regexp_extract_all(line || ',', '("[^"]*"|[^,]*),', 1), lambda y: trim(y, '" ')) as x from read_csv('{unpacked}/*/*總表2*.csv', columns={'line': 'VARCHAR'}, header=false, auto_detect=false, delim='\x01', quote='', escape='', strict_mode=false, encoding='BIG5', filename=true)) where concat_ws(':', regexp_extract(filename, '1_(.+?)分局', 1), x[2], x[8], x[18]) in ({ids})
+    road_attributes: >-
+      select concat_ws(':', regexp_extract(filename, '1_(.+?)分局', 1), x[2], x[8], x[18]), concat_ws('; ', 'lanes_one_direction=' || nullif(len(list_filter(x[19:23], lambda y: trim(y) <> '')), 0), 'paved_width=' || trim(x[17])), ST_Point(try_cast(ltrim(x[6], 'EN ') as double), try_cast(ltrim(x[7], 'EN ') as double)) from
+      (select filename, list_transform(regexp_extract_all(line || ',', '("[^"]*"|[^,]*),', 1), lambda y: trim(y, '" ')) as x from read_csv('{unpacked}/*/*總表2*.csv', columns={'line': 'VARCHAR'}, header=false, auto_detect=false, delim='\x01', quote='', escape='', strict_mode=false, encoding='BIG5', filename=true)) where concat_ws(':', regexp_extract(filename, '1_(.+?)分局', 1), x[2], x[8], x[18]) in ({ids})

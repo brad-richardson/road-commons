@@ -1,0 +1,68 @@
+# Streets of Sandy Springs, Georgia.
+# SpeedLimit has no definition, so the basis is unknown. One row without a line is left out.
+id: us_sandy_springs_streets
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://gis2.sandyspringsga.gov/arcgis/rest/services/OpenData/General_Reference/MapServer/101
+      columns: Label,FuncRoadClass,OneWay,SpeedLimit,Segment_Type,NumberLanes,Gate
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/6f8923f73dbe48818bd5c4bead7ca170?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, Label VARCHAR, FuncRoadClass VARCHAR, OneWay VARCHAR, SpeedLimit DOUBLE, Segment_Type VARCHAR, NumberLanes VARCHAR, Gate VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, 'Fulton County' as county_name, nullif(trim(FuncRoadClass), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where SpeedLimit > 0 and line is not null),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, SpeedLimit) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, SpeedLimit) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(Label), '')
+  direction: "case trim(OneWay) when 'FT' then 'forward' when 'TF' then 'backward' when 'Both' then 'both' else 'unknown' end"
+  road_type: "case when trim(OneWay) in ('FT', 'TF') then 'one_way' when trim(OneWay) = 'Both' then 'two_way' end"
+  functional_class_original: class
+  geometry: line
+
+extra:
+  segment_type: nullif(trim(Segment_Type), '')
+  lanes: nullif(trim(NumberLanes), '')
+  gate: nullif(trim(Gate), '')
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when SpeedLimit = floor(SpeedLimit) then SpeedLimit::int::varchar else SpeedLimit::varchar end"
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-GA: }
+
+expected:                                 # count of the live service on 2026-12-22, less the row without a line
+  speed_limits: {rows: select 8029}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://gis2.sandyspringsga.gov/arcgis/rest/services/OpenData/General_Reference/MapServer/101/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SpeedLimit", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SpeedLimit::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SpeedLimit DOUBLE))[]'}))

@@ -1,0 +1,73 @@
+# Shelby County, Tennessee (Memphis), the road itself: number of lanes, kept by the county's 911 district. The files are those of us_shelby_county_911_roads (limits), copied; source_record_id
+# is the same there. Left out as there: rivers, railways, trolley tracks, footpaths and bicycle paths, and the rows in Arkansas and Mississippi.
+id: us_shelby_county_911_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services6.arcgis.com/FStub7HlCSCdqoXK/arcgis/rest/services/OpenDataRoad/FeatureServer/0
+      columns: LABEL,CFCC,MTFCC,ONEWAY,SPDLIMIT,LANES,COUNTY_L,STATE_L,BRDG_HGHT_PSTD,ATTDATE
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/075860be1be94e8785afd6da1b75944e?f=json", says: ['The layer is published as open data']}
+  map.json: {url: "https://www.arcgis.com/sharing/rest/content/items/6ca0a88180d14265ba87613fb48729cf?f=json", says: ['redistributed, and used for any purpose, commercial or otherwise']}
+  map_layers.json: {url: "https://www.arcgis.com/sharing/rest/content/items/6ca0a88180d14265ba87613fb48729cf/data?f=json", says: ['075860be1be94e8785afd6da1b75944e']}
+
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, LABEL VARCHAR, CFCC VARCHAR, MTFCC VARCHAR, ONEWAY VARCHAR, SPDLIMIT DOUBLE, LANES INT, COUNTY_L VARCHAR, STATE_L VARCHAR, BRDG_HGHT_PSTD VARCHAR, ATTDATE BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages)
+  select *, nullif(trim(COUNTY_L), '') as county_name, nullif(trim(CFCC), '') as class from roads where STATE_L = 'TN' and left(MTFCC, 1) not in ('H', 'R') and MTFCC not in ('S1710', 'S1820')
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(LABEL), '')
+  direction: "case trim(ONEWAY) when 'FT' then 'forward' when 'TF' then 'backward' when 'B' then 'both' else 'unknown' end"
+  road_type: "case when trim(ONEWAY) in ('FT', 'TF') then 'one_way' when trim(ONEWAY) = 'B' then 'two_way' end"
+  functional_class_original: class
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes:
+        value: "case when trim(ONEWAY) = 'B' then nullif(LANES::varchar, '0') end"
+        valid_range: [1, 16]
+      # A one-way line, such as each side of a divided road or a ramp, has its own lanes.
+      lanes_forward:
+        value: "case when trim(ONEWAY) = 'FT' then nullif(LANES::varchar, '0') end"
+        valid_range: [1, 12]
+      lanes_backward:
+        value: "case when trim(ONEWAY) = 'TF' then nullif(LANES::varchar, '0') end"
+        valid_range: [1, 12]
+    extra:
+      census_feature_class: nullif(trim(MTFCC), '')
+
+areas: {US-TN: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where (p->>'STATE_L') = 'TN' and left((p->>'MTFCC'), 1) not in ('H', 'R') and (p->>'MTFCC') not in ('S1710', 'S1820') and ((case when trim((p->>'ONEWAY')) = 'B' then nullif((p->>'LANES')::varchar, '0') end) is not null or (case when trim((p->>'ONEWAY')) = 'FT' then nullif((p->>'LANES')::varchar, '0') end) is not null or (case when trim((p->>'ONEWAY')) = 'TF' then nullif((p->>'LANES')::varchar, '0') end) is not null)
+    values:
+      lanes: >-
+        select count(case when trim((p->>'ONEWAY')) = 'B' then nullif((p->>'LANES')::varchar, '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where (p->>'STATE_L') = 'TN' and left((p->>'MTFCC'), 1) not in ('H', 'R') and (p->>'MTFCC') not in ('S1710', 'S1820')
+      lanes_forward: >-
+        select count(case when trim((p->>'ONEWAY')) = 'FT' then nullif((p->>'LANES')::varchar, '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where (p->>'STATE_L') = 'TN' and left((p->>'MTFCC'), 1) not in ('H', 'R') and (p->>'MTFCC') not in ('S1710', 'S1820')
+      lanes_backward: >-
+        select count(case when trim((p->>'ONEWAY')) = 'TF' then nullif((p->>'LANES')::varchar, '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where (p->>'STATE_L') = 'TN' and left((p->>'MTFCC'), 1) not in ('H', 'R') and (p->>'MTFCC') not in ('S1710', 'S1820')
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services6.arcgis.com/FStub7HlCSCdqoXK/arcgis/rest/services/OpenDataRoad/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,LANES,ONEWAY", outSR: 3857, f: geojson}
+  sql: >-
+    select (p->>'OBJECTID')::double::bigint::varchar, concat_ws('; ', 'lanes=' || case when trim((p->>'ONEWAY')) = 'B' then nullif((p->>'LANES')::varchar, '0') end, 'lanes_forward=' || case when trim((p->>'ONEWAY')) = 'FT' then nullif((p->>'LANES')::varchar, '0') end, 'lanes_backward=' || case when trim((p->>'ONEWAY')) = 'TF' then nullif((p->>'LANES')::varchar, '0') end), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

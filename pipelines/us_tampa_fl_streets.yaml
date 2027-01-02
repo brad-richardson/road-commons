@@ -1,0 +1,66 @@
+# Streets of Tampa, Florida. Rows outside the city (MUNILEFT other than T) may come from the county and are left out,
+# as are vacated streets and sidewalks. SpeedLimit has no definition, so the basis is unknown.
+id: us_tampa_fl_streets
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://arcgis.tampagov.net/arcgis/rest/services/OpenData/StreetsandAddresses/MapServer/2
+      columns: FULLNAME,ROADCLASS,ONEWAYDIR,SpeedLimit,MUNILEFT,OWNEDBY
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/2d9fb3b3408a44e4b03db351c84a35c5?f=json", says: ['CC0']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, FULLNAME VARCHAR, ROADCLASS VARCHAR, ONEWAYDIR VARCHAR, SpeedLimit DOUBLE, MUNILEFT VARCHAR, OWNEDBY VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, 'Hillsborough County' as county_name, nullif(trim(ROADCLASS), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where SpeedLimit > 0 and coalesce(trim(ROADCLASS), '') not in ('Vacated', 'Sidewalk Segment') and trim(MUNILEFT) = 'T'),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, SpeedLimit) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, SpeedLimit) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(FULLNAME), '')
+  direction: "case trim(ONEWAYDIR) when 'From-To' then 'forward' when 'To-From' then 'backward' else 'unknown' end"
+  road_type: "case when trim(ONEWAYDIR) in ('From-To', 'To-From') then 'one_way' end"
+  functional_class_original: class
+  geometry: line
+
+extra:
+  owner_code: nullif(trim(OWNEDBY), '')
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when SpeedLimit = floor(SpeedLimit) then SpeedLimit::int::varchar else SpeedLimit::varchar end"
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-FL: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 20490}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://arcgis.tampagov.net/arcgis/rest/services/OpenData/StreetsandAddresses/MapServer/2/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SpeedLimit", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SpeedLimit::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SpeedLimit DOUBLE))[]'}))

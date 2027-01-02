@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coverage map, test page</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>
+/* Colors and names of design B */
+:root { color-scheme: light dark; --bg: #fff; --ink: #14171a; --soft: #555c63; --line: #d3d8dc; --track: #dfe3e6; --sea: #eef2f5; --land: #fff; --edge: #8b949c; --k1: #ee9088; --k2: #dd5f5e; --k3: #c22f3b; --k4: #8f0d20; --k5: #540612; --mark: #6f7981; --c-both: #4b2a63; --c-ours: #c22f3b; --c-theirs: #3f8fd2; }
+@media (prefers-color-scheme: dark) { :root { --bg: #12161b; --ink: #edf1f4; --soft: #a7b0b8; --line: #333a42; --track: #3a434c; --sea: #1a2027; --land: #222930; --edge: #6b757e; --k1: #a0444a; --k2: #bf4f53; --k3: #dd7070; --k4: #f29d98; --k5: #fde0dc; --mark: #a3adb6; --c-both: #efe3f7; --c-ours: #e0675f; --c-theirs: #3f86c8; } }
+* { box-sizing: border-box; } html { height: 100%; }
+body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 1rem/1.4 "Helvetica Neue", Arial, sans-serif; display: flex; flex-direction: column; }
+form { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding: .6rem 1rem; align-items: center; }
+label { min-height: 2.2rem; display: inline-flex; align-items: center; gap: .4rem; } select, button { font: inherit; min-height: 2.75rem; }
+ul { list-style: none; display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin: 0; padding: 0 1rem .5rem; font-size: .875rem; } li { display: flex; align-items: center; gap: .35rem; } i { width: 1.2rem; height: .9rem; }
+#box { flex: 1; min-height: 18rem; } #sheet, footer { flex: none; } #sheet { padding: .6rem 1rem; min-height: 6.5rem; } #sheet p { margin: 0 0 .3rem; }
+footer { padding: 0 1rem .6rem; font-size: .8rem; color: var(--soft); } a { color: inherit; }
+</style>
+</head>
+<body>
+<form>
+  <label>Show <select id="show"></select></label>
+  <label><input type="checkbox" id="roads"> Main roads only</label>
+  <span><button type="button" data-z="0.5">Zoom in</button> <button type="button" data-z="2">Zoom out</button> <button type="button" id="home">World</button></span>
+  <label id="trial" hidden><input type="checkbox" id="lines"> <span></span></label>
+</form>
+<ul></ul>
+<div id="box"></div>
+<div id="sheet" aria-live="polite"><p id="place"></p><p id="square">Click the map for a place and the square under the pointer.</p></div>
+<footer>Test page. Roads: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a>. Outlines: Natural Earth. Map software: MapLibre.<span id="theirs" hidden> Speed limits of OpenStreetMap: from Overture’s release <span></span>, <a href="https://docs.overturemaps.org/getting-data/">get the data there</a>, under the <a href="https://opendatacommons.org/licenses/odbl/">Open Database License</a>. Traffic volumes are not in OpenStreetMap.</span></footer>
+<script type="module">
+import { coverageMap, say } from "./coverage-map.js";
+const $ = (id) => document.getElementById(id), NAMES = { u: "Any data", l: "Speed limits", v: "Traffic volumes", t: "Truck volumes", n: "Number of lanes", s: "Road surface", c: "Compared with OpenStreetMap" };
+let key = "", spot = null, map; const roads = () => ($("roads").checked ? "m" : "a");
+const write = () => {
+  const show = $("show").value, ways = roads(), from = show === "c" ? map.compared : map.data, p = from.places[key] ?? { name: "World", ...from.world };
+  $("place").textContent = `${p.name}: ${say(p, show, ways)}`;
+  $("square").textContent = spot ? `Square about ${spot.wide < 10 ? spot.wide.toFixed(1) : Math.round(spot.wide)} km wide: ${say(spot.numbers, show, ways)}` : "";
+};
+try {
+  map = window.coverage = await coverageMap($("box"), { pick: (k) => { key = k; map.select(k); write(); }, square: (s) => { spot = s; }, compare: new URLSearchParams(location.search).has("compare") ? "overture.json" : "", over: (k) => { $("box").title = map?.data.places[k]?.name ?? ""; } });
+  $("show").append(...map.shown.map((k) => new Option(NAMES[k], k)));
+  if (map.compared) { $("show").append(new Option(NAMES.c, "c")); $("theirs").firstElementChild.textContent = map.compared.release; }
+  const legend = () => {
+    const c = $("show").value === "c"; $("theirs").hidden = !c;
+    document.querySelector("ul").replaceChildren(...(c ? [["c-both", "in both"], ["c-ours", "only in our data"], ["c-theirs", "only in OpenStreetMap"], ["track", "in neither"], ["", "Each square has the color of its longest part."]] : ["none", "under 1%", "1 to 10%", "10 to 30%", "30 to 60%", "60% and more"].map((t, i) => [i ? `k${i}` : "track", t]))
+      .map(([k, t]) => { const l = document.createElement("li"), i = document.createElement("i"); i.style.background = `var(--${k})`; l.append(...(k ? [i] : []), t); return l; }));
+  };
+  legend();
+  if (map.data.roads) { $("trial").hidden = false; $("trial").lastElementChild.textContent = `the roads themselves from zoom 9 (${map.data.roads.name})`; }
+  $("show").onchange = () => { spot = null; map.paint($("show").value); legend(); write(); }; $("roads").onchange = () => { map.roads(roads()); write(); }; $("lines").onchange = () => map.lines($("lines").checked);
+  $("home").onclick = () => { key = ""; map.select(""); write(); }; document.querySelectorAll("[data-z]").forEach((b) => { b.onclick = () => map.zoom(+b.dataset.z); }); write();
+} catch (e) { console.warn(e); $("box").textContent = "The map needs WebGL, which is off or missing in this browser. The list of places has the figures too."; $("square").textContent = ""; }
+</script>
+</body>
+</html>

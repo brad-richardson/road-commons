@@ -1,0 +1,47 @@
+# The Netherlands, WKD "Rijstroken" of 1 January 2026: lanes per stretch of road section. The publisher's manual (1.5) has no chapter on this file, so the names of the fields are all there is.
+id: nl_wkd_attributes
+
+fetch:
+  method: file
+  files:
+    lanes.zip: https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Rijstroken/01-01-2026.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  register_record.xml: {url: "https://www.nationaalgeoregister.nl/geonetwork/srv/api/records/5433f0c8-3e2f-4c49-9f52-bb4383347951/formatters/xml", says: ['Geen beperkingen', 'publicdomain/mark/1.0', 'WKD Geopackage bestanden']}
+  own_register.xml: {url: "https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/5433f0c8-3e2f-4c49-9f52-bb4383347951", says: ['Geen beperkingen', 'publicdomain/mark/1.0', 'WKD Geopackage bestanden']}   # the publisher's own register
+
+read: select *, ST_Transform(geom, 'EPSG:28992', 'EPSG:4326') as line from st_read('/vsizip/{dir}/lanes.zip/01-01-2026/WKD_RIJ_DG_STR.gpkg')
+
+columns:
+  source_record_id: id::varchar
+  route_id: WVK_ID::varchar               # road section, the same key as in nl_wkd_maximumsnelheden
+  route_from: VAN                         # metres along the section
+  route_to: TOT
+  direction: "'unknown'"
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: RIJSTRKN, valid_range: [1, 12]}         # all lanes of the line; which side they are on is not said
+    extra:
+      entry_lanes: nullif(INVGSTRKN, 0)
+      exit_lanes: nullif(UITVGSTRKN, 0)
+      weaving_lanes: nullif(WEEFSTRKN, 0)
+      rush_hour_lane_right: nullif(SSTRKNR, 0)
+      rush_hour_lane_left: nullif(SSTRKNL, 0)
+      reserved_lanes: nullif(DGPSTRKN, 0)
+      tidal_lanes: nullif(WISSELSTRK, 0)
+      bus_lanes: nullif(BUUSSTRK, 0)
+      bus_and_lorry_lanes: nullif(BUSVRSTRK, 0)
+      valid_from: strftime(BEGINDAT at time zone 'Europe/Amsterdam', '%Y-%m-%d')
+
+areas: {NL: }
+
+expected:
+  road_attributes: {rows: "select count(RIJSTRKN) from st_read('/vsizip/{dir}/lanes.zip/01-01-2026/WKD_RIJ_DG_STR.gpkg')"}
+
+sample:
+  against: the same file, read again (there is no second copy)
+  max_offset_m: 0.01
+  sql: select id::varchar, 'lanes=' || RIJSTRKN, ST_Transform(geom, 'EPSG:28992', 'EPSG:4326') from st_read('/vsizip/{dir}/lanes.zip/01-01-2026/WKD_RIJ_DG_STR.gpkg') where id::varchar in ({ids})

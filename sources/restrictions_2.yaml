@@ -1,0 +1,368 @@
+# Limits of height, width, length and weight, and bans of trucks, second part (2026-12-23): Austria, the Dutch road file, Japan, Kentucky, Hamburg, Tasmania, Brisbane. Design and warnings: handback/restrictions.md, results: handback/truck-limits-2.md.
+# Nothing of this is published until the owner says yes; rst publish-check refuses the tables.
+- id: nl_wkd_limits
+  name: 'Wegkenmerkendatabase (WKD), December 2026: greatest height, weight, axle load and length as stretches of road'
+  publisher: Rijkswaterstaat
+  region: Netherlands
+  kind:
+  - restriction
+  landing_url: https://downloads.rijkswaterstaatdata.nl/wkd/
+  data_url: https://downloads.rijkswaterstaatdata.nl/wkd/geogegevens/Geopackage/Hoogtebeperkingen/01-12-2026.zip
+  format: four GeoPackages in zip, 1.5 MB, monthly; the same as shapefiles and CSV
+  license:
+    name: Public Domain Mark 1.0
+    spdx: CC-PDM-1.0
+    url: https://creativecommons.org/publicdomain/mark/1.0/deed.nl
+    dataset_terms_url: https://maps.rijkswaterstaat.nl/dataregister/srv/api/records/5433f0c8-3e2f-4c49-9f52-bb4383347951
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Rijkswaterstaat, Wegkenmerkendatabase (WKD)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Read again on 2026-12-23 in Rijkswaterstaat''s own register, record "Wegkenmerkendatabase-WKD / Geopackage bestanden": "Geen gebruiksbeperkingen" and "Geen beperkingen", linked to the Public Domain Mark
+      1.0. The record names the monthly files of height, weight, axle load and length limits, and the download folder used here.'
+    read_on: '2026-12-23'
+    how: 'independent check: publisher''s register record, read on 2026-12-22 and again on 2026-12-23'
+  geometry: line
+  fields: WVK_ID, VAN, TOT (metres along the section), BEP_WAARDE (m or t), BRON (sign C17, C19, C20 or C21), V_VRKSBRD, BEGINDAT
+  size: 'counted on 2026-12-23: 8,526 stretches: 2,786 heights, 1,887 weights, 2,346 axle loads, 1,507 lengths'
+  populated_pct: null
+  updated: '2026-12-01'
+  cadence: monthly
+  coverage_notes: 'Made from the same signs as nl_ndw_limit_signs: not a second opinion, never add the two up. No widths. "Op dit moment wordt de brondata nog niet geüpdatet. Dit betekent dat elke maand meer wegkenmerken zullen
+    wegvallen": signs put up since are missing and rows are lost as roads change. No list of limits is complete: do not route trucks by it alone.'
+  quality_notes: The numbers were read by hand from pictures of the signs; of several signs on a stretch the lowest counts. The stretch is worked out from the place of the signs, not surveyed. The numbers are rounded to
+    one decimal, mostly up (2.75 m becomes 2.8 m); limit_value is the number of this file; where the register of signs has a finer one beside the stretch it is in extra.number_on_sign (81 stretches). A few numbers cannot be (a height of 24 m) and are empty. Axle loads of 12 to 15 t are mostly real.
+  match_notes: source_record_id is kind, section (WVK_ID) and metres; route_id is the section of the national road network, as in nl_ndw_limit_signs and nl_wkd_maximumsnelheden.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: the same signs as nl_ndw_limit_signs, as stretches'
+- id: au_tas_limits
+  name: Tasmanian Load Limited Bridges and Roads; Tasmanian Low Bridge Clearances
+  publisher: Department of State Growth (Tasmania)
+  region: Tasmania, state and council roads
+  kind:
+  - restriction
+  landing_url: https://data.gov.au/data/dataset/tasmanian-low-bridge-clearances
+  data_url: https://data.stategrowth.tas.gov.au/ags/rest/services/HVN/LOADLIMITED_ROADSBRIDGES/MapServer
+  format: ArcGIS map service
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://data.gov.au/data/dataset/tasmanian-low-bridge-clearances
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Department of State Growth (Tasmania), CC BY 4.0
+    share_alike: 'no'
+    other_conditions: null
+    third_party: Some rows are roads and bridges of councils, Hydro Tasmania and TasRail; the department publishes them all
+    evidence: 'Read again on 2026-12-23 on the two dataset pages of data.gov.au, for the heights and for the load limits, both published by the department: "Licence Creative Commons Attribution 4.0 International". The map
+      services themselves name no terms.'
+    read_on: '2026-12-23'
+    how: 'independent check: dataset pages on the government''s portal, read on 2026-12-22 and again on 2026-12-23'
+  geometry: line and point
+  fields: LOAD_LIMIT_RD, LOAD_LIMIT, LL_DESC (weights); MINCLEAR, LANE1 to LANE3, LANEUNDER (heights)
+  size: 'counted on 2026-12-23: 1,165 stretches of road and 41 bridges with a weight, 155 heights'
+  populated_pct: null
+  updated: null
+  cadence: not said
+  coverage_notes: What the department and the councils have reported. No list of limits is complete; do not route trucks by it alone.
+  quality_notes: The unit of the weights is in no field; the words beside some say "t". 271 stretches have 4.5 with "No Trucks". Of the heights it is not said if they are the sign's or measured, so they are not limits here. They are not what the plates say, as at 6 of 9 places a plate in a picture was 0.1 to 0.4 m lower.
+  match_notes: source_record_id is the layer and the number of the row in the service; the road segment (TRANSEG_ID) is route_id.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: 1,206 limits, open license'
+- id: us_ky_bridge_postings
+  name: 'Bridge Weight Limits: posted weights at bridges, and closed bridges'
+  publisher: Kentucky Transportation Cabinet (KYTC)
+  region: Kentucky, bridges of state, county and city roads
+  kind:
+  - restriction
+  landing_url: https://www.arcgis.com/home/item.html?id=a2ed5efaa6984251847a1f39f008a453
+  data_url: https://maps.kytc.ky.gov/arcgis/rest/services/Apps/BridgeWeightLimits_Ext_Prd/MapServer/4
+  format: ArcGIS map service
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=a2ed5efaa6984251847a1f39f008a453
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Kentucky Transportation Cabinet
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Read again on 2026-12-23, terms of the publisher''s item on ArcGIS Online: "KYTC publishes this data under the Creative Commons Zero (CC0) license. The data is public domain, and KYTC does not warrant the data",
+      and "All critical information should be independently verified".'
+    read_on: '2026-12-23'
+    how: 'independent check: publisher''s item page, read on 2026-12-22 and again on 2026-12-23'
+  geometry: point
+  fields: BRINSP_KY_FLDPSTGROSS, FLDPST1 to FLDPST4, FLDPSTSU5 to FLDPSTSU7 (posted, short tons), D_LOADPOSTINGSTATUS, D_BR_KY_POSTTYPE, BR_KY_GROSS, REQPST1 … (required, worked out)
+  size: 'counted on 2026-12-23 in the pages of 2026-12-22: 14,583 bridges; 3,342 posted numbers at 1,178 of them, 3,248 posted bridges without a number, 105 closed'
+  populated_pct: null
+  updated: '2026-12-19'
+  cadence: extracted daily or so by the publisher
+  coverage_notes: 'Three of four posted bridges lack the number of the sign: do not take a bridge without a number for one without a limit. KYTC writes of another table of the same bridges that "By law, all bridges are
+    restricted at Kentucky legal load limits whether posted or not". No list of limits is complete; do not route trucks by it alone.'
+  quality_notes: US short tons (2,000 lb). A sign can have a number for each type of truck, and the service does not say what the types are. Two numbers are 0. The required weights that engineers worked out are only in `extra`.
+  match_notes: source_record_id is the number of the bridge and the kind of number; the point is the bridge, route_id and miles are those of the road on it.
+  checked:
+    'on': '2026-12-23'
+    how: 'held copy of 2026-12-22: robots.txt of maps.kytc.ky.gov closes /arcgis to scripts, so a person has to fetch the next edition'
+  priority: 'medium: 3,342 posted weights, public domain'
+- id: us_ky_bridge_clearances
+  name: 'Kentucky Bridge Locations: lowest height over the roads at bridges'
+  publisher: Kentucky Transportation Cabinet (KYTC)
+  region: Kentucky, bridges of all owners
+  kind:
+  - restriction
+  landing_url: https://www.arcgis.com/home/item.html?id=9e9eb0c56c174ab9ace2213420228038
+  data_url: https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/Kentucky_Bridge_Locations_view/FeatureServer/0
+  format: ArcGIS feature service
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=9e9eb0c56c174ab9ace2213420228038
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Kentucky Transportation Cabinet
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Terms of the publisher''s item on ArcGIS Online, read on 2026-12-23 before any row: "KYTC publishes this data under the Creative Commons Zero (CC0) license. The data is public domain and KYTC does not warrant the data."
+      Also: "not to be used for legal permitting", and "for informational purposes only and is not live data". A warning, as we read it, that takes nothing back from CC0.'
+    read_on: '2026-12-23'
+    how: 'publisher''s item page, read twice on 2026-12-23 by one reader; a second reader is still to come'
+  geometry: point
+  fields: HWY_MINVERTICALCLEARANCE (B.H.13), HWY_MAXVERTICALCLEARANCE (B.H.12), D_LOCATION_BR, RT_UNIQUE, LEADING_MP, BRINSP_DATECOMPLETED
+  size: 'counted on 2026-12-23: 18,194 roads at bridges, 2,810 of them with a lowest height'
+  populated_pct: null
+  updated: '2026-12-20'
+  cadence: extracted by the publisher every few days
+  coverage_notes: Bridges in the state's inventory only, so few railway bridges. 99.9 stands for "nothing over the road" and is left out.
+  quality_notes: The unit, feet, is in no field; it is that of the federal inventory whose names the fields have. Nothing says whether a height was measured or read from a sign. 60 lowest heights are above the usable height of the same road.
+  match_notes: source_record_id is bridge, road and the road's number at the bridge. The point is where the bridge begins, by miles of the road.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: 2,810 heights, public domain'
+- id: au_qld_structure_clearances
+  name: 'Structure clearances - Queensland: height between the road and the bridges over it'
+  publisher: Department of Transport and Main Roads, Queensland
+  region: Queensland, bridges of the department
+  kind:
+  - restriction
+  landing_url: https://www.data.qld.gov.au/dataset/structure-clearances-queensland
+  data_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/StateRoadInformation/MapServer/21
+  format: ArcGIS map service, layers 21 to 23
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/StateRoadInformation/MapServer/info/iteminfo?f=json
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © State of Queensland (Transport and Main Roads), 2025
+    share_alike: 'no'
+    other_conditions: State that changes were made
+    third_party: null
+    evidence: 'Record of the service the rows come from, read on 2026-12-23: "This service is licenced under a Creative Commons — Attribution 4.0 International licence". The page of the same data set on the state''s open data portal, read twice
+      the same day, says "Creative Commons Attribution 3.0" (its Australian version). Both allow reuse with credit; ours is that of the service.'
+    read_on: '2026-12-23'
+    how: 'publisher''s service record and data set page, read by one reader; a second reader is still to come'
+  geometry: line
+  fields: vertical_clearance_m, structure_id, structure_name, on_roads, over_roads
+  size: 'counted on 2026-12-23: 640 lines with a height, of 521 bridges (35 of them under 4.6 m, 251 under 5.4 m), and 39 lines without'
+  populated_pct: 94.3
+  updated: '2026-01-05'
+  cadence: not regular
+  coverage_notes: The department's own bridges only; no railway's or council's bridge is in it. No list of heights is complete; do not route trucks by it alone.
+  quality_notes: The line is that of the bridge, the height that of the road under it, as far as the names and shapes tell. The record and manager of every row is the department. Not said whether measured or signed, so never take it for the sign's height, as the plate can be lower (at one of two places seen in pictures it was, by 0.1 m; in Tasmania at 6 of 9, by 0.1 to 0.4 m).
+  match_notes: source_record_id is the number of the bridge and of the row; the second may change with an edition. Do not match the line to a road and give that road the height.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: 640 heights, open'
+- id: au_brisbane_height_signs
+  name: 'Road height restrictions (Brisbane City Council) and low clearance railway bridges (Queensland Rail)'
+  publisher: Brisbane City Council
+  region: Brisbane; railway bridges in the south-east of Queensland
+  kind:
+  - restriction
+  landing_url: https://data.brisbane.qld.gov.au/explore/dataset/road-restrictions-qr/
+  data_url: https://services2.arcgis.com/dEKgZETqwmDAh1rP/arcgis/rest/services/Road_Restrictions/FeatureServer/0
+  format: ArcGIS feature service (city), JSON export of the portal (railway)
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://data.brisbane.qld.gov.au/explore/dataset/road-restrictions-qr/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: © Brisbane City Council 2021; © Brisbane City Council 2026 © Queensland Rail 2026; CC BY 4.0
+    share_alike: 'no'
+    other_conditions: null
+    third_party: The 106 railway rows are Queensland Rail's. The council publishes them under CC BY 4.0 and writes that it "is not the owner, custodian, or authoritative source of this data"
+    evidence: 'Read again on 2026-12-23: both dataset pages of the council''s portal say "CC BY 4.0"; the item of the city''s layer on ArcGIS Online says "This material is licensed under a Creative Commons - Attribution 4.0
+      licence".'
+    read_on: '2026-12-23'
+    how: 'independent check: publisher''s dataset pages, read on 2026-12-22 and again on 2026-12-23'
+  geometry: point
+  fields: SIGNED_CLEARANCE_MIN, DESCRIPTION, VALIDATION_DATE (city); road_clearance_m, street, suburb (railway)
+  size: 'counted on 2026-12-23: 20 places of the city, 106 railway bridges'
+  populated_pct: null
+  updated: null
+  cadence: 'city: last checked in October 2020; railway: a point-in-time extract'
+  coverage_notes: The city's structures and the railway's, not those of the state's roads department. No list of limits is complete; do not route trucks by it alone.
+  quality_notes: The lowest signed height; some hold for one lane only. The city does not guarantee accuracy.
+  match_notes: The city's rows have an id; the railway's have none, so their coordinates are the id.
+  checked:
+    'on': '2026-12-23'
+    how: 'city downloaded; railway from the held copy of 2026-12-22, as robots.txt closes /api/ and the downloads of data.brisbane.qld.gov.au to scripts'
+  priority: 'low: 126 signed heights, open license'
+- id: de_hh_limit_signs
+  name: 'Verkehrszeichen Hamburg: signs 262 to 266 (weight, axle load, width, height, length)'
+  publisher: Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende
+  region: Hamburg
+  kind:
+  - restriction
+  landing_url: https://geodienste.hamburg.de/wfs_verkehrszeichen?SERVICE=WFS&REQUEST=GetCapabilities
+  data_url: https://geodienste.hamburg.de/wfs_verkehrszeichen
+  format: WFS (GML)
+  license:
+    name: Datenlizenz Deutschland Namensnennung 2.0
+    spdx: DL-DE-BY-2.0
+    url: https://www.govdata.de/dl-de/by-2-0
+    dataset_terms_url: https://geodienste.hamburg.de/wfs_verkehrszeichen?SERVICE=WFS&REQUEST=GetCapabilities
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende, dl-de/by-2-0 (https://www.govdata.de/dl-de/by-2-0)
+    share_alike: 'no'
+    other_conditions: credit must hold provider name, the text "dl-de/by-2-0" linked to the licence, and a link to the dataset; credit must say the data was changed
+    third_party: The signs were read from street pictures; the register names CycloMedia (1,762 of 1,783) and Streetsmart as `quelle`. The licence names no right of theirs
+    evidence: 'The service''s own description, saved on 2026-12-22: "Datenlizenz Deutschland Namensnennung 2.0, Quellenvermerk: Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende" and "Es gelten keine
+      Zugriffsbeschränkungen". On 2026-12-23 only that saved copy was read again: the host did not answer.'
+    read_on: '2026-12-22'
+    how: 'publisher''s service description, read live once, on 2026-12-22; a second live reading is still to come'
+  geometry: point
+  fields: vz_nr (code of the sign with its number), variabler_text, azimut, lesbarkeit, quelle, erfassungsdatum, aufstell_id, strassenname
+  size: 'counted on 2026-12-23 in the file of 2026-12-22: 1,783 signs: 805 heights, 588 weights, 251 axle loads, 87 widths, 52 lengths'
+  populated_pct: null
+  updated: null
+  cadence: not said; most signs were seen in 2023
+  coverage_notes: Signs seen from the street in 2021 and 2023, and 20 orders of the traffic authority. Plates below a sign and sign 253 (no lorries) are not in the file. No list of limits is complete; do not route trucks by it alone.
+  quality_notes: A sign is a point, often well before the place. What `azimut` is measured from is not explained. The same limit has a sign for each direction.
+  match_notes: source_record_id is the register's number of the sign (vz_id).
+  checked:
+    'on': '2026-12-23'
+    how: 'held copy of 2026-12-22: robots.txt of geodienste.hamburg.de did not answer on 2026-12-23'
+  priority: 'medium: 1,783 signs of a large city'
+- id: jp_jartic_limits
+  name: 'Traffic regulation information (交通規制情報): greatest payload, weight limits, and bans of trucks and large vehicles'
+  publisher: Prefectural police through JARTIC
+  region: Japan, 47 prefectures
+  kind:
+  - restriction
+  landing_url: https://www.jartic.or.jp/service/opendata/
+  data_url: 'https://www.jartic.or.jp/d/opendata/202612010000/typeD_<pref>.zip (index: https://www.jartic.or.jp/d/opendata/opendata.json)'
+  format: zip (csv, cp932)
+  license:
+    name: JARTIC open data terms of use (compatible with CC BY 4.0)
+    url: https://www.jartic.or.jp/d/opendata/riyou_kiyaku.pdf
+    redistribute: 'yes'
+    spdx: LicenseRef-JARTIC-Open-Data
+    attribution: 出典：「交通規制情報」（公益財団法人日本道路交通情報センター）（https://www.jartic.or.jp/service/opendata/）（2026年12月21日に利用）
+    evidence: 'Terms PDF, article 2, read 2026-12-21: "複製、公衆送信、翻訳・変形等の翻案等、自由に利用できます。商用利用も可能です" (free to copy, transmit to the public and adapt; commercial use is also possible).
+      Article 6: compatible with CC BY 4.0, whose terms may be followed instead.'
+    dataset_terms_url: https://www.jartic.or.jp/service/opendata/
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: State the edit apart from the credit, for example 「交通規制情報」（公益財団法人日本道路交通情報センター）（https://www.jartic.or.jp/service/opendata/）を加工して作成. Never present the edited
+      data as made by JARTIC, the state or a ministry. The date in the credit is the date of use. Using the data counts as agreeing to the terms (article 1).
+    third_party: The regulations come from the 47 prefectural police forces. The terms say some data may hold rights of others, unmarked, and that checking this is up to the
+      user; nothing in these files names any.
+    read_on: '2026-12-23'
+    how: 'independent check: publisher''s terms PDF, in Japanese, read on 2026-12-21 and again in full on 2026-12-23 (same file, by its hash)'
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the databases of traffic regulations that the police of each prefecture keep.
+    url: https://www.jartic.or.jp/service/opendata/
+    read_on: '2026-12-22'
+  geometry: line, point and area
+  fields: 共通規制種別コード (4 and 5 closed, 7 closed at a level crossing, 9 weight), 制限重量 (t), 規制条件 (words), 対象車両 (classes), 規制場所の経度緯度
+  size: see handback/truck-limits-2.md
+  populated_pct: null
+  updated: '2026-10-31'
+  cadence: monthly; the older month is removed, so archive it
+  coverage_notes: 'Rules of the police only: weight and height limits of bridges and tunnels come from the road authorities and are not here (six weights, all in Okinawa; no height in any prefecture). Ishikawa, Wakayama, nearly
+    all of Nagano and about half of Miyagi and Kumamoto name no vehicle or only "other", so their bans of trucks are missing. No list of limits is complete; do not route trucks by it alone.'
+  quality_notes: 'PAYLOAD IS NOT WEIGHT: 最大積載量 is what a truck may carry by its papers, also when it drives empty. Most of the numbers stand only in the words of the rule. A ban names classes, for example large vehicles
+    (gross weight from 11 t, payload from 6.5 t, or 30 persons and more), so it can hold for large buses too. Many rules hold for certain hours.'
+  match_notes: source_record_id is prefecture, code of the rule and the publisher's key; the keys of 24 prefectures change every month.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: 4,700 payload limits and 32,000 bans of trucks, terms compatible with CC BY'
+- id: at_gip_limits
+  name: 'GIP (Graphenintegrations-Plattform), open export 26.04: greatest height, width, weight and length of roads, and bans of lorries'
+  publisher: ÖVDAT / GIP.at (federal states, BMIMI, ASFINAG)
+  region: Austria
+  kind:
+  - restriction
+  landing_url: https://www.gip.gv.at/
+  data_url: https://open.gip.gv.at/ogd/A_routingexport_ogd_split.zip
+  format: routing export (IDF text tables in zip, 5.5 GB) and GeoPackage in zip (4 GB), twice a year or so
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/deed.de
+    dataset_terms_url: https://www.gip.gv.at/assets/downloads/datensatz_beschreibung2604.pdf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Datenquelle: gip.gv.at (https://www.gip.gv.at/), CC BY 4.0'
+    share_alike: 'no'
+    other_conditions: credit the source with a link; say that the data was changed; no warranty
+    third_party: null
+    evidence: 'Description of the dataset, section 1.2, read again on 2026-12-23: "Die Daten stehen unter der Lizenz Creative Commons Namensnennung 4.0 International (CC BY 4.0)", credit "Datenquelle: gip.gv.at". Section 1.3:
+      whoever uses the data does so on their own responsibility, which "erfordert eine fachliche Plausibilitätskontrolle". The record on data.gv.at names the same license.'
+    read_on: '2026-12-23'
+    how: 'independent check: publisher''s description of the dataset and its record on data.gv.at, read on 2026-12-21 and again on 2026-12-23'
+  geometry: line
+  fields: MAX_HEIGHT, MAX_WIDTH, MAX_LENGTH (m), MAX_WEIGHT (t), ACCESS_TRUCK3500, 7500, 16000, ABUTTER_TRUCK…, TRUCK_RESTRICTION (zones)
+  size: 'limits: 2,731 heights, 500 widths, 788 lengths, 29,742 weights (7,486 of 3.5 t); bans of lorries: 55,853'
+  populated_pct: null
+  updated: '2026-07-08'
+  cadence: a few times a year
+  coverage_notes: 'Uneven between the states: the two files of the publisher do not have the same limits, and Carinthia, Lower Austria, Styria and Tyrol have many that are only in the network file. No list of limits is complete;
+    do not route trucks by it alone.'
+  quality_notes: 'Where the file of the network and that of the lorry limits have different numbers for a link (36 rows, 3.8 km) the limit is empty and both numbers are in limit_original. A link has one number and no word on where along it, on which side or in which direction it holds. By the standard 3.5 t also stands for "no lorries". Bans of zones depend on where a lorry comes from or goes to, and the
+    zones are not open: the name of the ban mostly says who may pass. Many bans are on farm tracks and paths.'
+  match_notes: source_record_id is the kind of row and SHORT_ID of the link; route_id is the section of the reference network, as in at_gip_ogd.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: limits and lorry bans of a whole country, CC BY 4.0'

@@ -1,0 +1,512 @@
+[
+ {
+  "id": "001-meta",
+  "en": "For road agencies: what the page of a data set needs so that others may reuse the data, a text to copy, and where to put it.",
+  "pt": "O que a página de um conjunto de dados precisa informar para que outras pessoas possam reutilizar os dados, um texto pronto para copiar e onde publicá-lo.",
+  "from": "o+a"
+ },
+ {
+  "id": "002-title",
+  "en": "For road agencies | Road Commons",
+  "pt": "Para órgãos rodoviários | Road Commons",
+  "from": "all"
+ },
+ {
+  "id": "003-meta",
+  "en": "For road agencies",
+  "pt": "Para órgãos rodoviários",
+  "from": "all"
+ },
+ {
+  "id": "004-meta",
+  "en": "For road agencies: what the page of a data set needs so that others may reuse the data, a text to copy, and where to put it.",
+  "pt": "O que a página de um conjunto de dados precisa informar para que outras pessoas possam reutilizar os dados, um texto pronto para copiar e onde publicá-lo.",
+  "from": "o+a"
+ },
+ {
+  "id": "005-meta",
+  "en": "A round road sign with only a small part of its ring filled. Below it, the signs of some countries, several of them blank.",
+  "pt": "Uma placa de trânsito redonda com apenas uma pequena parte do aro preenchida. Abaixo dela, as placas de alguns países, várias delas em branco.",
+  "from": "o"
+ },
+ {
+  "id": "006-skip",
+  "en": "Skip to the text",
+  "pt": "Ir para o conteúdo",
+  "from": "a n"
+ },
+ {
+  "id": "007-navlabel",
+  "en": "Site",
+  "pt": "Site",
+  "from": "all"
+ },
+ {
+  "id": "008-nav",
+  "en": "Regions",
+  "pt": "Regiões",
+  "from": "all"
+ },
+ {
+  "id": "009-nav",
+  "en": "Map",
+  "pt": "Mapa",
+  "from": "all"
+ },
+ {
+  "id": "010-nav",
+  "en": "Sources",
+  "pt": "Fontes",
+  "from": "all"
+ },
+ {
+  "id": "011-nav",
+  "en": "Reuse",
+  "pt": "Reúso",
+  "from": "+"
+ },
+ {
+  "id": "012-nav",
+  "en": "For agencies",
+  "pt": "Para órgãos",
+  "from": "all"
+ },
+ {
+  "id": "013-label",
+  "en": "Find a region or source",
+  "pt": "Buscar região ou fonte",
+  "from": "all"
+ },
+ {
+  "id": "014-placeholder",
+  "en": "Country, state, city or agency",
+  "pt": "País, estado, cidade ou órgão",
+  "from": "all"
+ },
+ {
+  "id": "015-h1",
+  "en": "For road agencies",
+  "pt": "Para órgãos rodoviários",
+  "from": "all"
+ },
+ {
+  "id": "016-p",
+  "en": "<a href=\"index.html\">Road Commons</a> collects open road data from public agencies in one place: speed limits, traffic volumes, surface, lanes and road width.\n    We list a data set only if its terms are published and say that others may reuse it.",
+  "pt": "O <a href=\"index.html\">Road Commons</a> reúne em um só lugar dados abertos de órgãos públicos sobre rodovias e vias urbanas: limites de velocidade, volumes de tráfego, tipo de superfície, número de faixas e largura da pista.\n    Só incluímos um conjunto de dados se as condições de uso estiverem publicadas e disserem que outras pessoas podem reutilizá-lo.",
+  "from": "o+a+n"
+ },
+ {
+  "id": "017-h2",
+  "en": "Two lines are enough",
+  "pt": "Bastam duas linhas",
+  "from": "o a"
+ },
+ {
+  "id": "018-p",
+  "en": "Put them on the public page of the data, with your own license and credit line:",
+  "pt": "Inclua estas duas linhas na página pública dos dados, com a licença escolhida e os créditos do seu órgão:",
+  "from": "n+"
+ },
+ {
+  "id": "019-button",
+  "en": "Copy",
+  "pt": "Copiar",
+  "from": "all"
+ },
+ {
+  "id": "020-pre",
+  "en": "License: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/\nCredit: [your agency]",
+  "pt": "Licença: Creative Commons Atribuição 4.0 Internacional (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/\nCréditos: [nome do seu órgão]",
+  "from": "a"
+ },
+ {
+  "id": "021-p",
+  "en": "An email to us cannot replace that. Everyone who uses the data later must be able to check its license.",
+  "pt": "Um e-mail para nós não substitui essa publicação. A licença precisa estar na página, para que qualquer pessoa que use os dados no futuro possa conferi-la.",
+  "from": "o+n"
+ },
+ {
+  "id": "022-h2",
+  "en": "What the page needs",
+  "pt": "O que a página precisa ter",
+  "from": "all"
+ },
+ {
+  "id": "023-li",
+  "en": "<b>It is public.</b> The license stands on the page of the data, or on a page that names the data set and is linked from there. Nobody has to sign in to read it.",
+  "pt": "<b>Acesso público.</b> A licença deve estar na própria página dos dados ou em outra página que cite o conjunto de dados pelo nome. No segundo caso, a página dos dados deve ter um link para essa outra página. Ninguém deve precisar de login para ler a licença.",
+  "from": "a+"
+ },
+ {
+  "id": "024-li",
+  "en": "<b>A clear license.</b> The page names a license and its version. Or it says in plain words that anyone may copy, change and pass on the data, also commercially.",
+  "pt": "<b>Licença clara.</b> A página deve informar o nome e a versão da licença. Ou deve dizer, em linguagem simples, que qualquer pessoa pode copiar, modificar e distribuir os dados, inclusive para fins comerciais.",
+  "from": "all"
+ },
+ {
+  "id": "025-li",
+  "en": "<b>A credit line.</b> The page says whom to credit.",
+  "pt": "<b>Créditos.</b> A página deve informar quem citar como fonte.",
+  "from": "a"
+ },
+ {
+  "id": "026-h2",
+  "en": "Four steps",
+  "pt": "Quatro passos",
+  "from": "all"
+ },
+ {
+  "id": "027-p",
+  "en": "Not your decision, or not your site? There are <a href=\"#texts\">three texts to pass on</a>.",
+  "pt": "A decisão é de outra pessoa? Ou é outra pessoa que cuida do site? Temos <a href=\"#texts\">três textos prontos para copiar</a>.",
+  "from": "a+"
+ },
+ {
+  "id": "028-h3",
+  "en": "Choose a license",
+  "pt": "Escolha uma licença",
+  "from": "all"
+ },
+ {
+  "id": "028a-p",
+  "en": "First check whether a law, policy or contract already decides the terms.",
+  "pt": "Primeiro, verifique se há alguma lei, norma, política interna, contrato ou convênio que já defina as condições de uso dos dados.",
+  "from": "n+a+o"
+ },
+ {
+  "id": "029-h4",
+  "en": "<a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>",
+  "pt": "<a href=\"https://creativecommons.org/licenses/by/4.0/deed.pt-br\">CC BY 4.0</a>",
+  "from": "all"
+ },
+ {
+  "id": "030-p",
+  "en": "Anyone may use the data, with credit to you. The most common one in our list: 66 of 198 sources.",
+  "pt": "Qualquer pessoa pode usar os dados, desde que dê os créditos ao seu órgão. É a licença mais comum na nossa lista: 66 das 198 fontes.",
+  "from": "a+n"
+ },
+ {
+  "id": "031-p",
+  "en": "Used by, for example, the <a href=\"https://www.arcgis.com/home/item.html?id=6fcba8618ae744949630da3ea12d90eb\">District of Columbia</a> and <a href=\"https://www.arcgis.com/home/item.html?id=44142139e1784d64a034f3ebc1ab2daa\">Stonecrest, Georgia</a>.",
+  "pt": "Usada, por exemplo, pelo <a href=\"https://dadosabertos.sp.gov.br/dataset/volume-diario-medio-das-rodovias-vdm\">DER-SP</a>, no volume diário médio das rodovias, e pelo <a href=\"https://www.arcgis.com/home/item.html?id=6fcba8618ae744949630da3ea12d90eb\">Distrito de Colúmbia</a>, nos Estados Unidos.",
+  "from": "example"
+ },
+ {
+  "id": "032-h4",
+  "en": "<a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">CC0 1.0</a>",
+  "pt": "<a href=\"https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br\">CC0 1.0</a>",
+  "from": "all"
+ },
+ {
+  "id": "033-p",
+  "en": "No conditions, like public domain.",
+  "pt": "Qualquer pessoa pode usar os dados sem nenhuma condição, como no domínio público.",
+  "from": "o+a"
+ },
+ {
+  "id": "034-p",
+  "en": "Used by, for example, the <a href=\"https://www.arcgis.com/home/item.html?id=6e5a095d5be94db2890af19df0d039c1\">Kentucky Transportation Cabinet</a> and <a href=\"https://www.arcgis.com/home/item.html?id=bfb0c69b7e6d4a3e9efb6ad1a9441212\">Columbus, Ohio</a>.",
+  "pt": "Usada, por exemplo, pela <a href=\"https://www.arcgis.com/home/item.html?id=6e5a095d5be94db2890af19df0d039c1\">secretaria de transportes do Kentucky</a> e pela cidade de <a href=\"https://www.arcgis.com/home/item.html?id=bfb0c69b7e6d4a3e9efb6ad1a9441212\">Columbus, em Ohio</a>, nos Estados Unidos.",
+  "from": "o+"
+ },
+ {
+  "id": "035-h4",
+  "en": "Your government's open license",
+  "pt": "Licença aberta do governo, se houver",
+  "from": "all+"
+ },
+ {
+  "id": "036-p",
+  "en": "Some governments have their own, such as <a href=\"https://www.ontario.ca/page/open-government-licence-ontario\">Ontario's</a> and <a href=\"https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\">the UK's</a>.",
+  "pt": "Alguns governos têm licença própria, como <a href=\"https://www.ontario.ca/page/open-government-licence-ontario\">a de Ontário</a>, no Canadá, e <a href=\"https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\">a do Reino Unido</a> (ambas em inglês).",
+  "from": "a+"
+ },
+ {
+  "id": "037-p",
+  "en": "Used by, for example, <a href=\"https://www.arcgis.com/home/item.html?id=96ba82997d0c4de199c6c18995bf7cb5\">Ontario's road network</a> and <a href=\"https://www.arcgis.com/home/item.html?id=a849653f5f034cb6931887ff671d9fb0\">National Highways</a> in England.",
+  "pt": "Usadas, por exemplo, nos dados da <a href=\"https://www.arcgis.com/home/item.html?id=96ba82997d0c4de199c6c18995bf7cb5\">malha viária de Ontário</a> e nos da <a href=\"https://www.arcgis.com/home/item.html?id=a849653f5f034cb6931887ff671d9fb0\">National Highways</a>, na Inglaterra.",
+  "from": "o"
+ },
+ {
+  "id": "038-h4",
+  "en": "Worried about liability?",
+  "pt": "E a responsabilidade por eventuais danos?",
+  "from": "a+"
+ },
+ {
+  "id": "039-p",
+  "en": "A standard license already has a disclaimer, so you need no extra clause of your own. With <a href=\"https://creativecommons.org/licenses/by/4.0/legalcode.en#s5\">CC BY 4.0</a>, you offer the data as is, without warranties, and your liability is limited as far as the law allows. With <a href=\"https://creativecommons.org/publicdomain/zero/1.0/legalcode.en#limitations\">CC0</a>, you offer it as is, without warranties.",
+  "pt": "Uma licença padrão já traz a exclusão de garantias. Por isso, não é preciso acrescentar uma cláusula própria. Com a <a href=\"https://creativecommons.org/licenses/by/4.0/legalcode.pt#s5\">CC BY 4.0</a>, o órgão oferece os dados no estado em que se encontram, sem garantias, e sua responsabilidade é limitada na medida permitida por lei. Com a <a href=\"https://creativecommons.org/publicdomain/zero/1.0/legalcode.en#limitations\">CC0</a> (em inglês), o órgão oferece os dados no estado em que se encontram, sem garantias.",
+  "from": "o+a"
+ },
+ {
+  "id": "039a-h4",
+  "en": "Can you take the license back?",
+  "pt": "O órgão pode revogar a licença?",
+  "from": "a n"
+ },
+ {
+  "id": "039b-p",
+  "en": "No. <a href=\"https://creativecommons.org/licenses/by/4.0/legalcode.en#s2a1\">CC BY 4.0</a> and <a href=\"https://creativecommons.org/publicdomain/zero/1.0/legalcode.en#waiver\">CC0</a> stay valid for data you have already published. But you may <a href=\"https://creativecommons.org/licenses/by/4.0/legalcode.en#s6c\">stop offering the data</a>, or publish later editions under other terms.",
+  "pt": "Não. A <a href=\"https://creativecommons.org/licenses/by/4.0/legalcode.pt#s2a1\">CC BY 4.0</a> e a <a href=\"https://creativecommons.org/publicdomain/zero/1.0/legalcode.en#waiver\">CC0</a> (em inglês) continuam valendo para os dados que o órgão já publicou com elas. Mas o órgão pode <a href=\"https://creativecommons.org/licenses/by/4.0/legalcode.pt#s6c\">deixar de oferecer os dados</a>. Também pode publicar novas versões dos dados com outras condições de uso.",
+  "from": "a+n"
+ },
+ {
+  "id": "040-h4",
+  "en": "What we cannot include",
+  "pt": "O que não podemos incluir",
+  "from": "all"
+ },
+ {
+  "id": "041-p",
+  "en": "Data whose terms rule out commercial use or changes, or make users pay the agency's legal costs without a limit.",
+  "pt": "Dados cujas condições proíbam o uso comercial ou a modificação. Também não podemos incluir dados cujas condições obriguem o usuário a pagar, sem limite de valor, as despesas processuais e os honorários advocatícios do órgão.",
+  "from": "n+a"
+ },
+ {
+  "id": "042-p",
+  "en": "More help: the <a href=\"https://creativecommons.org/chooser/\">Creative Commons chooser</a>, and the US government's <a href=\"https://resources.data.gov/open-licenses/\">list of open licenses for data</a>, written for federal agencies. This page is not legal advice.",
+  "pt": "Para saber mais, veja o <a href=\"https://creativecommons.org/chooser/\">seletor de licenças da Creative Commons</a> (em inglês) e a <a href=\"https://resources.data.gov/open-licenses/\">lista de licenças abertas para dados</a> do governo dos Estados Unidos (em inglês), feita para os órgãos federais daquele país. Esta página não constitui orientação jurídica.",
+  "from": "o+n"
+ },
+ {
+  "id": "043-h3",
+  "en": "Put it on the page of the data",
+  "pt": "Publique a licença na página dos dados",
+  "from": "o a"
+ },
+ {
+  "id": "044-dt",
+  "en": "ArcGIS Online",
+  "pt": "ArcGIS Online",
+  "from": "all"
+ },
+ {
+  "id": "045-dd",
+  "en": "Open the item page. On the \"Overview\" tab, select \"Edit\" next to \"Terms of use\" and enter the license. Do the same next to \"Acknowledgments\" for the credit line. <a href=\"https://doc.esri.com/en/arcgis-online/latest/manage-data/configure-item-details.html\">Esri's guide</a>",
+  "pt": "Abra a página do item. Na guia \"Visão Geral\", clique em \"Editar\" ao lado de \"Termos de uso\" e informe a licença. Faça o mesmo ao lado de \"Reconhecimentos\" para informar os créditos. <a href=\"https://doc.arcgis.com/pt-br/arcgis-online/manage-data/configure-item-details.htm\">Ajuda da Esri</a>",
+  "from": "o+n"
+ },
+ {
+  "id": "046-dt",
+  "en": "ArcGIS Hub",
+  "pt": "ArcGIS Hub",
+  "from": "all"
+ },
+ {
+  "id": "047-dd",
+  "en": "Select \"Manage\" next to the item, then \"Details\". Pick the license at \"Choose terms of use\". <a href=\"https://doc.esri.com/en/arcgis-hub/latest/build/manage-content-items.html\">Esri's guide</a>",
+  "pt": "Clique em \"Manage\" ao lado do item e depois em \"Details\". Escolha a licença em \"Choose terms of use\". <a href=\"https://doc.esri.com/en/arcgis-hub/latest/build/manage-content-items.html\">Ajuda da Esri</a> (em inglês)",
+  "from": "o"
+ },
+ {
+  "id": "048-dt",
+  "en": "Socrata (Tyler Data &amp; Insights)",
+  "pt": "Socrata (Tyler Data &amp; Insights)",
+  "from": "all"
+ },
+ {
+  "id": "049-dd",
+  "en": "Select \"Edit\" on the page of the data set, then \"Edit Dataset Metadata\". Fill in \"Licensing &amp; Attribution\". Select \"Save\", then \"Update\" to publish it. <a href=\"https://support.socrata.com/hc/en-us/articles/202949888-Edit-dataset-metadata\">Tyler's guide</a>, <a href=\"https://support.socrata.com/hc/en-us/articles/115016067067-Using-the-Data-Insights-Data-Management-Experience\">all fields</a>",
+  "pt": "Na página do conjunto de dados, clique em \"Edit\" e depois em \"Edit Dataset Metadata\". Preencha \"Licensing &amp; Attribution\". Clique em \"Save\" e depois em \"Update\" para publicar. <a href=\"https://support.socrata.com/hc/en-us/articles/202949888-Edit-dataset-metadata\">Ajuda da Tyler</a> e <a href=\"https://support.socrata.com/hc/en-us/articles/115016067067-Using-the-Data-Insights-Data-Management-Experience\">lista de todos os campos</a> (ambas em inglês)",
+  "from": "o"
+ },
+ {
+  "id": "050-dt",
+  "en": "CKAN",
+  "pt": "CKAN",
+  "from": "all"
+ },
+ {
+  "id": "051-dd",
+  "en": "Select \"Edit\" on the page of the data set. Pick the license in the list \"License\" and put the credit line into \"Description\". Select \"Update dataset\". <a href=\"https://docs.ckan.org/en/2.12/user-guide.html\">CKAN's guide</a>",
+  "pt": "Na página do conjunto de dados, clique em \"Editar\" (em alguns portais, \"Gerenciar\"). Escolha a licença na lista \"Licença\" e inclua os créditos no campo \"Descrição\". Clique em \"Atualizar conjunto de dados\". <a href=\"https://docs.ckan.org/en/2.12/user-guide.html\">Manual do CKAN</a> (em inglês)",
+  "from": "o+a"
+ },
+ {
+  "id": "052-dt",
+  "en": "Your own website",
+  "pt": "Site do próprio órgão",
+  "from": "o a"
+ },
+ {
+  "id": "053-dd",
+  "en": "Put the text next to the download link.",
+  "pt": "Coloque o texto ao lado do link para baixar os dados.",
+  "from": "o a"
+ },
+ {
+  "id": "054-p",
+  "en": "Some names can differ on your site.",
+  "pt": "Alguns nomes de campos e botões podem ser diferentes no seu portal.",
+  "from": "a+"
+ },
+ {
+  "id": "055-p",
+  "en": "Two pages that show it well:",
+  "pt": "Duas páginas que servem de exemplo:",
+  "from": "o"
+ },
+ {
+  "id": "056-li",
+  "en": "<a href=\"https://www.arcgis.com/home/item.html?id=b169d6ec2d8947f9a18f8a7977cf8d28\">Traffic counts of Sioux Falls, South Dakota</a> (ArcGIS): the license is under \"Terms of use\", the credit line under \"Acknowledgments\".",
+  "pt": "<a href=\"https://www.arcgis.com/home/item.html?id=b169d6ec2d8947f9a18f8a7977cf8d28\">Contagens de tráfego de Sioux Falls, na Dakota do Sul, nos Estados Unidos</a> (ArcGIS): a licença está em \"Termos de uso\" e os créditos, em \"Reconhecimentos\".",
+  "from": "o"
+ },
+ {
+  "id": "057-li",
+  "en": "<a href=\"https://www.data.qld.gov.au/dataset/5d74e022-a302-4f40-a594-f1840c92f671\">Traffic census of Queensland, Australia</a> (CKAN): the license is under \"License\", the agency's name above it.",
+  "pt": "<a href=\"https://www.data.qld.gov.au/dataset/5d74e022-a302-4f40-a594-f1840c92f671\">Contagens de tráfego de Queensland, na Austrália</a> (CKAN, em inglês): a licença está em \"License\" e o nome do órgão aparece acima.",
+  "from": "o+n"
+ },
+ {
+  "id": "058-h3",
+  "en": "Check it as a visitor",
+  "pt": "Confira como visitante",
+  "from": "o n"
+ },
+ {
+  "id": "059-p",
+  "en": "Open the page in a private browser window, without signing in. The license and the credit line should be there.",
+  "pt": "Abra a página em uma janela anônima do navegador, sem fazer login. A licença e os créditos devem estar visíveis.",
+  "from": "a"
+ },
+ {
+  "id": "060-h3",
+  "en": "Tell us",
+  "pt": "Avise-nos",
+  "from": "n"
+ },
+ {
+  "id": "061-p",
+  "en": "<a href=\"https://github.com/brad-richardson/road-commons/issues\">File an issue on GitHub</a>, or answer our email if you got one.",
+  "pt": "<a href=\"https://github.com/brad-richardson/road-commons/issues\">Abra um chamado (\"issue\") no GitHub</a> ou, se você recebeu um e-mail nosso, responda a ele.",
+  "from": "+"
+ },
+ {
+  "id": "062-p",
+  "en": "<b>What happens then:</b> we read the page, list the data with your license and credit line, and link to it. We use the file that you already publish.",
+  "pt": "<b>O que acontece depois:</b> lemos a página, incluímos os dados na nossa lista com a licença e os créditos informados e colocamos um link para a página. Usamos o arquivo que o órgão já publica.",
+  "from": "o"
+ },
+ {
+  "id": "063-p",
+  "en": "If you do not want that, the data stays out. A listing does not mean that an agency endorses this project.",
+  "pt": "Se o órgão não quiser participar, os dados ficam de fora. A inclusão na lista não significa que o órgão apoie este projeto.",
+  "from": "n+a"
+ },
+ {
+  "id": "064-h2",
+  "en": "Three texts to pass on",
+  "pt": "Três textos prontos para copiar",
+  "from": "+"
+ },
+ {
+  "id": "065-p",
+  "en": "Fill in the parts in [brackets].",
+  "pt": "Preencha os trechos entre [colchetes].",
+  "from": "all"
+ },
+ {
+  "id": "066-summary",
+  "en": "If someone else decides: a request to the person who approves licenses",
+  "pt": "Se a decisão for de outra pessoa: um pedido para quem aprova a licença",
+  "from": "a+"
+ },
+ {
+  "id": "067-p",
+  "en": "First check whether a law, policy or contract already sets the terms.",
+  "pt": "Antes de enviar o pedido, verifique se há alguma lei, norma, política interna, contrato ou convênio que já defina as condições de uso dos dados.",
+  "from": "o+a"
+ },
+ {
+  "id": "068-button",
+  "en": "Copy",
+  "pt": "Copiar",
+  "from": "all"
+ },
+ {
+  "id": "069-pre",
+  "en": "May we publish this data set for anyone to copy, change and share, also commercially? [name of the data set, link]\n\nOnce the data is published, a license such as CC BY 4.0 or CC0 cannot be taken back for it.\n\nWhich license and version should we put on its page? Please send the link to the license and the exact credit line to use.",
+  "pt": "Olá, [nome],\n\nPodemos publicar este conjunto de dados com uma licença que permita a qualquer pessoa copiar, modificar e compartilhar os dados, inclusive para fins comerciais? [nome do conjunto de dados, link]\n\nDepois que os dados forem publicados com uma licença como a CC BY 4.0 ou a CC0, ela não pode mais ser revogada para esses dados.\n\nSe a publicação for aprovada, qual licença e qual versão devemos informar na página? Você pode me enviar o link da licença e o texto exato dos créditos?\n\nAgradeço desde já.\n[seu nome e setor]",
+  "from": "a+n+"
+ },
+ {
+  "id": "070-summary",
+  "en": "If someone else runs the site: a message to the person who manages your GIS portal",
+  "pt": "Se outra pessoa cuidar do site: uma mensagem para quem administra o geoportal do órgão",
+  "from": "o"
+ },
+ {
+  "id": "071-button",
+  "en": "Copy",
+  "pt": "Copiar",
+  "from": "all"
+ },
+ {
+  "id": "072-pre",
+  "en": "Hello,\nPlease add a license to the public page of this data set: [name of the data set, link]\nLicense: [license with version, link to its text]\nCredit line: [your agency]\nWhere: in ArcGIS Online, on the \"Overview\" tab of the item page, select \"Edit\" next to \"Terms of use\" for the license and next to \"Acknowledgments\" for the credit line. In another system, use its license field.\nWhy: without a license on the page, others cannot tell whether they may reuse the data.\nApproved by: [name or office, date]\nAfterwards, please open the page in a private browser window, without signing in, and check that both are there. Thank you!",
+  "pt": "Olá, [nome],\n\nVocê pode incluir uma licença na página pública deste conjunto de dados? [nome do conjunto de dados, link]\n\nLicença: [nome e versão da licença, link para o texto]\nCréditos: [nome do seu órgão]\nOnde incluir: no ArcGIS Online, na guia \"Visão Geral\" da página do item, clique em \"Editar\" ao lado de \"Termos de uso\" para a licença e ao lado de \"Reconhecimentos\" para os créditos. Em outro sistema, use o campo de licença.\nMotivo: com a licença na página, quem acessa os dados sabe se pode reutilizá-los e em que condições.\nAprovado por: [nome ou setor, data]\n\nDepois, abra a página em uma janela anônima do navegador, sem fazer login, e confira se a licença e os créditos aparecem.\n\nAgradeço desde já.\n[seu nome e setor]",
+  "from": "o+a+n"
+ },
+ {
+  "id": "073-summary",
+  "en": "If you are not sure where to start: a text for an AI assistant that guides you",
+  "pt": "Se você não souber por onde começar: um texto para um assistente de IA orientar você",
+  "from": "o"
+ },
+ {
+  "id": "074-button",
+  "en": "Copy",
+  "pt": "Copiar",
+  "from": "all"
+ },
+ {
+  "id": "075-pre",
+  "en": "I work for a public agency. We want to put a license on the public page of a data set, so that everyone can see how they may reuse the data. Please guide me, one step at a time, and wait for my answer after each step.\n\nPage of the data: [link]\nAgency and place: [agency, state or country]\n\n- Find out which system the page runs on. If you cannot open the page or cannot tell, ask me what I see.\n- Help me choose a license. First ask whether a law, a policy or a contract already says which licenses we may use. Then explain the ones that are allowed in plain words. Prefer a standard license, such as CC BY 4.0, CC0 1.0 or our government's open license, to clauses of our own. Standard licenses already say that the data comes without warranties.\n- Tell me who in an agency like ours usually has to approve this, and help me ask them. Go on only when I say that it is approved.\n- Give me the steps, click by click, to put the license with its version and link, and the credit line, on the page. Use the current guide of the system's maker and give me the link to it. If you are not sure what a button is called, say so.\n- At the end, show me how to check the result as a visitor who is not signed in: open the page in a private browser window and look for the license, its link and the credit line.\n\nDo not invent a license, a rule or a source. Do not say that something is approved unless I told you so. Do not ask for passwords or other sign-in details. Send legal questions to our legal office.",
+  "pt": "Trabalho em um órgão público. Queremos incluir uma licença na página pública de um conjunto de dados, para que qualquer pessoa saiba como pode reutilizar os dados. Oriente-me passo a passo e aguarde minha resposta depois de cada etapa.\n\nPágina dos dados: [link]\nÓrgão e local: [nome do órgão, estado ou país]\n\n- Identifique o sistema usado na página. Se não conseguir abrir a página ou identificar o sistema, pergunte o que aparece na minha tela.\n- Ajude-me a escolher uma licença. Primeiro, pergunte se alguma lei, norma, política interna, contrato ou convênio já define quais licenças podemos usar. Depois, explique em linguagem simples as que são permitidas. Dê preferência a uma licença padrão (como a CC BY 4.0, a CC0 1.0 ou a licença aberta do nosso governo, se houver), em vez de criar cláusulas próprias. As licenças padrão já informam que os dados são fornecidos sem garantias.\n- Diga quem normalmente precisa aprovar isso em um órgão como o nosso e ajude-me a fazer o pedido. Só continue quando eu disser que foi aprovado.\n- Mostre onde clicar, passo a passo, para incluir na página os créditos e a licença, com versão e link. Consulte a documentação atual do fornecedor do sistema e envie o link. Se não tiver certeza do nome de um botão, avise.\n- No fim, mostre como conferir o resultado como visitante, sem fazer login: abrir a página em uma janela anônima do navegador e procurar a licença, o link dela e os créditos.\n\nNão invente licenças, normas nem fontes. Não diga que algo foi aprovado se eu não tiver confirmado isso. Não peça senhas nem outros dados de acesso. Se surgir uma dúvida jurídica, diga que devo consultar a nossa assessoria jurídica.",
+  "from": "o+a"
+ },
+ {
+  "id": "076-p",
+  "en": "<a href=\"index.html#regions\">See what is covered</a>, <a href=\"index.html#sources\">the sources already listed</a>, or <a href=\"use.html\">what users may do with the data</a>.",
+  "pt": "Veja <a href=\"index.html#regions\">as regiões cobertas</a>, <a href=\"index.html#sources\">as fontes já incluídas</a> ou <a href=\"use.html\">o que os usuários podem fazer com os dados</a> (páginas em inglês).",
+  "from": "o+a"
+ },
+ {
+  "id": "077-p",
+  "en": "For any question, correction or suggestion, please <a href=\"https://github.com/brad-richardson/road-commons/issues\">file an issue on GitHub</a> (public, needs a free account).",
+  "pt": "Para dúvidas, correções ou sugestões, <a href=\"https://github.com/brad-richardson/road-commons/issues\">abra um chamado (\"issue\") no GitHub</a> (público, exige conta gratuita).",
+  "from": "+"
+ },
+ {
+  "id": "078-p",
+  "en": "An independent project, not a government site.",
+  "pt": "Projeto independente. Não é um site governamental.",
+  "from": "n"
+ },
+ {
+  "id": "079-p",
+  "en": "<a href=\"credits.html#no-warranty\">Provided as is, without warranty.</a>",
+  "pt": "<a href=\"credits.html#no-warranty\">Site e dados fornecidos no estado em que se encontram, sem garantias.</a>",
+  "from": "+"
+ },
+ {
+  "id": "080-js",
+  "en": "Copied",
+  "pt": "Copiado",
+  "from": "all"
+ },
+ {
+  "id": "081-js",
+  "en": "Selected, now copy it",
+  "pt": "Texto selecionado. Agora, copie.",
+  "from": "o+"
+ },
+ {
+  "id": "082-js",
+  "en": "Copy",
+  "pt": "Copiar",
+  "from": "all"
+ }
+]

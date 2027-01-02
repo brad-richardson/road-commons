@@ -1,0 +1,104 @@
+# Minnesota's road centerlines, put together by the state (MnGeo) from the 911 files of the counties and, for the Twin Cities, the file of MetroGIS (us_mn_metro_road_centerlines). 59 counties opted in; six are
+# left out here (Anoka, Carver, Dakota, Olmsted, Scott, Sherburne), 92,676 of 465,046 rows on 2026-12-24, also where only one side of the road lies in one of them. Five ask users of their own copies for an
+# indemnity without a cap, Dakota names ODbL on its own. Few rows of counties that did not opt in are in the file, along the borders.
+# routespeed is "The posted or estimated speed limit in miles per hour (MPH) for the road segment for purposes of routing" (Road Centerline Data Standard of the Minnesota Geospatial Advisory Council), and the file does not
+# tell the two apart: basis unknown, and the flag posted_or_estimated on every row. Many counties clearly filled it in: 31 mph on 2,801 km of Saint Louis County, 30 on 1,849 of 2,407 km in Lac qui Parle.
+# speed_imp is for dispatch models, so it is not fetched; nor are house numbers, postcodes, comments and edit_org, which has initials of persons.
+id: us_mn_open_centerlines
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/trans_road_centerlines_open/FeatureServer/0
+      where: "co_name_l not in ('Anoka', 'Carver', 'Dakota', 'Olmsted', 'Scott', 'Sherburne') and co_name_r not in ('Anoka', 'Carver', 'Dakota', 'Olmsted', 'Scott', 'Sherburne')"
+      columns: roadseg_id,route_id,route_sys,route_num,st_concat,ctu_name_l,ctu_name_r,co_name_l,co_name_r,status,oneway,routespeed,cartoclass,funcls_fed,surf_type,num_lanes,edit_date
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/515028a0cb3a42e0b6470b2af035121c?f=json", says: ['59 counties that have opted in to share their data openly', 'us_mn_state_mngeo/trans_road_centerlines_open/FeatureServer']}
+  # "In obtaining this data from MnGeo, it is understood that you and/or your organization have the right to use it for any purpose." The page is closed to scripts (bot check); a person read it and saved this picture.
+  disclaimer.png:
+    by_hand: https://mn.gov/mngeo/gis-data-and-maps/disclaimer.jsp
+    file: "file://$RST_DATA/raw/us_mn_open_centerlines/by_hand/mngeo_disclaimer_20261224.png"
+    read_on: "2026-12-24"
+    sha256: 506e84783d6470105af63df67444a7aeefa06b0582b5a34f25e3e76f0ef5a1dc
+
+# `one_value` marks the most common limit of a county, or of a kind of road (route_sys: who runs it) in a county (20 km or more), when it stands on at least 90% of the km that have a limit: probably filled in, not
+# read from signs. Rows are never dropped for it. The names of route_sys are those of the same standard, as MetroGIS's service lists them; codes without a leading zero are read as if they had it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(objectid BIGINT, roadseg_id VARCHAR, route_id VARCHAR, route_sys VARCHAR, route_num VARCHAR, st_concat VARCHAR, ctu_name_l VARCHAR, ctu_name_r VARCHAR,
+  co_name_l VARCHAR, co_name_r VARCHAR, status VARCHAR, oneway VARCHAR, routespeed INT, cartoclass VARCHAR, funcls_fed VARCHAR, surf_type VARCHAR, num_lanes INT, edit_date BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, coalesce(nullif(nullif(trim(co_name_l), ''), 'Out of Jurisdiction'), nullif(nullif(trim(co_name_r), ''), 'Out of Jurisdiction')) as county_name, lpad(nullif(trim(route_sys), ''), 2, '0') as system,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where routespeed > 0),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, routespeed) as county_value_m,
+  sum(m) over (partition by county_name, system) as class_m, sum(m) over (partition by county_name, system, routespeed) as class_value_m from used)
+  select *, coalesce(map {'01': 'Interstate', '02': 'US Highway', '03': 'MN Highway', '04': 'County-State Aid Highway', '05': 'Municipal-State Aid Street', '07': 'County Road', '08': 'Township Road', 
+  '09': 'Unorganized Territory Road', '10': 'Municipal Street', '11': 'National Park Road', '12': 'National Forest Road', '13': 'Tribal Nation Road', '14': 'State Forest Road', '15': 'State Park Road', 
+  '16': 'Military Road', '17': 'Other Federal Agency Road', '18': 'Bureau of Fish and Wildlife Road', '19': 'Frontage Road', '20': 'Other State Agency Road', 
+  '21': 'Privately Maintained Public Access Road', '22': 'Connector (Ramp)', '23': 'Airport Road', '24': 'Bureau of Indian Affairs (BIA) Road', '25': 'Local Park, Forest or Reservation Agency Road', 
+  '26': 'Other Local Road', '27': 'Railroad Service Road', '28': 'State Toll Road', '29': 'Local Toll Road', '30': 'Alleyway', '31': 'US Bureau of Reclamation Road', '32': 'Other Road', 
+  '33': 'Bureau of Land Management (BLM) Road', '34': 'Non-Trafficway', '41': 'HOV/HOT Reversible lanes on Interstate', '42': 'HOV/HOT Reversible lanes on US Highway', 
+  '43': 'HOV/HOT Reversible lanes on MN Hwy', '51': 'Non-Numbered Interstate', '52': 'Non-Numbered US Highway', '53': 'Non-Numbered MN Highway', '55': 'WI Highway', '56': 'IA Highway', 
+  '57': 'ND Highway', '58': 'SD Highway', '59': 'Trans-Canada Highway', '70': 'Private Road-Restricted Access'}[system], system) as class, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: objectid::varchar
+  county: county_name
+  # Two rows in Ramsey County have the house numbers of a building for a name
+  road_name: "case when not regexp_matches(st_concat, '^[0-9]{3,} .+ [0-9]+-[0-9]+$') then nullif(trim(st_concat), '') end"
+  road_ref: "case when regexp_matches(trim(route_num), '^[1-9][0-9]*[A-Z]?$') then case system when '01' then 'I-' when '02' then 'US-' when '03' then 'MN-' end || trim(route_num) end"
+  route_id: "case when regexp_matches(route_id, '[1-9]') then trim(route_id) end"      # Wright has the kind of road in it, some others 0
+  # N is "Non routable" in the standard, but whole counties have it on nearly every row (Cass, Rice, Morrison), so what they mean by it is not known
+  direction: "case oneway when 'B' then 'both' when 'F' then 'forward' when 'T' then 'backward' else 'unknown' end"
+  road_type: "case when trim(status) in ('Proposed', 'Planned', 'Not Built') then 'unbuilt' when system = '22' then 'ramp' when oneway in ('F', 'T') then 'one_way' when oneway = 'B' then 'two_way' end"
+  functional_class: >-
+    case funcls_fed when '1' then 'interstate' when '2' then 'other_freeway_expressway' when '3' then 'other_principal_arterial'
+    when '4' then 'minor_arterial' when '5' then 'major_collector' when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: class
+  geometry: line
+
+extra:
+  segment_id: nullif(trim(roadseg_id), '')
+  route_number: nullif(nullif(trim(route_num), ''), '0')
+  lanes: nullif(num_lanes, 0)
+  surface: nullif(nullif(trim(surf_type), ''), 'Unknown')
+  town: nullif(trim(ctu_name_l), '')
+  status: case when lower(trim(status)) not in ('', 'active', 'open') then trim(status) end
+  edited_on: case when edit_date > 0 then strftime(epoch_ms(edit_date), '%Y-%m-%d') end
+
+flags:
+  suspected_class_default: one_value
+  # Counties where at least 20 km could be compared with HPMS 2025 and less than 60% of it has the same limit (measured 2026-12-24 with areas/overlaps.py, on points every 100 m; the figures are in handback/minnesota.md)
+  differs_from_hpms: "county_name in ('Aitkin', 'Cook', 'Hennepin', 'Koochiching', 'Lake', 'Lake of the Woods', 'McLeod', 'Pope', 'Ramsey', 'Renville', 'Rock', 'Waseca', 'Washington')"
+  posted_or_estimated: "true"
+  unbuilt: coalesce(trim(status) in ('Proposed', 'Planned', 'Not Built'), false)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: routespeed::varchar
+    basis: "'unknown'"                    # posted, or estimated; the file does not say which
+    valid_range: [5, 85]
+
+areas: {US-MN: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  speed_limits:
+    rows: >-
+      select count(*) from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where (f->'properties'->>'routespeed')::int > 0
+
+# The file is made anew every quarter and may number its rows again: sample soon after the download.
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/trans_road_centerlines_open/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "objectid,routespeed", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'objectid', f->'properties'->>'routespeed', ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326') from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

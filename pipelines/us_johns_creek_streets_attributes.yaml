@@ -1,0 +1,53 @@
+# Johns Creek, Georgia: width of the city's local streets. source_record_id is that of us_johns_creek_streets (limits).
+# On collectors and arterials 24 feet stands on 93% of the km, also with four lanes, so these widths are filled in by class and are left out. Lanes (2 on all local streets) and surface (asphalt on 98%) are filled in too.
+id: us_johns_creek_streets_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services1.arcgis.com/bqfNVPUK3HOnCFmA/arcgis/rest/services/Street_Centerlines/FeatureServer/0
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/fba81fd855da406fbcae13f159df7b54?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'FuncClass' = 'Local' and coalesce(p->>'Status', '') <> 'Inactive'
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  county: "'Fulton County'"
+  road_name: nullif(trim(p->>'Label'), '')
+  direction: "case p->>'DirTravel' when 'Both' then 'both' when 'To' then 'one_way' when 'From' then 'one_way' else 'unknown' end"
+  road_type: "case when p->>'DirTravel' in ('To', 'From') then 'one_way' when p->>'DirTravel' = 'Both' then 'two_way' end"
+  functional_class_original: nullif(trim(p->>'FuncClass'), '')
+  year: "null"                            # the publisher names none
+  geometry: line
+
+flags:
+  unit_unclear: "nullif(nullif(trim(p->>'Width'), ''), '0') is not null"   # the city does not state the unit; read as feet
+
+tables:
+  road_attributes:
+    attributes:
+      carriageway_width_m: {value: "nullif(nullif(trim(p->>'Width'), ''), '0')", unit: ft, valid_range: [6, 200]}
+    extra:
+      section_id: nullif(trim(p->>'FeatureID'), '')
+      data_source: nullif(trim(p->>'Source'), '')
+
+areas: {US-GA: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 3692, values: {carriageway_width_m: select 3692}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines: {key: source_record_id, url: "https://services1.arcgis.com/bqfNVPUK3HOnCFmA/arcgis/rest/services/Street_Centerlines/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,Width", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'carriageway_width=' || (nullif(nullif(trim(p->>'Width'), ''), '0'))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

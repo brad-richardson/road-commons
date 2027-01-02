@@ -1,0 +1,1120 @@
+# The road itself (lanes, surface, roughness ...), where a source of limits or volumes has it too.
+- id: us_fhwa_hpms_2025_attributes
+  name: HPMS Spatial All Sections 2025, road attributes
+  publisher: Federal Highway Administration (FHWA)
+  region: 'United States: 50 states, DC, Puerto Rico'
+  kind:
+  - road_attribute
+  landing_url: https://data.transportation.gov/d/6uzi-vq42
+  data_url: https://data.transportation.gov/resource/6uzi-vq42.json
+  format: socrata_api, geojson
+  license:
+    name: Public Domain U.S. Government
+    url: https://www.usa.gov/government-works
+    redistribute: 'yes'
+    attribution: 'U.S. Department of Transportation, Federal Highway Administration, Office of Highway Policy Information: 2025 Highway Performance Monitoring System (HPMS)'
+    evidence: 'Dataset record at the publisher (api/views/6uzi-vq42.json), read 2026-12-21: licence "Public Domain U.S. Government" (USGOV_WORKS, terms link https://www.usa.gov/government-works) and Rights "CC0 1.0". The publisher''s README for the same data asks for a credit: "citation as to source is required". Read again on 2026-12-22 in the same record: licence "Public Domain U.S. Government", Rights "CC0 1.0".'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: 'The two statements differ on credit (CC0 asks for none, the README does), so credit is given.'
+    third_party: 'The rows are submitted by the states; the federal record''s label and rights cover the whole file and no state terms are mentioned.'
+    read_on: '2026-12-22'
+    spdx: LicenseRef-US-Government-Work
+    dataset_terms_url: https://data.transportation.gov/d/6uzi-vq42
+    how: 'publisher''s dataset record, API, page and README'
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The states report these facts to the Federal Highway Administration. The federal file does not say how a state found them.
+    url: https://data.transportation.gov/d/6uzi-vq42
+    read_on: '2026-12-23'
+  geometry: line
+  fields: through_lanes, dir_through_lanes, surface_type, iri (inches per mile) and iri_d, access_control, lane_width, median_type, median_width, shoulder_type, shoulder_width_r, shoulder_width_l (feet),
+    sectionlength (miles), f_system (1 to 7, 7 = local), facility_type. Code numbers as in the HPMS Field Manual, chapter 4. Ownership, turn lanes, truck network, pavement condition and others are in extra, as published.
+  size:
+    rows: 17361652
+    rows_how: count query
+    rows_converted: 11646243
+    road_km_how: section lengths, one side of the road, without unbuilt roads; equal to a second count with plain Python and, row by row, to an independent download from FHWA's other address
+    road_km_by_attribute: {lanes: 4067338, surface: 1246716, iri: 768916, access_control: 2384038, lane_width: 963092, median: 884878, shoulder: 670494, shoulder_width_right: 639729}
+    road_km_without_one_value: {lanes: 1852207, surface: 1117017, iri: 768916, lane_width: 786148, median: 320786, shoulder: 516898, shoulder_width_right: 638677}
+  populated_pct: 56.0
+  updated: '2026-11-07'
+  cadence: yearly
+  coverage_notes: Lanes on 56% of the 7,258,599 km of road, and on 90% or more of the main ones (functional classes 1 to 5) in every state but Maine (79%); surface on 17%, roughness on 11%. States have to report lanes
+    on all federal-aid roads, surface and roughness on the National Highway System, and widths, medians and shoulders only on sample sections, so for those a missing value says nothing. Some states report far more -
+    surface on 90% or more of classes 1 to 5 in 16 of them (Iowa, Indiana, Virginia, New York and others), lane width in Georgia, Hawaii, Indiana, Nebraska and New York. All per state in handback/archive/hpms-2025-attributes.csv.
+  quality_notes: "Lanes are both directions together, also on the inventory line of a divided road, which lies on one side of it. On the other side lane_count is empty in a release where the state repeats the total or always says 2, or where too few rows can be compared (flag lanes_doubtful); only Indiana and Iowa give the side's own number.
+    Lane widths of 17 to 24 ft, 13,740 km, 89% of them in New York and Nebraska, are more than one lane and have the flag lane_width_doubtful. On 2,215,130 km the number is the same, 2, on 99% or more of a road class in a state: local roads in 21 of the 26 states that report them, minor collectors in 26 states, major
+    collectors in 16. Many of these roads do have two lanes, but the value cannot be told from a default; it is flagged lanes_one_value. On local roads outside those states 8% of the km have another number. Medians are 'none' on 99% of a
+    class for 564,092 km. The same flag also falls on values that are plainly true, such as 12 ft lanes on motorways. Surface 1 is unpaved, whatever it is made of. In Arizona (572 km) and Illinois (134 km) nearly all roads of code 1 that could be checked are paved, so our value is empty there (flag surface_not_believed, the code stays). In Alaska, Michigan, Kentucky, North Carolina, Texas and Rhode Island a good part of what is called unpaved is probably paved, 1,096 km in all (flag surface_doubtful). Lanes in Maryland: on 12,764 km that can be compared with the own file of the state of 2019, 76.5% have the same number; that file mostly has more, and may count turning lanes. Indiana reports no unpaved road but 'other' on about 14,000 km, probably gravel;
+    Kentucky's and Puerto Rico's small roads are nearly all asphalt here, while Kentucky's own file has a fifth of the county roads unpaved. The flags say nothing about single wrong values: against pictures of
+    178 places in Kentucky 88% of the lane numbers were right. One section in New York is drawn as a point.
+    Emptied since 2026-12-24, with the publisher's value beside it: access_control in all of Indiana (its codes for full and none have most likely changed places: none on 2,050 of 2,079 km of two-way Interstates, full on
+    101,515 km of local ones), in all of South Dakota (no road has full control, not even an Interstate) and on 6,520 km of city and county roads in Texas (full on every one that has a value); median on 1,088 km of Iowa's and 515 km of
+    Vermont's Interstates of four lanes or more, and on the rows for their other side, where the state says there is none; the right shoulder on 6,132 km in Indiana, 0 beside a real shoulder, because the state has right and left the other way
+    round; the lanes of one direction on 94 km of two-way roads, mostly in New York and Alabama, where they are all the lanes there are. Flagged only: partial access on principal arterials in Montana and Colorado and on minor ones in
+    Montana, 11,218 km (access_control_suspected_default); no median beside four lanes on other Interstates and roads with full control, 1,168 km of them in Iowa (median_doubtful); lanes on 805 km of Missouri's ramps and one-way roads,
+    always an even number (lanes_doubled_likely); shoulders of different width in Indiana (shoulder_sides_exchanged_likely). median_width 99 means 100 ft or more. number_signals and stop_signs are those of the whole sample
+    section and stand on each of its pieces: added up over the rows the signals are 611,077, with each sample once 51,837. The number of a business, alternate or truck route is that of the main road until route_qualifier has been fetched."
+  match_notes: source_record_id is the shapeid, the same as in us_fhwa_hpms_2025, so lanes and limits of a section can be joined without any matching.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: high
+    reason: The only national layer of lanes, surface and roughness, public domain.
+- id: us_ky_kytc_all_roads_attributes
+  name: All Roadway and Related Assets in Kentucky (flattened), road attributes
+  publisher: Kentucky Transportation Cabinet
+  region: Kentucky
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=6202f8469aeb435cbf110e6fc484ac8c
+  data_url: https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KY_All_Roads_Assets_Flattened/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=6202f8469aeb435cbf110e6fc484ac8c
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Kentucky Transportation Cabinet (KYTC)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"KYTC publishes this data under the Creative Commons Zero (CC0) license." (licence text on the ArcGIS item page, read 2026-12-21). Independent check 2026-12-21:
+      "KYTC publishes this data under the Creative Commons Zero (CC0) license.".'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the state's own road inventory, the Highway Information System: "important Highway Information Systems (HIS) assets flattened on the state
+      maintained transportation network".
+    url: https://www.arcgis.com/home/item.html?id=6202f8469aeb435cbf110e6fc484ac8c
+    read_on: '2026-12-23'
+  geometry: line
+  fields: Surface_Type, Lanes_Total_Number_Driving (both directions, given on each side of a divided highway), Lanes_Number_Cardinal and _NonCardinal, Lane_Width_Feet, Median_Type, Median_Width_Feet, Access_Control_Type,
+    shoulder type and width by direction and side (C_L, C_R, NC_L, NC_R), Grade_Percent, Horizontal_Curve_Degree (both in extra), milepoints
+  size:
+    rows: 829460
+    rows_how: count query
+    road_km_how: by milepoints, one side of a divided highway, 2026-12-22
+    road_km_by_attribute: {surface: 139864, lanes: 47077, lane_width: 47073, median: 46752, shoulder: 46685, access_control: 44631}
+    road_km_without_one_value: {surface: 107324, lanes: 12781, lane_width: 47073, median: 23578, shoulder: 46685}
+  populated_pct: 100
+  updated: '2026-12-21'
+  cadence: null
+  coverage_notes: Surface of every road, 139,864 km, also county, city and private ones (20,139 km unpaved - 21% of the county roads' km, 53% of the private ones'). Lanes, widths, medians, shoulders and access control of the state's
+    roads and some others, 47,077 km; grades on 20,848 km and curves on 32,792 km of them.
+  quality_notes: >-
+    "Soil Gravel or Stone" is everything unpaved. 2 lanes stand on 99% or more of the local roads and collectors that have a number; on state roads that is likely true, but it is flagged as everywhere. The same goes for
+    asphalt on collectors and minor arterials. "By Permit", 41,673 km, is not explained and has no word of ours (access_control_original keeps it); on all 17,647 km where the state also reports to HPMS, it gives these roads the code for no access control. Both sides of a
+    divided highway have a record; the second has the flag non_inventory_direction. The limits of the same records are in us_ky_kytc_all_roads. The publisher renews the layer every week and may renumber it, so join the
+    two only within one edition. 282 rows are not open: flag `restricted`.
+  match_notes: source_record_id is the OBJECTID, the same as in us_ky_kytc_all_roads while both are from the same weekly edition.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: high
+    reason: CC0, the surface of every road down to private ones, and shoulders, medians and lane widths of all state roads.
+- id: us_nd_county_roads_attributes
+  name: NDGISHUB County Roads, road attributes
+  publisher: North Dakota Department of Transportation (North Dakota GIS Hub)
+  region: North Dakota
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=c2d0341ee06d4256b34f2b975ddba926
+  data_url: https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_County_Roads/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: none named; the Hub's Data Use Limitation (CC0 1.0) may cover it
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=c2d0341ee06d4256b34f2b975ddba926
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: unclear
+    attribution: North Dakota Department of Transportation
+    share_alike: unclear
+    other_conditions: null
+    third_party: null
+    evidence: The item has a disclaimer of accuracy only and names no license (read 2026-12-22). The Hub's Data Use Limitation (item a468a5c6394744e3868dec30d5d9920c) releases Hub data under CC0 1.0 "unless shown otherwise".
+      Whether it covers this layer is the question already asked for NDGISHUB Roads NG911 in EMAILS10.md, number 1.
+    read_on: '2026-12-22'
+    how: publisher's record
+  geometry: line
+  fields: SURFACE_TYPE (gravel, trail, paved, graded and drained, unimproved, seldom used trail), AADT and its date, functional class, ownership code, FROMMEASURE and TOMEASURE in miles. HPMS_THROUGH_LANES does not hold lanes.
+  size:
+    rows: 104546
+    rows_how: count query
+    road_km_how: by milepoints, 2026-12-22; the lines' own length agrees within 0.1%
+    road_km_by_attribute: {surface: 160687}
+  populated_pct: 100
+  updated: '2026-01-27'
+  cadence: null
+  coverage_notes: County, township and city roads, 160,687 km; 141,538 km are of the local class. Surface on all but 3 rows - gravel 93,241 km, trails 25,578, paved 15,975, graded and drained 13,526, unimproved 8,225,
+    seldom used trails 4,142. The state's own roads are in NDGISHUB State and Federal Roads, which has no volumes and no limits.
+  quality_notes: 'The volumes are not taken. AADT stands on 99.9% of the km, nearly all dated 2023 or 2024, but on local roads it is an average given to a group, not a count: 96.8% of the local km have a value that at least 20 rows
+    of the same county and surface share, with a median of about 10 different values in a county, and the median is 34 vehicles a day. The collectors and arterials, where the values vary, are all in HPMS 2025 already (at most 0.1% of
+    the km beyond it); of the local roads 99.8% are not (sample of 1,600 rows). HPMS_THROUGH_LANES appears to hold ownership codes, such as 3 on 128,416 km, so it must not be read as lanes.'
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority:
+    level: medium
+    reason: The surface of every county and township road of the state, if the Hub's CC0 covers it.
+- id: us_columbus_regional_centerlines_attributes
+  name: 'Street Centerlines (central Ohio): road attributes'
+  publisher: City of Columbus and MORPC
+  region: Franklin County, Ohio, and seven miles around it
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=bfb0c69b7e6d4a3e9efb6ad1a9441212
+  data_url: https://maps2.columbus.gov/arcgis/rest/services/Schemas/RegionalLayers/MapServer/1
+  format: arcgis_rest
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=bfb0c69b7e6d4a3e9efb6ad1a9441212
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of Columbus and Mid-Ohio Regional Planning Commission (MORPC)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: Made by MORPC under the state LBRS programme and maintained with Franklin County and seven suburbs, all named in the credits.
+    evidence: '"This data is dedicated to the public domain under the Creative Commons Universal License (CC0)." Independent check 2026-12-21: "This data is dedicated to the public domain under the Creative Commons Universal License
+      (CC0).". Holds. Marked authoritative, in the City''s official account. Credit is a courtesy.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: STYPE (P paved, U and UR unpaved), LANES, DIR_TRAV (direction), DIV (divided), ORIGIN (the county's own file)
+  origin_of_values:
+    verdict: own
+    said: >-
+      Put together from the road files that the counties keep for the state's address programme. A field names the county file of almost every line.
+    url: https://www.arcgis.com/home/item.html?id=bfb0c69b7e6d4a3e9efb6ad1a9441212
+    read_on: '2026-12-22'
+  size:
+    rows: 102744
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      lanes: 15499
+      surface: 15786
+    road_km_without_one_value:
+      lanes: 15499
+      surface: 1004
+    road_km_how: measured on the lines; a divided road has a line for each side
+  populated_pct: 97
+  updated: null
+  cadence: null
+  coverage_notes: Surface on every road of Franklin County and seven miles around it, 15,786 km, of which about 14,200 km have none in HPMS; lanes beyond HPMS on about 1,100 km.
+  quality_notes: >-
+    Paved or unpaved only, and unpaved on 0.6% of the lines; those are flagged surface_doubtful, as an open map calls only 17 of 148 of them unpaved. The code UR (149 km) is not explained by the publisher, so the surface
+    is empty there. 1,602 lines (167 km) are paper streets that were never built, by class A79 of the publisher; they have the road_type unbuilt and are in no sum of km. So P stands on 99% or more of almost every road
+    class and is flagged surface_one_value: true for a city, but it tells little. 2 lanes stand on nearly every local street. LENGTH is wrong on some lines and is not used. 2 lanes stand where HPMS 2025 has 4 on about
+    400 km, 72 km of them arterials; which of the two is right is not known.
+  match_notes: source_record_id is the same as in us_columbus_regional_centerlines, from the same download.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: CC0, but it says little more than that the roads are paved.
+- id: us_medford_or_roads_attributes
+  name: 'Medford Transportation Layers, roads: road surface'
+  publisher: City of Medford
+  region: Medford area and the wider network around it, Oregon
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=3581e8b05eb84f79abb19f5dc4c2ddb4
+  data_url: https://maps.medfordmaps.org/arcgis/rest/services/Public/Transportation_Service/MapServer/5
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=3581e8b05eb84f79abb19f5dc4c2ddb4
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of Medford
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement
+    third_party: Covers roads well outside the city, so some rows probably come from Jackson County or the state; the item names no source but the City.
+    evidence: 'Item licence: "CCBY 4.0" Independent check 2026-12-21: "CCBY 4.0". Holds. The item is in the City of Medford''s organisation. The map server''s own licence field says only "Public", which does not conflict.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: SURFACE (ASPHALT, GRAVEL, DIRT, OTHER, UNKNOWN), ST_OWNER, ST_MAINT
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The item names only the city as its source. Many of the lines lie outside the city; who recorded their surface is not said.
+    url: https://www.arcgis.com/home/item.html?id=3581e8b05eb84f79abb19f5dc4c2ddb4
+    read_on: '2026-12-22'
+  size:
+    rows: 20915
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      surface: 11458
+    road_km_without_one_value:
+      surface: 2938
+    road_km_how: measured on the lines; a divided road has a line for each side
+  populated_pct: 100
+  updated: null
+  cadence: null
+  coverage_notes: Roads of Medford and most of Jackson County; about 9,700 km of the surface are beyond HPMS. Gravel 7,127 km, asphalt 3,279, dirt 1,051.
+  quality_notes: 7,782 km belong to lines with the owner UNKNOWN, 6,572 of the 7,712 lines GRAVEL; nobody says how that was found, so they are flagged surface_suspected_default. The other 3,676 km are roads of the towns, the county,
+    the state and private owners.
+  match_notes: source_record_id is the same as in us_medford_or_roads, from the same download.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: medium
+    reason: Gravel and dirt roads of a mountain county, but most of it of unclear origin.
+- id: us_shelby_county_911_roads_attributes
+  name: 'Road Centerlines: number of lanes'
+  publisher: Shelby County 911 District
+  region: Shelby County, Tennessee (Memphis)
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=075860be1be94e8785afd6da1b75944e
+  data_url: https://services6.arcgis.com/FStub7HlCSCdqoXK/arcgis/rest/services/OpenDataRoad/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Shelby County 911 terms
+    spdx: LicenseRef-Shelby-County-911
+    url: https://www.arcgis.com/home/item.html?id=6ca0a88180d14265ba87613fb48729cf
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=6ca0a88180d14265ba87613fb48729cf
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Shelby County 911 District
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"All 9-1-1 layers published by Shelby County 9-1-1 ... may be viewed, downloaded, redistributed, and used for any purpose, commercial or otherwise, at no cost and without permission." The district says this on two of
+      its public maps, "Default Basemap No Imagery" and "Light Basemap No Imagery"; the first holds this very layer. The item of the layer itself only has a disclaimer, and says "The layer is published as open data". Two other maps
+      bar copies of the Nearmap pictures in them, and say that all other layers are free to use.'
+    read_on: '2026-12-22'
+    how: read twice on the publisher's own pages, the second time by a reader who did not know the first result
+  geometry: line
+  fields: LANES (0 is none given), ONEWAY, MTFCC (class)
+  origin_of_values:
+    verdict: own
+    said: >-
+      The road file that the county's 911 district maintains. How the lanes were counted is not said.
+    url: https://www.arcgis.com/home/item.html?id=075860be1be94e8785afd6da1b75944e
+    read_on: '2026-12-22'
+  size:
+    rows: 55803
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      lanes: 9099
+    road_km_without_one_value:
+      lanes: 8562
+    road_km_how: measured on the lines; a divided road has a line for each side
+  populated_pct: 98
+  updated: '2026-12-18'
+  cadence: null
+  coverage_notes: Every road of the county, 9,099 km, of which about 6,600 km have no lanes in HPMS.
+  quality_notes: 2 lanes on 7,511 km, 4 on 460, 5 on 277, 3 on 265, 1 on 288. 2 stands on 86% of the km, below the 99% from which a value counts as filled in, but nobody says how the lanes were counted.
+  match_notes: source_record_id is the same as in us_shelby_county_911_roads, from the same download.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: medium
+    reason: Lanes of all streets of Memphis.
+- id: us_co_cdot_highways_attributes
+  name: 'Highways: surface and lanes of the state highways'
+  publisher: Colorado DOT
+  region: Colorado
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=c4950c389d0e4c759c821993d9c38e98
+  data_url: https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/7
+  format: arcgis_rest
+  license:
+    name: CC BY-SA 4.0
+    spdx: CC-BY-SA-4.0
+    url: https://creativecommons.org/licenses/by-sa/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=c4950c389d0e4c759c821993d9c38e98
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Colorado Department of Transportation
+    share_alike: 'yes'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement; Adapted data must carry CC BY-SA 4.0
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 Generic License", with a link to by-sa/4.0 (ArcGIS item, read 2026-12-21 twice and 2026-12-22). CDOT writes "4.0 Generic", a name that does not
+      exist; read as 4.0 International. The item also says "There are no restrictions and legal prerequisites for using the data set", and data.colorado.gov (phvc-rwei), kept by another state office, labels the same 81,592 rows Public
+      Domain. The stricter label is recorded; ask CDOT.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: PRISURF (primary surface), THRULNQTY (through lanes), ISDIVIDED
+  origin_of_values:
+    verdict: own
+    said: >-
+      The department's own road inventory, described in its data catalogue.
+    url: https://www.arcgis.com/home/item.html?id=c4950c389d0e4c759c821993d9c38e98
+    read_on: '2026-12-22'
+  size:
+    rows: 81564
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      lanes: 14597
+      surface: 14597
+    road_km_without_one_value:
+      lanes: 12181
+      surface: 12329
+    road_km_how: the publisher's section lengths
+  populated_pct: 100
+  updated: '2026-12-04'
+  cadence: monthly (stated on data.colorado.gov)
+  coverage_notes: All state highways, one line per road also where it is divided; 6,585 km of the surface are beyond HPMS, whose Colorado rows lack it there, and 218 km of the lanes.
+  quality_notes: Asphalt 13,445 km, concrete 1,131, unpaved 20. Two classes have asphalt on 99% and are flagged. Share-alike, so it stays apart from the other tables.
+  match_notes: source_record_id is the same as in us_co_cdot_highways, from the same download.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: medium
+    reason: The surface of every state highway from the department itself, but share-alike.
+- id: us_mn_metro_road_centerlines_attributes
+  name: 'Metropolitan Road Centerlines, Twin Cities: surface and lanes'
+  publisher: MetroGIS and the Metropolitan Council, with the counties
+  region: 'Minnesota: Anoka, Carver, Chisago, Hennepin, Isanti, Ramsey, Scott, Sherburne and Washington counties; Dakota County is in the file but left out'
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=614698911771452c8f75e28619c91b75
+  data_url: https://arcgis.metc.state.mn.us/data2/rest/services/transportation/Road_Centerlines/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Public domain statement
+    spdx: LicenseRef-MetroGIS-public-domain
+    url: https://arcgis.metc.state.mn.us/portal/home/item.html?id=614698911771452c8f75e28619c91b75
+    dataset_terms_url: https://arcgis.metc.state.mn.us/portal/home/item.html?id=614698911771452c8f75e28619c91b75
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: MetroGIS, Metropolitan Council and the counties of the Twin Cities
+    share_alike: 'no'
+    other_conditions: 'The notice recommends passing on the disclaimer and the metadata. The rows of Dakota County (26,903 of 202,405) are left out here: its own road file names ODbL.'
+    third_party: Ten counties. Anoka, Scott and Sherburne ask for indemnity on their own copies; the joined file does not.
+    evidence: '"None. This dataset is public domain under the Minnesota Government Data Practices Act (Minnesota Statutes Chapter 13)."'
+    read_on: '2026-12-22'
+    how: read twice on the publisher's own pages, the second time by a reader who did not know the first result
+  geometry: line
+  fields: SURF_TYPE, NUM_LANES, ONEWAY, EDIT_ORG (who edited the line)
+  origin_of_values:
+    verdict: own
+    said: >-
+      The counties' own road files, joined by the Metropolitan Council and MetroGIS. How the surface was found is not said.
+    url: https://www.arcgis.com/home/item.html?id=614698911771452c8f75e28619c91b75
+    read_on: '2026-12-22'
+  size:
+    rows: 36312
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      lanes: 1481
+      surface: 9703
+    road_km_without_one_value:
+      lanes: 741
+      surface: 9703
+    road_km_how: measured on the lines; a divided road has a line for each side
+  populated_pct: 21
+  updated: 2026-12
+  cadence: nightly
+  coverage_notes: Surface on 9,703 km in Scott, Sherburne, Carver, Chisago and Isanti counties, of which about 8,700 km are beyond HPMS; the others say Unknown. Lanes on 1,481 km, nearly all in HPMS too.
+  quality_notes: Carver and Scott say only paved or unpaved, the others name the material. Minimum Maintenance is a class of upkeep, so it is converted as other.
+  match_notes: source_record_id is the same as in us_mn_metro_road_centerlines, from the same download.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: medium
+    reason: Paved, gravel and unpaved for the rural edge of the Twin Cities.
+- id: us_clay_county_mn_roads_attributes
+  name: 'Road Centerlines: surface and lanes'
+  publisher: Clay County, Minnesota
+  region: Clay County, Minnesota
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=9c402502c02f4316855fe64d21c9761c
+  data_url: https://gis23.claycountymn.gov/arcgis/rest/services/OpenData/Road_Centerlines/MapServer/0
+  format: arcgis_rest
+  license:
+    name: Public domain statement
+    spdx: LicenseRef-Clay-County-public-domain
+    url: https://www.arcgis.com/home/item.html?id=713f9b639b2449f29f5abd2fa3e218e2
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=713f9b639b2449f29f5abd2fa3e218e2
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Clay County, Minnesota
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"GIS information is in the public domain and may be copied without permission; citation of the source is appreciated." (text of the county''s GIS site; another item there says "This data is in the public domain and may
+      be used without permission"). The layer''s own licence field is empty. An earlier note here of a "CC-BY-SA" field could not be found again on 2026-12-22 on the site, its data, the item or the site''s catalogue feed.'
+    read_on: '2026-12-22'
+    how: read twice on the publisher's own pages, the second time by a reader who did not know the first result
+  geometry: line
+  fields: SURF_TYPE, NUM_LANES, ONEWAY
+  origin_of_values:
+    verdict: own
+    said: >-
+      The county's own road file. How the surface was found is not said.
+    url: https://www.arcgis.com/home/item.html?id=9c402502c02f4316855fe64d21c9761c
+    read_on: '2026-12-22'
+  size:
+    rows: 7117
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      lanes: 2774
+      surface: 3674
+    road_km_without_one_value:
+      lanes: 498
+      surface: 3674
+    road_km_how: measured on the lines; a divided road has a line for each side
+  populated_pct: 99
+  updated: 2026-10
+  cadence: null
+  coverage_notes: Every road of the county, 3,674 km, of which about 3,300 km have no surface in HPMS. Lanes on 2,774 km, nearly all in HPMS too.
+  quality_notes: Gravel 2,216 km, paved 1,334, dirt or unimproved 110. 2 lanes on 98% of the km with a number.
+  match_notes: source_record_id is the same as in us_clay_county_mn_roads, from the same download.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: medium
+    reason: Gravel or paved for all roads of a rural county.
+- id: us_mclean_county_il_streets_attributes
+  name: 'Streets: road surface'
+  publisher: McLean County, City of Bloomington and Town of Normal
+  region: McLean County, Illinois
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=41b074d9d1114553bff2bd481bdb1195
+  data_url: https://www.mcgisweb.org/mcgc/rest/services/OpenData/OpenData/FeatureServer/1
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=41b074d9d1114553bff2bd481bdb1195
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: McLean County, City of Bloomington, Town of Normal
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License" (item "Open Data", which holds the streets, read twice on 2026-12-22)'
+    read_on: '2026-12-22'
+    how: publisher's record or API
+  geometry: line
+  fields: SURF_TYP (Hotmix, Oil & Chip, Gravel, Dirt, Concrete), OWNEDBY, MAINTBY
+  origin_of_values:
+    verdict: own
+    said: >-
+      The road file that the county keeps with Bloomington and Normal. How the surface was found is not said.
+    url: https://www.arcgis.com/home/item.html?id=41b074d9d1114553bff2bd481bdb1195
+    read_on: '2026-12-22'
+  size:
+    rows: 5574
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      surface: 3182
+    road_km_without_one_value:
+      surface: 3182
+    road_km_how: measured on the lines; a divided road has a line for each side
+  populated_pct: 34
+  updated: '2026-12-22'
+  cadence: null
+  coverage_notes: 3,182 km, a third of the lines, mostly rural roads; HPMS has the surface of only 24 km of them.
+  quality_notes: 'Oil and chip 2,490 km, hot mix 439, gravel 173, dirt 75, concrete 6. Where nothing is given it is empty: 11,078 lines, mostly streets of the towns.'
+  match_notes: source_record_id is the same as in us_mclean_county_il_streets, from the same download.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: medium
+    reason: One of few files that tell chip seal from asphalt.
+- id: us_md_aadt_attributes
+  name: 'Maryland Annual Average Daily Traffic, SHA Statewide AADT Lines (MD iMAP): number of lanes on the traffic count sections, 2019'
+  publisher: Maryland DOT State Highway Administration
+  region: Maryland, USA
+  kind:
+  - road_attribute
+  landing_url: https://opendata.maryland.gov/d/ctg2-hcpq
+  data_url: https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_AnnualAverageDailyTraffic/FeatureServer/1
+  format: arcgis_rest
+  license:
+    name: Public Domain (state portal label) with MD iMAP terms
+    spdx: LicenseRef-MD-iMAP-Terms
+    url: https://opendata.maryland.gov/d/ctg2-hcpq
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=3f4b959826c34480be3e4740e4ee025f
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'State of Maryland: MD iMAP, MDOT, MDOT SHA, MDTA'
+    share_alike: 'no'
+    other_conditions: Pass on the original metadata entry unmodified; acknowledge the State of Maryland in the metadata of derived data
+    third_party: null
+    evidence: 'Three readings, the last on 2026-12-22: "The Data can be freely distributed as long as the metadata entry is not modified or deleted. Any data derived from the Data must acknowledge the State of Maryland in the metadata.
+      || licenseId: PUBLIC_DOMAIN". This holds for the MD iMAP layer only. The newer MDOT SHA service (AADT 2015 to 2024) has an as-is text and no grant.'
+    read_on: '2026-12-22'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: NUM_LANES, NORTH_EAST_SPLIT (share of the volume one way), ID_PREFIX (RP is a ramp)
+  origin_of_values:
+    verdict: own
+    said: >-
+      Published by the state highway administration with its traffic volumes. Where the lanes come from is not said.
+    url: https://opendata.maryland.gov/d/ctg2-hcpq
+    read_on: '2026-12-22'
+  size:
+    rows: 10665
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      lanes: 17264
+    road_km_without_one_value:
+      lanes: 17264
+    road_km_how: the publisher's section lengths
+  populated_pct: 100
+  updated: '2019'
+  cadence: null
+  coverage_notes: The 17,264 km of the traffic count sections of 2019, of which about 3,100 km have no lanes in HPMS 2025.
+  quality_notes: Whether the number counts both directions is not said (flag lanes_directions_not_stated); ramps and one-way sections have lanes_one_direction. 2 lanes on 10,582 km, 3 on 2,400, 4 on 1,916, 1 on 848 (ramps and one-way sections), 5 to 9 on 1,478. Seven years old.
+  match_notes: source_record_id is the same as in us_md_aadt, from the same download.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: Lanes on roads that HPMS leaves out, but of 2019.
+  superseded_by:
+  - id: us_fhwa_hpms_2025_attributes
+    why: the same department's lanes in the federal data of 2025; those here are of 2019 or before
+    keep_rows: true
+    kept: the roads without a value there
+  - id: us_fhwa_hpms_2024_attributes
+    why: the same department's lanes in the federal data of 2024; those here are of 2019 or before
+    keep_rows: true
+    kept: the roads without a value there
+- id: us_columbia_county_wi_roads_attributes
+  name: 'Roads NG911: road surface'
+  publisher: Columbia County Land Information Department
+  region: Columbia County, Wisconsin
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=47824ab24997492f8e14c88147cef2a4
+  data_url: https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer/92
+  format: arcgis_rest
+  license:
+    name: Columbia County notice
+    spdx: LicenseRef-Columbia-County-WI
+    url: https://www.arcgis.com/home/item.html?id=47824ab24997492f8e14c88147cef2a4
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=47824ab24997492f8e14c88147cef2a4
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Columbia County Land Information Department
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"GIS datasets available freely for public download with no use restrictions" (item page). The map service itself: "Open data and content can be freely used, modified, and shared by anyone for any purpose." The county''s
+      open data site page is labelled CC-BY-SA, the default of the site builder, and its own text repeats the sentence of the service.'
+    read_on: '2026-12-22'
+    how: read twice on the publisher's own pages, the second time by a reader who did not know the first result
+  geometry: line
+  fields: SURFACETYPE (PVD paved, GRV gravel, DRT dirt, UNI unimproved)
+  origin_of_values:
+    verdict: own
+    said: >-
+      The county's own road file, kept for 911. How the surface was found is not said.
+    url: https://www.arcgis.com/home/item.html?id=47824ab24997492f8e14c88147cef2a4
+    read_on: '2026-12-22'
+  size:
+    rows: 6838
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      surface: 3023
+    road_km_without_one_value:
+      surface: 2286
+    road_km_how: measured on the lines; a divided road has a line for each side
+  populated_pct: 100
+  updated: 2026-08
+  cadence: null
+  coverage_notes: Every road of the county, 3,023 km, of which about 2,900 km have no surface in HPMS.
+  quality_notes: Paved on 98% of the km, gravel 51 km, unimproved 10. Some classes are paved on 99% or more and are flagged.
+  match_notes: source_record_id is the same as in us_columbia_county_wi_roads, from the same download.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: Small, and nearly all paved.
+- id: us_ma_massdot_road_inventory_2025_attributes
+  name: 'Road Inventory 2025: lanes, surface, widths, median, shoulders and access control'
+  publisher: MassDOT
+  region: Massachusetts
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=8229299cfba240b89fdbbca333db0a00
+  data_url: https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventoryYearEndFiles/FeatureServer/11
+  format: arcgis_rest
+  license:
+    name: MassDOT public domain statement
+    spdx: LicenseRef-MassDOT-Public-Domain
+    url: https://www.arcgis.com/home/item.html?id=8229299cfba240b89fdbbca333db0a00
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=8229299cfba240b89fdbbca333db0a00
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: MassDOT Office of Transportation Planning, Central Transportation Planning Staff
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"This data is in the public domain and therefore can be used by anyone for any purpose." (item page, read 2026-12-21) Independent check 2026-12-21: "This data is in the public domain and therefore can be used by anyone
+      for any purpose.". A dedication on this dataset''s own item, not only a disclaimer. Credit is a courtesy.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The state's own road inventory, compiled by its Office of Transportation Planning.
+    url: https://www.arcgis.com/home/item.html?id=8229299cfba240b89fdbbca333db0a00
+    read_on: '2026-12-22'
+  geometry: line
+  fields: Num_Lanes and Opp_Lanes, Surface_Tp, Surface_Wd (feet), Control (access control), Med_Type and Med_Width, Shldr_Rt_T, Shldr_Rt_W and Shldr_Lt_W, Operation (1 one-way, 2 two-way, 3 divided)
+  size:
+    rows: 502357
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      lanes: 67201
+      surface: 60869
+      carriageway_width_m: 60718
+      access_control: 79375
+      median: 78074
+      median_width_m: 4546
+      shoulder: 75075
+      shoulder_width_right_m: 32179
+      shoulder_width_left_m: 2970
+    road_km_without_one_value:
+      lanes: 67201
+      surface: 53564
+      carriageway_width_m: 60718
+      access_control: 79375
+      median: 78074
+      median_width_m: 4546
+      shoulder: 75075
+      shoulder_width_right_m: 32179
+      shoulder_width_left_m: 2970
+    road_km_how: the publisher's section lengths
+  populated_pct: 99
+  updated: 'year-end file of 2025: the item is called "Road Inventory 2025" and its service "RoadInventoryYearEndFiles"'
+  cadence: yearly
+  coverage_notes: Every public road of the state and many private ones. Beyond HPMS are about 45,300 km of the lanes and 40,200 km of the surface (47,100 where HPMS has only a value that looks filled in); HPMS has medians, shoulders
+    and widths on samples only.
+  quality_notes: 'Two-way roads have the lanes of both directions, each side of a divided road its own. Asphalt 34,475 km, surface-treated 20,345 (given as chipseal: our reading, not confirmed by the publisher), gravel 5,357, dirt 595. Lanes are missing on 11,343 km and the surface on
+    14,357 km, mostly private ways. The code lists are in the metadata of the file; access control code 3 (1,146 km) is not in them and left out. Shoulder type 2, "Unstable", has no word of ours (10,493 km; the code stays in shoulder_original). Facility codes 15 and 18, by their places ramps, are in no code list and stand in extra. The direction of one-way roads and of each side of a divided road is that of the column Oneway. "No shoulder"
+    on 42,887 km may also stand for not known.'
+  match_notes: source_record_id is the same as in us_ma_massdot_road_inventory_2025.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: high
+    reason: 'Public domain, and the fullest description of the road itself of any state so far: lanes, surface, width, median and shoulders on local roads too.'
+- id: us_va_vgin_vdot_speed_attributes
+  name: 'Virginia Road Centerlines (RCL), VDOT_SPD field: lanes, pavement type and widths (VDOT_* fields)'
+  publisher: Virginia Geographic Information Network (VGIN)
+  region: Virginia, VDOT roads
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=cd9bed71346d4476a0a08d3685cb36ae
+  data_url: https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VBMP_RCL/FeatureServer/5
+  format: zipped shapefile, arcgis_rest; the file geodatabase is compressed in a way that open tools cannot read
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=cd9bed71346d4476a0a08d3685cb36ae
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Virginia Geographic Information Network (VGIN)
+    share_alike: 'no'
+    other_conditions: The column SPEED_MPH is left out here, because part of it may come from Navteq
+    third_party: 'SPEED_MPH: an older metadata copy says it is "based on local government, Navteq, and VDOT data" (Navteq is now HERE). VDOT_SPD and VDOT_AADT come from VDOT.'
+    evidence: 'Licence field of the download item (cd9bed71346d4476a0a08d3685cb36ae): https://creativecommons.org/publicdomain/zero/1.0/ Independent check 2026-12-21: "https://creativecommons.org/publicdomain/zero/1.0/". Holds for the
+      VDOT_* fields only. Do NOT publish SPEED_MPH. The state''s 2016 data standard defines the VDOT field as "Posted Speed Limit" and says "As of January 1, 2012, RCL geometry and attributes are public domain". VDOT''s own speed layer
+      has only a disclaimer and says VDOT sets policy on its use; that text is not on this dataset. The credit is a courtesy.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The state's data standard ties these columns to the lines of the transportation department, apart from the columns of the local governments.
+    url: https://vita.ar.virginia.gov/media/vitavirginiagov/it-governance/psgs/pdf/VirginiaRCLDataStandardOTH70300.pdf
+    read_on: '2026-12-22'
+  geometry: line
+  fields: VDOT_LC (Lane Count), VDOT_PTYP (Pavement Type Code), VDOT_SWM (Surface Width) and VDOT_PWM (Pavement Width), in feet, ONE_WAY. SPEED_MPH, partly Navteq, is never read
+  size:
+    rows: 470448
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      lanes: 129040
+      surface: 113973
+      carriageway_width_m: 129033
+      paved_width_m: 129032
+    road_km_without_one_value:
+      lanes: 44686
+      surface: 104962
+      carriageway_width_m: 129033
+      paved_width_m: 129032
+    road_km_how: measured on the lines; a divided road has a line for each side
+  populated_pct: 68
+  updated: 2026-12
+  cadence: quarterly
+  coverage_notes: 'The public roads, 129,040 km with lanes and 113,973 with a surface; the 18,346 km of city streets have lanes, but only 4,756 km of them a surface. HPMS has nearly all of it: about 4,400 km of the lanes and 4,300 km
+    of the surface are new, or 79,300 and 20,400 where HPMS has only a value that looks filled in.'
+  quality_notes: '2 lanes stand on nearly every local and minor collector road, which cannot be told from a default. The pavement codes are explained nowhere we could read, so they stand only in surface_original: BIT 102,158 km, most likely asphalt,
+    UNP 8,878, unpaved, JRC and CRC 835, concrete, ACO and ACB 2,098. Surface width and pavement width go with the number of lanes: 24 ft on two lanes, 36 on three.'
+  match_notes: source_record_id is the same as in us_va_vgin_vdot_speed.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: On hold with the limits (the file server closes the address to scripts), and HPMS has nearly the same.
+- id: us_ut_ugrc_roads_attributes
+  name: 'Utah Roads: surface and lanes'
+  publisher: Utah Geospatial Resource Center
+  region: Utah
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=478fbef62481427f95a3510a4707b24a
+  data_url: https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahRoads/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=478fbef62481427f95a3510a4707b24a
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Utah Geospatial Resource Center (UGRC)
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement; User holds the State of Utah harmless
+    third_party: null
+    hold: CC BY 4.0, but the same terms make the user hold the State of Utah harmless for claims, liability, costs and damages from their use, as in Michigan. Keep it out of any public bucket unless the owner decides otherwise.
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License" (licence text on the ArcGIS item page, read 2026-12-21). Independent check 2026-12-21: "This work is licensed under a Creative Commons
+      Attribution 4.0 International License". Item credit field says only "UGRC".'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  origin_of_values:
+    verdict: own
+    said: >-
+      Supplied by counties, cities and the state's transportation department.
+    url: https://www.arcgis.com/home/item.html?id=478fbef62481427f95a3510a4707b24a
+    read_on: '2026-12-22'
+  geometry: line
+  fields: DOT_SRFTYP (P, P-ASP, P-CON, I, D, N), DOT_THRULANES, ONEWAY, SOURCE
+  size:
+    rows: 292507
+    rows_how: lines with at least one of the values, counted twice in different ways
+    road_km_by_attribute:
+      lanes: 1404
+      surface: 118652
+    road_km_without_one_value:
+      lanes: 1404
+      surface: 106493
+    road_km_how: measured on the lines; a divided road has a line for each side
+  populated_pct: 68
+  updated: '2026-12-14'
+  cadence: null
+  coverage_notes: Every road and track of the state with a surface, 118,672 km, of which about 101,300 km have none in HPMS. Lanes only on 1,405 km of state highways.
+  quality_notes: Dirt or native 48,439 km, paved 43,222, improved but not paved 26,902; the material (asphalt, concrete) on 109 km. 45,687 km of the dirt are in class 11, other local, neighborhood and rural roads (class_code in extra).
+  match_notes: source_record_id is the same as in us_ut_ugrc_roads.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: high
+    reason: 'Paved or not for every road of Utah, but on hold with the limits: the terms ask the user to hold the state harmless.'
+
+- id: us_usfs_national_forest_roads_attributes
+  name: 'National Forest System Roads: surface'
+  publisher: USDA Forest Service
+  region: United States, National Forests and Grasslands in 42 states
+  kind:
+  - road_attribute
+  landing_url: https://data.fs.usda.gov/geodata/edw/datasets.php?dsetCategory=transportation
+  data_url: https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RoadBasic_01/MapServer/0
+  format: arcgis_rest
+  license:
+    name: U.S. Government work (17 U.S.C. 105)
+    spdx: LicenseRef-US-Government-Work
+    url: https://www.usa.gov/government-copyright
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=10342a0126564b0fb468b8dcb1b94b3a
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: USDA Forest Service, Enterprise Data Warehouse, National Forest System Roads
+    share_alike: 'no'
+    other_conditions: No suggestion of endorsement by the agency
+    third_party: null
+    evidence: 'Read twice on 2026-12-23. Metadata at the publisher (Trans_RoadCore_FS.xml): access constraints "None"; use constraints: "The user is responsible to verify the limitations of the geospatial data and
+      to use the data accordingly", with a disclaimer of warranty, no limit on copying or sale and no licence. The same text is the licence field of the ArcGIS item. usa.gov: "Government work is something
+      created by a U.S. government officer or employee as part of their official duties". www.usda.gov and www.fs.usda.gov answer 403 to scripts;
+      a person read the department''s page "Digital Rights and Copyright" on 2026-12-24: "Most information presented on the USDA Web site is considered public domain information. Public domain information may be freely distributed or copied";
+      protected material is "clearly" labeled there, and this layer has no such label.'
+    read_on: '2026-12-23'
+    how: publisher's metadata, item record and usa.gov
+  geometry: line
+  fields: surface_type, lanes, oper_maint_level, functional_class, primary_maintainer, seg_length and gis_miles (miles), bmp, emp, county, admin_org
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the Forest Service's own database of its roads.
+    url: https://data.fs.usda.gov/geodata/edw/edw_resources/meta/Trans_RoadCore_FS.xml
+    read_on: '2026-12-23'
+  size:
+    rows: 169339
+    rows_how: rows with a line and a surface, counted twice in different ways; 173,775 in the layer, of which 872 have no state, 2,963 no line and 601 no surface
+    road_km_by_attribute:
+      surface: 361451
+    road_km_without_one_value:
+      surface: 360582
+    road_km_how: lines as drawn
+  populated_pct: 100
+  updated: '2026-12-20'
+  cadence: daily, by the metadata
+  coverage_notes: Only the roads open to motor vehicles; a second layer has the closed ones. 361,631 km drawn in 42 states, most in Oregon (64,000), California (58,000), Idaho (30,000), Montana (26,000), Washington (22,000), Arizona (21,000) and Colorado (20,000). For 354,385 km of the surface HPMS 2025 has no value within 20 m.
+  quality_notes: 'Two thirds of the rows are native material (earth), which is what a forest road is, but nobody says that each was seen. The agency''s number of lanes is only in extra (lanes_by_the_agency): it says single lane also where
+    both directions share that lane, so it cannot stand beside the lanes of other sources, and it is equal to HPMS on only 33% of 32,388 km; the files do not say which of the two is right.'
+  match_notes: Lines of the agency's own, which can lie some metres off the road.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: high
+    reason: The surface of the forest roads in the western states whose rows in HPMS lack it.
+
+- id: us_blm_public_roads_attributes
+  name: 'Ground Transportation Linear Features, public motorized roads: surface'
+  publisher: Bureau of Land Management
+  region: United States, federal land in Alaska and ten western states
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=f94999eb674d4085be0c86729fe4a151
+  data_url: https://services1.arcgis.com/KbxwQRRfWyEYLgp4/arcgis/rest/services/BLM_Natl_GTLF_Public_Motorized_Roads/FeatureServer/3
+  format: arcgis_rest
+  license:
+    name: Public domain, U.S. Government work
+    spdx: LicenseRef-US-Government-Work
+    url: https://www.doi.gov/copyright
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=f94999eb674d4085be0c86729fe4a151
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Bureau of Land Management (BLM), Ground Transportation Linear Features
+    share_alike: 'no'
+    other_conditions: Describe the changes made; no suggestion that BLM approved or endorsed them
+    third_party: null
+    evidence: 'Read twice on 2026-12-23. Item of the layer: "The BLM should be cited as the data source in any products derived from these data. Any Users wishing to modify the data should describe the types of
+      modifications they have performed." The department that BLM belongs to, doi.gov/copyright: "Generally, materials produced by federal agencies are in the public domain and may be reproduced without permission."
+      The layer of roads with limits (item 4a2d788c46804bfbb7288d05184e2936) has the same text.'
+    read_on: '2026-12-23'
+    how: item records and the department's page on copyright
+  geometry: line
+  fields: OBSRVE_SRFCE_TYPE (surface as observed), OBSRVE_ROUTE_USE_CLASS, PLAN_ASSET_CLASS, OHV_ROUTE_DSGNTN_LIM, GIS_MILES
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the bureau's own records of the roads on its land.
+    url: https://www.arcgis.com/home/item.html?id=f94999eb674d4085be0c86729fe4a151
+    read_on: '2026-12-23'
+  size:
+    rows: 122694
+    rows_how: rows with a line and a surface, counted twice in different ways; 136,391 in the two layers (110,567 open, 25,824 with limits)
+    road_km_by_attribute:
+      surface: 87801
+    road_km_without_one_value:
+      surface: 85185
+    road_km_how: lines as drawn
+  populated_pct: 90
+  updated: null
+  cadence: null
+  coverage_notes: 97,226 km drawn, 87,801 of them with a surface - roads and primitive roads that the public may drive, most in Utah, California, Idaho and Arizona; Oregon and Alaska have few rows here, Alaska only roads with limits. For 87,096 km HPMS 2025 has no surface within 20 m. One area for each state office, so a few rows lie in a neighbouring state.
+  quality_notes: Most rows are natural surface. A tenth is Unknown or empty and left out. GIS_MILES is not used, because in California it adds up to 52,971 km for lines of 18,550 km.
+  match_notes: Lines of the bureau's own, often tracks that no other source has.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: medium
+    reason: Tracks on federal land in the western states, few of them in HPMS.
+
+- id: us_sd_local_roads_attributes
+  name: 'Local Roads (non-state trunk roads): surface, width, lanes, shoulders'
+  publisher: South Dakota DOT
+  region: South Dakota
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=ed3b489797754aa0a60ce3896bea4681
+  data_url: https://sdgis.sd.gov/dot/rest/services/TIM/DOT_Local_Roads_viewer/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: South Dakota DOT data terms
+    spdx: LicenseRef-South-Dakota-DOT
+    url: https://www.arcgis.com/home/item.html?id=ed3b489797754aa0a60ce3896bea4681
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=ed3b489797754aa0a60ce3896bea4681
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: South Dakota Department of Transportation
+    share_alike: 'no'
+    other_conditions: Clearly mark data that was updated, modified or altered; User agrees not to hold the State liable
+    third_party: null
+    evidence: 'Item of the layer, read twice on 2026-12-23: "The user may utilize and redistribute the data or maps for commercial use. The user will cite the State and/or any Department as the original source of the
+      data, but will clearly denote cases where the original data have been updated, modified, or in any way altered". The user waives claims against the State; nothing asks to pay or defend, so no indemnity. The
+      item of the map service of the same data (1892000c390849d2ba745ed829f34574) has only a disclaimer. The same terms as us_sd_aadt.'
+    read_on: '2026-12-23'
+    how: publisher's item record, API
+  geometry: line
+  fields: SURFACE_TYPE, SURFACE_WIDTH (feet), THROUGH_LANES, TOTAL_LANES, SHOULDER_TYPE, SHOULDER_WIDTH, CURB_SHLDR_DESIG, MEDIAN_TYPE, ONE_WAY_TWO_WAY, FUNC_CLASS, CURRENT_ADT, FEDAID_RT_ADT (no year)
+  origin_of_values:
+    verdict: own
+    said: >-
+      Collected by the state's transportation department with the local planning districts.
+    url: https://www.arcgis.com/home/item.html?id=ed3b489797754aa0a60ce3896bea4681
+    read_on: '2026-12-23'
+  size:
+    rows: 150711
+    rows_how: all rows of the layer, counted twice in different ways
+    road_km_by_attribute:
+      lanes: 133907
+      surface: 133959
+      carriageway_width: 133959
+      median: 119350
+      shoulder: 133958
+    road_km_without_one_value:
+      lanes: 108341
+      surface: 133959
+      carriageway_width: 133959
+      median: 119350
+      shoulder: 133958
+    road_km_how: lines as drawn
+  populated_pct: 100
+  updated: null
+  cadence: daily, by the item
+  coverage_notes: 133,959 km drawn. Township roads 49,649 km, county roads 56,259, town streets 7,628, and 14,245 km that the layer itself calls state highway.
+  quality_notes: The codes are the service's own lists. Gravel 78,913 km, asphalt 31,009, primitive or unimproved 14,864, earth 5,114, concrete 4,059. For 123,321 km of the surface and 101,204 km of the lanes HPMS 2025 has no value within 20 m.
+  match_notes: Lines from GPS, one per road; both sides are drawn where a road is divided.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: high
+    reason: Surface, width and lanes of the roads whose rows in HPMS are empty.
+
+- id: us_co_cdot_local_roads_attributes
+  name: 'Local Roads: surface, lanes and width'
+  publisher: Colorado DOT
+  region: Colorado
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=f031695aeaeb42a0b86e4887108d03c8
+  data_url: https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/14
+  format: arcgis_rest
+  license:
+    name: CC BY-SA 4.0
+    spdx: CC-BY-SA-4.0
+    url: https://creativecommons.org/licenses/by-sa/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=f031695aeaeb42a0b86e4887108d03c8
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Colorado Department of Transportation
+    share_alike: 'yes'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement; Adapted data must carry CC BY-SA 4.0
+    third_party: null
+    evidence: 'Item of the layer, read twice on 2026-12-23: "This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 Generic License", with a link to by-sa/4.0, and "There are no restrictions and
+      legal prerequisites for using the data set". The stricter label is recorded, as for the state highways.'
+    read_on: '2026-12-23'
+    how: publisher's item record, API
+  geometry: line
+  fields: SURFNAME, THRULNQTY (through lanes), SURFWD (surface width, feet), THRULNWD (lane width, feet), OPERATION, FUNCCLASSID, ADMINCLASS, GOVLEVEL, SEG_LENGTH (miles)
+  origin_of_values:
+    verdict: own
+    said: >-
+      The department's own inventory of the roads that counties and towns keep and report to it.
+    url: https://www.arcgis.com/home/item.html?id=f031695aeaeb42a0b86e4887108d03c8
+    read_on: '2026-12-23'
+  size:
+    rows: 183137
+    rows_how: all rows of the layer, counted twice in different ways
+    road_km_by_attribute:
+      lanes: 108628
+      surface: 108604
+      carriageway_width: 74554
+      paved_width: 34021
+      lane_width: 108511
+    road_km_without_one_value:
+      lanes: 108628
+      surface: 108604
+      carriageway_width: 74554
+      paved_width: 34021
+      lane_width: 108511
+    road_km_how: lines as drawn; 108,786 km by the publisher's section lengths
+  populated_pct: 100
+  updated: '2025'
+  cadence: yearly, by the item
+  coverage_notes: Only roads of the lowest class (local); larger local roads are in another layer (Major Roads), which was not looked at.
+  quality_notes: >-
+    Share-alike, so it stays apart from the other tables. Unpaved or earth on 74,556 km, asphalt on 33,796. For nearly all of it HPMS 2025 has no surface and no lanes within 20 m. The width is measured by CDOT's
+    instructions to towns and counties: on paved roads between the curb pans or the edges of the pavement (`paved_width_m`), on unpaved roads the driving lanes (`carriageway_width_m`). On 50 km the surface is not known,
+    and the width is only in `extra`.
+  match_notes: One line per road and section. The fields for volumes are empty.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority:
+    level: high
+    reason: Surface, lanes and width of the local roads whose rows in HPMS are empty, but share-alike.

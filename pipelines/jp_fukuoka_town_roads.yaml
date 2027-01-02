@@ -1,0 +1,53 @@
+# Japan, eleven towns of Fukuoka Prefecture: every road in the area of the town plan with its width, from the prefecture's basic survey for city planning (都市計画基礎調査), editions 2024 (reiwa 6) and 2025 (reiwa 7), layer C05021_道路網.
+#
+# ROD_W is 幅員, the width in m of each section, to 0.1 m, from the towns' road registers (道路台帳). The manual in the zip (市町実施項目, C0502 道路の状況) calls it 道路幅員 and says that 4, 6 and 15 m of it stand for 3.5, 5.5 and 13 m in the
+# digital road map and the survey office's map, whose classes are those of the roadway. So it is wider than the roadway by its shoulders and, on larger roads, sidewalks, but not the land of the road.
+# The road census of 2021 (jp_mlit_road_census_2021) says the same: on prefectural roads its median 道路部幅員 (the road from edge to edge with shoulders and sidewalks) and the median here are 10.0 and 10.3 m in Nogata, 9.2 and 9.2 in Chikugo, 9.0 and 9.0 in Kama,
+# 8.5 and 9.0 in Chikuzen, 7.0 and 6.7 in Soeda, 12.0 and 12.0 in Yoshitomi, where the roadway (車道幅員) is 5.5 to 6.0. Three are apart: Buzen 6.5 and 9.0, Keisen 7.0 and 9.6, Hirokawa 6.5 and 9.7. So it stands in road_width_m.
+# The width differs from section to section (up to 165 values a town), so it is not the one of the public notice of a route, as in jp_atsugi_city_roads.
+#
+# ROD_C is the kind of road; the layer files name 1 national, 2 prefectural, 3 town, 4 other. ROD_WID is the class: 1 from 15 m, 2 from 6 m, 3 from 4 m, 4 under 4 m. It fits the width but for 191 of 15,382 sections.
+# The lines are not those of the survey office's map (jp_mlit_n13_roads): of their points 0 to 0.4% lie on one of its points, in Kawasaki 1.5%.
+id: jp_fukuoka_town_roads
+
+fetch:
+  method: file
+  files:
+    r6.zip: https://data.bodik.jp/dataset/c12793c3-c4cf-4f1e-8e1c-326dade90d0b/resource/85aa0dce-6cad-4c6b-a568-efe80359b0ec/download/r6kisocho.zip
+    r7.zip: https://data.bodik.jp/dataset/c12793c3-c4cf-4f1e-8e1c-326dade90d0b/resource/2ee1e94b-3df6-43f1-826b-727ddcdcc4f3/download/r7kisocho.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://data.bodik.jp/dataset/400009_kisocho", says: ['https://creativecommons.org/licenses/by/4.0/deed.ja', 'クリエイティブ・コモンズ 表示 4.0 国際', '都市計画基礎調査']}
+  terms.html: {url: "https://odcs.bodik.jp/400009/tos/", says: ['個別のライセンスを優先するものとします', '出典の表示は']}
+
+converter: rst.nested_shapes              # one shapefile for each town, in zips and in a zip inside a zip
+shapes: {archives: [r6.zip, r7.zip], file: "C05021_*.shp"}
+read: select 1
+
+columns:
+  source_record_id: concat_ws('-', CITY_CD::int, row_no)      # the town and the row in its file, as the publisher gives no number
+  county: "'40' || lpad(CITY_CD::int::varchar, 3, '0')"       # JIS code of the town
+  direction: "'unknown'"
+  functional_class: "case ROD_C::int when 1 then 'national_highway' when 2 then 'prefectural' when 3 then 'municipal' end"
+  functional_class_original: ROD_C::int::varchar
+  year: case when CITY_CD::int in (204, 211, 214, 227, 344) then '2024' else '2025' end      # state of 31 March
+  geometry: ST_Transform(ST_Force2D(geom), 'EPSG:6670', 'EPSG:4326', always_xy := true)
+
+tables:
+  road_attributes:
+    attributes:
+      road_width_m: {value: "case when ROD_W > 0 then ROD_W end", unit: m, valid_range: [0.5, 100]}
+    extra:
+      town: "case CITY_CD::int when 204 then 'Nogata' when 211 then 'Chikugo' when 214 then 'Buzen' when 227 then 'Kama' when 344 then 'Sue' when 421 then 'Keisen' when 447 then 'Chikuzen' when 544 then 'Hirokawa' when 602 then 'Soeda' when 605 then 'Kawasaki' when 642 then 'Yoshitomi' end"
+      width_class: "case ROD_WID::int when 1 then '15 m and over' when 2 then '6 to under 15 m' when 3 then '4 to under 6 m' when 4 then 'under 4 m' end"
+
+areas: {JP-40: }
+
+expected:                                 # counted in the files' own bytes with Python, without DuckDB and GDAL; four sections have a width of 0
+  road_attributes: {rows: select 15382 - 4, values: {road_width_m: select 15382 - 4}}
+
+sample:
+  against: the same files read once more with nothing but Python (there is no second copy)
+  max_offset_m: 0.05
+  sql: >-
+    select fields['CITY_CD'] || '-' || row_no, 'road_width=' || fields['ROD_W']::double, ST_Transform(ST_GeomFromText(line), 'EPSG:6670', 'EPSG:4326', always_xy := true) from again where fields['CITY_CD'] || '-' || row_no in ({ids})

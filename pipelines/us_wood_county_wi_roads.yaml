@@ -1,0 +1,80 @@
+# Roads of Wood County, Wisconsin, with a limit: a third of the county's rows have one. SpeedLimit has no definition, so the basis is unknown.
+# HPMS 2025 has the same limit on 16% of 58 km only, but there Wisconsin gives 55 mph nearly everywhere, also on Central Avenue in Marshfield (25 here) and on US 10 where it is a freeway (65 here). HPMS 2024, before
+# that, agrees on 83% of 102 km, on the US highways on all of 58. So the county's value stands without a flag.
+# A stretch that carries two roads is in the layer once for each name (583 rows): it is kept once, under the highest class, with the other names beside it.
+id: us_wood_county_wi_roads
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    rows:
+      url: https://services2.arcgis.com/kTzzDJBaecBOZCjk/arcgis/rest/services/Roads/FeatureServer/0
+      where: SpeedLimit > 0
+      columns: OBJECTID,RCL_ExtID,FullStNm,abFullStNm,MuniName_L,CntyName_L,OneWay,TravelDir,SpeedLimit,RdCode,FunctClass
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/bbe536fa0a0442549975c5d04005ef2d?f=json", says: ['Creative Commons Attribution 3.0 Unported License']}
+
+# `one_value` marks the most common limit of the file, or of a road class in it (20 km or more), when it stands on at least 90% of the km that have a limit: probably filled in, not read from signs.
+read: >-
+  with r as (select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "RCL_ExtID":"VARCHAR", "FullStNm":"VARCHAR", "abFullStNm":"VARCHAR", "MuniName_L":"VARCHAR", "CntyName_L":"VARCHAR", "OneWay":"VARCHAR", "TravelDir":"VARCHAR", "SpeedLimit":"INTEGER", "RdCode":"VARCHAR", "FunctClass":"VARCHAR"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+  select *, case left(TravelDir, 1) when 'N' then ST_Y(ST_EndPoint(line)) - ST_Y(ST_StartPoint(line)) when 'S' then ST_Y(ST_StartPoint(line)) - ST_Y(ST_EndPoint(line))
+  when 'E' then ST_X(ST_EndPoint(line)) - ST_X(ST_StartPoint(line)) when 'W' then ST_X(ST_StartPoint(line)) - ST_X(ST_EndPoint(line)) end as along, (all_m >= 20000 and value_m >= 0.9 * all_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from
+  (select *, sum(m) over () as all_m, sum(m) over (partition by SpeedLimit) as value_m, sum(m) over (partition by RdCode, FunctClass) as class_m, sum(m) over (partition by RdCode, FunctClass, SpeedLimit) as class_value_m
+  from (select *, coalesce(ST_Length_Spheroid(line), 0) as m from (select *, string_agg(FullStNm, '; ') over (partition by ST_AsWKB(line) order by OBJECTID rows between unbounded preceding and unbounded following) as names,
+  count(*) over (partition by ST_AsWKB(line)) as names_n from r
+  qualify row_number() over (partition by ST_AsWKB(line) order by case RdCode when 'Federal Highway' then 1 when 'State Highway' then 2 when 'County Highway' then 3 else 4 end, OBJECTID) = 1)))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: nullif(trim(CntyName_L), '')
+  road_name: nullif(trim(FullStNm), '')
+  route_id: RCL_ExtID
+  # OneWay has FT, TF and B, and the publisher does not say what they mean; the code is in `extra`. Its TravelDir names the way (NB, SB, EB, WB), and with the drawn line that gives forward or backward. What we found: FT and TF
+  # read as along and against the line would contradict TravelDir on 287 of 288 rows that have both.
+  direction: "case when OneWay in ('FT', 'TF') and along > 0 then 'forward' when OneWay in ('FT', 'TF') and along < 0 then 'backward' else 'unknown' end"
+  road_type: case when RdCode = 'Ramp' then 'ramp' end
+  functional_class: >-
+    case FunctClass when '1' then 'interstate' when '2' then 'other_freeway_expressway' when '3' then 'other_principal_arterial' when '4' then 'minor_arterial'
+    when '5' then 'major_collector' when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: nullif(trim(RdCode), '')
+  year: "null"                            # the publisher names none: the service was last changed in June 2022
+  geometry: line
+
+extra:
+  oneway_code: nullif(trim(OneWay), '')
+  bound: nullif(trim(TravelDir), '')
+  municipality: nullif(trim(MuniName_L), '')
+  names_on_this_line: case when names_n > 1 then names end
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: SpeedLimit::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-WI: }
+
+expected:                                 # the server's count on 2026-12-23
+  speed_limits: {rows: select 2714}   # 3,297 rows less 583 second names of a line, counted with shapely
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services2.arcgis.com/kTzzDJBaecBOZCjk/arcgis/rest/services/Roads/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SpeedLimit", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'SpeedLimit')::int::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

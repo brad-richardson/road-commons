@@ -1,0 +1,56 @@
+# Lozère, limits on the département's roads outside towns, each from an order; the signs were surveyed by GPS from 2011 on.
+# Columns: "Fiche de métadonnées" of 9 February 2026 beside the file. A line per direction, both on the same course.
+# robots.txt closes the file to scripts, so a person downloaded it at the `by_hand` page into raw/fr_lozere_vitesse/by_hand/ (2026-12-23). It is byte for byte the file that we held before.
+id: fr_lozere_vitesse
+
+fetch:
+  method: file
+  by_hand: https://www.data.gouv.fr/datasets/6993268768dd18f8b0d24bbc/
+  files:
+    vitesse_cd48.gpkg: "file://$RST_DATA/raw/fr_lozere_vitesse/by_hand/*.gpkg"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/6993268768dd18f8b0d24bbc/", says: ['"license": "lov2"', 'vitesse-cd48.gpkg']}
+
+read: >-
+  select * exclude geom, ST_Transform(case when ST_Length(geom) = 0 then null when len(ST_Dump(geom)) = 1 then (ST_Dump(geom))[1].geom else geom end, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('{dir}/vitesse_cd48.gpkg', layer='vitesse_cd48')
+
+columns:
+  source_record_id: id
+  road_ref: "regexp_replace(route, '^48(D|N)0*', '\\1')"
+  route_id: route
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  direction: "case lateralite when 'Croissant' then 'forward' when 'Décroissant' then 'backward' else 'unknown' end"  # lines run with increasing metres, checked
+  length_source_m: cumulf - cumuld
+  year: "null"                           # the publisher names none: its paper of 9 February 2026 says that the signs were surveyed in 2011 and the towns in 2025, and names no year for the table
+  geometry: line
+
+extra:
+  order: nullif(trim(arrete), '')
+  order_url: publie
+  place: loc
+  note: info
+  surveyed_on: date
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: vitesse
+    basis: "'posted'"                     # every row names its order
+    valid_range: [5, 130]
+    applies_when: "case when info like 'Du %' and info not like '%=>%' then info when info = 'Limitation pl' then 'goods vehicles' end"
+    other_limits: true
+
+areas: {FR-48: }
+
+expected:                                 # counted with Python's sqlite3
+  speed_limits: {rows: select 1791}
+
+sample:
+  against: the publisher's file, read again (there is no second copy)
+  max_offset_m: 0.05
+  sql: >-
+    select id::varchar, vitesse::varchar, ST_Transform(case when len(ST_Dump(geom)) = 1 then (ST_Dump(geom))[1].geom else geom end, 'EPSG:2154', 'EPSG:4326')
+    from ST_Read('{dir}/vitesse_cd48.gpkg', layer='vitesse_cd48') where id::varchar in ({ids})

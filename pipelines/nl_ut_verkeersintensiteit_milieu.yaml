@@ -1,0 +1,64 @@
+# Netherlands, province of Utrecht, volumes on the provincial roads in 2025, made for noise and air models ("tbv milieumodellen"), both directions together.
+# THE PROVINCE DOES NOT SAY WHETHER THEY WERE COUNTED OR MODELED, so the basis is `unknown`.
+# It gives the mean HOUR of the day (7 to 19), the evening (19 to 23) and the night (23 to 7) for the average day of all seven. aadt is 12 day hours + 4 evening hours + 8 night hours, added up by us;
+# as the hours are rounded, it can be off by about 12. The working day is the published mean hour of a working day times 24, as the publisher's own legend has it.
+# On 226 of the 380 stretches the two are the same within 24 vehicles, so there the "all seven days" may be the working day again, about 10% too high: extra.same_as_working_day.
+# The page makes the file on request, so a person downloaded the zip at the `by_hand` page into raw/nl_ut_verkeersintensiteit_milieu/by_hand/ (2026-12-23). State of 2026-11-27.
+id: nl_ut_verkeersintensiteit_milieu
+extensions: [sqlite_scanner]
+
+fetch:
+  method: file
+  by_hand: https://download.geodata-utrecht.nl/download/vector/c9a6a5a3-884e-4f19-8f4c-aaf6b5222d96
+  files:
+    volumes.zip: "file://$RST_DATA/raw/nl_ut_verkeersintensiteit_milieu/by_hand/40784991-bca2-4b87-a0c9-160a8086523f.zip"
+unpack: [volumes.zip]
+
+licence_evidence:                         # the province's own metadata, in the zip beside the data
+  leesmij.xml: {in_raw: "NL/volumes.zip#leesmij.xml", says: ['https://creativecommons.org/publicdomain/mark/1.0/deed.nl', 'Geen gebruiksbeperkingen']}
+
+read: >-
+  select * exclude SHAPE, 12 * GEM_WEEKDAG_DAGUUR_TOTAAL + 4 * GEM_WEEKDAG_AVONDUUR_TOTAAL + 8 * GEM_WEEKDAG_NACHTUUR_TOTAAL as day7, 24 * GEM_WERKDAG_ETMAAL_TOTAAL as day5,
+  ST_Transform(SHAPE::geometry, 'EPSG:28992', 'EPSG:4326') as line from ST_Read('{unpacked}/Intensiteiten_beide_richtingen_weekdag.gpkg')
+
+columns:
+  source_record_id: TVKNR
+  road_name: nullif(trim(STT_NAAM), '')
+  road_ref: nullif(trim(WEGNR), '')
+  route_id: nullif(trim(WEGNR), '')
+  route_from: HM_VAN                      # kilometre posts
+  route_to: HM_TOT
+  length_source_m: "case when LENGTE > 0.02 then round(LENGTE * 1000) end"   # some rows have thousandths of a kilometre instead
+  direction: "'both'"
+  functional_class: "'provincial_road'"
+  year: "'2025'"
+  geometry: line
+
+tables:
+  traffic:
+    where: day7 > 0                       # 14 stretches have no value
+    unit: vehicles/day
+    value: day7::int::varchar
+    basis: "'unknown'"
+    valid_range: [1, 300000]
+    extra:
+      from: nullif(trim(VAN_ZIJWEG), '')
+      to: nullif(trim(NAAR_ZIJWEG), '')
+      place: nullif(trim(WPSNAAM), '')
+      working_day: day5
+      same_as_working_day: abs(day7 - day5) <= 24
+      medium_vehicles: 12 * GEM_WEEKDAG_DAGUUR_MIDDEL + 4 * GEM_WEEKDAG_AVONDUUR_MIDDEL + 8 * GEM_WEEKDAG_NACHTUUR_MIDDEL      # 5.2 to 11.2 m: also large vans and cars with a trailer
+      heavy_vehicles: 12 * GEM_WEEKDAG_DAGUUR_ZWAAR + 4 * GEM_WEEKDAG_AVONDUUR_ZWAAR + 8 * GEM_WEEKDAG_NACHTUUR_ZWAAR         # over 11.2 m
+
+areas: {NL: }
+
+expected:                                 # counted with Python's sqlite3 in the GeoPackage
+  traffic: {rows: select 380}
+
+sample:
+  against: the values in the GeoPackage read as an SQLite table, not with GDAL (one download by hand); the line is from the same file
+  max_offset_m: 0.05
+  sql: >-
+    select s.TVKNR, (12 * s.GEM_WEEKDAG_DAGUUR_TOTAAL::double + 4 * s.GEM_WEEKDAG_AVONDUUR_TOTAAL::double + 8 * s.GEM_WEEKDAG_NACHTUUR_TOTAAL::double)::int::varchar, ST_Transform(g.SHAPE::geometry, 'EPSG:28992', 'EPSG:4326')
+    from sqlite_scan('{unpacked}/Intensiteiten_beide_richtingen_weekdag.gpkg', 'Intensiteiten_beide_richtingen_weekdag') s
+    join ST_Read('{unpacked}/Intensiteiten_beide_richtingen_weekdag.gpkg') g on g.TVKNR = s.TVKNR where s.TVKNR in ({ids})

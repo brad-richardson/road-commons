@@ -1,0 +1,52 @@
+# Minneapolis, Minnesota, the city's streets, with county, park and state roads in town: kind of pavement, from the pavement management of Public Works. As of 2015: the service was last changed on 2015-12-02.
+# ASPHALT7, ASPHALT9 and ASPHALT7m have no explanation at the publisher; the digits are taken for the thickness in inches. ASPH/CONC is asphalt over concrete, ASPH/PA-CO and ASPH/PAVERS asphalt over pavers. PAVER-PTCH (pavers with patches) is given as
+# paving stones. No value for UNKNOWN, NO PVMT and BRIDGE. BASE is the layer below and is not used.
+id: us_minneapolis_mn_street_pavement
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/PWStreetPavementMgmt/FeatureServer/0
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/02bfab32c2ff40c1b5692f9ab816820f?f=json", says: ['has waived all copyright and related or neighboring rights']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  county: "'Hennepin County'"
+  road_name: nullif(trim(p->>'STREET_O_NAME_1'), '')
+  direction: "'unknown'"
+  length_source_m: (p->>'LENGTH')::double * 0.3048
+  year: "null"                            # the publisher names none: the service was last changed in December 2015
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "case when p->>'PAVEMENT' not in ('UNKNOWN', 'NO PVMT', 'BRIDGE') then p->>'PAVEMENT' end", codes: {ASPHALT7: asphalt, ASPHALT9: asphalt, ASPHALT7m: asphalt, ASPHALT: asphalt, ASPH/CONC: asphalt, ASPH/PA-CO: asphalt, ASPH/PAVERS: asphalt, CONCRETE7: concrete, CONCRETE: concrete, CONCRETE9: concrete, PAVERS: paving_stones, PAVER-PTCH: paving_stones, PAVERS/ASPH: paving_stones, UNPAVED: unpaved}}
+    extra:
+      network: p->>'NETWORK'
+      from_street: nullif(trim(p->>'STREET_F_NAME_1'), '')
+      to_street: nullif(trim(p->>'STREET_T_NAME_1'), '')
+      built: nullif((p->>'CONST_YR')::int, 0)
+
+areas: {US-MN: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 12078, values: {surface: select 12078}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines: {key: source_record_id, url: "https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/PWStreetPavementMgmt/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,PAVEMENT", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (case when p->>'PAVEMENT' not in ('UNKNOWN', 'NO PVMT', 'BRIDGE') then p->>'PAVEMENT' end)), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

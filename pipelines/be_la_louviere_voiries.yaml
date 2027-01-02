@@ -1,0 +1,54 @@
+# La Louvière, all streets, paths and towpaths of the municipality with their speed regime, state of 29 December 2020.
+# The regime of nearly all streets of the municipality is 50, the general limit in a built-up area, and all motorways have 120: whether a sign stands there is not said, so the basis is `unknown`. Only "30 Ecole" (round a school) and "30 Quartier" (a 30 zone) are limits that somebody set.
+# A limit round a school can hold at school hours only; the file does not say so, and the word stays in `extra`.
+# 0 and Piéton are paths, towpaths and pedestrian streets without a limit.
+# The file has no number of its own for a row: the id is the row's place in the file. One-way streets stand in two columns with > along the line and < against it.
+id: be_la_louviere_voiries
+
+fetch:
+  method: file
+  by_hand: https://www.odwb.be/explore/dataset/voiries-la-louviere/
+  files:
+    streets.geojson: "file://$RST_DATA/raw/be_la_louviere_voiries/by_hand/voiries-la-louviere.geojson"
+
+licence_evidence:                         # the page's label is "CC BY" without a version; the link stands in its own record, whose creator is the publisher
+  dataset_page.html: {url: "https://www.odwb.be/explore/dataset/voiries-la-louviere/", says: ['"license": "https://creativecommons.org/licenses/by/4.0/"']}
+  portal_terms.html: {url: "https://www.odwb.be/terms/terms-and-conditions/", says: ['through the selection of an appropriate license when uploading a dataset']}
+
+read: "select * exclude geom, geom::geometry as line, coalesce(nullif(sensunique, 'Non'), nullif(sensuniq_1, 'Non')) as way from ST_Read('{dir}/streets.geojson')"
+
+columns:
+  source_record_id: OGC_FID
+  road_name: rue_nom1
+  # Motorways have "Non" in both fields too, though each carriageway is drawn: 64 of the 84 pieces have a second line of motorway 5 to 60 m beside them, and the lines run with the traffic on about half of these only. So nothing is said there.
+  direction: "case way when '>' then 'forward' when '<' then 'backward' else case when typevoirie = 'Autoroute' then 'unknown' when sensunique = 'Non' or sensuniq_1 = 'Non' then 'both' else 'unknown' end end"
+  road_type: "case when way is not null then 'one_way' when typevoirie = 'Autoroute' then null when sensunique = 'Non' or sensuniq_1 = 'Non' then 'two_way' end"
+  functional_class: "case typevoirie when 'Autoroute' then 'motorway' when 'Nationale' then 'regional' when 'Ring' then 'regional' when 'Communale' then 'municipal' else 'walking_and_cycling' end"
+  functional_class_original: typevoirie
+  year: "'2020'"
+  geometry: line
+
+tables:
+  speed_limits:
+    where: "regexp_matches(regimevite, '^[1-9]')"
+    unit: km/h
+    value: regimevite
+    value_sql: "regexp_extract(regimevite, '^[0-9]+')"
+    basis: "'unknown'"
+    valid_range: [10, 120]
+    other_limits: true
+    extra:
+      regime: "case regimevite when '30 Ecole' then 'round a school' when '30 Quartier' then '30 zone' end"
+    flags:
+      general_limit_likely: "(regimevite = '50' and typevoirie = 'Communale') or (regimevite = '120' and typevoirie = 'Autoroute')"
+
+areas: {BE-WHT: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits: {rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/streets.geojson')) where p->>'regimevite' not in ('0', 'Piéton')"}
+
+sample:
+  against: the same file read as JSON, not with GDAL (one download by hand)
+  max_offset_m: 0.05
+  sql: >-
+    select id, f->'properties'->>'regimevite', ST_GeomFromGeoJSON(f->'geometry') from (select unnest(fs) as f, generate_subscripts(fs, 1) - 1 as id from (select json_extract(content, '$.features[*]') as fs from read_text('{dir}/streets.geojson'))) where id in ({ids})

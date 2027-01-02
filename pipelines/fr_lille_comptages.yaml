@@ -1,0 +1,58 @@
+# Lille city region, counts on street sections since 2012, both directions together: the newest count of each section, the others only as a number. State of 2024-05-12.
+# aadt is light plus heavy vehicles on a mean WORKING day ("moyenne des trafics journaliers hors week-end, jours fériés et périodes de vacances scolaires"), so it is above a mean of the year. How many days were counted is not said.
+# The file lists 220 counts twice. Where a section has two counts on its newest day, the one with the higher number in the file is taken; the two differ little.
+# robots.txt closes the map service to scripts, so a person downloaded the file at the `by_hand` page into raw/fr_lille_comptages/by_hand/ (2026-12-23).
+id: fr_lille_comptages
+extensions: [sqlite_scanner]
+
+fetch:
+  method: file
+  by_hand: https://data.lillemetropole.fr/catalogue/dataset/comptages-voirie
+  files:
+    counts.gpkg: "file://$RST_DATA/raw/fr_lille_comptages/by_hand/comptages_voirie.gpkg"
+
+licence_evidence:                         # the publisher's metadata record; the page itself is drawn by script
+  record.xml: {url: "https://data.lillemetropole.fr/geonetwork/srv/fre/csw?service=CSW&version=2.0.2&request=GetRecordById&elementSetName=full&outputSchema=http://www.isotc211.org/2005/gmd&id=comptages-voirie", says: ['Licence Ouverte v2.0 (Etalab)', 'mel_mobilite_et_transport:comptages_voirie']}
+
+read: >-
+  select * exclude geom, geom as line, count(distinct (date2, dossier, enquete)) over (partition by troncon) as counts, min(date2) over (partition by troncon) as first_count from ST_Read('{dir}/counts.gpkg')
+  qualify row_number() over (partition by troncon order by date2 desc, ogc_fid desc) = 1
+
+columns:
+  source_record_id: troncon
+  # "Comptages de voirie réalisés dans les 2 sens de circulation"; "la Moyenne Journalière Ouvrable dans les 2 sens des Véhicules légers" (https://data.lillemetropole.fr/catalogue/dataset/comptages-voirie)
+  direction: "'both'"
+  year: year(date2)::varchar
+  geometry: line
+
+flags:
+  weekday_not_annual_average: "true"
+  short_count_not_annual_average: "true"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: (mjo_vl + mjo_pl)::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    columns: {measured_date: date2}
+    extra:
+      town: commune
+      light_vehicles: mjo_vl
+      heavy_vehicles: mjo_pl
+      counts_since_2012: counts
+      first_count: first_count::varchar
+      survey: concat_ws('/', dossier, enquete)
+
+areas: {FR-59: }
+
+expected:                                 # counted with Python's sqlite3
+  traffic: {rows: select 3744}
+
+sample:
+  against: the values in the GeoPackage read as an SQLite table, not with GDAL (one download by hand); the line is from the same file
+  max_offset_m: 0.05
+  sql: >-
+    select s.troncon, (s.mjo_vl::int + s.mjo_pl::int)::varchar, g.geom from (select * from sqlite_scan('{dir}/counts.gpkg', 'comptages_voirie') qualify row_number() over (partition by troncon order by date2 desc, ogc_fid desc) = 1) s
+    join ST_Read('{dir}/counts.gpkg') g on g.ogc_fid = s.ogc_fid where s.troncon in ({ids})

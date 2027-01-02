@@ -1,0 +1,81 @@
+# New Zealand, surface and width of each carriageway, from the same pull as nz_rca_carriageway_volumes (its raw files are copied, not fetched again); source_record_id is the
+# same ID, so the two can be joined. Columns: "RCL data field descriptions" on the agency's open data site; width is "Width of the carriageway in metres."
+# Only the two ends of a carriageway are open; the road line between them is lent for non-commercial use and not used here.
+id: nz_rca_carriageway_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    carriageways: {url: "https://services.arcgis.com/CXBb7LAjgIIdcsPt/arcgis/rest/services/National_Road_Centreline_Road_Controlling_Authority_data/FeatureServer/0"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.arcgis.com/sharing/rest/content/items/4b6d67464e6a4dbab432d6c82c0d6d60?f=json", says: ['Creative Commons Attribution 4.0 International License', 'National Road Centreline Road Controlling Authority data']}
+
+# The points are the start and the end, in this order: equal to the coordinate columns to 0.1 mm. Authority 900 is the state highways, whose name is a code:
+# highway 2, reference station 157, carriageway I (increasing) or D (decreasing), R1 a ramp.
+read: >-
+  select *, case when s <> e then ST_MakeLine(s, e) else s end as shape, TACode = '900' as state_highway, carriagewayEnd - carriagewayStart as metres from (
+  select unnest(from_json(f->'properties', '{"ID":"BIGINT","fullRoadName":"VARCHAR","startName":"VARCHAR","endName":"VARCHAR","carriagewayStart":"DOUBLE","carriagewayEnd":"DOUBLE","assetRoadID":"BIGINT",
+  "assetRCAID":"VARCHAR","trafficVolume":"DOUBLE","hvyVehicleTrafficVolume":"DOUBLE","hvyVehicleTrafficVolumeP":"DOUBLE","ONRCClass":"VARCHAR","surfaceType":"VARCHAR","width":"DOUBLE",
+  "TACode":"VARCHAR","TAName":"VARCHAR","alphaModifiedDate":"BIGINT"}')),
+  ST_Point((f->'geometry'->'coordinates'->0->>0)::double, (f->'geometry'->'coordinates'->0->>1)::double) as s, ST_Point((f->'geometry'->'coordinates'->1->>0)::double, (f->'geometry'->'coordinates'->1->>1)::double) as e
+  from (select unnest(features) as f from read_json('{dir}/carriageways.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000)))
+
+columns:
+  source_record_id: ID::varchar
+  county: case when not state_highway then TAName end
+  road_name: case when not state_highway then fullRoadName end
+  road_ref: "case when state_highway then 'SH ' || nullif(regexp_extract(fullRoadName, '^0*(\\d+[A-Z]?)-', 1), '') end"
+  route_id: "case when state_highway then fullRoadName else concat_ws(':', TACode, assetRoadID) end"
+  route_from: carriagewayStart            # metres
+  route_to: carriagewayEnd
+  # The volume is "for a carriage way". On divided state highways it is that side's: half of what the undivided road beside it has, in the median of 209 places.
+  direction: "case when state_highway and regexp_matches(fullRoadName, '-[ID]$') then 'one_way' else 'unknown' end"
+  road_type: "case when state_highway and regexp_matches(fullRoadName, '-R\\d+$') then 'ramp' end"
+  functional_class: "nullif(replace(lower(ONRCClass), ' ', '_'), 'not_required')"
+  functional_class_original: ONRCClass    # One Network Road Classification
+  length_source_m: metres
+  geometry: shape                         # a point where start and end are the same, such as roundabouts
+
+tables:
+  road_attributes:
+    attributes:
+      # "Thin Surfaced Flexible" is a chip seal or thin asphalt on a flexible base; the file does not say which, so no more than paved. "Bridge" says nothing of the surface.
+      surface: {value: "nullif(surfaceType, 'Bridge')", codes: {Thin Surfaced Flexible: paved, Unsealed: unpaved, Structural Asphaltic Concrete: asphalt, Concrete: concrete}}
+      carriageway_width_m: {value: "nullif(width, 0)", unit: m, valid_range: [2, 40]}      # 4% of the km are narrower, down to 0.5 m: paths, or slips of the pen
+    extra:
+      from: startName
+      to: endName
+      owner: assetRCAID
+      on_bridge: "case when surfaceType = 'Bridge' then true end"
+      changed_on: (epoch_ms(alphaModifiedDate) + interval 13 hour)::date      # of the record
+
+flags:
+  straight_line: s <> e
+  place_doubtful: ST_Distance_Sphere(s, e) > 1.2 * metres + 50        # the ends are farther apart than the road is long
+
+areas: {NZ: }
+
+expected:                                 # counted in the publisher's pages without going through `read`
+  road_attributes:
+    rows: >-
+      select count(*) filter (coalesce(nullif(p->>'surfaceType', 'Bridge'), nullif((p->>'width')::double, 0)::varchar) is not null) from (select unnest(features)->'properties' as p from read_json('{dir}/carriageways.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000))
+    values:
+      surface: >-
+        select count(nullif(p->>'surfaceType', 'Bridge')) from (select unnest(features)->'properties' as p from read_json('{dir}/carriageways.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000))
+      carriageway_width_m: >-
+        select count(nullif((p->>'width')::double, 0)) from (select unnest(features)->'properties' as p from read_json('{dir}/carriageways.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000))
+
+sample:
+  against: the live service, asked for New Zealand's own grid instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    live:
+      key: source_record_id
+      url: https://services.arcgis.com/CXBb7LAjgIIdcsPt/arcgis/rest/services/National_Road_Centreline_Road_Controlling_Authority_data/FeatureServer/0/query
+      params: {where: "ID in ({ids})", outFields: "ID,surfaceType,width", outSR: 2193, f: geojson}
+  sql: >-
+    select f->'properties'->>'ID', concat_ws('; ', 'surface=' || nullif(f->'properties'->>'surfaceType', 'Bridge'), 'carriageway_width=' || nullif((f->'properties'->>'width')::double, 0)),
+    ST_Transform(ST_GeomFromGeoJSON(json_object('type', 'LineString', 'coordinates', f->'geometry'->'coordinates')), 'EPSG:2193', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}))

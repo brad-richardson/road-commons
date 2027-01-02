@@ -1,0 +1,66 @@
+# New Caledonia, the whole road network. Specification (Spec_contenu_BDROUTE_v2.pdf, page 13): VMA is "Vitesse réelle validée après contrôle sur
+# le terrain", VS is "Vitesse théorique calculé en fonction du Seg_Type", a value by kind of road. Tracks (P), footpaths (SP), fords (G),
+# footbridges (PA) and cycle paths (PC) stay out unless their limit was checked.
+id: nc_bdroute
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    segments:
+      url: https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Nom_ReseauRoutier/FeatureServer/6
+      where: seg_vitesse_qual = 'VMA' or seg_type not in ('P', 'SP', 'G', 'PA', 'PC')
+      columns: objectid,seg_type,seg_revetement,seg_sens_circulation,seg_nb_voie,seg_origine,seg_vitesse_max,seg_vitesse_qual,seg_fonction,seg_guid,seg_largeur,seg_largeur_qual,last_edited_date
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/d3915082450a4405bb30dda99e19bc61?f=json", says: ['licence-ouverte-open-licence']}
+  portal.html: {url: "https://data.gouv.nc/explore/dataset/reseau-routier-bdroute-nc/information/", says: ['license&quot;: &quot;Licence Ouverte v2.0&quot;']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"objectid":"BIGINT","seg_type":"VARCHAR","seg_revetement":"VARCHAR","seg_sens_circulation":"VARCHAR","seg_nb_voie":"INTEGER",
+  "seg_origine":"VARCHAR","seg_vitesse_max":"INTEGER","seg_vitesse_qual":"VARCHAR","seg_fonction":"VARCHAR","seg_guid":"VARCHAR","seg_largeur":"INTEGER","seg_largeur_qual":"VARCHAR","last_edited_date":"BIGINT"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/segments.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: objectid::varchar
+  direction: "case seg_sens_circulation when 'D' then 'both' when 'SV' then 'forward' when 'SO' then 'backward' else 'unknown' end"
+  road_type: "case when seg_type = 'B' then 'ramp' when seg_sens_circulation = 'D' then 'two_way' when seg_sens_circulation in ('SV', 'SO') then 'one_way' end"
+  functional_class_original: seg_type
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  limit_kind: "case seg_vitesse_qual when 'VMA' then 'checked in the field' else 'by kind of road' end"
+  segment_guid: seg_guid
+  paved: "case seg_revetement when 'R' then true when 'NR' then false end"
+  origin: seg_origine
+
+flags:
+  suspected_class_default: seg_vitesse_qual = 'VS'
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: seg_vitesse_max::varchar
+    basis: "if(seg_vitesse_qual = 'VMA', 'posted', 'estimated')"
+    valid_range: [5, 110]
+
+areas: {NC: }
+
+expected:
+  speed_limits: {rows: select 4600 + 78455}    # on 2026-12-22: checked limits of any kind of way, and the others of roads for cars
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Nom_ReseauRoutier/FeatureServer/6/query
+      params: {where: "objectid in ({ids})", outFields: "objectid,seg_vitesse_max", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'objectid', f->'properties'->>'seg_vitesse_max', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

@@ -1,0 +1,57 @@
+# Lithuania, average annual daily traffic (VMPEI) of 2025 on every section of the state roads, from the public folder that the national open data record names.
+id: lt_vialietuva_vmpei_pub
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    traffic: {url: "https://gis.ktvis.lt/arcgis/rest/services/PUB/PUB_KELIO_PARAMETRAI/MapServer/10"}
+
+licence_evidence:                         # the national portal answered HTTP 500 on 22 December 2026, so its page is read in the Internet Archive
+  data_gov_lt_1254.html: {url: "https://web.archive.org/web/20250523150935/https://data.gov.lt/datasets/1254/", says: ['Creative Commons Attribution 4.0', 'Via Lietuva', 'gis.ktvis.lt/arcgis/rest/services/PUB']}
+
+read: >-
+  select unnest(f.properties), ST_GeomFromGeoJSON(f.geometry) as line from (select unnest(features) as f from read_json('{dir}/traffic.*.json.gz', maximum_object_size=100000000))
+
+columns:
+  source_record_id: objectid
+  road_ref: kelionr
+  route_id: kelionr
+  route_from: pradziakm                   # km from the start of the road
+  route_to: pabaigakm
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  length_source_m: (pabaigakm - pradziakm) * 1000
+  year: "regexp_extract(matavo, '^(\\d{4}) m\\.', 1)"          # "2025 m. vidutinis metinis paros eismo intensyvumas ruože"
+  geometry: line
+
+extra:
+  count_year: matavimometai               # "Metai, kurių duomenys panaudoti": the year whose data are used
+  station_km: postovieta
+
+tables:
+  traffic:
+    where: eismointensyvumasruoze > 0
+    unit: vehicles/day
+    value: eismointensyvumasruoze::varchar
+    basis: "case when matavimometai is null then 'unknown' else 'counted' end"        # at a post in the section, maybe in an earlier year
+    valid_range: [1, 200000]
+    extra:
+      aadt_heavy: vmpei_sunk
+      aadt_light: vmpei_lengv
+      aadt_cars: lautomob
+      aadt_vans: lengv_sun_minbus
+      aadt_buses: autob
+
+areas: {LT: }
+
+expected:                                 # the server's own count of `eismointensyvumasruoze > 0` on 2026-12-22
+  traffic: {rows: select 4321}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://gis.ktvis.lt/arcgis/rest/services/PUB/PUB_KELIO_PARAMETRAI/MapServer/10/query", params: {where: "objectid in ({ids})", outFields: "*", outSR: 4326, f: geojson}}
+  sql: >-
+    select f.properties.objectid::varchar, f.properties.eismointensyvumasruoze::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

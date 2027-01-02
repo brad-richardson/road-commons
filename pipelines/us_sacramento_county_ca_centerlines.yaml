@@ -1,0 +1,61 @@
+# Sacramento County, California, with its cities: the limit on the county's street centre lines, field SAFETY_LIM. The county does not say what the field is, so the basis is unknown, but it was tested: on the 468 km for which the county has a
+# table of posted limits (us_sacramento_county_ca_posted_limits) it has the same number on 97% of the km. That test holds for arterials and collectors; there are next to no local streets, no freeways and no streets of the cities in it.
+# Next to HPMS 2025 the arterials have the same limit on 81% of the km outside the cities and on 66% inside them, so inside the cities the field is less sure.
+# Left out: freeways (the same as HPMS on only 56 to 74% of the km, and HPMS has them), ramps (30 mph on 88% of them, a value by class), and alleys, foot and bicycle ways, turnouts and trails, which have a value by class (5 or 15 mph).
+# `one_value` marks the most common limit of a road class when it stands on at least 90% of its km: 25 on local streets, the general limit, and on frontage roads.
+id: us_sacramento_county_ca_centerlines
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Centerlines/FeatureServer/0
+
+licence_evidence:
+  centerlines.json: {url: "https://www.arcgis.com/sharing/rest/content/items/4a89ce207dc94682bbbfd61f86137dd8?f=json", says: ['Creative Commons Public Domain Dedication License', 'County of Sacramento and Regional Partners']}
+
+read: >-
+  with roads as (select p, p->>'CLASS' as class, (p->>'SAFETY_LIM')::int as mph, ST_GeomFromGeoJSON(g) as line, ST_Length_Spheroid(line) as m from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where (g->'coordinates'->0) is not null),
+  used as (select * from roads where class in ('A', 'C', 'LOCAL', 'FRONT') and mph > 0)
+  select *, sum(m) over (partition by class, mph) >= 0.9 * sum(m) over (partition by class) as one_value from used
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  county: "'Sacramento County'"
+  road_name: nullif(trim(p->>'FULLSTREET'), '')
+  route_id: p->>'UNIQUE_ID'
+  direction: "case p->>'ONEWAY' when 'B' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  road_type: "case when p->>'ONEWAY' = 'B' then 'two_way' when p->>'ONEWAY' in ('FT', 'TF') then 'one_way' end"
+  functional_class_original: class        # A arterial, C collector, FRONT frontage road
+  geometry: line
+
+extra:
+  city_left: nullif(p->>'CITYLEFT', '')
+  city_right: nullif(p->>'CITYRIGHT', '')
+  private: p->>'PRIVATE' = 'Y'
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: mph::varchar
+    basis: "'unknown'"
+    valid_range: [5, 65]
+
+areas: {US-CA: }
+
+expected:                                 # counted in Python in the publisher's pages
+  speed_limits: {rows: select 68569}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines: {key: source_record_id, url: "https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Centerlines/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SAFETY_LIM", outSR: 3857, f: geojson}}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'SAFETY_LIM', ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326') from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000))

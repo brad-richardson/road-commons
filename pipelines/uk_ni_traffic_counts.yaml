@@ -1,0 +1,60 @@
+# Northern Ireland: yearly mean of the traffic at the permanent counters of the Department for Infrastructure, 2023. Terms: the publisher's glossary
+# (glossary-of-traffic-counter-terms-classification-scheme-details.pdf on the dataset page). Of 99 sites 67 have a value for 2023; the others say "No Data".
+id: uk_ni_traffic_counts
+extensions: [encodings]
+
+fetch:
+  method: file
+  files:
+    summary_2023.csv: https://admin.opendatani.gov.uk/dataset/be060ba2-19b1-426c-9736-94897e290bb4/resource/8ab1cb75-1e79-417e-9646-530aeaef8ebc/download/northern-ireland-traffic-count-data-2023-summary.csv
+    sites_2023.ods: https://admin.opendatani.gov.uk/dataset/be060ba2-19b1-426c-9736-94897e290bb4/resource/cae26846-213f-4f9f-b002-4c15286c0fd1/download/2023-northern-ireland-traffic-count-data-in-ods-format.ods
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://admin.opendatani.gov.uk/dataset/northern-ireland-traffic-count-data", says: ['UK Open Government Licence (OGL)', 'permanent counter sites across Northern Ireland']}
+
+# Thousands have a comma, "-" is no value, and empty rows follow the last site. "Channel" is the publisher's word for a direction of flow.
+read: >-
+  select *, ST_Transform(ST_Point(Easting::double, Northing::double), 'EPSG:29903', 'EPSG:4326') as point
+  from read_csv('{dir}/summary_2023.csv', header=true, all_varchar=true, encoding='CP1252', nullstr=['', '-', '     -']) where "CP No." is not null
+
+columns:
+  source_record_id: '"CP No."'
+  road_name: Location
+  road_ref: Route
+  direction: "case when \"Channel 2\" is null or \"Channel 2\" like '%Slip' then 'one_way' else 'both' end"
+  road_type: "case when Location like '%slip (%' then 'ramp' end"
+  functional_class_original: left(Route, 1)
+  year: "2023"
+  geometry: point                         # Irish Grid; the publisher does not name it, the values and place names fit
+
+extra:
+  channel_1: '"Channel 1"'
+  channel_2: '"Channel 2"'
+  counted_on: '"2023 Available Data"'     # the days of 2023 the counter has data for
+
+tables:
+  traffic:
+    where: '"24 Hour AADT (7 day flow)" is not null'
+    unit: vehicles/day                    # both channels, seven days a week
+    value: '"24 Hour AADT (7 day flow)"'
+    value_sql: replace("24 Hour AADT (7 day flow)", ',', '')
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      heavy_vehicles_pct: '"% HGV (7 day flow)"::double'       # lorries, buses and coaches
+      weekday_traffic: replace("24 Hour AADT (5 day flow)", ',', '')::double      # Monday to Friday
+    flags:
+      # the publisher's other file, sites_2023.ods, puts these sites 1.1 to 5.1 km away from the place given here
+      place_doubtful: "\"CP No.\" in ('122', '132', '135', '205', '376', '419')"
+
+areas: {GB-NIR: }
+
+expected:                                 # counted with Python's csv module
+  traffic: {rows: select 67}
+
+sample:                                   # the workbook's own copy of the table
+  against: the publisher's workbook of the same year
+  max_offset_m: 0.5
+  sql: >-
+    select Field1, format('{:,}', try_cast(Field11 as int)), ST_Transform(ST_Point(try_cast(Field7 as double), try_cast(Field8 as double)), 'EPSG:29903', 'EPSG:4326')
+    from ST_Read('{dir}/sites_2023.ods', layer='Mastersheet') where Field1 in ({ids})

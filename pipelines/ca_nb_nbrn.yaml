@@ -1,0 +1,74 @@
+# New Brunswick, the province's road network with a limit and, unlike the federal file made from it (ca_statcan_nrn), the source of each limit.
+id: ca_nb_nbrn
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://geonb.snb.ca/arcgis/rest/services/GeoNB_Basemap_NBRN/MapServer/1
+      columns: OBJECTID,NID,Road_Segment_ID,Number_Of_Lanes,Route_Name_English_1,Route_Number_1,Speed_Restrictions_Left,Speed_Restrictions_Right,Speed_Restrictions_Both,Speed_Source,Func_Road_Class,Paved_Status,Struc_Type,Dir_of_Traffic_Flow,Close_Period,Formatted_Street_Name,Right_Place_Name,Left_Place_Name,Right_County,Left_County
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/b70eaac05659415a801b476b237f9989?f=json", says: ['GeoNB Open Data Licence', 'geonb-odl_en.pdf']}
+  licence.pdf: {url: "https://geonb.snb.ca/documents/license/geonb-odl_en.pdf"}
+
+# -1 is no value. Two lines have a limit per side instead of one for both; they get a row for each direction (the right side runs with the line).
+read: >-
+  select *, unnest(case when Speed_Restrictions_Both > 0 then [{'kmh': Speed_Restrictions_Both, 'side': null}] when Speed_Restrictions_Right > 0 or Speed_Restrictions_Left > 0
+  then [{'kmh': nullif(greatest(Speed_Restrictions_Right, 0), 0), 'side': 'forward'}, {'kmh': nullif(greatest(Speed_Restrictions_Left, 0), 0), 'side': 'backward'}] else [] end, recursive := true) from (
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","NID":"VARCHAR","Road_Segment_ID":"BIGINT","Number_Of_Lanes":"INTEGER","Route_Name_English_1":"VARCHAR","Route_Number_1":"VARCHAR",
+  "Speed_Restrictions_Left":"INTEGER","Speed_Restrictions_Right":"INTEGER","Speed_Restrictions_Both":"INTEGER","Speed_Source":"VARCHAR","Func_Road_Class":"VARCHAR","Paved_Status":"VARCHAR",
+  "Struc_Type":"VARCHAR","Dir_of_Traffic_Flow":"VARCHAR","Close_Period":"VARCHAR","Formatted_Street_Name":"VARCHAR","Right_Place_Name":"VARCHAR","Left_Place_Name":"VARCHAR",
+  "Right_County":"VARCHAR","Left_County":"VARCHAR"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+columns:
+  source_record_id: concat_ws(':', OBJECTID, side)
+  county: nullif(coalesce(Right_County, Left_County), 'Unknown')
+  road_name: coalesce(nullif(trim(Formatted_Street_Name), ''), nullif(Route_Name_English_1, 'None'))
+  road_ref: "'NB-' || nullif(nullif(trim(Route_Number_1), ''), 'None')"
+  route_id: NID                           # not the id of the federal road network
+  direction: "case when side is not null then side else case Dir_of_Traffic_Flow when 'Both Directions' then 'both' when 'Same Direction' then 'forward' when 'Opposite Direction' then 'backward' else 'unknown' end end"
+  road_type: "case when Func_Road_Class = 'Ramp' then 'ramp' when Dir_of_Traffic_Flow = 'Both Directions' then 'two_way' when Dir_of_Traffic_Flow in ('Same Direction', 'Opposite Direction') then 'one_way' end"
+  functional_class_original: Func_Road_Class
+  year: "null"                            # the publisher names none: edited continuously; the data has no dates
+  geometry: line
+
+extra:
+  limit_source: lower(Speed_Source)
+  segment_id: Road_Segment_ID
+  lanes: nullif(greatest(Number_Of_Lanes, 0), 0)
+  pavement: nullif(lower(Paved_Status), 'unknown')
+  structure: nullif(lower(Struc_Type), 'unknown')
+  closed_period: nullif(nullif(Close_Period, 'None'), 'Unknown')
+  place: nullif(coalesce(Right_Place_Name, Left_Place_Name), 'Unknown')
+
+tables:
+  speed_limits:
+    where: kmh is not null
+    unit: km/h
+    value: kmh::varchar
+    # The ministry's sign data is the only source that says a sign was read. What "Observed" (50 on 77% of its lines), "Other" and "Derived" mean is not written down.
+    basis: "case when Speed_Source in ('NBDTI Sign Data', 'Municipal By-Law') then 'posted' else 'unknown' end"
+    valid_range: [5, 110]
+
+areas: {CA-NB: }
+
+expected:                                 # the server's counts on 2026-12-22: 40,245 lines with a limit for both sides and 2 with one per side
+  speed_limits: {rows: select 40245 + 2 * 2}
+
+sample:                                   # without the two lines with a limit per side
+  where: "source_record_id not like '%:%'"
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true                          # the server leaves out a point here and there, depending on the projection asked for
+  requests:
+    lines:
+      key: source_record_id
+      url: https://geonb.snb.ca/arcgis/rest/services/GeoNB_Basemap_NBRN/MapServer/1/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,Speed_Restrictions_Both", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'Speed_Restrictions_Both',
+    ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326') from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

@@ -1,0 +1,60 @@
+# Japan, Sapporo: the recognized city roads (市道) and prefectural roads (道道) of the city with the smallest and the largest width of each section, September 2025 (札幌市認定路線網図). National roads are not in the map.
+#
+# The record says of 幅員: "当該区間における最大・最小幅員です" (the largest and smallest width in the section); the city's page on its road ledger calls them the widths in the public notice of the road, and sends people who need the width at one
+# place to the ledger. So it is the width of the road as a whole, not of the carriageway; whether sidewalks count is not said.
+# It is most likely the width of the road's land, which the city does not say, so the column is width_unspecified_m: where the city says 8.0 m (62% of the km with one width), the survey office's map (jp_mlit_n13_roads) has a roadway of 3 to 5.5 m on 99% of the km.
+# Both stand in `extra` as width_from_m and width_to_m, as in jp_atsugi_city_roads; `width_unspecified_m` has a number only where they are the same (three rows in four). A smallest width of 0 is no width and is left empty there.
+#
+# Left out: 42 rows without any width, 22 that are not open yet (未供用), 12 without a line, and roads whose name says that they are for walking or cycling (歩道, 歩行者, 自転車, 緑道); the map has no field for that, so some may be left in. The names can only be read after `read`, so these rows go as rows without a value.
+# A route in pieces has a row for each piece, all with the widths of the route; the last number of the id counts them in the order of the file.
+id: jp_sapporo_city_roads
+
+fetch:
+  method: file
+  files:
+    roads.zip: https://ckan.pf-sapporo.jp/dataset/adc9a088-5f4b-47c8-ae98-136d9555d642/resource/7baa220e-f0e0-4a80-a39d-dd6119e3394c/download/sapporoauthorizedroad202509.zip
+    roads_2023.zip: https://ckan.pf-sapporo.jp/dataset/adc9a088-5f4b-47c8-ae98-136d9555d642/resource/676a4beb-2f62-4fb2-8dc1-85870320e8cd/download/sapporoauthorizedroad202311.zip      # the edition before, only to compare with
+
+licence_evidence:
+  dataset.html: {url: "https://ckan.pf-sapporo.jp/dataset/sapporo_authorized_road", says: ['https://creativecommons.org/licenses/by/4.0/deed.ja', 'クリエイティブ・コモンズ 表示 4.0 国際', '当該区間における最大・最小幅員です']}
+  terms.html: {url: "https://data.pf-sapporo.jp/tos/", says: ['各コンテンツにあらかじめ指定するパブリックライセンス']}
+
+converter: rst.recode
+recode: {encoding: cp932, columns: [name, state]}
+
+read: >-
+  select *, concat_ws('-', class, ward, number, row_number() over (partition by class, ward, number order by fid)) as piece, ST_Transform(geom, 'EPSG:2454', 'EPSG:4326') as line
+  from ST_Read('{in:roads.zip:*.shp}', open_options=['ENCODING=ISO-8859-1']) as map(fid, class, ward, number, name, low, high, state, geom) where geom is not null and high > 0
+
+columns:
+  source_record_id: piece
+  road_name: nullif(name, '')
+  route_id: concat_ws('-', class, ward, number)
+  direction: "'unknown'"
+  functional_class: "case class when '2' then 'prefectural' when '3' then 'municipal' end"
+  functional_class_original: class
+  year: "2025"                           # "令和7年（2025年）9月16日時点" (as of 16 September 2025): the page of the data set
+  geometry: line
+
+tables:
+  road_attributes:
+    also: [width_from_m, width_to_m]
+    attributes:
+      width_unspecified_m: {value: "case when low = high and state <> '未供用' and not regexp_matches(name, '歩道|歩行者|自転車|緑道') then low end", unit: m, valid_range: [0.5, 100]}
+    extra:
+      width_from_m: "case when state <> '未供用' and not regexp_matches(name, '歩道|歩行者|自転車|緑道') then nullif(low, 0) end"
+      width_to_m: "case when state <> '未供用' and not regexp_matches(name, '歩道|歩行者|自転車|緑道') then high end"
+      ward: "case ward when '10' then '中央区' when '20' then '北区' when '30' then '東区' when '40' then '白石区' when '45' then '厚別区' when '50' then '豊平区' when '55' then '清田区' when '60' then '南区' when '70' then '西区' when '75' then '手稲区' end"
+
+areas: {JP-01: }
+
+expected:                                 # counted in the shapefile's own bytes with Python's struct, without DuckDB and GDAL
+  road_attributes: {rows: select 21832, values: {width_unspecified_m: select 16805}}
+
+sample:
+  against: the city's edition of November 2023
+  max_offset_m: 1
+  by_shape: true
+  sql: >-
+    select concat_ws('-', class, ward, number, row_number() over (partition by class, ward, number order by fid)) as piece, concat_ws('; ', 'width_unspecified=' || case when low = high then low end), ST_Transform(geom, 'EPSG:2454', 'EPSG:4326')
+    from ST_Read('{in:roads_2023.zip:*.shp}', open_options=['ENCODING=ISO-8859-1']) as map(fid, class, ward, number, name, low, high, state, geom) qualify piece in ({ids})

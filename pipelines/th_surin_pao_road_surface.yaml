@@ -1,0 +1,69 @@
+# Thailand, province of Surin: surface of the 173 roads (952.931 km) of the Provincial Administrative Organization, by section, for the budget year BE 2566 (2023). No lines: the road's code, its two ends in words and the km post of each section.
+# A row gives the km of gravel, asphalt and concrete, and in every row only one of them is not zero, so each section has one surface.
+#
+# THE CODES OF THE FILE ARE WRONG ON 78 ROWS. A spreadsheet's fill handle counted on: the sections of one road (0+000, 5+170, …) have the codes สร.ถ.10120, 10121, …, which belong to other roads, and once the village number in the name counts on too
+# (ม.6, ม.7, …). A section that does not begin at 0+000 and has the name of the row before it, apart from a number at the end, therefore gets the code of the row where its road begins; the file's own code stays in `extra` (code_in_file, `road_code_corrected`).
+# With that there are 173 roads with 173 codes, the number that the publisher gives. One row without any km (at 10+420) is left out. The publisher's .xls has the same table; DuckDB cannot read it.
+id: th_surin_pao_road_surface
+geometry: none
+
+fetch:
+  method: file
+  files:
+    roads.csv: https://surin.gdcatalog.go.th/dataset/a51de2d0-9e3a-4524-a564-e4bb429eaeae/resource/7948aab2-3a05-4621-8c87-64c7fe89c88b/download/os0252.csv
+    roads.xls: https://surin.gdcatalog.go.th/dataset/a51de2d0-9e3a-4524-a564-e4bb429eaeae/resource/0554e07f-9811-4a40-a027-288fbe9997d6/download/obj.xls      # the publisher's other format, only to compare with
+
+licence_evidence:
+  dataset.html: {url: "https://surin.gdcatalog.go.th/dataset/dataset_51_21", says: ['Open Data Common', 'ระยะทางที่อยู่ในความรับผิดชอบของ อบจ.']}
+  standard_1_2566.pdf: {url: "https://standard.dga.or.th/wp-content/uploads/2023/11/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8-%E0%B8%A1%E0%B8%AA%E0%B8%9E%E0%B8%A3.-1-2566.pdf", sha256: d318234c2bdba5faa3b0c0f6369463b82ef8043fac3d0dc5693a7dbd542bf0d7}   # printed p. 25-26: what G0 Open Data Common allows
+
+read: >-
+  with r as (select *, row_number() over () as n from read_csv('{dir}/roads.csv', header=true, all_varchar=true, parallel=false, names=['year_be', 'code', 'name', 'subdistricts', 'district', 'post', 'g', 'a', 'c', 'km'])),
+  s as (select *, replace(code, ' ', '') as own_code, regexp_replace(regexp_replace(name, '\s+', '', 'g'), '(ม\.)?\d+$', '') as plain, split_part(post, '+', 1)::int + split_part(post, '+', 2)::int / 1000 as from_km from r where year_be is not null),
+  t as (select *, from_km > 0 and coalesce(plain = lag(plain) over (order by n), false) as goes_on from s),
+  u as (select *, max(n) filter (not goes_on) over (order by n) as first_row from t)
+  select u.* exclude (g, a, c, km, name), u.g::double as gravel, u.a::double as asphalt, u.c::double as concrete, u.km::double as km, trim(b.name) as name, b.own_code as road_code from u join s b on b.n = u.first_row
+
+columns:
+  source_record_id: concat_ws(':', road_code, post)
+  road_name: name
+  road_ref: road_code
+  route_id: road_code
+  route_from: from_km
+  route_to: round(from_km + km, 3)
+  county: "'สุรินทร์'"
+  direction: "'unknown'"
+  functional_class: "'local'"
+  length_source_m: round(km * 1000)
+  year: "'2023'"
+
+tables:
+  road_attributes:
+    where: km > 0
+    attributes:
+      surface:
+        value: case when asphalt > 0 then 'ลาดยาง' when concrete > 0 then 'คอนกรีต' when gravel > 0 then 'ลูกรัง' end
+        codes: {ลาดยาง: asphalt, คอนกรีต: concrete, ลูกรัง: gravel}    # a bituminous cover of any kind; concrete; laterite gravel
+    extra:
+      districts: district
+      subdistricts: subdistricts
+      code_in_file: nullif(own_code, road_code)
+
+flags:
+  geometry_missing: "true"
+  road_code_corrected: own_code <> road_code
+
+areas: {TH: }
+
+expected:                                 # counted in the file with Python's csv
+  road_attributes: {rows: select 250, values: {surface: select 250}}
+
+sample:
+  against: the same file cut with a pattern as text (the publisher's other format is an old .xls)
+  sql: >-
+    with l as (select l, row_number() over () as n from read_csv('{dir}/roads.csv', skip=1, header=false, auto_detect=false, delim='\x01', quote='', escape='', parallel=false, columns={'l': 'VARCHAR'})),
+    p as (select n, regexp_extract(l, '^2566,([^,]*),', 1) as code, regexp_extract(l, ',(\d+\+\d{3}),([\d.]*),([\d.]*),([\d.]*),([\d.]*)\s*$', ['post', 'g', 'a', 'c', 'km']) as r from l)
+    select id, 'surface=' || case when r.a::double > 0 then 'ลาดยาง' when r.c::double > 0 then 'คอนกรีต' else 'ลูกรัง' end, null::geometry
+    from (select unnest([{ids}]) as id) join p on r.post = split_part(id, ':', 2) and r.km::double > 0
+    where (select max(q.n) from p q where q.n <= p.n and replace(q.code, ' ', '') = split_part(id, ':', 1)) is not null
+    qualify row_number() over (partition by id order by p.n - (select max(q.n) from p q where q.n <= p.n and replace(q.code, ' ', '') = split_part(id, ':', 1) and (q.r.post = '0+000' or q.n = p.n))) = 1

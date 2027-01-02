@@ -1,0 +1,51 @@
+# Gard, mean daily traffic of the year (TMJA) at 194 count sites on the département's roads, the newest count of each site; the file has the years 2021 to 2025.
+id: fr_gard_trafics
+
+# data.gouv.fr's own exports, linked in its record: of the publisher's csv, and of its GeoJSON as map tiles. The files themselves are on static.data.gouv.fr, whose robots.txt closes them to scripts.
+fetch:
+  method: file
+  files:
+    counts.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/69584212-8ff0-40d3-b82d-2d5d2890bff7.parquet
+    second.pmtiles: https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/0b2002a8-ea24-4f90-8ce1-8a16cf06527c.pmtiles
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/698c9659cd1bc7f482b9e0bd/", says: ["\"license\": \"lov2\"", "69584212-8ff0-40d3-b82d-2d5d2890bff7", "0b2002a8-ea24-4f90-8ce1-8a16cf06527c"]}
+  publisher_page.html: {url: "https://www.data.gouv.fr/datasets/les-trafics-moyens-journaliers-annuels-mesures-sur-le-reseau-routier-departemental-du-gard/", says: ["Licence Ouverte"]}
+
+read: >-
+  select *, count(*) over (partition by numero_route, pr_abs) as counts from '{dir}/counts.parquet' qualify row_number() over (partition by numero_route, pr_abs order by annee desc) = 1
+
+columns:
+  source_record_id: id_tmja               # ends with the year
+  road_ref: numero_route
+  direction: "'unknown'"                  # the page does not say whether both ways are together
+  year: annee
+  geometry: ST_Point(longitude, latitude)
+
+extra:
+  place: pr_abs                           # distance mark + metres
+  municipality: communes
+  count_method: "case type_comptage when 'Permanent' then 'permanent counter' when 'Tournant' then 'temporary counter, in turn: four times one week' end"
+  counts_at_this_site: counts
+
+tables:
+  traffic:
+    where: tmja_tous_vehicules > 0
+    unit: vehicles/day
+    value: tmja_tous_vehicules::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      heavy_vehicles_per_day: tmja_poids_lourds
+      heavy_share_pct: pourcentage_tmja_poids_lourds
+
+areas: {FR-30: }
+
+expected:
+  traffic: {rows: "select count(distinct (numero_route, pr_abs)) from ST_Read('{dir}/second.pmtiles')"}
+
+sample:                                   # the tiles round the places by over 100 m, but have the coordinates as fields too
+  against: the map tiles made from the publisher's GeoJSON file
+  max_offset_m: 0.1
+  sql: >-
+    select id_tmja, any_value(tmja_tous_vehicules)::varchar, any_value(ST_Point(longitude, latitude)) from ST_Read('{dir}/second.pmtiles') where id_tmja in ({ids}) group by 1

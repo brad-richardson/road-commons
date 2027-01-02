@@ -1,0 +1,67 @@
+# Kamloops, British Columbia, every street with a limit, public and private.
+id: ca_bc_kamloops_streets
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    rows:
+      url: https://maps.kamloops.ca/arcgis/rest/services/OpenData/OpenDataPlanimetric/MapServer/28
+      where: SPEEDLIMIT > 0
+      columns: OBJECTID,FACILITYID,STREETNAME,TRAFFICDIRECTION,CLASSIFICATION,RESPONSIBLEORG,LANECOUNT,ASSETSTATUS,SPEEDLIMIT,SURFACEMATERIAL,TRUCKUSE,Shape_Length
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/32ca8d59c4634899be3ae0e10e5abdec?f=json", says: ['distribute or otherwise use the Information in any medium, mode or format for any lawful purpose']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "FACILITYID":"VARCHAR", "STREETNAME":"VARCHAR", "TRAFFICDIRECTION":"VARCHAR", "CLASSIFICATION":"VARCHAR", "RESPONSIBLEORG":"VARCHAR", "LANECOUNT":"INTEGER", "ASSETSTATUS":"VARCHAR", "SPEEDLIMIT":"INTEGER", "SURFACEMATERIAL":"VARCHAR", "TRUCKUSE":"VARCHAR", "Shape_Length":"DOUBLE"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(STREETNAME), '')
+  route_id: FACILITYID
+  direction: case TRAFFICDIRECTION when '2 WAY' then 'both' when '1 WAY' then 'one_way' else 'unknown' end     # which way is not said
+  road_type: case TRAFFICDIRECTION when '2 WAY' then 'two_way' when '1 WAY' then 'one_way' end
+  functional_class_original: CLASSIFICATION
+  length_source_m: Shape_Length
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  responsible: "case RESPONSIBLEORG when 'CITY' then 'city' when 'PRIVATE' then 'private' when 'TIB' then 'Tk''emlups Indian Band' when 'TNRD' then 'Thompson Nicola Regional District' when 'MOF' then 'Ministry of Forests' when 'MOT' then 'Ministry of Transportation' when 'MOTI' then 'Ministry of Transportation' end"
+  lanes: nullif(LANECOUNT, 0)
+  surface: lower(SURFACEMATERIAL)
+
+flags:
+  # 50 is the general limit in British Columbia's towns; the city does not say where it is signed
+  suspected_class_default: SPEEDLIMIT = 50 and CLASSIFICATION in ('LOCAL', 'MINOR LOCAL', 'RURAL', 'MINOR COLLECTOR', 'MAJOR COLLECTOR', 'HILLSIDE COLLECTOR')
+  # 15, 20 and 25 on gravel roads, lanes and private roads, 110 km of them of the province: more likely a safe or usual speed than a signed limit
+  low_value_unexplained: SPEEDLIMIT < 30
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: SPEEDLIMIT::varchar
+    basis: "'unknown'"                     # the city does not say where its limits come from
+    valid_range: [15, 120]
+
+areas: {CA-BC: }
+
+expected:                                 # the server's counts on 2026-12-22
+  speed_limits: {rows: select 5234}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 1.5                        # the layer has true curves, which the server cuts into other points for each reference system
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://maps.kamloops.ca/arcgis/rest/services/OpenData/OpenDataPlanimetric/MapServer/28/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SPEEDLIMIT", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'SPEEDLIMIT', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

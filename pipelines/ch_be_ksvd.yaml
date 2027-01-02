@@ -1,0 +1,42 @@
+# Canton of Bern, daily traffic on the cantonal roads, a line per even section. The canton measures at points, some all year and some for two weeks, and gives each
+# section the newest measurement. messung is the date that measurement holds for ("Gültigkeitsdatum der Messung"), 2016-02-03 to 2024-06-07.
+# PREPARED for a download by hand: the canton's terms say that whoever obtains the data declares agreement with them, so a person has to decide that. Free use, also
+# commercial, credit required; whoever gets the data from us must be told of the terms. If yes, a person puts ksvd.gpkg.zip into raw/ch_be_ksvd/by_hand/ (2026-12-22).
+id: ch_be_ksvd
+
+fetch:
+  method: file
+  by_hand: https://www.agi.dij.be.ch/de/start/geoportal/geodaten/detail.html?type=geoproduct&code=KSVD
+  files:
+    ksvd.gpkg.zip: "file://$RST_DATA/raw/ch_be_ksvd/by_hand/ksvd*.zip"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.pdf: {url: "https://geofiles.be.ch/internet/geo/geodaten/agi-dv-nutzungsbedingungen-de.pdf", sha256: 06bfc0f252662cd88b2e4b433de623fa920df5ee38d3ec1fee2f395075a226fb}
+  opendata_swiss.html: {url: "https://ckan.opendata.swiss/dataset/kantonsstrassenverkehrsdaten", says: ['https://opendata.swiss/terms-of-use#terms_open', 'ksvd.gpkg.zip']}
+
+read: >-
+  select * exclude geometry, ST_Transform(ST_Force2D(geometry), 'EPSG:2056', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/ksvd.gpkg.zip/KSVD.gpkg', layer = 'geodb.ksvd_ksvdvb_vw')
+
+columns:
+  source_record_id: uuid
+  direction: "'unknown'"                  # number of motor vehicles 0 to 24 h; the publisher does not say of which directions
+  year: year(messung::date)::varchar
+  geometry: line
+
+extra:
+  measurement_valid_from: messung::date::varchar
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: dtv::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    columns:
+      measured_date: messung::date
+    extra:
+      heavy_share_pct: dsv
+      noisy_share_pct: dlv
+
+areas: {CH-BE: }

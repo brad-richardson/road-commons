@@ -1,0 +1,69 @@
+# Netherlands, province of Flevoland: yearly means of 190 counters on the provincial roads, one for each direction at 95 places, 2018 to 2025. Points, no lines.
+# "Weekdag" is every day of the week. The addresses, with their key, are those of the province's record in the national register.
+id: nl_fl_verkeersintensiteiten
+
+fetch:
+  method: file
+  files:
+    volumes.csv: "https://stdlcuropendataprod.blob.core.windows.net/obi/mobiliteit/ndw/verkeersintensiteit_etmaal_weekdag.csv?SIGNED-BY-THE-PUBLISHER"
+    counters.csv: "https://stdlcuropendataprod.blob.core.windows.net/obi/mobiliteit/ndw/telpunten.csv?SIGNED-BY-THE-PUBLISHER"
+
+licence_evidence:                         # the province's record in the national register
+  record.xml: {url: "https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&version=2.0.2&request=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=bbfa291f-805f-419b-87a1-cad342b8ed30", says: ['publicdomain/zero/1.0', 'Geen gebruiksbeperkingen', 'verkeersintensiteit_etmaal_weekdag.csv']}
+
+# Classes of length in m: 0 all, 10 1.85 to 2.4, 20 to 5.6, 30 to 11.5, 40 to 12.2, 50 longer
+read: >-
+  with v as (select * from read_csv('{dir}/volumes.csv', header=true)),
+  y as (select id_meetlocatie as counter, jaar, max(etmaalintensiteit) filter (where lengteklasse = 0) as total, max(etmaalintensiteit) filter (where lengteklasse = 30) as medium,
+    sum(etmaalintensiteit) filter (where lengteklasse in (40, 50)) as long from v group by all),
+  newest as (select *, max(total) filter (where jaar = 2024) over (partition by counter) as total_2024, max(total) filter (where jaar = 2019) over (partition by counter) as total_2019
+    from y qualify row_number() over (partition by counter order by jaar desc) = 1)
+  select newest.*, c.*, ST_Point(replace(c.x, ',', '.')::double, replace(c.y, ',', '.')::double) as place
+  from newest join read_csv('{dir}/counters.csv', delim=';', header=true, all_varchar=true, quote='', null_padding=true, strict_mode=false) c on c.dgl_loc = newest.counter
+
+columns:
+  source_record_id: counter
+  road_name: nullif(trim(straatnaam), '')
+  road_ref: nullif(trim(weg), '')
+  route_id: nullif(trim(weg), '')
+  direction: "'one_way'"
+  functional_class: "'provincial_road'"
+  year: jaar::varchar
+  geometry: place
+
+tables:
+  traffic:
+    where: total > 0
+    unit: vehicles/day
+    value: round(total)::int::varchar
+    basis: "'counted'"                    # by the hour, all year; hours with large works and outliers are taken out
+    valid_range: [1, 100000]
+    extra:
+      place: naam                         # road, from where to where, km
+      bearing: meetricht::int             # degrees, the way the traffic goes
+      place_number: tellocatie            # the two directions of a place have the same
+      aadt_5_6_to_11_5_m: round(medium)::int
+      aadt_over_11_5_m: round(long)::int
+      aadt_2024: case when jaar > 2024 then round(total_2024)::int end
+      aadt_2019: case when jaar > 2019 then round(total_2019)::int end
+
+areas: {NL: }
+
+expected:                                 # counters that are in both files, found with text functions only
+  traffic:
+    rows: >-
+      with v as (select distinct split_part(l, ',', 1) as c from (select unnest(string_split(content, chr(10))) as l from read_text('{dir}/volumes.csv')) where split_part(l, ',', 2) = '0'),
+      t as (select distinct split_part(l, ';', 3) as c from (select unnest(string_split(content, chr(10))) as l from read_text('{dir}/counters.csv')))
+      select count(*) from v join t using (c)
+
+sample:
+  against: the publisher's files, downloaded again and read as text
+  max_offset_m: 0.5
+  requests:
+    v: {url: "https://stdlcuropendataprod.blob.core.windows.net/obi/mobiliteit/ndw/verkeersintensiteit_etmaal_weekdag.csv", params: {si: obi-opendata, spr: https, sv: "2024-11-04", sr: c, sig: "us7lwU2YwFWSBJvuukSOaaLcZXzwlTwe18rbhzkFCG4="}}
+    t: {url: "https://stdlcuropendataprod.blob.core.windows.net/obi/mobiliteit/ndw/telpunten.csv", params: {si: obi-opendata, spr: https, sv: "2024-11-04", sr: c, sig: "us7lwU2YwFWSBJvuukSOaaLcZXzwlTwe18rbhzkFCG4="}}
+  sql: >-
+    with v as (select string_split(trim(l, chr(13)), ',') as f from (select unnest(string_split(content, chr(10))) as l from read_text('{v}')) where l like '%,0,20%'),
+    t as (select string_split(l, ';') as f from (select unnest(string_split(content, chr(10))) as l from read_text('{t}')))
+    select t.f[3], round(arg_max(v.f[4]::double, v.f[3]::int))::int::varchar, ST_Point(replace(any_value(t.f[9]), ',', '.')::double, replace(any_value(t.f[10]), ',', '.')::double)
+    from t join v on v.f[1] = t.f[3] group by 1

@@ -1,0 +1,58 @@
+# Karlsruhe, limits on the city's main streets, with hours and reasons.
+id: de_ka_geschwindigkeiten
+
+fetch:
+  method: file
+  files:
+    limits.geojson: "https://mobil.trk.de/geoserver/TBA/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=TBA:geschwindigkeiten&outputFormat=application/json"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://transparenz.karlsruhe.de/dataset/geschwindigkeiten", says: ['CC-BY 4.0', 'Straßen mit Geschwindigkeitslimits in Karlsruhe', 'TBA']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom::geometry, 'EPSG:25832', 'EPSG:4326') as line from ST_Read('{dir}/limits.geojson')
+
+columns:
+  source_record_id: id
+  road_name: "case when not regexp_matches(strasse, '^[ABLK] ?\\d') then strasse end"
+  road_ref: "case when regexp_matches(strasse, '^[ABLK] ?\\d') then strasse end"
+  direction: "'unknown'"
+  year: year(stand::date)
+  geometry: line
+
+extra:
+  district: stadtteil
+  reason: nullif(grund, '')
+  note: nullif(bemerkung, '')             # "100 bei Nässe": 100 when wet
+  bicycle_street: geschwindigkeit = '30F'
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(try_cast(regexp_extract(geschwindigkeit, '^(\d+)', 1) as int) not in (30, 50, 100), false)
+
+tables:
+  speed_limits:
+    where: regexp_matches(geschwindigkeit, '^\d')       # "keine": 16 rows of motorway without a limit
+    unit: km/h
+    value: geschwindigkeit
+    value_sql: "regexp_extract(geschwindigkeit, '^(\\d+)', 1)"          # 30T by day, 30N at night, 30F bicycle street
+    # Posted where the city gives the reason of a limit (noise, school, danger, ...) or its hours: somebody ordered it. Otherwise the source does
+    # not say which limits are signed and which are the general ones, so none counts as posted because of its value.
+    basis: "case when nullif(grund, '') is not null or nullif(zeit, '') is not null then 'posted' else 'unknown' end"
+    applies_when: nullif(zeit, '')
+    valid_range: [5, 130]
+    other_limits: true
+
+areas: {DE-BW: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/limits.geojson')) where p->>'geschwindigkeit' <> 'keine'"
+
+sample:
+  against: the same layer as CSV from the same map service
+  max_offset_m: 0.5
+  requests:
+    csv: {url: "https://mobil.trk.de/geoserver/TBA/ows", params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: csv, typeNames: "TBA:geschwindigkeiten"}}
+  sql: >-
+    select id, geschwindigkeit, ST_Transform(ST_GeomFromText(geom), 'EPSG:25832', 'EPSG:4326') from read_csv('{csv}', all_varchar=true, max_line_size=20000000) where id in ({ids})

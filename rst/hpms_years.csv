@@ -1,0 +1,37 @@
+type,state,name,road_class,first_year,second_year,third_year,why
+speed_limits,US-MO,Missouri,all others,2024,none,none,"HPMS 2025 has one value on most routes, such as 35 mph on all of I-70"
+speed_limits,US-ME,Maine,all others,2024,none,none,"the years differ on 22% of the km, and there the state's own posted limits have the 2024 value at 65 of 70 places and the 2025 value at one"
+speed_limits,US-WI,Wisconsin,other_principal_arterial,2024,none,none,HPMS 2025 has 55 mph on 92% of these roads; the state's 911 roads have the 2024 value at 58 places and the 2025 value at 15
+speed_limits,US-WI,Wisconsin,other_freeway_expressway,2024,none,none,"HPMS 2025 has 65 mph on 71% of these roads, 2024 on 47%; the state's 911 roads have the 2024 value at 157 places and the 2025 value at 48"
+speed_limits,US-WI,Wisconsin,all others,2025,2024,,HPMS 2025 leaves some limits empty that 2024 has
+speed_limits,US-SD,South Dakota,all others,2025,2024,,HPMS 2025 leaves most limits empty that 2024 has
+speed_limits,US-AL,Alabama,all others,2025,2024,,HPMS 2025 leaves most limits empty that 2024 has
+speed_limits,US-AR,Arkansas,all others,2025,2024,,HPMS 2025 leaves most limits empty that 2024 has
+speed_limits,US-MI,Michigan,all others,2025,2024,,HPMS 2025 leaves some limits empty that 2024 has
+speed_limits,US-WY,Wyoming,all others,2025,2024,,HPMS 2025 leaves some limits empty that 2024 has
+speed_limits,US-ID,Idaho,all others,2025,2024,,HPMS 2025 leaves some limits empty that 2024 has
+speed_limits,US-AZ,Arizona,all others,2025,2024,2022,HPMS 2025 leaves some limits empty that 2024 has
+speed_limits,US-NC,North Carolina,all others,2025,2022,,"HPMS 2025 and 2024 have limits on the larger roads alone; 2022 has them on nearly all roads of the state, 55 and 35 mph being its general limits"
+speed_limits,US-LA,Louisiana,all others,2025,2022,,HPMS 2025 leaves most limits empty that 2022 has
+speed_limits,US-OK,Oklahoma,all others,2025,2022,,HPMS 2025 leaves most limits empty that 2022 has
+speed_limits,US-WV,West Virginia,all others,2025,2022,,HPMS 2025 leaves some limits empty that 2022 has
+traffic,US-GA,Georgia,all others,2025,2024,,HPMS 2025 leaves nearly all local roads and minor collectors empty that 2024 has
+traffic,US-NY,New York,all others,2025,2024,,HPMS 2025 leaves nearly all local roads and minor collectors empty that 2024 has
+traffic,US-MI,Michigan,all others,2025,2024,,HPMS 2025 leaves all local roads and minor collectors empty that 2024 has
+traffic,US-SD,South Dakota,all others,2025,2024,,HPMS 2025 leaves minor collectors and local roads empty that 2024 has
+traffic,US-MD,Maryland,all others,2025,2024,,HPMS 2025 leaves minor collectors and local roads empty that 2024 has
+traffic,US-IN,Indiana,all others,2025,2024,,HPMS 2025 leaves some minor collectors empty that 2024 has
+road_attributes,US-AR,Arkansas,all others,2025,2024,,HPMS 2025 leaves the surface of most roads empty that 2024 has
+road_attributes,US-AZ,Arizona,all others,2025,2024,2022,"HPMS 2025 leaves most surfaces empty that 2024 has, and 2022 has some more"
+road_attributes,US-ID,Idaho,all others,2025,2024,,HPMS 2025 leaves the lanes of some roads empty that 2024 has
+road_attributes,US-MD,Maryland,all others,2025,2024,,HPMS 2025 leaves most lanes and some surfaces empty that 2024 has
+road_attributes,US-TN,Tennessee,all others,2025,2024,,HPMS 2025 leaves the lanes of some roads empty that 2024 has
+road_attributes,US-WV,West Virginia,all others,2025,2024,,HPMS 2025 leaves most surfaces empty that 2024 has
+road_attributes,US-MI,Michigan,all others,2025,2022,,HPMS 2025 leaves most surfaces empty that 2022 has
+road_attributes,US-ND,North Dakota,all others,2025,2022,,HPMS 2025 leaves some surfaces empty that 2022 has
+road_attributes,US-OK,Oklahoma,all others,2025,2022,,HPMS 2025 leaves most surfaces and lanes empty that 2022 has
+road_attributes,US-GA,Georgia,all others,2025,2016,,"HPMS 2025 leaves most surfaces empty that 2016 has; ten years old, so last"
+road_attributes,US-IL,Illinois,all others,2025,2016,,"HPMS 2025 leaves most surfaces empty that 2016 has; ten years old, so last"
+road_attributes,US-KS,Kansas,all others,2025,2016,,"HPMS 2025 leaves most surfaces empty that 2016 has; ten years old, so last"
+road_attributes,US-NE,Nebraska,all others,2025,2016,,"HPMS 2025 leaves most surfaces empty that 2016 has; ten years old, so last"
+road_attributes,US-NM,New Mexico,all others,2025,2016,,"HPMS 2025 leaves most surfaces and lanes empty that 2016 has; ten years old, so last"

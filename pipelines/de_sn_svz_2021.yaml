@@ -1,0 +1,64 @@
+# Saxony, volumes of the national road traffic count 2021 (SVZ) on motorways, federal and state roads, from the state's road database.
+id: de_sn_svz_2021
+
+fetch:
+  method: file
+  files:
+    DE-SN-SBV-SVZ2021.zip: https://www.list.smwa.sachsen.de/gdi/download/DE-SN-SBV-SVZ2021.zip
+    DE-SN-SBV-Zaehlstellen_2021.zip: https://www.list.smwa.sachsen.de/gdi/download/DE-SN-SBV-Zaehlstellen_2021.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  download_service.xml: {url: "https://www.list.smwa.sachsen.de/gdi/download/opensbv-svz.xml", says: ['Datenlizenz Deutschland - Namensnennung - Version 2.0', 'DE-SN-SBV-SVZ2021.zip']}
+
+# 61 sections, 104.6 km, rest on 25 stations with the remark "Daten aus Historie" (data from the history), which nobody explains. Nine of the stations, 32 sections, 47.6 km, are in the federal file (de_bast_svz_2021) with the
+# same value and a method of counting in 2021 (MZa and MZb by hand, DZ permanent counter): 45401103, 46391105, 46391107, 47401104, 54441101, 55391102, 55444224, 56391106, 56394201. The other 16 are on state and county roads, which that file does not have. As Saxony's own files do not say how these
+# volumes were made, the basis of all 61 is unknown.
+# A count station's volume stands on every section it is valid for.
+read: >-
+  select v.*, z.art as method, z.bemerkung as remark, ST_Transform(v.geom, 'EPSG:25833', 'EPSG:4326') as line
+  from ST_Read('/vsizip/{dir}/DE-SN-SBV-SVZ2021.zip/SVZ2021.shp') v
+  left join ST_Read('/vsizip/{dir}/DE-SN-SBV-Zaehlstellen_2021.zip/zaehlstellen2021.shp') z on z.nummer = v.nummer
+
+columns:
+  source_record_id: cid::int
+  road_ref: replace(strasse, ' ', '')
+  route_id: "concat_ws(':', vnk, nnk)"
+  route_from: vonkm
+  route_to: biskm
+  # Definition of the count program, the national road traffic count (SVZ): "DTV durchschnittliche tägliche Verkehrsstärke aller Tage des Jahres in beiden Fahrtrichtungen [Fz/24 h]"
+  # (BASt, Verkehrstechnik V 326, page 10 of the text, 11 of the file, https://bast.opus.hbz-nrw.de/frontdoor/deliver/index/docId/2352/file/V326.pdf); the same in V 327, page 12 of the file. The state itself does not repeat it.
+  direction: "'both'"
+  functional_class: "case klasse when 'A' then 'autobahn' when 'B' then 'bundesstrasse' when 'S' then 'staatsstrasse' when 'K' then 'kreisstrasse' end"
+  functional_class_original: klasse
+  year: "2021"
+  geometry: line
+
+extra:
+  count_station: nummer
+
+tables:
+  traffic:
+    where: dtv_kfzges > 0
+    unit: vehicles/day
+    value: dtv_kfzges::int::varchar
+    # "Daten aus Historie" (not explained), and a section whose station is not in the station file: not said how
+    basis: "case when remark = 'Daten aus Historie' or method is null then 'unknown' else 'counted' end"
+    valid_range: [1, 500000]
+    extra:
+      aadt_heavy: dtv_sv::int
+      heavy_share_pct: sv_kfz
+      station_remark: remark              # as published
+      count_method: "case when method like 'manuelle%' then 'manual' when method like 'Dauer%' then 'permanent counter' end"
+
+areas: {DE-SN: }
+
+expected:                                 # counted in the .dbf with plain Python
+  traffic: {rows: select 3453}
+
+sample:                                   # the state's map service did not answer on 2026-12-22
+  against: the publisher's file, downloaded again and read again (there is no second copy)
+  url: https://www.list.smwa.sachsen.de/gdi/download/DE-SN-SBV-SVZ2021.zip
+  params: {}
+  max_offset_m: 0.05
+  sql: >-
+    select cid::int::varchar, dtv_kfzges::int::varchar, ST_Transform(geom, 'EPSG:25833', 'EPSG:4326') from ST_Read('/vsizip/{{file}}/SVZ2021.shp') where cid::int::varchar in ({ids})

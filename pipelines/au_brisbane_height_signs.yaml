@@ -1,0 +1,57 @@
+# Brisbane: signed heights at bridges and tunnels of the city (20) and at railway bridges of Queensland Rail in the south-east of Queensland (106).
+# The city's rows are read from its open layer on ArcGIS Online. The railway's are only on data.brisbane.qld.gov.au, whose /api/ and downloads are closed to scripts (robots.txt, read 2026-12-23): rail.json was read on 2026-12-22,
+# before that was known, and is kept with its address and hash: NOT TO BE FETCHED AGAIN by a script.
+id: au_brisbane_height_signs
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  files: {rail.json: "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/road-restrictions-qr/exports/json"}
+  layers:
+    city: {url: https://services2.arcgis.com/dEKgZETqwmDAh1rP/arcgis/rest/services/Road_Restrictions/FeatureServer/0, columns: "ObjectId,RESTRICTION_TYPE,RESTRICTION__ID,SIGNED_CLEARANCE_MIN,SIGNED_CLEARANCE_MAX,DESCRIPTION,STRUCTURE_OWNER,ROAD_OWNER,VALIDATION_DATE"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  city.html: {url: "https://data.brisbane.qld.gov.au/explore/dataset/road-restrictions/", says: ['CC BY 4.0', 'Brisbane City Council']}
+  rail.html: {url: "https://data.brisbane.qld.gov.au/explore/dataset/road-restrictions-qr/", says: ['CC BY 4.0', 'Queensland Rail']}
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/14d4df79a48e4c088444b63787600f67?f=json", says: ['Creative Commons - Attribution 4.0']}
+
+read: >-
+  select 'city:' || p.RESTRICTION__ID as rid, p.SIGNED_CLEARANCE_MIN as said, case when abs(p.SIGNED_CLEARANCE_MAX::double) < 9999 then p.SIGNED_CLEARANCE_MAX end as highest, p.DESCRIPTION as place, null::varchar as suburb, p.STRUCTURE_OWNER as structure_owner, p.ROAD_OWNER as road_owner,
+  try_strptime(p.VALIDATION_DATE, '%Y%m%d')::date as checked, 'city' as layer, ST_GeomFromGeoJSON(f->'geometry') as geom from (select f, from_json(f->'properties', '{"RESTRICTION__ID":"VARCHAR","SIGNED_CLEARANCE_MIN":"VARCHAR","SIGNED_CLEARANCE_MAX":"VARCHAR","DESCRIPTION":"VARCHAR",
+  "STRUCTURE_OWNER":"VARCHAR","ROAD_OWNER":"VARCHAR","VALIDATION_DATE":"VARCHAR"}') p from (select unnest(features) as f from read_json('{dir}/city.[0-9]*.json.gz', columns={features: 'JSON[]'})))
+  union all by name select 'rail:' || latitude || ',' || longitude as rid, road_clearance_m as said, street as place, suburb, structure_owner, 'rail' as layer, ST_Point(longitude::double, latitude::double) as geom
+  from read_json('{dir}/rail.json', columns={latitude: 'VARCHAR', longitude: 'VARCHAR', road_clearance_m: 'VARCHAR', street: 'VARCHAR', suburb: 'VARCHAR', structure_owner: 'VARCHAR'})
+
+columns:
+  source_record_id: rid                   # the railway's rows have no id: their coordinates, each of which comes once
+  road_name: case when layer = 'rail' then place end
+  direction: "'unknown'"
+  year: coalesce(year(checked), 2026)     # 2026: the pages of both datasets give a time that they cover, to 2026-03-18 (city) and to 2026-12-11 (railway)
+  geometry: geom
+
+tables:
+  restrictions:
+    signs_compared: {places: 8, equal: 8}
+    where: "true"
+    columns:
+      kind: "'height'"
+      limit_original: said
+      limit_unit: "'m'"
+      basis: "'posted'"                   # SIGNED_CLEARANCE_MIN; for the railway the portal's text says "signed clearance heights"
+      drawn_at: "'structure'"
+    extra: {place: case when layer = 'city' then place end, suburb: suburb, highest_signed_m: highest, structure_owner: structure_owner, road_owner: road_owner, checked_on: checked}
+    flags:
+      one_lane_only: "coalesce(layer = 'city' and regexp_matches(place, '(?i)\\blane\\b'), false)"
+
+areas: {AU-QLD: }
+
+expected: {restrictions: {rows: select 126}}   # 20 and 106, counted with Python
+
+sample:
+  against: the city's layer asked again, and the held file of the railway read with other SQL (its host is closed to scripts)
+  max_offset_m: 0.1
+  requests:
+    live: {key: source_record_id, url: https://services2.arcgis.com/dEKgZETqwmDAh1rP/arcgis/rest/services/Road_Restrictions/FeatureServer/0/query, params: {f: geojson, outSR: 4326, outFields: "RESTRICTION__ID,SIGNED_CLEARANCE_MIN", where: "1=1"}}
+  sql: >-
+    select 'city:' || (f->'properties'->>'RESTRICTION__ID'), concat_ws(' ', 'height', f->'properties'->>'SIGNED_CLEARANCE_MIN', 'm'), ST_GeomFromGeoJSON(f->'geometry') from (select unnest(features) f from read_json('{live}', columns={features: 'JSON[]'}))
+    union all select 'rail:' || (j->>'latitude') || ',' || (j->>'longitude'), concat_ws(' ', 'height', j->>'road_clearance_m', 'm'), ST_Point((j->'geo_point_2d'->>'lon')::double, (j->'geo_point_2d'->>'lat')::double) from (select unnest(from_json(content, '["JSON"]')) j from read_text('{dir}/rail.json'))

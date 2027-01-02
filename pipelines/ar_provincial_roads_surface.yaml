@@ -1,0 +1,52 @@
+# Argentina, surface of the provincial roads of all 24 provinces' road agencies: the secondary network of the World Bank's "Argentina - Road Network", derived from data of
+# the Ministry of Transport and the National Road Directorate. File of 2020-06-04; the year of the values is not given.
+# The two other files are of no use here: the national roads have one word (P) in 276 rows, and the rural roads have no columns.
+#
+# The classes are those of the national mapping agency (IGN), explained in the Province of Buenos Aires' layer from the same source
+# (https://catalogo.datos.gba.gob.ar, red-vial-provincial.pdf): paved is concrete or asphalt; "Consolidado: Vía cuya superficie está formada por una capa de material
+# (ripio, grava, broza, conchilla, tosca) que permite la transitabilidad permanente"; "Tierra: ... terreno natural, sin ningún material agregado que lo consolide".
+id: ar_provincial_roads_surface
+
+fetch:
+  method: file
+  files:
+    rutas_provinciales.zip: https://datacatalogfiles.worldbank.org/ddh-published/0038248/1/DR0046598/rutas_provinciales.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  public_licenses.html: {url: "https://datacatalog.worldbank.org/public-licenses", says: ['allows users to copy, modify and distribute data in any format for any purpose, including commercial use']}
+  dataset.html: {url: "https://datacatalog.worldbank.org/search/dataset/0038248/argentina-road-network-primary-secondary-and-tertiary-roads", says: ['This dataset is licensed under Creative Commons Attribution 4.0', 'Data derived from datasets provided by Argentina']}
+
+read: >-
+  select *, ST_Force2D(geom) as line from ST_Read('/vsizip/{dir}/rutas_provinciales.zip/Rutas_provinciales.shp')
+
+columns:
+  source_record_id: "'AR-' || OGC_FID"     # position in the file; the publisher's own ids repeat
+  county: provincia
+  road_ref: nombre                        # the number only; it starts anew in every province
+  direction: "'unknown'"
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "nullif(clase, 'PAVIMENTO EN CONSTRUCC')"      # pavement under construction
+        codes: {PAVIMENTADO: paved, CONSOLIDADO: compacted, DE TIERRA: dirt}
+    extra:
+      kind: tipo
+      passable: "case transitabi when 'PERMANENTE' then 'all year' when 'TEMPORARIO' then 'part of the year' end"
+      province_code: codigo
+
+areas: {AR: }
+
+expected:                                 # counted straight from the .dbf bytes with other software (Python's struct)
+  road_attributes:
+    rows: select 21445
+    values: {surface: select 21445}
+
+sample:
+  against: the publisher's second copy of the file, read live from its other address
+  max_offset_m: 0.01
+  sql: >-
+    select 'AR-' || OGC_FID, 'surface=' || clase, ST_Force2D(geom)
+    from ST_Read('/vsizip//vsicurl/https://datacatalogfiles.worldbank.org/ddh-published-v2/0038248/1/DR0046598/rutas_provinciales.zip/Rutas_provinciales.shp')

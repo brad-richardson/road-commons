@@ -1,0 +1,66 @@
+# McLean County, Illinois, with Bloomington and Normal, the road itself: kind of surface, given on a third of the lines. The files are those of us_mclean_county_il_streets (limits), copied;
+# source_record_id is the same there. Lines whose owner is an adjacent county are left out, as there.
+id: us_mclean_county_il_streets_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://www.mcgisweb.org/mcgc/rest/services/OpenData/OpenData/FeatureServer/1
+      columns: OBJECTID,StreetName,FEDROUTE,FEDRTETYPE,STROUTE,STRTETYPE,CTYROUTE,ROADCLASS,OWNEDBY,MAINTBY,SURF_TYP,SpeedLimit,OneWayCode,IncMuni_L,RCL_NGUID,last_edited_date
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/41b074d9d1114553bff2bd481bdb1195?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, StreetName VARCHAR, FEDROUTE VARCHAR, FEDRTETYPE VARCHAR, STROUTE VARCHAR, STRTETYPE VARCHAR, CTYROUTE VARCHAR, ROADCLASS VARCHAR, OWNEDBY VARCHAR, MAINTBY VARCHAR, SURF_TYP VARCHAR, SpeedLimit INTEGER, OneWayCode VARCHAR, IncMuni_L VARCHAR, RCL_NGUID VARCHAR, last_edited_date BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages)
+  select *, null::varchar as county_name, nullif(trim(ROADCLASS), '') as class from roads where coalesce(OWNEDBY, '') <> 'ADJACENT COUNTY'
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: "'McLean County'"
+  road_name: nullif(trim(StreetName), '')
+  direction: "case trim(OneWayCode) when 'B' then 'both' when 'F' then 'one_way' when 'T' then 'one_way' else 'unknown' end"
+  road_type: "case trim(OneWayCode) when 'B' then 'two_way' when 'F' then 'one_way' when 'T' then 'one_way' end"
+  functional_class_original: class
+  year: "null"                            # the publisher names none: updated continuously; the date of each line is in extra
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "nullif(trim(SURF_TYP), '')"
+        codes: {Hotmix: asphalt, Hot Mix: asphalt, ASPHALT: asphalt, Oil & Chip: chipseal, Gravel: gravel, Dirt: dirt, Concrete: concrete}
+    extra:
+      record_id: nullif(trim(RCL_NGUID), '')
+      owner: nullif(trim(OWNEDBY), '')
+      maintained_by: nullif(trim(MAINTBY), '')
+      municipality: nullif(trim(IncMuni_L), '')
+      last_edited: case when last_edited_date is not null then strftime(epoch_ms(last_edited_date), '%Y-%m-%d') end
+
+areas: {US-IL: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where coalesce((p->>'OWNEDBY'), '') <> 'ADJACENT COUNTY' and ((nullif(trim((p->>'SURF_TYP')), '')) is not null)
+    values:
+      surface: >-
+        select count(nullif(trim((p->>'SURF_TYP')), '')) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where coalesce((p->>'OWNEDBY'), '') <> 'ADJACENT COUNTY'
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.5
+  by_shape: true
+  requests:
+    lines:
+      key: source_record_id
+      url: https://www.mcgisweb.org/mcgc/rest/services/OpenData/OpenData/FeatureServer/1/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SURF_TYP", outSR: 3857, f: geojson}
+  sql: >-
+    select (p->>'OBJECTID')::double::bigint::varchar, concat_ws('; ', 'surface=' || nullif(trim((p->>'SURF_TYP')), '')), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

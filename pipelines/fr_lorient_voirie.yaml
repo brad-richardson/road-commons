@@ -1,0 +1,46 @@
+# Lorient Agglomération, speed limits from its own street data base. 0 is no value and left out (3,700 of 5,100 km, mostly tracks and small roads). The record does not say how the limits were taken.
+# Width and lanes are not used: 4 m on 80% of the rows that have a width, and 2 lanes on every normal street, look filled in.
+id: fr_lorient_voirie
+
+fetch:
+  method: file
+  files:
+    roads.gpkg: "https://carto.lorient-agglo.bzh/LA/ref_adresse/gpkg/Voirie%20Lorient%20Agglom%C3%A9ration.gpkg"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/691bb70b33a083928ba376a7/", says: ['"license": "lov2"', 'Voirie%20Lorient']}
+
+read: >-
+  select * exclude geom, ST_Transform(ST_Force2D(geom::geometry), 'EPSG:3948', 'EPSG:4326') as line from ST_Read('{dir}/roads.gpkg') where vitesse > 0
+
+columns:
+  source_record_id: id_troncon::varchar
+  road_name: coalesce(nullif(nom_voie_d, ''), nullif(nom_voie_g, ''))
+  route_id: id_troncon::varchar
+  direction: "'unknown'"
+  functional_class_original: lib_cl_admin
+  length_source_m: longueur
+  geometry: line
+
+flags:
+  differs_from_general_limit: coalesce(vitesse::int not in (20, 30, 50, 80, 90, 110, 130), false)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    valid_range: [5, 130]
+    value: vitesse::varchar
+    basis: "'unknown'"
+    extra:
+      municipality: nom_com
+
+areas: {FR-56: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  speed_limits: {rows: select 15886}
+
+sample:
+  against: the same file, read again (there is no second copy open to scripts)
+  max_offset_m: 0.05
+  sql: select id_troncon::varchar, vitesse::varchar, ST_Transform(ST_Force2D(geom::geometry), 'EPSG:3948', 'EPSG:4326') from ST_Read('{dir}/roads.gpkg') where id_troncon::varchar in ({ids})

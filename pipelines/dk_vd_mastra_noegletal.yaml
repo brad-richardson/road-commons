@@ -1,0 +1,100 @@
+# Denmark, key figures of the traffic counts in Mastra, the register of the road authority and the municipalities: for each counting site the newest yearly mean,
+# with the speed limit there. Points on state and municipal roads.
+id: dk_vd_mastra_noegletal
+extensions: [encodings]
+
+# At most 3,000 rows a reply; no field is a key, but the nine it is sorted by are together. The last page is empty and shows that nothing was added after the others.
+fetch:
+  method: file
+  files:
+    p00.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=0"
+    p01.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=3000"
+    p02.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=6000"
+    p03.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=9000"
+    p04.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=12000"
+    p05.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=15000"
+    p06.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=18000"
+    p07.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=21000"
+    p08.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=24000"
+    p09.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=27000"
+    p10.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=30000"
+    p11.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=33000"
+    p12.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=36000"
+    p13.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=39000"
+    p14.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=42000"
+    p15.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=45000"
+    p16.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=48000"
+    p17.csv: "https://vmgeoserver.vd.dk/geosmastra/opendata/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=opendata:OPEN_DATA_NOEGLETAL_VIEW&outputFormat=csv&sortBy=VEJBESTYRER,VEJNR,VEJDEL,KILOMETER,METER,DATAEJER,KOERETOEJSART,AAR,LOKATION&count=3000&startIndex=51000"
+
+licence_evidence:                         # the record on the national portal
+  record.json: {url: "https://admin.opendata.dk/api/3/action/package_show?id=taellinger-nogletal-mastra", says: ['"license_id": "CC-BY-4.0"', 'OPEN_DATA_NOEGLETAL_VIEW']}
+
+# Cycles and pedestrians are left out: MOTORKTJ is motor vehicles.  The text is Latin-1 but for one broken road name, which only CP1252 lets pass.
+read: >-
+  select * exclude KOOR_SDO, concat_ws(':', VEJBESTYRER, VEJNR, VEJDEL, KILOMETER, METER, AAR, left(md5(concat_ws('|', DATAEJER, LOKATION)), 6)) as key, ST_Transform(ST_GeomFromText(KOOR_SDO), 'EPSG:25832', 'EPSG:4326') as point
+  from read_csv('{dir}/p*.csv', header=true, all_varchar=true, encoding='CP1252') where KOERETOEJSART = 'MOTORKTJ'
+
+columns:
+  source_record_id: key
+  road_name: nullif(VEJNAVN, '')
+  route_id: concat_ws('-', VEJBESTYRER, VEJNR, VEJDEL)       # road authority (0 the state), road, part of the road (0 the road itself, others ramps and side roads)
+  route_from: KILOMETER::double + METER::double / 1000
+  route_to: KILOMETER::double + METER::double / 1000
+  direction: "'unknown'"
+  year: AAR
+  geometry: point
+
+extra:
+  site: nullif(LOKATION, '')
+
+tables:
+  speed_limits:
+    where: HAST_GRAENSE is not null
+    unit: km/h
+    value: HAST_GRAENSE
+    basis: "'unknown'"                    # "gældende hastighedsgrænse", the limit in force at the site; not said whether signed or general
+    valid_range: [5, 130]
+  traffic:
+    where: AADT::double > 0               # 34 sites have 0
+    unit: vehicles/day
+    value: AADT
+    basis: "'counted'"                    # on some days, half of the sites 8 or fewer, then scaled to the year by the kind of traffic
+    valid_range: [1, 300000]
+    extra:
+      days_counted: TALTE_DAGE::double
+      aadt_long_vehicles: LBIL_AADT::double          # over 5.8 m
+      traffic_type: TRAFIKTYPE
+      weekday_traffic: HDT::double
+      # km/h, of the motor vehicles counted; 15% and 85% drove at most this fast. A mean of 0 stands where none was measured, and 8 rows with means of
+      # 163 and 164 (seven of them with the same three numbers) are a fault of the counter: their speeds are left out.
+      mean_speed: case when GNS_HASTIGHED::double > 0 and GNS_HASTIGHED::double <= 130 then GNS_HASTIGHED::double end
+      speed_15th_percentile: case when GNS_HASTIGHED::double <= 130 then FRAKTIL_PCT_15::double end
+      speed_85th_percentile: case when GNS_HASTIGHED::double <= 130 then FRAKTIL_PCT_85::double end
+      over_limit_pct: case when GNS_HASTIGHED::double <= 130 then PCT_OVER_HASTGR::double end
+
+areas: {DK: }
+
+expected:                                 # the server's own counts on 2026-12-22, after the download; the same files counted with Python's csv
+  speed_limits: {rows: "select 33007"}
+  traffic: {rows: "select 34446"}
+
+sample:
+  against: the same layer as GeoJSON from the same map service, asked by road number
+  max_offset_m: 0.5
+  requests:
+    roads:
+      url: https://vmgeoserver.vd.dk/geosmastra/opendata/ows
+      key: split_part(id, ':', 2)
+      params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "opendata:OPEN_DATA_NOEGLETAL_VIEW", outputFormat: application/json, srsName: "EPSG:25832", cql_filter: "KOERETOEJSART='MOTORKTJ' and VEJNR in ({ids})"}
+  # The reply is one line of JSON in Latin-1, so it is read as a text column first.
+  sql:
+    speed_limits: >-
+      select concat_ws(':', p->>'VEJBESTYRER', p->>'VEJNR', p->>'VEJDEL', p->>'KILOMETER', p->>'METER', p->>'AAR', left(md5(concat_ws('|', p->>'DATAEJER', p->>'LOKATION')), 6)), p->>'HAST_GRAENSE',
+      ST_Transform(ST_Point((g->>0)::double, (g->>1)::double), 'EPSG:25832', 'EPSG:4326')
+      from (select f->'properties' as p, f->'geometry'->'coordinates' as g from (select unnest((j::json)->'features'->'$[*]') as f
+      from read_csv('{roads}', columns={'j': 'VARCHAR'}, header=false, auto_detect=false, delim='\t', quote='', escape='', encoding='CP1252', max_line_size=100000000)))
+    traffic: >-
+      select concat_ws(':', p->>'VEJBESTYRER', p->>'VEJNR', p->>'VEJDEL', p->>'KILOMETER', p->>'METER', p->>'AAR', left(md5(concat_ws('|', p->>'DATAEJER', p->>'LOKATION')), 6)), p->>'AADT',
+      ST_Transform(ST_Point((g->>0)::double, (g->>1)::double), 'EPSG:25832', 'EPSG:4326')
+      from (select f->'properties' as p, f->'geometry'->'coordinates' as g from (select unnest((j::json)->'features'->'$[*]') as f
+      from read_csv('{roads}', columns={'j': 'VARCHAR'}, header=false, auto_detect=false, delim='\t', quote='', escape='', encoding='CP1252', max_line_size=100000000)))

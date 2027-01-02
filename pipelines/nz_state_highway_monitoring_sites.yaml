@@ -1,0 +1,76 @@
+# New Zealand, mean daily traffic of the year at the count sites of the state highways, a point per site and direction.
+#
+# The layer has the list twice. The 2,042 rows whose site number has 8 digits are the list of a year earlier: at the same place their volume of "1 year ago" is the one of "2 years ago" in the 2,060 rows with 5 digits (7,540 of the 7,578 equal
+# values of the 2,214 pairs are one year apart). Only the 5-digit list is read. The layer names no years, so `year` is empty and the five volumes keep the layer's own names, "1 year ago" to "5 years ago". Most likely "1 year ago" is 2025, since the layer was edited on 2026-10-08, and since in Auckland, closed for months in 2020 and 2021, the newer
+# list goes up by 12% from its first to its second year and the older one from its second to its third, which so is 2021 to 2022.
+# A row has the newest of its five years: "1 year ago" at 1,794 sites, "2 years ago" at 128, "3 years ago" at 75; 63 have none. extra.years_ago says which.
+#
+# The item says: "The daily counts at non-continuous sites are adjusted using values from continuous sites", and an error of 2 to 5% is normal. 157 sites with a value for "1 year ago" are "Virtual", with no equipment of their own: estimated, how is not said
+# (the agency's manual, to which the item points, answers scripts with 403). A site with rows "Inc" and "Dec" has one direction in each: do not take one of them for the road.
+id: nz_state_highway_monitoring_sites
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    sites:
+      url: https://services.arcgis.com/CXBb7LAjgIIdcsPt/arcgis/rest/services/Assets_SHTrafficMonitoringSites/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/b90f8908910f44a493c6501c3565ed2d?f=json", says: ['Creative Commons Attribution 4.0 International License', 'https://creativecommons.org/licenses/by/4.0/']}
+
+read: >-
+  select *, coalesce(p->>'aadt1yearago', p->>'aadt2yearsago', p->>'aadt3yearsago', p->>'aadt4yearsago', p->>'aadt5yearsago') as aadt,
+  case when p->>'aadt1yearago' is not null then 1 when p->>'aadt2yearsago' is not null then 2 when p->>'aadt3yearsago' is not null then 3 when p->>'aadt4yearsago' is not null then 4 else 5 end as years_ago
+  from (select f->'properties' as p, ST_GeomFromGeoJSON(f->'geometry') as place from (select unnest(features) as f from read_json('{dir}/sites.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where len(p->>'siteref') = 5
+
+columns:
+  source_record_id: concat_ws(':', p->>'sh', p->>'siteref', p->>'lane')
+  road_ref: "'SH ' || (p->>'sh')"
+  route_id: concat_ws('-', p->>'sh', (p->>'rs')::double::int)            # state highway and reference station
+  route_from: round((p->>'rp')::double, 3)                                # km from the reference station
+  route_to: round((p->>'rp')::double, 3)
+  direction: "case when p->>'lane' = 'Both' then 'both' else 'one_way' end"
+  road_type: "case when p->>'lane' = 'Ramp' then 'ramp' end"
+  functional_class: "'national'"
+  geometry: place
+
+tables:
+  traffic:
+    where: aadt is not null
+    unit: vehicles/day
+    value: aadt
+    basis: "case when p->>'type' = 'Virtual' then 'estimated' else 'counted' end"
+    valid_range: [1, 200000]
+    flags:
+      year_missing: "true"
+      estimate_unexplained: "p->>'type' = 'Virtual'"
+    extra:
+      place: trim(p->>'description')
+      region: substr(p->>'region', 6)
+      counted_side: "case p->>'lane' when 'Inc' then 'increasing' when 'Dec' then 'decreasing' end"
+      heavy_vehicles_pct: (p->>'percentheavy')::double
+      kind_of_site: p->>'type'
+      years_ago: years_ago
+      equipment: nullif(p->>'equipmentcurrent', '-')
+      days_counted: (p->>'accepteddays')::int
+      aadt_1_year_ago: (p->>'aadt1yearago')::int
+      aadt_2_years_ago: (p->>'aadt2yearsago')::int
+      aadt_3_years_ago: (p->>'aadt3yearsago')::int
+      aadt_4_years_ago: (p->>'aadt4yearsago')::int
+      aadt_5_years_ago: (p->>'aadt5yearsago')::int
+
+areas: {NZ: }
+
+expected:                                 # counted in Python in the publisher's pages
+  traffic: {rows: select 1997}
+
+sample:                                   # the service is not asked again: the agency's own site turned scripts away on 2026-12-24
+  against: the saved pages, read as text and not through `read`
+  max_offset_m: 0.01
+  sql: >-
+    with t as (select unnest(string_split(content, '{"type":"Feature"')) as l from read_csv('{dir}/sites.*.json.gz', columns={'content': 'VARCHAR'}, header=false, auto_detect=false, delim='\x01', quote='', escape='', compression='gzip', max_line_size=20000000)),
+    r as (select concat_ws(':', regexp_extract(l, '"sh":"([^"]*)"', 1), regexp_extract(l, '"siteref":"([^"]*)"', 1), regexp_extract(l, '"lane":"([^"]*)"', 1)) as id, regexp_extract(l, '"aadt5yearsago":([0-9]*)', 1) as e, regexp_extract(l, '"aadt4yearsago":([0-9]*)', 1) as d,
+    regexp_extract(l, '"aadt3yearsago":([0-9]*)', 1) as c, regexp_extract(l, '"aadt2yearsago":([0-9]*)', 1) as b, regexp_extract(l, '"aadt1yearago":([0-9]*)', 1) as a, regexp_extract(l, '"coordinates":\[(-?[0-9.]+),(-?[0-9.]+)\]', ['x', 'y']) as g from t)
+    select id, coalesce(nullif(a, ''), nullif(b, ''), nullif(c, ''), nullif(d, ''), nullif(e, '')), ST_Point(g.x::double, g.y::double) from r where id in ({ids})

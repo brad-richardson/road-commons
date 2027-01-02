@@ -1,0 +1,62 @@
+# Nantes Métropole, 24 communes: width of the carriageway on every road section, private ones too, from the road department's register.
+# The surface is there only as a code (E, BI, P, M, ST, B, H, D, A, AS, RE, G, GE) that neither the page nor the file explains, so it stays a code in `extra`.
+# A width of 0 is no value; 8 rows with 50 to 80 m are out of range. Section numbers 34472 (the same row) and 40585 (two streets) stand twice: the first of the same row is kept, and the second of the two streets gets its other number behind it.
+# `projet` (road "en projet ou en exploitation") is 1 on 95% of the sections and 0 on 1,182; which is which is not said, so the number stays in `extra`.
+id: fr_nantes_troncon_chaussee
+
+fetch:
+  method: file
+  by_hand: https://data.nantesmetropole.fr/explore/dataset/244400404_troncon-chaussee-nantes-metropole/
+  files:
+    roads.geojson: "file://$RST_DATA/raw/fr_nantes_troncon_chaussee/by_hand/244400404_troncon-chaussee-nantes-metropole.geojson"
+
+licence_evidence:
+  dataset.json: {url: "https://www.data.gouv.fr/api/1/datasets/troncons-des-chaussees-de-nantes-metropole/", says: ['"license": "lov2"']}
+
+read: >-
+  select * exclude geom, geom::geometry as line, gid::varchar || case when nth > 1 then ':' || split_part(identifiant, '-', 4) else '' end as id
+  from (select *, row_number() over (partition by gid order by projet desc, identifiant) as nth, row_number() over (partition by gid, identifiant order by OGC_FID) as same from ST_Read('{dir}/roads.geojson')) where same = 1
+
+columns:
+  source_record_id: id
+  road_name: libelle
+  route_id: code_rivoli
+  direction: "'unknown'"
+  road_type: "case when nature = 'Bretelle' then 'ramp' when nature in ('Contre-allée', 'Parking', 'Accès') then 'non_mainline' end"
+  functional_class: "case when nature in ('Voie piétonne', 'Sentier', 'Escalier', 'Piste cyclable') then 'walking_and_cycling' when nature = 'Autoroute' then 'motorway' when nature = 'Chemin' then 'track' end"
+  functional_class_original: nature
+  length_source_m: longueur
+  geometry: line
+
+flags:
+  private_road: "coalesce(statut = 'Voie privée', false)"
+
+tables:
+  road_attributes:
+    attributes:
+      carriageway_width_m: {value: "case when largeur > 0 then largeur end", unit: m, valid_range: [1, 45]}
+    extra:
+      surface_code: code_revetement
+      project_code: projet
+      status: statut
+      municipality_code: code_insee
+      road_authority: gestionnaire
+      changed_on: "left(date_modification::varchar, 10)"
+
+areas: {FR-44: }
+
+whole:
+  rows: "select count(*) from ST_Read('{dir}/FR-44/roads.geojson')"
+  left_out:
+    the same row a second time: "select count(*) - count(distinct (gid, identifiant)) from ST_Read('{dir}/FR-44/roads.geojson')"
+
+expected:                                 # the same file read as JSON, not with GDAL
+  road_attributes:
+    rows: &n "select count(distinct (p->>'gid', p->>'identifiant')) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/roads.geojson')) where (p->>'largeur')::double > 0"
+    values: {carriageway_width_m: *n}
+
+sample:
+  against: the same file read as JSON, not with GDAL (one download by hand)
+  max_offset_m: 0.05
+  sql: >-
+    select p->>'gid', the_one('carriageway_width=' || (p->>'largeur')::double), arg_min(ST_GeomFromGeoJSON(g), p->>'largeur') from (select f->'properties' as p, f->'geometry' as g from (select unnest(json_extract(content, '$.features[*]')) as f from read_text('{dir}/roads.geojson'))) where p->>'gid' in ({ids}) and (p->>'largeur')::double > 0 group by 1

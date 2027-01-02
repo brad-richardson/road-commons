@@ -1,0 +1,51 @@
+# Malta, roads reported for the noise maps of 2017 (EU noise directive, round 3, table DF1_5), with vehicles a year for 2016.
+# Not one of the 321 different values is a count as it was taken: each is a whole number of times 14.6, so 365 times a daily value in steps of 0.04, and one value stands on up to 114 rows. The report of the
+# method could not be read (the authority's site turns programs away). Divided roads are two lines, mostly with the same value; whether that is the value of one direction or of both is not said.
+id: mt_era_major_roads_noise_2016
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads: {url: "https://services8.arcgis.com/6znIRJ9wheumL1II/arcgis/rest/services/DF1_5_MAJOR_ROADS_2016_32633/FeatureServer/0"}
+
+licence_evidence:                         # the authority's own item of the layer
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/871a33b070ea4a4e82aaab273c187560?f=json", says: ['CC BY', 'owned and maintained by the Environment and Resources Authority', 'DF1_5_MAJOR_ROADS_2016_32633']}
+
+converter: rst.noise_report
+
+read: >-
+  select f->'properties' as properties, ST_GeomFromGeoJSON(f->'geometry') as line from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000, columns={features: 'JSON[]'}))
+
+columns:
+  source_record_id: report_id
+  direction: "'unknown'"
+  length_source_m: reported_length_m
+  year: "2016"
+  geometry: line
+
+tables:
+  traffic:
+    where: vehicles_per_year > 0 and not at_threshold
+    unit: vehicles/day
+    value: vehicles_per_year::varchar
+    value_sql: "round(vehicles_per_year / 365.0)::bigint::varchar"      # given as vehicles a year
+    basis: "'unknown'"                    # not said how the values were made
+    valid_range: [1, 300000]
+
+areas: {MT: }
+
+expected:                                 # the count of the service on 2026-12-23
+  traffic: {rows: select 1050}
+
+sample:
+  against: the publisher's live service, asked for the lines in UTM zone 33 instead of WGS84
+  max_offset_m: 0.5
+  requests:
+    lines:
+      key: "'''' || source_record_id || ''''"
+      url: https://services8.arcgis.com/6znIRJ9wheumL1II/arcgis/rest/services/DF1_5_MAJOR_ROADS_2016_32633/FeatureServer/0/query
+      params: {where: "UNROADID in ({ids})", outFields: "UNROADID,ANUALTFLOW", outSR: 32633, f: json}
+  sql: >-
+    select f->'attributes'->>'UNROADID', (f->'attributes'->>'ANUALTFLOW')::double::varchar, ST_Transform(ST_GeomFromGeoJSON(json_object('type', 'MultiLineString', 'coordinates', f->'geometry'->'paths')), 'EPSG:32633', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

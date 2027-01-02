@@ -1,0 +1,96 @@
+# Norway, road database NVDB, object type 591 Høydebegrensning ("a stretch of the road network where vehicles can come into conflict with an obstacle above"), as valid on 22 December 2026.
+# An object can hold the height on the sign, the height worked out from measurements, and up to three smallest measured heights. The first is a limit and goes to `restrictions`, all others to `clearances`.
+# What the numbers mean: https://nvdbapiles.atlas.vegvesen.no/datakatalog/api/v1/vegobjekttyper/591?inkluder=alle
+id: no_nvdb_height_limits
+
+fetch:
+  method: nvdb
+  url: https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter
+  page_rows: 800
+  params: {tidspunkt: "2026-12-22", inkluder: "metadata,egenskaper,lokasjon,vegsegmenter"}
+  layers: {heights: 591}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  nvdb.html: {url: "https://dataut.vegvesen.no/dataset/nasjonal-vegdatabank", says: ['Nasjonal vegdatabank (NVDB)', 'Norsk lisens for offentlige data (NLOD)', 'https://data.norge.no/nlod/no']}
+  nlod.html: {url: "https://data.norge.no/nlod/no", says: ['å kopiere og tilgjengeliggjøre', 'å benytte datasettet kommersielt', 'at du navngir lisensgiver']}
+
+converter: rst.nvdb_limits                # a row per published height; `what` says which
+properties: {obstacle: 5270, name: 5778, remark: 5285, method: 9490, measured_on: 9489, sign_since: 13200, decision: 13187}
+read: select 1                            # the converter reads the pages
+
+columns:
+  source_record_id: object_id || ':' || what
+  county: municipality                    # municipality number; the first two digits are the county
+  road_name: road_names[1]
+  road_ref: case when category in ('E', 'R', 'F') then case category when 'E' then 'E' when 'R' then 'Rv' else 'Fv' end || number end
+  route_id: reference                     # road system reference of the longest piece
+  direction: case when one_side then 'forward' else 'both' end   # drawn in the direction of the traffic where the height is for one side only
+  # one_way and two_way by the lane codes of the road link (`feltoversikt`): odd numbers for lanes along the link, even ones against it, as the specification of object type 616 says ("Det brukes oddetall på felt som går med
+  # lenkeretningen, og partall på kjørefelt mot lenkeretningen", seen only in a search engine's extract of www.vegvesen.no/nvdb/datakatalog/eksport/produktspesifikasjon/616.pdf, which is closed to scripts).
+  road_type: case when phase in ('A', 'P') then 'unbuilt' when way = 'Rampe' then 'ramp' when one_way is not null then 'one_way' when way <> 'Bilferje' and lanes_both_ways then 'two_way' end
+  functional_class: >-
+    case category when 'E' then 'european' when 'R' then 'national' when 'F' then 'county' when 'K' then 'municipal' when 'P' then 'private' when 'S' then 'forest' end
+  functional_class_original: nullif(category, 'none')
+  length_source_m: length_m
+  year: "null"                           # the publisher names none: the state of the day that we asked for, which is that of the download
+  geometry: geom
+
+extra:
+  structure_name: name
+  remark: remark
+  link_positions: array_to_string(placements, ' ')
+
+flags:
+  unbuilt: coalesce(phase in ('A', 'P'), false)
+
+tables:
+  restrictions:
+    signs_compared: {places: 4, equal: 2, note: "Too few for a share; at one of the two the sign may belong to another opening."}
+    where: what = 'signed'                # 5277 Skilta høyde
+    columns:
+      kind: "'height'"
+      limit_original: said
+      limit_unit: "'m'"
+      basis: "'posted'"
+      drawn_at: "'structure'"
+      valid_from: try_cast(sign_since as date)
+    extra: {obstacle: obstacle, decision_number: decision}
+  clearances:
+    signs_compared: {places: 0, equal: 0}
+    where: what <> 'signed'
+    columns:
+      kind: "'height'"
+      clearance_original: said
+      clearance_unit: "'m'"
+      # 10247 "Minste målte høyde minus sikkerhetsmargin, avrundet ned til nærmeste desimeter": the smallest measured height less the safety margin, rounded down to a decimetre
+      method: case what when 'computed' then 'computed' when 'nothing' then 'unknown' when 'middle' then 'measured' when 'left_edge' then 'measured' when 'right_edge' then 'measured' end
+      measured_at: case what when 'computed' then 'lowest' when 'nothing' then 'unknown' else what end
+      measured_date: try_cast(measured_on as date)
+      structure: obstacle
+    extra: {measured_with: method}
+
+areas:
+  "NO": {}
+
+expected:                                 # counted in the pages, property by property
+  restrictions: {rows: "select count(*) from (select unnest(objekter) o from read_json('{dir}/heights.[0-9]*.json.gz', columns={objekter: 'struct(egenskaper struct(id bigint)[])[]'}, maximum_object_size=200000000)) where list_contains(list_transform(o.egenskaper, lambda e: e.id), 5277)"}
+  clearances: {rows: "select sum(case when any_ then n else 1 end) from (select len(list_filter(o.egenskaper, lambda e: e.id in (10247, 3868, 3869, 3870))) n, len(list_filter(o.egenskaper, lambda e: e.id in (5277, 10247, 3868, 3869, 3870))) > 0 any_ from (select unnest(objekter) o from read_json('{dir}/heights.[0-9]*.json.gz', columns={objekter: 'struct(egenskaper struct(id bigint)[])[]'}, maximum_object_size=200000000)))"}
+
+sample:
+  against: the publisher's live service, which turns the coordinates into EPSG:4326 itself
+  # Our geometry is the place on the road network (`lokasjon`). The publisher also has the object's own shape (`geometri`), as it was surveyed or drawn, which can lie metres away.
+  max_offset_m: 2                         # its short formula drifts by up to 1.7 m near the Russian border, see no_nvdb_fartsgrense
+  by_shape: true
+  requests:
+    live:
+      key: source_record_id
+      url: https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/591
+      headers: {X-Client: road-data-pipeline}
+      params: {ider: "{ids}", tidspunkt: "2026-12-22", srid: 4326, inkluder: "egenskaper,lokasjon"}
+  sql:
+    restrictions: &live >-
+      select o.id || ':' || w.what, concat_ws(' ', 'height', case when w.id > 0 then list_filter(o.egenskaper, lambda x: x.id = w.id)[1].verdi->>'$' end, 'm'), ST_FlipCoordinates(ST_Force2D(ST_GeomFromText(replace(o.lokasjon.geometri.wkt, ' NaN', ' 0'))))
+      from (select unnest(objekter) o from read_json('{live}', columns={objekter: 'struct(id bigint, egenskaper struct(id bigint, verdi json)[], lokasjon struct(geometri struct(wkt varchar)))[]'})),
+      (values (5277, 'signed'), (10247, 'computed'), (3868, 'right_edge'), (3869, 'middle'), (3870, 'left_edge'), (0, 'nothing')) w(id, what)
+      where w.id = 0 or list_contains(list_transform(o.egenskaper, lambda x: x.id), w.id)
+    clearances: *live

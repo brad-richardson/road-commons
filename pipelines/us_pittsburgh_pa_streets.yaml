@@ -1,0 +1,71 @@
+# Pittsburgh, Pennsylvania, street centre lines with a speed limit. Left out: empty limits, lines the city has retired and vacated ones (cltype V).
+# speedlimit has no definition, so the basis is unknown.
+id: us_pittsburgh_pa_streets
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services1.arcgis.com/YZCmUqbcsUpOKfj7/arcgis/rest/services/PavementPublic/FeatureServer/0
+      columns: OBJECTID_1,unique_id,streetname,oneway,owner,domi_class,cltype,num_lanes,route_type,route_num,truckroutes,retired,speedlimit
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://data.wprdc.org/dataset/pittsburgh-street-centerlines", says: ['Creative Commons CCZero']}
+
+# `one_value` marks the most common limit of the county, or of a road class in it (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID_1 BIGINT, unique_id DOUBLE, streetname VARCHAR, oneway VARCHAR, owner VARCHAR, domi_class VARCHAR, cltype VARCHAR, num_lanes INTEGER, route_type VARCHAR, route_num VARCHAR, truckroutes VARCHAR, retired BIGINT, speedlimit INTEGER))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(domi_class), '') as class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where speedlimit > 0 and retired is null and coalesce(trim(cltype), '') <> 'V'),
+  shares as (select *, sum(m) over () as county_m, sum(m) over (partition by speedlimit) as county_value_m,
+  sum(m) over (partition by class) as class_m, sum(m) over (partition by class, speedlimit) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID_1::varchar
+  county: "'Allegheny County'"
+  road_name: nullif(trim(streetname), '')
+  direction: "case trim(oneway) when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"   # N on the others, not explained
+  road_type: "case when trim(oneway) in ('FT', 'TF') then 'one_way' end"
+  functional_class_original: class
+  year: "null"                            # the publisher names none: edited continuously; last edit December 2026
+  geometry: line
+
+extra:
+  section_id: unique_id::bigint
+  owner: nullif(trim(owner), '')
+  lanes: nullif(num_lanes, 0)
+  route_type: nullif(trim(route_type), '')
+  route_number: nullif(trim(route_num), '')
+  truck_route: nullif(trim(truckroutes), '')
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: (speedlimit::int)::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-PA: }
+
+expected:                                 # the live service, counted on 2026-12-22 with the same condition
+  speed_limits: {rows: select 19164}
+
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services1.arcgis.com/YZCmUqbcsUpOKfj7/arcgis/rest/services/PavementPublic/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID_1,speedlimit", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID_1', (f->'properties'->>'speedlimit')::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

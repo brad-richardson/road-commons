@@ -1,0 +1,51 @@
+# Belgium, Flanders: regional roads with more than 3 million vehicles a year in 2021, with that number, as reported to the European Commission for the noise maps of 2022 (table DF1_5).
+# Compared on 2026-12-23 with the agency's own count posts of 2013 to 2016 (eight places, a file for each direction): the value on the main roads is near the two directions together (0.94 to 1.25 times at seven places, 1.56 at
+# one). At ten border crossings it is 0.81 to 1.23 times the two directions of the Dutch noise layer of 2021 at eight, 0.68 at the N423, and 0.42 at the A25, whose one row is wrong (see the source's record). Every line is drawn on one side of the road only: all codes end in 1.
+id: be_vlg_hoofdwegen_geluid_2021
+
+fetch:
+  method: file
+  files:
+    roads.zip: https://dataplatform.omgeving.vlaanderen.be/public/mercatornet/hh_belangrijke_wegen_2021
+
+licence_evidence:                         # the publisher's record of the data set, which names the file
+  record.xml: {url: "https://metadata.vlaanderen.be/srv/api/records/aee99a80-8c38-5e4a-86e7-99d1fd4d4454/formatters/xml", says: ['Modellicentie voor gratis hergebruik', 'Als enige gebruiksvoorwaarde geldt een bronvermeldingsplicht', 'mercatornet/hh_belangrijke_wegen_2021']}
+
+# roadNationalCode is the agency's number (ident8): letter, three digits, three more for slip and connecting roads and other parts (000 on the main road), and 1 for the way the km go up.
+read: >-
+  select * exclude centrelineGeometry, substr(roadNationalCode, 5, 3) = '000' as main_road, left(roadNationalCode, 1) as letter, ST_Transform(ST_Force2D(centrelineGeometry::geometry), 'EPSG:3035', 'EPSG:4326') as line
+  from ST_Read('/vsizip/{dir}/roads.zip/processed/hh_belangrijke_wegen_2021/DF_1_5_MajorRoadSource_output_FL.gpkg', layer='MajorRoadSource')
+
+columns:
+  source_record_id: roadId_identifier
+  road_ref: letter || ltrim(substr(roadNationalCode, 2, 3), '0')            # A12, N9, R1: the agency's numbers, not the European ones on the signs
+  route_id: roadNationalCode
+  direction: "'unknown'"                  # not said; see the comparison above
+  functional_class: "case when not main_road then 'slip_or_connecting_road' when letter = 'A' then 'motorway' when letter = 'R' then 'ring_road' when letter = 'N' then 'regional_road' end"
+  functional_class_original: letter
+  length_source_m: length
+  year: "2021"
+  geometry: line
+
+tables:
+  traffic:
+    where: annualTrafficFlow > 0
+    unit: vehicles/day
+    value: annualTrafficFlow::bigint::varchar
+    value_sql: "round(annualTrafficFlow / 365.0)::bigint::varchar"          # given as vehicles a year
+    basis: "'unknown'"                    # not said how each value was made
+    valid_range: [1, 300000]
+    flags:
+      source_error_likely: roadId_identifier = 'RD_BE_FL_2021_6781'        # the A25 at the border: 8,337, where the Dutch and the Walloon counts have about 20,000 and 25,500
+
+areas: {BE-VLG: }
+
+expected:                                 # the table of the file, counted with sqlite3
+  traffic: {rows: select 9164}
+
+sample:
+  against: the same file, read again (there is no second copy; the publisher's map service has the lines without the volumes)
+  max_offset_m: 0.01
+  sql: >-
+    select roadId_identifier, annualTrafficFlow::bigint::varchar, ST_Transform(ST_Force2D(centrelineGeometry::geometry), 'EPSG:3035', 'EPSG:4326')
+    from ST_Read('/vsizip/{dir}/roads.zip/processed/hh_belangrijke_wegen_2021/DF_1_5_MajorRoadSource_output_FL.gpkg', layer='MajorRoadSource') where roadId_identifier in ({ids})

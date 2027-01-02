@@ -1,0 +1,76 @@
+# United States, Federal Railroad Administration, inventory of highway-rail crossings (Form 6180.71): crossings in use that have stop signs, yield signs or a highway traffic signal. Design: handback/controls.md.
+# Each row is a crossing and a kind: `signs` says how many there are, not which way they face. Flashing lights and gates are not here, and neither are the crossbucks that stand at most crossings.
+# The form is filled in by the railroads and the states. extra.revised_on is the last change of the form, whatever it was about; nobody says when the signs were last seen.
+# Nine crossings have two records: the one revised last counts.
+id: us_fra_controls
+
+fetch:                                    # one CSV of the publisher's portal: the 28 columns used here, of all crossings that are not closed
+  method: file
+  files:
+    crossings.csv: "https://data.transportation.gov/resource/m2f8-22s6.csv?%24select=crossingid,crossingidsuffix,statecode,statename,countycode,countyname,cityname,street,highwayname,latitude,longitude,latlongsource,numberstopsigns,numberyieldsigns,highwaytrafficsignal,crossingtype,crossingpurpose,crossingposition,publicaccess,revisiondate,railroadcode,trafficlanetypedescription,wdcode,reportstatus,crossingclosed,signsorsignals,typeoftrainservice1,reportingagencytype&%24where=crossingclosed='No'&%24order=:id&%24limit=1000000"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://data.transportation.gov/api/views/m2f8-22s6.json", says: ['Crossing Inventory Data (Form 71) - Current', 'PUBLIC_DOMAIN', 'reported by railroads and state Department of Transportations']}
+
+read: >-
+  select c.*, k.kind, k.signs from (from read_csv('{dir}/crossings.csv', header = true, all_varchar = true) qualify row_number() over (partition by crossingid order by revisiondate desc, numberstopsigns, numberyieldsigns, crossingidsuffix) = 1) c,
+  unnest([{'kind': 'stop', 'signs': try_cast(numberstopsigns as int)}, {'kind': 'yield', 'signs': try_cast(numberyieldsigns as int)}, {'kind': 'signal', 'signs': if(highwaytrafficsignal = 'Yes', 1, 0)}]) as u(k)
+  where k.signs > 0
+
+columns:
+  source_record_id: crossingid || ':' || kind   # the crossing's number at the U.S. Department of Transportation
+  county: countycode
+  road_name: street
+  road_ref: highwayname
+  year: "null"                            # the publisher names none: extra.revised_on is the last revision of the form, not the day the signs were seen
+  direction: "'unknown'"
+  geometry: ST_Point(try_cast(rtrim(longitude, '°') as double), try_cast(rtrim(latitude, '°') as double))
+
+tables:
+  controls:
+    where: "true"
+    columns:
+      kind: kind
+      kind_original: case kind when 'stop' then 'numberstopsigns' when 'yield' then 'numberyieldsigns' else 'highwaytrafficsignal' end
+      stands_at: "'rail_crossing'"
+      basis: "'registered'"
+      drawn_at: "'crossing'"
+      approach: "'unknown'"
+      signs: case when kind <> 'signal' then signs end
+      vehicles: case when crossingpurpose <> 'Highway' then 'pedestrian' end
+      vehicles_original: case when crossingpurpose <> 'Highway' then crossingpurpose end
+    extra:
+      state: statename
+      crossing_type: crossingtype
+      crossing_position: crossingposition
+      public_access: publicaccess
+      position_from: latlongsource
+      traffic: trafficlanetypedescription
+      warning_device: wdcode              # the highest class of warning at the crossing, as FRA has it
+      signs_or_signals: signsorsignals
+      revised_on: left(revisiondate, 10)
+
+flags:
+  not_at_grade: coalesce(crossingposition <> 'At Grade', false)     # the road goes over or under the railway, and signs are given all the same
+  private_road: coalesce(crossingtype = 'Private', false)
+  position_estimated: coalesce(latlongsource = 'Estimated', false)
+
+areas: {US: }
+
+expected:                                 # the publisher's file read as text, a line at a time, by another query
+  controls:
+    rows: >-
+      select count(distinct crossingid) filter (coalesce(try_cast(numberstopsigns as int), 0) > 0) + count(distinct crossingid) filter (coalesce(try_cast(numberyieldsigns as int), 0) > 0)
+      + count(distinct crossingid) filter (highwaytrafficsignal = 'Yes')
+      from read_csv('{dir}/crossings.csv', header = true, all_varchar = true) c where not exists (from read_csv('{dir}/crossings.csv', header = true, all_varchar = true) d where d.crossingid = c.crossingid and d.revisiondate > c.revisiondate)
+    no_place: 41                          # crossings without coordinates
+
+sample:
+  against: the publisher's other dataset, with the codes of the form instead of words
+  url: https://data.transportation.gov/resource/xp92-5xme.csv
+  params: {$select: "crossingid,stopstd,yieldstd,hwytrafsignl,latitude,longitude", $where: "crossingclosed='2'", $limit: 1000000}
+  max_offset_m: 0.1
+  sql: >-
+    select crossingid || ':' || kind, concat_ws(' ', kind, name), ST_Point(try_cast(longitude as double), try_cast(latitude as double)) from read_csv('{file}', header = true, all_varchar = true),
+    (values ('stop', 'numberstopsigns'), ('yield', 'numberyieldsigns'), ('signal', 'highwaytrafficsignal')) k(kind, name)
+    where crossingid || ':' || kind in ({ids}) and case kind when 'stop' then try_cast(stopstd as int) > 0 when 'yield' then try_cast(yieldstd as int) > 0 else hwytrafsignl = '1' end

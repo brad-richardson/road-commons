@@ -1,0 +1,101 @@
+# Bavaria, federal, state and county roads: number of lanes and width of the carriageway, from the state's road information system BAYSIS ("Straßenbestand"). Motorways are not in it.
+# Lanes, widths and town sections are records with a section (from node VNK to node NNK, or a slip road, "Ast") and stations in km; the lines are those of the layer "Bahnigkeit" (one or two carriageways),
+# one line for a road, also for a divided one. The publisher draws lanes and widths as bands 25 to 75 m beside the road, for its maps; they are not used. A row here is a stretch on which nothing changes: cut at every station where a record starts or ends.
+id: de_by_baysis_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 10000                        # the layers allow 100,000
+  layers:
+    axes: {url: "https://gisportal-stmb.bayern.de/server/rest/services/WFS/BAYSIS_Strassenbestand/MapServer/0"}
+    town: {url: "https://gisportal-stmb.bayern.de/server/rest/services/WFS/BAYSIS_Strassenbestand/MapServer/2", params: {returnGeometry: "false"}}
+    widths: {url: "https://gisportal-stmb.bayern.de/server/rest/services/WFS/BAYSIS_Strassenbestand/MapServer/3", params: {returnGeometry: "false"}}
+    lanes: {url: "https://gisportal-stmb.bayern.de/server/rest/services/WFS/BAYSIS_Strassenbestand/MapServer/4", params: {returnGeometry: "false"}}
+
+licence_evidence:                         # the service's own capabilities
+  wfs_capabilities.xml: {url: "https://gisportal-stmb.bayern.de/server/services/WFS/BAYSIS_Strassenbestand/MapServer/WFSServer?service=WFS&request=GetCapabilities", says: ['Creative Commons Namensnennung 4.0 Lizenz', 'Datenquelle: Bayerische Straßenbauverwaltung - BAYSIS (https://www.baysis.bayern.de)', 'Fahrbahnbreiten']}
+
+# e: the section or slip road. Stations are whole metres. Widths: only records "Fahrbahn" (the carriageway without cycle lanes, shoulders and parking), and only where one of them lies across the road; the two of a
+# divided road (some 600 km) are left out. A width can change evenly along a record (VonBreite to BisBreite): the mean is taken.
+read: >-
+  with axes as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t, p.Bahnigkeit as carriageways, p.Strassenbezeichnung as road, p.AoANummer as part,
+  p.Strassenklasse as class, p.IstAst = 'Ja' as slip, ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:4326', 'EPSG:25832') as line from (select x.properties as p, x.geometry as g from (select unnest(features) as x from read_json('{dir}/axes.*.json.gz', maximum_object_size=200000000)))),
+  lanes as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t, p.FahrstreifenGesamt as n, p.InRichtung as ahead, p.GegenRichtung as back, p.BeideRichtungen as shared
+  from (select unnest(features).properties as p from read_json('{dir}/lanes.*.json.gz', maximum_object_size=200000000))),
+  town as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t, p.ODFreieStrecke = 'Ortsdurchfahrt' as town
+  from (select unnest(features).properties as p from read_json('{dir}/town.*.json.gz', maximum_object_size=200000000))),
+  strips as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t, p.VonBreite as w0, p.BisBreite as w1, p.OBJECTID as id
+  from (select unnest(features).properties as p from read_json('{dir}/widths.*.json.gz', maximum_object_size=200000000)) where p.Art = 'Fahrbahn' and p.BisStation > p.VonStation),
+  widths as (select * from strips s where not exists (select 1 from strips o where o.e = s.e and o.id <> s.id and least(o.t, s.t) > greatest(o.f, s.f))),
+  cuts as (select distinct e, unnest([f, t]) as k from (select e, f, t from axes union all select e, f, t from lanes union all select e, f, t from town union all select e, f, t from widths)),
+  spans as (select e, k as f, lead(k) over (partition by e order by k) as t from cuts qualify t is not null)
+  select s.e, s.f, s.t, a.* exclude (e, f, t, line), l.n, l.ahead, l.back, l.shared, w.w0, w.w1, town.town,
+  ST_Transform(ST_LineSubstring(a.line, (s.f - a.f) / (a.t - a.f), (s.t - a.f) / (a.t - a.f)), 'EPSG:25832', 'EPSG:4326') as line
+  from spans s join axes a on a.e = s.e and a.f <= s.f and a.t >= s.t left join lanes l on l.e = s.e and l.f <= s.f and l.t >= s.t
+  left join widths w on w.e = s.e and w.f <= s.f and w.t >= s.t left join town on town.e = s.e and town.f <= s.f and town.t >= s.t
+
+columns:
+  source_record_id: e || '@' || f || '-' || t   # section or slip road, and metres from its start; new when the publisher changes a station
+  road_ref: road
+  route_id: e
+  route_from: f / 1000                    # km from the first node of the section
+  route_to: t / 1000
+  direction: "case when shared > 0 or (ahead > 0 and back > 0) then 'both' when ahead > 0 then 'forward' when back > 0 then 'backward' else 'unknown' end"     # the line runs with the stations
+  road_type: "case when slip then 'ramp' when shared > 0 or (ahead > 0 and back > 0) then 'two_way' when ahead + back > 0 then 'one_way' end"
+  functional_class: "case when slip then 'ramp' else case class when 'B' then 'bundesstrasse' when 'St' then 'landesstrasse' when 'K' then 'kreisstrasse' when 'G' then 'gemeindestrasse' end end"
+  functional_class_original: class || if(slip, ', Ast', '')
+  length_source_m: t - f
+  year: "null"                           # the publisher names none: a live service
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: n, valid_range: [1, 9]}                  # FahrstreifenGesamt: marked lanes of both directions, one for both included
+      lanes_forward: {value: ahead, valid_range: [0, 9]}      # InRichtung, with the stations
+      lanes_backward: {value: back, valid_range: [0, 9]}      # GegenRichtung
+      carriageway_width_m: {value: (w0 + w1) / 2, unit: m, valid_range: [2, 40]}
+    extra:
+      lanes_shared: nullif(shared, 0)     # BeideRichtungen
+      carriageways: carriageways          # 2: a barrier or kerb separates the directions
+      in_town: town                       # on a "Ortsdurchfahrt", the stretch of the road through a town
+      width_from: case when w0 <> w1 then w0 end
+      width_to: case when w0 <> w1 then w1 end
+      section: part
+
+areas: {DE-BY: }
+
+expected:                                 # the stations where a stretch starts: those of any record that lie on a line and on a record of lanes or widths
+  road_attributes:
+    rows: >-
+      with axes as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t from (select unnest(features).properties as p from read_json('{dir}/axes.*.json.gz', maximum_object_size=200000000))), lanes as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t from (select unnest(features).properties as p from read_json('{dir}/lanes.*.json.gz', maximum_object_size=200000000))), town as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t from (select unnest(features).properties as p from read_json('{dir}/town.*.json.gz', maximum_object_size=200000000))), strips as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t, p.OBJECTID as id from (select unnest(features).properties as p from read_json('{dir}/widths.*.json.gz', maximum_object_size=200000000)) where p.Art = 'Fahrbahn' and p.BisStation > p.VonStation),
+      widths as (select * from strips where id not in (select unnest([a.id, b.id]) from strips a join strips b on a.e = b.e and a.id < b.id and least(a.t, b.t) > greatest(a.f, b.f))),
+      starts as (select distinct e, k from (select e, unnest([f, t]) as k from (select e, f, t from axes union all select e, f, t from lanes union all select e, f, t from town union all select e, f, t from widths)))
+      select count(*) from starts s where exists (select 1 from axes a where a.e = s.e and s.k >= a.f and s.k < a.t) and (exists (select 1 from lanes l where l.e = s.e and s.k >= l.f and s.k < l.t) or exists (select 1 from widths w where w.e = s.e and s.k >= w.f and s.k < w.t))
+    values:
+      lanes: >-
+        with axes as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t from (select unnest(features).properties as p from read_json('{dir}/axes.*.json.gz', maximum_object_size=200000000))), lanes as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t from (select unnest(features).properties as p from read_json('{dir}/lanes.*.json.gz', maximum_object_size=200000000))), town as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t from (select unnest(features).properties as p from read_json('{dir}/town.*.json.gz', maximum_object_size=200000000))), strips as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t, p.OBJECTID as id from (select unnest(features).properties as p from read_json('{dir}/widths.*.json.gz', maximum_object_size=200000000)) where p.Art = 'Fahrbahn' and p.BisStation > p.VonStation),
+        widths as (select * from strips where id not in (select unnest([a.id, b.id]) from strips a join strips b on a.e = b.e and a.id < b.id and least(a.t, b.t) > greatest(a.f, b.f))),
+        starts as (select distinct e, k from (select e, unnest([f, t]) as k from (select e, f, t from axes union all select e, f, t from lanes union all select e, f, t from town union all select e, f, t from widths)))
+        select count(*) from starts s where exists (select 1 from axes a where a.e = s.e and s.k >= a.f and s.k < a.t) and exists (select 1 from lanes l where l.e = s.e and s.k >= l.f and s.k < l.t)
+      carriageway_width_m: >-
+        with axes as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t from (select unnest(features).properties as p from read_json('{dir}/axes.*.json.gz', maximum_object_size=200000000))), lanes as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t from (select unnest(features).properties as p from read_json('{dir}/lanes.*.json.gz', maximum_object_size=200000000))), town as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t from (select unnest(features).properties as p from read_json('{dir}/town.*.json.gz', maximum_object_size=200000000))), strips as (select coalesce(p.Ast, p.VNK || '-' || p.NNK) as e, round(p.VonStation * 1000)::int as f, round(p.BisStation * 1000)::int as t, p.OBJECTID as id from (select unnest(features).properties as p from read_json('{dir}/widths.*.json.gz', maximum_object_size=200000000)) where p.Art = 'Fahrbahn' and p.BisStation > p.VonStation),
+        widths as (select * from strips where id not in (select unnest([a.id, b.id]) from strips a join strips b on a.e = b.e and a.id < b.id and least(a.t, b.t) > greatest(a.f, b.f))),
+        starts as (select distinct e, k from (select e, unnest([f, t]) as k from (select e, f, t from axes union all select e, f, t from lanes union all select e, f, t from town union all select e, f, t from widths)))
+        select count(*) from starts s where exists (select 1 from axes a where a.e = s.e and s.k >= a.f and s.k < a.t) and exists (select 1 from widths w where w.e = s.e and s.k >= w.f and s.k < w.t)
+
+sample:
+  against: the live service, asked again by section, with the lines in the publisher's own UTM
+  max_offset_m: 0.05
+  requests:
+    axes: {url: "https://gisportal-stmb.bayern.de/server/rest/services/WFS/BAYSIS_Strassenbestand/MapServer/0/query", params: {where: "VNK in ({ids})", outFields: "*", outSR: 25832, f: geojson}, key: "chr(39) || left(route_id, 8) || chr(39)"}
+    lanes: {url: "https://gisportal-stmb.bayern.de/server/rest/services/WFS/BAYSIS_Strassenbestand/MapServer/4/query", params: {where: "VNK in ({ids})", outFields: "*", returnGeometry: "false", f: geojson}, key: "chr(39) || left(route_id, 8) || chr(39)"}
+    widths: {url: "https://gisportal-stmb.bayern.de/server/rest/services/WFS/BAYSIS_Strassenbestand/MapServer/3/query", params: {where: "Art = 'Fahrbahn' and VNK in ({ids})", outFields: "*", returnGeometry: "false", f: geojson}, key: "chr(39) || left(route_id, 8) || chr(39)"}
+  sql: >-
+    with m as (select id, route_id as e, round(route_from * 1000)::int as f, round(route_to * 1000)::int as t from mine), a as (select f.properties as p, ST_GeomFromGeoJSON(f.geometry) as line from (select unnest(features) as f from read_json('{axes}', maximum_object_size=200000000))),
+    l as (select unnest(features).properties as p from read_json('{lanes}', maximum_object_size=200000000)), w as (select unnest(features).properties as p from read_json('{widths}', maximum_object_size=200000000))
+    select m.id, concat_ws('; ', 'lanes=' || l.p.FahrstreifenGesamt, 'lanes_forward=' || l.p.InRichtung, 'lanes_backward=' || l.p.GegenRichtung,
+    'carriageway_width=' || (select any_value((w.p.VonBreite + w.p.BisBreite) / 2) from w where coalesce(w.p.Ast, w.p.VNK || '-' || w.p.NNK) = m.e and w.p.VonStation * 1000 < m.t - 0.5 and w.p.BisStation * 1000 > m.f + 0.5 having count(*) = 1)),
+    ST_Transform(ST_LineSubstring(a.line, (m.f / 1000 - a.p.VonStation) / (a.p.BisStation - a.p.VonStation), (m.t / 1000 - a.p.VonStation) / (a.p.BisStation - a.p.VonStation)), 'EPSG:25832', 'EPSG:4326')
+    from m join a on coalesce(a.p.Ast, a.p.VNK || '-' || a.p.NNK) = m.e and a.p.VonStation * 1000 < m.t - 0.5 and a.p.BisStation * 1000 > m.f + 0.5
+    left join l on coalesce(l.p.Ast, l.p.VNK || '-' || l.p.NNK) = m.e and l.p.VonStation * 1000 < m.t - 0.5 and l.p.BisStation * 1000 > m.f + 0.5

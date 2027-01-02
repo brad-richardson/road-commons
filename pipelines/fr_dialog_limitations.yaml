@@ -1,0 +1,85 @@
+# France, speed limits in the orders ("arrêtés") that road authorities enter in DiaLog, the state's register of traffic orders, on 2026-12-22. DATEX II; the file is the ministry's own open feed, renewed daily.
+# Only authorities that take part are in it, and few give all their roads. One row per place of a limit; an order can have several limits, and a limit several places.
+id: fr_dialog_limitations
+
+fetch:
+  method: file
+  files:
+    dialog.xml: https://dialog.beta.gouv.fr/api/regulations/datex
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://transport.data.gouv.fr/api/datasets/64947a4af5faf2f1f9eee299", says: ['"licence":"lov2"', 'https://dialog.beta.gouv.fr/api/regulations/datex']}
+  legal_notice.html: {url: "https://dialog.beta.gouv.fr/mentions-legales", says: ['Sauf mention contraire, tous les contenus de ce site sont sous']}
+
+# Pieces of a line without length are dropped (5 rows). The XML is cut at its tags: orders, the rules in each, the places of each rule. A second reading with an XML parser gave the same 5,703 places.
+read: >-
+  with orders as (select unnest(string_split(content, '<trafficRegulationOrder ')[2:]) as o from read_text('{dir}/dialog.xml')),
+  rules as (select o, generate_subscripts(string_split(o, '<trafficRegulation>')[2:], 1) as n, unnest(string_split(o, '<trafficRegulation>')[2:]) as r from orders),
+  limits as (select * from rules where contains(r, 'xsi:type="SpeedLimit"')),
+  places as (select *, generate_subscripts(string_split(r, '<locationByOrder ')[2:], 1) as p, unnest(string_split(r, '<locationByOrder ')[2:]) as g from limits),
+  fields as (select regexp_extract(o, 'id="([^"]+)"', 1) as order_id, n, p,
+  trim(regexp_extract(regexp_extract(o, '(?s)<issuingAuthority>(.*?)</issuingAuthority>', 1), '(?s)<com:value>(.*?)</com:value>', 1)) as authority,
+  split_part(regexp_extract(o, '(?s)<regulationId>(.*?)</regulationId>', 1), '#', 1) as order_number,
+  regexp_extract(r, '<numericValue>([^<]+)</numericValue>', 1) as kmh, regexp_extract(r, '<unitOfMeasure>([^<]+)</unitOfMeasure>', 1) as unit,
+  nullif(regexp_extract(r, '<com:overallStartTime>([^<]+)<', 1), '') as starts, nullif(regexp_extract(r, '<com:overallEndTime>([^<]+)<', 1), '') as ends, contains(r, '<com:validPeriod>') as at_times,
+  contains(r, 'xsi:type="VehicleCondition"') or contains(r, 'xsi:type="NonVehicularRoadUserCondition"') as by_vehicle,
+  nullif(trim(regexp_replace(regexp_replace(regexp_extract(r, '(?s)xsi:type="VehicleCondition">(.*?)</conditions>', 1), '<[^>]+>', ' ', 'g'), '\s+', ' ', 'g')), '') as vehicles,
+  nullif(regexp_extract(g, '<loc:roadNumber>([^<]+)<', 1), '') as number, nullif(trim(regexp_extract(g, '(?s)<loc:roadName>(.*?)</loc:roadName>', 1)), '') as name,
+  nullif(trim(regexp_extract(g, '(?s)<com:value>(.*?)</com:value>', 1)), '') as place, regexp_extract(g, 'directionRelativeOnLinearSection>([^<]+)<', 1) as way,
+  ST_GeomFromGeoJSON(replace(regexp_extract(g, 'geoJsonGeometry>([^<]+)<', 1), '&quot;', '"')) as shape from places)
+  select * replace (replace(replace(replace(replace(authority, '&#039;', ''''), '&quot;', '"'), '&lt;', '<'), '&amp;', '&') as authority,
+  replace(replace(replace(name, '&#039;', ''''), '&quot;', '"'), '&amp;', '&') as name, replace(replace(replace(place, '&#039;', ''''), '&quot;', '"'), '&amp;', '&') as place,
+  replace(replace(order_number, '&#039;', ''''), '&amp;', '&') as order_number),
+  case when ST_Length(shape) > 0 then ST_Collect(list_filter(list_transform(ST_Dump(ST_CollectionExtract(shape, 2)), lambda d: d.geom), lambda x: ST_Length(x) > 0)) end as line from fields
+
+columns:
+  source_record_id: concat_ws(':', order_id, n, p)     # order, number of the rule in it, number of the place in the rule
+  # Sarthe writes the road into the place: "72_D0010 : Du 0+0 au 3+120"
+  road_ref: "coalesce(replace(number, ' ', ''), 'D' || nullif(regexp_replace(regexp_extract(place, '^[0-9]{2,3}_D([0-9]+[A-Z]*)', 1), '^0+', ''), ''))"
+  road_name: name
+  direction: "case way when 'both' then 'both' when 'aligned' then 'forward' when 'opposite' then 'backward' else 'unknown' end"
+  year: "2026"                           # publicationTime of the register's own file: 2026-12-22T10:17:59
+  geometry: line
+
+extra:
+  road_authority: authority
+  official_order: order_number
+  place: place                            # distance marks, or the street and the stretch, in the authority's words
+  valid_from: left(starts, 10)
+  valid_until: left(ends, 10)
+  vehicles: "case when by_vehicle then regexp_replace(regexp_replace(vehicles, '^true ', 'not for: '), '^false ', 'only: ') end"     # "negate" is true where the class is exempt
+
+flags:
+  # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(kmh::double not in (20, 30, 50, 80, 90, 110, 130), false)
+  other_vehicles_only: by_vehicle and vehicles like 'false %'
+
+tables:
+  speed_limits:
+    # Left out: Montpellier (551 places), whose own portal gives its limits under a share-alike licence, 12 places without a line, and limits that ended before the file was made
+    # Also the first place of an order of the Melun authority (30 km/h, 155 km of line; its other places name their streets and stay): the line is OpenStreetMap's, whose license is another one (handback/osm-copies.md), and this place names only the town, so without the line nobody knows the roads
+    where: line is not null and not (order_id = '01a18702-39d3-74a7-9e6e-14c057bdf263' and n = 1 and p = 1) and authority <> 'Montpellier' and coalesce(ends >= '2026-12-22', true)
+    unit: km/h
+    value: kmh
+    basis: "'posted'"                     # every row is from an order; DiaLog says that only the order itself is binding
+    valid_range: [4, 130]
+    usual_values: [15, 35, 45]
+    applies_when: "nullif(concat_ws(', ', case when starts > '2026-12-23' then 'from ' || left(starts, 10) end, case when ends is not null then 'until ' || left(ends, 10) end, case when at_times then 'at certain times; see the order' end), '')"
+    other_limits: true
+
+areas: {FR: }
+
+expected:                                 # counted with an XML parser, not by cutting the text
+  speed_limits: {rows: select 5145 - 1}                # less the place in Melun
+
+sample:                                   # the feed is the only copy
+  against: the publisher's file, downloaded again and read again (there is no second copy)
+  url: https://dialog.beta.gouv.fr/api/regulations/datex
+  params: {}
+  max_offset_m: 0.05
+  sql: >-
+    with orders as (select unnest(string_split(content, '<trafficRegulationOrder ')[2:]) as o from read_text('{file}')),
+    rules as (select regexp_extract(o, 'id="([^"]+)"', 1) as i, generate_subscripts(string_split(o, '<trafficRegulation>')[2:], 1) as n, unnest(string_split(o, '<trafficRegulation>')[2:]) as r from orders),
+    places as (select i, n, r, generate_subscripts(string_split(r, '<locationByOrder ')[2:], 1) as p, unnest(string_split(r, '<locationByOrder ')[2:]) as g from rules where contains(r, 'xsi:type="SpeedLimit"')),
+    found as (select concat_ws(':', i, n, p) as id, regexp_extract(r, '<numericValue>([^<]+)</numericValue>', 1) as v, regexp_extract(g, 'geoJsonGeometry>([^<]+)<', 1) as j from places)
+    select id, v, ST_CollectionExtract(ST_GeomFromGeoJSON(replace(j, '&quot;', '"')), 2) from found where id in ({ids})

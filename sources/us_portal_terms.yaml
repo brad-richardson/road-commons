@@ -1,0 +1,469 @@
+# City and county street layers whose open terms stand on the portal page instead of on the layer, found on 2026-12-22.
+- id: us_santa_clara_city_ca_streets
+  name: Streets
+  publisher: City of Santa Clara
+  region: Santa Clara, California
+  kind:
+  - speed_limit
+  landing_url: https://map.santaclaraca.gov/
+  data_url: https://map.santaclaraca.gov/maps/rest/services/LAYERS/BaseMap/MapServer/3
+  format: arcgis_rest
+  license:
+    name: PDDL 1.0
+    spdx: PDDL-1.0
+    url: https://opendatacommons.org/licenses/pddl/1-0/
+    dataset_terms_url: https://www.arcgis.com/sharing/rest/content/items/bf37dab0c4f34905bc96007b6bf9404f/data?f=json
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of Santa Clara, California
+    share_alike: 'no'
+    other_conditions: The terms of use ask users to defend and indemnify the City for claims from their use of the data
+    third_party: null
+    evidence: '"Except where otherwise stated ... Data is made available under the Public Domain Dedication and License v1.0"; Data is "any of the data that is available
+      through City of Santa Clara Open Data Portal (map.santaclaraca.gov)" (the portal''s page Terms of Use, read twice on 2026-12-22)'
+    read_on: '2026-12-22'
+    how: publisher's record or API
+    hold: users have to indemnify and defend the city. Keep it out of any public bucket unless the owner decides otherwise.
+  geometry: line
+  fields: STRSPEED ("Speed Limit", mph), STRCLASS, AADT (1982 to 2023, by its year field), STRONEWY
+  size:
+    rows: 10769
+    rows_how: count query
+    rows_with_speed: 10747
+    rows_with_speed_how: rows converted
+    road_km: null
+    road_km_with_speed: 1568
+    road_km_how: 'with a limit: all rows downloaded and measured, each stretch once, 2026-12-22'
+  populated_pct: 99.8
+  updated: '2025-11-26'
+  cadence: null
+  coverage_notes: 'Every row was compared with HPMS 2025: 1,217 km lie beyond it, 1,122 km of them no suspected default. 64% of 208 shared km has the limit HPMS gives.
+    700 of the 1,574 km also lie in us_san_jose_ca_streets, two thirds of them with the same limit.'
+  quality_notes: The open data edition of the same streets has no speed. AADT stands on 830 rows, on ramps with the volume of the main road, and is kept as an extra
+    column only.
+  match_notes: Local centerlines.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: Small.
+- id: us_anaheim_ca_streets
+  name: Street Centerlines
+  publisher: City of Anaheim
+  region: Anaheim, California
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=424c92f21b374454a3def87119fdc276
+  data_url: https://gis.anaheim.net/map/rest/services/OpenData2/FeatureServer/61
+  format: arcgis_rest
+  license:
+    name: 'City of Anaheim: share and adapt for any purpose (wording of CC BY, licence not named)'
+    spdx: LicenseRef-Anaheim-Share-Adapt
+    url: https://www.arcgis.com/home/item.html?id=424c92f21b374454a3def87119fdc276
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=424c92f21b374454a3def87119fdc276
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: unclear
+    attribution: City of Anaheim, California
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"You are free to: Share - copy and redistribute the material in any medium or format. Adapt - remix, transform, and build upon the material for any
+      purpose, even commercially." (item page, read twice on 2026-12-22). No licence is named and no condition given; credit is given all the same.'
+    read_on: '2026-12-22'
+    how: publisher's record or API
+    hold: a script of ours got a refusal (403) on 2026-12-22 that may have come from the city's server; whether from this one or from that of Santa Clara is not known, and
+      the file was downloaded after it. Keep it out of any public bucket unless the owner decides otherwise.
+  geometry: line
+  fields: SPEED (mph), CLASS, SUBCLASS, TVOL9697 to TVOL0102 (traffic, 1996 to 2002)
+  size:
+    rows: 10839
+    rows_how: count query
+    rows_with_speed: 8189
+    rows_with_speed_how: rows converted
+    road_km: null
+    road_km_with_speed: 1225
+    road_km_how: 'with a limit: all rows downloaded and measured, each stretch once, 2026-12-22'
+  populated_pct: 75.6
+  updated: '2026-11-23'
+  cadence: null
+  coverage_notes: 'Every row was compared with HPMS 2025: 1,008 km lie beyond it, 202 km of them no suspected default. 78% of 177 shared km has the limit HPMS gives.'
+  quality_notes: SPEED has no definition. Five columns of traffic from 1996 to 2002 have no definition either and are kept as extra columns.
+  match_notes: Local centerlines.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: Small.
+- id: us_college_station_tx_streets
+  name: Streets
+  publisher: City of College Station
+  region: College Station, Texas
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=84e449c1748e47d69b04579e66359666
+  data_url: https://gis.cstx.gov/csgis/rest/services/_OpenData/OpenData_PWS/FeatureServer/1
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=84e449c1748e47d69b04579e66359666
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: City of College Station, Public Works Department
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement
+    third_party: null
+    evidence: The full text of "Creative Commons Attribution 4.0 International Public License" stands on the item (read twice on 2026-12-22)
+    read_on: '2026-12-22'
+    how: publisher's record or API
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      "Streets maintained and created by the City of College Station." Where the limits come from is not said.
+    url: https://www.arcgis.com/home/item.html?id=84e449c1748e47d69b04579e66359666
+    read_on: '2026-12-23'
+  geometry: line
+  fields: SPD_LIMIT (mph), FSC (functional class), ONE_WAY, Owner, FT_Lanes, TF_Lanes
+  size:
+    rows: 7621
+    rows_how: count query
+    rows_with_speed: 6513
+    rows_with_speed_how: rows converted
+    road_km: null
+    road_km_with_speed: 848
+    road_km_how: 'with a limit: all rows downloaded and measured, each stretch once, 2026-12-22'
+  populated_pct: 85.5
+  updated: '2026-12-18'
+  cadence: null
+  coverage_notes: 'Every row was compared with HPMS 2025: 695 km lie beyond it, 296 km of them no suspected default. 46% of 125 shared km has the limit HPMS gives,
+    84% within 5 mph.'
+  quality_notes: SPD_LIMIT has no definition. Three rows say 1 mph and are left out.
+  match_notes: Local centerlines.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: Small.
+- id: us_odessa_tx_roads
+  name: Road Centerline H2 (public view)
+  publisher: City of Odessa
+  region: Odessa, Texas
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=bcb58c613986473eba97a9769cb4028a
+  data_url: https://services6.arcgis.com/96XBo0KviQ3nV6zg/arcgis/rest/services/Road_Centerline_(Public_view)/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: 'City of Odessa: free use, reproduction and redistribution with attribution'
+    spdx: LicenseRef-Odessa-Attribution
+    url: https://www.arcgis.com/home/item.html?id=bcb58c613986473eba97a9769cb4028a
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=bcb58c613986473eba97a9769cb4028a
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Source: City of Odessa GIS.'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"available for free use, reproduction, and redistribution with attribution: ''Source: City of Odessa GIS.''" (item page, read twice on 2026-12-22)'
+    read_on: '2026-12-22'
+    how: publisher's record or API
+  geometry: line
+  fields: SpeedLimit ("Speed Limit", mph), ROADCLASS, ONEWAYDIR, OWNEDBY, NUM_LANES
+  size:
+    rows: 13857
+    rows_how: count query
+    rows_with_speed: 13857
+    rows_with_speed_how: rows converted
+    road_km: null
+    road_km_with_speed: 3704
+    road_km_how: 'with a limit: all rows downloaded and measured, each stretch once, 2026-12-22'
+  populated_pct: 100.0
+  updated: '2026-12-03'
+  cadence: null
+  coverage_notes: 'Every row was compared with HPMS 2025: 3,018 km lie beyond it, 2,134 km of them with 30 mph (88% of the km of local roads, so just under the test
+    for a default). Only 34% of 466 shared km has the limit HPMS gives.'
+  quality_notes: null
+  match_notes: Local centerlines.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: Small.
+- id: us_longview_tx_streets
+  name: Street Centerlines
+  publisher: City of Longview
+  region: Longview, Texas
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=6766cc100367444499ca76c1ef51ffae
+  data_url: https://cloud.longviewtexas.gov/arcgis/rest/services/Hosted/ArcGISHub_OpenData2/FeatureServer/19
+  format: arcgis_rest
+  license:
+    name: 'City of Longview open data: use and republish without restrictions'
+    spdx: LicenseRef-Longview-Open-Data
+    url: https://gisdata-longviewtexas.hub.arcgis.com/
+    dataset_terms_url: https://www.arcgis.com/sharing/rest/content/items/c01b8fc3d83b46019d24d9bc15b737e9/data?f=json
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of Longview, Texas
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"certain data should be freely available to everyone to use and republish as they wish, without restrictions from copyright, patents or other mechanisms
+      of control. This site provides access to all of our published open data ... How you use it is entirely up to you!" (first page of the city''s GIS Data Hub,
+      read twice on 2026-12-22). The item itself has only an "as-is" text'
+    read_on: '2026-12-22'
+    how: publisher's record or API
+  geometry: line
+  fields: speed_limit (mph), travel_spd, road_class, funct_class, maint_dist, one_way
+  size:
+    rows: 11494
+    rows_how: count query
+    rows_with_speed: 11494
+    rows_with_speed_how: rows converted
+    road_km: null
+    road_km_with_speed: 2583
+    road_km_how: 'with a limit: all rows downloaded and measured, each stretch once, 2026-12-22'
+  populated_pct: 100.0
+  updated: '2026-12-18'
+  cadence: null
+  coverage_notes: 'Every row was compared with HPMS 2025: 2,241 km lie beyond it, 1,663 km of them with 30 mph. Only 28% of 287 shared km has the limit HPMS gives;
+    Interstate 20 is 55 here.'
+  quality_notes: speed_limit has no definition; travel_spd is another field and is kept as an extra column.
+  match_notes: Local centerlines.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: Small.
+- id: us_renville_county_mn_roads
+  name: Next Generation 911, Road Centerlines
+  publisher: Renville County
+  region: Renville County, Minnesota
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=14ba7ddbd0624910aa3a5ee6f6103c96
+  data_url: https://gis.renvillecountymn.gov/arcgis/rest/services/Sheriff/911DataLayers/FeatureServer/1
+  format: arcgis_rest
+  license:
+    name: 'Renville County open data: freely used, re-used and redistributed by anyone'
+    spdx: LicenseRef-Renville-Open-Data
+    url: https://hub-renvilleco.hub.arcgis.com/
+    dataset_terms_url: https://www.arcgis.com/sharing/rest/content/items/3d01346cf35a42cc9c89fefd410cdb10/data?f=json
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Renville County, Minnesota
+    share_alike: 'no'
+    other_conditions: 'The item adds: "This data may not be used in states that do not allow the exclusion or limitation of incidental or consequential damages"'
+    third_party: null
+    evidence: '"This is data that can be freely used, re-used and redistributed by anyone." (first page of the county''s hub, whose first category is "911 Layers";
+      read twice on 2026-12-22). The item has a disclaimer of liability'
+    read_on: '2026-12-22'
+    how: publisher's record or API
+  geometry: line
+  fields: SPEEDLIMIT ("Speed Limit", mph), ROUTE_SYS, ROUTE_NUM, ONEWAY
+  size:
+    rows: 4190
+    rows_how: count query
+    rows_with_speed: 4190
+    rows_with_speed_how: rows converted
+    road_km: null
+    road_km_with_speed: 3130
+    road_km_how: 'with a limit: all rows downloaded and measured, each stretch once, 2026-12-22'
+  populated_pct: 100.0
+  updated: '2026-11-11'
+  cadence: null
+  coverage_notes: 'Every row was compared with HPMS 2025: 3,008 km lie beyond it, 8 km of them no suspected default.'
+  quality_notes: 55 mph, Minnesota's general limit outside towns, stands on nine tenths of the km.
+  match_notes: Local centerlines.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: Small.
+- id: us_bend_or_streets
+  name: Road Centerlines
+  publisher: City of Bend
+  region: Bend, Oregon
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=c303eb99c9a242149b95d5055589e251
+  data_url: https://services5.arcgis.com/JisFYcK2mIVg9ueP/arcgis/rest/services/Road_Centerlines/FeatureServer/0
+  format: arcgis_rest
+  license:
+    name: Public domain, by the terms of use of Bend Open Data
+    spdx: LicenseRef-Bend-Public-Domain
+    url: https://www.arcgis.com/home/item.html?id=784b704dfa704635a2ec1e87b1dffec2
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=784b704dfa704635a2ec1e87b1dffec2
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of Bend, Oregon
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: '"All publishable data is in the public domain for purposes of applicable copyright laws." (Terms of Use page of Bend Open Data, point 3, read twice on
+      2026-12-22). The item itself has only a disclaimer: no warranty, own risk.'
+    read_on: '2026-12-22'
+    how: publisher's record or API
+    hold: the city says it compared its limits with OpenStreetMap and Google. If values were copied from there, the city cannot give them away. Keep it out of any public bucket until
+      the city says whether that happened, and on which roads.
+  origin_of_values:
+    verdict: own with bought parts
+    said: >-
+      The city names speed zone orders, signs "and comparison with established speed limit data (OSM, Google)". It does not say whether a value was changed after the
+      comparison.
+    url: https://www.arcgis.com/home/item.html?id=c303eb99c9a242149b95d5055589e251
+    read_on: '2026-12-22'
+  geometry: line
+  fields: speedlimit (mph), roadclass, onewaydir, owner, status
+  size:
+    rows: 7343
+    rows_how: count query
+    rows_with_speed: 7327
+    rows_with_speed_how: rows converted
+    road_km: null
+    road_km_with_speed: 969
+    road_km_how: 'with a limit: all rows downloaded and measured, each stretch once, 2026-12-22'
+  populated_pct: 99.8
+  updated: '2026-12-22'
+  cadence: null
+  coverage_notes: 'Every row was compared with HPMS 2025: 757 km lie beyond it, 82 km of them no suspected default. 77% of 197 shared km has the limit HPMS gives,
+    86% within 5 mph.'
+  quality_notes: The field "Speed Limit" has no definition. The city's classes Collector and Major Arterial are only in functional_class_original. 25 mph stands on 89% of the km beyond HPMS and is marked as a suspected default. On 35 shared km with 25 mph, HPMS
+    agrees on 92%.
+  match_notes: Local centerlines.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: Small.
+- id: us_newport_news_va_streets
+  name: Road Centerline
+  publisher: City of Newport News
+  region: Newport News, Virginia
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=ae41021e946f4106b5e25162231a5f51
+  data_url: https://maps.nnva.gov/gis/rest/services/Operational/RoadCenterline/MapServer/0
+  format: arcgis_rest
+  license:
+    name: Public domain, by the open data policy of Newport News
+    spdx: LicenseRef-Newport-News-Public-Domain
+    url: https://gis2.nngov.com/downloads/Agol/GeoHub/OpenDataPolicy.pdf
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=ae41021e946f4106b5e25162231a5f51
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: City of Newport News, Virginia
+    share_alike: 'no'
+    other_conditions: null
+    third_party: 'The layer also has lines of Hampton, York County, James City County, Williamsburg, Poquoson and Fort Eustis. Those of James City County come from that
+      county''s own layer, which has only a disclaimer; whose the others are is not settled. All are left out.'
+    evidence: '"Published datasets shall be placed into the public domain. Dedicating datasets to the public domain means that there are no restrictions or requirements
+      placed on use of these datasets." (Open Data Policy of the city, PDF, read twice on 2026-12-22). The item itself has only a disclaimer.'
+    read_on: '2026-12-22'
+    how: publisher's record or API
+    hold: the limits may come from Navteq (now HERE). Where the limit is not 25 mph, 95% of the km has the same value as the state's column SPEED_MPH, which is partly Navteq's, against
+      57% expected by chance (measured 2026-12-22). That also fits limits that the city gave to the state. Keep it out of any public bucket until the city says where they come from.
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The city does not define the limits or say where they come from.
+    url: https://www.arcgis.com/home/item.html?id=ae41021e946f4106b5e25162231a5f51
+    read_on: '2026-12-22'
+  geometry: line
+  fields: SPEED_LIMIT (mph), ROADCLASS, FederalClass, ONEWAY, STJUR, IS_PRIVATE, Lanes
+  size:
+    rows: 32089
+    rows_how: count query
+    rows_with_speed: 9285
+    rows_with_speed_how: rows converted
+    road_km: null
+    road_km_with_speed: 1320
+    road_km_how: 'with a limit: all rows downloaded and measured, each stretch once, 2026-12-22'
+  populated_pct: 100.0
+  updated: '2026-12-22'
+  cadence: null
+  coverage_notes: 'The city''s own lines only. Every row was compared with HPMS 2025: 1,218 km lie beyond it, 360 km of them no suspected default. 80% of 76 shared
+    km has the limit HPMS gives, 92% within 5 mph.'
+  quality_notes: SPEED_LIMIT has no definition. 25 mph stands on more than 90% of the km of local streets and is marked there as a suspected default.
+  match_notes: Local centerlines.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: Small.
+- id: us_mclean_county_il_streets
+  name: Streets
+  publisher: McLean County, City of Bloomington and Town of Normal
+  region: McLean County, Illinois
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=41b074d9d1114553bff2bd481bdb1195
+  data_url: https://www.mcgisweb.org/mcgc/rest/services/OpenData/OpenData/FeatureServer/1
+  format: arcgis_rest
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=41b074d9d1114553bff2bd481bdb1195
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: McLean County, City of Bloomington, Town of Normal
+    share_alike: 'no'
+    other_conditions: Link the licence and say what was changed; No suggestion of endorsement
+    third_party: null
+    evidence: '"This work is licensed under a Creative Commons Attribution 4.0 International License" (item "Open Data", which holds the streets, read twice on
+      2026-12-22)'
+    read_on: '2026-12-22'
+    how: publisher's record or API
+  geometry: line
+  fields: SpeedLimit (mph), ROADCLASS, OWNEDBY, MAINTBY, SURF_TYP, OneWayCode
+  size:
+    rows: 16661
+    rows_how: count query
+    rows_with_speed: 16519
+    rows_with_speed_how: rows converted
+    road_km: null
+    road_km_with_speed: 5180
+    road_km_how: 'with a limit: all rows downloaded and measured, each stretch once, 2026-12-22'
+  populated_pct: 99.1
+  updated: '2026-12-22'
+  cadence: null
+  coverage_notes: 'Without lines whose owner is an adjacent county. Every row was compared with HPMS 2025: 4,256 km lie beyond it, 1,136 km of them no suspected default. 35% of
+    865 shared km has the limit HPMS gives, 55% within 5 mph; of the 301 km without a suspected default 37% and 91%.'
+  quality_notes: SpeedLimit has no definition and may be a speed for 911 routing, as a field TIME stands beside it. 45 mph stands on most rural roads and on state highways where HPMS has 55;
+    it is marked as a suspected default. Where it is not 45, the limit is often 5 mph off that of HPMS.
+  match_notes: Local centerlines.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority:
+    level: low
+    reason: Small.

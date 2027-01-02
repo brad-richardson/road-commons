@@ -1,0 +1,68 @@
+# City of Gold Coast, Queensland, width and surface of the council's road segments, from its asset register. The current layer (CC BY 4.0); an older copy named Road_Segment is CC BY 3.0.
+# The city publishes AREAS of the carriageways. The line here is the state's own center line (Queensland Roads and Tracks, CC BY 4.0), cut with the area plus 2 m: the longest piece of one road. The state's id and name of that road are not the city's word on its area, so they stand in `extra` as `line_of_road_id` and `line_of_road_name` and not as the row's own. Width and surface are the city's numbers, nothing is computed.
+# A piece must run along the area: at most 1.3 times its length, and at least 0.7 times its length or 3 times its width. Areas without such a line are left out (about 9% of the rows).
+# The two sides of a divided road have a row each (CARRIAGEWAY_CODE B and C), where the state draws both. Race track and light rail are left out. SURFACE_TYPE: S sealed, U unsealed; E is not explained and stays without a surface.
+id: au_qld_gold_coast_road_segments
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services-ap1.arcgis.com/lnVW0dLI3fvST2hd/arcgis/rest/services/Road_Segment_view/FeatureServer/0
+    lines:                                # Queensland Roads and Tracks, the state's center lines
+      url: https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/RoadsAndTracks/MapServer/10
+      where: lga_name_left = 'Gold Coast City' or lga_name_right = 'Gold Coast City'
+      columns: objectid,segment_id,road_id,road_name_full,class,sub_class,op_status_ind,surface_type,travel_direction,lga_name_left,lga_name_right
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  queensland_roads_and_tracks.html: {url: "https://www.data.qld.gov.au/dataset/queensland-roads-and-tracks", says: ['Creative Commons Attribution 4.0']}
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/03db09b692a946468594ab676f32fc73?f=json", says: ['CC BY 4.0']}
+
+read: >-
+  with a as (select p->>'OBJECTID' as o, p, ST_MakeValid(ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:4326', 'EPSG:28356')) as area from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where json_type(g) = 'OBJECT' and coalesce(p->>'SPECIAL_USE', '') not in ('MOTOR RACE TRACK', 'RAPID TRANSIT ROUTE', 'RAPID TRANSIT STATION')), l as (select (p->>'objectid')::bigint as id, p->>'road_id' as road, p->>'road_name_full' as name, p->>'surface_type' as state_surface, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:4326', 'EPSG:28356') as l from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/lines.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where json_type(g) = 'OBJECT' and p->>'op_status_ind' = 'Operational' and p->>'class' not in ('Walkway', 'Bikeway', 'Ferry', 'Busway') and coalesce(p->>'sub_class', '') <> 'Non vehicular track'),
+  u as (select o, road, ST_Union_Agg(l order by id) as lines from a join l on ST_Intersects(l, area) group by o, road),
+  cut as (select o, road, unnest(ST_Dump(ST_LineMerge(ST_CollectionExtract(ST_Intersection(lines, ST_Buffer(area, 2)), 2)))).geom part from u join a using (o)),
+  best as (select * from cut qualify row_number() over (partition by o order by ST_Length(part) desc, road, ST_AsText(part)) = 1)
+  select p, road, (select min(name) from l where l.road = best.road) as road_name, ST_Transform(part, 'EPSG:28356', 'EPSG:4326') as line from best join a using (o)
+  where ST_Length(part) <= 1.3 * greatest((p->>'LENGTH_M')::double, ST_Area(area) / greatest((p->>'WIDTH_M')::double, 2)) and (ST_Length(part) >= 0.7 * (p->>'LENGTH_M')::double or ST_Length(part) >= 3 * greatest((p->>'WIDTH_M')::double, 5))
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  direction: "case p->>'CARRIAGEWAY_CODE' when 'B' then 'one_way' when 'C' then 'one_way' else 'unknown' end"
+  functional_class_original: nullif(trim(p->>'LDG_HIERARCHY'), '')
+  length_source_m: (p->>'LENGTH_M')::double
+  geometry: line
+
+flags:
+  private_road: "coalesce(p->>'GIS_DESCRIPTION', '') like 'PRIVATE%' and p->>'GIS_DESCRIPTION' not like '%DTMR%'"
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "nullif(p->>'SURFACE_TYPE', 'E')", codes: {S: paved, U: unpaved}}
+      carriageway_width_m: {value: "nullif((p->>'WIDTH_M')::double, 0)", unit: m, valid_range: [2, 40]}
+    extra:
+      line_of_road_id: road               # the state's, of the line that is drawn
+      line_of_road_name: road_name
+      asset_number: nullif(trim(p->>'SAPOBJECTID'), '')
+      carriageway_code: nullif(trim(p->>'CARRIAGEWAY_CODE'), '')
+      what: nullif(trim(p->>'GIS_DESCRIPTION'), '')
+
+areas: {AU-QLD: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 19719, values: {surface: select 19671, carriageway_width_m: select 19719}}
+
+sample:                                   # the live area cut with the live lines of its road
+  against: the live service of the city and that of the state, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.1
+  requests:
+    live: {key: source_record_id, url: "https://services-ap1.arcgis.com/lnVW0dLI3fvST2hd/arcgis/rest/services/Road_Segment_view/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SURFACE_TYPE,WIDTH_M", outSR: 3857, f: geojson}}
+    live_lines: {key: "chr(39) || (extra->>'line_of_road_id') || chr(39)", url: "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/RoadsAndTracks/MapServer/10/query", params: {where: "road_id in ({ids})", outFields: "objectid,road_id,class,sub_class,op_status_ind", outSR: 3857, f: geojson}}
+  sql: >-
+    with a as (select p->>'OBJECTID' as o, p, ST_MakeValid(ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:28356')) as area from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))), l as (select (p->>'objectid')::bigint as id, p->>'road_id' as road, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:28356') as l from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live_lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where p->>'op_status_ind' = 'Operational' and p->>'class' not in ('Walkway', 'Bikeway', 'Ferry', 'Busway') and coalesce(p->>'sub_class', '') <> 'Non vehicular track'),
+    u as (select o, road, ST_Union_Agg(l order by id) as lines from a join l on ST_Intersects(l, area) group by o, road),
+    cut as (select o, road, unnest(ST_Dump(ST_LineMerge(ST_CollectionExtract(ST_Intersection(lines, ST_Buffer(area, 2)), 2)))).geom part from u join a using (o)),
+    best as (select * from cut qualify row_number() over (partition by o order by ST_Length(part) desc, road, ST_AsText(part)) = 1)
+    select o, concat_ws('; ', 'surface=' || nullif(p->>'SURFACE_TYPE', 'E'), 'carriageway_width=' || nullif((p->>'WIDTH_M')::double, 0)), ST_Transform(part, 'EPSG:28356', 'EPSG:4326') from best join a using (o) join mine m on m.id = o and m.extra->>'line_of_road_id' = best.road

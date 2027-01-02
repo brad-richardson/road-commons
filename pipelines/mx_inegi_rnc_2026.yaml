@@ -1,0 +1,77 @@
+# Mexico, all roads: surface of rural roads, lanes of paved ones, from the national road network RNC 2026 (INEGI with the ministry SICT and the institute IMT). 5,573,343 lines, 1,123,005 km.
+# What the fields mean, by INEGI's dictionary and technical document of 2024 (the 2026 file holds both again):
+# - RECUBRI, surface, is given on Carretera (paved road) and Camino (unpaved, but for blocks) only. "representando un primer esfuerzo" [a first attempt]; it depends on the age of what it was read from.
+#   Asfalto becomes `paved`: the institute IMT named the roads of concrete and "sugiere se asigne el material de asfalto al resto" [suggests asphalt for the rest]. Bloques becomes `paved` too: setts, paving blocks or two wheel tracks of concrete.
+# - CARRILES, lanes: counted only where lanes are marked by lines or barriers, so not on Camino. A line of one direction has its own lanes, any other those of both directions.
+#   On small streets 2 is a likely default (flag lanes_suspected_default): 73% of the km of Calle have it, 0 to 100% from one town to the next, and few such streets have a line in the middle.
+# - ANCHO, width, is computed on most lines: 3.5 m times the lanes on 62% of the km with lanes, 3 or 4 m times the lanes on 30%; and 3.5 m on 63% of Camino. The dictionary does not say of what. So it is in `extra` only and is not counted as a width.
+# - VELOCIDAD is a speed for routing, not a limit, and is not used.
+# CIRCULA "Un sentido": the line runs with the traffic. A divided road has a line for each direction; INEGI's own total of 178,887 km of Carretera counts those once, the lines add up to 196,305.
+# Left out: 12 lines, 15 km, written with 7 decimals as OpenStreetMap writes them: three of them lie on its roads to 9 cm. Of 257 other lines none does.
+# Left out too: footpaths (Vereda, Andador, Peatonal), emergency ramps, "Otro", and roads under construction and closed. Coordinates are ITRF2008, taken as WGS 84 (less than a meter).
+id: mx_inegi_rnc_2026
+
+fetch:
+  method: file
+  files:
+    rnc.zip: https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/caminos/2026/794551207567_gpk.zip
+
+licence_evidence:                         # INEGI's terms, and its two papers on the network
+  terminos_info.pdf: {url: "https://www.inegi.org.mx/contenidos/inegi/doc/terminos_info.pdf", sha256: 8900206bbe4a2b8cf461e7e7ff111564cf4de2f863c7cd00b99ac19a4b925d62}
+  documento_tecnico.pdf: {url: "https://inegi.org.mx/contenidos/programas/RNC/doc/doc_tec_descrip_rnc.pdf", sha256: fc082bbe2a088fc0cb16215af9bd3ab1ac7b63ee6975be079f7f777c164b0c1b}
+  # INEGI's own metadata, all six files of the folder metadatos/ in the zip of the data. Its terms: copies "sin alterar ni suprimir sus metadatos" [without changing or removing its metadata], so they go along unchanged.
+  metadatos_red_nacional_de_caminos_2026.txt: {in_raw: "MX/rnc.zip#metadatos/metadatos_red_nacional_de_caminos_2026.txt", encoding: latin-1, says: ["License: Términos de Libre Uso de la Información del INEGI", "Modified: 2026-12-15"], pass_on: true}
+  red_nacional_de_caminos.txt: {in_raw: "MX/rnc.zip#metadatos/red_nacional_de_caminos.txt", encoding: latin-1, says: ["8.2 Restricciones de uso: 8. Ninguna"], pass_on: true}
+  red_nacional_de_caminos.xml: {in_raw: "MX/rnc.zip#metadatos/red_nacional_de_caminos.xml", encoding: latin-1, pass_on: true}
+  red_nacional_de_caminos.html: {in_raw: "MX/rnc.zip#metadatos/red_nacional_de_caminos.html", encoding: latin-1, pass_on: true}
+  red_nacional_de_caminos.pdf: {in_raw: "MX/rnc.zip#metadatos/red_nacional_de_caminos.pdf", pass_on: true}
+  rnc_imagen.jpg: {in_raw: "MX/rnc.zip#metadatos/rnc_imagen.jpg", pass_on: true}
+
+unpack: [rnc.zip]
+read: >-
+  select ID_RED as id, TIPO_VIAL as kind, nullif(COND_PAV, 'N/A') as paved, nullif(RECUBRI, 'N/A') as surface, try_cast(CARRILES as int) as lanes, ANCHO as width, CIRCULA as way, CONDICION as state, ESTATUS as status, NIVEL as level, PEAJE as toll,
+  case when ADMINISTRA not in ('N/A', 'N/D') then ADMINISTRA end as administration, case when NOMBRE not in ('N/A', 'N/D', 'Ninguno', 'Sin nombre') then NOMBRE end as name, case when CODIGO not in ('N/A', 'N/D', 'Ninguno', 'Sin número') then CODIGO end as ref,
+  CALIREPR as position, FECHA_ACT::date as updated, LONGITUD as m, geom as line from st_read('{unpacked}/conjunto_de_datos/rnc2026.gpkg', layer='red_vial')
+  where TIPO_VIAL not in ('Vereda', 'Andador', 'Peatonal', 'Rampa de frenado', 'Otro') and CONDICION <> 'En construcción - cerrado' and (RECUBRI <> 'N/A' or CARRILES <> 'N/A')
+  and ID_RED not in ('485781', '487492', '489500', '680726', '742359', '850344', '853143', '1734224', '1756125', '2198453', '2220830', '6958342')
+
+# The file names no state, so `county` has it from the outlines in areas/mx_states.geojson: INEGI's own of 2020, drawn coarser (handback/mexico-streets/states.py). A release needs it to cut the table, which is too large for one file.
+# Checked on 3,732,205 streets of mx_inegi_entorno_urbano_2020, whose state INEGI names: the same state on 99.96% of those in an outline; the others lie near a border. Between towns nobody has checked it.
+converter: rst.outline
+outlines: {read: "select state as code, ST_SetCRS(geom, 'EPSG:6365') as geom from ST_Read('areas/mx_states.geojson')", line: line}
+
+columns:
+  source_record_id: id
+  county: outline                         # state, the letters of ISO 3166-2:MX
+  road_name: name
+  road_ref: ref
+  direction: "case way when 'Un sentido' then 'forward' when 'Dos sentidos' then 'both' else 'unknown' end"
+  road_type: "case when kind in ('Enlace', 'Retorno', 'Retorno U') then 'ramp' when way = 'Un sentido' then 'one_way' when way = 'Dos sentidos' then 'two_way' end"
+  functional_class: "case when kind in ('Enlace', 'Retorno', 'Retorno U') then 'ramp' when kind = 'Camino' then 'rural_road' when kind = 'Carretera' then case administration when 'Estatal' then 'state' when 'Particular' then 'private' else lower(coalesce(administration, 'other')) end || '_highway' when kind in ('Avenida', 'Boulevard', 'Calzada', 'Periférico', 'Eje vial', 'Viaducto', 'Circunvalación') then 'avenue' else 'street' end"
+  functional_class_original: concat_ws(', ', kind, administration)
+  length_source_m: m
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: surface, codes: {Concreto: concrete, Asfalto: paved, Bloques: paved, Grava: gravel, Tierra: dirt}}
+      lanes: {value: lanes, valid_range: [1, 20], suspected_default: "lanes = 2 and kind in ('Calle', 'Privada', 'Cerrada', 'Callejón', 'Prolongación', 'Ampliación', 'Continuación', 'Pasaje', 'Corredor')"}
+    extra:
+      width_stated_m: width               # mostly computed from the lanes, see above
+      toll: case when toll = 'Si' then true end
+      level: nullif(level, 0)
+      closed_to_traffic: case when way = 'Cerrada en ambos sentidos' or status = 'Deshabilitado' then true end
+      position: "case position when 'Aproximada' then 'approximate' end"   # drawn on bought satellite images and not on INEGI's own
+      updated: updated
+
+areas: {MX: }
+
+expected:                                 # counted in the GeoPackage with SQLite, less the 12 lines; all of red_vial has 5,573,343 lines there, as in INEGI's own table 2
+  road_attributes: {rows: select 5361408, values: {surface: select 1034856, lanes: select 4665946}}
+
+sample:                                   # mxhand.py in handback/topo-world.md takes the 30 lines out of the file with SQLite and shapely
+  against: the GeoPackage read again with SQLite and shapely
+  max_offset_m: 0.01
+  sql: >-
+    select id, original, ST_GeomFromWKB(wkb) from read_parquet('{dir}/../by_hand/sample.parquet') where id in ({ids})

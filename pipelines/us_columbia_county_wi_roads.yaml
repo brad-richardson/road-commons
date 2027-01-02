@@ -1,0 +1,72 @@
+# Roads of Columbia County, Wisconsin, with a few rows of the counties around it.
+# The county says each segment has its "posted road speeds", so they are posted. 55 mph is on most rural classes and 25 mph on most streets, the general
+# limits of Wisconsin: our doubt is the flag suspected_class_default. OneWay code 1 is one way without saying which way. The ferry
+# at Merrimac is left out. Class names are from the service's own code list.
+id: us_columbia_county_wi_roads
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer/92
+      columns: FullStNm,STREETCLASS,SpeedLimit,OneWay,SURFACETYPE,County_L
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/47824ab24997492f8e14c88147cef2a4?f=json", says: ['available freely for public download with no use restrictions']}
+  service.json: {url: "https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer?f=json", says: ['can be freely used, modified, and shared by anyone for any purpose']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, FullStNm VARCHAR, STREETCLASS INT, SpeedLimit DOUBLE, OneWay VARCHAR, SURFACETYPE VARCHAR, County_L VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(County_L), '') as county_name, case STREETCLASS when 1 then 'City/Village' when 10 then 'Town' when 20 then 'County Highway' when 25 then 'County Highway - On/Off Ramp'
+  when 30 then 'State Highway' when 35 then 'State Highway - On/Off Ramp' when 40 then 'US Highway' when 45 then 'US Highway - On/Off Ramp' when 46 then 'US Highway - Emergency U-Turn'
+  when 47 then 'US Highway - Rest Area' when 50 then 'Interstate Highway' when 55 then 'Interstate Highway - On/Off Ramp' when 56 then 'Interstate Highway - Emergency U-Turn'
+  when 57 then 'Interstate Highway - Rest Area' when 60 then 'Private Road' when 92 then 'Alley' else STREETCLASS::varchar end as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where SpeedLimit > 0 and STREETCLASS is distinct from 82),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, SpeedLimit) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, SpeedLimit) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(FullStNm), '')
+  direction: "case trim(OneWay) when 'FT' then 'forward' when 'TF' then 'backward' when 'B' then 'both' when '2' then 'both' else 'unknown' end"
+  road_type: "case when trim(OneWay) in ('FT', 'TF', '1') then 'one_way' when trim(OneWay) in ('B', '2') then 'two_way' end"
+  functional_class_original: class
+  geometry: line
+
+extra:
+  surface: nullif(trim(SURFACETYPE), '')
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when SpeedLimit = floor(SpeedLimit) then SpeedLimit::int::varchar else SpeedLimit::varchar end"
+    basis: "'posted'"
+    valid_range: [5, 85]
+
+areas: {US-WI: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 6838}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://lrs.co.columbia.wi.us/server/rest/services/Open_GIS/MapServer/92/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SpeedLimit", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SpeedLimit::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SpeedLimit DOUBLE))[]'}))

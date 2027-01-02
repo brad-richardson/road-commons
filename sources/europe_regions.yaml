@@ -1,0 +1,224 @@
+# Volumes of regions in Europe, found on 2026-12-22. Fields: SCHEMA.md.
+- id: de_bw_svz_2024
+  name: "Endergebnisse der Straßenverkehrszählung in Baden-Württemberg 2024"
+  publisher: "Ministerium für Verkehr Baden-Württemberg"
+  region: "Baden-Württemberg, Germany, state and county roads"
+  kind:
+  - traffic_volume
+  landing_url: https://mobidata-bw.de/dataset/endergebnisse_strassenverkehrszaehlung
+  data_url: https://mobidata-bw.de/vm/Endergebnisse_Strassenverkehrszaehlung_BW/Ergebnisse_2024_Excel.zip
+  format: "zip with csv and xlsx, one per road class; the road register as GeoJSON is another data set: https://mobidata-bw.de/dataset/strassennetz-netzknoten-baden-wuerttemberg"
+  license:
+    name: Datenlizenz Deutschland Namensnennung 2.0
+    spdx: DL-DE-BY-2.0
+    url: https://www.govdata.de/dl-de/by-2-0
+    dataset_terms_url: https://mobidata-bw.de/dataset/endergebnisse_strassenverkehrszaehlung
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Ministerium für Verkehr Baden-Württemberg, dl-de/by-2-0 (https://www.govdata.de/dl-de/by-2-0), https://mobidata-bw.de/dataset/endergebnisse_strassenverkehrszaehlung; Straßendaten: Straßeninformationsbank Baden-Württemberg, https://mobidata-bw.de/dataset/strassennetz-netzknoten-baden-wuerttemberg"
+    share_alike: 'no'
+    other_conditions: "credit must hold provider name, the text \"dl-de/by-2-0\" linked to the licence, and a link to the dataset; credit must say the data was changed. The road register also asks to keep to the GeoNutzV"
+    third_party: null
+    evidence: "Table and road register each have a page that says \"Lizenz: Datenlizenz Deutschland Namensnennung 2.0\" (link and schema:license: https://www.govdata.de/dl-de/by-2-0). The register's page adds: \"Bei Veröffentlichungen oder Präsentationen ist ein Quellennachweis anzufügen z.B. in der Form 'Straßendaten: Straßeninformationsbank Baden-Württemberg'\" and \"Die Regelungen der GeoNutzV hinsichtlich Nutzungsbestimmungen, Quellenvermerke und Haftungsbeschränkung sind zu beachten.\""
+    read_on: '2026-12-22'
+    how: "both pages of the publisher; the table's page read twice, the register's page read once"
+  geometry: line
+  fields: "DTV2024 (motor vehicles a day, all days), DTV2022, DTV2023, light and heavy, buses, lorries, motorcycles, bicycles; Zählart, Erhebungsjahr (year of the last count), Hr-Art; VonNK, NachNK, Station (place of the counter)"
+  size:
+    rows: 4606
+    rows_how: "rows of the converted table; the files hold 4,630 state and county counters"
+    km: 12432
+    km_how: "the 4,372 road sections with a counter, each once (state roads 5,892, county roads 6,540); recounted from the raw files with other software (2026-12-22)"
+  populated_pct: 99.8
+  updated: "2026-04-07"
+  cadence: "yearly"
+  coverage_notes: "The table names a length for each counter, 18,453 km in all, but not where that stretch begins and ends: the fields for it are empty in every row. So only the section of the road register that the counter stands on has the value. The same files have motorways and federal roads, which are in de_bast_svz_2021."
+  quality_notes: "814 values counted in 2024; 3,792 are older counts that the publisher brought forward to 2024 (basis estimated), last counted mostly in 2021 to 2023, some back to 2010, 294 without a year. 220 sections (871 km) have two or more counters with different values; on 103 of them the highest is over one and a half times the lowest, so take the counter nearest to the place. Left out: 11 inactive counters and 13 whose section is not in the register. Check of the places: 4,445 counters are also in the publisher's points file, half of them within 2 m of the section drawn here, one farther than 50 m, none farther than 500 m. 4 of these 4,445 have another value there."
+  match_notes: "Both nodes of the section are in the table (a trailing O means: no letter) and in the road register."
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: "high: state and county roads of a large state, counted or brought forward to 2024"
+
+- id: es_bizkaia_imd_2019
+  name: "Mapas de ruido de las carreteras forales de Bizkaia: ejes de carreteras"
+  publisher: "Bizkaiko Foru Aldundia - Diputación Foral de Bizkaia"
+  region: "Bizkaia, Spain, roads of the province"
+  kind:
+  - traffic_volume
+  landing_url: https://datos.gob.es/es/catalogo/l02000048-mapas-de-ruido-de-las-carreteras-forales-de-bizkaia
+  data_url: https://geo.bizkaia.eus/arcgisserverinspire/rest/services/Garraioa_Transporte/RuidoCarreteras/MapServer/9
+  format: "ArcGIS REST, WFS, zipped GeoPackage"
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://opengis.bizkaia.eus/ATOM_BFA-DFB.Not-INSPIRE.xml
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "©Bizkaiko Foru Aldundia"
+    share_alike: 'no'
+    other_conditions: "Link the licence and say what was changed; the metadata say the data are for information only"
+    third_party: null
+    evidence: "The province's own download feed, entry \"Noise maps of regional roads of Biscay\": \"<rights> CC BY 4.0</rights>\". Its metadata file: \"Sin limitaciones al acceso público. No se aplican condiciones de acceso y uso. CC BY 4.0\", and \"Esta información debe utilizarse EXCLUSIVAMENTE a título informativo\" (for information only). The national portal links https://creativecommons.org/licenses/by/4.0/. The head of the feed asks for the credit «©Bizkaiko Foru Aldundia» and speaks of content \"which can be stored for private use\"; the entry's own licence is the narrower statement and is taken."
+    read_on: '2026-12-22'
+    how: "read twice: the feed and the national portal, then the feed again with the metadata file"
+  geometry: line
+  fields: "IMD_2S (vehicles a day; probably both directions, not explained), imd (this line), CODESTA (station), ANIO (year), IMHL* and IMHP* (light and heavy vehicles an hour by day, evening, night), V_Media_* (speeds used for the noise map, not limits)"
+  size:
+    rows: 3439
+    rows_how: "rows of the converted table; the layer holds 4,554 lines, 4,205 with a volume"
+    km: 1322
+    km_how: "each road once, twin carriageways as one; 1,529 km of line, recounted from the raw file with other software (2026-12-22)"
+  populated_pct: 92.3
+  updated: "2025-04-14 (data set); volumes of 2019"
+  cadence: "every five years"
+  coverage_notes: "Roads of the province, motorways included. State roads in es_mitma_mapa_trafico_2022 do not reach here."
+  quality_notes: "It is not said whether a volume was counted or modelled. No description of the fields was found: that IMD_2S is probably for both directions is read from its name and from its ratio to imd, 1 or 1/2 on nearly all lines, so the direction is unknown. imd itself is in extra.volume_of_the_line. 766 lines (125 km) with another ratio, mostly ramps that carry the volume of the main road, are left out. Some ramps with a volume of their own remain. Year 2019, not given on 126 rows."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: "medium: a province that no other set has"
+
+- id: ch_be_ksvd
+  name: "Kantonsstrassenverkehrsdaten (KSVD): Verkehrsbelastung"
+  publisher: "Tiefbauamt des Kantons Bern"
+  region: "Canton of Bern, Switzerland, cantonal roads"
+  kind:
+  - traffic_volume
+  landing_url: https://www.agi.dij.be.ch/de/start/geoportal/geodaten/detail.html?type=geoproduct&code=KSVD
+  data_url: https://geofiles.be.ch/geoportal/pub/download/KSVD/ksvd.gpkg.zip
+  format: "GeoPackage, shapefile, GeoParquet"
+  license:
+    name: "Nutzungsbedingungen kantonaler Geodaten, Kanton Bern"
+    spdx: LicenseRef-CH-BE-Geodaten
+    url: https://geofiles.be.ch/internet/geo/geodaten/agi-dv-nutzungsbedingungen-de.pdf
+    dataset_terms_url: https://ckan.opendata.swiss/dataset/kantonsstrassenverkehrsdaten
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: "Kantonsstrassenverkehrsdaten © Tiefbauamt des Kantons Bern"
+    share_alike: 'no'
+    other_conditions: "whoever obtains the data declares agreement with the terms; the same duties hold for everybody the data is passed on to, and they must be told of the terms; changed copies are not mentioned"
+    third_party: null
+    evidence: "Terms of 20 January 2026, also in the data's zip: \"dürfen grundsätzlich von jedermann für private und gewerbliche Zwecke kostenlos genutzt werden\"; \"Freie Nutzung. Quellenangabe ist Pflicht.\"; \"dürfen mit gut sichtbarem Quellen- / Grundlagenvermerk beliebig reproduziert werden\". But also: \"Beim Bezug der Geodaten [...] erklärt der Datenbezüger das Einverständnis mit diesen Nutzungsbedingungen\" and \"Werden kantonale Geodaten weitergegeben, gelten die Pflichten der Nutzerinnen und Nutzer auch für die empfangenden Dritten. Die Empfänger sind über die Nutzungsbedingungen zu orientieren.\" opendata.swiss says only \"terms_open\"."
+    read_on: '2026-12-22'
+    how: "read twice: opendata.swiss, then the canton's own terms and metadata"
+  geometry: line
+  fields: "dtv (motor vehicles in 24 hours), dsv (heavy %), dlv (noisy vehicles %), nt, nn (vehicles an hour by day and night), messung (date the measurement holds for)"
+  size:
+    rows: 698
+    rows_how: rows of the file
+    km: 1407
+    km_how: "each stretch once, measured on the lines (EPSG:2056)"
+  populated_pct: 100.0
+  updated: "2025-12-12"
+  cadence: "yearly"
+  coverage_notes: "Cantonal roads; no road number or name in the file."
+  quality_notes: "\"Die Daten der punktuellen, permanenten und mobilen Messungen werden auf die homogenen Streckenabschnitte umgelegt. Pro Streckenabschnitt wird jeweils nur die jüngste Messung ausgegeben.\": measured at points and spread over even sections, the newest measurement each. messung, \"Gültigkeitsdatum der Messung\", runs from 2016-02-03 to 2024-06-07. The mobile stations measure two weeks a year. Not said whether dtv is that of both directions, so direction is `unknown`."
+  match_notes: null
+  checked:
+    'on': '2026-12-22'
+    how: probed
+  priority: "medium: waits for a yes to the canton's terms"
+
+- id: be_wal_bruitmroadso_2020
+  name: "Axes routiers principaux en Wallonie - sources de bruit 2020"
+  publisher: "Service public de Wallonie (SPW)"
+  region: "Wallonia, Belgium, main roads"
+  kind:
+  - traffic_volume
+  landing_url: https://geodata.wallonie.be/id/17eefd8f-3ae9-4216-bf3b-96b8e7d7c42b
+  data_url: https://geoservices.wallonie.be/arcgis/rest/services/INDUSTRIES_SERVICES/BRUITMROADSO_2020/MapServer/0
+  format: ArcGIS REST
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://metawal.wallonie.be/geonetwork/srv/api/records/17eefd8f-3ae9-4216-bf3b-96b8e7d7c42b
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Service public de Wallonie (SPW) - Axes routiers principaux en Wallonie - sources de bruit 2020 (2025-05-19)"
+    share_alike: 'no'
+    other_conditions: "Link the licence and say what was changed"
+    third_party: null
+    evidence: "The publisher's record: \"Licence CC-BY 4.0 : L'utilisateur peut utiliser et modifier les données pour en dériver une œuvre. Il peut publier les données et l'œuvre dérivée à condition de citer les sources.\""
+    read_on: '2026-12-22'
+    how: "publisher's record, read twice"
+  geometry: line
+  fields: "ANNUALTRAFFICFLOW (vehicles a year), ROADNATIONALCODE, ROADLENGTH, VALIDFROM"
+  size:
+    rows: 813
+    rows_how: rows of the GeoPackage
+    km: 3519
+    km_how: "measured on the lines, each stretch once: 3,519 to 3,526 km"
+  populated_pct: null
+  updated: "2025-05-19"
+  cadence: "every five years"
+  coverage_notes: "Roads with more than 3 million vehicles a year (about 8,220 a day), values of 2021. 732 of 813 rows have a volume of their own: 3,066 km, each stretch once."
+  quality_notes: >-
+    The publisher's record labels the three download files (GeoPackage, shapefile, file geodatabase) "[Brouillon]", draft, though it gives the data set the status "completed". The map service, which is what
+    we read, carries no such label and has the same rows. It is not said whether the volumes were counted or modelled. Annual flow, divided by 365; not said whether it is that of both directions, so direction is `unknown`. LEFT OUT: 81 rows (458 km) with 3,000,001 or
+    3,000,008 a year, which stand for "more than 3 million". FLAGGED `repeated_value`: 54 rows (184 km) whose value stands on three or more different roads.
+  match_notes: "Road number (ROADNATIONALCODE)"
+  checked:
+    'on': '2026-12-23'
+    how: downloaded and read
+  priority: "medium: main roads of a region without another source of volumes"
+
+- id: at_umgebungslaerm_strassen_2025
+  name: "Umgebungslärm Österreich 2025 Hauptverkehrsstraßen"
+  publisher: "Umweltbundesamt GmbH"
+  region: "Austria, main roads with more than 3 million vehicles a year"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gv.at/datasets/dc0e1523-e3b5-44ab-80f5-197499341fc8
+  data_url: https://inspire.lfrz.gv.at/000804/ds/MajorRoadSource.gpkg
+  format: "GeoPackage"
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.data.gv.at/api/hub/search/datasets/dc0e1523-e3b5-44ab-80f5-197499341fc8
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "Umweltbundesamt GmbH, Umgebungslärm Österreich 2025 Hauptverkehrsstraßen"
+    share_alike: 'no'
+    other_conditions: "Link the licence and say what was changed"
+    third_party: null
+    evidence: "National portal's record: every file, MajorRoadSource.gpkg among them, has the licence https://creativecommons.org/licenses/by/4.0/."
+    read_on: '2026-12-22'
+    how: "read twice, both times the record of the national portal; the publisher's own page not read"
+  geometry: line
+  fields: "annualTrafficFlow (vehicles a year), roadName_localName (number, name and section of the road in one text), roadNationalCode and roadId_identifier (one of each for every row, no road numbers), length (m)"
+  size:
+    rows: 5731
+    rows_how: whole file, every row with a volume; 4,157 of them are pieces of streets in Vienna
+    km: 6272
+    km_how: >-
+      each road once, 6,277 km of line: motorways and expressways 2,288, Lower Austria 680, Tyrol 676, Upper Austria 666, Styria 528,
+      Salzburg 383, Vienna 347, Carinthia 262, Vorarlberg 241, Burgenland 204 (measured on the converted table, 2026-12-24)
+  populated_pct: 100
+  updated: "2026-11-03 (record)"
+  cadence: "every five years"
+  coverage_notes: "\"Geplanter Kartierungsumfang 2027: Hauptverkehrsstraßen (Autobahnen und Schnellstraßen sowie Landesstraßen) mit mehr als 3 Millionen Kfz/Jahr. An die Europäische Kommission im Juni 2025 berichteten Daten.\""
+  quality_notes: >-
+    Vehicles a year, from 1.3 to 71 million; 76 rows lie below the 3 million. 1,264 numbers are exact multiples of 365, so a daily mean was
+    multiplied; Tyrol's are round hundred thousands. Neither the year, nor the way they were made, nor whether they are for both directions is said (validFrom is empty; direction `unknown`). At 50 of
+    Vienna's own counters the median is 0.98 of the count of 2025 for both directions, but only 26 lie within 20% of it. robots.txt closes both
+    file servers to scripts, so each new edition needs a download by hand.
+  match_notes: "One line for each road, also where it is divided; EPSG:3035."
+  checked:
+    'on': '2026-12-24'
+    how: downloaded in a browser on 2026-12-24, whole file read and converted
+  priority: "high: the only open volumes with lines in Austria"

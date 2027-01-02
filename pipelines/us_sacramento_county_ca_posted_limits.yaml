@@ -1,0 +1,64 @@
+# Sacramento County, California: the limits that its Department of Transportation has posted, a table of 396 sections of street in words ("Watt Av", "American River to Arden"), laid on the county's own street centre lines
+# between the two cross streets (rst/cross_streets.py). Sections that end at a freeway, a city limit or "n/o 41st", or whose street has another name on the lines, are not placed and left out,
+# as are those that would fit in two places. Only lines outside the cities count, or on their border, as the county looks after no others.
+# A test of the places: the centre lines have a limit of their own (SAFETY_LIM, source us_sacramento_county_ca_centerlines), and it is the same on 97% of the km.
+id: us_sacramento_county_ca_posted_limits
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    limits:
+      url: https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Posted_Speed_Limits/FeatureServer/0
+      params: {returnGeometry: "false"}
+    roads:
+      url: https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Centerlines/FeatureServer/0
+
+licence_evidence:
+  posted_limits.json: {url: "https://www.arcgis.com/sharing/rest/content/items/667c0b354b2e4d42b34b93970ce9a6cf?f=json", says: ['Creative Commons Public Domain Dedication License']}
+  centerlines.json: {url: "https://www.arcgis.com/sharing/rest/content/items/4a89ce207dc94682bbbfd61f86137dd8?f=json", says: ['Creative Commons Public Domain Dedication License', 'County of Sacramento and Regional Partners']}
+converter: rst.cross_streets
+cross_streets:
+  table: "select (p->>'FID')::int as id, p->>'Street' as street, p->>'Section' as section, (p->>'Posted_Speed_Limit')::int as mph from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/limits.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))"
+  network: >-
+    select (p->>'OBJECTID')::int as id, trim(p->>'STREETNAME') as name, p->>'FULLSTREET' as full_name, (p->>'FROMNODE')::int as a, (p->>'TONODE')::int as b, ST_Length_Spheroid(ST_GeomFromGeoJSON(g)) as metres,
+    coalesce(p->>'ONEWAY', 'B') <> 'B' as one_way, (p->>'SAFETY_LIM')::int as other, 'UNINCORPORATED' in (p->>'CITYLEFT', p->>'CITYRIGHT') as ours, ST_GeomFromGeoJSON(g) as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where (g->'coordinates'->0) is not null and coalesce(p->>'FULLSTREET', '') <> ''
+read: select 1                            # the converter reads the pages
+
+columns:
+  source_record_id: id
+  county: "'Sacramento County'"
+  road_name: trim(street)
+  # The publisher does not say whether the limit holds for one or both directions.
+  direction: "'unknown'"
+  geometry: line
+
+extra:
+  section: trim(section)
+  centerline_limit_mph: other             # SAFETY_LIM on the longest piece
+  centerlines: line_ids                   # OBJECTID of the lines it was put together from
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: mph::varchar
+    basis: "'posted'"
+    valid_range: [5, 65]
+    flags:
+      approximate_line: "true"              # the table names two cross streets; the line is ours, cut from the county's own centre lines
+
+areas: {US-CA: }
+
+expected:                                 # as many sections as the first version of the program found, a script apart; of 396 in the table
+  speed_limits: {rows: select 296}
+
+sample:                                   # of the sections on one line of the network; the others were compared by hand, see handback/round3-open.md
+  against: the live services, asked for the row of the table and for the centre line
+  where: "json_array_length(extra->'centerlines') = 1"
+  max_offset_m: 0.05
+  requests:
+    table: {key: source_record_id, url: "https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Posted_Speed_Limits/FeatureServer/0/query", params: {where: "FID in ({ids})", outFields: "*", f: json}}
+    lines: {key: "extra->'centerlines'->>0", url: "https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Centerlines/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,STREETNAME,FULLSTREET", outSR: 4326, f: geojson}}
+  sql: >-
+    select t->>'FID', t->>'Posted_Speed_Limit', any_value(ST_GeomFromGeoJSON(l->'geometry')) from (select unnest(features)->'attributes' as t from read_json('{table}', columns={features: 'JSON[]'}))
+    join (select unnest(features) as l from read_json('{lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000)) on starts_with(upper(t->>'Street'), l->'properties'->>'STREETNAME') group by all

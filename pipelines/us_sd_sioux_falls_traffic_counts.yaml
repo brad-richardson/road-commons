@@ -1,0 +1,72 @@
+# Sioux Falls, South Dakota, the counts the city makes itself: yearly sites and the sites for its traffic model. Sites counted by the state are left out.
+id: us_sd_sioux_falls_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    annual:
+      url: https://gis.siouxfalls.gov/arcgis/rest/services/Data/Traffic/MapServer/40
+      columns: "*"
+    model:
+      url: https://gis.siouxfalls.gov/arcgis/rest/services/Data/Traffic/MapServer/41
+      columns: "*"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  annual.json: {url: "https://www.arcgis.com/sharing/rest/content/items/b169d6ec2d8947f9a18f8a7977cf8d28?f=json", says: ['creativecommons.org/licenses/by/4.0', '24-hour, weekday,', 'directional counts']}
+  model.json: {url: "https://www.arcgis.com/sharing/rest/content/items/e30e02d354094aecac3e854a895e4297?f=json", says: ['creativecommons.org/licenses/by/4.0', '24-hour, weekday,']}
+
+read: >-
+  with s as (select layer, f->'properties' as p, f->'geometry' as g from (select 'annual' as layer, unnest(features) as f from read_json('{dir}/annual.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)
+  union all select 'model', unnest(features) from read_json('{dir}/model.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  y as (select layer, p->>'STATIONID' as station, unnest(range(1991, 2027)) as yr, p from s where p->>'CountBy' = 'City' and g is not null),
+  v as (select layer, station, yr, (p->>('Y' || yr))::double::int as adt from y),
+  n as (select layer, station, max(yr) as newest, arg_max(adt, yr) as adt, count(*) as years from v where adt > 0 group by 1, 2)
+  select n.*, p, ST_Force2D(ST_GeomFromGeoJSON(g)) as point from n join s on s.layer = n.layer and p->>'STATIONID' = n.station
+
+columns:
+  source_record_id: layer || ':' || station
+  road_name: p->>'STREETNAME'
+  route_id: station
+  direction: "'both'"                     # "24-hour, weekday, two-directional counts"
+  year: newest::varchar
+  geometry: point
+
+extra:
+  site: trim(concat_ws(' ', p->>'BETWEENSTREETS', p->>'LOCATION'))
+  layer: layer
+  counter: p->>'COUNTERLOCATIONTYPE'
+  years_with_a_value: years
+
+flags:
+  measured_over_5_years_old: newest < 2021
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: adt::varchar
+    basis: "'counted'"                    # counted for 24 hours and "factored by the day of the week as well as by the month"
+    valid_range: [1, 200000]
+
+areas: {US-SD: }
+
+expected:                                 # counted from the service's JSON with Python, outside this pipeline
+  traffic: {rows: select 493}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    annual:
+      key: split_part(source_record_id, ':', 2)
+      url: https://gis.siouxfalls.gov/arcgis/rest/services/Data/Traffic/MapServer/40/query
+      params: {where: "STATIONID in ({ids})", outFields: "*", outSR: 3857, f: geojson}
+    model:
+      key: split_part(source_record_id, ':', 2)
+      url: https://gis.siouxfalls.gov/arcgis/rest/services/Data/Traffic/MapServer/41/query
+      params: {where: "STATIONID in ({ids})", outFields: "*", outSR: 3857, f: geojson}
+  sql: >-
+    with r as (select 'annual' as layer, unnest(features) as f from read_json('{annual}', columns={features: 'JSON[]'}) union all select 'model', unnest(features) from read_json('{model}', columns={features: 'JSON[]'}))
+    select source_record_id, (f->'properties'->>('Y' || year))::double::int::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from r join mine on source_record_id = layer || ':' || (f->'properties'->>'STATIONID')

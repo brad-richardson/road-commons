@@ -1,0 +1,66 @@
+# South Australia, traffic volume estimates of July 2026: one line per road section, with the daily total of both directions.
+# The publisher also has a file it renews every week; this takes the yearly snapshot, whose address and content stay the same.
+id: au_sa_traffic_volumes
+
+fetch:
+  method: file
+  files:
+    trafficvolumeestimates2026_shp.zip: https://data.sa.gov.au/data/dataset/e5d6588a-f163-4f6a-bc57-25e95c87b5bd/resource/0f8ace99-aa5e-4869-99eb-72d42992f86a/download/trafficvolumeestimates2026_shp.zip
+    trafficvolumeestimates2026_geojson.zip: https://data.sa.gov.au/data/dataset/e5d6588a-f163-4f6a-bc57-25e95c87b5bd/resource/f6800eea-b0c2-45d9-a010-ba7cc22b0ee7/download/trafficvolumeestimates2026_geojson.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://data.sa.gov.au/data/api/3/action/package_show?id=traffic-volumes", says: ['"license_id": "cc-by"', 'http://creativecommons.org/licenses/by/4.0']}
+
+# The zip has a file named GDA94 and one named GDA2020 with exactly the same coordinates, so one name is wrong. The GeoJSON says GDA94
+# and has the same places, so they are taken as GDA94 and moved 1.6 m to GDA2020, which is WGS84 within centimetres.
+# Where no vehicle class was counted the file has 0 in all four class columns. The section id stands twice on four sections, once
+# per carriageway code.
+read: >-
+  select * exclude geom, ST_Transform(geom, 'EPSG:4283', 'EPSG:7844') as line, printf('%d:%s:%g', TESECN_ID::bigint, RLCWY_CODE, TESECN_STA) as id,
+  CLASS3TO5 + CLASS6TO9 + CLASS10 + CLASS11 > 0 and least(CLASS3TO5, CLASS6TO9, CLASS10, CLASS11) >= 0 as classed
+  from ST_Read('/vsizip/{dir}/trafficvolumeestimates2026_shp.zip/TrafficVolumeEstimates_GDA94.shp')
+
+columns:
+  source_record_id: id
+  route_id: ROAD_NO
+  route_from: TESECN_STA                  # km along the road
+  route_to: TESECN_END
+  # "Traffic Volumes is the sum of traffic travelling in both directions on a two way road" (https://data.sa.gov.au/data/dataset/traffic-volumes). One-way streets are not marked.
+  direction: "'both'"
+  length_source_m: (TESECN_END - TESECN_STA) * 1000
+  year: TESECN_PRO                        # the year the estimate is projected to; 2026 on 448 rows, before 2020 on 148
+  geometry: line
+
+extra:
+  base_year: TESECN_BAS::int              # the year of the count behind the estimate
+  # L: divided road, drawn once, on the left carriageway; U: undivided
+  divided_road: RLCWY_CODE = 'L'
+  commercial_vehicles_pct: case when NUMBER_CVS > 0 then CV_PERCENT end
+  commercial_vehicles: nullif(NUMBER_CVS, 0)
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: TESECN_VOL::varchar
+    basis: "'estimated'"                  # "Estimated traffic volume information along sealed South Australian roads"
+    valid_range: [1, 500000]              # one section has 0, as if there were no count
+    columns:
+      aadt_single_unit: case when classed then CLASS3TO5 end                     # Austroads classes 3 to 5, rigid trucks
+      aadt_combination: case when classed then CLASS6TO9 + CLASS10 + CLASS11 end # classes 6 and up, articulated, B-doubles, road trains
+    flags:
+      estimate_from_count: "TESECN_BAS is not null"  # the base year is the year of the count behind the estimate
+      measured_over_5_years_old: TESECN_BAS::int < 2021
+
+areas: {AU-SA: }
+
+expected:                                 # counted in the publisher's GeoJSON of the same snapshot
+  traffic: {rows: "select count(*) from ST_Read('/vsizip/{dir}/trafficvolumeestimates2026_geojson.zip/TrafficVolumeEstimates.geojson')"}
+
+sample:
+  against: the publisher's GeoJSON of the same snapshot, in the GDA94 Lambert projection of South Australia
+  max_offset_m: 0.1
+  sql: >-
+    select printf('%d:%s:%g', TESECN_ID, RLCWY_CODE, TESECN_START_RRD), TESECN_VOLUME::varchar, ST_Transform(geom, 'EPSG:3107', 'EPSG:7844')
+    from ST_Read('/vsizip/{dir}/trafficvolumeestimates2026_geojson.zip/TrafficVolumeEstimates.geojson')
+    where printf('%d:%s:%g', TESECN_ID, RLCWY_CODE, TESECN_START_RRD) in ({ids})

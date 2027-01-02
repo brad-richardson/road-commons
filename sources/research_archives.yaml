@@ -1,0 +1,288 @@
+# Found in the search of research and development archives, 2026-12-23 (handback/research-archives.md). All four are road surfaces that the World Bank's Data Catalog publishes under CC BY 4.0.
+- id: africa_wb_aicd_road_attributes
+  name: African main roads as of about 1998 to 2009, surface and width (AICD), 38 countries
+  publisher: World Bank, Africa Infrastructure Country Diagnostic
+  region: Africa, 38 countries
+  kind:
+  - road_attribute
+  landing_url: https://datacatalog.worldbank.org/search?q=AICD%20roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/
+  format: zipped shapefile, one per country
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/public-licenses
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by its contractors Africon and Tecsult from data of the national road agencies; Mozambique's by the Sociedade de Engenharia e Desenvolvimento (SEED). No other owner is named on the pages.
+    evidence: 'Each of the 38 dataset pages: "This dataset is licensed under Creative Commons Attribution 4.0", and https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.
+      Read twice on 2026-12-23, by the search for the first time and before the conversion; the 35 pages of africa_wb_aicd_roads also had an independent check on 2026-12-21.'
+    read_on: '2026-12-23'
+    how: publisher's page, read twice
+  origin_of_values:
+    verdict: own
+    said: >-
+      Compiled for the World Bank by its contractors Africon, Tecsult and, for Mozambique, SEED, from data of the national road agencies.
+    url: https://datacatalogfiles.worldbank.org/ddh-published/0039327/1/DR0048818/roads.zip
+    page: >-
+      Compiled for the World Bank by its contractors Africon, Tecsult and, for Mozambique, SEED, from data of the national road agencies.
+    read_on: '2026-12-23'
+  geometry: line
+  fields: SURF_TYPE1, SURFTYPE, SURF_TYPE_, PAVETYPE (Nigeria) or PAVEDTYPE (Mozambique); WIDTH or ROAD_WIDTH, "Width of road (m)"; also lanes and condition, in extra
+  size: 'Measured 2026-12-23: 24,777 rows; surface 426,176 km (paved, no more said 103,642; asphalt 36,320; chip seal 9,799; concrete 258; gravel 62,657; dirt 107,701; unpaved, no more said 105,799); width 65,117 km in nine countries'
+  populated_pct: null
+  updated: 2007 to 2009, when the series was put together
+  cadence: one-off, never updated
+  coverage_notes: The 35 countries of africa_wb_aicd_roads and Cote d'Ivoire, Ghana and Mozambique. Classified main roads. Botswana, Rwanda, South Africa and Zambia have only paved roads in the file, South Sudan only unpaved ones with a known surface.
+  quality_notes: 'Old: the values are of about 1998 to 2009, and since then many roads were paved. The metadata says that data of the road agencies "were reviewed and transport experts were consulted in an effort to derive estimates for all of the primary and secondary road network", so part of the surfaces may be estimates; the files do not say which. 21 files say no more than paved or unpaved. Lanes are 2 nearly everywhere and stay in extra. Widths count only in the nine countries with ten or more different ones. 0.06% of the km are drawn twice. "Surface Treatment" is given as chipseal (4,194 km; our reading, not confirmed by the publisher). The flag surface_one_value is on 88,234 km, where one surface holds for a whole road class.'
+  match_notes: WGS84 lines, coarse by modern standards. source_record_id is the same as in africa_wb_aicd_roads.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: old, but the only open surface found for most of these countries'
+- id: ni_mti_road_inventory_surface
+  name: Roads in Nicaragua (road inventory of the ministry), surface
+  publisher: World Bank; values by the Ministerio de Transporte e Infraestructura (MTI)
+  region: Nicaragua
+  kind:
+  - road_attribute
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040449/nicaragua-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040449/1/DR0050429/baseroads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040449/nicaragua-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Roads in Nicaragua; Ministerio de Transporte e Infraestructura (MTI)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: The page does not name the ministry. That the values are its inventory follows from the file (its road codes, its five functional classes, survey dates and the surveyors CONDISA and INVIAL) and from km that agree with the ministry's own.
+    evidence: 'Dataset page: "This dataset is licensed under Creative Commons Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use. Read twice on 2026-12-23.'
+    read_on: '2026-12-23'
+    how: publisher's page, read twice
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The World Bank's page does not say who made the file. A column for the source (FUENTE) names CONDISA or INVIAL on a quarter of the rows and is empty
+      on the others. The lengths are close to those of the inventory of Nicaragua's ministry of transport, as a study by the Japanese agency JICA quotes it.
+    url: https://datacatalog.worldbank.org/search/dataset/0040449/nicaragua-roads
+    read_on: '2026-12-23'
+  geometry: line
+  fields: TIPO_SUPER (surface), CLSIF_FUNC (class), COD_RECORR and ID_TRAMO (road and segment), ORIGEN, DESTINO_, Levantamie (survey date), FUENTE (surveyor), N_DEPTO, MUNICIPIO
+  size: 'Measured 2026-12-23: 5,761 rows, 24,401 km: paved 2,393, paving blocks 1,228, concrete 153, cobbles 23, all-weather and gravelled roads 13,072, dry-season roads 7,532'
+  populated_pct: 99.9
+  updated: '2016-01-08'
+  cadence: null
+  coverage_notes: The whole national network, down to dry-season tracks, in all 17 departments and regions. City streets are not in it.
+  quality_notes: 'Agrees with the ministry''s inventory of 2011 as JICA quotes it: 3,151 km paved, of these 2,299 asphalt, 798 paving blocks, 54 concrete, and 20,496 km unpaved; the file is later and has more paved km. Seven years of work since then are missing. A third of the rows have a survey date, 2009 to 2015. Under construction (2 rows), newly opened (2) and without a word (2) are left out.'
+  match_notes: NAD27 lines, changed to WGS84. 15 m (median) from the corridor lines of the Inter-American Development Bank, 90% within 47 m, at 65,895 points.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: the surface of a whole network in a country with nothing else'
+- id: ar_provincial_roads_surface
+  name: Argentina, secondary (provincial) road network, surface
+  publisher: World Bank; from data of the Ministry of Transport and the National Road Directorate
+  region: Argentina, provincial roads
+  kind:
+  - road_attribute
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0038248/argentina-road-network-primary-secondary-and-tertiary-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0038248/1/DR0046598/rutas_provinciales.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0038248/argentina-road-network-primary-secondary-and-tertiary-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Argentina Road Network; Ministry of Transport and National Road Directorate of Argentina
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: 'The page: "Data derived from datasets provided by Argentina''s Ministry of Transport and National''s Road Directorate, modified by cleaning and ensuring compatibility across data files."'
+    evidence: 'Dataset page: "This dataset is licensed under Creative Commons Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use. Read twice on 2026-12-23.'
+    read_on: '2026-12-23'
+    how: publisher's page, read twice
+  origin_of_values:
+    verdict: own
+    said: >-
+      Data of Argentina's Ministry of Transport and National Road Directorate, which the World Bank cleaned and made uniform.
+    url: https://datacatalog.worldbank.org/search/dataset/0038248/argentina-road-network-primary-secondary-and-tertiary-roads
+    read_on: '2026-12-23'
+  geometry: line
+  fields: clase (surface), transitabi (passable all year or not), nombre (road number), tipo, provincia
+  size: 'Measured 2026-12-23: 21,445 rows, 92,769 km: paved 32,962, improved with gravel or similar 21,506, dirt 38,301'
+  populated_pct: 99.4
+  updated: '2020-06'
+  cadence: null
+  coverage_notes: Provincial roads of all 24 provinces. National roads (one word for all) and rural roads (no columns) in the same dataset have no usable surface.
+  quality_notes: 'The year of the values is not given; the file is of June 2020. 126 rows (579 km) of pavement under construction are left out. Whether these are all provincial roads is not said. Paved can be concrete or asphalt. Compared with the mapping agency''s own layer of today (ign:vial_provincial, 2026-12-23): of 20,000 random places, by length, 12,501 lie within about 60 m of a road there, and 82% of these have the same surface, if its codes 1, 2 and 3 mean paved, improved and dirt.'
+  match_notes: WGS84 lines.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: the surface of 93,000 km of roads, in a country where only volumes were found'
+- id: gt_ign_roads_surface
+  name: Roads in Guatemala as of 2012, surface
+  publisher: World Bank; from the national mapping agency (IGN)
+  region: Guatemala
+  kind:
+  - road_attribute
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040452/roads-in-guatemala
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040452/1/DR0050434/caminos_gtm.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040452/roads-in-guatemala
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Roads in Guatemala; Instituto Geográfico Nacional (IGN)
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: The page names no other owner. The file's column `origen` says ign for 98% of the rows, which is read as Guatemala's mapping agency.
+    evidence: 'Dataset page: "This dataset is licensed under Creative Commons Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use. Read twice on 2026-12-23.'
+    read_on: '2026-12-23'
+    how: publisher's page, read twice
+  origin_of_values:
+    verdict: own
+    said: >-
+      A column for the origin (origen) names "ign", Guatemala's geographic institute, on 98% of the rows; the others name a map scale. The World Bank's page
+      does not say who made its copy.
+    url: https://datacatalog.worldbank.org/search/dataset/0040452/roads-in-guatemala
+    read_on: '2026-12-23'
+  geometry: line
+  fields: cobertura (Asfaltado, No Asfaltado, Veredas), numero (road number, often "dato falta"), origen, distancia
+  size: 'Measured 2026-12-23: 4,605 rows, 14,414 km: paved 5,050, unpaved 9,364'
+  populated_pct: 100
+  updated: '2012-04-20'
+  cadence: null
+  coverage_notes: Paved and unpaved roads of the whole country. The 7,055 paths (24,561 km) in the same file are left out.
+  quality_notes: 'Old: the file is of 2012, the year of the roads is not given anywhere. Who worked out the World Bank''s copy is not said. One row was there twice.'
+  match_notes: The country's own grid, changed to WGS84. Off by 60 m in the median from the corridor lines of the Inter-American Development Bank, 90% within 316 m (88,086 points).
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: old and of an unknown year, but the only open surface found for the country'
+- id: pe_mtc_national_road_attributes
+  name: Peru, surface and lanes of the national road network, June 2026
+  publisher: Ministerio de Transportes y Comunicaciones (MTC), Provias Nacional
+  region: Peru, national roads
+  kind:
+  - road_attribute
+  landing_url: https://www.datosabiertos.gob.pe/dataset/red-vial-nacional-del-sistema-nacional-de-carreteras-2022-2026-i-semestre-ministerio-de
+  data_url: https://www.datosabiertos.gob.pe/sites/default/files/1_Red_vial_nacional_2022-2026_I.csv
+  format: csv
+  license:
+    name: Open Data Commons Attribution License
+    spdx: ODC-By-1.0
+    url: https://opendatacommons.org/licenses/by/1-0/
+    dataset_terms_url: https://www.datosabiertos.gob.pe/dataset/red-vial-nacional-del-sistema-nacional-de-carreteras-2022-2026-i-semestre-ministerio-de
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Ministerio de Transportes y Comunicaciones (MTC), Peru
+    share_alike: 'no'
+    other_conditions: Keep the notice of the licence with the data
+    third_party: null
+    evidence: 'Dataset page and the metadata file beside the data, both read 2026-12-23: "Licencia Open Data Commons Attribution License".'
+    read_on: '2026-12-23'
+    how: 'read twice: the dataset page, and later that day the page again with the publisher''s metadata file'
+  geometry: linear_ref
+  fields: CODIGO_RUTA (route), INICIO and FINAL (km), LONGITUD (km), NRO_CARRILES (lanes, -1 not available), SUPERFICIE_L (surface), ESTADO_L (condition), concession, FECHA_CORTE
+    (date of the state)
+  origin_of_values:
+    verdict: own
+    said: >-
+      From Provias Nacional, the ministry's agency for the national roads.
+    url: https://www.datosabiertos.gob.pe/sites/default/files/1_Metadatos_Red_Vial_Nacional.docx
+    read_on: '2026-12-23'
+  size:
+    rows: 7630
+    rows_how: rows of the state of 30 June 2026 without the planned roads
+    road_km_by_attribute:
+      surface: 27708.1
+      lanes: 12785.2
+    road_km_without_one_value:
+      surface: 25071.4
+      lanes: 12785.2
+    road_km_how: sum of LONGITUD, 2026-12-23
+  populated_pct: null
+  updated: '2026-06-30'
+  cadence: twice a year
+  coverage_notes: The whole national network. Planned roads (134 rows, 1,735 km) are left out. Departmental roads (28,189 km) and local ones (121,994 km) are only in statistics,
+    not in an open table by road.
+  quality_notes: 'The km agree with the ministry''s own statistics of 30 June 2026 in every one of 150 figures (25 departments, five surfaces and the planned roads). Lanes are given for less than half of the
+    network, and whether they are of both directions is not said. No lines: route and km only. 20 stretches overlap their neighbour on the same route, 65 km in all, most of
+    them because two rows of route PE-3N and one of PE-5S have km that do not fit their length. "Asfaltado económico" is given as paved, "Afirmado" as gravel and "Trocha" as dirt (11,506 km; our reading, not confirmed by the publisher).'
+  match_notes: Join by route and km. The ministry's map server is closed to scripts.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: whole national network, six months old, but without lines'
+- id: ec_mtop_speed_limit_signs_2016
+  name: Ecuador, speed limit signs on the state roads of Cotopaxi, Pastaza and Tungurahua as of 2016, numbers read from photographs
+  publisher: Universidad Tecnologica Indoamerica and Ministry of Infrastructure and Transport of Ecuador, on Zenodo
+  region: Ecuador, state roads of three provinces
+  kind:
+  - speed_limit
+  landing_url: https://zenodo.org/records/24056167
+  data_url: https://zenodo.org/records/24056167/files/signs_Cotopaxi_Pastaza_Tungurahua_2016.csv?download=1
+  format: csv, and photographs in 12 zip files
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://zenodo.org/records/24056167
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Zambrano-Salazar, L., Bassantes Clavijo, E. J., Buele, J., & Morales Medina, S. B. (2026). Vertical traffic signs of Cotopaxi, Pastaza and Tungurahua (Ecuador, 2016) (Version 1.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24056167'
+    share_alike: 'no'
+    other_conditions: State that changes were made; the numbers are our reading of the photographs, not a column of the data set
+    third_party: The ministry owns the survey and gave written authorization for open publication
+    evidence: 'Record page, "License Creative Commons Attribution 4.0 International"; "The data were provided by the Ministry of Infrastructure and Transport with written authorization
+      for open publication." LICENSE.txt in the record says CC BY 4.0 too.'
+    read_on: '2026-12-23'
+    how: 'read twice: LICENSE.txt and README in the record, and later that day the pages of versions 1.1 and 1.0'
+  geometry: point
+  fields: 'road, section, subsection, chainage_m, latitude, longitude, inen_code (R4-1 is the speed limit sign), photo1_file, photo2_file. The number of the limit is in no column.'
+  origin_of_values:
+    verdict: own
+    said: >-
+      Signs surveyed for a road safety audit of the ministry in 2016. We read the numbers from the photographs of that survey.
+    url: https://zenodo.org/records/24056167
+    read_on: '2026-12-23'
+  size: '603 speed limit signs (R4-1) in the table; 516 with a number both readings agree on, 508 of these with a place. Counted 2026-12-23'
+  populated_pct: null
+  updated: '2016'
+  cadence: null
+  coverage_notes: 'Only points: a sign tells where a limit starts, not how far it reaches, so no km. State roads E30, E35, E45, E491, Cotalo and the road to the Cotopaxi volcano.'
+  quality_notes: 'METHOD: the number and the words on each sign were read by eye from the published photographs by two AI readers (Claude), who did not know of each other and saw
+    the photographs in different order and size. Only signs on which both agree are given, and they agreed on every number. A third look at 114 of the photographs, the 57 damaged or
+    unusual ones among them, found no error. Left out: 26 signs without a photograph, 44 whose front is not on one, 17 that have lost a digit, 8 without a place. The photographs
+    are not passed on, because people can be seen on them. 67 signs are for some vehicles only (30 heavy, 16 buses, 21 light), see extra.vehicles. Limits: 60 on 192 signs, 50
+    on 103, 30 on 88, 40 on 36, 100 on 27, 70 on 23, 80 on 21, 90 on 16, 25 on 2. State of 2016.'
+  match_notes: Coordinates, road and direction (subsection names that end in _DEC run towards falling kilometres). Signs on the same pole or side by side are separate rows.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: the only posted limits of Ecuador with an open licence, but points of 2016'

@@ -1,0 +1,63 @@
+# Valencia region, the roads between towns and their ramps and service roads: lanes, width, paved or not, from the region's road catalogue.
+# The file repeats a line for every road it belongs to (A-7 and E-15): 82,565 rows, 65,771 lines; the values are the same in all of them, so a row here is a line.
+# `anchoplataforma` is by its name the width of the platform, shoulders included. On motorways it is that of the lanes alone (two lanes, 6 or 7 m), so the name may not hold; the publisher's description of the fields could not be read
+# (its server answers 503 for robots.txt). On the ordinary roads it seems to be the lanes alone too: on 863 stretches with two lanes that Castellón's own survey (es_castellon_eiel_carreteras) has as well, state and regional roads have 6 m here and 11 and 9 m there,
+# provincial roads, mostly without shoulders, 6 m in both. That is one comparison, so the number stays in paved_width_m with the flag paved_width_doubtful, and a release leaves it out of width_rules. Spain's national network (IGN) takes in this catalogue, but not the widths.
+id: es_vc_catalogo_viario
+fetch:
+  method: file
+  files:
+    carreteras.csv: https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetFeature&typename=CatalogoViarioCV.RedCarreteras&outputFormat=text/csv
+licence_evidence:
+  capabilities.xml: {url: "https://terramapas.icv.gva.es/0901_Viarias?service=WFS&version=2.0.0&request=GetCapabilities", says: ['CC BY 4.0 Generalitat', 'No se aplican condiciones']}
+  record.xml: {url: "https://catalogo.icv.gva.es/geonetwork/srv/api/records/spaicv0901_rtcv_catalogo_viario/formatters/xml", says: ['Atribución 4.0 Internacional de Creative Commons (CC BY 4.0)', 'CEGESEM']}
+read: >-
+  select WKT, min(id::bigint) as id, the_one(nom_actual_catvias) as ref, string_agg(distinct nullif(nombre, nom_actual_catvias), ' / ' order by nullif(nombre, nom_actual_catvias)) as names, the_one(jerarquia_cas) as rank, the_one(titular_cas) as owner, the_one(calzada_cas) as carriageway,
+  the_one(sentido_cas) as sense, the_one(ncarriles) as ncarriles, the_one(anchoplataforma) as width, the_one(firme_cas) as firme, the_one(tipotramo_cas) as kind, the_one(clase_cas) as class, the_one(situacionvertical_cas) as level, the_one(tipovehiculo_cas) as vehicles, the_one(acceso_cas) as access
+  from read_csv('{dir}/carreteras.csv', header=true, all_varchar=true, max_line_size=20000000, buffer_size=40000000) where coalesce(clase_cas, '') <> 'Carril bici' group by WKT
+
+columns:
+  source_record_id: id::varchar
+  road_name: names
+  road_ref: "case when regexp_matches(ref, '^[A-Z]{1,3}-[0-9]') then ref end"
+  # One-way lines stay unknown: the publisher does not say whether they are drawn the way the traffic runs. Seen on the lines (2026-12-24): of the one-way main lines with the other carriageway of the same road beside them it lies on the left of 6,278 and on the right of 67,
+  # also where the sense is "descendente" (1,839 to 10); 15,703 pieces of roundabouts turn left, 171 right.
+  direction: "case sense when 'Doble' then 'both' when 'Desconocido' then 'unknown' else 'unknown' end"
+  road_type: "case when rank = 'En construcción' then 'unbuilt' when kind = 'Enlace' then 'ramp' when kind = 'Vía de servicio' then 'non_mainline' when sense = 'Doble' then 'two_way' when sense <> 'Desconocido' then 'one_way' end"
+  functional_class: "case when kind = 'Enlace' then 'ramp' when vehicles = 'Peatón' then 'walking_and_cycling' when class in ('Autovía', 'Autopista') and kind = 'Troncal' then 'motorway' when class = 'Urbano' then 'municipal' when class = 'Camino' then 'rural' else case rank when 'Autovía' then 'main' when 'Red básica' then 'main' when 'Red local' then 'secondary' when 'Camino / Vial urbano' then 'local' else 'access' end end"
+  functional_class_original: concat_ws(', ', class, kind, rank)
+  geometry: ST_Transform(ST_GeomFromText(WKT), 'EPSG:25830', 'EPSG:4326')
+
+flags:
+  paved_width_doubtful: width is not null
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "case when ncarriles not in ('-997', '-998') then ncarriles end", valid_range: [1, 12]}       # of this line; -997 unknown, -998 not applicable in the national model
+      paved_width_m: {value: width, unit: m, valid_range: [1.5, 60], suspected_default: "owner = 'Ayuntamiento' and ncarriles::int > 0 and width::double = 3 * ncarriles::int"}      # see es_vc_red_caminos
+      surface: {value: firme, codes: {Pavimentado: paved, No pavimentado: unpaved}}
+    extra:
+      owner: "case owner when 'Ministerio' then 'state' when 'Conselleria' then 'regional' when 'Diputación' then 'provincial' when 'Ayuntamiento' then 'municipal' end"
+      two_carriageways: carriageway = 'Desdoblada'
+      structure: "case level when 'Elevado' then 'bridge' when 'Subterraneo' then 'tunnel' end"
+      toll: "case when access = 'Peaje' then true end"
+
+areas: {ES-VC: }
+
+expected:                                 # distinct lines of the reply, without the one cycle track
+  road_attributes:
+    rows: &n "select count(distinct WKT) from read_csv('{dir}/carreteras.csv', header=true, all_varchar=true, max_line_size=20000000, buffer_size=40000000) where clase_cas is distinct from 'Carril bici'"
+    values:
+      surface: *n
+      lanes: "select count(distinct WKT) from read_csv('{dir}/carreteras.csv', header=true, all_varchar=true, max_line_size=20000000, buffer_size=40000000) where clase_cas is distinct from 'Carril bici' and ncarriles::int > 0"
+      paved_width_m: "select count(distinct WKT) from read_csv('{dir}/carreteras.csv', header=true, all_varchar=true, max_line_size=20000000, buffer_size=40000000) where clase_cas is distinct from 'Carril bici' and anchoplataforma is not null"
+
+sample:
+  against: the live service, asked by number
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://terramapas.icv.gva.es/0901_Viarias", params: {service: WFS, version: 2.0.0, request: GetFeature, typename: CatalogoViarioCV.RedCarreteras, outputFormat: text/csv, resourceid: "{ids}"}, key: "'CatalogoViarioCV.RedCarreteras.' || source_record_id"}
+  sql: >-
+    select id, concat_ws('; ', 'lanes=' || case when ncarriles::int > 0 then ncarriles end, 'paved_width=' || anchoplataforma, 'surface=' || firme_cas), ST_Transform(ST_GeomFromText(WKT), 'EPSG:25830', 'EPSG:4326')
+    from read_csv('{live}', header=true, all_varchar=true, max_line_size=20000000)

@@ -1,0 +1,74 @@
+# McLean County, Illinois, with Bloomington and Normal: streets with a speed limit. Left out: rows without one, and lines whose owner is
+# an adjacent county. SpeedLimit has no definition, so the basis is unknown. The user names of the edits are not fetched.
+id: us_mclean_county_il_streets
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://www.mcgisweb.org/mcgc/rest/services/OpenData/OpenData/FeatureServer/1
+      columns: OBJECTID,StreetName,FEDROUTE,FEDRTETYPE,STROUTE,STRTETYPE,CTYROUTE,ROADCLASS,OWNEDBY,MAINTBY,SURF_TYP,SpeedLimit,OneWayCode,IncMuni_L,RCL_NGUID,last_edited_date
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/41b074d9d1114553bff2bd481bdb1195?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+# `one_value` marks the most common limit of the area, or of a road class in it (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. 45 mph is marked everywhere: it stands on most km
+# of the roads that HPMS does not have, and where HPMS has the road it is seldom right. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, StreetName VARCHAR, FEDROUTE VARCHAR, FEDRTETYPE VARCHAR, STROUTE VARCHAR, STRTETYPE VARCHAR, CTYROUTE VARCHAR, ROADCLASS VARCHAR, OWNEDBY VARCHAR, MAINTBY VARCHAR, SURF_TYP VARCHAR, SpeedLimit INTEGER, OneWayCode VARCHAR, IncMuni_L VARCHAR, RCL_NGUID VARCHAR, last_edited_date BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when (f.geometry->'coordinates'->0) is not null then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, nullif(trim(ROADCLASS), '') as class, coalesce(ST_Length_Spheroid(line), 0) as m from roads where SpeedLimit >= 5 and coalesce(OWNEDBY, '') <> 'ADJACENT COUNTY' and line is not null),
+  shares as (select *, sum(m) over () as area_m, sum(m) over (partition by SpeedLimit) as area_value_m,
+  sum(m) over (partition by class) as class_m, sum(m) over (partition by class, SpeedLimit) as class_value_m from used)
+  select *, (area_m >= 20000 and area_value_m >= 0.9 * area_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: "'McLean County'"
+  road_name: nullif(trim(StreetName), '')
+  direction: "case trim(OneWayCode) when 'B' then 'both' when 'F' then 'one_way' when 'T' then 'one_way' else 'unknown' end"
+  road_type: "case trim(OneWayCode) when 'B' then 'two_way' when 'F' then 'one_way' when 'T' then 'one_way' end"
+  functional_class_original: class
+  year: "null"                            # the publisher names none: updated continuously; the date of each line is in extra
+  geometry: line
+
+extra:
+  record_id: nullif(trim(RCL_NGUID), '')
+  owner: nullif(trim(OWNEDBY), '')
+  maintained_by: nullif(trim(MAINTBY), '')
+  surface: nullif(trim(SURF_TYP), '')
+  municipality: nullif(trim(IncMuni_L), '')
+  last_edited: case when last_edited_date is not null then strftime(epoch_ms(last_edited_date), '%Y-%m-%d') end
+
+flags:
+  suspected_class_default: one_value or SpeedLimit = 45
+  differs_from_hpms: "true"              # 35% of 865 shared km have the limit HPMS 2025 gives, 55% within 5 mph
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: (SpeedLimit::int)::varchar
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-IL: }
+
+expected:                                 # the live service, counted on 2026-12-22 with the same condition
+  speed_limits: {rows: select 16519}
+
+sample:
+  against: the publisher's live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.5
+  by_shape: true
+  requests:
+    lines:
+      key: source_record_id
+      url: https://www.mcgisweb.org/mcgc/rest/services/OpenData/OpenData/FeatureServer/1/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SpeedLimit", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', (f->'properties'->>'SpeedLimit')::int::varchar, ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

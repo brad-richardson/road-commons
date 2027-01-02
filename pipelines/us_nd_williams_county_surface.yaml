@@ -1,0 +1,45 @@
+# Williams County, North Dakota, surface of the roads of the county, the townships and the towns, from the county's road layer: gravel, dirt or paved. GRAVEL/CHIP (43 km) says both and is left out.
+id: us_nd_williams_county_surface
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services1.arcgis.com/D85sDZoJyameepNh/arcgis/rest/services/County_State_Roads/FeatureServer/0
+      columns: OBJECTID,FULL_NAME,hwy_id,STATUS,OneWay,RoadClass,RoadClass_CS,OWNER,OwnerRoad,SpeedLimit,LENGTH_MI,SOURCE,ACCURACY,DateUpdate,SurfaceType,LOCAL_ID
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/ce4d51d28e5f455a96ae81621a273526?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'SurfaceType' in ('GRAVEL', 'GRAVEL ROAD', 'DIRT', 'PAVED', 'Paved')
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'FULL_NAME'), '')
+  direction: "case p->>'OneWay' when 'B' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  functional_class_original: nullif(trim(p->>'RoadClass'), '')
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'SurfaceType'", codes: {GRAVEL: gravel, GRAVEL ROAD: gravel, DIRT: dirt, PAVED: paved, Paved: paved}, one_value: false}
+    extra:
+      owner: nullif(trim(p->>'OwnerRoad'), '')
+
+areas: {US-ND: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 5830, values: {surface: select 5830}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services1.arcgis.com/D85sDZoJyameepNh/arcgis/rest/services/County_State_Roads/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SurfaceType", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (p->>'SurfaceType')), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

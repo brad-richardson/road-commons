@@ -1,0 +1,53 @@
+# Abbotsford, British Columbia, width of the surface and lanes of the active roads in the city, from its transport layer. The surface itself is code 0 ("A") on 97% of the rows, so it is left out.
+id: ca_bc_abbotsford_road_width
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services8.arcgis.com/ZYlQy38aWlfDG1Qh/arcgis/rest/services/Transportation_Layers_External_Feature/FeatureServer/229
+      columns: OBJECTID,STREET_NAME,ASSET_ID,LINKID,LIFECYCLE_STATUS,OWNER,ROAD_CLASSIFICATION,FROM_STREET,TO_STREET,NUMBER_LANES,SURFACE_TYPE,SURFACE_WIDTH,YEAR_CONSTRUCTED
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/382a00d6bbc9411fa45e8c41c1b34d73?f=json", says: ['city-of-abbotsford-open-data-licence']}
+  licence.json: {url: "https://www.arcgis.com/sharing/rest/content/items/99aaa7852216494390b9ee06dfb2b743/data?f=json", says: ['distribute or otherwise use the Information in any medium, mode or format for any lawful purpose']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where (p->>'LIFECYCLE_STATUS')::int = 0 and ((p->>'NUMBER_LANES')::int > 0 or (p->>'SURFACE_WIDTH')::double > 0)
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'STREET_NAME'), '')
+  route_id: nullif(trim(p->>'ASSET_ID'), '')
+  direction: "'unknown'"
+  functional_class_original: "case (p->>'ROAD_CLASSIFICATION')::int when 0 then 'Provincial Highway' when 1 then 'Rural Collector' when 2 then 'Rural Local' when 3 then 'Service Road' when 4 then 'Urban Arterial' when 5 then 'Urban Collector' when 6 then 'Urban Local' when 7 then 'Urban Lane' when 8 then 'Urban Industrial' when 9 then 'Urban Major Arterial' when 10 then 'Urban Regional Arterial' when 11 then 'Bare Land Strata Road' when 12 then 'First Nations Road' when 13 then 'Rural Regional Road' end"
+  geometry: line
+
+flags:
+  unit_unclear: "coalesce((p->>'SURFACE_WIDTH')::double > 0, false)"   # the city does not state the unit; read as metres, 2 to 60
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "nullif(p->>'NUMBER_LANES', '0')", valid_range: [1, 8]}
+      paved_width_m: {value: "nullif((p->>'SURFACE_WIDTH')::double, 0)", unit: m, valid_range: [2, 60]}
+    extra:
+      from_street: nullif(trim(p->>'FROM_STREET'), '')
+      to_street: nullif(trim(p->>'TO_STREET'), '')
+      year_built: nullif(nullif(trim(p->>'YEAR_CONSTRUCTED'), ''), '0')
+
+areas: {CA-BC: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 5789, values: {lanes: select 5772, paved_width_m: select 5760}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services8.arcgis.com/ZYlQy38aWlfDG1Qh/arcgis/rest/services/Transportation_Layers_External_Feature/FeatureServer/229/query", params: {objectIds: "{ids}", outFields: "OBJECTID,NUMBER_LANES,SURFACE_WIDTH", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'lanes=' || (nullif(p->>'NUMBER_LANES', '0')), 'paved_width=' || (nullif((p->>'SURFACE_WIDTH')::double, 0))), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

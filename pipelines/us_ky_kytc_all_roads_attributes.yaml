@@ -1,0 +1,139 @@
+# Kentucky, all roads once more, for the road itself: surface of every road, and lanes, widths, median, shoulders and access of the state's roads. A table of its own
+# beside us_ky_kytc_all_roads (limits); source_record_id is the same OBJECTID, but the publisher makes the layer anew every week, so the two join only while both are from
+# the same edition (they are: last edit 2026-12-21 11:59:54 UTC in both).
+id: us_ky_kytc_all_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KY_All_Roads_Assets_Flattened/FeatureServer/0
+      columns: >-
+        OBJECTID,Begin_Milepoint,End_Milepoint,Cardinality,City,County_Name,Functional_Class,Government_Level,Road_Name,Route,Route_Unique_Identifier,Route_Prefix,Type_Operation,
+        Surface_Type,Access_Control_Type,Lane_Width_Feet,Lanes_Number_Cardinal,Lanes_Number_NonCardinal,Lanes_Total_Number_Driving,Median_Barrier_Type,Median_Type,Median_Type_of_Roadway,Median_Width_Feet,
+        Shoulder_Surface_Width_C_L_Ft,Shoulder_Surface_Width_C_R_Ft,Shoulder_Surface_Width_NC_L_Ft,Shoulder_Surface_Width_NC_R_Ft,
+        Shoulder_Type_Cardinal_Left,Shoulder_Type_Cardinal_Right,Shoulder_Type_NonCardinal_Left,Shoulder_Type_NonCardinal_Right,
+        Shoulder_Width_C_L_Ft,Shoulder_Width_C_R_Ft,Shoulder_Width_NC_L_Ft,Shoulder_Width_NC_R_Ft,
+        Grade_Percent,Grade_Class,Horizontal_Curve_Degree,Horizontal_Curve_Class,Truck_Weight_Limit_Class,National_Hwy_System,NATL_Truck_Network_Comm_Veh_Acc,State_System_Toll_Road,Ownership_Status,Last_Update_Date
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/6202f8469aeb435cbf110e6fc484ac8c?f=json", says: ['KYTC publishes this data under the Creative Commons Zero (CC0) license']}
+
+areas: {US-KY: }
+
+# `p` is the publisher's record. The other side of a divided highway has a line and a record of its own, whose route id ends in -010 (among the rows with a limit that
+# is so for every divided one that Cardinality calls Non-Cardinal, and for no other divided one); lane numbers are given for both directions on each side. Shoulders are named by direction and side: C_R is the right one along the cardinal direction, NC_R that of the
+# other direction, and the two left ones (toward the median) exist on divided highways only. So on an undivided road the shoulder on the left is NC_R,
+# and on the second street of a one-way pair (One-Way and Non-Cardinal, 934 rows) NC_R is the right one, and there is none for the left.
+read: >-
+  select *, p->>'Type_Operation' = 'One Side of Divided Highway' as divided, (p->>'Route_Unique_Identifier') like '%-010' as other_side, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line
+  from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000)))
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  county: p->>'County_Name'
+  road_name: nullif(trim(p->>'Road_Name'), '')
+  road_ref: case when p->>'Route_Prefix' in ('KY', 'US', 'I') then p->>'Route' end
+  route_id: p->>'Route_Unique_Identifier'
+  route_from: (p->>'Begin_Milepoint')::double             # miles
+  route_to: (p->>'End_Milepoint')::double
+  direction: "case when p->>'Type_Operation' = 'Two-Way' then 'both' when p->>'Type_Operation' is not null then 'one_way' else 'unknown' end"
+  road_type: "case when divided and p->>'Cardinality' = 'Non-Cardinal' then 'non_inventory_direction' when p->>'Type_Operation' = 'Two-Way' then 'two_way' when p->>'Type_Operation' is not null then 'one_way' end"
+  functional_class: >-
+    case p->>'Functional_Class' when 'Interstate' then 'interstate' when 'Principal Arterial - Other Freeways and Expressway' then 'other_freeway_expressway'
+    when 'Principal Arterial - Other' then 'other_principal_arterial' when 'Minor Arterial' then 'minor_arterial' when 'Major Collector' then 'major_collector'
+    when 'Minor Collector' then 'minor_collector' when 'Local' then 'local' end
+  functional_class_original: nullif(p->>'Functional_Class', '')
+  length_source_m: ((p->>'End_Milepoint')::double - (p->>'Begin_Milepoint')::double) * 1609.344
+  year: "null"                            # the publisher names none: extracted every week
+  geometry: line
+
+flags:
+  non_inventory_direction: divided and p->>'Cardinality' = 'Non-Cardinal'     # the publisher's word
+  restricted: coalesce(p->>'Ownership_Status' = 'NOT OPEN', false)       # 282 rows
+  # Lanes_Total_Number_Driving is of both sides on each side of a divided road; lanes_one_direction has the side's own number.
+  lane_count_total_of_both_sides: >-
+    divided and try_cast(p->>'Lanes_Total_Number_Driving' as double) > try_cast(case when other_side then p->>'Lanes_Number_NonCardinal' else p->>'Lanes_Number_Cardinal' end as double)
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "nullif(trim(p->>'Lanes_Total_Number_Driving'), '')", valid_range: [1, 16]}
+      # On each side of a divided highway, the lanes of that side.
+      lanes_one_direction:
+        value: >-
+          case when p->>'Type_Operation' = 'One Side of Divided Highway' then case when (p->>'Route_Unique_Identifier') like '%-010' then nullif(trim(p->>'Lanes_Number_NonCardinal'), '') else nullif(trim(p->>'Lanes_Number_Cardinal'), '') end end
+        valid_range: [1, 12]
+      surface: {value: "nullif(trim(p->>'Surface_Type'), '')", codes: {Asphalt: asphalt, Concrete: concrete, Brick Block etc.: paving_stones, Soil Gravel or Stone: unpaved}}
+      access_control: {value: "nullif(trim(p->>'Access_Control_Type'), '')", codes: {Full: full, Partial: partial}, one_value: false}       # By Permit is not explained; on 17,647 km that are in HPMS too the state gives there the code for no access control
+      lane_width_m: {value: "nullif(trim(p->>'Lane_Width_Feet'), '')", unit: ft, valid_range: [6, 24]}      # narrow mountain roads: 3,247 rows of 6 ft
+      median: {value: "nullif(trim(p->>'Median_Type'), '')", codes: {None: none, Depressed: unprotected, Flush: unprotected, Buffered Centerline: unprotected, Raised Mountable: curbed, Raised Non Mountable: curbed,
+        Concrete Barrier: barrier, Guardrail Barrier: barrier, Other Positive Barrier: barrier}}       # a cable in a depressed median: extra, median_barrier
+      median_width_m: {value: "nullif(trim(p->>'Median_Width_Feet'), '')", unit: ft, valid_range: [0, 500]}
+      shoulder:
+        value: >-
+          case when ((p->>'Route_Unique_Identifier') like '%-010' or p->>'Type_Operation' = 'One-Way' and p->>'Cardinality' = 'Non-Cardinal') then nullif(trim(p->>'Shoulder_Type_NonCardinal_Right'), '') else nullif(trim(p->>'Shoulder_Type_Cardinal_Right'), '') end
+        codes: {Asphalt: asphalt, Concrete: concrete, Stabilized: stabilized, Earth: earth, Curbed: curb, Asphalt Combination: combination, Concrete Combination: combination, No Shoulders or Curbs Exist: none}
+      shoulder_width_right_m:
+        value: >-
+          case when ((p->>'Route_Unique_Identifier') like '%-010' or p->>'Type_Operation' = 'One-Way' and p->>'Cardinality' = 'Non-Cardinal') then nullif(trim(p->>'Shoulder_Width_NC_R_Ft'), '') else nullif(trim(p->>'Shoulder_Width_C_R_Ft'), '') end
+        unit: ft
+        valid_range: [0, 30]
+      shoulder_width_left_m:
+        value: >-
+          case when ((p->>'Route_Unique_Identifier') like '%-010' or p->>'Type_Operation' = 'One-Way' and p->>'Cardinality' = 'Non-Cardinal') then nullif(trim(p->>'Shoulder_Width_NC_L_Ft'), '') when p->>'Type_Operation' = 'One Side of Divided Highway' then nullif(trim(p->>'Shoulder_Width_C_L_Ft'), '') else nullif(trim(p->>'Shoulder_Width_NC_R_Ft'), '') end
+        unit: ft
+        valid_range: [0, 30]
+    extra:
+      owner: lower(nullif(p->>'Government_Level', ''))
+      operation: lower(p->>'Type_Operation')
+      city: nullif(trim(p->>'City'), '')
+      lanes_cardinal: p->>'Lanes_Number_Cardinal'
+      lanes_non_cardinal: p->>'Lanes_Number_NonCardinal'
+      median_barrier: nullif(nullif(p->>'Median_Barrier_Type', ''), 'None')
+      shoulder_paved_width_right_ft: "case when other_side then p->>'Shoulder_Surface_Width_NC_R_Ft' else p->>'Shoulder_Surface_Width_C_R_Ft' end"
+      grade_pct: p->>'Grade_Percent'
+      curve_degree: p->>'Horizontal_Curve_Degree'
+      truck_weight_class: nullif(p->>'Truck_Weight_Limit_Class', '')
+      nhs: nullif(p->>'National_Hwy_System', '')
+      toll_road: nullif(p->>'State_System_Toll_Road', '')
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) filter (coalesce(nullif(trim(p->>'Lanes_Total_Number_Driving'), ''), case when p->>'Type_Operation' = 'One Side of Divided Highway' then case when (p->>'Route_Unique_Identifier') like '%-010' then nullif(trim(p->>'Lanes_Number_NonCardinal'), '') else nullif(trim(p->>'Lanes_Number_Cardinal'), '') end end, nullif(trim(p->>'Surface_Type'), ''), nullif(trim(p->>'Access_Control_Type'), ''), nullif(trim(p->>'Lane_Width_Feet'), ''), nullif(trim(p->>'Median_Type'), ''), nullif(trim(p->>'Median_Width_Feet'), ''), case when ((p->>'Route_Unique_Identifier') like '%-010' or p->>'Type_Operation' = 'One-Way' and p->>'Cardinality' = 'Non-Cardinal') then nullif(trim(p->>'Shoulder_Type_NonCardinal_Right'), '') else nullif(trim(p->>'Shoulder_Type_Cardinal_Right'), '') end, case when ((p->>'Route_Unique_Identifier') like '%-010' or p->>'Type_Operation' = 'One-Way' and p->>'Cardinality' = 'Non-Cardinal') then nullif(trim(p->>'Shoulder_Width_NC_R_Ft'), '') else nullif(trim(p->>'Shoulder_Width_C_R_Ft'), '') end, case when ((p->>'Route_Unique_Identifier') like '%-010' or p->>'Type_Operation' = 'One-Way' and p->>'Cardinality' = 'Non-Cardinal') then nullif(trim(p->>'Shoulder_Width_NC_L_Ft'), '') when p->>'Type_Operation' = 'One Side of Divided Highway' then nullif(trim(p->>'Shoulder_Width_C_L_Ft'), '') else nullif(trim(p->>'Shoulder_Width_NC_R_Ft'), '') end) is not null) from (select unnest(features)->'properties' as p from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000))
+    values:
+      lanes: >-
+        select count(nullif(trim(p->>'Lanes_Total_Number_Driving'), '')) from (select unnest(features)->'properties' as p from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000))
+      lanes_one_direction: >-
+        select count(case when p->>'Type_Operation' = 'One Side of Divided Highway' then case when (p->>'Route_Unique_Identifier') like '%-010' then nullif(trim(p->>'Lanes_Number_NonCardinal'), '') else nullif(trim(p->>'Lanes_Number_Cardinal'), '') end end) from (select unnest(features)->'properties' as p from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000))
+      surface: >-
+        select count(nullif(trim(p->>'Surface_Type'), '')) from (select unnest(features)->'properties' as p from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000))
+      access_control: >-
+        select count(nullif(trim(p->>'Access_Control_Type'), '')) from (select unnest(features)->'properties' as p from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000))
+      lane_width_m: >-
+        select count(nullif(trim(p->>'Lane_Width_Feet'), '')) from (select unnest(features)->'properties' as p from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000))
+      median: >-
+        select count(nullif(trim(p->>'Median_Type'), '')) from (select unnest(features)->'properties' as p from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000))
+      median_width_m: >-
+        select count(nullif(trim(p->>'Median_Width_Feet'), '')) from (select unnest(features)->'properties' as p from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000))
+      shoulder: >-
+        select count(case when ((p->>'Route_Unique_Identifier') like '%-010' or p->>'Type_Operation' = 'One-Way' and p->>'Cardinality' = 'Non-Cardinal') then nullif(trim(p->>'Shoulder_Type_NonCardinal_Right'), '') else nullif(trim(p->>'Shoulder_Type_Cardinal_Right'), '') end) from (select unnest(features)->'properties' as p from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000))
+      shoulder_width_right_m: >-
+        select count(case when ((p->>'Route_Unique_Identifier') like '%-010' or p->>'Type_Operation' = 'One-Way' and p->>'Cardinality' = 'Non-Cardinal') then nullif(trim(p->>'Shoulder_Width_NC_R_Ft'), '') else nullif(trim(p->>'Shoulder_Width_C_R_Ft'), '') end) from (select unnest(features)->'properties' as p from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000))
+      shoulder_width_left_m: >-
+        select count(case when ((p->>'Route_Unique_Identifier') like '%-010' or p->>'Type_Operation' = 'One-Way' and p->>'Cardinality' = 'Non-Cardinal') then nullif(trim(p->>'Shoulder_Width_NC_L_Ft'), '') when p->>'Type_Operation' = 'One Side of Divided Highway' then nullif(trim(p->>'Shoulder_Width_C_L_Ft'), '') else nullif(trim(p->>'Shoulder_Width_NC_R_Ft'), '') end) from (select unnest(features)->'properties' as p from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=20000000))
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/KY_All_Roads_Assets_Flattened/FeatureServer/0/query
+      params: {where: "OBJECTID in ({ids})", outFields: "*", outSR: 3857, f: geojson}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'lanes=' || nullif(trim(p->>'Lanes_Total_Number_Driving'), ''), 'lanes_one_direction=' || case when p->>'Type_Operation' = 'One Side of Divided Highway' then case when (p->>'Route_Unique_Identifier') like '%-010' then nullif(trim(p->>'Lanes_Number_NonCardinal'), '') else nullif(trim(p->>'Lanes_Number_Cardinal'), '') end end, 'surface=' || nullif(trim(p->>'Surface_Type'), ''), 'access_control=' || nullif(trim(p->>'Access_Control_Type'), ''), 'lane_width=' || nullif(trim(p->>'Lane_Width_Feet'), ''), 'median=' || nullif(trim(p->>'Median_Type'), ''), 'median_width=' || nullif(trim(p->>'Median_Width_Feet'), ''), 'shoulder=' || case when ((p->>'Route_Unique_Identifier') like '%-010' or p->>'Type_Operation' = 'One-Way' and p->>'Cardinality' = 'Non-Cardinal') then nullif(trim(p->>'Shoulder_Type_NonCardinal_Right'), '') else nullif(trim(p->>'Shoulder_Type_Cardinal_Right'), '') end, 'shoulder_width_right=' || case when ((p->>'Route_Unique_Identifier') like '%-010' or p->>'Type_Operation' = 'One-Way' and p->>'Cardinality' = 'Non-Cardinal') then nullif(trim(p->>'Shoulder_Width_NC_R_Ft'), '') else nullif(trim(p->>'Shoulder_Width_C_R_Ft'), '') end, 'shoulder_width_left=' || case when ((p->>'Route_Unique_Identifier') like '%-010' or p->>'Type_Operation' = 'One-Way' and p->>'Cardinality' = 'Non-Cardinal') then nullif(trim(p->>'Shoulder_Width_NC_L_Ft'), '') when p->>'Type_Operation' = 'One Side of Divided Highway' then nullif(trim(p->>'Shoulder_Width_C_L_Ft'), '') else nullif(trim(p->>'Shoulder_Width_NC_R_Ft'), '') end), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

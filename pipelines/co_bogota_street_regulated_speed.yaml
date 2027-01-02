@@ -1,0 +1,63 @@
+# Bogotá, the regulated speed (Velocidad Reglamentaria) of the city's reference map: 30 or 50, by class of street.
+id: co_bogota_street_regulated_speed
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    rows:
+      url: https://services1.arcgis.com/J5ltM0ovtzXUbp7B/arcgis/rest/services/Mapa_Referencia/FeatureServer/13
+      where: MVIVELREG in ('30', '50')
+      columns: OBJECTID,MVICCALZAD,MVITCLA,MVIETIQUET,MVINOMBRE,MVISVIA,MVICIV,MVINUMC,MVIVELREG
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia", says: ['creativecommons.org/licenses/by/4.0']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT", "MVICCALZAD":"BIGINT", "MVITCLA":"INTEGER", "MVIETIQUET":"VARCHAR", "MVINOMBRE":"VARCHAR", "MVISVIA":"VARCHAR", "MVICIV":"BIGINT", "MVINUMC":"INTEGER", "MVIVELREG":"VARCHAR"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(MVIETIQUET), '')
+  route_id: MVICIV::varchar
+  direction: "case MVISVIA when 'B' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  road_type: "case when MVISVIA = 'B' then 'two_way' when MVISVIA in ('FT', 'TF') then 'one_way' end"
+  functional_class_original: MVITCLA::varchar
+  year: "2026"                           # "Fecha del dato 2026-06-30": the record of the reference map
+  geometry: line
+
+extra:
+  name: nullif(nullif(trim(MVINOMBRE), ''), 'SIN_NMG')
+  carriageway_id: MVICCALZAD
+  lanes: nullif(MVINUMC, 0)
+
+flags:
+  suspected_class_default: "true"         # 30 on local and intermediate streets, 50 on the arterial network, and nothing else
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: MVIVELREG
+    basis: "'unknown'"                     # "Velocidad Reglamentaria"; by what rule or sign a street has it is not said
+    valid_range: [30, 50]
+
+areas: {CO-DC: }
+
+expected:                                 # the server's counts on 2026-12-22
+  speed_limits: {rows: select 82730}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services1.arcgis.com/J5ltM0ovtzXUbp7B/arcgis/rest/services/Mapa_Referencia/FeatureServer/13/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,MVIVELREG", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'OBJECTID', f->'properties'->>'MVIVELREG', ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

@@ -1,0 +1,54 @@
+# Copenhagen, mean daily traffic of the year (ÅDT) at the city's count sites, the newest count of each: 2009 to 2025. The city counts from 7 to 19 on a working day and works out the year's mean with a factor.
+id: dk_kobenhavn_trafiktal
+
+fetch:
+  method: file
+  files:
+    counts.json: "https://wfs-kbhkort.kk.dk/k101/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=k101:trafiktaelling&outputFormat=json&SRSNAME=EPSG:4326"
+
+licence_evidence:                         # the city's own page on the Danish open data portal
+  publisher_page.html: {url: "https://www.opendata.dk/city-of-copenhagen/trafiktal", says: ['CC0', 'k101:trafiktaelling']}
+
+read: >-
+  select unnest(f.properties), f.id as record, ST_GeomFromGeoJSON(f.geometry::json) as place from (select unnest(features) as f from read_json('{dir}/counts.json', maximum_object_size=100000000))
+
+columns:
+  source_record_id: record
+  road_name: vejnavn
+  direction: "'both'"                     # the city's description of the columns: both directions together
+  year: aar
+  geometry: place
+
+extra:
+  count_station: t_nr
+  place: beskrivelse                      # which stretch, in words
+  counted_7_to_19: ktj_7_19
+  count_series: taelling_type
+
+tables:
+  traffic:
+    # Left out: one site without a place, and those that have only bicycles or people on foot, or a count at a junction
+    where: aadt_koretojer > 0 and place is not null
+    unit: vehicles/day
+    value: aadt_koretojer::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    columns:
+      measured_date: "try_strptime(taelle_dato::varchar, '%Y%m%d')::date"
+    extra:
+      working_day_volume: hvdt_koretojer
+      heavy_share_pct: tung_pct_real
+      bicycles_per_day: nullif(aadt_cykler, 0)
+
+areas: {DK-84: }
+
+expected:                                 # the same file read another way
+  traffic: {rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p, unnest(json_extract(content, '$.features[*].geometry'))::varchar as g from read_text('{dir}/counts.json')) where (p->>'aadt_koretojer')::int > 0 and g <> 'null'"}
+
+sample:
+  against: the same layer as csv from the same map service
+  max_offset_m: 1
+  requests:
+    table: {url: "https://wfs-kbhkort.kk.dk/k101/ows", params: {service: WFS, version: 1.0.0, request: GetFeature, typeName: "k101:trafiktaelling", outputFormat: csv, SRSNAME: "EPSG:4326"}}
+  sql: >-
+    select "FID", aadt_koretojer, ST_GeomFromText(wkb_geometry) from read_csv('{table}', all_varchar=true) where "FID" in ({ids})

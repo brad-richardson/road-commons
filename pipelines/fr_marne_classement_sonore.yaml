@@ -1,0 +1,65 @@
+# France, Marne: volumes from the state's list of noisy roads (classement sonore) of 2024, made by Cerema: motorways, state and département roads and streets of Reims, Châlons-en-Champagne, Épernay and Vitry-le-François.
+# origineTmj is the volume that the calculation starts from; tmjaTV is the forecast for 20 years later and is left out. comDonnees and divers say where a volume is from: the state (DIREST 2019, ISIDOR 2018 and 2019), the département,
+# the cities, and for 120 km the traffic model of Greater Reims (Modele_CUGR), which is `estimated`. Châlons gave volumes of working days, which the publisher took times 0.9: `estimated` too. 14 rows with a week's count of
+# the year 2000 and a forecast for 2024 are left out. Not said of which directions a volume is, so `direction` is `unknown`
+# (sensCircul has 1 or nothing, not explained: `extra.direction_code`); they are 0.96 times the counts for both directions of 2019 in fr_tmja_rrn, also where each carriageway has a row.
+# The file spoils letters with accents in two ways; those of the names and origins are mended here.
+# The speeds in the file are those of the noise calculation, not limits. From `columns` on, this config is the same as those of the other lists of 2026-12-23 (fr_*_classement_sonore with `network` and `origin`), but for the direction.
+id: fr_marne_classement_sonore
+
+fetch:
+  method: file
+  files:
+    roads.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=6b1c708b-373d-46f1-adfe-9cce9f4c1307&dataType=dataset"
+
+licence_evidence:                         # the publisher's record on the national portal, with the licence and the address of the file
+  record.json: {url: "https://www.data.gouv.fr/api/1/datasets/6728a894fb205ae41e20e0f0/", says: ['"lov2"', '6b1c708b-373d-46f1-adfe-9cce9f4c1307']}
+
+read: >-
+  with rows as (
+  select ID::bigint::varchar as id, case infrastr_3 when '53' then 'A' when '54' then 'N' when '55' then 'D' end || infrastr_2 as number_text, case when NOMTRONCON ilike '%bretelle%' then 'bretelle' when infrastr_1 not in ('X') and infrastr_1 not like 'ROUTE D%' then replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(infrastr_1, '‚', 'é'), chr(130), 'é'), chr(144), 'É'), chr(147), 'ô'), 'ø', '°'), '‡', 'ç'), 'Š', 'è'), 'ƒ', 'â'), 'B¶T', 'BÂT'), 'MOÓT', 'MOËT') end as name_text,
+  try_cast(replace(origineTmj, ',', '.') as double) as volume, try_cast(PLPourcent as double) as heavy, '20' || nullif(regexp_extract(divers, '(?:TMJ[AO] ?(?:20)?|DIREST 20|ISIDOR)(\d\d)', 1), '') as year,
+  replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(comDonnees, '‚', 'é'), chr(130), 'é'), chr(144), 'É'), chr(147), 'ô'), 'ø', '°'), '‡', 'ç'), 'Š', 'è'), 'ƒ', 'â'), 'B¶T', 'BÂT'), 'MOÓT', 'MOËT') || case when divers like 'ID_SXE%' then '' else coalesce(': ' || trim(regexp_replace(divers, '[\\\r\n]+[rn]?', ' ', 'g')), '') end as origin, null as manager, null as network, Communes as town, nullif(sensCircul, '') as direction_code,
+  case when regexp_matches(comDonnees, 'Modele|Extrapolation|Hypothese') or divers like 'TMJO%' then 'estimated' when regexp_matches(comDonnees, '^Comptage') then 'counted' else 'unknown' end as basis, geom::geometry as shape from ST_Read('/vsizip/{dir}/roads.zip/dataset/CSV_Routes_51_2022.shp')
+  )
+  select id, min(number_text) as number_text, min(name_text) as name_text, the_one(volume) as volume, max(heavy) as heavy, the_one(year) as year, the_one(origin) as origin, the_one(manager) as manager, string_agg(distinct network, ' and ' order by network) as network, the_one(town) as town, the_one(direction_code) as direction_code, the_one(basis) as basis,
+  ST_Transform(case when count(*) = 1 then min_by(shape, ST_AsWKB(shape)) else ST_Union_Agg(shape order by ST_AsWKB(shape)) end, 'EPSG:2154', 'EPSG:4326') as line
+  from rows group by id
+
+columns:
+  source_record_id: id
+  road_name: "case when not regexp_matches(name_text, '^(R?[ADMN] ?[0-9]|PR )') then name_text end"
+  road_ref: "upper(nullif(regexp_replace(regexp_extract(number_text, '^R?([ADMN] ?[0-9]+[A-Za-z]?[0-9]*)([^0-9A-Za-z]|$)', 1), '^([ADMN]) ?0*', '\\1'), ''))"
+  road_type: "case when name_text ilike '%bretelle%' then 'ramp' end"
+  direction: "'unknown'"
+  year: "year::int"
+  geometry: line
+
+tables:
+  traffic:
+    where: "volume > 0"
+    unit: vehicles/day
+    value: "case when volume = floor(volume) then volume::int::varchar else volume::varchar end"
+    basis: "basis"  # a column says where each volume is from: "Comptage" is a count; a model, a guess, an extrapolation and a working-day volume times 0.9 are estimates; of the others it is not said
+    valid_range: [1, 300000]
+    extra:
+      network: "network"
+      manager: "manager"
+      town: "town"
+      origin: "origin"
+      direction_code: "direction_code"
+      heavy_share_pct: "nullif(round(heavy, 2), 0)"
+      at_threshold: "case when volume in (4750, 5000) then true end"  # exactly a number from which roads are listed: probably no count
+
+areas: {FR-51: }
+
+expected:                                 # rows of the table (1,304) less 14 with "CSV 2004, TMJA2024 =" instead of a number, counted without GDAL
+  traffic: {rows: select 1290}
+
+sample:
+  against: the same layer from the publisher's map service, a second copy
+  max_offset_m: 1
+  requests:
+    live: {url: "https://ogc.geo-ide.developpement-durable.gouv.fr/wxs", params: {map: "/opt/data/stack/mapfiles/1.4/org_38044/6b1c708b-373d-46f1-adfe-9cce9f4c1307.internet.map", SERVICE: WFS, VERSION: 1.0.0, REQUEST: GetFeature, TYPENAME: CSV_Routes_51_2022}}
+  sql: >-
+    select id, case when v = floor(v) then v::int::varchar else v::varchar end, ST_Transform(case when count(*) = 1 then any_value(g) else ST_Union_Agg(g) end, 'EPSG:2154', 'EPSG:4326') from (select ID::bigint::varchar as id, try_cast(replace(origineTmj, ',', '.') as double)::double as v, geometry::geometry as g from ST_Read('{live}')) where v > 0 group by id, v

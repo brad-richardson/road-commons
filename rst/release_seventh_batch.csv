@@ -1,0 +1,555 @@
+source,take,reason,terms_read_again_on,left_out_by,group,tables,license,bytes
+africa_wb_aicd_road_attributes,yes,,,,open,road_attributes,CC-BY-4.0,78520264
+africa_wb_aicd_roads,no,the volumes are assumed by class of road and their year is not known,,earlier list,open,traffic,CC-BY-4.0,68572163
+ar_pergamino_streets,no,"share-alike licence (Creative Commons Attribution-ShareAlike 4.0 International): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike",,catalog,,road_attributes,CC-BY-SA-4.0,588349
+ar_provincial_roads_surface,yes,,,,open,road_attributes,CC-BY-4.0,2421072
+ar_salta_provincial_roads,no,"share-alike licence (Creative Commons Attribution-ShareAlike 4.0 International): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike",,catalog,,road_attributes,CC-BY-SA-4.0,1948237
+at_gip_attributes,yes,,,,open,road_attributes,CC-BY-4.0,476064955
+at_gip_limits,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py)",,catalog,,restrictions,CC-BY-4.0,17383124
+at_gip_ogd,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,69891114
+at_ooe_punktuelle_verkehrszaehlungen,no,where the data came from: robots.txt of e-gov.ooe.gv.at was not read yet (run python -m rst.robots at_ooe_punktuelle_verkehrszaehlungen): https://e-gov.ooe.gv.at/at.gv.ooe.dorisdaten/DORIS_V/VERKEHRSZAEHLUNGEN_GEO.zip | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | traffic/AT-4.parquet is missing,,catalog,,traffic,CC-BY-4.0,0
+at_umgebungslaerm_strassen_2025,yes,,,,open,traffic,CC-BY-4.0,3018981
+at_wien_dauerzaehlstellen,yes,,,,open,traffic,CC-BY-4.0,14330
+at_wien_strassenverkehrszaehlung_2010,yes,,,,open,traffic,CC-BY-4.0,19856
+au_act_speed_zones_2020,no,"an edition of 2020; the publisher has a newer one, whose terms are not cleared",,earlier list,open,speed_limits,CC-BY-4.0,4578623
+au_brisbane_height_signs,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py) | where the data came from: robots.txt of data.brisbane.qld.gov.au, read on 2026-12-23, closes the address to scripts: https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/road-restrictions-qr/exports/json",,catalog,,restrictions,CC-BY-4.0,16696
+au_ga_national_roads,no,a combined product; its maker Geoscape was not found to state the licence itself,,earlier list,open,speed_limits,CC-BY-4.0,6197897
+au_ga_national_roads_attributes,no,"from the same page as `au_ga_national_roads`, which was left out: a combined product; its maker Geoscape was not found to state the licence itself",,earlier list,open,road_attributes,CC-BY-4.0,847035895
+au_nsw_speed_zones,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,63457165
+au_nsw_transport_theme_roads,yes,,,,open,road_attributes,CC-BY-4.0,333634259
+au_nt_palmerston_road_segments,yes,,,,open,road_attributes,CC-BY-4.0,204005
+au_qld_gold_coast_road_segments,yes,,,,open,road_attributes,CC-BY-4.0,2074019
+au_qld_gold_coast_traffic_counts,yes,,,,open,traffic,CC-BY-3.0,218181
+au_qld_logan_road_blocks,yes,,,,open,traffic,CC-BY-3.0-AU,1303085
+au_qld_logan_road_blocks_attributes,yes,,,,open,road_attributes,CC-BY-3.0-AU,1380492
+au_qld_logan_traffic_counts,yes,,,,open,traffic speed_limits,CC-BY-3.0-AU,224602
+au_qld_moreton_bay_road_pavements,yes,,,,open,road_attributes,CC-BY-4.0,4273610
+au_qld_moreton_bay_speed_signs,yes,,,,open,speed_limits,CC-BY-4.0,14798
+au_qld_roads_and_tracks,yes,,,,open,road_attributes,CC-BY-4.0,88446315
+au_qld_rockhampton_road_segments,yes,,,,open,road_attributes,CC-BY-4.0,1160274
+au_qld_structure_clearances,no,the table clearances is not to be published: measured heights wait for the owner's yes: they lie above the signed ones | the release tool does not know the table clearances yet (THEMES in rst/release.py),,catalog,,clearances,CC-BY-4.0,64779
+au_qld_traffic_census,yes,,2026-12-22,,open,speed_limits traffic,CC-BY-4.0,6427873
+au_sa_traffic_volumes,yes,,2026-12-22,,open,traffic,CC-BY-4.0,2500544
+au_tas_hobart_road_centre_lines,yes,,,,open,speed_limits,CC-BY-4.0,35551
+au_tas_launceston_speed_limits,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,862008
+au_tas_launceston_speed_limits_attributes,yes,,,,open,road_attributes,CC-BY-4.0,861103
+au_tas_limits,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the table clearances is not to be published: measured heights wait for the owner's yes: they lie above the signed ones | the release tool does not know the table restrictions yet (THEMES in rst/release.py) | the release tool does not know the table clearances yet (THEMES in rst/release.py)",,catalog,,restrictions clearances,CC-BY-4.0,180530
+au_tas_transport_segments,yes,,,,open,road_attributes,CC-BY-3.0-AU,59222303
+au_vic_ausrap_attributes,yes,,,,open,speed_limits road_attributes,CC-BY-4.0,12739657
+au_vic_historical_aadt,yes,,2026-12-22,,open,traffic,CC-BY-4.0,5871384
+au_vic_speed_zones,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,75996628
+au_vic_vicmap_road_line,yes,,,,open,road_attributes,CC-BY-4.0,101726771
+au_vic_wodonga_road_segments,yes,,,,open,road_attributes,CC-BY-4.0,587767
+au_wa_legal_speed_limits,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,15312787
+au_wa_legal_speed_zones,yes,,,,open,speed_limits,CC-BY-4.0,438636
+au_wa_perth_road_seal,yes,,,,open,road_attributes,CC-BY-4.0,58875
+au_wa_perth_traffic_counts,yes,,,,open,traffic,CC-BY-4.0,18336
+be_bru_street_axes_lanes,no,where the data came from: robots.txt of data.mobility.brussels was not read yet (run python -m rst.robots be_bru_street_axes_lanes): https://data.mobility.brussels/geoserver/bm_network/wfs?service=wfs&version=1.1.0&request=GetFeature&typeName=bm_network:brr_segments_direction&outputFormat=json&srsName=EPSG:3812 | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | road_attributes/BE-BRU.parquet is missing,,catalog,,road_attributes,CC0-1.0,0
+be_bru_ville30,yes,,2026-12-22,,open,speed_limits,CC0-1.0,1641823
+be_la_louviere_voiries,yes,,,,open,speed_limits,CC-BY-4.0,591341
+be_liege_vitesses,yes,,,,open,speed_limits,CC-BY-4.0,772670
+be_ngi_top10vector_roads,yes,,,,open,road_attributes,CC-BY-4.0,259297067
+be_vl_limit_signs,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py)",,catalog,,restrictions,LicenseRef-Modellicentie-Gratis-Hergebruik-1.0,995178
+be_vlg_afgeleide_snelheidsregimes,no,"the publisher's record says that other uses need contact with the owner, beside a licence that allows any use",,earlier list,open,speed_limits,LicenseRef-Modellicentie-Gratis-Hergebruik-1.0,122892042
+be_vlg_hoofdwegen_geluid_2021,yes,,,,open,traffic,LicenseRef-Modellicentie-Gratis-Hergebruik-1.0,3822335
+be_vlg_wegenregister,yes,,2026-12-24,,open,road_attributes,LicenseRef-Modellicentie-Gratis-Hergebruik-1.0,103728644
+be_wal_bruitmroadso_2020,no,"waits for the owner, proposal yes: the publisher labels its download files ""[Brouillon]"" (draft); the map service that we read has no such label and the same rows",2026-12-23,earlier list,open,traffic,CC-BY-4.0,2433966
+bg_toll_traffic_intensity,no,"the publisher gives the vehicles of the last hour, about every 15 minutes; the mean of the days is ours, and we pass on no means of our own (owner decided on 2026-12-24)",,earlier list,open,traffic,CC-BY-4.0,29393
+bj_ign_roads,no,where the data came from: robots.txt of ign.bj was not read yet (run python -m rst.robots bj_ign_roads): https://ign.bj/donnees/reseau-routier-classe/telecharger/9 | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | road_attributes/BJ.parquet is missing,,catalog,,road_attributes,etalab-2.0,0
+br_antt_carriageways,no,"nobody has decided on this license yet, which is no standard one or has no version: LicenseRef-CC-BY-unversioned",,earlier list,open,road_attributes,LicenseRef-CC-BY-unversioned,2451754
+br_antt_sat_volume_speed,no,"Creative Commons Attribution without a version or a link | the agency gives volumes by month; the median of the months is ours, and we pass on no means of our own (owner decided on 2026-12-24)",,earlier list,open,traffic,LicenseRef-CC-BY-unversioned,75716
+br_antt_speed_limit_signs,no,Creative Commons Attribution without a version or a link,,earlier list,open,speed_limits,LicenseRef-CC-BY-unversioned,590226
+br_artesp_daily_volume,no,"Creative Commons Attribution without a version or a link | the agency gives counts by day; the mean of the days is ours, and we pass on no means of our own (owner decided on 2026-12-24)",,earlier list,open,traffic,LicenseRef-CC-BY-unversioned,53864
+br_bh_pavement,no,br_bh_pavement is on hold: the page names Creative Commons Attribution without a version; the owner has to decide whether that is enough,,catalog,,road_attributes,LicenseRef-CC-BY-unversioned,2728313
+br_der_rj_road_surface,yes,,,,open,road_attributes,PDDL-1.0,17523
+br_dersp_road_surface,yes,,,,open,road_attributes,CC-BY-4.0,2460103
+br_dersp_vdm,yes,,2026-12-22,,open,traffic,CC-BY-4.0,82021
+br_pr_decreto_9774_road_surface,yes,,,,open,road_attributes,LicenseRef-BR-Lei-9610-1998-Art-8,102707
+br_rio_logradouros,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,22172835
+br_sp_saopaulo_cet_camera_limits,no,"br_sp_saopaulo_cet_camera_limits is on hold: the page says ""Creative Commons Atribuição"" without a version, so we do not know which text holds | no dated copy of the licence page (run the step evidence)",,catalog,,speed_limits,LicenseRef-CC-BY-unversioned,44881
+ca_ab_calgary_speed_limits,yes,,2026-12-22,,open,speed_limits,LicenseRef-OGL-City-of-Calgary,2322996
+ca_ab_edmonton_aawdt,yes,,2026-12-22,,open,traffic,LicenseRef-OGL-Edmonton-1.0,112596
+ca_ab_edmonton_road_surface,yes,,,,open,road_attributes,LicenseRef-OGL-Edmonton-1.0,1160728
+ca_ab_edmonton_speed_zones,yes,,2026-12-22,,open,speed_limits,LicenseRef-OGL-Edmonton-1.0,2730387
+ca_ab_grande_prairie_city_roads,yes,,2026-12-24,,open,road_attributes,LicenseRef-Open-Data-License-City-of-Grande-Prairie-1.0,296269
+ca_ab_grande_prairie_city_speed_limits,yes,,2026-12-24,,open,speed_limits,LicenseRef-Open-Data-License-City-of-Grande-Prairie-1.0,41784
+ca_ab_grande_prairie_county,no,open question to the publisher: a company is named as origin of the lines,2026-12-22,earlier list,open,speed_limits,LicenseRef-OGL-County-of-Grande-Prairie,857332
+ca_ab_leduc_streets,yes,,,,open,speed_limits,LicenseRef-OGL-Leduc,137570
+ca_ab_strathcona_county_roads,yes,,2026-12-22,,open,speed_limits,LicenseRef-OGL-Strathcona-County,747347
+ca_ab_traffic_volumes,yes,,2026-12-22,,open,traffic,LicenseRef-OGL-Alberta,4238771
+ca_bc_abbotsford_road_centre_lines,yes,,,,open,speed_limits,LicenseRef-OGL-Abbotsford,118048
+ca_bc_abbotsford_road_width,yes,,,,open,road_attributes,LicenseRef-OGL-Abbotsford,1117874
+ca_bc_burnaby_street_width,yes,,2026-12-24,,open,road_attributes,LicenseRef-OGL-Burnaby-1.0,277132
+ca_bc_kamloops_streets,yes,,2026-12-22,,open,speed_limits,LicenseRef-OGL-Kamloops,1112981
+ca_bc_kamloops_streets_attributes,yes,,,,open,road_attributes,LicenseRef-OGL-Kamloops,1100372
+ca_bc_mot_surface_type,yes,,2026-12-24,,open,road_attributes,LicenseRef-OGL-British-Columbia,13500900
+ca_bc_prince_george_roads,no,the layer itself names no licence; it stands on the city's open data site,,earlier list,open,speed_limits,LicenseRef-OGL-Prince-George,792026
+ca_bc_surrey_road_centrelines,yes,,2026-12-22,,open,speed_limits,LicenseRef-OGL-Surrey,885792
+ca_mb_winnipeg_speed_limits,no,"the record carries two licence names, and so two credit lines",,earlier list,open,speed_limits,LicenseRef-OGL-Winnipeg,2692813
+ca_mb_winnipeg_street_surface,yes,,2026-12-24,,open,road_attributes,LicenseRef-OGL-Winnipeg,2645417
+ca_nb_nbrn,yes,,2026-12-22,,open,speed_limits,LicenseRef-GeoNB-ODL-1.0,9381103
+ca_nb_traffic_counts,yes,,2026-12-22,,open,traffic,LicenseRef-OGL-New-Brunswick,28765
+ca_ns_halifax_speed_limits,yes,,2026-12-22,,open,speed_limits,LicenseRef-OGL-Halifax-1.0,15377066
+ca_ns_halifax_traffic_studies,yes,,2026-12-22,,open,traffic,LicenseRef-OGL-Halifax-1.0,273019
+ca_ns_nsrn_attributes,no,"accepted by the owner on 2026-12-24 as one of the Canadian open government licenses, but robots.txt closes the page with the text: a person has to save it",,earlier list,open,road_attributes,LicenseRef-OGL-Nova-Scotia,52354699
+ca_ns_traffic_volumes,no,robots.txt closes the page with the text of the licence,,earlier list,open,traffic,LicenseRef-OGL-Nova-Scotia,3551372
+ca_on_barrie_road_segment_aadt,yes,,,,open,traffic,LicenseRef-OGL-Barrie,433378
+ca_on_barrie_traffic,yes,,,,open,traffic,LicenseRef-OGL-Barrie,191458
+ca_on_durham_region_aadt,no,"the city region's own terms: credit to be removed on request, use must not harm others",,earlier list,open,traffic,LicenseRef-Durham-Region-ODL-1.0,187737
+ca_on_kitchener_road_width,yes,,2026-12-24,,open,road_attributes,LicenseRef-OGL-Kitchener,690271
+ca_on_kitchener_traffic_volumes,yes,,2026-12-24,,open,traffic,LicenseRef-OGL-Kitchener,728047
+ca_on_orn_attributes,yes,,,,open,road_attributes,LicenseRef-OGL-Ontario,114560682
+ca_on_orn_speed_limit,yes,,2026-12-22,,open,speed_limits,LicenseRef-OGL-Ontario,112505803
+ca_on_oshawa_aadt,yes,,2026-12-24,,open,traffic,LicenseRef-OGL-Oshawa-2.0,67376
+ca_on_oxford_county_traffic,yes,,2026-12-24,,open,traffic,LicenseRef-OGL-County-of-Oxford,14890
+ca_on_peel_traffic_count_stations,yes,,2026-12-24,,open,traffic,LicenseRef-Peel-ODL-1.0,35041
+ca_on_sudbury_traffic_counts,yes,,2026-12-24,,open,traffic,LicenseRef-OGL-Greater-Sudbury,1150786
+ca_on_toronto_midblock,yes,,2026-12-22,,open,traffic,LicenseRef-OGL-Toronto,1801068
+ca_on_waterloo_region_aadt,yes,,2026-12-24,,open,traffic,LicenseRef-OGL-Region-of-Waterloo-2.0,360050
+ca_qc_montreal_speed_limits,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,2709911
+ca_qc_mtmd_aadt,yes,,,,open,traffic,CC-BY-4.0,10000262
+ca_qc_rqrr,yes,,,,open,speed_limits,CC-BY-4.0,96967798
+ca_statcan_nrn,yes,,2026-12-22,,open,speed_limits,OGL-Canada-2.0,45232013
+ca_statcan_nrn_attributes,yes,,,,open,road_attributes,OGL-Canada-2.0,276633256
+ca_yt_road_network,yes,,,,open,road_attributes,LicenseRef-OGL-Yukon-2.0,2094846
+ca_yt_whitehorse_ng911_roads,yes,,,,open,speed_limits,LicenseRef-OGL-Yukon-2.0,235036
+ch_be_ksvd,no,"derivatives is 'unclear', not 'yes' | prepared, not run on the publisher's data: check it on the real file, then take PREPARED out of the config's first comment | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | traffic/CH-BE.parquet is missing",,catalog,,traffic,LicenseRef-CH-BE-Geodaten,0
+ch_bs_dtv_geschwindigkeitsmonitoring,yes,,,,open,traffic,CC-BY-4.0,75856
+ch_fr_limitations_vitesse,no,"a notice on the layer, no licence; commercial use only from another page of the canton",,earlier list,open,speed_limits,LicenseRef-Fribourg-OGD,947529
+ch_fr_trafic_journalier_moyen,no,waits for the owner: LicenseRef-Fribourg-OGD,,earlier list,open,traffic,LicenseRef-Fribourg-OGD,579248
+ch_sg_stgallen_miv,no,"the city gives counts by day and hour; the mean of the days is ours, and we pass on no means of our own (owner decided on 2026-12-24)",,earlier list,open,traffic,CC-BY-4.0,13337
+ch_swisstopo_tlm3d_roads,yes,,,,open,road_attributes,LicenseRef-swisstopo-OGD,139184057
+ch_ur_geschwindigkeit,yes,,2026-12-22,,open,speed_limits,LicenseRef-GIS-Uri-Nutzungsbestimmungen,916810
+ch_zh_signalisierte_geschwindigkeit,yes,,2026-12-22,,open,speed_limits,LicenseRef-ZH-OGD,1164436
+ch_zh_stadt_verkehrszaehlung_miv,no,"the city gives counts by the hour; the mean day is ours, and we pass on no means of our own (owner decided on 2026-12-24)",,earlier list,open,traffic,CC0-1.0,17919
+ch_zh_strassenlaerm_emission,no,"open question: same roads as the canton's layer of signs, and speeds from a noise model",,earlier list,open,speed_limits traffic,LicenseRef-opendata-swiss-open,4362220
+ch_zh_tempo_30_20_zonen,no,"open question: zones that were ordered, not always built, and the outlines cross main roads with another limit (50 km/h on half of their km inside), while the edition says that the limit of an area holds on every road inside",,earlier list,open,speed_limit_areas,LicenseRef-ZH-OGD,644175
+ch_zh_verkehrsmessstellen,yes,,,,open,traffic,LicenseRef-ZH-OGD,17617
+cn_speed_limit_orders,yes,,,,open,speed_limits,LicenseRef-CN-Copyright-Law-Art-5,14220
+co_bogota_calzada,no,"share-alike licence (Creative Commons Attribution-ShareAlike 4.0 International): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike",,catalog,,road_attributes,CC-BY-SA-4.0,7471084
+co_bogota_carriageway_width,no,"share-alike licence (Creative Commons Attribution-ShareAlike 4.0 International): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike",,catalog,,road_attributes,CC-BY-SA-4.0,2767186
+co_bogota_street_regulated_speed,no,"share-alike licence (CC BY-SA 4.0): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike | speed_limits/CO-DC.parquet: licence differs from the catalogue (run the step stamp) | speed_limits/CO-DC.parquet: licence_url differs from the catalogue (run the step stamp)",,catalog,,speed_limits,CC-BY-SA-4.0,4001261
+co_bogota_street_regulated_speed_attributes,no,"share-alike licence (CC BY-SA 4.0): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike",,catalog,,road_attributes,CC-BY-SA-4.0,7515071
+co_casanare_roads,no,"share-alike licence (Creative Commons Attribution-ShareAlike 4.0 International): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike",,catalog,,road_attributes,CC-BY-SA-4.0,26446
+cz_brno_pentlogram_2024,yes,,2026-12-22,,open,traffic,CC-BY-4.0,155659
+cz_cuzk_zabaged_roads,yes,,,,open,road_attributes,CC-BY-4.0,74052470
+cz_khk_road_surface,yes,,,,open,road_attributes,CC0-1.0,2932816
+de_bast_dauerzaehlstellen,yes,,2026-12-24,,open,traffic,CC-BY-4.0,212624
+de_bast_svz_2021,yes,,2026-12-22,,open,traffic,CC-BY-4.0,1306758
+de_bb_basis_dlm,no,de_bb_basis_dlm is on hold: the terms ask the user to tell the office of the use where the credit does not stand beside the map; the owner has to decide,,catalog,,road_attributes,DL-DE-BY-2.0,15341036
+de_bb_verkehrsstaerke,yes,,2026-12-22,,open,traffic,DL-DE-BY-2.0,2638055
+de_be_basis_dlm,yes,,,,open,road_attributes,DL-DE-ZERO-2.0,3620077
+de_be_dtvw_2023,yes,,2026-12-22,,open,traffic,DL-DE-ZERO-2.0,681790
+de_be_fahrbahn_2014,yes,,,,open,road_attributes,DL-DE-ZERO-2.0,2404272
+de_be_tempolimits,yes,,2026-12-22,,open,speed_limits,DL-DE-ZERO-2.0,2264062
+de_bw_basis_dlm,yes,,,,open,road_attributes,DL-DE-BY-2.0,206576163
+de_bw_svz_2024,no,"the terms of the road register, which gives the lines, had one reading, and they point to a second rule",,earlier list,open,traffic,DL-DE-BY-2.0,8748527
+de_by_basis_dlm,yes,,,,open,road_attributes,CC-BY-4.0,166001916
+de_by_baysis_attributes,yes,,,,open,road_attributes,CC-BY-4.0,37119190
+de_by_svz_2021,yes,,2026-12-22,,open,traffic,CC-BY-4.0,24344287
+de_by_ways_basis_dlm,yes,,,,open,road_attributes,CC-BY-4.0,238555834
+de_hb_basis_dlm,yes,,,,open,road_attributes,CC-BY-4.0,1589878
+de_he_basis_dlm,yes,,,,open,road_attributes,DL-DE-ZERO-2.0,24783022
+de_he_strassen_fahrstreifen,yes,,,,open,road_attributes,DL-DE-ZERO-2.0,11901708
+de_hh_basis_dlm,yes,,,,open,road_attributes,DL-DE-BY-2.0,2507793
+de_hh_hoechstgeschwindigkeiten,no,"where the data came from: robots.txt answers with an error or not at all; the owner decides. robots.txt of geodienste.hamburg.de could not be read on 2026-12-22 (<urlopen error timed out>), so scripts stay away: https://geodienste.hamburg.de/HH_WFS_Zulaessige_Hoechstgeschwindigkeiten?service=WFS&version=2.0.0&request=GetFeature&typeNames=de.hh.up:zulaessige_hoechstgeschwindigkeiten&outputFormat=application/geo%2Bjson",,catalog,,speed_limits,DL-DE-BY-2.0,4382777
+de_hh_limit_signs,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py) | where the data came from: robots.txt of www.opengis.net was not read yet (run python -m rst.robots de_hh_limit_signs): http://www.opengis.net/ogc | where the data came from: robots.txt of geodienste.hamburg.de was not read yet (run python -m rst.robots de_hh_limit_signs): https://geodienste.hamburg.de/wfs_verkehrszeichen?SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=de.hh.up:verkehrszeichen&FILTER=",,catalog,,restrictions,DL-DE-BY-2.0,82350
+de_ka_geschwindigkeiten,no,robots.txt closes the page that names the licence,,earlier list,open,speed_limits,CC-BY-4.0,247432
+de_ka_tempozonen,yes,,,,open,speed_limits,CC-BY-4.0,642953
+de_mv_basis_dlm,yes,,,,open,road_attributes,CC-BY-4.0,8988708
+de_mv_rostock_verkehrszeichen,no,no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | speed_limits/DE-MV.parquet: attribution differs from the catalogue (run the step stamp) | speed_limits/DE-MV.parquet: licence_checked_on differs from the catalogue (run the step stamp) | speed_limits/DE-MV.parquet: not the file source.json describes (run the step describe),,catalog,,speed_limits,CC0-1.0,42708
+de_ni_basis_dlm,no,de_ni_basis_dlm is on hold: the terms ask the user to tell the office of the use where the credit does not stand beside the map; the owner has to decide,,catalog,,road_attributes,CC-BY-4.0,48069977
+de_ni_laermstrassen_2023_plus,yes,,2026-12-22,,open,traffic,DL-DE-BY-2.0,1479355
+de_ni_svz_2021,yes,,2026-12-22,,open,traffic,CC-BY-4.0,5228981
+de_nw_basis_dlm,yes,,,,open,road_attributes,DL-DE-ZERO-2.0,92831354
+de_nw_duesseldorf_verkehrszaehlung,yes,,2026-12-22,,open,traffic,DL-DE-ZERO-2.0,180267
+de_nw_verkehrswerte,yes,,2026-12-22,,open,traffic,DL-DE-BY-2.0,12345572
+de_rp_basis_dlm,yes,,,,open,road_attributes,DL-DE-BY-2.0,79109888
+de_sh_basis_dlm,yes,,,,open,road_attributes,CC-BY-4.0,18725811
+de_sl_basis_dlm,yes,,,,open,road_attributes,DL-DE-BY-2.0,15428790
+de_sl_svz_2021,yes,,,,open,traffic,CC-BY-4.0,1134217
+de_sn_basis_dlm,yes,,,,open,road_attributes,DL-DE-BY-2.0,29287981
+de_sn_svz_2021,yes,,2026-12-22,,open,traffic,DL-DE-BY-2.0,6040561
+de_st_basis_dlm,yes,,,,open,road_attributes,DL-DE-BY-2.0,14089701
+de_th_basis_dlm,yes,,,,open,road_attributes,DL-DE-BY-2.0,17549575
+de_th_svz_2015,yes,,2026-12-22,,open,traffic,CC-BY-4.0,1381333
+de_uba_hauptverkehrsstrassen_2022,yes,,,,open,traffic,DL-DE-ZERO-2.0,29512837
+dk_kobenhavn_trafiktal,yes,,,,open,traffic,CC0-1.0,41768
+dk_vd_mastra_noegletal,yes,,2026-12-22,,open,speed_limits traffic,CC-BY-4.0,4097860
+dk_vd_state_road_limits,yes,,,,open,speed_limits,CC-BY-4.0,4364211
+dk_vejle_geodanmark_vejmidte,yes,,,,open,road_attributes,CC-BY-4.0,46951345
+ec_mtop_speed_limit_signs_2016,no,"the numbers were read off photographs by us, and that is no value of the publisher's (owner decided on 2026-12-24)",,earlier list,open,speed_limits,CC-BY-4.0,22496
+ee_etak_roads,yes,,2026-12-24,,open,road_attributes,LicenseRef-EE-MaRu-open-data,89156668
+eg_article_49_speed_limits,no,"eg_article_49_speed_limits is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order",,catalog,,speed_limits,LicenseRef-EG-Law-82-2002-Art-141,14500
+es_bizkaia_imd_2019,no,"the head of the publisher's feed speaks of private use, the entry of CC BY 4.0",,earlier list,open,traffic,CC-BY-4.0,3084318
+es_bizkaia_red_foral_carreteras,yes,,,,open,road_attributes,CC-BY-4.0,4439001
+es_castellon_eiel_carreteras,yes,,,,open,road_attributes,CC-BY-4.0,2851066
+es_cyl_anchura_carreteras,yes,,,,open,road_attributes,CC-BY-4.0,49466
+es_cyl_imd,no,two portals of the publisher give two versions of CC BY,,earlier list,open,traffic,CC-BY-4.0,80632
+es_diba_imd,no,"where the data came from: robots.txt answers with an error or not at all; the owner decides. robots.txt of gissrv.diba.cat could not be read on 2026-12-22 (500), so scripts stay away: https://gissrv.diba.cat/arcgis/rest/services/SITCAR/AforamentsPublic/MapServer/1",,catalog,,traffic,CC0-1.0,3983322
+es_ic_eiel,no,"es_ic_eiel is on hold: the licence stands only in a general notice of another site of the same government, and that notice says ""El contenido de la información, incluyendo sus metadatos, no será alterado"": on hold until the government says whether data may be converted; the question is in areas/agencies.yaml (es-canarias-unifica)",,catalog,,road_attributes,CC-BY-4.0,6786552
+es_ign_red_viaria,no,"prepared, not run on the publisher's data: check it on the real file, then take PREPARED out of the config's first comment | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | road_attributes/ES.parquet is missing",,catalog,,road_attributes,CC-BY-4.0,0
+es_la_palma_eiel_viario,no,left out by the owner on 2026-12-24: too small for now,,earlier list,open,road_attributes,LicenseRef-La-Palma-reutilizacion,2276465
+es_madrid_carriles,yes,,,,open,road_attributes,CC-BY-4.0,2039186
+es_madrid_imd,yes,,,,open,traffic,CC-BY-4.0,108685
+es_madrid_imd_2020,no,"open question: counts of single weeks in the year of the lockdown; `es_madrid_imd` has the usual year 2019, on 2,026 of the 3,522 places",,earlier list,open,traffic,CC-BY-4.0,181506
+es_md_eiel_tramo_carretera_2023,yes,,,,open,road_attributes,CC-BY-4.0,1583241
+es_mitma_mapa_trafico_2022,no,the terms could only be read in an archive copy,,earlier list,open,traffic,LicenseRef-ES-MITMA-reuse,21046122
+es_navarra_imd,yes,,2026-12-22,,open,traffic,CC-BY-4.0,1762245
+es_valencia_velocidad_calles,no,"where the data came from: robots.txt answers with an error or not at all; the owner decides. robots.txt of geoportal.valencia.es could not be read on 2026-12-22 ([Errno 54] Connection reset by peer), so scripts stay away: https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/223",,catalog,,speed_limits,CC-BY-4.0,594328
+es_vc_aforos,yes,,2026-12-22,,open,traffic,CC-BY-4.0,5444850
+es_vc_catalogo_viario,yes,,,,open,road_attributes,CC-BY-4.0,22635369
+es_vc_red_caminos,yes,,,,open,road_attributes,CC-BY-4.0,240622076
+es_vitoria_red_viaria,yes,,,,open,speed_limits road_attributes,CC-BY-4.0,299133
+es_zaragoza_jerarquia_viaria,no,"where the data came from: robots.txt answers with an error or not at all; the owner decides. robots.txt of idezar-sig.zaragoza.es could not be read on 2026-12-22 (503), so scripts stay away: https://idezar-sig.zaragoza.es/servicios/geoserver/idezar_base/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=idezar_base:JERARQUIA_VIARIA&outputFormat=application/json",,catalog,,speed_limits,LicenseRef-Zaragoza-Aviso-Legal,409171
+fi_digiroad_attributes,yes,,,,open,road_attributes,CC-BY-4.0,1261699401
+fi_digiroad_limits,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py)",,catalog,,restrictions,CC-BY-4.0,5583868
+fi_digiroad_nopeusrajoitus,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,301291769
+fi_vayla_attributes,yes,,,,open,road_attributes,CC-BY-4.0,99441858
+fi_vayla_liikennemaarat,yes,,,,open,traffic,CC-BY-4.0,92575013
+fi_vayla_nopeusrajoitukset,no,"left out; take `fi_digiroad_nopeusrajoitus` (the same state roads and limits, with the class of each limit joined to them)",,catalog,open,speed_limits,CC-BY-4.0,95469723
+fo_us_vegir,yes,,,,open,speed_limits,LicenseRef-Foroyakort-terms-2019,408052
+fo_us_vegir_attributes,yes,,,,open,road_attributes,LicenseRef-Foroyakort-terms-2019,1080139
+fr_ain_bdr_axe,no,the publisher's remarks in the rows name files on its own network drive,,earlier list,open,speed_limits,etalab-2.0,2709854
+fr_ain_trafics,yes,,,,open,traffic,etalab-2.0,3301983
+fr_aix_marseille_trafic_2020,yes,,,,open,traffic,etalab-2.0,2465483
+fr_alpes_haute_provence_trafics,no,fr_alpes_haute_provence_trafics: the licence has had a first reading only. Read it again at https://www.data.gouv.fr/api/1/datasets/66fa9a0533b5afe2d5679c84/ and say in license.how how,,catalog,,traffic,etalab-2.0,2246443
+fr_alpes_haute_provence_vitesse,yes,,2026-12-22,,open,speed_limits,etalab-2.0,93368
+fr_alpes_maritimes_comptages_temporaires,yes,,,,open,traffic,etalab-2.0,73460
+fr_alpes_maritimes_vitesse,yes,,2026-12-22,,open,speed_limits,etalab-2.0,4569747
+fr_aude_trafics,yes,,2026-12-22,,open,traffic,etalab-2.0,673412
+fr_aveyron_vitesse,yes,,,,open,speed_limits,etalab-2.0,7571417
+fr_bordeaux_comptages,no,waits for the owner: LicenseRef-Licence-Ouverte-unversioned,,earlier list,open,traffic,LicenseRef-Licence-Ouverte-unversioned,22777
+fr_brest_trafics,yes,,,,open,traffic,etalab-2.0,376480
+fr_brest_vitemax,yes,,2026-12-22,,open,speed_limits,etalab-2.0,1546609
+fr_brest_voies_comptees,yes,,,,open,road_attributes,etalab-2.0,357292
+fr_cannes_vitesse,yes,,,,open,speed_limits,etalab-2.0,44840
+fr_cantal_comptages_2015,yes,,,,open,traffic,etalab-2.0,13343
+fr_charente_maritime_vitesse,yes,,,,open,speed_limits,etalab-2.0,535171
+fr_cotes_d_armor_trafics,no,the version of the licence is only inferred from a link,,earlier list,open,traffic,LicenseRef-Licence-Ouverte-1.0,1267276
+fr_cotes_d_armor_trafics_2022,yes,,,,open,traffic,etalab-2.0,846131
+fr_dialog_limitations,yes,,,,open,speed_limits,etalab-2.0,5656374
+fr_dialog_limits,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py)",,catalog,,restrictions,etalab-2.0,2403247
+fr_dordogne_restriction_vitesse,yes,,,,open,speed_limits,etalab-2.0,1910534
+fr_doubs_comptages,no,"share-alike licence (ODbL 1.0): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike",,catalog,,traffic,ODbL-1.0,51912
+fr_eure_classement_sonore,yes,,,,open,traffic,etalab-2.0,110952
+fr_eure_et_loir_trafics,yes,,2026-12-22,,open,traffic,etalab-2.0,1774216
+fr_finistere_trafics,yes,,,,open,traffic,etalab-2.0,2109317
+fr_finistere_vitesse,yes,,,,open,speed_limits,etalab-2.0,2544188
+fr_gard_trafics,yes,,,,open,traffic,etalab-2.0,18448
+fr_grand_est_trafics,yes,,,,open,traffic,etalab-2.0,141392
+fr_haute_garonne_trafics,yes,,,,open,traffic,etalab-2.0,158369
+fr_haute_savoie_trafics,yes,,,,open,traffic,etalab-2.0,236039
+fr_hautes_pyrenees_trafics,yes,,,,open,traffic,etalab-2.0,10668
+fr_hauts_de_seine_trafics,yes,,,,open,traffic,LicenseRef-Licence-Ouverte-1.0,194946
+fr_ign_bdtopo_attributes,yes,,,,open,road_attributes,etalab-2.0,1733511286
+fr_ile_de_france_trafics,yes,,,,open,traffic,etalab-2.0,149247
+fr_indre_classement_sonore,yes,,2026-12-23,,open,traffic,etalab-2.0,201762
+fr_indre_et_loire_classement_sonore,yes,,,,open,traffic,etalab-2.0,395358
+fr_indre_et_loire_trafics,yes,,,,open,traffic,etalab-2.0,941028
+fr_isere_trafics,no,motorways and national roads come from their operators,,earlier list,open,traffic,etalab-2.0,1414254
+fr_lille_comptages,yes,,,,open,traffic,etalab-2.0,330661
+fr_limoges_limitation_vitesse,yes,,,,open,speed_limits,etalab-2.0,109256
+fr_loir_et_cher_classement_sonore,yes,,,,open,traffic,etalab-2.0,280566
+fr_loir_et_cher_vitesse,yes,,2026-12-22,,open,speed_limits,etalab-2.0,608178
+fr_loire_atlantique_trafics,yes,,,,open,traffic,etalab-2.0,40540
+fr_loiret_classement_sonore,yes,,2026-12-23,,open,traffic,etalab-2.0,672872
+fr_loiret_trafics,yes,,2026-12-22,,open,traffic,etalab-2.0,1635984
+fr_lorient_voirie,yes,,,,open,speed_limits,etalab-2.0,3169298
+fr_lozere_comptages,yes,,,,open,traffic,etalab-2.0,3347073
+fr_lozere_vitesse,yes,,,,open,speed_limits,etalab-2.0,2909820
+fr_lyon_chaussees,yes,,,,open,road_attributes,etalab-2.0,2908070
+fr_lyon_comptages,yes,,,,open,traffic,etalab-2.0,79610
+fr_lyon_vitesse,yes,,,,open,speed_limits,etalab-2.0,4688421
+fr_maine_et_loire_trafics,no,"classes only, no number for any road",,earlier list,open,traffic,etalab-2.0,2699445
+fr_marne_classement_sonore,yes,,2026-12-23,,open,traffic,etalab-2.0,199338
+fr_mayenne_limitations,yes,,2026-12-22,,open,speed_limits,etalab-2.0,520077
+fr_mayenne_trafics,yes,,2026-12-22,,open,traffic,etalab-2.0,2333603
+fr_meuse_classement_sonore,yes,,2026-12-23,,open,traffic,etalab-2.0,52054
+fr_meuse_trafics,yes,,,,open,traffic,etalab-2.0,2027842
+fr_mulhouse_zones_30,yes,,,,open,speed_limits,LicenseRef-Licence-Ouverte-1.0,94734
+fr_nantes_limitations_vitesse,no,the version of the licence is not stated by the publisher,,earlier list,open,speed_limits,LicenseRef-Licence-Ouverte-unversioned,5211874
+fr_nantes_troncon_chaussee,yes,,,,open,road_attributes,etalab-2.0,5539985
+fr_nievre_trafic,no,"the volume is a column whose name points to light vehicles only, and the department does not say what it holds, so no volume is left; found on 2026-12-24",,earlier list,open,traffic,etalab-2.0,3140299
+fr_orne_classement_sonore,yes,,,,open,traffic,etalab-2.0,96739
+fr_pas_de_calais_classement_sonore,yes,,,,open,traffic,etalab-2.0,1307858
+fr_pyrenees_orientales_comptages,yes,,,,open,traffic,etalab-2.0,2360429
+fr_rennes_vitesse,no,"share-alike licence (ODbL 1.0): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike",,catalog,,speed_limits,ODbL-1.0,3596737
+fr_rouen_comptages,yes,,,,open,traffic,etalab-2.0,126071
+fr_rrn_nombre_voies,yes,,2026-12-24,,open,road_attributes,LicenseRef-Licence-Ouverte-unversioned,20173499
+fr_sarthe_trafics,yes,,,,open,traffic,etalab-2.0,58824
+fr_seine_maritime_classement_sonore,no,"the year of the volumes is not known, no later than 2016; the question is in EMAILS16.md 7",2026-12-23,earlier list,open,traffic,etalab-2.0,603718
+fr_seine_maritime_largeur_chaussee,yes,,,,open,road_attributes,etalab-2.0,4379531
+fr_seine_maritime_trafics,yes,,,,open,traffic,etalab-2.0,1077095
+fr_seine_maritime_vitesse_2026,yes,,2026-12-22,,open,speed_limits,etalab-2.0,2131642
+fr_signalisation_vma,yes,,,,open,speed_limits,etalab-2.0,5742172
+fr_signalisation_vma_2024,no,source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | speed_limits/FR.parquet is missing,,catalog,,speed_limits,etalab-2.0,0
+fr_tarn_classement_sonore,yes,,2026-12-23,,open,traffic,etalab-2.0,212917
+fr_tmja_rrn,yes,,,,open,traffic,LicenseRef-Licence-Ouverte-unversioned,6892974
+fr_toulouse_comptages,no,"the city gives counts by the hour; the mean of the days is ours, and we pass on no means of our own (owner decided on 2026-12-24)",,earlier list,open,traffic,etalab-2.0,11589
+fr_toulouse_zones_30,yes,,2026-12-22,,open,speed_limits,etalab-2.0,1495209
+fr_tours_limitation_vitesse,yes,,,,open,speed_limits,etalab-2.0,958816
+fr_vaucluse_trafics,yes,,,,open,traffic,etalab-2.0,12977
+fr_versailles_grand_parc_zone_30,yes,,,,open,speed_limits,etalab-2.0,162295
+fr_vienne_classement_sonore,yes,,,,open,traffic,etalab-2.0,521158
+gb_tfwm_survey_counts_2025,no,"the publisher gives counts by day; the mean of the days is ours, and we pass on no means of our own (owner decided on 2026-12-24)",,earlier list,open,traffic,OGL-UK-3.0,34613
+gt_ign_roads_surface,yes,,,,open,road_attributes,CC-BY-4.0,2024845
+hr_hc_brojenje_prometa,yes,,2026-12-22,,open,traffic,LicenseRef-Otvorena-dozvola-HR,64617
+ie_dlr_special_limits_2024,no,the version of CC BY is only given by the European portal,,earlier list,open,speed_limits,CC-BY-4.0,1081362
+ie_tii_carriageway_type_2015,yes,,,,open,road_attributes,CC-BY-4.0,2502329
+ie_westmeath_road_width,yes,,,,open,road_attributes,CC-BY-4.0,1517625
+is_natt_is50v_roads,yes,,,,open,road_attributes,CC-BY-4.0,32396268
+is_vegagerdin_slitlag,yes,,,,open,road_attributes,CC-BY-4.0,14894442
+is_vegagerdin_umferd,no,"the publisher calls the layer ""test""",,earlier list,open,traffic,CC-BY-4.0,11818971
+it_bari_flussi,no,"it_bari_flussi is on hold: CC BY without a version: on hold until the publisher names the version, by the owner's rule. The site is closed to scripts, so its machine-readable record was not looked at | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | traffic/IT-75.parquet: not the file source.json describes (run the step describe)",,catalog,,traffic,LicenseRef-CC-BY-unversioned,24758
+it_basilicata_dbgt_strade,yes,,,,open,road_attributes,LicenseRef-IODL-2.0,96205960
+it_bologna_citta30,yes,,,,open,speed_limits,CC-BY-4.0,758664
+it_bologna_traffico_spire,no,"the city gives counts by the hour; the mean of the days is ours, and we pass on no means of our own (owner decided on 2026-12-24)",,earlier list,open,traffic,CC-BY-4.0,43607
+it_firenze_a1_traffico,no,"too small: 4 sections of 2010, without lines",,earlier list,open,traffic,CC-BY-4.0,6019
+it_lodi_rete_viaria,yes,,,,open,road_attributes,CC0-1.0,2783803
+it_piemonte_svr_2024,no,left out; take `it_piemonte_svr_2025` (the next year of the same traffic model on the same roads),,earlier list,open,traffic,CC-BY-4.0,9966051
+it_piemonte_svr_2025,no,open question to the owner: a model that uses floating car data of suppliers that are not named (as the table of 2024),,earlier list,open,traffic road_attributes,CC-BY-4.0,63555009
+it_pisa_limiti,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,143603
+it_sardegna_dbgt_strade,yes,,,,open,road_attributes,CC-BY-4.0,31169389
+it_sicilia_ctr_arco_viario,yes,,,,open,road_attributes,CC-BY-4.0,21591951
+it_suedtirol_verkehrsnetz,yes,,,,open,road_attributes,CC-BY-4.0,38707944
+jp_aioi_city_roads,yes,,,,open,road_attributes,LicenseRef-PDL-1.0,676357
+jp_atsugi_city_roads,yes,,,,open,road_attributes,CC-BY-4.0,1711207
+jp_fukuoka_town_roads,no,"jp_fukuoka_town_roads is on hold: Two sentences in the files wait for the owner. The metadata of ten towns say that the data are given out on disc only, and nine of them ""また配布対象団体に制限があります"" [there is also a limit on the bodies that they are given to]; it was most likely written before the prefecture put them on its portal under CC BY 4.0. Those of Nogata, Buzen and Soeda add that whoever copies the survey office's maps needs its approval under the Survey Act; the lines are not those of jp_mlit_n13_roads. | where the data came from: robots.txt of data.bodik.jp was not read yet (run python -m rst.robots jp_fukuoka_town_roads): https://data.bodik.jp/dataset/c12793c3-c4cf-4f1e-8e1c-326dade90d0b/resource/2ee1e94b-3df6-43f1-826b-727ddcdcc4f3/download/r7kisocho.zip | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | road_attributes/JP-40.parquet is missing",,catalog,,road_attributes,CC-BY-4.0,0
+jp_jartic_controls,no,"the table controls is not to be published: stop signs, yield signs and signals wait for the owner's yes: a missing row must not be read as `no sign` | the release tool does not know the table controls yet (THEMES in rst/release.py)",,catalog,,controls,LicenseRef-JARTIC-Open-Data,55482110
+jp_jartic_limits,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py)",,catalog,,restrictions,LicenseRef-JARTIC-Open-Data,7959603
+jp_jartic_traffic_regulations,yes,,2026-12-21,,open,speed_limits speed_limit_areas,LicenseRef-JARTIC-Open-Data,73817364
+jp_mlit_n13_roads,no,jp_mlit_n13_roads is on hold: the page names the survey office's approval to copy its map under the Survey Act; whether later users need one of their own is open (BACKLOG.md). Private until the owner decides | where the data came from: robots.txt of nlftp.mlit.go.jp was not read yet (run python -m rst.robots jp_mlit_n13_roads): https://nlftp.mlit.go.jp/ksj/gml/data/N13/N13-24/N13-24_3622_GEOJSON.zip | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | road_attributes/JP.parquet is missing,,catalog,,road_attributes,CC-BY-4.0,0
+jp_mlit_road_census_2021,yes,,2026-12-21,,open,speed_limits traffic road_attributes,PDL-Japan-1.0,17848105
+jp_sapporo_city_roads,no,"left out by the owner on 2026-12-24, for follow-up: article 9 of the portal's terms makes the user pay for all damage from forbidden acts, and those include whatever the city judges improper",,earlier list,open,road_attributes,CC-BY-4.0,2310751
+ke_wb_roads,yes,,,,open,road_attributes traffic,CC-BY-4.0,64241188
+kr_police_expressway_limits,no,"kr_police_expressway_limits is on hold: the law, not a license, allows this. Nothing goes out until the owner has decided",,catalog,,speed_limits,LicenseRef-KR-Copyright-Act-Art-7,9817
+kr_seoul_link_speeds_monthly,no,Creative Commons BY without a version or a link,,earlier list,open,observed_speeds,LicenseRef-CC-BY-unversioned,477221
+kr_standard_node_link,no,"prepared, not run on the publisher's data: check it on the real file, then take PREPARED out of the config's first comment | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | speed_limits/KR.parquet is missing",,catalog,,speed_limits,LicenseRef-KOGL-0,0
+lk_gazette_1763_26_speed_limits,yes,,,,open,speed_limits,LicenseRef-LK-IP-Act-36-2003-s-8,37186
+lt_grpk_roads,yes,,,,open,road_attributes,CC-BY-4.0,74887532
+lt_vialietuva_attributes,yes,,,,open,road_attributes,CC-BY-4.0,10328713
+lt_vialietuva_kelio_zenklai,no,where the data came from: robots.txt of gis.ktvis.lt was not read yet (run python -m rst.robots lt_vialietuva_kelio_zenklai): https://gis.ktvis.lt/arcgis/rest/services/PUB/PUB_KELIO_ELEMENTAI/MapServer/0 | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | speed_limits/LT.parquet is missing,,catalog,,speed_limits,CC-BY-4.0,0
+lt_vialietuva_vmpei_pub,no,the terms could only be read in an archive copy,,earlier list,open,traffic,CC-BY-4.0,8256541
+lu_act_geobase_roads,yes,,,,open,road_attributes,CC0-1.0,21427035
+lu_major_roads_noise_2020,no,"open question: some lines hold both directions and some one, and the file does not say which",,earlier list,open,traffic,CC0-1.0,579836
+lu_pch_comptage,no,"the roads administration gives counts by day; the mean of the days is ours, and we pass on no means of our own (owner decided on 2026-12-24)",,earlier list,open,traffic,CC0-1.0,23033
+lv_lvc_satiksmes_intensitate,yes,,2026-12-22,,open,traffic,CC0-1.0,371207
+mt_era_major_roads_noise_2016,no,Creative Commons BY without a version or a link,2026-12-23,earlier list,open,traffic,LicenseRef-CC-BY-unversioned,250789
+mx_inegi_entorno_urbano_2020,yes,,,,open,road_attributes,LicenseRef-INEGI-Libre-Uso,154528382
+mx_inegi_rnc_2026,yes,,,,open,road_attributes,LicenseRef-INEGI-Libre-Uso,637875527
+mx_puebla_permitted_speed,no,"nobody has decided on this license yet, which is no standard one or has no version: LicenseRef-Libre-Uso-MX",,earlier list,open,speed_limits,LicenseRef-Libre-Uso-MX,421621
+mx_sict_capacity_sections,yes,,,,open,traffic,CC-BY-4.0,274006
+mx_sict_capacity_sections_attributes,yes,,,,open,road_attributes,CC-BY-4.0,229145
+mx_sict_datos_viales,yes,,,,open,traffic,CC-BY-4.0,589136
+mz_wb_roads_traffic_1994,yes,,,,open,traffic,CC-BY-4.0,90024
+nc_bdroute,no,"open question: most values are worked out by kind of road, beside nc_dittt_speed_limits",,earlier list,open,speed_limits,etalab-2.0,26233118
+nc_bdroute_attributes,no,"open question: most values are worked out by kind of road, beside nc_dittt_speed_limits",,earlier list,open,road_attributes,etalab-2.0,25993396
+nc_dittt_speed_limits,no,open question: the same roads are in nc_bdroute; the item names no version of the licence,,earlier list,open,speed_limits,etalab-2.0,1139596
+nc_dittt_traffic_counts,yes,,,,open,traffic,etalab-2.0,11728
+ni_mti_road_inventory_surface,yes,,,,open,road_attributes,CC-BY-4.0,13103484
+nl_brt_top10nl_roads,yes,,,,open,road_attributes,CC-BY-4.0,141521810
+nl_fl_verkeersintensiteiten,yes,,,,open,traffic,CC0-1.0,20746
+nl_ienw_hoofdwegen_geluid_2022,yes,,,,open,traffic,LicenseRef-PDM-1.0,48064428
+nl_ndw_controls,no,"the table controls is not to be published: stop signs, yield signs and signals wait for the owner's yes: a missing row must not be read as `no sign` | the release tool does not know the table controls yet (THEMES in rst/release.py)",,catalog,,controls,CC0-1.0,8707513
+nl_ndw_limit_signs,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py)",,catalog,,restrictions,CC0-1.0,2438662
+nl_ov_verkeersintensiteit,yes,,,,open,traffic,CC0-1.0,118656
+nl_rws_inweva_2025,yes,,2026-12-22,,open,traffic,CC0-1.0,4362763
+nl_rws_weggeg_attributes,yes,,,,open,road_attributes,CC0-1.0,4236970
+nl_ut_verkeersintensiteit_milieu,no,waits for the owner: LicenseRef-PDM-1.0,,earlier list,open,traffic,LicenseRef-PDM-1.0,84946
+nl_wkd_attributes,yes,,,,open,road_attributes,CC-PDM-1.0,86091040
+nl_wkd_limits,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py) | where the data came from: robots.txt of opendata.ndw.nu was not read yet (run python -m rst.robots nl_wkd_limits): https://opendata.ndw.nu/verkeersborden_actueel_beeld.csv.gz",,catalog,,restrictions,CC-PDM-1.0,1849438
+nl_wkd_maximumsnelheden,yes,,2026-12-22,,open,speed_limits,CC-PDM-1.0,274016255
+nl_wkd_road_width,yes,,,,open,road_attributes,CC0-1.0,387019961
+nl_ze_verkeerstellingen,no,"the publisher's numbers are about 100 times too high for vehicles a day and it does not say what they are; dividing them was ours, so no volume is left; found on 2026-12-24",,earlier list,open,traffic,CC0-1.0,107040
+nl_zh_verkeersintensiteit,yes,,,,open,traffic,LicenseRef-PDM-1.0,9782558
+no_nvdb_attributes,yes,,,,open,road_attributes,LicenseRef-NLOD,571146761
+no_nvdb_controls,no,"the table controls is not to be published: stop signs, yield signs and signals wait for the owner's yes: a missing row must not be read as `no sign` | the release tool does not know the table controls yet (THEMES in rst/release.py)",,catalog,,controls,LicenseRef-NLOD,3312561
+no_nvdb_fartsgrense,yes,,2026-12-22,,open,speed_limits,LicenseRef-NLOD,512448908
+no_nvdb_height_limits,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the table clearances is not to be published: measured heights wait for the owner's yes: they lie above the signed ones | the release tool does not know the table restrictions yet (THEMES in rst/release.py) | the release tool does not know the table clearances yet (THEMES in rst/release.py)",,catalog,,restrictions clearances,LicenseRef-NLOD,3477082
+no_nvdb_limit_signs,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py)",,catalog,,restrictions,LicenseRef-NLOD,419491
+no_nvdb_trafikkmengde,yes,,2026-12-22,,open,traffic,LicenseRef-NLOD,113441280
+nz_auckland_carriageway_width,yes,,,,open,road_attributes,CC-BY-4.0,7451137
+nz_auckland_traffic_counts,no,"nz_auckland_traffic_counts is on hold: Two texts of the same agency: the item of this service gives CC BY 4.0, the page of its table of counts says ""can't be republished without our approval"". The owner decides whether the license of the service is enough.",,catalog,,traffic,CC-BY-4.0,7435663
+nz_hamilton_traffic_counts,yes,,,,open,traffic,CC-BY-4.0,41654
+nz_nslr_speed_limit_zones,no,"prepared, not run on the publisher's data: check it on the real file, then take PREPARED out of the config's first comment | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | speed_limits/NZ.parquet is missing",,catalog,,speed_limits,CC-BY-4.0,0
+nz_rca_carriageway_attributes,no,"from the same page as `nz_rca_carriageway_volumes`, which was left out: the values come from the councils, and the road lines are partly a company's",,earlier list,open,road_attributes,CC-BY-4.0,8478545
+nz_rca_carriageway_volumes,no,"the values come from the councils, and the road lines are partly a company's",,earlier list,open,traffic,CC-BY-4.0,8414966
+nz_state_highway_monitoring_sites,no,where the data came from: robots.txt of services.arcgis.com was not read yet (run python -m rst.robots nz_state_highway_monitoring_sites): https://services.arcgis.com/CXBb7LAjgIIdcsPt/arcgis/rest/services/Assets_SHTrafficMonitoringSites/FeatureServer/0 | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | traffic/NZ.parquet is missing,,catalog,,traffic,CC-BY-4.0,0
+pe_ayacucho_road_surface,no,where the data came from: robots.txt of www.datosabiertos.gob.pe was not read yet (run python -m rst.robots pe_ayacucho_road_surface): https://www.datosabiertos.gob.pe/sites/default/files/INVENTARIA%20VIAL%20DEPARTAMENTAL.csv | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | road_attributes/PE.parquet is missing,,catalog,,road_attributes,ODC-By-1.0,0
+pe_mtc_national_road_attributes,yes,,,,open,road_attributes,ODC-By-1.0,111147
+pe_ositran_toll_traffic,no,where the data came from: robots.txt of www.datosabiertos.gob.pe was not read yet (run python -m rst.robots pe_ositran_toll_traffic): https://www.datosabiertos.gob.pe/sites/default/files/202609-PDE-REP-00201.csv | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | traffic/PE.parquet is missing,,catalog,,traffic,ODC-By-1.0,0
+pe_sutran_speed_cameras,no,"ODC-By, whose duties differ from CC BY; five places are doubtful",,earlier list,open,speed_limits,ODC-By-1.0,34782
+pf_daf_bdtopo_roads,yes,,,,open,road_attributes,etalab-2.0,6808900
+pl_gddkia_sdrr_2025,yes,,2026-12-22,,open,traffic,CC0-1.0,261895
+pl_kielce_osie_jezdni,yes,,,,open,road_attributes,CC-BY-4.0,150374
+pl_mkis_noise_major_roads_2020,yes,,,,open,traffic,LicenseRef-INSPIRE-noConditionsApply,42567097
+pt_ip_rede_rodoviaria,yes,,,,open,road_attributes,CC-BY-4.0,20590056
+pt_lisboa_trafego,no,"too small: 6 streets | the city gives counts by the hour; the mean of the days is ours, and we pass on no means of our own (owner decided on 2026-12-24)",,earlier list,open,traffic,CC-BY-4.0,9304
+re_rn_aadt,yes,,,,open,traffic,LicenseRef-Licence-Ouverte-1.0,354697
+re_rn_speed_limits,yes,,,,open,speed_limits,LicenseRef-Licence-Ouverte-1.0,968870
+ru_novgorod_bridge_speed_limits,no,"ru_novgorod_bridge_speed_limits is on hold: the law, not a license, allows this, and the order ended on 2026-05-01. Nothing goes out until the owner has decided | where the data came from: robots.txt of mintrans.novreg.ru was not read yet (run python -m rst.robots ru_novgorod_bridge_speed_limits): https://mintrans.novreg.ru/upload/iblock/330/hx4tbyleoikvk9v1fpakhyne0axibnd1/29.03.2024%20%E2%84%96%20214-%D1%80%D0%B3.pdf | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | speed_limits/RU-NGR.parquet is missing",,catalog,,speed_limits,LicenseRef-RU-Civil-Code-Art-1259,0
+ru_novgorod_bridge_weight_limits,no,"ru_novgorod_bridge_weight_limits is on hold: the law, not a license, allows this, and the order ended on 2026-05-01. Nothing goes out until the owner has decided | the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py) | where the data came from: robots.txt of mintrans.novreg.ru was not read yet (run python -m rst.robots ru_novgorod_bridge_weight_limits): https://mintrans.novreg.ru/upload/iblock/330/hx4tbyleoikvk9v1fpakhyne0axibnd1/29.03.2024%20%E2%84%96%20214-%D1%80%D0%B3.pdf | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | restrictions/RU-NGR.parquet is missing",,catalog,,restrictions,LicenseRef-RU-Civil-Code-Art-1259,0
+se_nvdb_hastighetsgrans,yes,,,,open,speed_limits,CC0-1.0,624372821
+se_nvdb_slitlager,yes,,,,open,road_attributes,CC0-1.0,679234905
+se_nvdb_vagbredd,yes,,,,open,road_attributes,CC0-1.0,259564596
+se_trafikverket_adt,yes,,,,open,traffic,CC0-1.0,65869465
+se_trafikverket_korfalt,yes,,,,open,road_attributes,CC0-1.0,112916289
+si_dri_pldp,yes,,,,open,traffic,CC-BY-4.0,83182
+sk_ssc_road_attributes,yes,,,,open,road_attributes,CC-BY-4.0,40524243
+sk_ssc_speed_limits,no,sk_ssc_speed_limits is on hold: the page of this file names Creative Commons Attribution without a version; the owner has to decide whether that is enough,,catalog,,speed_limits,LicenseRef-CC-BY-unversioned,36289956
+sk_ttsk_scitanie_2015,no,superseded by sk_ttsk_scitanie_2022_2023,,earlier list,open,traffic,CC-BY-4.0,16300292
+sk_ttsk_scitanie_2022_2023,no,"the region states the licence, not the road administration that counted",,earlier list,open,traffic,CC-BY-4.0,16336361
+th_ayothaya_municipal_roads,no,where the data came from: robots.txt of phranakhonsiayutthaya.gdcatalog.go.th was not read yet (run python -m rst.robots th_ayothaya_municipal_roads): https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/209ed6aa-1d90-4ca9-a9db-7e9e16245be4/resource/51e4e728-0ced-4ba5-b5e1-747ffc11f8f2/download/untitled.xls | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | road_attributes/TH.parquet is missing,,catalog,,road_attributes,LicenseRef-TH-GDCatalog-G0,0
+th_ayutthaya_rural_road_surface,no,where the data came from: robots.txt of phranakhonsiayutthaya.gdcatalog.go.th was not read yet (run python -m rst.robots th_ayutthaya_rural_road_surface): https://phranakhonsiayutthaya.gdcatalog.go.th/dataset/7907bbcf-a347-4aae-9cc6-c129ff52a772/resource/16ffe4b9-af4e-4b92-97c1-778ea73de120/download/untitled.csv | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | road_attributes/TH.parquet is missing,,catalog,,road_attributes,LicenseRef-TH-GDCatalog-G0,0
+th_chaiyaphum_doh_aadt,yes,,2026-12-24,,open,traffic,LicenseRef-TH-GDCatalog-G0,11117
+th_drr_aadt,yes,,2026-12-24,,open,traffic,LicenseRef-TH-GDCatalog-G0,110385
+th_mae_hong_son_rural_road_surface,no,where the data came from: robots.txt of maehongson.gdcatalog.go.th was not read yet (run python -m rst.robots th_mae_hong_son_rural_road_surface): https://maehongson.gdcatalog.go.th/dataset/d06556c5-6683-456b-b73a-c6a71aa46830/resource/7727b9ec-f267-4dba-9374-4cd33e8569cb/download/.csv | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | road_attributes/TH.parquet is missing,,catalog,,road_attributes,LicenseRef-TH-GDCatalog-G0,0
+th_pattani_highway_surface,yes,,2026-12-24,,open,road_attributes,LicenseRef-TH-GDCatalog-G0,13754
+th_pattani_rural_road_surface,yes,,2026-12-24,,open,road_attributes,LicenseRef-TH-GDCatalog-G0,15108
+th_samut_prakan_highway_lanes,yes,,2026-12-24,,open,road_attributes,LicenseRef-TH-GDCatalog-G0,16786
+th_surin_pao_road_surface,no,where the data came from: robots.txt of surin.gdcatalog.go.th was not read yet (run python -m rst.robots th_surin_pao_road_surface): https://surin.gdcatalog.go.th/dataset/a51de2d0-9e3a-4524-a564-e4bb429eaeae/resource/0554e07f-9811-4a40-a027-288fbe9997d6/download/obj.xls | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | road_attributes/TH.parquet is missing,,catalog,,road_attributes,LicenseRef-TH-GDCatalog-G0,0
+tw_expressway_speed_limits,no,"left out by the owner on 2026-12-24, for follow-up: the license (6.3) makes the user pay the agency for damage done by intent or carelessness, without a cap; `tw_freeway_daily_volume_reference` has been out for it since the first edition",,earlier list,open,speed_limits,OGDL-Taiwan-1.0,11279
+tw_freeway_daily_volume_reference,no,the licence has a clause on damages without a cap,,earlier list,open,traffic,OGDL-Taiwan-1.0,21014
+tw_freeway_speed_limits,no,"left out by the owner on 2026-12-24, for follow-up: the license (6.3) makes the user pay the agency for damage done by intent or carelessness, without a cap, also where others claim from the agency; `tw_freeway_daily_volume_reference` has been out for it since the first edition",,earlier list,open,speed_limits,OGDL-Taiwan-1.0,7082
+tw_freeway_traffic_signs,no,"open question: the list of signs is of an unknown day, probably before 2015; the bureau's limits of today are in `tw_freeway_speed_limits`",,earlier list,open,speed_limits,OGDL-Taiwan-1.0,41782
+tw_provincial_highway_speed_signs,no,"left out by the owner on 2026-12-24, for follow-up: the license (6.3) makes the user pay the agency for damage done by intent or carelessness, without a cap, also where others claim from the agency; `tw_freeway_daily_volume_reference` has been out for it since the first edition",,earlier list,open,speed_limits,OGDL-Taiwan-1.0,431686
+tw_provincial_highway_traffic_survey,no,"left out by the owner on 2026-12-24, for follow-up: the license (6.3) makes the user pay the agency for damage done by intent or carelessness, without a cap, also where others claim from the agency; `tw_freeway_daily_volume_reference` has been out for it since the first edition",,earlier list,open,traffic road_attributes,OGDL-Taiwan-1.0,189157
+tw_taipei_road_speed_limits,no,"left out by the owner on 2026-12-24, for follow-up: the license (6.3) makes the user pay the agency for damage done by intent or carelessness, without a cap; `tw_freeway_daily_volume_reference` has been out for it since the first edition",,earlier list,open,speed_limits,OGDL-Taiwan-1.0,7912
+uk_dft_aadf,yes,,2026-12-22,,open,traffic,OGL-UK-3.0,2025616
+uk_edinburgh_speed_limits,no,drawn on maps of the Ordnance Survey,,earlier list,open,speed_limits,OGL-UK-3.0,1079259
+uk_nh_pams_network_lanes,yes,,,,open,road_attributes,OGL-UK-3.0,4576266
+uk_nh_srn_speed_limits_2017,no,superseded by uk_nh_srn_speed_limits_2025,,earlier list,open,speed_limits,OGL-UK-3.0,944964
+uk_nh_srn_speed_limits_2025,no,open question to the publisher: were the values made with a tool of INRIX?,2026-12-22,earlier list,open,speed_limits,OGL-UK-3.0,3586736
+uk_ni_traffic_counts,no,open question: where six of the 67 counters stand,,earlier list,open,traffic,OGL-UK-3.0,14826
+us_ada_county_roads,yes,,2026-12-22,,open,speed_limits,CC0-1.0,6164924
+us_ak_akdot_road_surface,no,waits for the owner: LicenseRef-Alaska-DOTPF,,earlier list,open,road_attributes,LicenseRef-Alaska-DOTPF,26113601
+us_ak_akdot_speed_limit,no,"us_ak_akdot_speed_limit is on hold: the permission does not cover the rows the state took from borough and city files, 7,670 km. The owner decides whether to publish without them.",,catalog,,speed_limits,LicenseRef-Alaska-DOTPF,22844128
+us_anaheim_ca_streets,no,"us_anaheim_ca_streets is on hold: a script of ours got a refusal (403) on 2026-12-22 that may have come from the city's server; whether from this one or from that of Santa Clara is not known, and the file was downloaded after it. Keep it out of any public bucket unless the owner decides otherwise.",,catalog,,speed_limits,LicenseRef-Anaheim-Share-Adapt,1204290
+us_asheville_nc_street_width,yes,,,,open,road_attributes,PDDL-1.0,1044166
+us_az_navajo_county_maintained_roads,yes,,,,open,road_attributes,CC-BY-4.0,416979
+us_bend_or_streets,no,"us_bend_or_streets is on hold: the city says it compared its limits with OpenStreetMap and Google. If values were copied from there, the city cannot give them away. Keep it out of any public bucket until the city says whether that happened, and on which roads.",,catalog,,speed_limits,LicenseRef-Bend-Public-Domain,737283
+us_blm_public_roads_attributes,yes,,,,open,road_attributes,LicenseRef-US-Government-Work,76949663
+us_bloomington_counts,yes,,,,open,traffic,PDDL-1.0,52099
+us_bloomington_in_roads,yes,,,,open,speed_limits,PDDL-1.0,2069692
+us_boulder_county_co_streets,no,"the county gives the licence, but the emergency telephone authority made the data",,earlier list,open,speed_limits,CC-BY-4.0,3681866
+us_brookhaven_ga_streets,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,309135
+us_ca_nevada_county_road_centerlines,yes,,,,open,road_attributes,CC-BY-4.0,2614774
+us_chesterfield_county_va_roads,no,"us_chesterfield_county_va_roads is on hold: the limits may come from Navteq (now HERE). Where the limit is not 25 mph, 89% of the km (96% on the county's own roads) has the same value as the state's column SPEED_MPH, which is partly Navteq's, against 35% expected by chance (measured 2026-12-22). That also fits limits that the county gave to the state. Keep it out of any public bucket until the county says where they come from.",,catalog,,speed_limits,CC0-1.0,6626079
+us_citrus_county_fl_streets,no,"open question: 38% agreement with HPMS, so every row is flagged",,earlier list,open,speed_limits,CC-BY-4.0,2556810
+us_clay_county_mn_roads,no,the layer's own licence field is empty,,earlier list,open,speed_limits,LicenseRef-Clay-County-public-domain,557456
+us_clay_county_mn_roads_attributes,no,"nobody has decided on this license yet, which is no standard one or has no version: LicenseRef-Clay-County-public-domain",,earlier list,open,road_attributes,LicenseRef-Clay-County-public-domain,564515
+us_co_adams_county_traffic_counts,yes,,,,open,traffic,CC-BY-4.0,25466
+us_co_cdot_highways,no,"share-alike licence (CC BY-SA 4.0): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike",,catalog,,speed_limits traffic,CC-BY-SA-4.0,9316256
+us_co_cdot_highways_attributes,no,"share-alike licence (CC BY-SA 4.0): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike",,catalog,,road_attributes,CC-BY-SA-4.0,4589528
+us_co_cdot_local_roads_attributes,no,"share-alike licence (CC BY-SA 4.0): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike",,catalog,,road_attributes,CC-BY-SA-4.0,48544665
+us_co_jefferson_county_traffic_counts,yes,,,,open,traffic,CC-BY-4.0,49637
+us_college_station_tx_streets,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,722695
+us_college_station_tx_streets_attributes,yes,,2026-12-22,,open,road_attributes,CC-BY-4.0,873274
+us_columbia_county_wi_roads,yes,,,,open,speed_limits,LicenseRef-Columbia-County-WI,1289286
+us_columbia_county_wi_roads_attributes,yes,,,,open,road_attributes,LicenseRef-Columbia-County-WI,1290779
+us_columbus_regional_centerlines,yes,,2026-12-22,,open,speed_limits,CC0-1.0,13400652
+us_columbus_regional_centerlines_attributes,yes,,,,open,road_attributes,CC0-1.0,12883009
+us_dc_ddot_roadway_block,no,open question: its limits on freeways differ from HPMS and nobody knows why,,earlier list,open,speed_limits,CC-BY-4.0,1909997
+us_dc_ddot_roadway_block_attributes,no,"from the same page as `us_dc_ddot_roadway_block`, which was left out: open question: its limits on freeways differ from HPMS and nobody knows why",,earlier list,open,road_attributes,CC-BY-4.0,3122550
+us_douglas_county_ga_roads,yes,,,,open,speed_limits,CC-BY-4.0,333691
+us_douglas_county_ga_roads_attributes,yes,,,,open,road_attributes,CC-BY-4.0,113917
+us_draper_ut_streets,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,384571
+us_draper_ut_streets_attributes,yes,,2026-12-22,,open,road_attributes,CC-BY-4.0,388092
+us_dunwoody_ga_streets,yes,,,,open,speed_limits,CC-BY-4.0,197869
+us_dunwoody_ga_streets_attributes,yes,,,,open,road_attributes,CC-BY-4.0,191085
+us_fhwa_hpms_2016_attributes,yes,,,,open,road_attributes,LicenseRef-US-Government-Work,232751256
+us_fhwa_hpms_2022,yes,,,,open,speed_limits,LicenseRef-US-Government-Work,151411375
+us_fhwa_hpms_2022_attributes,yes,,,,open,road_attributes,LicenseRef-US-Government-Work,102115750
+us_fhwa_hpms_2024,yes,,2026-12-22,,open,speed_limits,LicenseRef-US-Government-Work,63788185
+us_fhwa_hpms_2024_attributes,yes,,,,open,road_attributes,LicenseRef-US-Government-Work,268711954
+us_fhwa_hpms_2024_traffic,yes,,2026-12-22,,open,traffic,LicenseRef-US-Government-Work,270946807
+us_fhwa_hpms_2025,yes,,2026-12-22,,open,speed_limits traffic,LicenseRef-US-Government-Work,2003317433
+us_fhwa_hpms_2025_attributes,yes,,,,open,road_attributes,LicenseRef-US-Government-Work,2014064142
+us_fhwa_nbi_2025,yes,,,,open,traffic,LicenseRef-US-Government-Work,31197472
+us_fhwa_nbi_2025_attributes,yes,,,,open,road_attributes,LicenseRef-US-Government-Work,37573753
+us_fhwa_nbi_2025_clearances,no,the table clearances is not to be published: measured heights wait for the owner's yes: they lie above the signed ones | the release tool does not know the table clearances yet (THEMES in rst/release.py) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | clearances/US-AK.parquet is missing | clearances/US-AL.parquet is missing | clearances/US-AR.parquet is missing | clearances/US-AZ.parquet is missing | clearances/US-CA.parquet is missing | clearances/US-CO.parquet is missing | clearances/US-CT.parquet is missing | clearances/US-DC.parquet is missing | clearances/US-DE.parquet is missing | clearances/US-FL.parquet is missing | clearances/US-GA.parquet is missing | clearances/US-HI.parquet is missing | clearances/US-IA.parquet is missing | clearances/US-ID.parquet is missing | clearances/US-IL.parquet is missing | clearances/US-IN.parquet is missing | clearances/US-KS.parquet is missing | clearances/US-KY.parquet is missing | clearances/US-LA.parquet is missing | clearances/US-MA.parquet is missing | clearances/US-MD.parquet is missing | clearances/US-ME.parquet is missing | clearances/US-MI.parquet is missing | clearances/US-MN.parquet is missing | clearances/US-MO.parquet is missing | clearances/US-MS.parquet is missing | clearances/US-MT.parquet is missing | clearances/US-NC.parquet is missing | clearances/US-ND.parquet is missing | clearances/US-NE.parquet is missing | clearances/US-NH.parquet is missing | clearances/US-NJ.parquet is missing | clearances/US-NM.parquet is missing | clearances/US-NV.parquet is missing | clearances/US-NY.parquet is missing | clearances/US-OH.parquet is missing | clearances/US-OK.parquet is missing | clearances/US-OR.parquet is missing | clearances/US-PA.parquet is missing | clearances/US-RI.parquet is missing | clearances/US-SC.parquet is missing | clearances/US-SD.parquet is missing | clearances/US-TN.parquet is missing | clearances/US-TX.parquet is missing | clearances/US-UT.parquet is missing | clearances/US-VA.parquet is missing | clearances/US-VT.parquet is missing | clearances/US-WA.parquet is missing | clearances/US-WI.parquet is missing | clearances/US-WV.parquet is missing | clearances/US-WY.parquet is missing,,catalog,,clearances,LicenseRef-US-Government-Work,0
+us_fhwa_nbi_2025_postings,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | restrictions/US-AK.parquet is missing | restrictions/US-AL.parquet is missing | restrictions/US-AR.parquet is missing | restrictions/US-AZ.parquet is missing | restrictions/US-CA.parquet is missing | restrictions/US-CO.parquet is missing | restrictions/US-CT.parquet is missing | restrictions/US-DC.parquet is missing | restrictions/US-DE.parquet is missing | restrictions/US-FL.parquet is missing | restrictions/US-GA.parquet is missing | restrictions/US-HI.parquet is missing | restrictions/US-IA.parquet is missing | restrictions/US-ID.parquet is missing | restrictions/US-IL.parquet is missing | restrictions/US-IN.parquet is missing | restrictions/US-KS.parquet is missing | restrictions/US-KY.parquet is missing | restrictions/US-LA.parquet is missing | restrictions/US-MA.parquet is missing | restrictions/US-MD.parquet is missing | restrictions/US-ME.parquet is missing | restrictions/US-MI.parquet is missing | restrictions/US-MN.parquet is missing | restrictions/US-MO.parquet is missing | restrictions/US-MS.parquet is missing | restrictions/US-MT.parquet is missing | restrictions/US-NC.parquet is missing | restrictions/US-ND.parquet is missing | restrictions/US-NE.parquet is missing | restrictions/US-NH.parquet is missing | restrictions/US-NJ.parquet is missing | restrictions/US-NM.parquet is missing | restrictions/US-NV.parquet is missing | restrictions/US-NY.parquet is missing | restrictions/US-OH.parquet is missing | restrictions/US-OK.parquet is missing | restrictions/US-OR.parquet is missing | restrictions/US-PA.parquet is missing | restrictions/US-RI.parquet is missing | restrictions/US-SC.parquet is missing | restrictions/US-SD.parquet is missing | restrictions/US-TN.parquet is missing | restrictions/US-TX.parquet is missing | restrictions/US-UT.parquet is missing | restrictions/US-VA.parquet is missing | restrictions/US-VI.parquet is missing | restrictions/US-VT.parquet is missing | restrictions/US-WA.parquet is missing | restrictions/US-WI.parquet is missing | restrictions/US-WV.parquet is missing | restrictions/US-WY.parquet is missing",,catalog,,restrictions,LicenseRef-US-Government-Work,0
+us_fra_controls,no,"the table controls is not to be published: stop signs, yield signs and signals wait for the owner's yes: a missing row must not be read as `no sign` | the release tool does not know the table controls yet (THEMES in rst/release.py)",,catalog,,controls,LicenseRef-US-Government-Work,2050472
+us_hartford_ct_streets,no,"nobody has decided on this license yet, which is no standard one or has no version: LicenseRef-Hartford-CC0-or-CC-BY-1.0",,earlier list,open,speed_limits,LicenseRef-Hartford-CC0-or-CC-BY-1.0,526392
+us_in_bloomington_street_width,yes,,,,open,road_attributes,PDDL-1.0,431771
+us_jefferson_county_wa_roads,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,872551
+us_johns_creek_streets,no,open question to the publisher: a tag of a company in the lines,2026-12-22,earlier list,open,speed_limits,CC-BY-4.0,591374
+us_johns_creek_streets_attributes,no,open question to the publisher: a tag of a company in the lines,,earlier list,open,road_attributes,CC-BY-4.0,463049
+us_ky_911_centerlines,no,the lines come from about 110 agencies; none was found to say so itself,,earlier list,open,speed_limits,CC0-1.0,28461056
+us_ky_aadt,yes,,2026-12-22,,open,traffic,CC0-1.0,18851072
+us_ky_bridge_clearances,no,the table clearances is not to be published: measured heights wait for the owner's yes: they lie above the signed ones | the release tool does not know the table clearances yet (THEMES in rst/release.py),,catalog,,clearances,CC0-1.0,163931
+us_ky_bridge_postings,no,"the table restrictions is not to be published: limits of height, width, length and weight wait for the owner's yes: a wrong one is dangerous | the release tool does not know the table restrictions yet (THEMES in rst/release.py) | where the data came from: robots.txt of maps.kytc.ky.gov, read on 2026-12-23, closes the address to scripts: https://maps.kytc.ky.gov/arcgis/rest/services/Apps/BridgeWeightLimits_Ext_Prd/MapServer/4",,catalog,,restrictions,CC0-1.0,298247
+us_ky_kytc_all_roads,yes,,2026-12-22,,open,speed_limits,CC0-1.0,33574596
+us_ky_kytc_all_roads_attributes,yes,,,,open,road_attributes,CC0-1.0,95512388
+us_longview_tx_streets,no,the layer has only a disclaimer; the grant stands on the city's site,,earlier list,open,speed_limits,LicenseRef-Longview-Open-Data,2186464
+us_ma_aadt,no,waits for the owner: LicenseRef-MassDOT-Public-Domain,,earlier list,open,traffic,LicenseRef-MassDOT-Public-Domain,62382308
+us_ma_massdot_road_inventory_2025,yes,,,,open,speed_limits,LicenseRef-MassDOT-Public-Domain,19721196
+us_ma_massdot_road_inventory_2025_attributes,yes,,,,open,road_attributes,LicenseRef-MassDOT-Public-Domain,78082408
+us_ma_massdot_speed_limit_signs,no,waits for the owner: LicenseRef-MassDOT-Public-Domain,,earlier list,open,speed_limits,LicenseRef-MassDOT-Public-Domain,360264
+us_mclean_county_il_streets,no,"open question: the field may be a speed for routing, not a limit",,earlier list,open,speed_limits,CC-BY-4.0,2309897
+us_mclean_county_il_streets_attributes,no,"from the same page as `us_mclean_county_il_streets`, which was left out: open question: the field may be a speed for routing, not a limit",,earlier list,open,road_attributes,CC-BY-4.0,816668
+us_md_aadt,no,"public domain by label, with terms on its metadata beside it",,earlier list,open,traffic,LicenseRef-MD-iMAP-Terms,9887261
+us_md_aadt_attributes,no,"nobody has decided on this license yet, which is no standard one or has no version: LicenseRef-MD-iMAP-Terms",,earlier list,open,road_attributes,LicenseRef-MD-iMAP-Terms,9567406
+us_medford_or_roads,no,"open question: rows outside the city, whose they are is not said",,earlier list,open,speed_limits,CC-BY-4.0,12992455
+us_medford_or_roads_attributes,no,"from the same page as `us_medford_or_roads`, which was left out: open question: rows outside the city, whose they are is not said",,earlier list,open,road_attributes,CC-BY-4.0,12984081
+us_mesa_county_co_roads,no,"""CC BY"" without a version or a link",,earlier list,open,speed_limits,LicenseRef-CC-BY-unversioned,1760864
+us_minneapolis_mn_street_pavement,yes,,,,open,road_attributes,CC0-1.0,773044
+us_mn_metro_road_centerlines,no,"four of the ten counties ask for indemnity on their own copies, Carver too since 2026-12-24",,earlier list,open,speed_limits,LicenseRef-MetroGIS-public-domain,27377717
+us_mn_metro_road_centerlines_attributes,no,"nobody has decided on this license yet, which is no standard one or has no version: LicenseRef-MetroGIS-public-domain",,earlier list,open,road_attributes,LicenseRef-MetroGIS-public-domain,8111585
+us_mn_open_centerlines,yes,,,,open,speed_limits,LicenseRef-MnGeo-Any-Purpose,42733835
+us_mn_open_centerlines_attributes,yes,,,,open,road_attributes,LicenseRef-MnGeo-Any-Purpose,28321029
+us_napa_county_ca_roads,yes,,2026-12-22,,open,speed_limits,PDDL-1.0,1076581
+us_napa_county_ca_roads_attributes,yes,,2026-12-22,,open,road_attributes,PDDL-1.0,1540486
+us_nd_williams_county_surface,yes,,,,open,road_attributes,CC-BY-4.0,493613
+us_newport_news_va_streets,no,"us_newport_news_va_streets is on hold: the limits may come from Navteq (now HERE). Where the limit is not 25 mph, 95% of the km has the same value as the state's column SPEED_MPH, which is partly Navteq's, against 57% expected by chance (measured 2026-12-22). That also fits limits that the city gave to the state. Keep it out of any public bucket until the city says where they come from.",,catalog,,speed_limits,LicenseRef-Newport-News-Public-Domain,865018
+us_nps_great_smoky_mountains_roads,yes,,,,open,road_attributes,LicenseRef-US-Government-Work,804969
+us_nyc_atvc,no,"nobody has decided on this license yet, which is no standard one or has no version: LicenseRef-NYC-Open-Data-Law | the city gives counts of every 15 minutes; the mean of the days is ours, and we pass on no means of our own (owner decided on 2026-12-24)",,earlier list,open,traffic,LicenseRef-NYC-Open-Data-Law,125283
+us_nyc_vzv_speed_limits,no,"the grant is a city law, read on an unofficial site",,earlier list,open,speed_limits,LicenseRef-NYC-Open-Data-Law,5421877
+us_odessa_tx_roads,no,the grant does not name changed copies,,earlier list,open,speed_limits,LicenseRef-Odessa-Attribution,1028072
+us_oh_cleveland_traffic_counts,no,"share-alike licence (Open Database License (ODbL)): such data is not republished (DECISIONS.md, 3). It can go out once the publisher also offers a licence without share-alike",,catalog,,traffic,ODbL-1.0,85187
+us_or_medford_traffic_volumes,no,"us_or_medford_traffic_volumes is on hold: The city's general website answered 403 to our program on 2026-12-23, and a refusal counts for all servers of an office. A person opens the city's site and reads its terms first.",,catalog,,traffic,CC-BY-4.0,93725
+us_ottawa_county_mi_streets,no,"the county's own terms, no standard licence",,earlier list,open,speed_limits,LicenseRef-Ottawa-County-GIS-Open-Data,612594
+us_ottawa_county_mi_traffic_counts,no,waits for the owner: LicenseRef-Ottawa-County-GIS-Open-Data,,earlier list,open,traffic,LicenseRef-Ottawa-County-GIS-Open-Data,36397
+us_pittsburgh_pa_streets,no,"us_pittsburgh_pa_streets is on hold: The portal's Data Use Agreement binds every user of its data and asks for an indemnity without a cap: ""User agrees to indemnify, release, and hold harmless the University of Pittsburgh, UCSUR, The City of Pittsburgh, and The County of Allegheny [...] from any and all liability for claims arising out of my access to and/or use of Data made available through the WPRDC"" (shown on the data set's page, read 2026-12-24). CC0 stands only on that portal; the city's own item names no licence.",,catalog,,speed_limits,CC0-1.0,1840467
+us_renville_county_mn_roads,no,"one sentence on the county's site, no licence, and a condition on states",,earlier list,open,speed_limits,LicenseRef-Renville-Open-Data,506205
+us_sacramento_county_ca_centerlines,yes,,,,open,speed_limits,CC0-1.0,6716248
+us_sacramento_county_ca_posted_limits,yes,,,,open,speed_limits,CC0-1.0,162784
+us_san_jose_ca_streets,no,CC BY without a version; the site's footer says CC0,,earlier list,open,speed_limits,LicenseRef-CC-BY-unversioned,6298061
+us_sandy_springs_streets,yes,,2026-12-22,,open,speed_limits,CC-BY-4.0,872411
+us_sandy_springs_streets_attributes,yes,,2026-12-22,,open,road_attributes,CC-BY-4.0,873060
+us_santa_ana_ca_streets,yes,,2026-12-22,,open,speed_limits,PDDL-1.0,537888
+us_santa_clara_city_ca_streets,no,us_santa_clara_city_ca_streets is on hold: users have to indemnify and defend the city. Keep it out of any public bucket unless the owner decides otherwise.,,catalog,,speed_limits,PDDL-1.0,1324751
+us_santa_monica_ca_streets,no,"ODC-By, whose duties differ from CC BY",,earlier list,open,speed_limits,ODC-By-1.0,239299
+us_sarpy_county_ne_roads,yes,,,,open,speed_limits,CC0-1.0,3021721
+us_sd_aadt,no,being changed now,,earlier list,open,traffic,LicenseRef-South-Dakota-DOT,2110203
+us_sd_local_roads_attributes,yes,,,,open,road_attributes,LicenseRef-South-Dakota-DOT,18247950
+us_sd_local_traffic_counts,no,waits for the owner: LicenseRef-South-Dakota-DOT,,earlier list,open,traffic,LicenseRef-South-Dakota-DOT,172241
+us_sd_sioux_falls_streets,yes,,,,open,speed_limits,CC-BY-4.0,1376556
+us_sd_sioux_falls_streets_attributes,yes,,,,open,road_attributes,CC-BY-4.0,1361712
+us_sd_sioux_falls_traffic_counts,yes,,,,open,traffic,CC-BY-4.0,27084
+us_seattle_streets,yes,,,,open,speed_limits,PDDL-1.0,2317325
+us_seattle_streets_attributes,yes,,,,open,road_attributes,PDDL-1.0,2246598
+us_shelby_county_911_roads,yes,,,,open,speed_limits,LicenseRef-Shelby-County-911,7628164
+us_shelby_county_911_roads_attributes,yes,,,,open,road_attributes,LicenseRef-Shelby-County-911,7612551
+us_spokane_county_wa_roads_attributes,no,"nobody has decided on this license yet, which is no standard one or has no version: LicenseRef-Spokane-County-CC-BY",,earlier list,open,road_attributes,LicenseRef-Spokane-County-CC-BY,1535880
+us_springfield_mo_streets,no,us_springfield_mo_streets is on hold: users of the city's site and the materials on it have to defend and indemnify the city. Keep it out of any public bucket unless the owner decides otherwise.,,catalog,,speed_limits,LicenseRef-Springfield-MO-Use-of-Data,4404006
+us_stonecrest_ga_posted_limits,no,"open question: 28% agreement with HPMS, so every row is flagged",,earlier list,open,speed_limits,CC-BY-4.0,149105
+us_tampa_fl_pavement_type,yes,,,,open,road_attributes,CC0-1.0,874584
+us_tampa_fl_streets,yes,,2026-12-22,,open,speed_limits,CC0-1.0,840122
+us_tn_ng911_centerlines,no,"us_tn_ng911_centerlines is on hold: the state calls the data public domain, but the item makes the user hold the State of Tennessee and its staff harmless of any liability from its use, as in Utah and Michigan. Keep it out of any public bucket unless the owner decides otherwise.",,catalog,,speed_limits,LicenseRef-Tennessee-public-domain,71433213
+us_tn_tdot_road_description,yes,,,,open,road_attributes,LicenseRef-Tennessee-public-domain,214755253
+us_tn_tdot_road_geometrics,yes,,,,open,speed_limits,LicenseRef-Tennessee-public-domain,76509043
+us_usfs_national_forest_roads_attributes,yes,,,,open,road_attributes,LicenseRef-US-Government-Work,297059276
+us_ut_ugrc_roads,no,"us_ut_ugrc_roads is on hold: CC BY 4.0, but the same terms make the user hold the State of Utah harmless for claims, liability, costs and damages from their use, as in Michigan. Keep it out of any public bucket unless the owner decides otherwise.",,catalog,,speed_limits,CC-BY-4.0,101242151
+us_ut_ugrc_roads_attributes,no,"us_ut_ugrc_roads_attributes is on hold: CC BY 4.0, but the same terms make the user hold the State of Utah harmless for claims, liability, costs and damages from their use, as in Michigan. Keep it out of any public bucket unless the owner decides otherwise.",,catalog,,road_attributes,CC-BY-4.0,58533883
+us_va_vgin_vdot_speed,no,"prepared, not run on the publisher's data: check it on the real file, then take PREPARED out of the config's first comment",,catalog,,speed_limits traffic,CC0-1.0,247579553
+us_va_vgin_vdot_speed_attributes,no,"prepared, not run on the publisher's data: check it on the real file, then take PREPARED out of the config's first comment",,catalog,,road_attributes,CC0-1.0,181011773
+us_wake_county_nc_streets,yes,,,,open,speed_limits,CC-BY-4.0,11041695
+us_waupaca_county_wi_roads,yes,,,,open,speed_limits,CC-BY-4.0,2704210
+us_wood_county_wi_roads,yes,,,,open,speed_limits,CC-BY-3.0,255365
+uy_montevideo_vehicle_counts,no,where the data came from: robots.txt of ckan-data.montevideo.gub.uy was not read yet (run python -m rst.robots uy_montevideo_vehicle_counts): https://ckan-data.montevideo.gub.uy/dataset/a2b2243b-358f-4f03-b7bc-0a32c25ed10c/resource/1fd7010a-30a7-4060-a4e3-bfbeb2fb348e/download/conteo_agosto_2026.zip | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | traffic/UY.parquet is missing,,catalog,,traffic,LicenseRef-Uruguay-Datos-Abiertos-0.1,0
+vn_road_decisions,no,"vn_road_area_ii_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order | vn_lai_chau_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order | vn_cao_bang_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order | vn_son_la_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order | vn_ha_tinh_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order | vn_gia_lai_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order | vn_bac_ninh_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order | vn_hai_phong_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order | vn_ho_chi_minh_city_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order",,catalog,,road_attributes,LicenseRef-VN-Law-50-2005-QH11-Art-15,249879
+vn_road_decisions_2,no,"vn_ca_mau_road_attributes is on hold: the law, not a license, allows this. Stays out of every edition until the robots.txt of the file's host (files-vnportalcmu.camau.gov.vn) has been read and `rst fetch` has got the file in the regular way; the host answered 403 on its bare address on 2026-12-24 and is not to be asked again before 2026-12-25 | vn_ha_tinh_added_roads_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order | vn_quang_ninh_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the order | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | road_attributes/VN-13.parquet is missing | road_attributes/VN-23.parquet is missing | road_attributes/VN-59.parquet is missing",,catalog,,road_attributes,LicenseRef-VN-Law-50-2005-QH11-Art-15,0
+vn_road_letters,no,"vn_road_area_i_letter_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the letter | vn_thanh_hoa_letter_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the letter | vn_quang_ngai_letter_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the letter | vn_dak_lak_letter_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the letter | vn_can_tho_letter_road_attributes is on hold: the law, not a license, allows this. Nothing goes out until the coordinator has read the record and the two readings of the letter | where the data came from: robots.txt of drvn.gov.vn was not read yet (run python -m rst.robots vn_road_letters): https://drvn.gov.vn/upload/2006538/20250905/1__VB_1298_doan_tuyen_da_vao_cap_Khu_I_e213a.pdf | no dated copy of the licence page (run the step evidence) | source.json is missing (run the step describe) | README.md is missing (run the step describe) | LICENSE.txt is missing (run the step describe) | road_attributes/VN-21.parquet is missing | road_attributes/VN-29.parquet is missing | road_attributes/VN-33.parquet is missing | road_attributes/VN-CT.parquet is missing | road_attributes/VN.parquet is missing",,catalog,,road_attributes,LicenseRef-VN-Law-50-2005-QH11-Art-15,0
+za_wb_roads_surface,no,"waits for the owner: the page does not say who drew the lines, and the secondary and tertiary roads lie about 35 to 85 m off to the southwest",,earlier list,open,road_attributes,CC-BY-4.0,11470248

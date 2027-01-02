@@ -1,0 +1,1226 @@
+# Asia and the Pacific islands, searched on 2026-12-21. The first records for Japan, Korea, Taiwan, Hong Kong, Singapore, Israel and Thailand are in global_and_other_regions.yaml.
+- id: id_bina_marga_aadt
+  name: Indonesia national road AADT and VCR
+  publisher: Directorate General of Highways (Bina Marga), Ministry of Public Works, Indonesia
+  region: Indonesia, national roads
+  kind:
+  - traffic_volume
+  landing_url: https://gisportal.binamarga.pu.go.id/arcgis/rest/services/Jalan/AADT_VCR/MapServer
+  data_url: https://gisportal.binamarga.pu.go.id/arcgis/rest/services/Jalan/AADT_VCR/MapServer/1/query
+  format: 'ArcGIS MapServer: line layer 0 plus table 1'
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://gisportal.binamarga.pu.go.id/arcgis/rest/services/Jalan/AADT_VCR/MapServer
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'Portal item 056ce2041dbf469bb96d0d54540466d2 ''AADT VCR'' is public but licenseInfo, accessInformation and description are empty; the portal''s own terms fields
+      are empty too. Independent check 2026-12-21: Public map server with empty copyright and licence fields; data.pu.go.id returned 403. A public server is not a licence.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields:
+    link: LINKID
+    year: YEAR
+    aadt: AADT
+    vehicle_classes: NUM_VEH1..NUM_VEH8 and subclasses
+    vcr: VCR
+    capacity: CAPACITY
+    length: SK_LENGTH (km, layer 0)
+    cls: ROAD_FUNCTION, ROAD_CLASS, MST (axle limit)
+  size: 'Measured: 8,916 AADT rows, 5,399 lines including historic ones; 3,306 current links, 47,603 km'
+  populated_pct: 'Measured: 97 % of current km (46,211 km) has an AADT above 0 in some year; 35,600 km has 2023 or later; 21,547 km has 2025 or later'
+  updated: 2025 to 2026 rows present
+  cadence: annual, uneven by link
+  coverage_notes: National roads only. Years 2010 to 2026. Join table to lines on LINKID.
+  quality_notes: Rows carry vehicle classes, but counted versus factored is not stated. Average about 17,000. Little repetition (commonest value 16 times). 63 rows are below
+    50 and some are 0.
+  match_notes: LINKID joins to the line layer; no matching tried.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: nearly the whole national network with current volumes, no token; needs a licence answer'
+
+- id: id_bina_marga_regional_lhrt
+  name: Indonesia regional roads (Jalan Daerah) with daily traffic
+  publisher: Directorate General of Highways (Bina Marga), from provincial data
+  region: Indonesia, 10 provinces (Bali, DI Yogyakarta, Bangka Belitung, North Kalimantan, Lampung, West Nusa Tenggara, East Kalimantan, Riau Islands, West Java, West Kalimantan)
+  kind:
+  - traffic_volume
+  landing_url: https://gisportal.binamarga.pu.go.id/arcgis/rest/services/Jalan/Jalan_Daerah/MapServer/0
+  data_url: https://gisportal.binamarga.pu.go.id/arcgis/rest/services/Jalan/Jalan_Daerah/MapServer/0/query
+  format: ArcGIS MapServer
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://gisportal.binamarga.pu.go.id/arcgis/rest/services/Jalan/Jalan_Daerah/MapServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'copyrightText empty; no terms on the service or portal. Independent check 2026-12-21: Public map server with empty copyright and licence fields; data.pu.go.id
+      returned 403. A public server is not a licence.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields:
+    aadt: LHRT
+    vcr: VCR
+    width: LBR_KERAS (m)
+    road_class: FUNGSI, STATUS
+    road_type: TIPE_JLN
+    axle_limit: MST
+    surface: surface percentages
+    condition: condition fields
+    year: THN_DATA
+  size: 'Measured: 29,748 lines. Estimated from geometry in degrees (x111): about 81,600 km'
+  populated_pct: 'Estimated by km: LHRT 50 % (about 41,200 km), width 95 % (about 77,500 km)'
+  updated: THN_DATA 2014 to 2026, varies by province
+  cadence: irregular
+  coverage_notes: Province by province; share with LHRT runs from 11 % (Riau Islands) to 99 % (Yogyakarta).
+  quality_notes: 'LHRT is doubtful in places: one value repeats 287 times in Yogyakarta, 164 times in North Kalimantan and 334 times in Bangka Belitung; 66 rows exceed 150,000
+    (maximum 854,100). PANJANG mixes metres and km, so use geometry. Counted or estimated is not stated.'
+  match_notes: Geometry included.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: large and rare local-road volumes, but quality must be filtered and there is no licence'
+
+- id: id_bina_marga_corridor_travel_time
+  name: Indonesia corridor travel times and average speeds
+  publisher: Directorate General of Highways (Bina Marga)
+  region: Indonesia, national corridors
+  kind:
+  - observed_speed
+  landing_url: https://gisportal.binamarga.pu.go.id/arcgis/rest/services/Jalan/Waktu_Tempuh_v2/MapServer/2
+  data_url: null
+  format: ArcGIS MapServer table
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://gisportal.binamarga.pu.go.id/arcgis/rest/services/Jalan/Waktu_Tempuh_v2/MapServer/2
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'No terms on the service. The API_ prefix points to a routing API whose own terms would apply; the provider is not named. Independent check 2026-12-21: Public map
+      server with empty copyright and licence fields; data.pu.go.id returned 403. A public server is not a licence.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: none
+  fields:
+    speed: API_AVG_SPEED_KMH (free flow and in traffic)
+  size: 'Measured: 2,676 rows'
+  populated_pct: null
+  updated: '2025'
+  cadence: null
+  coverage_notes: One row per long corridor, not per road section.
+  quality_notes: Speeds come from an unnamed API, so probably a commercial map provider. Not an independent measurement.
+  match_notes: No geometry.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: corridor averages of unclear origin'
+
+- id: in_morth_nh_gatishakti
+  name: India national highways with traffic by class and speed (GatiShakti)
+  publisher: Ministry of Road Transport and Highways, through PM GatiShakti; republished by ramSeraph / Datameet
+  region: India, national highways
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://github.com/ramSeraph/indian_roads/releases/tag/morth-roads
+  data_url: https://github.com/ramSeraph/indian_roads/releases/download/morth-roads/GatiShakti_MORTH_National_Highways.parquet
+  format: GeoParquet (58.7 MB)
+  license:
+    name: CC0 1.0, as labelled by the republisher
+    spdx: null
+    url: https://github.com/ramSeraph/indian_roads
+    dataset_terms_url: https://github.com/ramSeraph/indian_roads/releases/tag/morth-roads
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: Datameet and the original government source
+    share_alike: null
+    other_conditions: null
+    third_party: Scraped from the Ministry of Road Transport and Highways / Gati Shakti platform
+    evidence: 'Republisher: CC0 1.0 ''but attribute datameet and the original government source''. The same maintainer files the layer under ''not-so-open''. The ministry''s
+      own terms were not found, so the CC0 label may not bind. Independent check 2026-12-21: "CC0 1.0 but attribute datameet and the original government source where possible".
+      A republisher cannot put government data under CC0. The government open data licence page was not found and the source platform needs registration.'
+    read_on: '2026-12-21'
+    how: 'independent check: a national portal or other copy, not the publisher''s own page'
+  geometry: line
+  fields:
+    road: road_name
+    state: state_ut
+    lanes: lane_statu
+    speed: speed_to_i
+    traffic: traffic_1 .. traffic_14 (unlabelled)
+    toll: toll_type, toll_rate_*
+    status: completi_1, status
+  size: 'Measured: 10,317 rows, 9,507 distinct shapes, 166,049 km, of which 142,302 km marked completed'
+  populated_pct: 'Measured by km on distinct shapes: speed 85 % (141,774 km); traffic_1 43 % (71,478 km); lanes about 92 %'
+  updated: Layer name says 30-06-2022
+  cadence: null
+  coverage_notes: National highways only, planned and unfinished roads included; filter on completi_1.
+  quality_notes: 'speed_to_i is NOT a limit: 7.7 to 90.5 km/h, median 45, thousands of distinct decimals, rising with lane count; it looks like an estimated or measured travel
+    speed, but no document says which. traffic_1..14 have no published labels; they look like vehicle classes (columns 10 and 11 dominate, 12 and 13 have the same averages).
+    Row sums have a median of 7,707. Whether columns overlap, and whether they are counts, is not established. The same values repeat over neighbouring pieces.'
+  match_notes: Geometry included.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: largest road traffic attribute set found for India; needs the column meanings and the ministry''s terms'
+
+- id: in_ihmcl_etc_toll_counts
+  name: India FASTag toll plaza counts by month
+  publisher: Indian Highways Management Company Limited (IHMCL, NHAI)
+  region: India, toll plazas on national and state highways
+  kind:
+  - traffic_volume
+  landing_url: https://ihmcl.co.in/
+  data_url: https://ihmcl.co.in/wp-content/uploads/2025/11/Oct-2025-ETC-Data.pdf
+  format: PDF, monthly
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://ihmcl.co.in/
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'ihmcl.co.in answers scripts with a Cloudflare challenge (403), so no terms could be read. Independent check 2026-12-21: Site returned 403; no licence known.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher not reachable'
+  geometry: none
+  fields:
+    plaza: plaza name
+    state: state
+    count: transactions
+    amount: amount collected
+  size: Not opened. The Esri India layer built from it lists 1,930 plazas for 2026
+  populated_pct: null
+  updated: Monthly files seen in search results to October 2025
+  cadence: monthly
+  coverage_notes: Tolled roads only.
+  quality_notes: Counted electronic toll transactions, so tolled and exempt cash traffic is missing. Several plazas on one trip count separately.
+  match_notes: Needs plaza coordinates, e.g. the GatiShakti toll plaza layer.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: real monthly counts at about 1,900 points; a person must download the PDFs'
+
+- id: in_esri_livingatlas_etc
+  name: India toll plaza ETC counts by vehicle class (Esri India Living Atlas)
+  publisher: Esri India, from IHMCL data
+  region: India, toll plazas
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=61f533f183aa4daa956aad8d2fcf8c79
+  data_url: null
+  format: ArcGIS MapServer
+  license:
+    name: Esri India Master Terms of Use
+    spdx: LicenseRef-Esri-India-Terms
+    url: https://www.arcgis.com/home/item.html?id=61f533f183aa4daa956aad8d2fcf8c79
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=61f533f183aa4daa956aad8d2fcf8c79
+    redistribute: 'no'
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: 'yes'
+    attribution: Esri India
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'Item page: ''Users are not permitted to export data for offline use''. Independent check 2026-12-21: "Users are not permitted to export data for offline use".'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields:
+    count: monthly counts by vehicle class
+    stretch: section text with km
+  size: 'Measured: 1,872 plazas for 2022 to 2025, 1,930 for 2026'
+  populated_pct: null
+  updated: June 2026
+  cadence: monthly
+  coverage_notes: Tolled roads only.
+  quality_notes: Counted toll transactions. Useful only as proof of what the IHMCL source holds.
+  match_notes: Points with coordinates.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: cannot be exported; use the IHMCL originals'
+
+- id: in_iudx_city_traffic
+  name: India IUDX city traffic feeds (ITMS, ANPR, signal counts)
+  publisher: India Urban Data Exchange and member smart cities
+  region: India, cities including Lucknow, Prayagraj, Agra, Bengaluru
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://catalogue.iudx.org.in/
+  data_url: https://api.catalogue.iudx.org.in/iudx/cat/v1/search
+  format: JSON API
+  license:
+    name: Per provider; most resources marked SECURE
+    spdx: null
+    url: null
+    dataset_terms_url: https://catalogue.iudx.org.in/
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'Catalogue marks 126 of the 128 classified traffic resources SECURE (account plus provider consent) and 2 OPEN. Independent check 2026-12-21: Catalogue page loads
+      no text without scripts. Our earlier note stands: licence is per provider, mostly secured.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher not reachable'
+  geometry: point
+  fields: null
+  size: 'Catalogue hits: traffic 164, ANPR 121, vehicle 207, speed 27'
+  populated_pct: null
+  updated: null
+  cadence: live
+  coverage_notes: City junctions and corridors.
+  quality_notes: Counts by junction camera. Open ones are city GIS layers and Bengaluru traffic events, not counts.
+  match_notes: Junction locations.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: consent needed per provider'
+
+- id: bd_rhd_adt_2024
+  name: Bangladesh national, regional and district highway ADT 2024
+  publisher: Roads and Highways Department (RHD), Bangladesh
+  region: Bangladesh, RHD network
+  kind:
+  - traffic_volume
+  landing_url: https://gis.rhd.gov.bd/portal/home/
+  data_url: https://gis.rhd.gov.bd/server/rest/services/Hosted/ADT_2024/FeatureServer/0/query
+  format: ArcGIS FeatureServer
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://gis.rhd.gov.bd/portal/home/
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'Portal item 13b133a530844669a3f2ab673d7b05a2 ''ADT_2024'' is public, but licenseInfo, accessInformation and description are empty, and so are the portal''s terms.
+      Independent check 2026-12-21: Item licence and service copyright fields are empty.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields:
+    road: road_no
+    link: link__no
+    station: count_stat
+    chainage: chainage (km)
+    aadt: aadt (alias Total_ADT)
+    motorised: mt
+    non_motorised: nmt
+    classes: 13 vehicle classes, heavy_truc .. cart
+  size: 'Measured: 1,158 count stations on 1,125 links and 827 roads'
+  populated_pct: 'Measured: total ADT 100 % of stations. Roads with at least one station: 20,596 of 22,719 km (91 %), an upper bound since a station describes one link'
+  updated: 2024 (item modified 2025-02-02)
+  cadence: null
+  coverage_notes: National, regional and Zilla roads of RHD. City and LGED roads are not included.
+  quality_notes: COUNTED by class with station codes; median 7,068, maximum 217,690, almost no repeated totals. Includes bicycles, rickshaws and carts, so use mt for motor traffic.
+    A sister layer TrafficData_2024_gdb holds 1,693 stations but every count in it is 0.
+  match_notes: Join by road number and chainage to Highway_info_from_field_2025 (3,640 lane and width sections).
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: clean, current, classified counts for a whole country; needs a licence answer'
+
+- id: my_kkr_traffic_census
+  name: Malaysia traffic census stations 2019 to 2024
+  publisher: Ministry of Works Malaysia (KKR), MyRoadPedia, on the MyGeoportal server
+  region: Malaysia, federal, state and toll roads in every state
+  kind:
+  - traffic_volume
+  landing_url: https://mygos.mygeoportal.gov.my/gisserver/rest/services/KKR/MyRoadPedia/MapServer
+  data_url: https://mygos.mygeoportal.gov.my/gisserver/rest/services/KKR/MyRoadPedia/MapServer/38/query
+  format: ArcGIS MapServer, one point layer per year (33 to 38)
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://mygos.mygeoportal.gov.my/gisserver/rest/services/KKR/MyRoadPedia/MapServer
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'copyrightText is empty and the document info gives no terms. A road layer on the same server carries the sharing note ''G2G, G2E & APD'', which suggests government
+      sharing rather than open data. Independent check 2026-12-21: Service copyright field is empty; mygeoportal and data.gov.my terms pages returned 404.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields:
+    station: Census_Station_No
+    route: Route_No
+    name: Route_Name
+    volume: F16_h_Traffic_Average
+    level_of_service: LOS
+    state: State
+    year: TAHUN
+  size: 'Measured: 534, 534, 537, 537, 550 and 549 stations for 2019 to 2024'
+  populated_pct: 'Measured: 100 % of stations each year, 548 of 549 in 2024'
+  updated: '2024'
+  cadence: annual
+  coverage_notes: All 13 states plus Kuala Lumpur and Labuan; 48 stations in Sabah and Sarawak. Points, not links.
+  quality_notes: COUNTED 16-hour average traffic, not a 24-hour AADT, so it needs a factor. Median 16,411 in 2024, maximum 185,787. Same programme as the sold Road Traffic Volume
+    Malaysia report. Field names differ by year.
+  match_notes: Coordinates and route number given.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: six years of official counts by API, where the catalogue listed only a paid report; needs a licence answer'
+
+- id: th_doh_maximum_speed
+  name: Thailand highest permitted speed by route and vehicle type
+  publisher: Department of Highways, Thailand
+  region: Thailand, national highways and motorways 7 and 9
+  kind:
+  - speed_limit
+  landing_url: https://datagov.mot.go.th/dataset/raw-speed
+  data_url: http://opendata.doh.go.th/dataset/1ab40340-5145-418f-8769-70cc720f601b/resource/7add87cc-7bbb-4c7f-b6f2-aee1e51144c2/download/rawspeed62.csv
+  format: csv, xlsx
+  license:
+    name: DOH Open Government License
+    spdx: null
+    url: null
+    dataset_terms_url: https://datagov.mot.go.th/dataset/raw-speed
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'Catalogue licence field reads ''อื่นๆ'' (other). Independent check 2026-12-21: "DOH Open Government License". Licence text not found.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: linear_ref
+  fields: null
+  size: 'Not opened: opendata.doh.go.th times out'
+  populated_pct: null
+  updated: BE 2563 (2020)
+  cadence: null
+  coverage_notes: Catalogue description says maximum speed by route and vehicle type. Extent not known.
+  quality_notes: Unknown whether it holds posted limits by section, legal defaults by vehicle class, or measured maximum speeds. The file name 'raw speed' leaves the last open.
+  match_notes: Route number expected.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'high: the only official limits lead in the region; open it first'
+
+- id: th_otp_bangkok_peak_speeds
+  name: Bangkok average car speeds in peak hours
+  publisher: Office of Transport and Traffic Policy and Planning (OTP), Thailand
+  region: Bangkok and surroundings, main roads
+  kind:
+  - observed_speed
+  landing_url: https://datagov.mot.go.th/dataset/dataset_12_012
+  data_url: null
+  format: csv, xlsx
+  license:
+    name: Open Data Common
+    spdx: null
+    url: null
+    dataset_terms_url: https://datagov.mot.go.th/dataset/dataset_12_012
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: as on the portal
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'Label only; the text behind it was not found. Independent check 2026-12-21: The label ''Open Data Common'' is not defined in the portal''s own licence list; the
+      national licence page returned 403.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: none
+  fields: null
+  size: 'Not opened: host timed out'
+  populated_pct: null
+  updated: '2020'
+  cadence: annual, 2011 to 2020
+  coverage_notes: Morning peak (dataset_12_012) and evening peak (dataset_12_022) by named road.
+  quality_notes: MEASURED by licence plate matching, according to the catalogue.
+  match_notes: Road names only.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: old, one city, names only'
+
+- id: th_exat_toll_plaza_counts
+  name: Bangkok expressway traffic by toll plaza
+  publisher: Expressway Authority of Thailand (EXAT)
+  region: Bangkok expressways
+  kind:
+  - traffic_volume
+  landing_url: https://datagov.mot.go.th/dataset/traffic-stat-byplaza
+  data_url: null
+  format: csv
+  license:
+    name: Creative Commons Attributions (catalogue label)
+    spdx: null
+    url: null
+    dataset_terms_url: https://datagov.mot.go.th/dataset/traffic-stat-byplaza
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: EXAT
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'The catalogue labels it CC BY; the publisher''s page refused the connection, so the version and terms were not read. Independent check 2026-12-21: No version,
+      only a label in the ministry catalogue; publisher not reachable. Second look 2026-12-22: the transport ministry''s catalogue shows "Creative Commons Attributions", harvested
+      from EXAT''s own catalogue; open that one, https://catalog.exat.co.th, which refused connections, and note the version. The government''s standard for its
+      data catalogue (มสพร. 1-2566, see th_drr_aadt) puts such labels in class G1, which allows copying, changes and commercial use with credit; whether EXAT means that class is not said.'
+    read_on: '2026-12-22'
+    how: 'independent check: publisher''s record or API'
+  geometry: none
+  fields:
+    plaza: toll plaza
+  size: Not opened
+  populated_pct: null
+  updated: '2023'
+  cadence: null
+  coverage_notes: Expressways only.
+  quality_notes: Counted toll traffic, according to the catalogue.
+  match_notes: Plaza names; coordinates not confirmed.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: possibly the clearest licence in Thailand; short network'
+
+- id: gu_govguam_road_segments
+  name: Guam road segments with speed limit field
+  publisher: Government of Guam GIS
+  region: Guam
+  kind:
+  - speed_limit
+  landing_url: https://services2.arcgis.com/FPJlJZYRsD8OhCWA/arcgis/rest/services/Guam_Road_Segment_Layer_view/FeatureServer/0
+  data_url: https://services2.arcgis.com/FPJlJZYRsD8OhCWA/arcgis/rest/services/Guam_Road_Segment_Layer_view/FeatureServer/0/query
+  format: ArcGIS FeatureServer
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://services2.arcgis.com/FPJlJZYRsD8OhCWA/arcgis/rest/services/Guam_Road_Segment_Layer_view/FeatureServer/0
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'No terms on the layer. Independent check 2026-12-21: Service copyright and description fields are empty.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields:
+    limit: SPEEDLIMIT (mph)
+    oneway: ONEWAY
+    road_class: ROADCLASS
+  size: 'Measured: 6,781 segments'
+  populated_pct: 'Measured: 93 % of segments (6,327), about 1,102 km'
+  updated: null
+  cadence: null
+  coverage_notes: Whole island, emergency call (NG911) road file.
+  quality_notes: 'CLASS DEFAULT, not posted: only two values, and each belongs to one road class (class 7 is 15 mph, class 4 is 35 mph). 403 segments are 0.'
+  match_notes: Geometry included.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: complete, but it adds nothing beyond road class'
+
+- id: nc_dittt_speed_limits
+  name: New Caledonia maximum authorised speeds on territorial roads
+  publisher: Government of New Caledonia, DITTT, Service des routes
+  region: New Caledonia, territorial roads RT1 to RT4 and some link roads
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=668e0ac89851462da7580b75be8fd367
+  data_url: https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Limitations_de_vitesses__vue_Publique/FeatureServer/0/query
+  format: ArcGIS FeatureServer
+  license:
+    name: Licence Ouverte 2.0 (Etalab)
+    spdx: etalab-2.0
+    url: https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=668e0ac89851462da7580b75be8fd367
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Gouvernement de la Nouvelle-Calédonie / DITTT / Service des routes, mise à jour du 26/10/2026
+    share_alike: 'no'
+    other_conditions: Credit must include the date of last update; Must not mislead about content, source or date
+    third_party: null
+    evidence: 'Item licence field: ''Licence Ouverte'' Independent check 2026-12-21: "de la diffuser, la redistribuer [EN: to disseminate it, redistribute it]". The item''s
+      own licence field links the Licence Ouverte.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields:
+    limit: VMA (km/h, permanent decree)
+    limit_operational: VMA_exploi (km/h, operating conditions)
+    direction: Sens (Croissant, Décroissant, Axe)
+    road: Nom_Route
+  size: 'Measured: 736 lines; 584 km of road by the ''Croissant'' direction, 595 km by the other. The 629 km given before were Web Mercator lengths'
+  populated_pct: 'Measured: VMA 100 %'
+  updated: 2026-10-26 (data last edited)
+  cadence: as decrees change
+  coverage_notes: Territorial network. Municipal streets are not included. A companion layer lists temporary limits (5 lines).
+  quality_notes: 'LEGAL LIMITS by section, set by decree. By the ''Croissant'' direction: 30 (0.2 km), 50 (94 km), 70 (105 km), 90 (138 km), 110 (247 km). The 216 ''Axe'' lines
+    repeat RT1 and RT2 and are not converted. VMA_exploi is 0 on 14 lines.'
+  match_notes: Geometry per direction.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: only posted limits with an open licence found in the region; ready to load'
+
+- id: nc_bdroute
+  name: New Caledonia road base BDROUTE-NC with speed
+  publisher: Government of New Caledonia, DITTT, Bureau de la cartographie
+  region: New Caledonia, all roads, tracks and paths
+  kind:
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=d3915082450a4405bb30dda99e19bc61
+  data_url: https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Nom_ReseauRoutier/FeatureServer/6/query
+  format: ArcGIS FeatureServer; geodatabase download
+  license:
+    name: Licence Ouverte 2.0 (Etalab)
+    spdx: etalab-2.0
+    url: https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=d3915082450a4405bb30dda99e19bc61
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Gouvernement de la Nouvelle-Calédonie / DITTT / Bureau de la cartographie, mise à jour du 16/12/2026
+    share_alike: 'no'
+    other_conditions: Credit must include the date of last update; Must not mislead about content, source or date
+    third_party: null
+    evidence: 'data.gouv.nc lists ''Licence Ouverte v2.0''; the item links to the Etalab licence page Independent check 2026-12-21: "de la diffuser, la redistribuer [EN: to
+      disseminate it, redistribute it]". The item''s own licence field links the Licence Ouverte; data.gouv.nc says v2.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields:
+    limit: seg_vitesse_max (km/h)
+    limit_quality: seg_vitesse_qual (VMA or VS)
+    oneway: seg_sens_circulation
+    lanes: seg_nb_voie
+    surface: seg_revetement
+    width: seg_largeur
+    road_class: seg_type, seg_fonction
+  size: 'Measured: 336,301 segments, 49,687 km, of which 30,898 km are type P (apparently tracks) and 7,954 km type SP (apparently paths)'
+  populated_pct: 'Measured by km: a speed on 100 %, but only 833 km (1.7 %) is marked VMA (legal limit)'
+  updated: '2026-12-16'
+  cadence: several times a year
+  coverage_notes: Whole territory.
+  quality_notes: 'Two kinds of value (Spec_contenu_BDROUTE_v2.pdf, page 13). VMA, 833 km, is "Vitesse réelle validée après contrôle sur le terrain"; 236 km of it is not in
+    nc_dittt_speed_limits. VS is "Vitesse théorique calculé en fonction du Seg_Type", a value by kind of road: 9,876 km on roads for cars, converted as estimated and flagged.
+    Tracks and paths are left out. The item also mentions general conditions of 2011 that go with orders of data; they are not online.'
+  match_notes: Geometry included.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: VMA rows add limits off the territorial network; the rest is an open national road base'
+
+- id: nc_dittt_traffic_counts
+  name: New Caledonia territorial road traffic counts
+  publisher: Government of New Caledonia, DITTT, Service des routes
+  region: New Caledonia, territorial roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=ce95d6b409934a638856baf48735470f
+  data_url: https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Comptage_trafic_routier_public/FeatureServer/0/query
+  format: ArcGIS FeatureServer
+  license:
+    name: Licence Ouverte 2.0 (Etalab)
+    spdx: etalab-2.0
+    url: https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=ce95d6b409934a638856baf48735470f
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Source à citer : Gouvernement de la Nouvelle-Calédonie / D.I.T.T.T.'
+    share_alike: 'no'
+    other_conditions: Credit must include the date of last update; Must not mislead about content, source or date
+    third_party: null
+    evidence: 'Item licence field: ''Licence Ouverte'' Independent check 2026-12-21: "de la diffuser, la redistribuer [EN: to disseminate it, redistribute it]". The item''s own
+      licence field links the Licence Ouverte.'
+    read_on: '2026-12-24'
+    how: 'publisher''s record, read twice: 2026-12-21 and again on 2026-12-24; it names no version, and its link leads to the page of the current one, 2.0'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The government's own counts: rubber tubes on the road for two weeks at each station.
+    url: https://www.arcgis.com/home/item.html?id=ce95d6b409934a638856baf48735470f
+    read_on: '2026-12-24'
+  geometry: point
+  fields: Poste_comptage (station), Voie (road), PR (kilometre post), Localisation, TMJ TV and PL (all vehicles, heavy vehicles) of 2010, 2012, 2019 and 2025
+  size:
+    rows: 46
+    rows_how: stations, counted in Python; 41 with a volume of 2025, 5 with one of 2019
+    road_km: null
+    road_km_how: null
+  populated_pct: 100
+  updated: '2025'
+  cadence: 2010, 2012, 2019, 2025
+  coverage_notes: Territorial and some provincial roads, and one boulevard.
+  quality_notes: 'Counted with tubes over two weeks (in 2019 from 12 to 25 July), so no mean of the year. Whether both directions are in the number is not said.'
+  match_notes: Coordinates, road and kilometre post given.
+  checked:
+    'on': '2026-12-24'
+    how: downloaded
+  priority: 'high for its area: small, open and current'
+
+- id: np_dor_ssrn_traffic
+  name: Nepal strategic road network traffic map
+  publisher: Department of Roads, Nepal (HMIS unit)
+  region: Nepal, strategic road network
+  kind:
+  - traffic_volume
+  landing_url: https://ssrn.dor.gov.np/
+  data_url: https://geoserver.softwel.com.np/geoserver/ssrn/wms
+  format: WMS layers ssrn_traffic and traffic_survey_station
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://ssrn.dor.gov.np/
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'WMS states AccessConstraints ''none'', which is the server default text, not a licence. Independent check 2026-12-21: Page read; no licence or terms on it.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: null
+  size: 'Not measured: the map server''s own database login fails'
+  populated_pct: null
+  updated: Site lists road data to 2025/26
+  cadence: null
+  coverage_notes: The site gives 12,536 km of national highway.
+  quality_notes: Not seen. WFS is off, and WMS returned a database error on 2026-12-21, so the data cannot be read by anyone at the moment.
+  match_notes: Link codes expected.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: national counts exist; retry later'
+
+- id: ph_dpwh_aadt
+  name: Philippines national road AADT
+  publisher: Department of Public Works and Highways (DPWH), Philippines
+  region: Philippines, national roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.dpwh.gov.ph/dpwh/gis/rbi
+  data_url: null
+  format: unknown
+  license:
+    name: null
+    spdx: null
+    url: null
+    dataset_terms_url: https://www.dpwh.gov.ph/dpwh/gis/rbi
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: null
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'The site blocks scripts (Incapsula), so no terms could be read. Independent check 2026-12-21: Page read; no licence or terms on it.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: linear_ref
+  fields: null
+  size: 'Not measured. National network by segment length: 32,900 km approximately'
+  populated_pct: null
+  updated: null
+  cadence: null
+  coverage_notes: Freedom of information requests for DPWH AADT for 2010 to 2019 appear on foi.gov.ph, so the data exists by section.
+  quality_notes: Not seen.
+  match_notes: Section IDs join to the DPWH ArcGIS layers (lanes, width, surface).
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: geometry and section IDs are public, the counts are not; needs a request'
+
+- id: kr_its_link_speed_profiles
+  name: Average speed by hour on Korean roads (전국 도로 시간대별 평균속도)
+  publisher: Esri Korea, computed from National Transport Information Center 5-minute history
+  region: South Korea
+  kind:
+  - observed_speed
+  - speed_limit
+  landing_url: https://www.arcgis.com/home/item.html?id=95e53e7f56174db4a3f52ec708294d25
+  data_url: https://portal.esrikr.com/arcgis/rest/services/Hosted/ITS_LINK_Data/FeatureServer
+  format: arcgis_rest
+  license:
+    name: null
+    spdx: null
+    url: https://www.arcgis.com/home/item.html?id=95e53e7f56174db4a3f52ec708294d25
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=95e53e7f56174db4a3f52ec708294d25
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: National Transport Information Center, Esri Korea
+    share_alike: null
+    other_conditions: null
+    third_party: Published by Esri Korea
+    evidence: 'Item page: ''All rights reserved by'' the National Transport Information Center. No open licence on the derived layer; the raw 5-minute history is offered by its.go.kr,
+      which did not respond. Independent check 2026-12-21: "All rights reserved by National Transport Information Center". The only statement found reserves all rights; treat
+      as not usable.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: link_id, max_spd, lanes, road_rank, length, and mean speed per hour for weekday, weekend and holiday (weekday_00 to weekday_23 and so on)
+  size: 'Measured: spring 557,116, summer 557,116, autumn 808,126, winter 680,084 links'
+  populated_pct: null
+  updated: 2025-09
+  cadence: seasonal, updated about yearly
+  coverage_notes: Links that carry traffic information, all provinces.
+  quality_notes: OBSERVED, averaged. Some links hold one value for every hour (16 or 56 in the samples), which looks like a fallback rather than a measurement.
+  match_notes: Same links as kr_standard_node_link.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'medium: hourly profiles nationwide, but the licence has to be cleared or the history rebuilt from its.go.kr'
+
+- id: kr_kict_traffic_counts
+  name: Road traffic volumes with X,Y coordinates (교통량 자료 및 X,Y좌표), 2025
+  publisher: MOLIT and Korea Institute of Civil Engineering and Building Technology (KICT)
+  region: South Korea, expressways, national highways and provincial roads
+  kind:
+  - traffic_volume
+  landing_url: https://www.road.re.kr/pds/genaral_veiw.asp?NO=59
+  data_url: https://www.road.re.kr/include/fileDown2.asp?NO=59
+  format: zip (xlsx, 103 MB)
+  license:
+    name: null
+    spdx: null
+    url: https://www.data.go.kr/data/15113590/fileData.do
+    dataset_terms_url: https://www.road.re.kr/pds/genaral_veiw.asp?NO=59
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: MOLIT, KICT
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'No licence text found on road.re.kr. A summary table from the same survey is on data.go.kr under ''공공저작물 : 출처표시 (제 1유형)'' (KOGL type 1, attribution), which suggests
+      but does not establish the terms of this file. Independent check 2026-12-21: The page has only a ministry copyright footer. The summary set 15113590 is KOGL type 1, but
+      it is not this file. Added 2026-12-23: the same survey''s counts by API, records 15076407 and 15097077 of data.go.kr, say "이용허락범위 제한 없음" [EN: scope of permitted use: no restriction], but
+      need a key; the file here still has no licence line.'
+    read_on: '2026-12-23'
+    how: 'independent check: publisher''s page'
+  geometry: point
+  fields: year, road type, station, route, section (from-to), lanes, province, city, count type (상시 permanent or 수시 periodic), AADT, latitude (XCODE), longitude (YCODE); other
+    sheets hold hourly counts by 12 vehicle classes and direction, and daily counts for permanent stations
+  size: 'Measured: 3,983 stations, all with AADT and WGS84 coordinates (national highway 1,646; provincial 1,235; expressway 727; state-supported provincial 375)'
+  populated_pct: 100
+  updated: '2025'
+  cadence: annual, posted each spring; earlier years back to 2019 on the same board
+  coverage_notes: Main roads outside the big cities; Seoul has only 8 stations.
+  quality_notes: COUNTED. 587 permanent stations; the other 3,396 are factored from periodic counts. Median AADT 8,493, range 83 to 269,244, 3,679 distinct values.
+  match_notes: 'Easy: points with coordinates and route number. One count stands for the named section, so it can be spread along it.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: closes the empty Korean volume theme; only the licence line is missing'
+
+- id: kr_expressway_vds_statistics
+  name: Expressway detector statistics by point (VDS기반 고속도로 지점별 교통 소통 통계)
+  publisher: Korea Expressway Corporation
+  region: South Korea, expressways
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://www.data.go.kr/data/15103525/fileData.do
+  data_url: https://data.ex.co.kr/
+  format: csv
+  license:
+    name: 이용허락범위 제한 없음 (no restriction)
+    spdx: LicenseRef-KOGL-0
+    url: https://www.data.go.kr/ugs/selectPortalPolicyView.do
+    dataset_terms_url: https://www.data.go.kr/data/15103525/fileData.do
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: Korea Expressway Corporation
+    share_alike: 'no'
+    other_conditions: null
+    third_party: null
+    evidence: 'Dataset page: ''이용허락범위 제한 없음'' (no restriction on the scope of permitted use). Independent check 2026-12-21: "이용허락범위 제한 없음 [EN: scope of permitted use: no restriction]".
+      Yes for the portal file, which is a sample. Full files need a login on bigdata-transportation.kr, whose terms were not read. data.ex.co.kr says works it fully owns are
+      free to use without permission (저작권법 제24조의2).'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: point
+  fields: point, volume, mean speed, occupancy; versions at 5 minutes, 15 minutes, 1 hour and 1 month
+  size: Not measured; the portal file is a sample, the full files are at data.ex.co.kr
+  populated_pct: null
+  updated: '2026-09-07'
+  cadence: monthly
+  coverage_notes: Expressways of the corporation.
+  quality_notes: COUNTED and OBSERVED by detectors, according to the page.
+  match_notes: Detector positions not checked.
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: expressways only, already in the KICT counts'
+
+- id: kr_view_t_network
+  name: View-T estimated volumes and speeds by link
+  publisher: Korea Transport Institute (KTDB)
+  region: South Korea
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://viewt.ktdb.go.kr/cong/map/moveNetworkDownload.do
+  data_url: null
+  format: web tables, files on request
+  license:
+    name: View-T download policy
+    spdx: LicenseRef-View-T
+    url: https://viewt.ktdb.go.kr/cong/map/page.do?root=download_policy
+    dataset_terms_url: https://viewt.ktdb.go.kr/cong/map/page.do?root=download_policy
+    redistribute: 'no'
+    commercial_use: 'no'
+    derivatives: 'no'
+    attribution_required: 'yes'
+    attribution: Korea Transport Institute (View-T)
+    share_alike: null
+    other_conditions: On application with a stated purpose; delete after use; no unauthorised sharing or copying
+    third_party: null
+    evidence: 'Two independent readings, 2026-12-22: "제공 데이터의 활용이 끝난 후 즉시 파기 | 데이터의 무단 공유 복제 금지 및 사전에 명시한 목적 외 재활용 금지".'
+    read_on: '2026-12-22'
+    how: 'independent check: publisher''s page'
+  geometry: line
+  fields: estimated traffic volume (추정교통량), vehicle-km, mean speed, peak speed, percentile speeds, congestion, emissions
+  size: null
+  populated_pct: null
+  updated: null
+  cadence: annual
+  coverage_notes: Main road network (level 5.5) and detailed network (level 6), by its menu.
+  quality_notes: MODELLED volumes and probe speeds, by the menu names.
+  match_notes: null
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'medium: would give a volume on every main link, if an application is made'
+
+- id: tw_freeway_traffic_signs
+  name: Freeway traffic sign positions (國道交通標誌位置)
+  publisher: Freeway Bureau, MOTC
+  region: Taiwan, freeways
+  kind:
+  - speed_limit
+  landing_url: https://data.gov.tw/dataset/98447
+  data_url: https://www.freeway.gov.tw/UserFiles/國道交通標誌位.csv
+  format: csv
+  license:
+    name: 政府資料開放授權條款-第1版 (Open Government Data License, version 1.0)
+    spdx: OGDL-Taiwan-1.0
+    url: https://data.gov.tw/license
+    dataset_terms_url: https://data.gov.tw/dataset/98447
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 交通部高速公路局 [2024] [國道交通標誌位置]
+    share_alike: 'no'
+    other_conditions: Missing credit voids the licence from the start; Say that the data is released under the Open Government Data License and give its URL
+    third_party: null
+    evidence: 'Dataset metadata: ''政府資料開放授權條款-第1版''; the licence allows use for any purpose with attribution. Independent check 2026-12-21: "不限目的、時間及地域、非專屬、不可撤回、免授權金進行利用 [EN: use for any purpose, time and
+      place, non-exclusive, irrevocable, royalty-free]". The national portal record for this dataset has licence 1. Licence is compatible with CC BY 4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: freeway, county, TWD97 and WGS84 coordinates, chainage, 性質 (sign code), 牌面內容 (text), direction and notes
+  size:
+    rows: 1698
+    rows_how: maximum speed signs (限5) among 51,405 signs of all kinds; 823 minimum speed signs (限6) are left out
+    signs: 1698
+  populated_pct: 99.7
+  updated: '2024-08-01'
+  cadence: irregular
+  coverage_notes: All freeways and their ramps. Values 90 410; 40 365; 50 305; 110 246; 100 149; 60 147; 80 41; 70 18; 30 11.
+  quality_notes: POSTED signs. Five speed signs have no value. The file also holds every other sign, kilometre posts included.
+  match_notes: 'Easy: coordinates and direction.'
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: replaces the 23-row section table, with ramps and exact change points'
+  origin_of_values:
+    verdict: own
+    said: '提供機關 交通部高速公路局: the Freeway Bureau''s list of its own signs.'
+    url: https://data.gov.tw/dataset/98447
+    read_on: '2026-12-23'
+
+- id: tw_fixed_speed_cameras
+  name: Speed enforcement points (測速執法設置點)
+  publisher: National Police Agency, Taiwan
+  region: Taiwan
+  kind:
+  - speed_limit
+  landing_url: https://data.gov.tw/dataset/7320
+  data_url: https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/EA5E6FCD-B82D-43B7-A5CF-E9893253187E/resource/9FC3D995-8F1D-4BC8-B1F1-3BAA7848C699/download
+  format: csv
+  license:
+    name: 政府資料開放授權條款-第1版 (Open Government Data License, version 1.0)
+    spdx: OGDL-Taiwan-1.0
+    url: https://data.gov.tw/license
+    dataset_terms_url: https://data.gov.tw/dataset/7320
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 提供機關／單位 [年份] [開放資料釋出名稱與版本號]
+    share_alike: 'no'
+    other_conditions: Missing credit voids the licence from the start; Say that the data is released under the Open Government Data License and give its URL
+    third_party: null
+    evidence: 'The licence page allows use ''不限目的、時間及地域'' (any purpose, time and place); the licence field of this dataset was not read separately. Independent check 2026-12-21:
+      "不限目的、時間及地域、非專屬、不可撤回、免授權金進行利用 [EN: use for any purpose, time and place, non-exclusive, irrevocable, royalty-free]". The national portal record for this dataset has licence
+      1. Licence is compatible with CC BY 4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: point
+  fields: city, district, address, police unit, longitude, latitude, direct (camera direction), limit (km/h)
+  size: 'Measured: 1,909 points'
+  populated_pct: 100
+  updated: 2026-12
+  cadence: daily
+  coverage_notes: All counties, city streets included. 50 842; 60 507; 70 191; 40 130; 110 81; 100 62; 90 45; 80 41.
+  quality_notes: POSTED limit at the camera, one point each.
+  match_notes: 'Easy: point with direction.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: few points, but the only national source that touches city streets, and good for checking'
+
+- id: tw_taipei_road_speed_volume
+  name: Taipei road speeds and flows (臺北市道路速率)
+  publisher: Taipei City Traffic Engineering Office
+  region: Taipei
+  kind:
+  - observed_speed
+  - traffic_volume
+  landing_url: https://data.gov.tw/dataset/145836
+  data_url: https://tcgbusfs.blob.core.windows.net/blobtisv/GetVD.xml.gz
+  format: xml.gz
+  license:
+    name: 政府資料開放授權條款-第1版 (Open Government Data License, version 1.0)
+    spdx: OGDL-Taiwan-1.0
+    url: https://data.gov.tw/license
+    dataset_terms_url: https://data.gov.tw/dataset/145836
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 提供機關／單位 [年份] [開放資料釋出名稱與版本號]
+    share_alike: 'no'
+    other_conditions: Missing credit voids the licence from the start; Say that the data is released under the Open Government Data License and give its URL
+    third_party: null
+    evidence: 'Dataset metadata: ''政府資料開放授權條款-第1版''. Independent check 2026-12-21: "不限目的、時間及地域、非專屬、不可撤回、免授權金進行利用 [EN: use for any purpose, time and place, non-exclusive, irrevocable,
+      royalty-free]". The national portal record for this dataset has licence 1. Licence is compatible with CC BY 4.0.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: line
+  fields: SectionId, SectionName, AvgSpd, AvgOcc, TotalVol, MOELevel, start and end point in WGS84
+  size: null
+  populated_pct: null
+  updated: '2026-12-22'
+  cadence: every minute
+  coverage_notes: Main streets of Taipei.
+  quality_notes: OBSERVED and COUNTED by detectors, live. History has to be collected.
+  match_notes: 'Moderate: start and end points only.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low: one city, live only'
+
+- id: tr_ibb_hourly_traffic_density
+  name: Istanbul Hourly Traffic Density Data Set
+  publisher: Istanbul Metropolitan Municipality
+  region: Istanbul
+  kind:
+  - observed_speed
+  landing_url: https://data.ibb.gov.tr/en/dataset/hourly-traffic-density-data-set
+  data_url: https://zenodo.org/records/24531129
+  format: csv (portal); zip of monthly cell-by-hour panels (Zenodo, 396 MB)
+  license:
+    name: Istanbul Metropolitan Municipality Open Data Licence
+    spdx: LicenseRef-IBB-Open-Data
+    url: https://data.ibb.gov.tr/en/license
+    dataset_terms_url: https://data.ibb.gov.tr/en/license
+    redistribute: unclear
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains public sector information licensed under the Attribution 4.0 International (CC BY 4.0).
+    share_alike: null
+    other_conditions: Rights end on breach
+    third_party: The Zenodo panels also use the 2020 Istanbul Transport Model network and ERA5
+    evidence: 'Independent check 2026-12-21: "copy, publish, distribute and transmit". Unclear only because the live site times out. Archived copies of the publisher''s licence
+      page (2025) and dataset page (2024) support yes; one look at the live page would settle it. The first reading said yes: Zenodo licence cc-by-4.0; ''Contains public sector
+      information licensed under the Istanbul Metropolitan Municipality Open Data Licence''. The city licence was not read: data.ibb.gov.tr does not answer from here. Second
+      look 2026-12-22: an archive copy (2025-12-08) of the city''s licence says one may copy, publish, distribute, adapt and "exploit commercially"; open the live page, https://data.ibb.gov.tr/license,
+      which did not answer. The Zenodo package in data_url also holds other sources; take the city''s own files.'
+    read_on: '2026-12-22'
+    how: 'independent check: a national portal or other copy, not the publisher''s own page'
+  geometry: none
+  fields: geohash (6 characters), hour, minimum, maximum and average speed, number of vehicles
+  size: Not measured. Zenodo panels cover January 2020 to January 2025.
+  populated_pct: null
+  updated: 2025-01
+  cadence: monthly at the source
+  coverage_notes: Whole city, in cells of about 1.2 by 0.6 km.
+  quality_notes: OBSERVED probe speeds per CELL, not per road, so road classes are mixed.
+  match_notes: 'Poor: a cell mean cannot be given to one road.'
+  checked:
+    'on': '2026-12-21'
+    how: read
+  priority: 'low: grid cells, not roads'
+
+- id: kz_toll_zone_hourly_counts
+  name: Traffic intensity on toll roads (Интенсивность)
+  publisher: QazAvtoZhol (national road operator)
+  region: Kazakhstan, toll roads
+  kind:
+  - traffic_volume
+  landing_url: https://ru.qaj.kz/intensity.php
+  data_url: https://web.archive.org/web/20251110013211/https://ru.qaj.kz/intensity.php
+  format: html table
+  license:
+    name: null
+    spdx: null
+    url: https://ru.qaj.kz/intensity.php
+    dataset_terms_url: https://ru.qaj.kz/intensity.php
+    redistribute: unclear
+    commercial_use: unclear
+    derivatives: unclear
+    attribution_required: null
+    attribution: QazAvtoZhol
+    share_alike: null
+    other_conditions: null
+    third_party: null
+    evidence: 'No licence or terms seen on the page. Independent check 2026-12-21: Page read; no licence or terms on it.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s page'
+  geometry: none
+  fields: toll section with its length in km, zone name, vehicles that entered the zone in the latest hour
+  size: 'Measured on the archived page of 2025-11-10: 91 zones on 21 toll sections, 3,676 km by the lengths in the section names'
+  populated_pct: 100
+  updated: 2025-11-10 (archived copy)
+  cadence: hourly while it worked
+  coverage_notes: Toll roads only.
+  quality_notes: 'COUNTED by the toll system, one hour at a time; no history and no daily totals. The live page showed no table on 2026-12-21: its Kazakh version says the data
+    could not be retrieved.'
+  match_notes: Zones are place names without coordinates.
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'low now: would need regular collection, and the page is broken; the only traffic counts found in Central Asia'
+
+- id: tr_kgm_state_road_panel
+  name: Turkish state road segment panel 2015-2025, from the KGM Trafik ve Ulaşım Bilgileri books
+  publisher: Research deposit on Zenodo; source tables by the General Directorate of Highways (KGM)
+  region: Türkiye, state roads (81 provinces)
+  kind:
+  - traffic_volume
+  - observed_speed
+  landing_url: https://zenodo.org/records/24493448
+  data_url: https://zenodo.org/api/records/24493448/files/07_Supplementary_data_and_code_anonymised.zip/content
+  format: zip (csv)
+  license:
+    name: CC BY 4.0 on the derived panel
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://zenodo.org/records/24493448
+    redistribute: unclear
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Mazlum, DOI 10.5281/zenodo.24493448; KGM
+    share_alike: null
+    other_conditions: null
+    third_party: Transcribed from KGM (highways directorate) books; the deposit also holds CC BY-SA 2.0 province boundaries
+    evidence: 'Independent check 2026-12-21: KGM site timed out and no reuse terms for its books were found; the depositor cannot license them for KGM. The first reading said
+      yes: Record licence cc-by-4.0. The description says ''The KGM books are public and are not redistributed''; the terms of the books themselves were not read, kgm.gov.tr
+      does not answer from here.'
+    read_on: '2026-12-21'
+    how: 'independent check: publisher''s record or API'
+  geometry: linear_ref
+  fields: KKNO (control section, for example 010-04), DILIM_NO, UZUNLUK_KM, IL (province), SAYIM_TURU (count type), AADT total and for five classes, mean and 85th-percentile
+    speed and share above the limit for five classes, heavy share; LIM_OTO and LIM_KAMYON in the 2018-2025 sample
+  size: 'Measured: 21,869 rows; 2025 has 1,985 sections, 30,783 km, of which 30,608 km with AADT and 28,259 km with a mean car speed.'
+  populated_pct: 99.4
+  updated: '2025'
+  cadence: annual books
+  coverage_notes: 'Provincial roads are left out. The two searches disagree on motorways: one read the panel as state roads and motorways, the other says motorways are in other
+    KGM tables; not settled. Speeds on 1,749 sections and 28,259 km in 2025.'
+  quality_notes: 'COUNTED for most: by km in 2025, portable counts 18,838, permanent stations 9,421, estimated (TAHMIN) 2,054, other 295. Speeds are OBSERVED spot speeds; 2016,
+    2019 and 2023 have only half the speed sites. LIM_* is DERIVED by formula from the share of speeders, not posted: good for telling 90 from 110 roads only. By sections in
+    2025: 513 permanent, 1,236 portable, 185 estimated.'
+  match_notes: 'Hard: control section numbers without geometry. Road number and section order are given; the KGM section map is needed, or place by province, road number and
+    length.'
+  checked:
+    'on': '2026-12-21'
+    how: probed
+  priority: 'high: the only segment-level national volumes and speeds found between Greece and Korea'

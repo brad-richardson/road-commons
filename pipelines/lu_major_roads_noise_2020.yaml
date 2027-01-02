@@ -1,0 +1,50 @@
+# Luxembourg, roads with more than 3 million vehicles a year, reported for the EU noise directive (round of 2022).
+# Compared with the 85 permanent counters of 2020 within 25 m: most lines hold both directions, some (about one in five of those compared) only one, and the
+# values are 1.27 times the counts of 2020, a year of little traffic, so they seem to be of another year. On motorways each row is one carriageway (see the source's record); no field says which rows these are.
+id: lu_major_roads_noise_2020
+extensions: [excel]
+
+fetch:
+  method: file
+  files:
+    roads.gpkg: "https://download.data.public.lu/resources/environmental-noise-report-on-all-major-roads-railways-airports-and-agglomerations-df1-and-df5/20250724-134628/majorroadsource-2020-lu.gpkg"
+
+licence_evidence:                         # the record on the national portal
+  record.json: {url: "https://data.public.lu/api/1/datasets/environmental-noise-report-on-all-major-roads-railways-airports-and-agglomerations-df1-and-df5/", says: ['"cc-zero"', 'majorroadsource-2020-lu.gpkg']}
+
+read: >-
+  select * exclude geom, ST_Transform(ST_Force2D(geom::geometry), 'EPSG:3035', 'EPSG:4326') as line from ST_Read('{dir}/roads.gpkg', layer='MajorRoadSource')
+
+columns:
+  source_record_id: roadId_identifier
+  road_name: nullif(roadName_localName, '- *')
+  direction: "'unknown'"
+  length_source_m: length
+  year: "2020"
+  geometry: line
+
+extra:
+  road_code: roadNationalCode
+
+tables:
+  traffic:
+    where: annualTrafficFlow > 0
+    unit: vehicles/day
+    value: annualTrafficFlow::bigint::varchar
+    value_sql: "round(annualTrafficFlow / 365.0)::bigint::varchar"      # given as vehicles a year
+    basis: "'unknown'"                    # not said how each value was made
+    valid_range: [1, 300000]
+
+areas: {LU: }
+
+expected:                                 # the publisher's own table of the same report
+  traffic: {rows: "select 6150"}
+
+sample:
+  against: the publisher's table (xlsx) of the same report; it has no lines, so those are only read a second time from the same file
+  max_offset_m: 0.5
+  requests:
+    table: {url: "https://download.data.public.lu/resources/environmental-noise-report-on-all-major-roads-railways-airports-and-agglomerations-df1-and-df5/20240927-165307/df1-5-major-road-source.xlsx", params: {}}
+  sql: >-
+    select t.roadId_identifier, t.annualTrafficFlow::bigint::varchar, ST_Transform(ST_Force2D(g.geom::geometry), 'EPSG:3035', 'EPSG:4326')
+    from read_xlsx('{table}', sheet='MajorRoadSource', all_varchar=true, ignore_errors=true) t join ST_Read('{dir}/roads.gpkg', layer='MajorRoadSource') g using (roadId_identifier)

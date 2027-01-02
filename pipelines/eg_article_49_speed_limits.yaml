@@ -1,0 +1,83 @@
+# Egypt, speed limits of named roads by kind of vehicle: Article 49 of the executive regulations of the traffic law, as the Interior Minister's orders 1613/2008, 140/2016, 992/2017, 1437/2021 and 1695/2021 have
+# it. There is no license: Article 141 of Law 82/2002 leaves official documents such as orders out of copyright. The scans of the official gazette came from the archive manshurat.org; only facts are taken from them.
+# No lines: the name of the road, for two roads with kilometer posts. Two readers wrote the limits down; rst/orders.py explains how. The general limits of the article (in towns, on main roads) are not here.
+#
+# What holds today: 140/2016 replaced the limits of 2008 for the Cairo - Alexandria desert road, which are left out. Order 123/2023 changes Article 49 again and its text has not been found; the press names stretches
+# of Cairo - Suez and Cairo - Ismailia - Port Said. These, and Wadi El Natrun - Alamein, for which the ministry announced 120 km/h on 2026-07-30, have the flag later_order_not_read.
+id: eg_article_49_speed_limits
+geometry: none
+converter: rst.orders
+
+fetch:
+  method: file
+  files:
+    order_1613_2008.pdf: https://manshurat.org/sites/default/files/docs/pdf/015474.pdf
+    order_140_2016.pdf: https://manshurat.org/sites/default/files/docs/pdf/015476.pdf
+    order_992_2017.pdf: https://manshurat.org/sites/default/files/%D8%A5%D8%B6%D8%A7%D9%81%D8%A9%20%D8%A8%D8%B9%D8%B6%20%D8%A7%D9%84%D8%B7%D8%B1%D9%82%20%D8%A7%D9%84%D8%B5%D8%AD%D8%B1%D8%A7%D9%88%D9%8A%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%B5%D9%88%D8%B5%20%D8%B9%D9%84%D9%8A%D9%87%D8%A7%20%D9%81%D9%89%20%D8%A7%D9%84%D9%84%D8%A7%D8%A6%D8%AD%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%D8%A9%20%D9%84%D9%84%D9%85%D8%B1%D9%88%D8%B1.pdf
+    order_1437_2021.pdf: https://manshurat.org/sites/default/files/1437-2021.pdf
+    order_1695_2021.pdf: https://manshurat.org/sites/default/files/1695-2021.pdf
+
+licence_evidence:                         # the law, not a license
+  law_82_2002.html: {url: "https://www.wipo.int/wipolex/en/text/190001", says: ['Official documents, whatever their source or target language, such as laws, regulations, resolutions and decisions']}
+  archive_about.html: {url: "https://manshurat.org/node/21612", says: ['Copyright is held by the author(s) unless otherwise stated']}
+
+orders:
+  table: eg_article_49
+  of: limits
+  pdf:
+    order_1613_2008.pdf: 0513b64f1fe55759b259bfabe46f2ac53d461276721ae5ee2397c26242c309c2
+    order_140_2016.pdf: 772080a8e6f53ee2346d967e406500b4bbac647ac23481bd9b47457a96e29185
+    order_992_2017.pdf: e77affc81349306918bf74a86fc9b21a9caaf43f5c4035e41e62362212d6dc3c
+    order_1437_2021.pdf: 7920b58650bbb4f33457cd15e1a830c7b283695cb5d03b46341387e77231141b
+    order_1695_2021.pdf: 2d4bc832d16709a5494f96864fb388b59f36d5c2203ed1649eaea3c1d2ddc461
+
+read: select 1 as nothing                 # the converter puts the rows here
+
+columns:
+  source_record_id: id
+  road_name: road
+  route_id: road
+  route_from: case when printed_km is null then km_from::double end    # the Galala road names the posts of the two roads it meets, not its own
+  route_to: case when printed_km is null then km_to::double end
+  # The publisher does not say whether the limit holds for one or both directions. The text names the road and no direction.
+  direction: "'unknown'"
+  length_source_m: coalesce(printed_km::double, km_to::double - km_from::double) * 1000
+  year: left(split_part("order", '/', 2), 4)
+
+extra:
+  road_en: road_en
+  vehicles: vehicles_en
+  vehicles_original: vehicles
+  place_from: place_from
+  place_to: place_to
+  posts_of_the_roads_it_meets: case when printed_km is not null and km_from is not null then 'km ' || km_from || ' and km ' || km_to end
+  order: '"order"'
+  order_date: order_date
+  gazette: gazette
+  page: page
+  later_order: later_order
+  note: note
+
+flags:
+  geometry_missing: "true"
+  other_vehicles_only: for_cars = 'no'
+  later_order_not_read: state = 'may_be_changed'
+
+tables:
+  speed_limits:
+    where: state <> 'replaced'
+    unit: km/h
+    value: '"limit"'
+    applies_when: season
+    basis: "'unknown'"                    # set by order for this road; whether signs say the same is not known
+    valid_range: [30, 130]
+
+areas: {EG: }
+
+expected:                                 # the second reading
+  speed_limits: {rows: select count(*) from second_reading where state <> 'replaced'}
+
+sample:
+  against: the second reading of the same pages, made without seeing the first
+  max_offset_m: 0
+  sql: select id, value, null::geometry from second_reading where id in ({ids})

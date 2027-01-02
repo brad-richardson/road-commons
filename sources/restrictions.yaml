@@ -1,0 +1,234 @@
+# Limits of height, width, length and weight, and bans of trucks. Design and warnings: handback/restrictions.md. Nothing of this is published until the owner says yes; rst publish-check refuses the tables.
+- id: fi_digiroad_limits
+  name: 'Digiroad 2/2026: greatest height, width, length, weight and axle loads, bans of trucks, and the signs that say so'
+  publisher: Väylävirasto (Finnish Transport Infrastructure Agency)
+  region: Finland, state roads, streets and some private roads
+  kind:
+  - restriction
+  landing_url: https://tie.digitraffic.fi/roadnetwork/#/digiroad/2026_02/
+  data_url: https://tie.digitraffic.fi/roadnetwork/digiroad/2026_02/Maakuntajako_digiroad_R/KAINUU.zip
+  format: zipped shapefiles, one zip per region (19), the larger regions in two or three parts
+  license:
+    name: CC BY 4.0
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://www.digitraffic.fi/en/terms-of-service/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Source: Väylävirasto and Fintraffic / Digiroad 2/2026, license CC BY 4.0'
+    share_alike: 'no'
+    other_conditions: Fintraffic asks to keep the copyright notice and any disclaimer, link to the site of the original and to the licence, and describe any change. Its example
+      credit is "Source - Fintraffic / digitraffic.fi, license CC 4.0 BY"; it gives none for Digiroad, so ours is composed after it. No suggestion of endorsement
+    third_party: null
+    evidence: 'Read again on 2026-12-23: "Fintraffic’s open data is licensed under the Creative Commons 4.0 By license. It gives the right to distribute, remix, tweak, and build upon our data, even commercially, as
+      long as you credit the source for the original creation." and "If the material has beem modified, it must be accompanied with a notice describing the modification and a hyperlink to the website of the original
+      material." Fintraffic took Digiroad over and serves these files itself.'
+    read_on: '2026-12-23'
+    how: 'independent check: publisher''s page, read for fi_digiroad_nopeusrajoitus on 2026-12-21 and again on 2026-12-23'
+  geometry: line and point
+  fields: DR_SUURIN_SALLITTU_KORKEUS, _LEVEYS, _PITUUS (cm), _MASSA, _AKSELIMASSA, _TELIMASSA, DR_YHDISTELMAN_SUURIN_SALLITTU_MASSA (kg), DR_AJONEUVOKOHTAINEN_RAJOITUS (codes), DR_LIIKENNEMERKIT (TYYPPI C3, C4, C21 to C27)
+  size: see handback/restrictions.md
+  populated_pct: null
+  updated: '2026-09-14'
+  cadence: 'closed: Digiroad ended on 30 September 2026 and 2/2026 is its last release. Fintraffic has announced the next one for spring 2027, in a new data model'
+  coverage_notes: 'Register: state roads and streets, private roads in part. Signs: on state roads from the register Tievelho, on streets what the municipalities keep. The publisher says of the signs: "Tieto ei ole vielä
+    kattavaa koko Suomen osalta ja virheellisiä kohteita voi esiintyä aineistossa" (not complete for the whole of Finland, and there can be wrong ones). No list of limits is complete: do not route trucks by it alone.'
+  quality_notes: The register does not say whether a sign stands at the place, so its rows are `registered`, the signs `posted`; most limits are in both, and nobody has joined them. The manual gives no unit for the number of
+    a sign, and which way the traffic goes that a sign is for is not converted; its code is in extra.sign_side_code. Weights are real masses by the highway code (signs C24 to C27), not what the papers permit.
+  match_notes: source_record_id is the kind and the publisher's ID, which it says can change in the life of an object. route_id is the road link, as in fi_digiroad_nopeusrajoitus.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: heights and weights of a whole country, open license'
+- id: no_nvdb_height_limits
+  name: 'NVDB, object type 591 Høydebegrensning: signed and measured heights under bridges, in tunnels and under wires'
+  publisher: Statens vegvesen
+  region: Norway, mostly European, national and county roads
+  kind:
+  - restriction
+  landing_url: https://dataut.vegvesen.no/dataset/nasjonal-vegdatabank
+  data_url: https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/591
+  format: api (JSON)
+  license: &nlod
+    name: Norsk lisens for offentlige data (NLOD), version not stated by the publisher
+    spdx: LicenseRef-NLOD
+    url: https://data.norge.no/nlod/no
+    dataset_terms_url: https://dataut.vegvesen.no/dataset/nasjonal-vegdatabank
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Statens vegvesen
+    share_alike: 'no'
+    other_conditions: credit must follow the licensor wording and link to the licence; say if the information was changed; must not mislead or distort
+    third_party: null
+    evidence: 'Read again on 2026-12-23. The publisher''s page of the dataset "Nasjonal vegdatabank (NVDB)" has "Lisens: Norsk lisens for offentlige data (NLOD)", linked to https://data.norge.no/nlod/no, and names the
+      API as its download. That page allows "å kopiere og tilgjengeliggjøre" and "å benytte datasettet kommersielt", if "du navngir lisensgiver" and "du ikke bruker dataene på en måte som fremstår som villedende".'
+    read_on: '2026-12-23'
+    how: 'independent check: publisher''s page, read for no_nvdb_fartsgrense on 2026-12-21 and again on 2026-12-23'
+  geometry: line
+  fields: 'Skilta høyde (5277), Beregnet høyde (10247), H-min høyre kant, midt, venstre kant (3868, 3869, 3870), Type hinder (5270), Måledato (9489)'
+  size: see handback/restrictions.md
+  populated_pct: null
+  updated: '2026-12-22'
+  cadence: daily
+  coverage_notes: One object per separate roadway under an obstacle. Municipal and private roads are hardly in it. No list of limits is complete; do not route trucks by it alone.
+  quality_notes: 'Measured and worked-out heights lie above what the sign says and are no limits; they are in the table clearances. "Beregnet høyde" is "minste målte høyde minus sikkerhetsmargin, avrundet ned til
+    nærmeste desimeter". An object without any height is kept there too, as a place with an obstacle and no known height.'
+  match_notes: source_record_id is the id of the NVDB object and which of its heights the row has.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: signed heights of the main roads, renewed daily'
+- id: no_nvdb_limit_signs
+  name: 'NVDB, object type 96 Skiltplate: signs with a greatest width, height, length, weight or axle load, and bans of trucks'
+  publisher: Statens vegvesen
+  region: Norway, mostly European, national and county roads
+  kind:
+  - restriction
+  landing_url: https://dataut.vegvesen.no/dataset/trafikkskilt
+  data_url: https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/96
+  format: api (JSON)
+  license:
+    <<: *nlod
+    dataset_terms_url: https://dataut.vegvesen.no/dataset/trafikkskilt
+    evidence: 'Read on 2026-12-23. The publisher''s page of the dataset "Trafikkskilt" has "Lisens: Norsk lisens for offentlige data (NLOD)", linked to https://data.norge.no/nlod/no, names the API as its download and
+      the object type 96 Skiltplate as its documentation. The license page allows "å kopiere og tilgjengeliggjøre" and "å benytte datasettet kommersielt", if "du navngir lisensgiver".'
+  geometry: point
+  fields: 'Skiltnummer (5530), Tekst (1910), Ansiktsside (1894), Plasseringskode (5128); post (type 95) and the other plates on it'
+  size: see handback/restrictions.md
+  populated_pct: null
+  updated: '2026-12-22'
+  cadence: daily
+  coverage_notes: Signs on European, national and county roads; few on municipal ones. No list of limits is complete; do not route trucks by it alone.
+  quality_notes: The number is read from a free text, and only where the text has one number and nothing else but height, max, metres or tonnes. A sign often stands well before the place. Which additional plate belongs to
+    which sign of a post is not recorded.
+  match_notes: source_record_id is the id of the NVDB object. A height can be here and in no_nvdb_height_limits.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: the only open signs of the country'
+- id: nl_ndw_limit_signs
+  name: 'Verkeersborden, actueel beeld: signs with a greatest length, width, height, axle load or weight (C17 to C21), and bans of trucks (C7, C7b)'
+  publisher: Nationaal Dataportaal Wegverkeer (NDW)
+  region: Netherlands
+  kind:
+  - restriction
+  landing_url: https://docs.ndw.nu/producten/verkeersborden/
+  data_url: https://opendata.ndw.nu/verkeersborden_actueel_beeld.csv.gz
+  format: CSV, gzip, 246 MB; the same signs as GeoJSON
+  license:
+    name: CC0 1.0
+    spdx: CC0-1.0
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    dataset_terms_url: https://docs.ndw.nu/algemeen/data-gebruiksvoorwaarden/
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: NDW (appreciated, not required)
+    share_alike: 'no'
+    other_conditions: null
+    third_party: NDW says it is not necessarily the owner of the underlying source data
+    evidence: 'Read again on 2026-12-23: "Tenzij bij een specifieke dataset, API of ander dataproduct uitdrukkelijk anders is vermeld, wordt de door NDW als open data beschikbaar gestelde informatie aangeboden onder de
+      Creative Commons Zero (CC0 1.0) licentie", to be used "zowel voor commerciële als niet-commerciële doeleinden. Bronvermelding is niet verplicht". The page of the signs says "Deze data wordt als open data beschikbaar
+      gesteld" and names no other terms.'
+    read_on: '2026-12-23'
+    how: 'independent check: publisher''s page, read on 2026-12-21, 2026-12-22 and 2026-12-23'
+  geometry: point
+  fields: rvvCode, blackCode (the number), zoneCode, textSigns (plates), bearing, drivingDirection, roadSectionId, firstSeenOn, lastSeenOn, imageUrl
+  size: see handback/restrictions-results-2.md
+  populated_pct: null
+  updated: '2026-12-05'
+  cadence: monthly
+  coverage_notes: 'Collected from 2020 to early 2023 for the ministry by cars that drive around; since then changed only where a road authority does it. No list of limits is complete; do not route
+    trucks by it alone.'
+  quality_notes: Two of three signs were last seen in 2022 or before. Some numbers lack their decimal point (a height of 19 m, drawn as 1,9 in the publisher's own picture), and one that
+    looks likely is drawn as a tenth (an axle load of 15 t, drawn as 1,5; handback/restrictions-results-2.md). Axle loads of 12 to 15 t are mostly real all the same, as 8 of 8 that could be read in pictures were (handback/truck-limits-3.md). The type that the publisher gives to a plate under a sign is not always right.
+  match_notes: source_record_id is the publisher's id of the sign; route_id is the section of the national road network, as in nl_wkd_maximumsnelheden. The WKD tables of height, length and load limits are another product.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'high: the signs of a whole country, CC0'
+- id: be_vl_limit_signs
+  name: 'Verkeersborden.Vlaanderen: signs with a greatest weight, length, width or height (C21, C25, C27, C29), and bans of goods vehicles (C23)'
+  publisher: Agentschap Wegen en Verkeer (AWV)
+  region: Flanders, regional and municipal roads
+  kind:
+  - restriction
+  landing_url: https://metadata.vlaanderen.be/srv/dut/catalog.search#/metadata/d50048a3-3119-4b20-8e7a-a058dde2ca4d
+  data_url: https://opendata.apps.mow.vlaanderen.be/opendata-geoserver/awv/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=awv:Verkeersborden.Vlaanderen_Borden
+  format: WFS (CSV, JSON, shapefile), 50,000 rows a page
+  license:
+    name: Modellicentie voor gratis hergebruik v1.0 (Flanders)
+    spdx: LicenseRef-Modellicentie-Gratis-Hergebruik-1.0
+    url: https://data.vlaanderen.be/id/licentie/modellicentie-gratis-hergebruik/v1.0
+    dataset_terms_url: https://metadata.vlaanderen.be/srv/api/records/d50048a3-3119-4b20-8e7a-a058dde2ca4d/formatters/xml
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Bron: MOW - AWV'
+    share_alike: 'no'
+    other_conditions: The record also links the agency's own terms (https://wegenenverkeer.be/gebruiksrecht), read on 2026-12-22 for be_vlg_telposten, which allow the same and ask to name the agency and the date of the last
+      update. It says that other types of use need contact with the owner; the licence allows any re-use, so nothing is left for that
+    third_party: null
+    evidence: 'The publisher''s record of this data set, saved on 2026-12-22 and read again on 2026-12-23, links the licence and prescribes "Bronvermeldingsvoorschrift: ''Bron: MOW - AWV''". The licence, as saved on
+      2026-12-22 for be_vlg_afgeleide_snelheidsregimes: "Elk commercieel of niet-commercieel hergebruik voor onbepaalde duur is toegelaten [...]. Als enige gebruiksvoorwaarde geldt een bronvermeldingsplicht."'
+    read_on: '2026-12-23'
+    how: 'independent check: the publisher''s record, from the copy of 2026-12-22, as its hosts were not asked on 2026-12-23 after another server of the region had answered 403'
+  geometry: point
+  fields: bordcode, parameters (the text on the sign), id_aanzicht (the view), hoek, ident8, beheerder, datum_laatste_controle_op_terrein
+  size: see handback/restrictions-results-2.md
+  populated_pct: null
+  updated: '2026-12-22'
+  cadence: live
+  coverage_notes: 'The publisher names towns that keep their signs elsewhere and are missing: Leuven, Hasselt, Sint-Niklaas, Genk and some municipalities. Leuven and Hasselt have rows all the same. Signs that begin or end a zone
+    are left out. No list of limits is complete; do not route trucks by it alone.'
+  quality_notes: Of the signs 38% were last checked or changed in 2017 or before. The text of a sign is free, and a number is read only where it can be read in one way. To which sign of a post a plate belongs is not recorded.
+  match_notes: source_record_id is the publisher's UUID of the sign; two that come twice have the number of the view behind it.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'high: the signs of nearly a whole region, open licence'
+- id: fr_dialog_limits
+  name: 'DiaLog, base de données nationale de la réglementation de circulation: limits of weight, height, length and width'
+  publisher: Ministère chargé des transports (DGITM), DiaLog
+  region: France, the authorities that take part
+  kind:
+  - restriction
+  landing_url: https://transport.data.gouv.fr/datasets/base-de-donnees-nationale-de-la-reglementation-de-circulation
+  data_url: https://dialog.beta.gouv.fr/api/regulations/datex
+  format: DATEX II (XML)
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://transport.data.gouv.fr/api/datasets/64947a4af5faf2f1f9eee299
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'DiaLog (DGITM), base de données nationale de la réglementation de circulation, mise à jour du 22/12/2026. Tracés des routes : IGN, BD TOPO®, Licence Ouverte 2.0, édition non indiquée.'
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: The orders come from the authorities. Most road lines are those of the BD TOPO of IGN, itself under Licence Ouverte 2.0, which asks for a credit. Measured 2026-12-23 against the edition of 2026-09-15, 78% of the points of the sampled lines are within 3 cm of IGN's.
+    evidence: 'Read again on 2026-12-23. Record on transport.data.gouv.fr, the national access point: "licence":"lov2", with this feed as its resource. DiaLog''s legal notice: "Sauf mention contraire, tous les contenus de ce
+      site sont sous licence etalab-2.0".'
+    read_on: '2026-12-23'
+    how: read for fr_dialog_limitations on 2026-12-22, and again on 2026-12-23 from the record and DiaLog's own legal notice
+  geometry: line
+  fields: 'order, authority, place, direction, period; grossVehicleWeight, vehicleHeight, vehicleLength, vehicleWidth; vehicles that are exempt'
+  size: see handback/restrictions-results-2.md
+  populated_pct: null
+  updated: '2026-12-22'
+  cadence: daily
+  coverage_notes: An authority is in it only if it enters its orders, and few give all their roads. No list of limits is complete; do not route trucks by it alone.
+  quality_notes: From orders, not from signs; DiaLog says its data have no legal force, only the order counts. The feed writes "lessThanOrEqualTo" beside each size, though the larger vehicles are banned; DiaLog's own form and code say so. 284 rows of towns near Paris, 122 km, have the street and the town but no line (geometry_missing), because the feed's lines there are OpenStreetMap's, whose license is another one. Two orders of the Melun authority (3.5 t in Vaux-le-Pénil, 7.5 t in Maincy) are left out for the same reason, because they name no street.
+  match_notes: source_record_id is the order's UUID, the number of the rule and of the place in it, and the kind; the numbers can shift when an order is changed. The same scheme as in fr_dialog_limitations.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: official orders with permitted weights, daily, growing'

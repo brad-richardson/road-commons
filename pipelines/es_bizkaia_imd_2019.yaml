@@ -1,0 +1,60 @@
+# Bizkaia, daily traffic on the roads of the province, 2019, from the layer of road axes behind its noise maps. The publisher does not say whether a volume was
+# counted or worked out, so the basis is unknown. V_Media_*: speeds used for the noise map, not limits.
+# No description of the fields was found. IMD_2S looks like the volume of a stretch in both directions (2 sentidos?), imd like the volume on the line itself. We go by their ratio:
+# 1, the line is taken for the whole road; 1/2, for one of two carriageways, whose other one is a line of its own with the same volume (`volume_of_the_line` is then half of the value). Any other ratio (766 lines, 125 km) is mostly a ramp with the volume of the road it
+# belongs to: left out. 349 lines have no IMD_2S. A ramp whose own volume stands in both fields can't be told from a road.
+id: es_bizkaia_imd_2019
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    axes: {url: "https://geo.bizkaia.eus/arcgisserverinspire/rest/services/Garraioa_Transporte/RuidoCarreteras/MapServer/9"}
+  files:
+    second.zip: https://opengis.bizkaia.eus/Transporte/Foru_Errepideen_Zarata_Mapa__Mapa_Ruido_Carreteras_Forales/ForuErrepideenZarataMapa__MapaRuidoCarreterasForales_GPKG.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  feed.xml: {url: "https://opengis.bizkaia.eus/ATOM_BFA-DFB.Not-INSPIRE.xml", says: ['Noise maps of regional roads of Biscay', 'CC BY 4.0', '©Bizkaiko Foru Aldundia']}
+  metadata.xml: {url: "https://opengis.bizkaia.eus/Transporte/Foru_Errepideen_Zarata_Mapa__Mapa_Ruido_Carreteras_Forales/MD_INSPIRE_ES.BFA-DFB.MEAMB.MapasRuidoCarreterasForales.1.xml", says: ['CC BY 4.0', 'Sin limitaciones al acceso', 'Mapas de ruido de las carreteras forales de Bizkaia']}
+
+read: >-
+  select unnest(p), ST_GeomFromGeoJSON(g) as line from (select f.properties as p, f.geometry as g
+  from (select unnest(features) as f from read_json('{dir}/axes.*.json.gz', maximum_object_size=100000000)))
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_ref: CodCarre
+  route_id: nullif(trim(CODESTA), '')     # count station
+  # The publisher does not say whether this is one or both directions. IMD_2S may stand for "2 sentidos", but no description of the fields was found.
+  direction: "'unknown'"
+  year: nullif(ANIO, 0)::int::varchar
+  geometry: line
+
+extra:
+  volume_of_the_line: imd::int            # the publisher's field imd
+  municipality_code: EUSTAT
+
+tables:
+  traffic:
+    where: IMD_2S::int > 0 and (abs(imd::int - IMD_2S::int) <= 1 or abs(2 * imd::int - IMD_2S::int) <= 2)
+    unit: vehicles/day
+    value: IMD_2S::int::varchar
+    basis: "'unknown'"
+    valid_range: [1, 200000]
+    flags:
+      year_missing: ANIO::int = 0
+
+areas: {ES-BI: }
+
+expected:                                 # the same rule in the other copy, the GeoPackage of the publisher's download feed
+  traffic:
+    rows: >-
+      select count(*) from ST_Read('/vsizip/{dir}/second.zip/ForuErrepideenZarataMapa_MapaRuidoCarreterasForales.gpkg', layer = 'ErrepideArdatzak_EjesCarreteras')
+      where IMD_2S > 0 and (imd = IMD_2S or abs(imd - IMD_2S) = 1 or abs(2 * imd - IMD_2S) <= 2)
+
+sample:
+  against: the GeoPackage of the publisher's download feed
+  max_offset_m: 0.05
+  sql: >-
+    select OBJECTID::varchar, IMD_2S::int::varchar, ST_Transform(Shape, 'EPSG:25830', 'EPSG:4326')
+    from ST_Read('/vsizip/{dir}/second.zip/ForuErrepideenZarataMapa_MapaRuidoCarreterasForales.gpkg', layer = 'ErrepideArdatzak_EjesCarreteras') where OBJECTID::varchar in ({ids})

@@ -1,0 +1,51 @@
+# Sicily, roads that link places (motorways, state and provincial roads, the more important municipal ones): the width in three classes, from the centre lines of the regional map 1:10,000. A class is not a width, so it goes to `extra`.
+# The edition is of 2012-2013, but the survey behind it is of 2003 on 97% of the km (ANNORILEV): that is the year here.
+# The road edges of the same map (codes A001 and A002) could be laid on 19,760 km of the centre lines, with the same code on both sides. They are left out: A001 is "asfaltata ed ordinaria", not just paved, and the use of A002, not paved, goes
+# by map sheet: 0 to 2% of the km in most sheets, 58 to 78% in sheets 624, 636 and 642. So it is a habit of the makers and not a fact of the road.
+# The same edges are a test of the width: between them lie 9.0, 6.9 and 5.0 m in the median of the three classes.
+# Both carriageways of a divided road have a line. Left out: 21 lines out of use, and 5 of under a millimetre.
+id: it_sicilia_ctr_arco_viario
+
+fetch:
+  method: file
+  files:
+    comunicazioni.zip: https://www.sitr.regione.sicilia.it/wp-content/uploads/CTR_ATA_2012_2013_A_Comunicazioni.zip
+
+licence_evidence:                         # the page that has the file
+  page.html: {url: "https://www.sitr.regione.sicilia.it/download/download-carta-tecnica-regionale-10000/ata1213-shape/", says: ['Licenza Pubblica Creative Commons Attribuzione 4.0 Internazionale', 'CTR ATA 2013 formato shapefile']}
+
+read: select * exclude (geom), ST_Force2D(geom) as line from st_read('/vsizip/{dir}/comunicazioni.zip/CTR_A_Comunicazioni_3_L.shp') where STATO <> '032' and ST_Length(geom) > 0.001
+
+columns:
+  source_record_id: FOGLIO || '-' || IDENT                 # map sheet, number in the sheet
+  road_name: nullif(trim(TOPONIMO), '')
+  direction: "'unknown'"
+  road_type: "case when STATO = '033' then 'unbuilt' when SEDE = '062' then 'ramp' end"
+  functional_class: "case when TIPOSTRADA = '301' then 'motorway' end"        # the others are classes by owner
+  functional_class_original: "case TIPOSTRADA when '301' then 'Autostrada, superstrada e assimilate' when '302' then 'Strada statale' when '303' then 'Strada provinciale' when '304' then 'Strada comunale' end"
+  year: ANNORILEV::varchar
+  geometry: ST_Transform(line, 'EPSG:25833', 'EPSG:4326')
+
+tables:
+  road_attributes:
+    also: [width_class]                   # no other value, and rows without one of `attributes` or these are left out
+    attributes: {}
+    extra:
+      width_class: "case CLASSLARGH when '313' then '3.5 to 6 m' when '312' then '6 to 8 m' when '311' then 'over 8 m' end"
+      width_from_m: "case CLASSLARGH when '313' then 3.5 when '312' then 6 when '311' then 8 end"
+      width_to_m: "case CLASSLARGH when '313' then 6 when '312' then 8 end"
+      structure: "case SEDE when '063' then 'bridge' when '054' then 'tunnel' when '064' then 'dam' end"
+      in_town: "case TRATTO when '331' then true when '332' then false end"
+
+areas: {IT-82: }
+
+expected:                                 # rows of the file in use or being built, counted by its table alone
+  road_attributes: {rows: "select count(*) from st_read('/vsizip/{dir}/comunicazioni.zip/CTR_A_Comunicazioni_3_L.dbf') where STATO in ('031', '033') and concat(FOGLIO, IDENT) not in ('61806098', '622120102', '622120142', '622120164', '62812050')"}
+
+sample:
+  against: the region's live map service, asked by sheet and number
+  max_offset_m: 0.05
+  requests:
+    lines: {key: "chr(39) || source_record_id || chr(39)", url: "https://map.sitr.regione.sicilia.it/gis/rest/services/ctr_10000/ctr_2013_dbtrs/MapServer/10/query", params: {where: "FOGLIO||'-'||CAST(IDENT AS VARCHAR(9)) in ({ids})", outFields: "FOGLIO,IDENT,CLASSLARGH", outSR: 4326, f: geojson}}
+  sql: >-
+    select (p->>'FOGLIO') || '-' || (p->>'IDENT'), 'width_class=' || case p->>'CLASSLARGH' when '313' then '3.5 to 6 m' when '312' then '6 to 8 m' when '311' then 'over 8 m' end, ST_GeomFromGeoJSON(g) from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

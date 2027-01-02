@@ -1,0 +1,138 @@
+# New Zealand: the zones of the National Speed Limit Register (NSLR), laid over the roads of the AMDS Network Model. Both are published by the
+# NZ Transport Agency Waka Kotahi under CC BY 4.0. PREPARED: tried on made-up zones only, because the register is emptied and filled again (see `zones`).
+# How zones work: the description of the NSLR item. How they are laid over the roads: rst/zones.py. OBJECTIDs change with every filling.
+id: nz_nslr_speed_limit_zones
+converter: rst.zones
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services.arcgis.com/CXBb7LAjgIIdcsPt/ArcGIS/rest/services/AMDS_NetworkModel_PROD/FeatureServer/1
+      where: "status = 1 AND modeVehicle = 1"            # current, and open to all vehicles
+      columns: "OBJECTID, amdsIDNetworkModel, modelAssetType, oneway, surfaceType, isLengthCounted, assetOwnerOrganisation, dataManagingOrganisation, modeVehicleHeavy, last_edited_date"
+    names: {url: "https://services.arcgis.com/CXBb7LAjgIIdcsPt/ArcGIS/rest/services/AMDS_NetworkModel_PROD/FeatureServer/11", columns: "OBJECTID, amdsIDRouteName, routeGroup, routeNumber1, routeAlpha1, routeNameFull, localityName, status"}
+    named: {url: "https://services.arcgis.com/CXBb7LAjgIIdcsPt/ArcGIS/rest/services/AMDS_NetworkModel_PROD/FeatureServer/13"}
+    urban: {url: "https://services.arcgis.com/CXBb7LAjgIIdcsPt/ArcGIS/rest/services/AMDS_NetworkModel_PROD/FeatureServer/12", columns: "OBJECTID, amdsIDNetworkModel, isFullLength, startMeasure, endMeasure, urbanRural, effectiveTo, status"}
+    # 102,423 records with history on 2026-12-21. On 2026-12-22 the filling stopped at 93,438 with no road authority missing, but with holes:
+    # Southland's general limit of 100 ended there on 2026-01-19 with no successor. A register that keeps its history should not shrink.
+    zones:
+      url: https://services.arcgis.com/CXBb7LAjgIIdcsPt/ArcGIS/rest/services/SpeedLimitZoneFull__View/FeatureServer/0
+      at_least: 102000
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  register.json: {url: "https://www.arcgis.com/sharing/rest/content/items/aa376f1f2f3643bdac4d18855229239c?f=json", says: ['Creative Commons Attribution 4.0 International']}
+  roads.json: {url: "https://www.arcgis.com/sharing/rest/content/items/f955c118272b462e9ce757405890b87f?f=json", says: ['Creative Commons Attribution 4.0 International']}
+
+read: select 1                            # the converter reads the pages
+
+overlay:
+  crs: EPSG:2193                          # NZGD2000 / New Zealand Transverse Mercator, in which the zones are drawn
+  near_m: 10
+  roads: >-
+    select f->'properties'->>'amdsIDNetworkModel' road, ST_GeomFromGeoJSON(f->'geometry') line from (select unnest(features) f
+    from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where json_type(f->'geometry') = 'OBJECT'
+  zones: >-
+    select p.speedLimitZoneGeometryCertId zone, concat_ws(' or ', p.speedLimitZoneValue, nullif(trim(p.speedLimitZoneVariableSpeed), '')) as value, area from (
+    select from_json(f->'properties', '{"speedLimitZoneGeometryCertId":"VARCHAR","speedLimitZoneValue":"VARCHAR","speedLimitZoneVariableSpeed":"VARCHAR","whenEffective":"BIGINT","whenIneffective":"BIGINT"}') p,
+    ST_MakeValid(ST_GeomFromGeoJSON(f->'geometry')) area, epoch_ms((select retrieved_at from read_json('{dir}/state.json', columns={retrieved_at: 'TIMESTAMP'}))) as today
+    from (select unnest(features) f from read_json('{dir}/zones.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where json_type(f->'geometry') = 'OBJECT')
+    where p.whenEffective <= today and coalesce(p.whenIneffective > today, true)
+  # A variable zone gives two rows: the ordinary limit, and the one that applies at times. New Zealand's midnight is 11 or 12 o'clock UTC of the day before.
+  select: >-
+    with z as (select unnest(from_json(f->'properties', '{"speedLimitZoneGeometryCertId":"VARCHAR","speedLimitZoneId":"VARCHAR","rcaZoneReferenceName":"VARCHAR","legalReference":"VARCHAR","speedCategoryName":"VARCHAR",
+      "speedLimitZoneValue":"VARCHAR","speedLimitZoneVariableSpeed":"VARCHAR","speedLimitZoneReasonName":"VARCHAR","speedLimitZoneStructureTypeName":"VARCHAR","speedLimitZoneSeasonalRecur":"INTEGER",
+      "speedLimitZoneStartDate":"BIGINT","speedLimitZoneEndDate":"BIGINT","speedLimitZoneVarPrdDesc":"VARCHAR","speedLimitZoneName":"VARCHAR"}'))
+      from (select unnest(features) f from read_json('{dir}/zones.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+    dated as (select *, (epoch_ms(case when speedLimitZoneStartDate > -2177000000000 then speedLimitZoneStartDate end) + interval 13 hour)::date first_day,
+      (epoch_ms(speedLimitZoneEndDate) + interval 13 hour)::date last_day, nullif(trim(speedLimitZoneVariableSpeed), '') variable from z),
+    limits as (select *, unnest(list_filter([{'v': speedLimitZoneValue, 'at_times': false}, {'v': replace(replace(variable, ' km/h', ''), ', ', ' / '), 'at_times': true}], lambda x: x.v is not null), recursive := true) from dated),
+    r as (select unnest(from_json(f->'properties', '{"amdsIDNetworkModel":"VARCHAR","modelAssetType":"INTEGER","oneway":"INTEGER","surfaceType":"INTEGER","isLengthCounted":"INTEGER"}'))
+      from (select unnest(features) f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+    named as (select f->'properties'->>'amdsIDNetworkModel' id, f->'properties'->>'amdsIDRouteName' name_id, (f->'properties'->>'isPrimary')::int first_name
+      from (select unnest(features) f from read_json('{dir}/named.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+    names as (select f->'properties'->>'amdsIDRouteName' name_id, f->'properties'->>'routeNameFull' name, case when f->'properties'->>'routeGroup' = '1' then f->'properties'->>'routeNumber1' end highway
+      from (select unnest(features) f from read_json('{dir}/names.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+    n as (select id, arg_max(name, (coalesce(first_name, 0), name)) filter (highway is null) name, min(highway) highway from named join names using (name_id) group by id),
+    u as (select f->'properties'->>'amdsIDNetworkModel' id, min(f->'properties'->>'urbanRural') urban from (select unnest(features) f
+      from read_json('{dir}/urban.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where f->'properties'->>'status' = '1' group by 1 having count(distinct f->'properties'->>'urbanRural') = 1)
+    select p.*, l.*, r.*, n.name, n.highway, u.urban, row_number() over (partition by p.road, p.zone, l.at_times order by p.line_part, p.from_m, ST_AsWKB(p.line)) piece
+    from zone_pieces p join limits l on l.speedLimitZoneGeometryCertId = p.zone join r on r.amdsIDNetworkModel = p.road left join n on n.id = p.road left join u on u.id = p.road
+
+columns:
+  source_record_id: "concat_ws(':', trim(road, '{}'), zone, piece, case when at_times then 'variable' end)"
+  road_name: name
+  road_ref: "'SH ' || highway"
+  route_id: trim(road, '{}')              # amdsIDNetworkModel
+  route_from: round(from_m, 2)            # metres along the road's line; empty for some roads that run back into themselves
+  route_to: round(to_m, 2)
+  direction: "case when oneway = 1 then 'one_way' else 'both' end"
+  road_type: "case oneway when 1 then 'one_way' when 2 then 'two_way' end"
+  geometry: line
+
+flags:
+  cut_at_zone_border: not whole           # the zone does not hold the whole road
+  along_zone_border: along_border         # most of it within 10 m of a zone with another limit
+  zone_of_a_structure: speedLimitZoneStructureTypeName is not null
+
+extra:
+  zone: speedLimitZoneName
+  reason: speedLimitZoneReasonName
+  category: speedCategoryName
+  structure: speedLimitZoneStructureTypeName
+  road_authority: rcaZoneReferenceName
+  legal_reference: legalReference
+  valid_from: first_day
+  urban_or_rural: "case urban when '1' then 'urban' when '2' then 'rural' end"
+  surface: "case surfaceType when 1 then 'sealed' when 2 then 'metalled' when 3 then 'unsurfaced' end"
+  pathway: case when modelAssetType = 3 then true end
+  counted_in_road_length: isLengthCounted = 1
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: v
+    value_sql: "case when v not like '%/%' then v end"
+    # The register holds the legal limits, set by bylaw or by an entry in it, and "posted" is in our tables a limit set by a sign, an order or a register (rst/release_fields.md).
+    # The two reasons are the register's own words. "Default Area" is the general 100, "Urban Traffic Area" with 50 the general limit in towns; every other zone is a limit set by a road authority, legal
+    # but not always what the sign says ("errors as a result of having to migrate the legal speed limits as per the bylaw rather than what is signed").
+    basis: "case when not at_times and (speedLimitZoneReasonName = 'Default Area' and v = '100' or speedLimitZoneReasonName = 'Urban Traffic Area' and v = '50') then 'statutory_default' else 'posted' end"
+    valid_range: [5, 110]
+    applies_when: >-
+      case when at_times then coalesce(nullif(regexp_replace(trim(speedLimitZoneVarPrdDesc), '\s+', ' ', 'g'), ''), 'variable limit; times not given')
+      when speedCategoryName = 'Seasonal' then concat_ws(' ', 'season', first_day, 'to', last_day, case when speedLimitZoneSeasonalRecur = 1 then 'and every year' end)
+      when speedCategoryName = 'Temporary' then concat_ws(' ', 'temporary limit from', first_day, 'to ' || last_day) end
+    other_limits: true
+    flags:
+      several_limits: coalesce(v like '%/%', false)      # a variable limit with several values
+
+areas: {NZ: }
+
+expected:                                 # set after the first run, from a count that does not use rst/zones.py
+  speed_limits: {rows: select 0}
+
+sample:                                   # the live road cut with the live zone in one go, without rst/zones.py; the part nearest to the converted line
+  against: the live register and road network
+  where: "source_record_id not like '%variable'"
+  max_offset_m: 0.1
+  by_shape: true
+  requests:
+    live_zones:
+      key: "chr(39) || split_part(source_record_id, ':', 2) || chr(39)"
+      url: https://services.arcgis.com/CXBb7LAjgIIdcsPt/ArcGIS/rest/services/SpeedLimitZoneFull__View/FeatureServer/0/query
+      params: {where: "speedLimitZoneGeometryCertId in ({ids})", outFields: "speedLimitZoneGeometryCertId,speedLimitZoneValue", outSR: 2193, f: geojson}
+    live_roads:
+      key: "chr(39) || '{' || route_id || '}' || chr(39)"
+      url: https://services.arcgis.com/CXBb7LAjgIIdcsPt/ArcGIS/rest/services/AMDS_NetworkModel_PROD/FeatureServer/1/query
+      params: {where: "amdsIDNetworkModel in ({ids})", outFields: amdsIDNetworkModel, outSR: 2193, f: geojson}
+  sql: >-
+    with z as (select f->'properties'->>'speedLimitZoneGeometryCertId' zone, f->'properties'->>'speedLimitZoneValue' v, ST_MakeValid(ST_GeomFromGeoJSON(f->'geometry')) area
+      from (select unnest(features) f from read_json('{live_zones}', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+    r as (select trim(f->'properties'->>'amdsIDNetworkModel', '{}') road, ST_GeomFromGeoJSON(f->'geometry') line
+      from (select unnest(features) f from read_json('{live_roads}', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+    cut as (select m.id, z.v, m.geometry mine, unnest(ST_Dump(ST_LineMerge(ST_CollectionExtract(ST_Intersection(r.line, z.area), 2)))).geom part
+      from mine m join z on z.zone = split_part(m.id, ':', 2) join r on r.road = m.route_id)
+    select id, v, ST_Transform(part, 'EPSG:2193', 'EPSG:4326') from cut
+    qualify row_number() over (partition by id order by ST_Distance(ST_Centroid(part), ST_Centroid(ST_Transform(mine, 'EPSG:4326', 'EPSG:2193')))) = 1

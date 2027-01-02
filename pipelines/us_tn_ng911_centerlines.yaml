@@ -1,0 +1,82 @@
+# Tennessee NG911 road centerlines: the 911 districts' own lines, gathered by the state. Field definitions: "GIS Data Standards for NG9-1-1"
+# v7.3.5 of the Tennessee Emergency Communications Board, where SPDLIMIT is "The posted speed limit for the centerline segment."
+id: us_tn_ng911_centerlines
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services1.arcgis.com/YuVBSS7Y1of2Qud1/arcgis/rest/services/Tennessee_NG911_Road_Centerlines/FeatureServer/1
+      columns: OIRID,SEGID,LABEL,CFCC,CITY_L,CITY_R,COUNTY_L,COUNTY_R,SPDLIMIT,ONEWAY,LANES,GEOSRCE,GEODATE,ATTSRCE,ATTDATE,STATUS
+  files:                                  # the same data as a file geodatabase, for the comparison
+    TN_NG911.zip: https://tnmap.tn.gov/NG911/TN_NG911.zip
+
+licence_evidence:
+  how_to_page.json: {url: "https://www.arcgis.com/sharing/rest/content/items/98c9d6e3333f4f05a68dba3a47b501ff/data?f=json", says: ['There are no restrictions on the data use. The data is in the public domain.']}
+  ng911_page.json: {url: "https://www.arcgis.com/sharing/rest/content/items/9129b071e18944f49a0f57d5c15871ba/data?f=json", says: ['1fc31033fdc446a5b10e7c48f3739a46']}
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/1fc31033fdc446a5b10e7c48f3739a46?f=json", says: ['makes no representation or warranty as to the accuracy', 'geodata.tn.gov/pages/9129b071e18944f49a0f57d5c15871ba']}
+
+# Many districts filled the field in with one value. `one_value` marks the most common limit of a county, or of a road class in a county
+# (20 km or more), when it stands on at least 90% of the km that have a limit. Rows are never dropped for it.
+# Left out: 86 lines from "GDT Resource" (Geographic Data Technology, now TomTom) and a few drawn from Google or Esri pictures.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, OIRID VARCHAR, SEGID VARCHAR, LABEL VARCHAR, CFCC VARCHAR, CITY_L VARCHAR,
+  CITY_R VARCHAR, COUNTY_L VARCHAR, COUNTY_R VARCHAR, SPDLIMIT DOUBLE, ONEWAY VARCHAR, LANES INT, GEOSRCE VARCHAR, GEODATE BIGINT, ATTSRCE VARCHAR,
+  ATTDATE BIGINT, STATUS INT))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, upper(coalesce(nullif(trim(COUNTY_L), ''), nullif(trim(COUNTY_R), ''))) as county_name, nullif(trim(CFCC), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where SPDLIMIT > 0
+  and not regexp_matches(coalesce(GEOSRCE, '') || ' ' || coalesce(ATTSRCE, ''), 'GDT|TA Resource|google|esri', 'i')),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, SPDLIMIT) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, SPDLIMIT) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(trim(LABEL), '')
+  direction: "case trim(ONEWAY) when 'B' then 'both' when 'FT' then 'forward' when 'F' then 'forward' when 'TF' then 'backward' when 'T' then 'backward' else 'unknown' end"
+  road_type: "case when trim(ONEWAY) in ('FT', 'F', 'TF', 'T') then 'one_way' when trim(ONEWAY) = 'B' then 'two_way' end"
+  functional_class_original: class          # outdated census class (CFCC), chosen by each district
+  geometry: line
+
+extra:
+  state_id: nullif(trim(OIRID), '')
+  lanes: nullif(LANES, 0)
+  one_way_code: nullif(trim(ONEWAY), '')
+  attribute_source: nullif(trim(ATTSRCE), '')
+  attribute_date: case when ATTDATE > 0 then strftime(epoch_ms(ATTDATE), '%Y-%m-%d') end
+
+flags:
+  suspected_class_default: one_value
+  # Counties where at least 20 km could be compared with HPMS 2025 and less than 60% of it has the same limit (measured 2026-12-22).
+  differs_from_hpms: >-
+    county_name in ('BEDFORD', 'BLOUNT', 'BRADLEY', 'CAMPBELL', 'CUMBERLAND', 'DAVIDSON', 'DICKSON', 'GILES', 'GREENE', 'HAMILTON', 'HARDIN', 'HAYWOOD', 'HICKMAN',
+    'JEFFERSON', 'KNOX', 'LAWRENCE', 'LOUDON', 'MARSHALL', 'MAURY', 'MCNAIRY', 'MONTGOMERY', 'ROBERTSON', 'SEVIER', 'SULLIVAN', 'WEAKLEY', 'WILSON')
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: SPDLIMIT::varchar
+    basis: "'posted'"                     # the state's definition; see one_value for where it cannot be a sign
+    valid_range: [5, 85]
+
+areas: {US-TN: }
+
+expected:                                 # the state's own geodatabase, 3 December 2026, counted with GDAL, without the 108 lines left out
+  speed_limits: {rows: select 374811}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services1.arcgis.com/YuVBSS7Y1of2Qud1/arcgis/rest/services/Tennessee_NG911_Road_Centerlines/FeatureServer/1/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPDLIMIT", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SPDLIMIT::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SPDLIMIT DOUBLE))[]'}))

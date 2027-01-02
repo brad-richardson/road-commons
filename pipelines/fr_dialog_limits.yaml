@@ -1,0 +1,76 @@
+# France, limits of weight, height, length and width in the orders ("arrêtés") that road authorities enter in DiaLog, the state's register of traffic orders, on 22 December 2026. The file is the ministry's own open feed (DATEX II),
+# the same as for fr_dialog_limitations. Only authorities that take part are in it. DiaLog says that only the order itself is binding, and nothing here says whether a sign stands at the place.
+id: fr_dialog_limits
+
+fetch:
+  method: file
+  files:
+    dialog.xml: https://dialog.beta.gouv.fr/api/regulations/datex
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://transport.data.gouv.fr/api/datasets/64947a4af5faf2f1f9eee299", says: ['"licence":"lov2"', 'https://dialog.beta.gouv.fr/api/regulations/datex']}
+  legal_notice.html: {url: "https://dialog.beta.gouv.fr/mentions-legales", says: ['Sauf mention contraire, tous les contenus de ce site sont sous']}
+
+converter: rst.dialog_limits              # a row per size and place of a rule "no entry"; what the feed's operator means is explained there
+read: select 1                            # the converter reads the file
+
+columns:
+  source_record_id: record_id             # order, number of the rule in it, number of the place in the rule, kind
+  # Sarthe writes the road into the place: "72_D0010 : Du 0+0 au 3+120"
+  road_ref: "coalesce(replace(road_number, ' ', ''), 'D' || nullif(regexp_replace(regexp_extract(place, '^[0-9]{2,3}_D([0-9]+[A-Z]*)', 1), '^0+', ''), ''))"
+  road_name: road_name
+  direction: "case way when 'both' then 'both' when 'aligned' then 'forward' when 'opposite' then 'backward' else 'unknown' end"
+  year: "2026"                           # publicationTime of the register's own file: 2026-12-22T10:17:59
+  # The lines and points that came through the program "bacidf" (284 rows, towns near Paris) are OpenStreetMap's: 277 of its 282 lines are written with 7 decimals, and lie on its roads to 3 cm (handback/osm-copies.md).
+  # Their license is another one, so they are not taken over. The rows stay, because the order names the street and the town
+  geometry: "case when entered_by is distinct from 'bacidf' then geom end"
+
+tables:
+  restrictions:
+    signs_compared: {places: 3, equal: 3}
+    # Left out: orders that had ended when the file was made (there were none). Bans of trucks without a number, and of vehicles that are only described in words ("véhicules de plus de 7.5 tonnes"), are not read
+    # Also two orders of the Melun authority (Vaux-le-Pénil 3.5 t, 94 km of line; Maincy 7.5 t, 6 km), whose lines are OpenStreetMap's too: they name only the town, so without the line nobody knows the roads
+    where: coalesce(ends >= read_on, true) and split_part(record_id, ':', 1) not in ('01a15940-1eb0-7849-ae56-70c5291028a5', '01a1a730-f801-7cfd-9bc3-d51932f4be3a')
+    columns:
+      kind: kind
+      limit_original: said
+      limit_unit: case when kind = 'weight' then 't' else 'm' end     # DiaLog's form: "tonnes", "mètres de haut"
+      weight_meaning: case when kind = 'weight' then 'permitted' end  # PTAC, the greatest weight in the vehicle's papers
+      vehicles_original: vehicle_type     # heavyGoodsVehicle beside every weight. The form calls this kind only "Poids" and asks for the PTAC, so it is not read as "trucks only"
+      exceptions: exempt
+      applies_when: times
+      basis: "'ordered'"
+      drawn_at: case when ST_Dimension(geom) = 1 and entered_by is distinct from 'bacidf' then 'stretch' else 'unknown' end
+      valid_from: case when starts > '1900-01-01' then starts end   # 1899-12-30 and 1900-01-01 stand for unknown (31 rows)
+      valid_to: ends
+    extra:
+      road_authority: authority
+      official_order: order_number
+      place: place                        # distance marks, or the street and the stretch, in the authority's words
+      also_for: also_for                  # other vehicles that the same rule bans
+      entered_by: entered_by              # the program the order came through
+      order_page: url
+
+flags:
+  several_limits_in_one_rule: several
+  exceptions_in_order: exempt is not null
+  not_yet_in_force: coalesce(starts > read_on, false)
+  temporary: ends is not null
+
+areas: {FR: }
+
+expected: {restrictions: {rows: select 3925 - 2, no_place: 284}}   # counted by cutting the file at its tags instead of parsing it, less the two orders of Melun
+
+sample:                                   # the feed is the only copy
+  against: the publisher's file, downloaded again and read in another way (cut at its tags, there is no second copy)
+  url: https://dialog.beta.gouv.fr/api/regulations/datex
+  params: {}
+  max_offset_m: 0.05
+  sql: >-
+    with orders as (select unnest(string_split(content, '<trafficRegulationOrder ')[2:]) as o from read_text('{file}')),
+    rules as (select regexp_extract(o, 'id="([^"]+)"', 1) as i, generate_subscripts(string_split(o, '<trafficRegulation>')[2:], 1) as n, unnest(string_split(o, '<trafficRegulation>')[2:]) as r from orders),
+    places as (select i, n, r, generate_subscripts(string_split(r, '<locationByOrder ')[2:], 1) as p, unnest(string_split(r, '<locationByOrder ')[2:]) as g from rules where contains(r, 'noEntry')),
+    sizes as (select *, unnest([{'k': 'weight', 'u': 't', 't': 'grossVehicleWeight'}, {'k': 'height', 'u': 'm', 't': 'vehicleHeight'}, {'k': 'length', 'u': 'm', 't': 'vehicleLength'}, {'k': 'width', 'u': 'm', 't': 'vehicleWidth'}]) as s from places),
+    found as (select concat_ws(':', i, n, p, s.k) as id, concat_ws(' ', s.k, regexp_extract(r, '<com:' || s.t || '>([^<]+)<', 1), s.u) as v, ST_GeomFromGeoJSON(replace(regexp_extract(g, 'geoJsonGeometry>([^<]+)<', 1), '&quot;', '"')) as j
+    from sizes where contains(r, '<com:' || s.t || '>'))
+    select id, v, case when ST_Length(j) > 0 then ST_CollectionExtract(j, 2) else j end from found where id in ({ids})

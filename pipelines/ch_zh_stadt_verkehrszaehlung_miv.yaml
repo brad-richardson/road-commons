@@ -1,0 +1,58 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the city gives counts by the hour; the mean day is ours, with a rule of ours for which days count. No mean of the publisher's own was found in the file or on its saved page.
+# The config stays, so that the raw counts can be collected.
+# City of Zurich, automatic counters of motor traffic in 2025, one row per site and direction: the mean day, added up from the mean of each hour of the day.
+id: ch_zh_stadt_verkehrszaehlung_miv
+
+fetch:
+  method: file
+  files:                                  # hourly values of all years since 2012; the yearly csv files are six times as big
+    counts.parquet: https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031/download/sid_dav_verkehrszaehlung_miv_od2031_alle_jahre.parquet
+
+licence_evidence:                         # the city's own page
+  dataset_page.html: {url: "https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031", says: ['CCZero', 'sid_dav_verkehrszaehlung_miv_od2031_alle_jahre.parquet']}
+
+# "Fehlend" hours have no value; 1,442 single hours were filled in by the city ("Imputiert")
+read: >-
+  with t as (select *, substr(MessungDatZeit, 12, 2)::int as hour from '{dir}/counts.parquet' where left(MessungDatZeit, 4) = '2025' and AnzFahrzeuge is not null),
+  h as (select MSID, hour, avg(AnzFahrzeuge) as a, count(*) as n from t group by all),
+  v as (select MSID, sum(a order by hour) as aadt, sum(n) as hours, count(*) as covered from h group by 1),
+  s as (select MSID, the_one(ZSID) as station, the_one(ZSName) as name, the_one(Achse) as axis, the_one(Richtung) as way, the_one(AnzDetektoren) as detectors, ST_Transform(ST_Point(the_one(EKoord), the_one(NKoord)), 'EPSG:2056', 'EPSG:4326') as place from t group by 1)
+  select * from v join s using (MSID) where covered = 24
+
+columns:
+  source_record_id: MSID
+  road_name: nullif(axis, 'Unbekannt')
+  direction: "'one_way'"
+  year: "2025"
+  geometry: place
+
+extra:
+  count_station: station
+  place: name
+  direction_name: way                     # "einwärts" is towards the centre, "auswärts" away from it; else a place
+  hours_counted: hours
+  detectors: detectors
+
+flags:
+  few_months: hours < 4380                # less than half of the year's hours
+
+tables:
+  traffic:
+    where: aadt > 0
+    unit: vehicles/day
+    value: round(aadt)::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+
+areas: {CH-ZH: }
+
+expected:
+  traffic: {rows: "select count(*) from (select MSID from '{dir}/counts.parquet' where MessungDatZeit like '2025%' group by 1 having sum(AnzFahrzeuge) > 0 and count(distinct substr(MessungDatZeit, 12, 2)) filter (AnzFahrzeuge is not null) = 24)"}
+
+sample:                                   # the city's yearly csv is the same data and has 430 MB
+  against: the same file, the means worked out hour by hour with a pivot
+  max_offset_m: 0.05
+  sql: >-
+    select MSID, round(list_sum(list_transform(range(24), lambda i: list_avg(list_filter(l, lambda x: x.h = i).list_transform(lambda x: x.v)))))::int::varchar, g
+    from (select MSID, list({h: substr(MessungDatZeit, 12, 2)::int, v: AnzFahrzeuge}) filter (AnzFahrzeuge is not null) as l, ST_Transform(ST_Point(any_value(EKoord), any_value(NKoord)), 'EPSG:2056', 'EPSG:4326') as g
+    from '{dir}/counts.parquet' where MessungDatZeit like '2025%' and MSID in ({ids}) group by 1)

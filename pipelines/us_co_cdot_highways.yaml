@@ -1,0 +1,85 @@
+# Colorado, state highways: limits and volumes. Share-alike. Column meanings: the department's data catalogue, https://dtdapps.codot.gov/otis/catalog,
+# tables SpeedOn and TraffOn. The state's data portal has the same rows as "Public Domain", but the department's own item says CC BY-SA.
+id: us_co_cdot_highways
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    highways: {url: "https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/7"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.arcgis.com/sharing/rest/content/items/c4950c389d0e4c759c821993d9c38e98?f=json", says: ['https://creativecommons.org/licenses/by-sa/4.0/']}
+
+# One line per highway, also where it is divided. 28 very short rows have no line.
+read: >-
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","ROUTE":"VARCHAR","REFPT":"DOUBLE","ENDREFPT":"DOUBLE","SEG_LENGTH":"DOUBLE","FIPSCOUNTY":"VARCHAR","FUNCCLASS":"VARCHAR",
+  "ROUTESIGN":"VARCHAR","ALIAS":"VARCHAR","ISDIVIDED":"VARCHAR","THRULNQTY":"INTEGER","PRISURF":"VARCHAR","SPEEDLIM":"INTEGER","AADT":"BIGINT","AADTYR":"INTEGER","AADTDERIV":"VARCHAR",
+  "AADTSINGLE":"DOUBLE","AADTCOMB":"DOUBLE"}')), if(ST_IsEmpty(g), null, g) as line
+  from (select f, ST_GeomFromGeoJSON(f->'geometry') as g from (select unnest(features) as f from read_json('{dir}/highways.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000)))
+
+columns:
+  source_record_id: OBJECTID::varchar     # the service's row number
+  county: "'08' || FIPSCOUNTY"
+  road_name: ALIAS
+  road_ref: "case ROUTESIGN when 'I' then 'I-' when 'U.S.' then 'US-' when 'SH' then 'CO-' end || try_cast(left(ROUTE, 3) as int)"
+  route_id: ROUTE
+  route_from: REFPT                       # reference points, near to miles
+  route_to: ENDREFPT
+  direction: "'unknown'"                  # the department's table has a second limit for the other direction, but this layer leaves it out; volumes: not said
+  functional_class: >-
+    case left(FUNCCLASS, 1) when '1' then 'interstate' when '2' then 'other_freeway_expressway' when '3' then 'other_principal_arterial'
+    when '4' then 'minor_arterial' when '5' then 'major_collector' when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: FUNCCLASS
+  length_source_m: SEG_LENGTH * 1609.344
+  geometry: line
+
+extra:
+  divided_road: ISDIVIDED = 'Y'
+  lanes: nullif(THRULNQTY, 0)
+  surface: trim(substr(PRISURF, 2))
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: SPEEDLIM::varchar
+    basis: "'unknown'"                    # "The speed limit posted or legally mandated for the greater part of the segment of road"
+    valid_range: [5, 85]
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: AADT::varchar
+    basis: "case when AADTDERIV in ('Current Yr', 'Automated Traffic Recorder (ATR)') then 'counted' when AADTDERIV like 'Factor%' then 'estimated' else 'unknown' end"
+    valid_range: [1, 500000]
+    flags:
+      estimate_from_count: "AADTDERIV like 'Factor%'"  # an older count and a growth factor; '3+ Yrs' can be purely estimated
+    columns:
+      year: AADTYR
+      aadt_single_unit: AADTSINGLE
+      aadt_combination: AADTCOMB
+    extra:
+      derived_from: AADTDERIV             # a count of the year, a permanent counter, or an older count carried on ("3+ Yrs" can be a pure estimate)
+    repeated_value: {min_routes: 100, min_share: 0.01, min_share_round: 0.2}
+
+areas: {US-CO: }
+
+expected:                                 # the server's count on 2026-12-22
+  speed_limits: {rows: select 81592}
+  traffic: {rows: select 81592}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://dtdapps.codot.gov/server/rest/services/Webapps/open_data_sde/FeatureServer/7/query
+      params: {where: "OBJECTID in ({ids})", outFields: "OBJECTID,SPEEDLIM,AADT", outSR: 3857, f: geojson}
+  sql:
+    speed_limits: >-
+      select f->'properties'->>'OBJECTID', f->'properties'->>'SPEEDLIM', ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+      from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))
+    traffic: >-
+      select f->'properties'->>'OBJECTID', f->'properties'->>'AADT', ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:3857', 'EPSG:4326')
+      from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

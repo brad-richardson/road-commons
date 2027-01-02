@@ -1,0 +1,54 @@
+# Berlin, main road network: motor vehicles per 24 hours on a working day (Monday to Thursday, outside school holidays), 2023. Not an average of all days.
+id: de_be_dtvw_2023
+
+fetch:
+  method: file
+  files:
+    links.geojson: "https://gdi.berlin.de/services/wfs/verkehrsmengen_2023?service=WFS&version=2.0.0&request=GetFeature&typeNames=verkehrsmengen_2023:dtvw2023kfz&outputFormat=application/json"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  capabilities.xml: {url: "https://gdi.berlin.de/services/wfs/verkehrsmengen_2023?request=GetCapabilities&service=WFS", says: ['Datenlizenz Deutschland - Zero - Version 2.0', 'dtvw2023kfz']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom::geometry, 'EPSG:25833', 'EPSG:4326') as line from ST_Read('{dir}/links.geojson')
+
+columns:
+  source_record_id: link_id
+  road_name: str_name
+  road_ref: nullif(str_bez, '')
+  route_id: link_id
+  # "die Zahl der einen Straßenquerschnitt in beiden Fahrtrichtungen (teils auch richtungsgetrennt) täglich passierenden Kraftfahrzeuge" (the city on its map of 2019, page 1,
+  # https://gdi.berlin.de/data/verkehrsmengen_2019/docs/Verkehrsmengen_DTVw_2019.pdf). For 2023 its report calls the values "werktägliche Kfz-Querschnittsbelastung (DTVw,Kfz)" (page 12) and shows a "Querschnitt" as the sum of
+  # FR 1 and FR 2 (page 10, https://www.berlin.de/sen/uvk/_assets/verkehr/verkehrsmanagement/verkehrserhebungen/ergebnisbericht-2023.pdf). Which links are "richtungsgetrennt", if any, is not said, so the direction is unknown (the owner, 2026-12-24).
+  direction: "'unknown'"
+  functional_class_original: strklasse1   # I to V, the city's plan of main roads
+  year: "2023"
+  geometry: line
+
+extra:
+  borough: bezirk
+  district: stadtteil
+
+tables:
+  traffic:
+    where: dtvw_kfz > 0
+    unit: vehicles/day
+    value: dtvw_kfz::int::varchar
+    basis: "'estimated'"                  # "ausgeglichener Wert": evened out over the network; not said which links were counted
+    valid_range: [1, 300000]
+    flags:
+      weekday_not_annual_average: "true"
+
+areas: {DE-BE: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  traffic:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/links.geojson')) where (p->>'dtvw_kfz')::int > 0"
+
+sample:
+  against: the same layer as GML from the same map service
+  max_offset_m: 0.5
+  requests:
+    gml: {url: "https://gdi.berlin.de/services/wfs/verkehrsmengen_2023", params: {service: WFS, version: 1.0.0, request: GetFeature, typeName: "verkehrsmengen_2023:dtvw2023kfz", outputFormat: GML2, CQL_FILTER: "link_id in ({ids})"}, key: "'''' || id || ''''"}
+  sql: >-
+    select link_id, dtvw_kfz::int::varchar, ST_Transform(case when len(ST_Dump(geom::geometry)) = 1 then (ST_Dump(geom::geometry))[1].geom else geom::geometry end, 'EPSG:25833', 'EPSG:4326') from ST_Read('{gml}')

@@ -1,0 +1,59 @@
+# City of Gold Coast, Queensland, traffic count surveys, March 2017 to December 2026: vehicles a day (VPD) in both directions together. One row for each place, by street and description of the place: the newest survey.
+# How long a survey lasted and whether it was adjusted to the year is not said: `short_count_not_annual_average`. The two directions add up to the VPD but for 62 rows, which carry `source_error_likely`.
+# Where only one direction has a number, that is the VPD itself (within 2%, 8% on one row) on 46 rows: one direction was counted, it seems. On 11 rows the VPD is 1.8 to 2 times the number and on one 3.1 times,
+# so it seems to hold both directions with the second number missing. The file says neither: `both` only on the 5 rows that name both directions, `unknown` on all others with one number; where it is the VPD itself the flag is `one_direction_counted`. Sarawak Avenue, "Northbound only 1462" beside a VPD of 14622, has a digit too many somewhere: `source_error_likely`.
+# The dates are stored now as midnight UTC, now as midnight in Brisbane; ten hours are added, which gives the right day for both.
+id: au_qld_gold_coast_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services.arcgis.com/3vStCH7NDoBOZ5zn/arcgis/rest/services/Traffic_Count/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/58e68b12ad274dad928f835d3b8a7de3?f=json", says: ['Attribution 3.0 Unported License']}
+
+read: >-
+  with s as (select p, ST_Force2D(ST_GeomFromGeoJSON(g)) as line, try_cast(regexp_extract(p->>'DIRECTION_1A', '([0-9]+)[^0-9]*$', 1) as int) as n1, try_cast(regexp_extract(p->>'DIRECTION_2A', '([0-9]+)[^0-9]*$', 1) as int) as n2 from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where (p->>'VPD')::double > 0)
+  select *, (n1 is null) <> (n2 is null) and not coalesce((p->>'VPD')::double between 1.5 * coalesce(n1, n2) and 5 * coalesce(n1, n2), false) as one from s qualify row_number() over (partition by coalesce(upper(trim(p->>'STREET')), ''), coalesce(nullif(upper(trim(p->>'LOCATION')), ''), p->>'OBJECTID'), round(ST_X(line), 2), round(ST_Y(line), 2) order by (p->>'SURVEY_DATE')::bigint desc nulls last, (p->>'OBJECTID')::int desc) = 1
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'STREET'), '')
+  direction: "case when one then 'unknown' when n1 is not null and n2 is not null or (n1 is not null or n2 is not null) and trim(p->>'DIRECTION_1A') <> '' and trim(p->>'DIRECTION_2A') <> '' then 'both' else 'unknown' end"
+  year: year((epoch_ms((p->>'SURVEY_DATE')::bigint) + interval 10 hour)::date)::varchar
+  geometry: line
+
+flags:
+  short_count_not_annual_average: "true"
+  one_direction_counted: one
+  source_error_likely: "coalesce(abs((p->>'VPD')::double - n1 - n2) > greatest(2, 0.02 * (p->>'VPD')::double), false) or one and (p->>'VPD')::double > 5 * coalesce(n1, n2)"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    columns: {measured_date: "(epoch_ms((p->>'SURVEY_DATE')::bigint) + interval 10 hour)::date"}
+    value: "(p->>'VPD')::double::int::varchar"
+    extra:
+      place: nullif(trim(p->>'LOCATION'), '')
+      suburb: nullif(trim(p->>'SUBURB'), '')
+      direction_1: nullif(trim(p->>'DIRECTION_1A'), '')
+      direction_2: nullif(trim(p->>'DIRECTION_2A'), '')
+
+areas: {AU-QLD: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 4440}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    live: {key: source_record_id, url: "https://services.arcgis.com/3vStCH7NDoBOZ5zn/arcgis/rest/services/Traffic_Count/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,VPD", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', ((p->>'VPD')::double::int::varchar)::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

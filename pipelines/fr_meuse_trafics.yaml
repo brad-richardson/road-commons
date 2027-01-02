@@ -1,0 +1,58 @@
+# Meuse, mean daily traffic (TMJA) on 1,514 sections of the département's roads, each from its last count: 2002 to 2025, 1,090 of them from 2020 on. The sections do not lie over each other but for 4.
+# Every row says "Comptage effectué sur 7 jours comptabilisé sur une section donnée": a count of one week, in the month and year given, put on the whole section. The publisher calls it a yearly mean and does not say whether it is adjusted.
+# Probably both directions together, but the record does not say so, so the direction is unknown: all 56 stations of fr_grand_est_trafics within about 300 m on the same road have the very same number, and there the state calls the volumes "tous sens confondus".
+id: fr_meuse_trafics
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services2.arcgis.com/Ev6XuwCs54vc4bxa/arcgis/rest/services/V_ARCGIS_GL_COMPTAGES/FeatureServer/1
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/fr-225500016-11200-gl-comptages/", says: ['sous licence Etalab v2', 'ETALAB-Licence-Ouverte-v2.0.pdf', 'V_ARCGIS_GL_COMPTAGES']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_ref: p->>'ROUTE'
+  route_id: p->>'ID_SOURCE'
+  direction: "'unknown'"
+  length_source_m: (p->>'LONG_SEC')::double
+  year: nullif((p->>'ANNEE')::double::int, 0)::varchar
+  geometry: line
+
+flags:
+  short_count_not_annual_average: "true"
+  year_missing: p->>'ANNEE' is null
+
+tables:
+  traffic:
+    where: (p->>'TMJA_XX')::double > 0
+    unit: vehicles/day
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    value: "(p->>'TMJA_XX')::double::int::varchar"
+    extra:
+      from_marker: p->>'PR_DEB'
+      to_marker: p->>'PR_FIN'
+      heavy_vehicles_per_day: (p->>'NAPL_XX')::double::int
+      month: (p->>'MOIS')::double::int
+
+areas: {FR-55: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 1478}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services2.arcgis.com/Ev6XuwCs54vc4bxa/arcgis/rest/services/V_ARCGIS_GL_COMPTAGES/FeatureServer/1/query", params: {objectIds: "{ids}", outFields: "OBJECTID,TMJA_XX", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', ((p->>'TMJA_XX')::double::int::varchar)::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

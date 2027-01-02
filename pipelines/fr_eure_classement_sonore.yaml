@@ -1,0 +1,46 @@
+# France, Eure: volumes of 2024 from the state's list of noisy roads (classement sonore), made by Cerema: roads above about 4,750 vehicles a day.
+# One line per road with the volume of both directions ("double sens" on every row): 0.99 times the counts of 2019 in fr_tmja_rrn, 1.57 times or more on a tenth of the km. The speeds are those of the noise calculation, not limits.
+id: fr_eure_classement_sonore
+
+fetch:
+  method: file
+  files:
+    all.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-residentifier-caee9ef4-fc91-4843-8c0a-e47ff85263c6&dataType=datasetAggregate"
+
+licence_evidence:                         # the publisher's record on the national portal, with the licence and the address of the file
+  record.json: {url: "https://www.data.gouv.fr/api/1/datasets/6737776f6c5d5da845c25366/", says: ['"lov2"', 'caee9ef4-fc91-4843-8c0a-e47ff85263c6']}
+
+read: >-
+  select *, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/all.zip/c7d5d029-fa67-4d2b-ae8d-3fb5cff52767/L_RESEAU_ROUTIER_SONORE_2024_L_027.shp')
+
+columns:
+  source_record_id: "Identifian"
+  road_name: "case when nullif(regexp_replace(regexp_extract(Nom_rue, '^(?:27 )?R?([ADMN]0*[0-9]+[A-Z]*[0-9]*)( |$)', 1), '^([ADMN])0+', '\\1'), '') is null then Nom_rue end"
+  road_ref: "nullif(regexp_replace(regexp_extract(Nom_rue, '^(?:27 )?R?([ADMN]0*[0-9]+[A-Z]*[0-9]*)( |$)', 1), '^([ADMN])0+', '\\1'), '')"
+  direction: "'both'"
+  year: "case when ANNEE = 2024 then 2024 end"  # one row (D6154) says 2004, in a column that is called TMJA_2024
+  geometry: line
+
+tables:
+  traffic:
+    where: "TMJA_2024 > 0"
+    unit: vehicles/day
+    value: "(TMJA_2024)::varchar"
+    basis: "'unknown'"  # how each value was made is not said
+    valid_range: [1, 300000]
+    extra:
+      town: "Commune"
+      heavy_share_pct: "nullif(try_cast(replace(PL_2024, ',', '.') as double), 0)"
+
+areas: {FR-27: }
+
+expected:                                 # rows of the table, counted without GDAL
+  traffic: {rows: select 441}
+
+sample:
+  against: the same layer from the publisher's map service, a second copy
+  max_offset_m: 1
+  requests:
+    live: {url: "https://ogc.geo-ide.developpement-durable.gouv.fr/wxs", params: {map: "/opt/data/stack/mapfiles/1.4/org_37992/fr-120066022-orphan-residentifier-caee9ef4-fc91-4843-8c0a-e47ff85263c6.internet.map", SERVICE: WFS, VERSION: 1.0.0, REQUEST: GetFeature, TYPENAME: L_RESEAU_ROUTIER_SONORE_2024_L_027}}
+  sql: >-
+    select Identifian::varchar, TMJA_2024::varchar, geometry::geometry from ST_Read('{live}')

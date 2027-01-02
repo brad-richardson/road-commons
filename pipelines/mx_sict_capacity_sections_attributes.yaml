@@ -1,0 +1,85 @@
+# Mexico, federal highways 2024: number of lanes, terrain and level of service per uniform section, from the files of mx_sict_capacity_sections (copied); source_record_id is
+# the same. As there, the geometry is the one or more counters of a section, not its line, and length_source_m is the section's length.
+id: mx_sict_capacity_sections_attributes
+
+fetch:
+  method: file
+  by_hand:
+    capacidad_2024.csv: https://www.datos.gob.mx/dataset/capacidad_niveles_servicio_red_carretera_federal
+    datos_viales_2024.csv: https://www.datos.gob.mx/dataset/datos_viales
+    datos_viales_2013_2024.csv: https://www.datos.gob.mx/dataset/datos_viales
+  files:
+    capacidad_2024.csv: "file://$RST_DATA/raw/mx_sict_capacity_sections/by_hand/capacidad_niveles_servicio_red_carretera_federal*.csv"
+    datos_viales_2024.csv: "file://$RST_DATA/raw/mx_sict_datos_viales/by_hand/datos_viales_2024*.csv"
+    datos_viales_2013_2024.csv: "file://$RST_DATA/raw/mx_sict_datos_viales/by_hand/Datos_viales_2013_2024*.csv"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.html: {url: "https://www.datos.gob.mx/dataset/capacidad_niveles_servicio_red_carretera_federal", says: ['Creative Commons Attribution 4.0', 'https://creativecommons.org/licenses/by/4.0/']}
+  datos_viales.html: {url: "https://www.datos.gob.mx/dataset/datos_viales", says: ['Creative Commons Attribution 4.0', 'https://creativecommons.org/licenses/by/4.0/']}
+
+# A counter belongs to a section when state and road name agree (without accents, "a", and with Cd. for Ciudad) and its chainage is at
+# one of the ends or between them. te: 1 counted before the place, 2 at it, 3 after it, so 1 at the start and 3 at the end are just
+# outside the section; they are used only when no counter lies inside. The 2024 counts lack many roads that 2023 has, so 2023 is next.
+read: >-
+  with s as (select r, r->>'_id' as id, (r->>'km_inicial')::double as k0, (r->>'km_final')::double as k1, r->>'estado' as estado, r->>'carretera' as carretera
+  from (select to_json(t) as r from (select row_number() over () as _id, * from read_csv('{dir}/capacidad_2024.csv', header=true, all_varchar=true, delim=',', quote='"', parallel=false)) t)),
+  counters as (select yr, r->>'estado' as estado, r->>'carretera' as carretera, r->>'ruta' as ruta, try_cast(r->>'km' as double) as km, left(r->>'te', 1) as te,
+  round((r->>'longitud')::double, 6) as x, round((r->>'latitud')::double, 6) as y from (
+  select 2024 as yr, r from (select to_json(t) as r from (select row_number() over () as _id, * from read_csv('{dir}/datos_viales_2024.csv', header=true, all_varchar=true, delim=',', quote='"', parallel=false)) t) union all
+  select 2023, r from (select to_json(t) as r from (select row_number() over () as _id, * from read_csv('{dir}/datos_viales_2013_2024.csv', header=true, all_varchar=true, delim=',', quote='"', parallel=false)) t) where r->>'ejercicio' = '2023') where try_cast(r->>'longitud' as double) is not null),
+  names as (select distinct t, regexp_replace(regexp_replace(regexp_replace(lower(strip_accents(t)), '\bciudad\b', 'cd', 'g'), '\ba\b', '', 'g'), '[^a-z0-9]', '', 'g') as n from (
+  select unnest([estado, carretera]) as t from s union all select unnest([estado, carretera]) from counters)),
+  states as (select t, case n when 'estadodemexico' then 'mexico' else n end as n from names),
+  near as (select s.id, s.k1 - s.k0 as km_long, yr, ruta, x, y, (abs(km - k0) < 0.06 and te <> '1') or (abs(km - k1) < 0.06 and te <> '3') or (km > k0 + 0.06 and km < k1 - 0.06) as inside
+  from s join states a on a.t = s.estado join names b on b.t = s.carretera join (select c.*, e.n as en, f.n as fn from counters c join states e on e.t = c.estado
+  join names f on f.t = c.carretera) c on en = a.n and fn = b.n and km between k0 - 0.06 and k1 + 0.06),
+  best as (select * from near qualify inside::int * 10000 + yr = max(inside::int * 10000 + yr) over (partition by id)),
+  placed as (select id, any_value(yr) as counter_year, any_value(inside) as inside, any_value(ruta) as ruta, any_value(km_long) as km_long,
+  list_transform(list_sort(list(distinct {'x': x, 'y': y})), lambda q: ST_Point(q.x, q.y)) as ps, 111.2 * sqrt(((max(x) - min(x)) * cos(radians(min(y)))) ** 2 + (max(y) - min(y)) ** 2) as spread_km from best group by id)
+  select s.*, ruta, counter_year, inside, spread_km > km_long * 1.05 + 3 as doubtful, case len(ps) when 0 then null when 1 then ps[1] else ST_Collect(ps) end as place
+  from s left join placed using (id)
+
+columns:
+  source_record_id: id                    # the row of the file, as in the portal's API; it can change with a new edition
+  road_ref: case when ruta <> 'sin dato' then ruta end   # from the counters
+  road_name: carretera
+  route_from: k0                          # chainage in km
+  route_to: k1
+  direction: "'unknown'"                  # not said; that the volumes come from the ministry's counts of both directions only shows in the numbers
+  functional_class_original: r->>'clasificacion_carretera'
+  length_source_m: (r->>'longitud')::double * 1000
+  year: "2024"
+  geometry: place
+
+tables:
+  road_attributes:
+    attributes:
+      # "carriles": 2 on ordinary roads, 4 on divided ones, so both directions together.
+      lanes: {value: "(r->>'carriles')::double::int", valid_range: [1, 16]}
+    extra:
+      state: estado
+      section: r->>'tramo'
+      toll: r->>'operacion' = 'Cuota'
+      terrain: "case r->>'tipo_terreno' when 'P' then 'flat' when 'L' then 'rolling' when 'M' then 'mountainous' else r->>'tipo_terreno' end"
+      level_of_service: r->>'nivel_servicio'  # A, free flow, to F
+      peak_hour_volume: (r->>'vhp')::double::int
+      counter_year: counter_year
+      place_doubtful: case when doubtful then true end
+
+areas: {MX: }
+
+expected:                                 # lines of the file, without the header, that have a number of lanes
+  road_attributes:
+    rows: >-
+      select count(*) from (select string_split(l, ',')[-8] as n from read_csv('{dir}/capacidad_2024.csv', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', auto_detect=false)) where n not in ('', 'carriles')
+    values:
+      lanes: >-
+        select count(*) from (select string_split(l, ',')[-8] as n from read_csv('{dir}/capacidad_2024.csv', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', auto_detect=false)) where n not in ('', 'carriles')
+
+# There is no second open copy. On 2026-12-22 every cell of the three files was compared with the replies of the portal's API of the day before: no difference.
+sample:
+  against: the same file read as text (lanes only; the places are our own)
+  max_offset_m: 0
+  sql: >-
+    select id, 'lanes=' || string_split(l, ',')[-8]::double::int::varchar, m.geometry from (select row_number() over () - 1 as n, l
+    from read_csv('{dir}/capacidad_2024.csv', columns={'l': 'VARCHAR'}, header=false, delim=chr(1), quote='', escape='', auto_detect=false, parallel=false)) join mine m on m.id = n::varchar

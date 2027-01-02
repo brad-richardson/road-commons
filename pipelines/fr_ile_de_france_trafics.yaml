@@ -1,0 +1,60 @@
+# Paris region, mean daily traffic of 2022 to 2024 at count sites of the state's motorways and the départements' roads, one row per direction, put together by the state's regional office (DRIEAT) for its traffic model.
+id: fr_ile_de_france_trafics
+
+fetch:
+  method: file
+  files:
+    counts.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=bbaa9a88-7aac-4ff4-aa76-b73160ac9e71&dataType=dataset"
+
+licence_evidence:                         # the record on data.gouv.fr; the metadata inside the file says the same
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/6acd76efb4375ca63e4ef0eb/", says: ['"license": "lov2"', 'bbaa9a88-7aac-4ff4-aa76-b73160ac9e71', 'mesures de trafic permanentes ou temporaires']}
+
+read: >-
+  select * exclude geom, date_fin - date_debut + 1 as days, ST_Transform(geom, 'EPSG:2154', 'EPSG:4326') as place from ST_Read('/vsizip/{dir}/counts.zip/dataset/L_TRAFIC_ROUTIER_TMJ_R11.shp')
+
+columns:
+  source_record_id: id_unique
+  county: departemen
+  road_ref: "nullif(regexp_extract(route_ou_r, '^(A|N|D|RD|RN)[0-9]+[A-Z]*'), '')"
+  road_name: "coalesce(route_ou_r, adresse)"
+  direction: "case when sens = '0' then 'unknown' else 'one_way' end"     # 0 is not explained: a one-way street, or both ways
+  year: year(date_fin)
+  geometry: place
+
+extra:
+  road_authority: proprietai              # DIRIF = state roads, CD = département, EPI78-92 = Yvelines and Hauts-de-Seine
+  municipality: commune
+  direction_name: coalesce(sens_lettr, direction, nullif(sens, '0'))
+  count_method: "case when campagne like 'Perm%' or campagne like 'SITER%' then 'permanent counter' else 'temporary counter' end"
+  days_counted: days
+  quality_mark: "try_cast(note as double)::int"        # the publisher's mark of how reliable the count is, up to 20
+
+flags:
+  short_count_not_annual_average: coalesce(days < 90, false)
+
+tables:
+  traffic:
+    # Left out: the City of Paris (641 rows), which gives its counts under a share-alike licence itself
+    where: tmj > 0 and proprietai not in ('VDP', 'VDP_BP')
+    unit: vehicles/day
+    value: round(tmj)::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 300000]
+    extra:
+      counted_from: strftime(date_debut, '%Y-%m-%d')
+      counted_until: strftime(date_fin, '%Y-%m-%d')
+      heavy_vehicles_per_day: round(tmj_pl)::int
+      working_day_volume: round(tmjo)::int
+
+areas: {FR-IDF: }
+
+expected:                                 # 3,550 records in the head of the .dbf, less 641 of Paris and 3 without a volume
+  traffic: {rows: select 2906}
+
+sample:
+  against: the publisher's file, downloaded again and read again (there is no second copy)
+  url: https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource
+  params: {id: bbaa9a88-7aac-4ff4-aa76-b73160ac9e71, dataType: dataset}
+  max_offset_m: 0.05
+  sql: >-
+    select id_unique, round(tmj)::int::varchar, ST_Transform(geom, 'EPSG:2154', 'EPSG:4326') from ST_Read('/vsizip/{{file}}/dataset/L_TRAFIC_ROUTIER_TMJ_R11.shp') where id_unique in ({ids})

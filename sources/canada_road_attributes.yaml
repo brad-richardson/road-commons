@@ -1,0 +1,114 @@
+# The road itself (lanes, surface, widths ...), where a source of limits or volumes has it too.
+- id: ca_statcan_nrn_attributes
+  name: 'National Road Network (NRN / RRN): number of lanes and road surface'
+  publisher: Statistics Canada
+  region: Canada, every province and territory but Ontario
+  kind:
+  - road_attribute
+  landing_url: https://open.canada.ca/data/en/dataset/3d282116-e556-400c-9306-ca1a3cada77f
+  data_url: https://geo.statcan.gc.ca/nrn_rrn/sk/nrn_rrn_sk_GPKG.zip
+  format: geopackage, shapefile
+  license:
+    name: Open Government Licence - Canada, version 2.0
+    spdx: OGL-Canada-2.0
+    url: https://open.canada.ca/en/open-government-licence-canada
+    redistribute: 'yes'
+    attribution: Contains information licensed under the Open Government Licence – Canada.
+    evidence: 'The dataset record at open.canada.ca gives the licence id ca-ogl-lgo and links the licence page, which says, read 2026-12-21: "You are free to: Copy, modify, publish, translate, adapt, distribute or otherwise use the
+      Information in any medium, mode or format for any lawful purpose", "including for commercial purposes".'
+    dataset_terms_url: https://open.canada.ca/data/en/dataset/3d282116-e556-400c-9306-ca1a3cada77f
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: The publisher gives no credit line of its own, so the licence's standard sentence applies. Link to the licence where possible; do not suggest that Statistics Canada endorses the use. Personal information, official
+      marks and third-party rights it may not license are excluded. The rights end automatically when a condition is broken.
+    third_party: The data comes from federal, provincial and municipal partners; the record names no exceptions to the licence.
+    read_on: '2026-12-22'
+    how: publisher's dataset record and licence page
+  origin_of_values:
+    verdict: own
+    said: >-
+      Supplied by federal, provincial and municipal bodies, as the field for the provider says; on 3% of the length it is empty or says "other".
+    url: https://geo.statcan.gc.ca/nrn_rrn/doc/nrn-rrn_documentation.zip
+    read_on: '2026-12-22'
+  geometry: line
+  fields: NBRLANES ("The number of lanes existing on a Road Element."), TRAFFICDIR (both, same or opposite direction, unknown), PAVSTATUS (Paved, Unpaved), PAVSURF (Flexible, Rigid, Blocks) and UNPAVSURF (Gravel, Dirt), ROADCLASS, PROVIDER,
+    CREDATE and REVDATE
+  size:
+    rows: 1827867
+    rows_how: segments with a number of lanes or a surface, the same number in the GeoPackages and the shapefiles
+    road_km_by_attribute:
+      lanes: 955548
+      surface: 905852
+    road_km_without_one_value:
+      lanes: 349927
+      surface: 852475
+    road_km_how: measured on the lines of 12 provinces and territories, a divided road once for each side
+  populated_pct: 100
+  updated: 'by province: 2024 and 2025 for eight of them, 2017 for British Columbia, 2016 for Quebec, 2012 for Manitoba and for Newfoundland and Labrador'
+  cadence: irregular, by province
+  coverage_notes: Every road of the network but Ontario, which has its own fresher file (ca_on_orn_attributes). Km with a surface, paved and unpaved - Saskatchewan 31,218 and 221,260; Alberta 67,348 and 175,556; Quebec 96,962 and 59,926;
+    British Columbia 52,400 and 39,561; Manitoba 19,708 and 69,218; New Brunswick 21,624 and 14,038; Newfoundland and Labrador 11,051 and 9,243; Prince Edward Island 4,525 and 2,458; Yukon 2,209 and 2,680; Northwest Territories 1,069
+    and 2,724; Nunavut 32 and 1,041. Nova Scotia has no surface at all, the Northwest Territories and Nunavut no lanes.
+  quality_notes: 'Of the unpaved roads 243,447 km say gravel and 93,601 km dirt; paved ones say no more than that. 2 lanes stand on 836,905 km, and on 602,793 km that is 99% or more of a road class in the province, so it is flagged
+    lanes_one_value: likely true for small roads, but nobody can tell it from a filled-in value. Nova Scotia gives 1 lane on 29,019 of 50,996 km, more than anywhere else. In Saskatchewan the publisher calls 4,360 rows (1,925 km) "Both directions" that are mostly the second carriageways of divided roads; we give their direction as unknown and keep the publisher''s word in extra. Manitoba and Newfoundland are 14 years old. Where the direction
+    is unknown, lanes is the number of the line, which can be one side of a divided road: freeways and ramps, 9,589 km.'
+  match_notes: source_record_id is the province code and ROADSEGID, as in ca_statcan_nrn; route_id is the network's own NID, which stays the same between editions. ca_nb_nbrn, New Brunswick's own file, has the same roads.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'high: paved or unpaved for 905,852 km and lanes for 955,548 km under an open licence'
+- id: ca_on_orn_attributes
+  name: 'Ontario Road Network: number of lanes and road surface'
+  publisher: Ontario Ministry of Natural Resources, Land Information Ontario
+  region: Ontario, Canada
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=2fd52bccdb77479da0133c86545503f8
+  data_url: https://ws.gisetl.lrc.gov.on.ca/fmedatadownload/Packages/ORNELEM.zip
+  format: zip with shapefiles and CSV event tables; also arcgis_rest (https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open09/MapServer/6 and /10)
+  license:
+    name: Open Government Licence - Ontario, version 1.0
+    url: https://www.ontario.ca/page/open-government-licence-ontario
+    redistribute: 'yes'
+    attribution: 'Contains information licensed under the Open Government Licence – Ontario.'
+    evidence: 'The dataset page carries the licence in full, and the licence page says the same, read 2026-12-21 and again 2026-12-22: "You are free to: Copy, modify, publish, translate, adapt, distribute or otherwise use the Information in any medium, mode or format for any lawful purpose", "including for commercial purposes".'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    share_alike: 'no'
+    other_conditions: 'Link to the licence where possible; do not suggest that the province endorses the use. Personal information, official marks and third-party rights the province may not license are excluded. The rights end automatically when a condition is broken.'
+    third_party: 'The province lists 139 names of municipalities and agencies whose data went into the network through "data sharing agreements as well as information licenced under an Open Government Licence"; it publishes the whole under its own licence and names no exceptions.'
+    read_on: '2026-12-22'
+    spdx: LicenseRef-OGL-Ontario
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=2fd52bccdb77479da0133c86545503f8
+    how: 'publisher''s dataset page, licence page and list of licensed sources'
+  geometry: linear_ref
+  fields: NUMBER_OF_LANES ("The number of lanes of a road.") and PAVEMENT_STATUS (Paved, Unpaved) with SURFACE_TYPE (on 0.2% of the km), each a table of stretches with ORN_ROAD_NET_ELEMENT_ID, from and to measure (m along
+    the element, in either order), AGENCY_NAME and EFFECTIVE_DATETIME; road class, names, jurisdiction, routes and structures in the same package
+  origin_of_values:
+    verdict: own
+    said: >-
+      The network is kept by the province with municipalities and counties, and its list of partners (2019) names public bodies only. More than half of the length
+      does not name the agency that supplied lanes or surface.
+    url: https://files.ontario.ca/tbs-go-its-29-ontario-road-network-orn-en-2022-09-29.pdf
+    read_on: '2026-12-22'
+  size:
+    rows: 596110
+    rows_how: stretches on which both tables have one value, counted twice in different ways
+    road_km_by_attribute: {lanes: 257743, surface: 257739}
+    road_km_without_one_value: {lanes: 257743, surface: 240416}
+    road_km_how: from the measures, equal to a second count in plain Python; 245,146 km of the lanes are of two-way roads (lanes), 12,597 km of one-way lines (lanes_forward and lanes_backward)
+  populated_pct: 100
+  updated: '2026-12-08'
+  cadence: weekly package
+  coverage_notes: Every road element of the province, virtual roads and ferries aside. 131,941 km paved, 125,798 km unpaved. Two-way roads - 2 lanes on 202,478 km, 1 on 38,392, 4 on 2,527, 3 on 1,053, 5 or more on 697.
+  quality_notes: "Paved or unpaved only; gravel, dirt or paving blocks are named on 316 km. Freeways, ramps and other one-way lines have the lanes of that line. 2 lanes stand on 94% of the local streets, below the 99% from which
+    a value is flagged as filled in; 1 lane also stands for narrow two-way roads. 6 rows (4 km) contradict themselves (Unpaved with a flexible surface, Paved with gravel) and are flagged. All of freeways, highways, ramps and
+    busways is paved, which is likely true but flagged surface_one_value."
+  match_notes: route_id is the road net element and route_from, route_to the metres along it, as in ca_on_orn_speed_limit, so limits and lanes can be joined without matching. national_id is the NID of the National Road Network.
+  checked:
+    'on': '2026-12-22'
+    how: downloaded
+  priority: 'high: lanes and paved or unpaved for every road of Ontario, open'

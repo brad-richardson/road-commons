@@ -1,0 +1,730 @@
+# Volumes from French state lists of noisy roads (classement sonore), and the counts of Haute-Savoie. How the 23 layers were measured: handback/fr-classement-sonore.csv.
+- id: fr_pas_de_calais_classement_sonore
+  name: "Classement sonore des routes départementales, des voies communales, et des autoroutes et routes nationales du Pas-de-Calais"
+  publisher: "DDTM du Pas-de-Calais"
+  region: "Pas-de-Calais, roads above about 4,750 vehicles a day"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/673780181018607db6c40c6d
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=33591ca0-afda-4e16-ba95-57d06476c4ec&dataType=dataset"
+  format: shapefile in a zip, EPSG:2154
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/673780181018607db6c40c6d
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DDTM du Pas-de-Calais, Classement sonore des routes, 07/07/2022"
+    share_alike: 'no'
+    other_conditions: "credit must include the date of last update; must not mislead others about content, source or update date"
+    third_party: null
+    evidence: "Metadata of the publisher, inside the file: \"données ouvertes [...] Licence Ouverte / Open Licence Version 2.0\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      Put together for the state's noise classes from data of the département, a study by the consultant SCE (2019) and the national road database ISIDOR (2017). How
+      the volumes were made is not said.
+    url: https://www.data.gouv.fr/datasets/673780181018607db6c40c6d
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "tmja_act, tmja_annee, pct_pl, nom"
+  size:
+    rows: 3728
+    rows_how: rows of the file
+    road_km: 1787
+    road_km_how: "roads with a volume, each once: points every 100 m, a parallel line within 30 m counted once; 1,789 km of line"
+  populated_pct: 95.5
+  updated: "2022-07-08"
+  cadence: null
+  coverage_notes: "Only listed roads, those above about 4,750 vehicles a day. 1,542 km are not in fr_tmja_rrn."
+  quality_notes: "Present volume, its year in each row: 1993 to 2021, three quarters of the département roads' km of 2014 and 2015. 133 rows (29 km) of communal streets have exactly 4,750, the number from which roads are listed, and are marked. How each value was made is not said. Compared with the state-road counts of 2019 on 240 km: 0.96 times. Not said whether a volume is that of both directions, so direction is `unknown`."
+  superseded_by:
+    id: fr_tmja_rrn
+    why: the state's own table of its roads, with one volume for each section
+    keep_rows: true
+    kept: the roads that have no volume there
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: medium
+    reason: "1,542 km of new volumes, the most of the French noise classes, but most are ten years old."
+
+- id: fr_haute_savoie_trafics
+  name: "Trafic routier en Haute-Savoie"
+  publisher: "DDT de Haute-Savoie"
+  region: "Haute-Savoie, main road network"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/69fd5ca3e22a48a5242c499f
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=7bc62133-b9b6-407a-b937-a75b120540ef&dataType=dataset"
+  format: shapefile in a zip, EPSG:2154
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/69fd5ca3e22a48a5242c499f
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DDT de Haute-Savoie, Trafic routier en Haute-Savoie, 27/07/2026"
+    share_alike: 'no'
+    other_conditions: "credit must include the date of last update; must not mislead others about content, source or update date"
+    third_party: null
+    evidence: "Metadata of the publisher, inside the file: \"données ouvertes [...] Licence Ouverte / Open Licence Version 2.0\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: own
+    said: >-
+      From the bodies that keep the roads, and from the count maps that the state's local office and the département make every year.
+    url: https://www.data.gouv.fr/datasets/69fd5ca3e22a48a5242c499f
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "TMJA_07 to TMJA_25, TMJA_PL_ (lorries), T_COMPT (kind of counter), N_ROUTE"
+  size:
+    rows: 384
+    rows_how: rows of the file
+    road_km: 1333
+    road_km_how: "sections with a count, each once: points every 100 m, a parallel line within 30 m counted once"
+  populated_pct: 70.3
+  updated: "2026-07-27"
+  cadence: null
+  coverage_notes: "The main network, and other roads that have a counter. 1,162 km are not in fr_tmja_rrn. 113 sections without a counter have no value."
+  quality_notes: "Counted; the newest year of each section: 1,178 km of 2025, 5 km of 2024, 153 km of 2011 to 2018 whose counter was removed. Equal to the counts of 2019 in fr_tmja_rrn on 171 km of state roads and motorways (median 1.00). The publisher's map service still has the layer without 2025; its 242 values of 2024 are the same as in the file. Not said whether a volume is that of both directions, so direction is `unknown`."
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: medium
+    reason: "Counted, a new département, with a long series of years."
+
+- id: fr_indre_et_loire_classement_sonore
+  name: "Classement sonore des infrastructures de transports terrestres de type routes, arrêtés du 26/12/2024"
+  publisher: "DDT d'Indre-et-Loire"
+  region: "Indre-et-Loire, roads and streets above about 4,700 vehicles a day"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/67a6b91144edbdabbcc6a498
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=bfde1db3-5a15-4f87-8033-b52732db3bdd&dataType=dataset"
+  format: MapInfo TAB in a zip, EPSG:2154
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/67a6b91144edbdabbcc6a498
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DDT d'Indre-et-Loire, Classement sonore des routes, 27/03/2024"
+    share_alike: 'no'
+    other_conditions: "credit must include the date of last update; must not mislead others about content, source or update date"
+    third_party: null
+    evidence: "Metadata of the publisher, inside the file: \"données ouvertes [...] Licence Ouverte / Open Licence Version 2.0\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      Made by Cerema, an institute of the French state, for the noise classes of the roads. How the volumes were made is not said.
+    url: https://www.data.gouv.fr/datasets/67a6b91144edbdabbcc6a498
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "Tmja_2023, pour_pl_23, annee_mesure, Nom_rue, Gestionnaire"
+  size:
+    rows: 688
+    rows_how: rows of the file
+    road_km: 849
+    road_km_how: "each road once: points every 100 m, a parallel line within 30 m counted once; 854 km of line"
+  populated_pct: 100
+  updated: "2024-03-27"
+  cadence: null
+  coverage_notes: "Only listed roads, those above about 4,700 vehicles a day; 458 of 688 rows are streets of the Tours area. 651 km are not in fr_tmja_rrn."
+  quality_notes: "Volumes of 2023. On 197 km of state roads and motorways 0.97 times the counts of 2019. There is no second copy: the sample reads the same file again."
+  superseded_by:
+  - id: fr_tmja_rrn
+    why: the state's own table of its roads, with one volume for each section
+    keep_rows: true
+    kept: the roads that have no volume there
+  - id: fr_indre_et_loire_trafics
+    why: the département's own table of its roads, newer, which says what was counted and what was carried over
+    keep_rows: true
+    kept: the roads that have no volume there
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: medium
+    reason: "A new département with recent volumes, many on city streets."
+
+- id: fr_eure_classement_sonore
+  name: "Le classement sonore des infrastructures terrestres dans l'Eure"
+  publisher: "DDTM de l'Eure"
+  region: "Eure, roads above about 4,750 vehicles a day"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/6737776f6c5d5da845c25366
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-residentifier-caee9ef4-fc91-4843-8c0a-e47ff85263c6&dataType=datasetAggregate"
+  format: shapefile in a zip, EPSG:2154
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6737776f6c5d5da845c25366
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DDTM de l'Eure, Classement sonore des infrastructures terrestres, 22/04/2024"
+    share_alike: 'no'
+    other_conditions: "name the producer and the date of the last update"
+    third_party: null
+    evidence: "Metadata of the publisher, inside the file: \"données ouvertes [...] Licence Ouverte / Open Licence Version 2.0\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      Supplied by Cerema, an institute of the French state, for the noise classes of the roads. How the volumes were made is not said.
+    url: https://www.data.gouv.fr/datasets/6737776f6c5d5da845c25366
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "TMJA_2024, PL_2024, ANNEE, Nom_rue"
+  size:
+    rows: 441
+    rows_how: rows of the file
+    road_km: 818
+    road_km_how: "each road once: points every 100 m, a parallel line within 30 m counted once; 820 km of line"
+  populated_pct: 100
+  updated: "2024-04-22"
+  cadence: null
+  coverage_notes: "Only listed roads, those above about 4,750 vehicles a day. 579 km are not in fr_tmja_rrn."
+  quality_notes: "Volumes of 2024 by the name of the column; the file was published in April 2024, so they can hardly be a full year of counts. On 237 km of state roads and motorways 0.99 times the counts of 2019, but 1.57 times or more on a tenth of them."
+  superseded_by:
+    id: fr_tmja_rrn
+    why: the state's own table of its roads, with one volume for each section
+    keep_rows: true
+    kept: the roads that have no volume there
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: medium
+    reason: "A new département with recent volumes."
+
+- id: fr_vienne_classement_sonore
+  name: "Classement sonore des infrastructures routières de la Vienne"
+  publisher: "DDT de la Vienne"
+  region: "Vienne, roads above about 4,150 vehicles a day"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/6737843b8695f1fa14c25398
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=af380f57-1fc1-4cd4-9e85-92fdb33fe94a&dataType=dataset"
+  format: shapefile in a zip, EPSG:2154
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6737843b8695f1fa14c25398
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'DDT 86, Classement sonore des infrastructures routières de la Vienne, 30/04/2025. Tracés des routes : IGN, BD TOPO®, Licence Ouverte 2.0, édition non indiquée.'
+    share_alike: 'no'
+    other_conditions: "name DDT 86 as the source and the date of the update"
+    third_party: 'Road lines from the BD TOPO of IGN, itself under Licence Ouverte 2.0, which asks for a credit; the publisher does not say so. Measured 2026-12-23 against the edition of 2026-09-15, 96% of the sampled lines of 5 points or more have more than half of their points within 3 cm of IGN''s.'
+    evidence: "Metadata of the publisher, inside the file: \"données ouvertes [...] Licence Ouverte / Open Licence Version 2.0\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The volumes were supplied by the bodies that keep the roads, for the noise classes of the roads. How they were made is not said.
+    url: https://www.data.gouv.fr/datasets/6737843b8695f1fa14c25398
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "tmja2010, pourcen_pl, numero, gestionnai"
+  size:
+    rows: 475
+    rows_how: rows of the file
+    road_km: 653
+    road_km_how: "each road once: points every 100 m, a parallel line within 30 m counted once; 884 km of line, because divided roads have a line for each carriageway"
+  populated_pct: 100
+  updated: "2025-04-30"
+  cadence: null
+  coverage_notes: "Only listed roads. 481 km are not in fr_tmja_rrn."
+  quality_notes: "Old: volumes of 2010. On 296 km of line on state roads and motorways 0.92 times the counts of 2019. Not said whether a volume is that of both directions, so direction is `unknown`."
+  superseded_by:
+    id: fr_tmja_rrn
+    why: the state's own table of its roads, with one volume for each section
+    keep_rows: true
+    kept: the roads that have no volume there
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: medium
+    reason: "A new département, but the values are of 2010."
+
+- id: fr_loir_et_cher_classement_sonore
+  name: "Nuisance - Classement sonore linéaire des routes en 2023 en Loir-et-Cher"
+  publisher: "DDT de Loir-et-Cher"
+  region: "Loir-et-Cher, roads above about 4,750 vehicles a day"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/69bb5ae79133023a1f985f02
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=afdd9adc-c05c-4019-b7c2-016e0955e268&dataType=dataset"
+  format: shapefile in a zip, EPSG:2154
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/69bb5ae79133023a1f985f02
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DDT de Loir-et-Cher, Classement sonore linéaire des routes en 2023, 29/05/2024"
+    share_alike: 'no'
+    other_conditions: "name the source and the date of the last update"
+    third_party: null
+    evidence: "Metadata of the publisher, inside the file: \"données ouvertes [...] Licence Ouverte / Open Licence Version 2.0\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      From Cerema, an institute of the French state, for the noise classes of the roads. How the volumes were made is not said.
+    url: https://www.data.gouv.fr/datasets/69bb5ae79133023a1f985f02
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "TMJA_2022, pour_PL_20, Annee_mesu, IDENTIF"
+  size:
+    rows: 630
+    rows_how: rows of the file
+    road_km: 644
+    road_km_how: "each road once: points every 100 m, a parallel line within 30 m counted once; 807 km of line, because divided roads have a line for each carriageway"
+  populated_pct: 100
+  updated: "2024-05-29"
+  cadence: null
+  coverage_notes: "Only listed roads. 426 km are not in fr_tmja_rrn."
+  quality_notes: "Volumes of 2022. On 349 km of line on state roads and motorways 0.94 times the counts of 2019. The column Sens says \"double sens\" on every row, so a volume is that of both directions."
+  superseded_by:
+    id: fr_tmja_rrn
+    why: the state's own table of its roads, with one volume for each section
+    keep_rows: true
+    kept: the roads that have no volume there
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: medium
+    reason: "A new département with recent volumes."
+
+- id: fr_orne_classement_sonore
+  name: "Classement sonore routier dans le département de l'Orne en 2026"
+  publisher: "DDT de l'Orne"
+  region: "Orne, roads above 5,000 vehicles a day"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/6ad2e7f80869270fd5bc7e73
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=19f40315-d3d6-4af6-8cef-a96123395d09&dataType=dataset"
+  format: shapefile in a zip, EPSG:2154
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6ad2e7f80869270fd5bc7e73
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DDT de l'Orne, Classement sonore routier dans le département de l'Orne en 2026, 05/10/2026"
+    share_alike: 'no'
+    other_conditions: "credit must include the date of last update; must not mislead others about content, source or update date"
+    third_party: null
+    evidence: "Metadata of the publisher, inside the file: \"données ouvertes [...] Licence Ouverte / Open Licence Version 2.0\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      Volumes of 2024, collected for the noise classes of the roads from the département, the main towns and the state's road office. How they were made is not said.
+    url: https://www.data.gouv.fr/datasets/6ad2e7f80869270fd5bc7e73
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "TMJA_MESUR, Pourc_PL, NOM_RUE_S, gestionnai, origine_tr"
+  size:
+    rows: 360
+    rows_how: rows of the file
+    road_km: 515
+    road_km_how: "each road once: points every 100 m, a parallel line within 30 m counted once; 516 km of line"
+  populated_pct: 100
+  updated: "2026-10-05"
+  cadence: null
+  coverage_notes: "Only listed roads, those above 5,000 vehicles a day. 328 km are not in fr_tmja_rrn."
+  quality_notes: "Volumes of 2024 by the metadata and the report; the column ANNEE_MESU says 2025, the year of the study. 20 rows are called old data and have no year here. On state roads and motorways 1.01 times the counts of 2019."
+  superseded_by:
+    id: fr_tmja_rrn
+    why: the state's own table of its roads, with one volume for each section
+    keep_rows: true
+    kept: the roads that have no volume there
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority:
+    level: medium
+    reason: "A new département with recent volumes."
+
+- id: fr_seine_maritime_classement_sonore
+  name: "Classement sonore des infrastructures de transport terrestre du département de la Seine-Maritime - Arrêté préfectoral du 27 mai 2016"
+  publisher: "DDTM de la Seine-Maritime"
+  region: "Seine-Maritime, roads above about 5,000 vehicles a day"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/67454455f39e0f3dd77733cd
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-ea13a76b-3346-4b90-96d4-1aa89ddedd22&dataType=datasetAggregate"
+  format: two shapefiles in a zip, EPSG:2154
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/67454455f39e0f3dd77733cd
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DDTM de la Seine-Maritime, Classement sonore des infrastructures de transport terrestre du département de la Seine-Maritime, 27/05/2016"
+    share_alike: 'no'
+    other_conditions: "name the source and the date of the last update; must not mislead others about content, source or update date"
+    third_party: null
+    evidence: "Metadata of the publisher, inside the file: \"Licence Ouverte / Open Licence Version 2.0\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      Values of the state's list of noisy roads, approved by order of 27 May 2016. The metadata say that the calculation rests on "le trafic, la part des poids lourds, le revêtement de la chaussée, la vitesse"; from whom the volumes are, and of which year, is not said.
+    url: https://www.data.gouv.fr/datasets/67454455f39e0f3dd77733cd
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "TMJA, POURCENTAG, NOM_RUE_S, IDENTIFIAN, Nature_Rou; TMJA, POURCENTAG, IDENTIFIAN of the state roads"
+  size:
+    rows: 2245
+    rows_how: "rows of the two tables, 1,714 of département roads and streets and 531 of motorways and state roads"
+    road_km: 1327
+    road_km_how: "roads with a volume, each once: points every 50 m, a parallel line within 30 m counted once; 1,485 km of line"
+  populated_pct: 100
+  updated: "2016-05-27"
+  cadence: null
+  coverage_notes: "Only listed roads, most above 5,000 vehicles a day. 1,033 km are not in fr_tmja_rrn."
+  quality_notes: >-
+    THE YEAR IS NOT KNOWN: no column, no text and no metadata name one. The volumes cannot be later than the order of May 2016, so `year` is empty. Compared with the counts of 2019 in fr_tmja_rrn: A28 0.92, A150 0.97, N27 and N31 1.00, A29 0.70 times. How they were made is not said. Rows with the same number and the same volume, mostly the two sides of a divided road, were put together (2,245 to 2,088). Direction is `both` only where SENS_CIRCU says "double sens", else `unknown`.
+  superseded_by:
+    id: fr_tmja_rrn
+    why: the state's own table of its roads, with one volume for each section
+    keep_rows: true
+    kept: the roads that have no volume there
+  checked:
+    'on': '2026-12-23'
+    how: downloaded and read
+  priority:
+    level: high
+    reason: "The most new km of the French noise lists, but without a year."
+
+- id: fr_marne_classement_sonore
+  name: "Voies routières de la Marne affectées par le classement sonore"
+  publisher: "DDT de la Marne"
+  region: "Marne, roads above about 5,000 vehicles a day"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/6728a894fb205ae41e20e0f0
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=6b1c708b-373d-46f1-adfe-9cce9f4c1307&dataType=dataset"
+  format: shapefile in a zip, EPSG:2154
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6728a894fb205ae41e20e0f0
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DDT de la Marne, Voies routières de la Marne affectées par le classement sonore, 12/01/2024"
+    share_alike: 'no'
+    other_conditions: "name the source and the date of the last update; must not mislead others about content, source or update date"
+    third_party: null
+    evidence: "Metadata of the publisher, inside the file: \"Licence Ouverte / Open Licence Version 2.0\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: own
+    said: >-
+      A column names the origin of each volume (comDonnees): the state (DIREST 2019; ISIDOR, its road data base, 2018 and 2019), the département (CD51, Comptage_Dpt_SIG), Greater Reims (its traffic model, Modele_CUGR, and counts), the cities of Châlons and Épernay, Cerema and the region's air quality association (ATMO GE).
+    url: https://www.data.gouv.fr/datasets/6728a894fb205ae41e20e0f0
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "origineTmj (tmjaTV is a forecast), PLPourcent, comDonnees, divers, infrastr_1, infrastr_2, infrastr_3"
+  size:
+    rows: 1304
+    rows_how: "rows of the file"
+    road_km: 753
+    road_km_how: "roads with a volume, each once: points every 50 m, a parallel line within 30 m counted once; 804 km of line"
+  populated_pct: 98.9
+  updated: "2024-01-12"
+  cadence: null
+  coverage_notes: "Only listed roads. 527 km are not in fr_tmja_rrn."
+  quality_notes: >-
+    A volume from the traffic model of Reims, an extrapolation or a guess is `estimated`, and so is one of Châlons, given for working days and taken times 0.9 by the publisher; one from "Comptage" is `counted`; the others are `unknown`. Years 2016 to 2021 stand on the rows of the state, of CD51 and of the cities; the model's rows and the counts of Comptage_Dpt_SIG have none. Left out are 14 rows with a week's count of 2000 and a forecast for 2024. Compared with the counts of 2019 in fr_tmja_rrn: 0.96 times (middle ratio on 231 km). A share of lorries of 1 % stands on nearly a third of the rows, most of them from the model or from Comptage_Dpt_SIG, and was probably filled in. Not said whether a volume is that of both directions, so direction is `unknown`.
+  superseded_by:
+    id: fr_tmja_rrn
+    why: the state's own table of its roads, with one volume for each section
+    keep_rows: true
+    kept: the roads that have no volume there
+  checked:
+    'on': '2026-12-23'
+    how: downloaded and read
+  priority:
+    level: medium
+    reason: "A new département, with the streets of Reims and Châlons."
+
+- id: fr_tarn_classement_sonore
+  name: "Classement sonore des infrastructures de transport terrestre - Tarn"
+  publisher: "DDT du Tarn"
+  region: "Tarn, roads above 5,000 vehicles a day"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/6737833b26e2b8d9a4c40a8b
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-residentifier-bf6bb643-75b9-4655-a6c2-6d581e08ae60&dataType=datasetAggregate"
+  format: MapInfo TAB in a zip, EPSG:2154
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6737833b26e2b8d9a4c40a8b
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DDT du Tarn, Classement sonore des infrastructures de transport terrestre - Tarn, 10/12/2012"
+    share_alike: 'no'
+    other_conditions: "name the source and the date of the last update; must not mislead others about content, source or update date"
+    third_party: null
+    evidence: "Metadata of the publisher, inside the file: \"Licence Ouverte / Open Licence Version 2.0\"; \"Utilisation libre sous réserve de mentionner la source (DDT81) et la date de dernière révision\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: own
+    said: >-
+      A text for each section (Origine_TMJA) names the count or the estimate: of the département (CG81), the state's road office (DIRSO), the cities. The list was made by a laboratory of the state (CETE du Sud-Ouest).
+    url: https://www.data.gouv.fr/datasets/6737833b26e2b8d9a4c40a8b
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "TMJA_TV, Année_TMJA, Origine_TMJA, Pourcentage_PL, Nom_Infra, Nom_Rue, Commune"
+  size:
+    rows: 690
+    rows_how: "rows of the file, six of them railways"
+    road_km: 460
+    road_km_how: "roads with a volume, each once: points every 50 m, a parallel line within 30 m counted once; 483 km of line"
+  populated_pct: 100
+  updated: "2012-12-10"
+  cadence: null
+  coverage_notes: "Only listed roads. 378 km are not in fr_tmja_rrn."
+  quality_notes: >-
+    Old: 2001 to 2011, mostly 2010. The office says of each section how its volume was made; 241 km of line were counted, 235 estimated (often from a count on another section and coefficients of 1999), of 7 it is not said. 45 rows (25 km) have exactly 5,000, the number from which roads are listed, and are marked `at_threshold`. On 83 km of state roads 0.76 times the counts of 2019.
+    The publisher does not say whether a volume is that of one or both directions.
+  superseded_by:
+    id: fr_tmja_rrn
+    why: the state's own table of its roads, with one volume for each section
+    keep_rows: true
+    kept: the roads that have no volume there
+  checked:
+    'on': '2026-12-23'
+    how: downloaded and read
+  priority:
+    level: low
+    reason: "A new département, with streets, but about 15 years old and half estimated."
+
+- id: fr_indre_classement_sonore
+  name: "Nuisance : Classement sonore linéaire des routes de l'Indre 2023"
+  publisher: "DDT de l'Indre"
+  region: "Indre, roads above about 4,700 vehicles a day"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/673779b5ccdbbd2d61c40aa2
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=8e251245-e870-44b8-a375-f5459430f0b9&dataType=dataset"
+  format: shapefile in a zip, EPSG:2154
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/673779b5ccdbbd2d61c40aa2
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DDT de l'Indre, Nuisance : Classement sonore linéaire des routes de l'Indre 2023, 31/07/2023"
+    share_alike: 'no'
+    other_conditions: "name the source and the date of the last update; must not mislead others about content, source or update date"
+    third_party: null
+    evidence: "Metadata of the publisher, inside the file: \"Licence Ouverte / Open Licence Version 2.0\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: own
+    said: >-
+      "Collecte des données de trafic auprès des différents gestionnaires": the traffic map of 2019, the city of Châteauroux and the département, named in a column. Made for the noise classes by Cerema, an institute of the French state.
+    url: https://www.data.gouv.fr/datasets/673779b5ccdbbd2d61c40aa2
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "tmja, annee, p_pl, origine_tm, id, gestion"
+  size:
+    rows: 124
+    rows_how: "rows of the file"
+    road_km: 292
+    road_km_how: "roads with a volume, each once: points every 50 m, a parallel line within 30 m counted once; 420 km of line"
+  populated_pct: 100
+  updated: "2023-07-31"
+  cadence: null
+  coverage_notes: "Only listed roads. 205 km are not in fr_tmja_rrn."
+  quality_notes: >-
+    The column of the year has 2022 in every row, although 66 of the 124 rows are from a traffic map of 2019; the origin stands in `extra`. Counted or estimated is not said. On 172 km of line on state roads 0.96 times the counts of 2019. The column sens_circu says "double sens" on every row, so a volume is that of both directions.
+  superseded_by:
+    id: fr_tmja_rrn
+    why: the state's own table of its roads, with one volume for each section
+    keep_rows: true
+    kept: the roads that have no volume there
+  checked:
+    'on': '2026-12-23'
+    how: downloaded and read
+  priority:
+    level: medium
+    reason: "A new département with fairly recent volumes."
+
+- id: fr_meuse_classement_sonore
+  name: "Classement sonore des infrastructures de transports terrestres dans le département de la Meuse (arrêté préfectoral n°11639-2026 du 24 août 2026)"
+  publisher: "DDT de la Meuse"
+  region: "Meuse, roads above about 5,000 vehicles a day"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/6a9f76c596d0fc30474a40bb
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=4eabb101-7ff3-4c89-b371-4343450a88f7&dataType=dataset"
+  format: shapefile in a zip, EPSG:2154
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6a9f76c596d0fc30474a40bb
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DDT de la Meuse, Classement sonore des infrastructures de transports terrestres dans le département de la Meuse, 07/09/2026"
+    share_alike: 'no'
+    other_conditions: "name the source and the date of the last update; must not mislead others about content, source or update date"
+    third_party: null
+    evidence: "Metadata of the publisher, inside the file: \"Licence Ouverte / Open Licence Version 2.0\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: own
+    said: >-
+      Two columns name the origin of each volume: tables of the département (CD55), a data base of counts of 2021, the state's road data base ISIDOR (2019), the cities of Verdun (2017) and Ligny (2020), and the list before (2008 and 2011).
+    url: https://www.data.gouv.fr/datasets/6a9f76c596d0fc30474a40bb
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "origineTmj (tmjaTV is a forecast), PLPourcent, divers, comDonnees, infrastr_2"
+  size:
+    rows: 192
+    rows_how: "rows of the file, 29 of them railways"
+    road_km: 266
+    road_km_how: "roads with a volume, each once: points every 50 m, a parallel line within 30 m counted once; 273 km of line"
+  populated_pct: 100
+  updated: "2026-09-07"
+  cadence: null
+  coverage_notes: "Only listed roads. 201 km are not in fr_tmja_rrn."
+  quality_notes: >-
+    Each volume has its year, 2008 to 2021, most of 2015 to 2021. Ten rows (69 km, state roads) come from "Base COMPTAGE - 2021" and are `counted`; of the others it is not said. On 65 km of state roads 0.97 times the counts of 2019. Not said whether a volume is that of both directions, so direction is `unknown`.
+  superseded_by:
+  - id: fr_tmja_rrn
+    why: the state's own table of its roads, with one volume for each section
+    keep_rows: true
+    kept: the roads that have no volume there
+  - id: fr_meuse_trafics
+    why: the département's own counts of its roads, each with its year
+    keep_rows: true
+    kept: the roads that have no volume there
+  checked:
+    'on': '2026-12-23'
+    how: downloaded and read
+  priority:
+    level: medium
+    reason: "A new département."
+
+- id: fr_loiret_classement_sonore
+  name: "Classement sonore des infrastructures routières dans le Loiret"
+  publisher: "DDT du Loiret"
+  region: "Loiret, roads above about 4,750 vehicles a day"
+  kind:
+  - traffic_volume
+  landing_url: https://www.data.gouv.fr/datasets/6b10d3c523d41fc33e5ece3d
+  data_url: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=a4f55de7-bbe6-45a4-a435-4217038ae2dd&dataType=dataset"
+  format: shapefile in a zip, EPSG:2154, with a report (PDF)
+  license:
+    name: Licence Ouverte 2.0
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.data.gouv.fr/datasets/6b10d3c523d41fc33e5ece3d
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: "DDT du Loiret, Classement sonore des infrastructures routières dans le Loiret, 01/12/2026"
+    share_alike: 'no'
+    other_conditions: "name the source and the date of the last update; must not mislead others about content, source or update date"
+    third_party: null
+    evidence: "Metadata of the publisher, inside the file: \"Licence Ouverte / Open Licence Version 2.0\". The record on the national portal has the same licence (lov2)."
+    read_on: '2026-12-23'
+    how: read twice, in the metadata inside the file and in the publisher's record on the national portal
+  origin_of_values:
+    verdict: own
+    said: >-
+      The report in the file (Cerema, 2025): the state's office asked the road authorities for the newest volumes in 2024, "à savoir : le Département du Loiret ; Cofiroute, APRR ; Orléans Métropole ; les communes de Chécy, Montargis, Amilly, Gien et Pithiviers". A column names the authority of each road.
+    url: https://www.data.gouv.fr/datasets/6b10d3c523d41fc33e5ece3d
+    read_on: '2026-12-23'
+  geometry: line
+  fields: "TMJA_2025, %_PL_2025, Année_Mes, NOM_RUE, Gestionnai, CL_ADMIN"
+  size:
+    rows: 692
+    rows_how: "rows of the file"
+    road_km: 1120
+    road_km_how: "roads with a volume, each once: points every 50 m, a parallel line within 30 m counted once; 1,529 km of line"
+  populated_pct: 100
+  updated: "2026-12-01"
+  cadence: null
+  coverage_notes: "Only listed roads. 194 km have no volume in fr_tmja_rrn or fr_loiret_trafics, most of them streets."
+  quality_notes: >-
+    The columns say 2025, the report that the volumes were gathered in 2024. On the département's roads they are the values of fr_loiret_trafics (2024), on the state's those of fr_tmja_rrn: middle ratio 1.00 for both, 92 and 94 % of the km within a tenth. Counted or estimated is not said here; for the département's roads it is in fr_loiret_trafics. 20 streets (13 km) have exactly 5,000, the number from which roads are listed, and are marked `at_threshold`. The volumes are those of both directions: "tous sens confondus" (report in the file, page 12), and Sens_Circu says "double sens" on every row.
+  superseded_by:
+  - id: fr_tmja_rrn
+    why: the state's own table of its roads, from which these values come
+    keep_rows: true
+    kept: the roads that have no volume there
+  - id: fr_loiret_trafics
+    why: the département's own table of its roads, which says what was counted and what was estimated
+    keep_rows: true
+    kept: the roads that have no volume there
+  checked:
+    'on': '2026-12-23'
+    how: downloaded and read
+  priority:
+    level: medium
+    reason: "Streets of Orléans, Montargis, Pithiviers and Gien; the rest is held."

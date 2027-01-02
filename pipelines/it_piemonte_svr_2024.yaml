@@ -1,0 +1,62 @@
+# Piedmont, mean daily traffic of 2024 on the regional road graph BDTRE. A traffic model (PTV Optima) corrected with counters and floating car data, so
+# every value is estimated; the publisher gives a mean error of just under 20% at the count sites (Modello_SVR.pdf in the zip). The file's mean and free-flow
+# speeds are left out: they are not limits, and the floating car data behind them come from suppliers that are not named.
+id: it_piemonte_svr_2024
+
+fetch:
+  method: file
+  files:
+    svr.zip: https://www.datigeo-piem-download.it/direct/Geoportale/RegionePiemonte/TRASPORTI/DatiSVR2024_su_ElementoStradaleBDTRE.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  metadata.xml: {url: "https://www.geoportale.piemonte.it/geonetwork/srv/api/records/r_piemon:caa23b9b-ea82-4dca-a838-732b1b948f0e/formatters/xml", says: ['https://creativecommons.org/licenses/by/4.0/', 'DatiSVR2024_su_ElementoStradaleBDTRE.zip', 'stime dei modelli di traffico']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom, 'EPSG:32632', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/svr.zip/DatiSVR2024_su_ElementoStradaleBDTRE.gpkg')
+
+columns:
+  source_record_id: uuid
+  county: istat_comu                      # municipality
+  road_name: nullif(tp_str_nom, '')
+  road_ref: "nullif(regexp_extract(es_amm_nom, '^([A-Z]+ ?\\d+\\w*)', 1), '')"
+  # mfw_sum: "Traffico giornaliero medio Totale veicoli sull'arco in entrambe le direzioni" (https://geoportale.piemonte.it/geonetwork/srv/api/records/r_piemon:caa23b9b-ea82-4dca-a838-732b1b948f0e)
+  direction: "'both'"
+  road_type: "case when el_str_ty = 'di rampa/svincolo' then 'ramp' end"
+  functional_class_original: el_str_cf
+  length_source_m: lunghezza
+  year: "2024"
+  geometry: line
+
+extra:
+  official_name: nullif(es_amm_nom, '')
+  element_type: nullif(el_str_ty, '')
+  owner_class: "case patr_svr when 'A' then 'motorway' when 'S' then 'state' when 'R' then 'regional' when 'P' then 'provincial' when 'C' then 'municipal' end"
+  width_class: nullif(el_str_cl, '')
+  surface: nullif(el_str_fon, '')
+  capacity_vehicles_per_hour: capa_sum
+
+tables:
+  traffic:
+    where: mfw_sum > 0
+    unit: vehicles/day
+    value: mfw_sum::varchar
+    basis: "'estimated'"
+    valid_range: [1, 300000]
+    flags:
+      estimate_without_count: "true"  # a traffic model; only the counters it was corrected with are counts, and they are not marked
+    extra:
+      aadt_light: mfwl_sum                # up to 3.5 t and 9 passengers
+      aadt_heavy: mfwp_sum
+
+areas: {IT-21: }
+
+expected:                                 # counted with Python's sqlite3 on the unpacked file
+  traffic: {rows: select 110622}
+
+sample:
+  against: the same rows of the publisher's map service (WFS)
+  max_offset_m: 0.5
+  requests:
+    gml: {url: "https://geoservices.csi.it/ms/wfs/iss/rp-01/isstgmwfs/wfs_tgm_2024", params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "ms:tgm", resourceId: "{ids}"}, key: "'tgm.' || id"}
+  sql: >-
+    select uuid, mfw_sum::int::varchar, ST_Transform("msGeometry"::geometry, 'EPSG:32632', 'EPSG:4326') from ST_Read('{gml}')

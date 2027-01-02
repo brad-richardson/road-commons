@@ -1,0 +1,39 @@
+# Launceston, Tasmania, sealed or unsealed, from the same layer as au_tas_launceston_speed_limits (limits). Car parks and malls are left out.
+# WidthDimension is NOT taken: it is the width of the road reserve and not of the road. The commonest values are 15, 18, 20 and 20.12 m, the last one chain of the old surveyors, which also stands on a forest track (Paling Track).
+id: au_tas_launceston_speed_limits_attributes
+
+raw_of: au_tas_launceston_speed_limits                 # the same pages, downloaded once
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where p->>'SealedUnsealed' in ('SEALED', 'UNSEALED') and p->>'LinkClassification' not in ('CARPARK', 'MALL')
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'LongDescription'), '')
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(p->>'LinkClassification'), '')
+  length_source_m: (p->>'LengthDimension')::double
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface: {value: "p->>'SealedUnsealed'", codes: {SEALED: paved, UNSEALED: unpaved}}
+    extra:
+      asset_number: nullif(trim(p->>'AssetNumber'), '')
+      section: nullif(trim(p->>'Description'), '')
+
+areas: {AU-TAS: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  road_attributes: {rows: select 3619, values: {surface: select 3619}}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services.arcgis.com/yeXpdyjk3azbqItW/arcgis/rest/services/Transport/FeatureServer/7/query", params: {objectIds: "{ids}", outFields: "OBJECTID,SealedUnsealed", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', concat_ws('; ', 'surface=' || (p->>'SealedUnsealed')), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

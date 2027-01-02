@@ -1,0 +1,102 @@
+# Norway, road database NVDB, as valid on 22 December 2026: the plates 202 (yield) and 204 (stop) of object type 96 Skiltplate, and the signal systems (type 89) at junctions, at pedestrian crossings and for
+# one-lane working. Design: handback/controls.md. What the fields mean: https://nvdbapiles.atlas.vegvesen.no/datakatalog/api/v1/vegobjekttyper/96?inkluder=alle, and /89. Mostly European, national and county roads.
+id: no_nvdb_controls
+
+fetch:
+  method: nvdb
+  url: https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter
+  page_rows: 800
+  params: {tidspunkt: "2026-12-22"}
+  layers:
+    signs: {type: 96, params: {inkluder: "metadata,egenskaper,lokasjon,vegsegmenter,relasjoner", egenskap: "egenskap(5530)=7642 OR egenskap(5530)=7643"}}
+    # Additional plates that can change what a sign beside them says: 802 distance, 806 time, 807 and 808.3 to 808.5 for whom, 808 other text, 810 arrow, 822 course of the priority road, 824 a stop farther on.
+    # They name their post, and so do the signs. Which other signs hang there is not asked, so a plate can belong to one of them.
+    plates: {type: 96, params: {inkluder: "egenskaper,relasjoner", egenskap: "egenskap(5530)=7781 OR egenskap(5530)=7783 OR egenskap(5530)=7784 OR egenskap(5530)=21403 OR egenskap(5530)=7785 OR egenskap(5530)=7786 OR egenskap(5530)=7787 OR egenskap(5530)=7788 OR egenskap(5530)=7789 OR egenskap(5530)=7790 OR egenskap(5530)=7791 OR egenskap(5530)=9944 OR egenskap(5530)=9383 OR egenskap(5530)=7805 OR egenskap(5530)=12083 OR egenskap(5530)=12084 OR egenskap(5530)=16132 OR egenskap(5530)=7806 OR egenskap(5530)=7809 OR egenskap(5530)=22594 OR egenskap(5530)=7810 OR egenskap(5530)=7811 OR egenskap(5530)=22595 OR egenskap(5530)=12072 OR egenskap(5530)=12079 OR egenskap(5530)=12077 OR egenskap(5530)=12060 OR egenskap(5530)=7808 OR egenskap(5530)=12061 OR egenskap(5530)=7807 OR egenskap(5530)=12081 OR egenskap(5530)=22597 OR egenskap(5530)=12047 OR egenskap(5530)=7813 OR egenskap(5530)=12044 OR egenskap(5530)=12082 OR egenskap(5530)=12048 OR egenskap(5530)=12073 OR egenskap(5530)=12074 OR egenskap(5530)=22598 OR egenskap(5530)=12062 OR egenskap(5530)=16133 OR egenskap(5530)=22599 OR egenskap(5530)=22600 OR egenskap(5530)=22602 OR egenskap(5530)=22603 OR egenskap(5530)=22604 OR egenskap(5530)=9252 OR egenskap(5530)=9248 OR egenskap(5530)=9250 OR egenskap(5530)=7821 OR egenskap(5530)=9253 OR egenskap(5530)=9249 OR egenskap(5530)=9251 OR egenskap(5530)=7826 OR egenskap(5530)=7827 OR egenskap(5530)=7828 OR egenskap(5530)=7829 OR egenskap(5530)=7830 OR egenskap(5530)=7831 OR egenskap(5530)=7832 OR egenskap(5530)=7833"}}
+    signals: {type: 89, params: {inkluder: "metadata,egenskaper,lokasjon,vegsegmenter"}}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  signs.html: {url: "https://dataut.vegvesen.no/dataset/trafikkskilt", says: ['Trafikkskilt', 'Norsk lisens for offentlige data (NLOD)', 'https://data.norge.no/nlod/no', '96/Skiltplate']}
+  nvdb.html: {url: "https://dataut.vegvesen.no/dataset/nasjonal-vegdatabank", says: ['Nasjonal vegdatabank (NVDB)', 'Norsk lisens for offentlige data (NLOD)', 'https://data.norge.no/nlod/no']}
+  nlod.html: {url: "https://data.norge.no/nlod/no", says: ['å kopiere og tilgjengeliggjøre', 'å benytte datasettet kommersielt', 'at du navngir lisensgiver']}
+
+converter: rst.nvdb_controls              # a row per plate and per signal system
+read: select 1                            # the converter reads the pages
+
+columns:
+  source_record_id: object_id::varchar
+  county: municipality::varchar           # municipality number; the first two digits are the county
+  road_name: road_name
+  road_ref: case when category in ('E', 'R', 'F') then case category when 'E' then 'E' when 'R' then 'Rv' else 'Fv' end || road_number end
+  route_id: reference                     # road system reference with the metre
+  # Faces "traffic in the direction of the kilometres" or against it: along or against the numbering of the road in route_id, as a point has no direction of its own
+  direction: case face when 'Trafikk i metreringsretning' then 'forward' when 'Trafikk mot metreringsretning' then 'backward' when 'Tosidig' then 'both' else 'unknown' end
+  road_type: case when phase in ('A', 'P') then 'unbuilt' when way = 'Rampe' then 'ramp' end   # two-way or one-way is not said
+  functional_class: >-
+    case category when 'E' then 'european' when 'R' then 'national' when 'F' then 'county' when 'K' then 'municipal' when 'P' then 'private' when 'S' then 'forest' end
+  functional_class_original: category
+  year: "null"                           # the publisher names none: the state of the day that we asked for, which is that of the download
+  geometry: geom
+
+tables:
+  controls:
+    # Left out: signal systems for tunnels, lanes, flashing yellow lights, bridges, weather, toll stations, railways, ferries, ramps, fire stations and parking. Those without a stated use stay, with a flag.
+    where: number is not null or use is null or use in ('Vegkryss', 'Gangfelt', 'Skyttelsignalanlegg')
+    columns:
+      kind: case split_part(number, ' ', 1) when '204' then 'stop' when '202' then 'yield' else 'signal' end
+      kind_original: coalesce(number, 'Signalanlegg' || coalesce(' - ' || use, ''))
+      stands_at: case use when 'Vegkryss' then 'junction' when 'Gangfelt' then 'pedestrian_crossing' when 'Skyttelsignalanlegg' then 'one_lane_section' else 'unknown' end
+      basis: case when number is not null then 'posted' else 'registered' end
+      drawn_at: case when number is not null then 'sign' else 'stretch' end   # of a signal system the stretch of road from its first post to its last
+      # Two of three signs are "Parallelt fra veg": parallel to the road of route_id and turned away from it, "dvs. kun synlig fra sideveger" (seen only from side roads), so for the traffic that comes out of a side road here.
+      # The compass direction of the face, given for 2,642 signs, makes no heading: of 437 signs that face the traffic along the road, 56% have a compass direction that fits its line and 21% the opposite one.
+      approach: case when face in ('Trafikk i metreringsretning', 'Trafikk mot metreringsretning', 'Tosidig') then 'road_direction' when face = 'Parallelt fra veg' and reference is not null then 'side_road' else 'unknown' end
+      exceptions: exceptions
+      applies_when: conditions
+      valid_from: try_cast(valid_from as date)
+    extra:
+      plates_on_post: others              # additional plates on the same post that face the same way; that they belong to this sign is likely, not recorded
+      face: nullif(face, '')
+      face_compass: face_compass
+      side: side
+      owner: owner
+      put_up_on: put_up_on
+      decision_number: decision
+      signal_name: name
+      link_position: placement
+
+flags:
+  unbuilt: coalesce(phase in ('A', 'P'), false)
+  advance_sign: coalesce(regexp_matches(others, '(^|; )(802|824) '), false)             # a plate gives the distance to the place
+  announces_stop: coalesce(number like '202%' and regexp_matches(others, '(^|; )824 '), false)
+  for_another_road: coalesce(regexp_matches(others, '(^|; )810[.]'), false)             # a plate with an arrow
+  exceptions_on_plate: exceptions is not null
+  use_not_given: number is null and use is null
+
+areas:
+  "NO": {}
+
+expected:
+  controls:
+    rows: >-
+      select (select count(*) from (select unnest(objekter) o from read_json('{dir}/signs.[0-9]*.json.gz', columns={objekter: 'struct(id bigint)[]'}, maximum_object_size=200000000)))
+      + (select count(*) from (select unnest(objekter) o from read_json('{dir}/signals.[0-9]*.json.gz', columns={objekter: 'json[]'}, maximum_object_size=200000000)) where not contains(o::varchar, '"id":1273')
+      or regexp_matches(o::varchar, '"id":1273,[^}]*"verdi":"(Vegkryss|Gangfelt|Skyttelsignalanlegg)"'))
+
+    no_place: 38                          # signs without a place on the road network
+
+sample:
+  against: the publisher's live service, which turns the coordinates into EPSG:4326 itself
+  max_offset_m: 2                         # its short formula drifts by up to 1.7 m near the Russian border, see no_nvdb_fartsgrense
+  where: kind <> 'signal'                 # the signal systems are compared with the old table and the publisher's count
+  requests:
+    live:
+      key: source_record_id
+      url: https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/96
+      headers: {X-Client: road-data-pipeline}
+      params: {ider: "{ids}", tidspunkt: "2026-12-22", srid: 4326, inkluder: "egenskaper,lokasjon"}
+  sql: >-
+    select id, concat_ws(' ', case left(no, 3) when '204' then 'stop' when '202' then 'yield' end, no, case face when 'Trafikk i metreringsretning' then 'forward' when 'Trafikk mot metreringsretning' then 'backward'
+    when 'Tosidig' then 'both' end), geom
+    from (select o.id::varchar id, list_filter(o.egenskaper, lambda x: x.id = 5530)[1].verdi->>'$' no, list_filter(o.egenskaper, lambda x: x.id = 1894)[1].verdi->>'$' face,
+    ST_FlipCoordinates(ST_Force2D(ST_GeomFromText(replace(o.lokasjon.geometri.wkt, ' NaN', ' 0')))) geom
+    from (select unnest(objekter) o from read_json('{live}', columns={objekter: 'struct(id bigint, egenskaper struct(id bigint, verdi json)[], lokasjon struct(geometri struct(wkt varchar)))[]'})))

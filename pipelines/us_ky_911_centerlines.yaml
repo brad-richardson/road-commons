@@ -1,0 +1,74 @@
+# Kentucky 911 road centerlines: lines of the counties' and cities' 911 agencies, gathered by the Commonwealth. The layer follows NENA's
+# NG9-1-1 GIS data model (NENA-STA-006), where SpeedLimit is "Posted Speed Limit in MPH in US or Km/h in Canada."
+id: us_ky_911_centerlines
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services3.arcgis.com/ghsX9CKghMvyYjBU/arcgis/rest/services/Ky_911_Road_Centerlines_gdb/FeatureServer/2
+      columns: RCL_NGUID,LSt_Name,LSt_Type,St_PreDir,St_PreTyp,St_Name,St_PosTyp,St_PosDir,County_L,County_R,IncMuni_L,IncMuni_R,RoadClass,OneWay,SpeedLimit,DiscrpAgID,DateUpdate
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/ec199c8fb8b445f49af19234724097e7?f=json", says: ['creativecommons.org/publicdomain/zero/1.0']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, RCL_NGUID VARCHAR, LSt_Name VARCHAR, LSt_Type VARCHAR, St_PreDir VARCHAR,
+  St_PreTyp VARCHAR, St_Name VARCHAR, St_PosTyp VARCHAR, St_PosDir VARCHAR, County_L VARCHAR, County_R VARCHAR, IncMuni_L VARCHAR, IncMuni_R VARCHAR,
+  RoadClass VARCHAR, OneWay VARCHAR, SpeedLimit INT, DiscrpAgID VARCHAR, DateUpdate BIGINT))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, upper(coalesce(nullif(trim(County_L), ''), nullif(trim(County_R), ''))) as county_name, upper(nullif(trim(RoadClass), '')) as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where SpeedLimit > 0),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, SpeedLimit) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, SpeedLimit) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  county: county_name
+  road_name: nullif(concat_ws(' ', nullif(trim(St_PreDir), ''), nullif(trim(St_PreTyp), ''), nullif(trim(St_Name), ''), nullif(trim(St_PosTyp), ''), nullif(trim(St_PosDir), '')), '')
+  direction: "case trim(OneWay) when 'B' then 'both' when 'FT' then 'forward' when 'TF' then 'backward' else 'unknown' end"
+  road_type: "case when trim(OneWay) in ('FT', 'TF') then 'one_way' when trim(OneWay) = 'B' then 'two_way' end"
+  functional_class_original: class          # each agency's own words, in capitals here
+  geometry: line
+
+extra:
+  source_id: nullif(trim(RCL_NGUID), '')
+  agency: nullif(trim(DiscrpAgID), '')
+  one_way_code: nullif(trim(OneWay), '')
+  updated_on: case when DateUpdate > 0 then strftime(epoch_ms(DateUpdate), '%Y-%m-%d') end
+
+flags:
+  suspected_class_default: one_value
+  # Counties where at least 20 km could be compared with HPMS 2025 and less than 60% of it has the same limit (measured 2026-12-22).
+  differs_from_hpms: >-
+    county_name in ('ALLEN COUNTY', 'BOONE COUNTY', 'LARUE COUNTY', 'MCCRACKEN COUNTY', 'NELSON COUNTY')
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: SpeedLimit::varchar
+    basis: "'posted'"
+    valid_range: [5, 85]
+
+areas: {US-KY: }
+
+expected:                                 # the state's second copy, kygisserver.ky.gov, counted on 2026-12-22
+  speed_limits: {rows: select 137250}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services3.arcgis.com/ghsX9CKghMvyYjBU/arcgis/rest/services/Ky_911_Road_Centerlines_gdb/FeatureServer/2/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SpeedLimit", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SpeedLimit::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SpeedLimit INT))[]'}))

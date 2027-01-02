@@ -1,0 +1,49 @@
+# Edinburgh, speed limits on the city's streets, from the council's 20 mph project (edited 16 May 2024).
+id: uk_edinburgh_speed_limits
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    limits: {url: "https://services-eu1.arcgis.com/FgpikkYuSUOuITxp/arcgis/rest/services/Speed_Limits/FeatureServer/178"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  arcgis_item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/93e67b424a5b482bac8d2c2d21a86ced?f=json", says: ['Open Government License v3.0', 'Speed_Limits/FeatureServer', 'contains Ordnance Survey data']}
+
+read: >-
+  select unnest(f.properties), ST_GeomFromGeoJSON(f.geometry) as line from (select unnest(features) as f from read_json('{dir}/limits.*.json.gz', maximum_object_size=100000000))
+
+columns:
+  source_record_id: OBJECTID
+  direction: "'unknown'"
+  year: "2024"
+  geometry: line
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: LAYER
+    value_sql: "case when regexp_matches(LAYER, '^(Part time )?\\d+mph$') then regexp_extract(LAYER, '(\\d+)mph', 1) end"
+    # 30, 60 and 70 mph are the national limits of Great Britain; 20 and 40 need an order, but the file does not say whether there is one, or a sign.
+    # No flag differs_from_general_limit: areas/general_limits.csv has the limits of England only, not Scotland's.
+    basis: "'unknown'"
+    applies_when: "case when LAYER = 'Part time 20mph' then 'part time; hours not given' end"
+    valid_range: [10, 70]
+    other_limits: true
+    flags:
+      several_limits: LAYER = '50, 60 or 70mph'
+      trunk_road: LAYER = 'Trunk roads'   # run by Transport Scotland; the council gives no limit
+
+areas: {GB-EDH: }
+
+expected:                                 # counted by the server
+  speed_limits: {rows: select 7503}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://services-eu1.arcgis.com/FgpikkYuSUOuITxp/arcgis/rest/services/Speed_Limits/FeatureServer/178/query", params: {where: "OBJECTID in ({ids})", outFields: "*", outSR: 4326, f: geojson}}
+  sql: >-
+    select f.properties.OBJECTID, f.properties.LAYER, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

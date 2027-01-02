@@ -1,0 +1,59 @@
+# Edmonton, speed zones of the city's by-law 6894, with the kind of each: by-law default, by-law, playground, posted or advisory.
+id: ca_ab_edmonton_speed_zones
+
+fetch:
+  method: file
+  files:
+    data.geojson: https://data.edmonton.ca/resource/6vjs-shqe.geojson?$select=:id,objectid,speed,street_name_full,on_street,from_street,to_street,travel_direction,effective_time,jurisdiction,type,geometry_line&$order=:id&$limit=500000
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://data.edmonton.ca/api/views/6vjs-shqe.json", says: ['See Terms of Use']}
+  licence.html: {url: "https://data.edmonton.ca/stories/s/msh8-if28"}
+
+read: >-
+  select p->>':id' as row_id, p->>'objectid' as object_id, p->>'street_name_full' as street, p->>'on_street' as on_street, p->>'from_street' as from_street, p->>'to_street' as to_street,
+  try_cast(p->>'speed' as int) as kmh, p->>'travel_direction' as way, p->>'effective_time' as hours, p->>'jurisdiction' as owner, p->>'type' as kind, line
+  from (select f->'properties' as p, case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/data.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+columns:
+  source_record_id: row_id
+  road_name: nullif(trim(coalesce(street, on_street)), '')
+  direction: "case when lower(way) in ('both directions', 'nb and sb') then 'both' when way is not null then 'one_way' else 'unknown' end"
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  object_id: object_id
+  kind: lower(kind)
+  hours: nullif(hours, '24/7')
+  bound: case when lower(way) not like 'both%' then way end
+  from: from_street
+  to: to_street
+  owner: owner
+
+tables:
+  speed_limits:
+    where: kmh is not null and kind <> 'ADVISORY'    # an advisory speed is no limit
+    unit: km/h
+    value: kmh::varchar
+    basis: "case when kind = 'BYLAW DEFAULT' then 'statutory_default' when kind in ('BYLAW', 'POSTED', 'PLAYGROUND') then 'posted' else 'unknown' end"
+    valid_range: [20, 110]
+    # the row for the rest of the day, "EXCEPT 07:30 - 21:00", counts as the ordinary limit
+    applies_when: "case when kind = 'PLAYGROUND' then 'playground zone, 07:30 to 21:00' end"
+    other_limits: true
+
+areas: {CA-AB: }
+
+expected:                                 # the portal's counts on 2026-12-22
+  speed_limits: {rows: select 18022}
+
+sample:
+  against: the portal's CSV export
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: "'''' || split_part(source_record_id, ':', 1) || ''''"
+      url: https://data.edmonton.ca/resource/6vjs-shqe.csv
+      params: {$select: ":id,speed,geometry_line", $where: ":id in ({ids})"}
+  sql: select ":id", speed, ST_GeomFromText(geometry_line) from read_csv('{lines}', all_varchar=true)

@@ -1,0 +1,1366 @@
+country,area,theme,class,source,km,basis,overlap,note
+AO,AO,surface,mixed,africa_wb_aicd_road_attributes,19254,measured,none,"19,262 km with a value"
+AR,AR,surface,mixed,ar_provincial_roads_surface,92758,measured,subtracted,"92,769 km with a value"
+AR,AR,surface,mixed,ar_salta_provincial_roads,5661,measured,subtracted,"6,303 km with a value; 5,138 if 50 m counted as beside"
+AR,AR,surface,mixed,ar_pergamino_streets,2776,measured,subtracted,"2,848 km with a value; 2,773 if 50 m counted as beside"
+AR,AR,width,mixed,ar_pergamino_streets,537,measured,none,576 km with a value
+AT,AT,lanes,default,at_gip_attributes,129771,measured,none,"130,277 km with a value"
+AT,AT,lanes,mixed,at_gip_attributes,35386,measured,none,"37,844 km with a value"
+AT,AT,lanes,ramp,at_gip_attributes,1571,measured,none,"2,036 km with a value"
+AT,AT,surface,mixed,at_gip_attributes,48092,measured,none,"48,099 km with a value"
+AT,AT,surface,ramp,at_gip_attributes,70,measured,none,70 km with a value
+AT,AT,width,default,at_gip_attributes,80509,measured,none,"82,873 km with a value"
+AT,AT,width,mixed,at_gip_attributes,248144,measured,none,"249,235 km with a value"
+AT,AT,width,ramp,at_gip_attributes,1476,measured,none,"1,921 km with a value"
+AU,AU-ACT,lanes,mixed,au_ga_national_roads_attributes,2642,measured,subtracted,"2,648 km with a value"
+AU,AU-ACT,surface,default,au_ga_national_roads_attributes,2540,measured,subtracted,"2,627 km with a value; 2,491 if 50 m counted as beside"
+AU,AU-ACT,surface,mixed,au_ga_national_roads_attributes,3662,measured,subtracted,"4,398 km with a value"
+AU,AU-ACT,surface,ramp,au_ga_national_roads_attributes,35,measured,subtracted,47 km with a value
+AU,AU-NSW,lanes,default,au_ga_national_roads_attributes,1967,measured,subtracted,"2,009 km with a value"
+AU,AU-NSW,lanes,mixed,au_ga_national_roads_attributes,558176,measured,subtracted,"559,099 km with a value"
+AU,AU-NSW,lanes,ramp,au_ga_national_roads_attributes,348,measured,subtracted,353 km with a value
+AU,AU-NSW,surface,default,au_ga_national_roads_attributes,482144,measured,subtracted,"486,555 km with a value; 477,642 if 50 m counted as beside"
+AU,AU-NSW,surface,default,au_nsw_transport_theme_roads,111,measured,subtracted,"494,458 km with a value; 79 if 50 m counted as beside"
+AU,AU-NSW,surface,mixed,au_ga_national_roads_attributes,198414,measured,subtracted,"204,082 km with a value; 198,411 if 50 m counted as beside"
+AU,AU-NSW,surface,mixed,au_nsw_transport_theme_roads,116,measured,subtracted,"203,180 km with a value; 103 if 50 m counted as beside"
+AU,AU-NSW,surface,ramp,au_ga_national_roads_attributes,473,measured,subtracted,484 km with a value; 467 if 50 m counted as beside
+AU,AU-NSW,surface,ramp,au_nsw_transport_theme_roads,40,measured,subtracted,545 km with a value; 30 if 50 m counted as beside
+AU,AU-NT,lanes,mixed,au_ga_national_roads_attributes,126090,measured,subtracted,"126,105 km with a value"
+AU,AU-NT,surface,default,au_ga_national_roads_attributes,106410,measured,subtracted,"106,429 km with a value; 106,409 if 50 m counted as beside"
+AU,AU-NT,surface,mixed,au_ga_national_roads_attributes,19722,measured,subtracted,"19,732 km with a value"
+AU,AU-NT,surface,mixed,au_nt_palmerston_road_segments,3,measured,subtracted,238 km with a value; 2 if 50 m counted as beside
+AU,AU-NT,surface,ramp,au_ga_national_roads_attributes,2,measured,subtracted,2 km with a value
+AU,AU-NT,width,mixed,au_nt_palmerston_road_segments,218,measured,subtracted,238 km with a value
+AU,AU-QLD,lanes,mixed,au_ga_national_roads_attributes,638,measured,subtracted,639 km with a value
+AU,AU-QLD,surface,default,au_qld_roads_and_tracks,79902,measured,subtracted,"82,059 km with a value; 78,982 if 50 m counted as beside"
+AU,AU-QLD,surface,default,au_ga_national_roads_attributes,6039,measured,subtracted,"87,505 km with a value; 5,853 if 50 m counted as beside"
+AU,AU-QLD,surface,mixed,au_qld_roads_and_tracks,202158,measured,subtracted,"205,608 km with a value"
+AU,AU-QLD,surface,mixed,au_ga_national_roads_attributes,1322,measured,subtracted,"206,784 km with a value; 1,268 if 50 m counted as beside"
+AU,AU-QLD,surface,mixed,au_qld_gold_coast_road_segments,168,measured,subtracted,"3,902 km with a value; 156 if 50 m counted as beside"
+AU,AU-QLD,surface,mixed,au_qld_rockhampton_road_segments,130,measured,subtracted,"2,160 km with a value; 108 if 50 m counted as beside"
+AU,AU-QLD,surface,mixed,au_qld_moreton_bay_road_pavements,56,measured,subtracted,"3,854 km with a value; 41 if 50 m counted as beside"
+AU,AU-QLD,surface,ramp,au_qld_roads_and_tracks,518,measured,subtracted,598 km with a value; 512 if 50 m counted as beside
+AU,AU-QLD,surface,ramp,au_ga_national_roads_attributes,38,measured,subtracted,593 km with a value; 37 if 50 m counted as beside
+AU,AU-QLD,width,mixed,au_qld_moreton_bay_road_pavements,3773,measured,subtracted,"3,854 km with a value"
+AU,AU-QLD,width,mixed,au_qld_gold_coast_road_segments,3558,measured,subtracted,"3,565 km with a value"
+AU,AU-QLD,width,mixed,au_qld_logan_road_blocks_attributes,2230,measured,subtracted,"2,304 km with a value"
+AU,AU-QLD,width,mixed,au_qld_rockhampton_road_segments,2034,measured,subtracted,"2,085 km with a value"
+AU,AU-SA,lanes,mixed,au_ga_national_roads_attributes,283,measured,subtracted,283 km with a value
+AU,AU-SA,surface,default,au_ga_national_roads_attributes,166167,measured,subtracted,"166,564 km with a value; 166,161 if 50 m counted as beside"
+AU,AU-SA,surface,mixed,au_ga_national_roads_attributes,98286,measured,subtracted,"98,790 km with a value"
+AU,AU-SA,surface,ramp,au_ga_national_roads_attributes,17,measured,subtracted,17 km with a value
+AU,AU-TAS,surface,default,au_tas_transport_segments,29521,measured,subtracted,"30,111 km with a value; 28,660 if 50 m counted as beside"
+AU,AU-TAS,surface,default,au_ga_national_roads_attributes,171,measured,subtracted,"30,268 km with a value; 166 if 50 m counted as beside"
+AU,AU-TAS,surface,default,au_tas_launceston_speed_limits_attributes,0,measured,subtracted,219 km with a value
+AU,AU-TAS,surface,mixed,au_tas_transport_segments,47537,measured,subtracted,"47,610 km with a value"
+AU,AU-TAS,surface,mixed,au_ga_national_roads_attributes,85,measured,subtracted,"47,607 km with a value"
+AU,AU-TAS,surface,mixed,au_tas_launceston_speed_limits_attributes,6,measured,subtracted,749 km with a value; 4 if 50 m counted as beside
+AU,AU-TAS,surface,ramp,au_ga_national_roads_attributes,93,measured,subtracted,109 km with a value
+AU,AU-VIC,lanes,mixed,au_vic_ausrap_attributes,21761,measured,subtracted,"21,775 km with a value"
+AU,AU-VIC,lanes,mixed,au_ga_national_roads_attributes,16,measured,subtracted,16 km with a value
+AU,AU-VIC,surface,default,au_ga_national_roads_attributes,46419,measured,subtracted,"163,551 km with a value; 45,042 if 50 m counted as beside"
+AU,AU-VIC,surface,default,au_vic_vicmap_road_line,26,measured,subtracted,"44,156 km with a value; 20 if 50 m counted as beside"
+AU,AU-VIC,surface,default,au_vic_wodonga_road_segments,0,measured,subtracted,127 km with a value
+AU,AU-VIC,surface,mixed,au_ga_national_roads_attributes,145649,measured,subtracted,"146,758 km with a value"
+AU,AU-VIC,surface,mixed,au_vic_vicmap_road_line,111960,measured,subtracted,"261,534 km with a value; 109,873 if 50 m counted as beside"
+AU,AU-VIC,surface,mixed,au_vic_wodonga_road_segments,6,measured,subtracted,471 km with a value; 5 if 50 m counted as beside
+AU,AU-VIC,surface,ramp,au_ga_national_roads_attributes,526,measured,subtracted,553 km with a value; 525 if 50 m counted as beside
+AU,AU-VIC,surface,ramp,au_vic_vicmap_road_line,0,measured,subtracted,549 km with a value
+AU,AU-VIC,width,mixed,au_vic_wodonga_road_segments,586,measured,subtracted,595 km with a value
+AU,AU-WA,lanes,mixed,au_ga_national_roads_attributes,6,measured,subtracted,6 km with a value
+AU,AU-WA,surface,default,au_ga_national_roads_attributes,265092,measured,subtracted,"265,994 km with a value"
+AU,AU-WA,surface,mixed,au_ga_national_roads_attributes,157632,measured,subtracted,"161,351 km with a value"
+AU,AU-WA,surface,ramp,au_ga_national_roads_attributes,257,measured,subtracted,287 km with a value
+AU,AU-WA,width,mixed,au_wa_perth_road_seal,60,measured,subtracted,62 km with a value
+BE,BE,lanes,mixed,be_ngi_top10vector_roads,16336,measured,subtracted,"19,941 km with a value"
+BE,BE,lanes,ramp,be_ngi_top10vector_roads,156,measured,subtracted,156 km with a value
+BE,BE,surface,mixed,be_ngi_top10vector_roads,150720,measured,subtracted,"156,009 km with a value"
+BE,BE,surface,ramp,be_ngi_top10vector_roads,799,measured,subtracted,811 km with a value
+BE,BE,width,mixed,be_ngi_top10vector_roads,110191,measured,subtracted,"115,443 km with a value"
+BE,BE,width,ramp,be_ngi_top10vector_roads,799,measured,subtracted,811 km with a value
+BE,BE-BRU,lanes,mixed,be_bru_street_axes_lanes,1637,measured,subtracted,"1,915 km with a value"
+BE,BE-BRU,lanes,ramp,be_bru_street_axes_lanes,15,measured,subtracted,17 km with a value
+BE,BE-VLG,lanes,default,be_vlg_wegenregister,14,measured,subtracted,24 km with a value; 10 if 50 m counted as beside
+BE,BE-VLG,lanes,mixed,be_vlg_wegenregister,1744,measured,subtracted,"9,834 km with a value; 1,616 if 50 m counted as beside"
+BE,BE-VLG,lanes,ramp,be_vlg_wegenregister,286,measured,subtracted,347 km with a value; 275 if 50 m counted as beside
+BE,BE-VLG,surface,mixed,be_vlg_wegenregister,14572,measured,subtracted,"83,269 km with a value; 12,264 if 50 m counted as beside"
+BE,BE-VLG,surface,ramp,be_vlg_wegenregister,225,measured,subtracted,624 km with a value; 217 if 50 m counted as beside
+BE,BE-VLG,width,mixed,be_vlg_wegenregister,10598,measured,subtracted,"66,016 km with a value; 9,357 if 50 m counted as beside"
+BE,BE-VLG,width,ramp,be_vlg_wegenregister,207,measured,subtracted,594 km with a value; 199 if 50 m counted as beside
+BF,BF,surface,mixed,africa_wb_aicd_road_attributes,6703,measured,none,"6,703 km with a value"
+BI,BI,surface,default,africa_wb_aicd_road_attributes,1110,measured,none,"1,110 km with a value"
+BI,BI,surface,mixed,africa_wb_aicd_road_attributes,2964,measured,none,"2,964 km with a value"
+BJ,BJ,surface,mixed,bj_ign_roads,15085,measured,none,"15,126 km with a value"
+BJ,BJ,surface,ramp,bj_ign_roads,3,measured,none,4 km with a value
+BR,BR,lanes,mixed,br_antt_carriageways,10307,measured,none,"10,313 km with a value"
+BR,BR,surface,mixed,br_dersp_road_surface,12954,measured,subtracted,"13,319 km with a value; 12,946 if 50 m counted as beside"
+BR,BR,surface,mixed,br_antt_carriageways,10130,measured,subtracted,"10,139 km with a value"
+BR,BR,surface,mixed,br_bh_pavement,4930,measured,subtracted,"4,975 km with a value"
+BR,BR-PR,surface,mixed,br_pr_decreto_9774_road_surface,12481,measured,unknown,"12,481 km with a value; sections without a line"
+BR,BR-RJ,surface,mixed,br_der_rj_road_surface,2570,measured,unknown,"2,570 km with a value; sections without a line"
+BW,BW,surface,default,africa_wb_aicd_road_attributes,3995,measured,none,"4,034 km with a value"
+CA,CA-AB,lanes,default,ca_statcan_nrn_attributes,180069,measured,subtracted,"180,308 km with a value; 180,067 if 50 m counted as beside"
+CA,CA-AB,lanes,default,ca_ab_grande_prairie_city_roads,6,measured,subtracted,193 km with a value; 5 if 50 m counted as beside
+CA,CA-AB,lanes,mixed,ca_statcan_nrn_attributes,55398,measured,subtracted,"56,776 km with a value; 55,366 if 50 m counted as beside"
+CA,CA-AB,lanes,mixed,ca_ab_grande_prairie_city_roads,356,measured,subtracted,357 km with a value
+CA,CA-AB,lanes,ramp,ca_statcan_nrn_attributes,1466,measured,subtracted,"1,674 km with a value"
+CA,CA-AB,surface,default,ca_statcan_nrn_attributes,399,measured,subtracted,399 km with a value
+CA,CA-AB,surface,mixed,ca_statcan_nrn_attributes,227665,measured,subtracted,"240,810 km with a value; 227,311 if 50 m counted as beside"
+CA,CA-AB,surface,mixed,ca_ab_grande_prairie_county,5314,measured,subtracted,"5,363 km with a value; from `extra` of speed_limits"
+CA,CA-AB,surface,mixed,ca_ab_edmonton_road_surface,3775,measured,subtracted,"3,777 km with a value"
+CA,CA-AB,surface,mixed,ca_ab_grande_prairie_city_roads,543,measured,subtracted,550 km with a value; 535 if 50 m counted as beside
+CA,CA-AB,surface,ramp,ca_statcan_nrn_attributes,1479,measured,subtracted,"1,696 km with a value"
+CA,CA-AB,surface,ramp,ca_ab_grande_prairie_county,9,measured,subtracted,9 km with a value; from `extra` of speed_limits
+CA,CA-AB,width,mixed,ca_ab_grande_prairie_city_roads,484,measured,subtracted,484 km with a value
+CA,CA-BC,lanes,default,ca_statcan_nrn_attributes,57618,measured,subtracted,"60,550 km with a value; 57,576 if 50 m counted as beside"
+CA,CA-BC,lanes,default,ca_bc_abbotsford_road_width,10,measured,subtracted,779 km with a value; 8 if 50 m counted as beside
+CA,CA-BC,lanes,default,ca_bc_burnaby_street_width,6,measured,subtracted,413 km with a value; 3 if 50 m counted as beside
+CA,CA-BC,lanes,mixed,ca_statcan_nrn_attributes,27811,measured,subtracted,"30,898 km with a value; 27,804 if 50 m counted as beside"
+CA,CA-BC,lanes,mixed,ca_bc_surrey_road_centrelines,1170,measured,subtracted,"1,882 km with a value; 1,095 if 50 m counted as beside; from `extra` of speed_limits"
+CA,CA-BC,lanes,mixed,ca_bc_prince_george_roads,818,measured,subtracted,882 km with a value; from `extra` of speed_limits
+CA,CA-BC,lanes,mixed,ca_bc_abbotsford_road_width,64,measured,subtracted,214 km with a value; 58 if 50 m counted as beside
+CA,CA-BC,lanes,mixed,ca_bc_burnaby_street_width,14,measured,subtracted,267 km with a value; 11 if 50 m counted as beside
+CA,CA-BC,lanes,ramp,ca_statcan_nrn_attributes,451,measured,subtracted,513 km with a value
+CA,CA-BC,lanes,ramp,ca_bc_prince_george_roads,18,measured,subtracted,18 km with a value; from `extra` of speed_limits
+CA,CA-BC,lanes,ramp,ca_bc_surrey_road_centrelines,8,measured,subtracted,33 km with a value; 6 if 50 m counted as beside; from `extra` of speed_limits
+CA,CA-BC,surface,default,ca_statcan_nrn_attributes,15975,measured,subtracted,"18,405 km with a value; 15,914 if 50 m counted as beside"
+CA,CA-BC,surface,mixed,ca_statcan_nrn_attributes,68744,measured,subtracted,"73,043 km with a value; 68,731 if 50 m counted as beside"
+CA,CA-BC,surface,mixed,ca_bc_mot_surface_type,4094,measured,subtracted,"43,721 km with a value; 3,873 if 50 m counted as beside"
+CA,CA-BC,surface,mixed,ca_bc_kamloops_streets_attributes,1306,measured,subtracted,"1,431 km with a value"
+CA,CA-BC,surface,ramp,ca_statcan_nrn_attributes,461,measured,subtracted,513 km with a value
+CA,CA-BC,width,mixed,ca_bc_kamloops_streets_attributes,1217,measured,subtracted,"1,328 km with a value"
+CA,CA-BC,width,mixed,ca_bc_abbotsford_road_width,932,measured,subtracted,993 km with a value
+CA,CA-BC,width,mixed,ca_bc_burnaby_street_width,660,measured,subtracted,685 km with a value
+CA,CA-MB,lanes,default,ca_statcan_nrn_attributes,20656,measured,subtracted,"21,258 km with a value"
+CA,CA-MB,lanes,mixed,ca_statcan_nrn_attributes,66986,measured,subtracted,"67,477 km with a value"
+CA,CA-MB,lanes,ramp,ca_statcan_nrn_attributes,172,measured,subtracted,192 km with a value
+CA,CA-MB,surface,default,ca_statcan_nrn_attributes,2286,measured,subtracted,"2,300 km with a value"
+CA,CA-MB,surface,mixed,ca_statcan_nrn_attributes,85350,measured,subtracted,"86,435 km with a value"
+CA,CA-MB,surface,mixed,ca_mb_winnipeg_street_surface,261,measured,subtracted,"3,459 km with a value; 247 if 50 m counted as beside"
+CA,CA-MB,surface,ramp,ca_statcan_nrn_attributes,172,measured,subtracted,192 km with a value
+CA,CA-NB,lanes,default,ca_statcan_nrn_attributes,0,measured,subtracted,918 km with a value
+CA,CA-NB,lanes,mixed,ca_nb_nbrn,17331,measured,subtracted,"17,843 km with a value; from `extra` of speed_limits"
+CA,CA-NB,lanes,mixed,ca_statcan_nrn_attributes,17148,measured,subtracted,"33,184 km with a value; 16,955 if 50 m counted as beside"
+CA,CA-NB,lanes,ramp,ca_statcan_nrn_attributes,472,measured,subtracted,596 km with a value; 471 if 50 m counted as beside
+CA,CA-NB,lanes,ramp,ca_nb_nbrn,115,measured,subtracted,118 km with a value; from `extra` of speed_limits
+CA,CA-NB,surface,default,ca_statcan_nrn_attributes,1,measured,subtracted,"6,164 km with a value"
+CA,CA-NB,surface,mixed,ca_nb_nbrn,17325,measured,subtracted,"17,838 km with a value; from `extra` of speed_limits"
+CA,CA-NB,surface,mixed,ca_statcan_nrn_attributes,17162,measured,subtracted,"28,888 km with a value; 16,968 if 50 m counted as beside"
+CA,CA-NB,surface,ramp,ca_statcan_nrn_attributes,479,measured,subtracted,610 km with a value
+CA,CA-NB,surface,ramp,ca_nb_nbrn,115,measured,subtracted,118 km with a value; from `extra` of speed_limits
+CA,CA-NL,lanes,mixed,ca_statcan_nrn_attributes,19689,measured,subtracted,"20,152 km with a value"
+CA,CA-NL,lanes,ramp,ca_statcan_nrn_attributes,139,measured,subtracted,143 km with a value
+CA,CA-NL,surface,default,ca_statcan_nrn_attributes,71,measured,subtracted,71 km with a value
+CA,CA-NL,surface,mixed,ca_statcan_nrn_attributes,19617,measured,subtracted,"20,080 km with a value"
+CA,CA-NL,surface,ramp,ca_statcan_nrn_attributes,139,measured,subtracted,143 km with a value
+CA,CA-NS,lanes,default,ca_ns_nsrn_attributes,2942,measured,subtracted,"20,649 km with a value; 2,884 if 50 m counted as beside"
+CA,CA-NS,lanes,default,ca_statcan_nrn_attributes,0,measured,subtracted,"3,328 km with a value"
+CA,CA-NS,lanes,mixed,ca_ns_nsrn_attributes,29226,measured,subtracted,"29,821 km with a value"
+CA,CA-NS,lanes,mixed,ca_statcan_nrn_attributes,17886,measured,subtracted,"46,673 km with a value; 17,731 if 50 m counted as beside"
+CA,CA-NS,lanes,ramp,ca_ns_nsrn_attributes,384,measured,subtracted,392 km with a value
+CA,CA-NS,lanes,ramp,ca_statcan_nrn_attributes,1,measured,subtracted,359 km with a value
+CA,CA-NS,surface,mixed,ca_ns_nsrn_attributes,49865,measured,subtracted,"50,471 km with a value"
+CA,CA-NS,surface,ramp,ca_ns_nsrn_attributes,384,measured,subtracted,392 km with a value
+CA,CA-NT,surface,default,ca_statcan_nrn_attributes,841,measured,subtracted,843 km with a value
+CA,CA-NT,surface,mixed,ca_statcan_nrn_attributes,2892,measured,subtracted,"2,950 km with a value"
+CA,CA-NT,surface,ramp,ca_statcan_nrn_attributes,1,measured,subtracted,1 km with a value
+CA,CA-NU,surface,default,ca_statcan_nrn_attributes,1033,measured,subtracted,"1,033 km with a value"
+CA,CA-NU,surface,mixed,ca_statcan_nrn_attributes,37,measured,subtracted,40 km with a value
+CA,CA-ON,lanes,mixed,ca_on_orn_attributes,250177,measured,subtracted,"250,242 km with a value"
+CA,CA-ON,lanes,mixed,ca_on_kitchener_road_width,25,measured,subtracted,"1,002 km with a value; 19 if 50 m counted as beside"
+CA,CA-ON,lanes,ramp,ca_on_orn_attributes,1177,measured,subtracted,"1,249 km with a value"
+CA,CA-ON,surface,default,ca_on_orn_attributes,12382,measured,subtracted,"14,833 km with a value; 12,381 if 50 m counted as beside"
+CA,CA-ON,surface,mixed,ca_on_orn_attributes,238861,measured,subtracted,"240,416 km with a value"
+CA,CA-ON,surface,ramp,ca_on_orn_attributes,2167,measured,subtracted,"2,490 km with a value"
+CA,CA-ON,width,mixed,ca_on_kitchener_road_width,991,measured,subtracted,998 km with a value
+CA,CA-PE,lanes,default,ca_statcan_nrn_attributes,2926,measured,subtracted,"2,926 km with a value"
+CA,CA-PE,lanes,mixed,ca_statcan_nrn_attributes,3999,measured,subtracted,"4,026 km with a value"
+CA,CA-PE,lanes,ramp,ca_statcan_nrn_attributes,19,measured,subtracted,20 km with a value
+CA,CA-PE,surface,default,ca_statcan_nrn_attributes,585,measured,subtracted,601 km with a value
+CA,CA-PE,surface,mixed,ca_statcan_nrn_attributes,6348,measured,subtracted,"6,362 km with a value"
+CA,CA-PE,surface,ramp,ca_statcan_nrn_attributes,19,measured,subtracted,20 km with a value
+CA,CA-QC,lanes,default,ca_statcan_nrn_attributes,130306,measured,subtracted,"134,008 km with a value; 130,305 if 50 m counted as beside"
+CA,CA-QC,lanes,mixed,ca_statcan_nrn_attributes,19105,measured,subtracted,"22,621 km with a value"
+CA,CA-QC,lanes,ramp,ca_statcan_nrn_attributes,1846,measured,subtracted,"2,232 km with a value"
+CA,CA-QC,surface,default,ca_statcan_nrn_attributes,20199,measured,subtracted,"20,277 km with a value"
+CA,CA-QC,surface,mixed,ca_statcan_nrn_attributes,127270,measured,subtracted,"134,378 km with a value; 127,269 if 50 m counted as beside"
+CA,CA-QC,surface,ramp,ca_statcan_nrn_attributes,1846,measured,subtracted,"2,232 km with a value"
+CA,CA-SK,lanes,default,ca_statcan_nrn_attributes,195906,measured,subtracted,"197,134 km with a value"
+CA,CA-SK,lanes,mixed,ca_statcan_nrn_attributes,54098,measured,subtracted,"55,061 km with a value"
+CA,CA-SK,lanes,ramp,ca_statcan_nrn_attributes,266,measured,subtracted,278 km with a value
+CA,CA-SK,surface,default,ca_statcan_nrn_attributes,39,measured,subtracted,79 km with a value
+CA,CA-SK,surface,mixed,ca_statcan_nrn_attributes,250043,measured,subtracted,"252,121 km with a value"
+CA,CA-SK,surface,ramp,ca_statcan_nrn_attributes,266,measured,subtracted,278 km with a value
+CA,CA-YT,lanes,default,ca_yt_road_network,3499,measured,subtracted,"3,532 km with a value; 3,482 if 50 m counted as beside"
+CA,CA-YT,lanes,default,ca_statcan_nrn_attributes,1,measured,subtracted,"3,518 km with a value"
+CA,CA-YT,lanes,mixed,ca_yt_road_network,2932,measured,subtracted,"2,953 km with a value"
+CA,CA-YT,lanes,mixed,ca_statcan_nrn_attributes,24,measured,subtracted,"2,963 km with a value"
+CA,CA-YT,lanes,ramp,ca_yt_road_network,3,measured,subtracted,4 km with a value
+CA,CA-YT,lanes,ramp,ca_statcan_nrn_attributes,0,measured,subtracted,4 km with a value
+CA,CA-YT,surface,default,ca_yt_road_network,62,measured,subtracted,62 km with a value
+CA,CA-YT,surface,default,ca_statcan_nrn_attributes,0,measured,subtracted,93 km with a value
+CA,CA-YT,surface,mixed,ca_yt_road_network,4797,measured,subtracted,"4,801 km with a value"
+CA,CA-YT,surface,mixed,ca_statcan_nrn_attributes,33,measured,subtracted,"4,795 km with a value"
+CA,CA-YT,surface,ramp,ca_yt_road_network,1,measured,subtracted,1 km with a value
+CA,CA-YT,surface,ramp,ca_statcan_nrn_attributes,0,measured,subtracted,1 km with a value
+CD,CD,surface,mixed,africa_wb_aicd_road_attributes,33804,measured,none,"33,827 km with a value"
+CG,CG,surface,mixed,africa_wb_aicd_road_attributes,7970,measured,none,"7,970 km with a value"
+CH,CH,surface,mixed,ch_swisstopo_tlm3d_roads,79697,measured,none,"90,209 km with a value"
+CH,CH,surface,ramp,ch_swisstopo_tlm3d_roads,398,measured,none,447 km with a value
+CH,CH,width,class,ch_swisstopo_tlm3d_roads,77687,measured,none,"86,525 km with a value"
+CI,CI,surface,default,africa_wb_aicd_road_attributes,12184,measured,none,"12,184 km with a value"
+CI,CI,surface,mixed,africa_wb_aicd_road_attributes,13352,measured,none,"13,352 km with a value"
+CM,CM,surface,mixed,africa_wb_aicd_road_attributes,23534,measured,none,"23,534 km with a value"
+CO,CO-CAS,surface,mixed,co_casanare_roads,3015,measured,unknown,"3,015 km with a value; sections without a line"
+CO,CO-DC,lanes,mixed,co_bogota_street_regulated_speed_attributes,7661,measured,none,"7,751 km with a value"
+CO,CO-DC,surface,mixed,co_bogota_calzada,7149,measured,subtracted,"7,670 km with a value"
+CO,CO-DC,width,mixed,co_bogota_calzada,7130,measured,subtracted,"7,652 km with a value"
+CO,CO-DC,width,mixed,co_bogota_carriageway_width,5475,measured,unknown,"5,475 km with a value; sections without a line"
+CZ,CZ,surface,mixed,cz_khk_road_surface,3204,measured,subtracted,"3,310 km with a value; 3,081 if 50 m counted as beside"
+CZ,CZ,surface,track,cz_cuzk_zabaged_roads,78901,measured,subtracted,"79,000 km with a value"
+DE,DE,lanes,mixed,de_bast_svz_2021,46057,measured,subtracted,"46,057 km with a value; from `extra` of traffic; sections without a line"
+DE,DE-BB,lanes,mixed,de_bb_basis_dlm,5133,measured,subtracted,"5,376 km with a value; without the roads of `de_bast_svz_2021`"
+DE,DE-BB,surface,mixed,de_bb_basis_dlm,964,measured,subtracted,"1,000 km with a value"
+DE,DE-BB,width,mixed,de_bb_basis_dlm,11831,measured,subtracted,"13,286 km with a value; 11,824 if 50 m counted as beside"
+DE,DE-BB,width,ramp,de_bb_basis_dlm,266,measured,subtracted,345 km with a value
+DE,DE-BE,lanes,default,de_be_basis_dlm,4269,measured,subtracted,"4,820 km with a value; without the roads of `de_bast_svz_2021`"
+DE,DE-BE,lanes,mixed,de_be_basis_dlm,673,measured,subtracted,976 km with a value; without the roads of `de_bast_svz_2021`
+DE,DE-BE,surface,mixed,de_be_fahrbahn_2014,4649,measured,subtracted,"4,724 km with a value"
+DE,DE-BE,width,mixed,de_be_basis_dlm,6178,measured,subtracted,"7,335 km with a value"
+DE,DE-BW,lanes,default,de_bw_basis_dlm,50446,measured,subtracted,"70,866 km with a value; 49,683 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-BW,lanes,mixed,de_bw_basis_dlm,12606,measured,subtracted,"14,641 km with a value; 12,401 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-BW,lanes,mixed,de_bw_svz_2024,12436,measured,subtracted,"13,378 km with a value; from `extra` of traffic; without the roads of `de_bast_svz_2021`"
+DE,DE-BW,width,mixed,de_bw_basis_dlm,27035,measured,subtracted,"32,027 km with a value; 27,027 if 50 m counted as beside"
+DE,DE-BY,lanes,default,de_by_basis_dlm,77181,measured,subtracted,"118,924 km with a value; 75,597 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-BY,lanes,default,de_by_baysis_attributes,32716,measured,subtracted,"33,164 km with a value; 32,140 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-BY,lanes,mixed,de_by_basis_dlm,23389,measured,subtracted,"24,359 km with a value; 23,382 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-BY,lanes,mixed,de_by_baysis_attributes,450,measured,subtracted,452 km with a value; without the roads of `de_bast_svz_2021`
+DE,DE-BY,lanes,ramp,de_by_baysis_attributes,330,measured,subtracted,468 km with a value; without the roads of `de_bast_svz_2021`
+DE,DE-BY,lanes,ramp,de_by_basis_dlm,80,measured,subtracted,187 km with a value; 79 if 50 m counted as beside; without the roads of `de_bast_svz_2021`
+DE,DE-BY,surface,default,de_by_basis_dlm,36498,measured,subtracted,"39,505 km with a value"
+DE,DE-BY,surface,mixed,de_by_basis_dlm,112417,measured,subtracted,"121,429 km with a value"
+DE,DE-BY,surface,ramp,de_by_basis_dlm,1227,measured,subtracted,"1,443 km with a value"
+DE,DE-BY,width,mixed,de_by_basis_dlm,83848,measured,subtracted,"115,051 km with a value; 82,903 if 50 m counted as beside"
+DE,DE-BY,width,mixed,de_by_baysis_attributes,23073,measured,subtracted,"23,080 km with a value"
+DE,DE-BY,width,ramp,de_by_basis_dlm,960,measured,subtracted,"1,443 km with a value; 956 if 50 m counted as beside"
+DE,DE-BY,width,ramp,de_by_baysis_attributes,500,measured,subtracted,748 km with a value
+DE,DE-HB,lanes,mixed,de_hb_basis_dlm,1895,measured,subtracted,"2,321 km with a value; without the roads of `de_bast_svz_2021`"
+DE,DE-HB,width,default,de_hb_basis_dlm,148,measured,subtracted,258 km with a value
+DE,DE-HE,lanes,default,de_he_basis_dlm,22359,measured,subtracted,"37,365 km with a value; 21,747 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-HE,lanes,mixed,de_he_strassen_fahrstreifen,12132,measured,subtracted,"12,154 km with a value; 12,131 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-HE,lanes,mixed,de_he_basis_dlm,2699,measured,subtracted,"3,307 km with a value; 2,568 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-HE,lanes,ramp,de_he_strassen_fahrstreifen,59,measured,subtracted,83 km with a value; without the roads of `de_bast_svz_2021`
+DE,DE-HE,width,mixed,de_he_basis_dlm,16740,measured,subtracted,"19,818 km with a value; 16,736 if 50 m counted as beside"
+DE,DE-HH,lanes,mixed,de_hh_basis_dlm,3516,measured,subtracted,"3,899 km with a value; 3,515 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-HH,width,mixed,de_hh_basis_dlm,930,measured,subtracted,"1,218 km with a value; 928 if 50 m counted as beside"
+DE,DE-MV,lanes,default,de_mv_basis_dlm,15557,measured,subtracted,"16,646 km with a value; without the roads of `de_bast_svz_2021`"
+DE,DE-MV,lanes,mixed,de_mv_basis_dlm,96,measured,subtracted,125 km with a value; without the roads of `de_bast_svz_2021`
+DE,DE-MV,width,mixed,de_mv_basis_dlm,15993,measured,subtracted,"17,115 km with a value"
+DE,DE-NI,lanes,mixed,de_ni_basis_dlm,71519,measured,subtracted,"78,114 km with a value; 71,514 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-NI,width,mixed,de_ni_basis_dlm,10,measured,subtracted,11 km with a value
+DE,DE-NW,lanes,default,de_nw_basis_dlm,63572,measured,subtracted,"85,073 km with a value; 62,869 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-NW,lanes,mixed,de_nw_verkehrswerte,14571,measured,subtracted,"14,573 km with a value; from `extra` of traffic; without the roads of `de_bast_svz_2021`"
+DE,DE-NW,lanes,mixed,de_nw_basis_dlm,3313,measured,subtracted,"4,803 km with a value; 3,256 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-NW,width,mixed,de_nw_basis_dlm,30819,measured,subtracted,"36,472 km with a value"
+DE,DE-RP,lanes,default,de_rp_basis_dlm,29232,measured,subtracted,"33,135 km with a value; 29,226 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-RP,lanes,mixed,de_rp_basis_dlm,1014,measured,subtracted,"1,208 km with a value; without the roads of `de_bast_svz_2021`"
+DE,DE-RP,width,mixed,de_rp_basis_dlm,18047,measured,subtracted,"20,967 km with a value; 18,042 if 50 m counted as beside"
+DE,DE-SH,lanes,default,de_sh_basis_dlm,22950,measured,subtracted,"24,360 km with a value; 22,948 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-SH,lanes,mixed,de_sh_basis_dlm,6738,measured,subtracted,"6,985 km with a value; without the roads of `de_bast_svz_2021`"
+DE,DE-SH,surface,mixed,de_sh_basis_dlm,2,measured,subtracted,2 km with a value
+DE,DE-SH,width,mixed,de_sh_basis_dlm,10047,measured,subtracted,"11,244 km with a value"
+DE,DE-SL,lanes,mixed,de_sl_basis_dlm,6407,measured,subtracted,"7,156 km with a value; without the roads of `de_bast_svz_2021`"
+DE,DE-SL,surface,default,de_sl_basis_dlm,2794,measured,subtracted,"3,363 km with a value"
+DE,DE-SL,surface,mixed,de_sl_basis_dlm,6,measured,subtracted,6 km with a value
+DE,DE-SL,width,mixed,de_sl_basis_dlm,2818,measured,subtracted,"3,399 km with a value; 2,817 if 50 m counted as beside"
+DE,DE-SN,lanes,default,de_sn_basis_dlm,29337,measured,subtracted,"32,051 km with a value; 29,336 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-SN,lanes,mixed,de_sn_basis_dlm,5904,measured,subtracted,"6,372 km with a value; without the roads of `de_bast_svz_2021`"
+DE,DE-SN,width,mixed,de_sn_basis_dlm,12840,measured,subtracted,"14,719 km with a value"
+DE,DE-ST,lanes,default,de_st_basis_dlm,15248,measured,subtracted,"16,337 km with a value; 15,247 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-ST,lanes,mixed,de_st_basis_dlm,59,measured,subtracted,82 km with a value; without the roads of `de_bast_svz_2021`
+DE,DE-ST,surface,mixed,de_st_basis_dlm,51,measured,subtracted,53 km with a value
+DE,DE-ST,width,mixed,de_st_basis_dlm,25351,measured,subtracted,"28,012 km with a value; 25,349 if 50 m counted as beside"
+DE,DE-TH,lanes,default,de_th_basis_dlm,12457,measured,subtracted,"13,685 km with a value; 12,450 if 50 m counted as beside; without the roads of `de_bast_svz_2021`"
+DE,DE-TH,lanes,mixed,de_th_basis_dlm,898,measured,subtracted,993 km with a value; without the roads of `de_bast_svz_2021`
+DE,DE-TH,width,mixed,de_th_basis_dlm,23132,measured,subtracted,"26,293 km with a value; 23,123 if 50 m counted as beside"
+DK,DK,surface,mixed,dk_vejle_geodanmark_vejmidte,35764,measured,none,"41,154 km with a value"
+DK,DK,surface,ramp,dk_vejle_geodanmark_vejmidte,601,measured,none,766 km with a value
+EE,EE,surface,mixed,ee_etak_roads,88525,measured,none,"88,893 km with a value"
+EE,EE,surface,ramp,ee_etak_roads,168,measured,none,169 km with a value
+EE,EE,width,mixed,ee_etak_roads,81292,measured,none,"81,615 km with a value"
+EE,EE,width,ramp,ee_etak_roads,168,measured,none,169 km with a value
+ER,ER,surface,mixed,africa_wb_aicd_road_attributes,4358,measured,none,"4,358 km with a value"
+ER,ER,width,mixed,africa_wb_aicd_road_attributes,4358,measured,none,"4,358 km with a value"
+ES,ES,surface,mixed,es_la_palma_eiel_viario,1125,measured,subtracted,"1,204 km with a value"
+ES,ES,width,mixed,es_cyl_anchura_carreteras,11302,measured,unknown,"11,302 km with a value; sections without a line"
+ES,ES,width,mixed,es_la_palma_eiel_viario,1126,measured,subtracted,"1,206 km with a value"
+ES,ES-BI,lanes,mixed,es_bizkaia_red_foral_carreteras,1263,measured,subtracted,"1,472 km with a value"
+ES,ES-BI,lanes,ramp,es_bizkaia_red_foral_carreteras,124,measured,subtracted,154 km with a value
+ES,ES-CN,surface,mixed,es_ic_eiel,4727,measured,subtracted,"5,040 km with a value"
+ES,ES-CN,width,mixed,es_ic_eiel,6154,measured,subtracted,"6,476 km with a value"
+ES,ES-MD,lanes,mixed,es_madrid_carriles,2088,measured,subtracted,"2,987 km with a value"
+ES,ES-MD,width,mixed,es_md_eiel_tramo_carretera_2023,2744,measured,subtracted,"2,755 km with a value"
+ES,ES-VC,lanes,default,es_vc_red_caminos,17760,measured,subtracted,"18,713 km with a value; 17,484 if 50 m counted as beside"
+ES,ES-VC,lanes,mixed,es_vc_red_caminos,16843,measured,subtracted,"18,274 km with a value"
+ES,ES-VC,lanes,mixed,es_vc_catalogo_viario,11265,measured,subtracted,"13,821 km with a value; 10,812 if 50 m counted as beside"
+ES,ES-VC,lanes,ramp,es_vc_catalogo_viario,1581,measured,subtracted,"2,071 km with a value; 1,562 if 50 m counted as beside"
+ES,ES-VC,lanes,ramp,es_vc_red_caminos,200,measured,subtracted,254 km with a value; 199 if 50 m counted as beside
+ES,ES-VC,surface,default,es_vc_red_caminos,118364,measured,subtracted,"120,240 km with a value; 118,089 if 50 m counted as beside"
+ES,ES-VC,surface,default,es_vc_catalogo_viario,8382,measured,subtracted,"13,849 km with a value; 6,822 if 50 m counted as beside"
+ES,ES-VC,surface,default,es_castellon_eiel_carreteras,9,measured,subtracted,"1,626 km with a value; 6 if 50 m counted as beside"
+ES,ES-VC,surface,mixed,es_castellon_eiel_carreteras,960,measured,subtracted,968 km with a value; 958 if 50 m counted as beside
+ES,ES-VC,surface,mixed,es_vc_catalogo_viario,184,measured,subtracted,204 km with a value
+ES,ES-VC,surface,mixed,es_vc_red_caminos,20,measured,subtracted,20 km with a value
+ES,ES-VC,surface,ramp,es_vc_catalogo_viario,1584,measured,subtracted,"2,078 km with a value; 1,563 if 50 m counted as beside"
+ES,ES-VC,surface,ramp,es_vc_red_caminos,209,measured,subtracted,264 km with a value
+ES,ES-VC,width,default,es_vc_red_caminos,16926,measured,subtracted,"17,974 km with a value; 16,681 if 50 m counted as beside"
+ES,ES-VC,width,default,es_vc_catalogo_viario,1060,measured,subtracted,"1,668 km with a value; 949 if 50 m counted as beside"
+ES,ES-VC,width,mixed,es_vc_red_caminos,9974,measured,subtracted,"10,045 km with a value"
+ES,ES-VC,width,mixed,es_vc_catalogo_viario,9478,measured,subtracted,"11,557 km with a value; 9,268 if 50 m counted as beside"
+ES,ES-VC,width,mixed,es_castellon_eiel_carreteras,397,measured,subtracted,"2,595 km with a value; 379 if 50 m counted as beside"
+ES,ES-VC,width,ramp,es_vc_catalogo_viario,1553,measured,subtracted,"2,028 km with a value; 1,541 if 50 m counted as beside"
+ES,ES-VC,width,ramp,es_vc_red_caminos,171,measured,subtracted,219 km with a value; 167 if 50 m counted as beside
+ES,ES-VI,lanes,mixed,es_vitoria_red_viaria,347,measured,subtracted,348 km with a value
+ES,ES-Z,lanes,mixed,es_zaragoza_jerarquia_viaria,951,measured,subtracted,"1,040 km with a value; from `extra` of speed_limits"
+ET,ET,surface,mixed,africa_wb_aicd_road_attributes,5139,measured,none,"5,139 km with a value"
+FI,FI,lanes,mixed,fi_vayla_attributes,77340,measured,subtracted,"80,552 km with a value; 77,312 if 50 m counted as beside"
+FI,FI,lanes,ramp,fi_vayla_attributes,4175,measured,subtracted,"4,676 km with a value; 4,174 if 50 m counted as beside"
+FI,FI-01,lanes,default,fi_digiroad_attributes,629,measured,subtracted,629 km with a value
+FI,FI-01,surface,mixed,fi_digiroad_attributes,993,measured,none,995 km with a value
+FI,FI-01,surface,ramp,fi_digiroad_attributes,1,measured,none,1 km with a value
+FI,FI-01,width,default,fi_digiroad_attributes,2959,measured,none,"2,961 km with a value"
+FI,FI-01,width,mixed,fi_digiroad_attributes,8,measured,none,8 km with a value
+FI,FI-02,lanes,default,fi_digiroad_attributes,8,measured,subtracted,"1,850 km with a value; 7 if 50 m counted as beside"
+FI,FI-02,lanes,mixed,fi_digiroad_attributes,12,measured,subtracted,17 km with a value
+FI,FI-02,surface,mixed,fi_digiroad_attributes,3361,measured,none,"3,489 km with a value"
+FI,FI-02,surface,ramp,fi_digiroad_attributes,47,measured,none,60 km with a value
+FI,FI-02,width,default,fi_digiroad_attributes,14635,measured,none,"14,663 km with a value"
+FI,FI-02,width,mixed,fi_digiroad_attributes,2157,measured,none,"2,257 km with a value"
+FI,FI-02,width,ramp,fi_digiroad_attributes,47,measured,none,60 km with a value
+FI,FI-03,lanes,default,fi_digiroad_attributes,107,measured,subtracted,"4,454 km with a value; 106 if 50 m counted as beside"
+FI,FI-03,lanes,mixed,fi_digiroad_attributes,5,measured,subtracted,7 km with a value
+FI,FI-03,surface,mixed,fi_digiroad_attributes,6369,measured,none,"6,425 km with a value"
+FI,FI-03,surface,ramp,fi_digiroad_attributes,28,measured,none,36 km with a value
+FI,FI-03,width,default,fi_digiroad_attributes,18855,measured,none,"18,869 km with a value"
+FI,FI-03,width,mixed,fi_digiroad_attributes,4785,measured,none,"4,829 km with a value"
+FI,FI-03,width,ramp,fi_digiroad_attributes,28,measured,none,36 km with a value
+FI,FI-04,lanes,default,fi_digiroad_attributes,7,measured,subtracted,"4,145 km with a value; 6 if 50 m counted as beside"
+FI,FI-04,lanes,mixed,fi_digiroad_attributes,33,measured,subtracted,37 km with a value
+FI,FI-04,lanes,ramp,fi_digiroad_attributes,0,measured,subtracted,1 km with a value
+FI,FI-04,surface,mixed,fi_digiroad_attributes,5511,measured,none,"5,612 km with a value"
+FI,FI-04,surface,ramp,fi_digiroad_attributes,32,measured,none,41 km with a value
+FI,FI-04,width,default,fi_digiroad_attributes,30931,measured,none,"30,942 km with a value"
+FI,FI-04,width,mixed,fi_digiroad_attributes,4440,measured,none,"4,532 km with a value"
+FI,FI-04,width,ramp,fi_digiroad_attributes,32,measured,none,41 km with a value
+FI,FI-05,lanes,default,fi_digiroad_attributes,3,measured,subtracted,"4,196 km with a value; 2 if 50 m counted as beside"
+FI,FI-05,lanes,mixed,fi_digiroad_attributes,2,measured,subtracted,4 km with a value
+FI,FI-05,surface,mixed,fi_digiroad_attributes,5027,measured,none,"5,041 km with a value"
+FI,FI-05,surface,ramp,fi_digiroad_attributes,4,measured,none,5 km with a value
+FI,FI-05,width,default,fi_digiroad_attributes,21976,measured,none,"21,979 km with a value"
+FI,FI-05,width,mixed,fi_digiroad_attributes,4422,measured,none,"4,433 km with a value"
+FI,FI-05,width,ramp,fi_digiroad_attributes,4,measured,none,5 km with a value
+FI,FI-06,lanes,default,fi_digiroad_attributes,57,measured,subtracted,"2,004 km with a value"
+FI,FI-06,lanes,mixed,fi_digiroad_attributes,80,measured,subtracted,140 km with a value
+FI,FI-06,surface,mixed,fi_digiroad_attributes,3251,measured,none,"3,342 km with a value"
+FI,FI-06,surface,ramp,fi_digiroad_attributes,43,measured,none,49 km with a value
+FI,FI-06,width,default,fi_digiroad_attributes,11971,measured,none,"11,981 km with a value"
+FI,FI-06,width,mixed,fi_digiroad_attributes,2261,measured,none,"2,342 km with a value"
+FI,FI-06,width,ramp,fi_digiroad_attributes,42,measured,none,49 km with a value
+FI,FI-07,lanes,default,fi_digiroad_attributes,4,measured,subtracted,"1,168 km with a value"
+FI,FI-07,lanes,mixed,fi_digiroad_attributes,3,measured,subtracted,5 km with a value
+FI,FI-07,surface,mixed,fi_digiroad_attributes,1803,measured,none,"1,820 km with a value"
+FI,FI-07,surface,ramp,fi_digiroad_attributes,2,measured,none,2 km with a value
+FI,FI-07,width,default,fi_digiroad_attributes,6149,measured,none,"6,155 km with a value"
+FI,FI-07,width,mixed,fi_digiroad_attributes,1216,measured,none,"1,228 km with a value"
+FI,FI-07,width,ramp,fi_digiroad_attributes,2,measured,none,2 km with a value
+FI,FI-08,lanes,default,fi_digiroad_attributes,26,measured,subtracted,"4,651 km with a value; 25 if 50 m counted as beside"
+FI,FI-08,lanes,mixed,fi_digiroad_attributes,60,measured,subtracted,77 km with a value
+FI,FI-08,lanes,ramp,fi_digiroad_attributes,0,measured,subtracted,1 km with a value
+FI,FI-08,surface,mixed,fi_digiroad_attributes,6695,measured,none,"6,834 km with a value"
+FI,FI-08,surface,ramp,fi_digiroad_attributes,54,measured,none,69 km with a value
+FI,FI-08,width,default,fi_digiroad_attributes,31505,measured,none,"31,527 km with a value"
+FI,FI-08,width,mixed,fi_digiroad_attributes,5175,measured,none,"5,294 km with a value"
+FI,FI-08,width,ramp,fi_digiroad_attributes,54,measured,none,69 km with a value
+FI,FI-09,lanes,default,fi_digiroad_attributes,8,measured,subtracted,"1,473 km with a value"
+FI,FI-09,lanes,mixed,fi_digiroad_attributes,75,measured,subtracted,131 km with a value
+FI,FI-09,surface,mixed,fi_digiroad_attributes,3289,measured,none,"3,432 km with a value"
+FI,FI-09,surface,ramp,fi_digiroad_attributes,65,measured,none,81 km with a value
+FI,FI-09,width,default,fi_digiroad_attributes,12122,measured,none,"12,149 km with a value"
+FI,FI-09,width,mixed,fi_digiroad_attributes,1795,measured,none,"1,910 km with a value"
+FI,FI-09,width,ramp,fi_digiroad_attributes,65,measured,none,80 km with a value
+FI,FI-10,lanes,default,fi_digiroad_attributes,30,measured,subtracted,"8,141 km with a value; 28 if 50 m counted as beside"
+FI,FI-10,lanes,mixed,fi_digiroad_attributes,34,measured,subtracted,61 km with a value
+FI,FI-10,surface,mixed,fi_digiroad_attributes,11057,measured,none,"11,163 km with a value"
+FI,FI-10,surface,ramp,fi_digiroad_attributes,36,measured,none,44 km with a value
+FI,FI-10,width,default,fi_digiroad_attributes,36098,measured,none,"36,121 km with a value"
+FI,FI-10,width,mixed,fi_digiroad_attributes,9127,measured,none,"9,211 km with a value"
+FI,FI-10,width,ramp,fi_digiroad_attributes,36,measured,none,44 km with a value
+FI,FI-11,lanes,default,fi_digiroad_attributes,473,measured,subtracted,"5,327 km with a value; 468 if 50 m counted as beside"
+FI,FI-11,lanes,mixed,fi_digiroad_attributes,143,measured,subtracted,223 km with a value
+FI,FI-11,surface,mixed,fi_digiroad_attributes,8602,measured,none,"8,836 km with a value"
+FI,FI-11,surface,ramp,fi_digiroad_attributes,124,measured,none,153 km with a value
+FI,FI-11,width,default,fi_digiroad_attributes,29560,measured,none,"29,620 km with a value"
+FI,FI-11,width,mixed,fi_digiroad_attributes,5391,measured,none,"5,568 km with a value"
+FI,FI-11,width,ramp,fi_digiroad_attributes,128,measured,none,158 km with a value
+FI,FI-12,lanes,default,fi_digiroad_attributes,83,measured,subtracted,"2,486 km with a value; 82 if 50 m counted as beside"
+FI,FI-12,lanes,mixed,fi_digiroad_attributes,18,measured,subtracted,29 km with a value
+FI,FI-12,surface,mixed,fi_digiroad_attributes,3961,measured,none,"4,017 km with a value"
+FI,FI-12,surface,ramp,fi_digiroad_attributes,26,measured,none,34 km with a value
+FI,FI-12,width,default,fi_digiroad_attributes,11231,measured,none,"11,248 km with a value"
+FI,FI-12,width,mixed,fi_digiroad_attributes,2705,measured,none,"2,745 km with a value"
+FI,FI-12,width,ramp,fi_digiroad_attributes,26,measured,none,34 km with a value
+FI,FI-13,lanes,default,fi_digiroad_attributes,22,measured,subtracted,"5,112 km with a value"
+FI,FI-13,lanes,mixed,fi_digiroad_attributes,26,measured,subtracted,34 km with a value
+FI,FI-13,lanes,ramp,fi_digiroad_attributes,0,measured,subtracted,1 km with a value
+FI,FI-13,surface,mixed,fi_digiroad_attributes,6581,measured,none,"6,620 km with a value"
+FI,FI-13,surface,ramp,fi_digiroad_attributes,26,measured,none,33 km with a value
+FI,FI-13,width,default,fi_digiroad_attributes,34437,measured,none,"34,443 km with a value"
+FI,FI-13,width,mixed,fi_digiroad_attributes,5451,measured,none,"5,484 km with a value"
+FI,FI-13,width,ramp,fi_digiroad_attributes,26,measured,none,33 km with a value
+FI,FI-14,lanes,default,fi_digiroad_attributes,21,measured,subtracted,"7,549 km with a value"
+FI,FI-14,lanes,mixed,fi_digiroad_attributes,31,measured,subtracted,54 km with a value
+FI,FI-14,surface,mixed,fi_digiroad_attributes,11493,measured,none,"11,688 km with a value"
+FI,FI-14,surface,ramp,fi_digiroad_attributes,52,measured,none,65 km with a value
+FI,FI-14,width,default,fi_digiroad_attributes,36041,measured,none,"36,091 km with a value"
+FI,FI-14,width,mixed,fi_digiroad_attributes,8397,measured,none,"8,545 km with a value"
+FI,FI-14,width,ramp,fi_digiroad_attributes,52,measured,none,65 km with a value
+FI,FI-15,lanes,default,fi_digiroad_attributes,110,measured,subtracted,"5,655 km with a value; 108 if 50 m counted as beside"
+FI,FI-15,lanes,mixed,fi_digiroad_attributes,56,measured,subtracted,87 km with a value
+FI,FI-15,surface,mixed,fi_digiroad_attributes,7660,measured,none,"7,776 km with a value"
+FI,FI-15,surface,ramp,fi_digiroad_attributes,64,measured,none,80 km with a value
+FI,FI-15,width,default,fi_digiroad_attributes,32904,measured,none,"32,932 km with a value"
+FI,FI-15,width,mixed,fi_digiroad_attributes,6206,measured,none,"6,295 km with a value"
+FI,FI-15,width,ramp,fi_digiroad_attributes,64,measured,none,80 km with a value
+FI,FI-16,lanes,default,fi_digiroad_attributes,56,measured,subtracted,"2,232 km with a value; 55 if 50 m counted as beside"
+FI,FI-16,lanes,mixed,fi_digiroad_attributes,77,measured,subtracted,136 km with a value
+FI,FI-16,surface,mixed,fi_digiroad_attributes,3806,measured,none,"3,942 km with a value"
+FI,FI-16,surface,ramp,fi_digiroad_attributes,68,measured,none,84 km with a value
+FI,FI-16,width,default,fi_digiroad_attributes,13925,measured,none,"13,957 km with a value"
+FI,FI-16,width,mixed,fi_digiroad_attributes,2479,measured,none,"2,584 km with a value"
+FI,FI-16,width,ramp,fi_digiroad_attributes,68,measured,none,84 km with a value
+FI,FI-17,lanes,default,fi_digiroad_attributes,5,measured,subtracted,"2,978 km with a value"
+FI,FI-17,lanes,mixed,fi_digiroad_attributes,29,measured,subtracted,42 km with a value
+FI,FI-17,surface,mixed,fi_digiroad_attributes,4896,measured,none,"4,959 km with a value"
+FI,FI-17,surface,ramp,fi_digiroad_attributes,30,measured,none,37 km with a value
+FI,FI-17,width,default,fi_digiroad_attributes,15634,measured,none,"15,654 km with a value"
+FI,FI-17,width,mixed,fi_digiroad_attributes,3228,measured,none,"3,272 km with a value"
+FI,FI-17,width,ramp,fi_digiroad_attributes,30,measured,none,37 km with a value
+FI,FI-18,lanes,default,fi_digiroad_attributes,38,measured,subtracted,"3,784 km with a value; 37 if 50 m counted as beside"
+FI,FI-18,lanes,mixed,fi_digiroad_attributes,437,measured,subtracted,754 km with a value
+FI,FI-18,lanes,ramp,fi_digiroad_attributes,1,measured,subtracted,2 km with a value
+FI,FI-18,surface,mixed,fi_digiroad_attributes,10897,measured,none,"11,612 km with a value"
+FI,FI-18,surface,ramp,fi_digiroad_attributes,370,measured,none,443 km with a value
+FI,FI-18,width,default,fi_digiroad_attributes,25284,measured,none,"25,533 km with a value"
+FI,FI-18,width,mixed,fi_digiroad_attributes,4767,measured,none,"5,238 km with a value"
+FI,FI-18,width,ramp,fi_digiroad_attributes,370,measured,none,443 km with a value
+FI,FI-19,lanes,default,fi_digiroad_attributes,20,measured,subtracted,"4,351 km with a value"
+FI,FI-19,lanes,mixed,fi_digiroad_attributes,129,measured,subtracted,224 km with a value
+FI,FI-19,surface,mixed,fi_digiroad_attributes,7713,measured,none,"7,953 km with a value"
+FI,FI-19,surface,ramp,fi_digiroad_attributes,98,measured,none,122 km with a value
+FI,FI-19,width,default,fi_digiroad_attributes,24630,measured,none,"24,687 km with a value"
+FI,FI-19,width,mixed,fi_digiroad_attributes,4789,measured,none,"4,973 km with a value"
+FI,FI-19,width,ramp,fi_digiroad_attributes,98,measured,none,122 km with a value
+FO,FO,lanes,default,fo_us_vegir_attributes,424,measured,none,426 km with a value
+FO,FO,surface,mixed,fo_us_vegir_attributes,1233,measured,none,"1,240 km with a value"
+FR,FR,lanes,mixed,fr_ign_bdtopo_attributes,8968,measured,subtracted,"10,113 km with a value"
+FR,FR,lanes,mixed,fr_rrn_nombre_voies,660,measured,subtracted,"22,094 km with a value; 520 if 50 m counted as beside"
+FR,FR,lanes,ramp,fr_ign_bdtopo_attributes,153,measured,subtracted,193 km with a value
+FR,FR,lanes,ramp,fr_rrn_nombre_voies,6,measured,subtracted,52 km with a value
+FR,FR,surface,mixed,fr_ign_bdtopo_attributes,23179,measured,subtracted,"23,302 km with a value"
+FR,FR,width,default,fr_ign_bdtopo_attributes,6003,measured,subtracted,"6,575 km with a value; 5,997 if 50 m counted as beside"
+FR,FR,width,mixed,fr_ign_bdtopo_attributes,2909,measured,subtracted,"3,493 km with a value"
+FR,FR,width,ramp,fr_ign_bdtopo_attributes,152,measured,subtracted,192 km with a value
+FR,FR-20R,lanes,mixed,fr_ign_bdtopo_attributes,8627,measured,subtracted,"8,773 km with a value"
+FR,FR-20R,lanes,ramp,fr_ign_bdtopo_attributes,4,measured,subtracted,6 km with a value
+FR,FR-20R,surface,mixed,fr_ign_bdtopo_attributes,12966,measured,subtracted,"13,023 km with a value"
+FR,FR-20R,width,default,fr_ign_bdtopo_attributes,5025,measured,subtracted,"5,141 km with a value"
+FR,FR-20R,width,mixed,fr_ign_bdtopo_attributes,3590,measured,subtracted,"3,631 km with a value"
+FR,FR-20R,width,ramp,fr_ign_bdtopo_attributes,4,measured,subtracted,6 km with a value
+FR,FR-29,lanes,mixed,fr_brest_voies_comptees,1,measured,subtracted,551 km with a value
+FR,FR-29,width,mixed,fr_brest_voies_comptees,139,measured,subtracted,550 km with a value; 118 if 50 m counted as beside
+FR,FR-41,lanes,mixed,fr_loir_et_cher_vitesse,0,measured,subtracted,"1,144 km with a value; from `extra` of speed_limits"
+FR,FR-41,lanes,ramp,fr_loir_et_cher_vitesse,1,measured,subtracted,6 km with a value; from `extra` of speed_limits
+FR,FR-41,width,mixed,fr_loir_et_cher_vitesse,510,measured,subtracted,"1,144 km with a value; 485 if 50 m counted as beside; from `extra` of speed_limits"
+FR,FR-41,width,ramp,fr_loir_et_cher_vitesse,1,measured,subtracted,6 km with a value; from `extra` of speed_limits
+FR,FR-44,width,mixed,fr_nantes_troncon_chaussee,1989,measured,subtracted,"3,415 km with a value; 1,777 if 50 m counted as beside"
+FR,FR-44,width,ramp,fr_nantes_troncon_chaussee,8,measured,subtracted,55 km with a value; 7 if 50 m counted as beside
+FR,FR-69,lanes,mixed,fr_lyon_chaussees,15,measured,subtracted,"3,179 km with a value; 9 if 50 m counted as beside"
+FR,FR-69,lanes,mixed,fr_lyon_vitesse,0,measured,subtracted,"3,180 km with a value; from `extra` of speed_limits"
+FR,FR-69,surface,mixed,fr_lyon_chaussees,94,measured,subtracted,"3,351 km with a value; 68 if 50 m counted as beside"
+FR,FR-69,width,mixed,fr_lyon_chaussees,1582,measured,subtracted,"3,345 km with a value; 1,422 if 50 m counted as beside"
+FR,FR-76,width,mixed,fr_seine_maritime_largeur_chaussee,3957,measured,subtracted,"5,802 km with a value; 3,879 if 50 m counted as beside"
+FR,FR-971,lanes,mixed,fr_ign_bdtopo_attributes,3914,measured,subtracted,"4,037 km with a value"
+FR,FR-971,lanes,ramp,fr_ign_bdtopo_attributes,22,measured,subtracted,29 km with a value
+FR,FR-971,surface,mixed,fr_ign_bdtopo_attributes,5546,measured,subtracted,"5,577 km with a value"
+FR,FR-971,width,default,fr_ign_bdtopo_attributes,3599,measured,subtracted,"3,670 km with a value"
+FR,FR-971,width,mixed,fr_ign_bdtopo_attributes,309,measured,subtracted,366 km with a value
+FR,FR-971,width,ramp,fr_ign_bdtopo_attributes,21,measured,subtracted,29 km with a value
+FR,FR-972,lanes,mixed,fr_ign_bdtopo_attributes,3856,measured,subtracted,"3,986 km with a value"
+FR,FR-972,lanes,ramp,fr_ign_bdtopo_attributes,17,measured,subtracted,23 km with a value
+FR,FR-972,surface,mixed,fr_ign_bdtopo_attributes,4815,measured,subtracted,"4,856 km with a value"
+FR,FR-972,width,default,fr_ign_bdtopo_attributes,3434,measured,subtracted,"3,515 km with a value"
+FR,FR-972,width,mixed,fr_ign_bdtopo_attributes,414,measured,subtracted,470 km with a value
+FR,FR-972,width,ramp,fr_ign_bdtopo_attributes,17,measured,subtracted,23 km with a value
+FR,FR-973,lanes,mixed,fr_ign_bdtopo_attributes,2146,measured,subtracted,"2,186 km with a value"
+FR,FR-973,lanes,ramp,fr_ign_bdtopo_attributes,1,measured,subtracted,2 km with a value
+FR,FR-973,surface,mixed,fr_ign_bdtopo_attributes,3816,measured,subtracted,"3,839 km with a value"
+FR,FR-973,width,default,fr_ign_bdtopo_attributes,1412,measured,subtracted,"1,436 km with a value"
+FR,FR-973,width,mixed,fr_ign_bdtopo_attributes,733,measured,subtracted,752 km with a value
+FR,FR-973,width,ramp,fr_ign_bdtopo_attributes,1,measured,subtracted,2 km with a value
+FR,FR-974,lanes,mixed,fr_ign_bdtopo_attributes,6978,measured,subtracted,"7,264 km with a value"
+FR,FR-974,lanes,ramp,fr_ign_bdtopo_attributes,52,measured,subtracted,69 km with a value
+FR,FR-974,surface,mixed,fr_ign_bdtopo_attributes,8321,measured,subtracted,"8,396 km with a value"
+FR,FR-974,width,default,fr_ign_bdtopo_attributes,5641,measured,subtracted,"5,835 km with a value"
+FR,FR-974,width,mixed,fr_ign_bdtopo_attributes,1325,measured,subtracted,"1,425 km with a value"
+FR,FR-974,width,ramp,fr_ign_bdtopo_attributes,52,measured,subtracted,69 km with a value
+FR,FR-976,lanes,default,fr_rrn_nombre_voies,0,measured,subtracted,226 km with a value
+FR,FR-976,lanes,mixed,fr_ign_bdtopo_attributes,670,measured,subtracted,681 km with a value
+FR,FR-976,surface,mixed,fr_ign_bdtopo_attributes,849,measured,subtracted,855 km with a value
+FR,FR-976,width,default,fr_ign_bdtopo_attributes,634,measured,subtracted,642 km with a value
+FR,FR-976,width,mixed,fr_ign_bdtopo_attributes,36,measured,subtracted,39 km with a value
+FR,FR-ARA,lanes,mixed,fr_ign_bdtopo_attributes,166272,measured,subtracted,"171,362 km with a value"
+FR,FR-ARA,lanes,ramp,fr_ign_bdtopo_attributes,705,measured,subtracted,909 km with a value
+FR,FR-ARA,surface,mixed,fr_ign_bdtopo_attributes,216620,measured,subtracted,"218,099 km with a value"
+FR,FR-ARA,width,default,fr_ign_bdtopo_attributes,133063,measured,subtracted,"138,356 km with a value; 132,846 if 50 m counted as beside"
+FR,FR-ARA,width,mixed,fr_ign_bdtopo_attributes,31094,measured,subtracted,"33,006 km with a value"
+FR,FR-ARA,width,ramp,fr_ign_bdtopo_attributes,703,measured,subtracted,909 km with a value
+FR,FR-BFC,lanes,mixed,fr_ign_bdtopo_attributes,89264,measured,subtracted,"91,603 km with a value"
+FR,FR-BFC,lanes,ramp,fr_ign_bdtopo_attributes,369,measured,subtracted,453 km with a value
+FR,FR-BFC,surface,mixed,fr_ign_bdtopo_attributes,121133,measured,subtracted,"121,681 km with a value"
+FR,FR-BFC,width,default,fr_ign_bdtopo_attributes,77357,measured,subtracted,"79,015 km with a value"
+FR,FR-BFC,width,mixed,fr_ign_bdtopo_attributes,11855,measured,subtracted,"12,593 km with a value"
+FR,FR-BFC,width,ramp,fr_ign_bdtopo_attributes,367,measured,subtracted,453 km with a value
+FR,FR-BL,lanes,mixed,fr_ign_bdtopo_attributes,119,measured,subtracted,119 km with a value
+FR,FR-BL,surface,mixed,fr_ign_bdtopo_attributes,163,measured,subtracted,164 km with a value
+FR,FR-BL,width,default,fr_ign_bdtopo_attributes,54,measured,subtracted,54 km with a value
+FR,FR-BL,width,mixed,fr_ign_bdtopo_attributes,65,measured,subtracted,65 km with a value
+FR,FR-BRE,lanes,mixed,fr_ign_bdtopo_attributes,91915,measured,subtracted,"94,556 km with a value"
+FR,FR-BRE,lanes,ramp,fr_ign_bdtopo_attributes,476,measured,subtracted,591 km with a value
+FR,FR-BRE,surface,mixed,fr_ign_bdtopo_attributes,109095,measured,subtracted,"109,810 km with a value"
+FR,FR-BRE,width,default,fr_ign_bdtopo_attributes,70893,measured,subtracted,"72,762 km with a value; 70,841 if 50 m counted as beside"
+FR,FR-BRE,width,mixed,fr_ign_bdtopo_attributes,20750,measured,subtracted,"21,771 km with a value"
+FR,FR-BRE,width,ramp,fr_ign_bdtopo_attributes,475,measured,subtracted,591 km with a value
+FR,FR-CVL,lanes,mixed,fr_ign_bdtopo_attributes,73893,measured,subtracted,"75,918 km with a value"
+FR,FR-CVL,lanes,ramp,fr_ign_bdtopo_attributes,259,measured,subtracted,334 km with a value
+FR,FR-CVL,surface,mixed,fr_ign_bdtopo_attributes,93911,measured,subtracted,"94,384 km with a value"
+FR,FR-CVL,width,default,fr_ign_bdtopo_attributes,63535,measured,subtracted,"65,539 km with a value; 63,499 if 50 m counted as beside"
+FR,FR-CVL,width,mixed,fr_ign_bdtopo_attributes,9731,measured,subtracted,"10,379 km with a value"
+FR,FR-CVL,width,ramp,fr_ign_bdtopo_attributes,258,measured,subtracted,334 km with a value
+FR,FR-GES,lanes,mixed,fr_ign_bdtopo_attributes,102561,measured,subtracted,"106,689 km with a value"
+FR,FR-GES,lanes,ramp,fr_ign_bdtopo_attributes,749,measured,subtracted,948 km with a value
+FR,FR-GES,surface,mixed,fr_ign_bdtopo_attributes,157636,measured,subtracted,"158,898 km with a value"
+FR,FR-GES,width,default,fr_ign_bdtopo_attributes,75615,measured,subtracted,"78,402 km with a value"
+FR,FR-GES,width,mixed,fr_ign_bdtopo_attributes,26881,measured,subtracted,"28,324 km with a value"
+FR,FR-GES,width,ramp,fr_ign_bdtopo_attributes,746,measured,subtracted,948 km with a value
+FR,FR-HDF,lanes,mixed,fr_ign_bdtopo_attributes,80266,measured,subtracted,"83,677 km with a value"
+FR,FR-HDF,lanes,ramp,fr_ign_bdtopo_attributes,663,measured,subtracted,832 km with a value
+FR,FR-HDF,surface,mixed,fr_ign_bdtopo_attributes,97712,measured,subtracted,"98,609 km with a value"
+FR,FR-HDF,width,default,fr_ign_bdtopo_attributes,59216,measured,subtracted,"61,552 km with a value; 59,215 if 50 m counted as beside"
+FR,FR-HDF,width,mixed,fr_ign_bdtopo_attributes,20943,measured,subtracted,"22,120 km with a value"
+FR,FR-HDF,width,ramp,fr_ign_bdtopo_attributes,661,measured,subtracted,832 km with a value
+FR,FR-IDF,lanes,mixed,fr_ign_bdtopo_attributes,48815,measured,subtracted,"52,340 km with a value"
+FR,FR-IDF,lanes,ramp,fr_ign_bdtopo_attributes,758,measured,subtracted,918 km with a value
+FR,FR-IDF,surface,mixed,fr_ign_bdtopo_attributes,54971,measured,subtracted,"55,933 km with a value"
+FR,FR-IDF,width,default,fr_ign_bdtopo_attributes,37122,measured,subtracted,"39,707 km with a value"
+FR,FR-IDF,width,mixed,fr_ign_bdtopo_attributes,11505,measured,subtracted,"12,619 km with a value"
+FR,FR-IDF,width,ramp,fr_ign_bdtopo_attributes,755,measured,subtracted,918 km with a value
+FR,FR-MF,lanes,mixed,fr_ign_bdtopo_attributes,205,measured,subtracted,208 km with a value
+FR,FR-MF,surface,mixed,fr_ign_bdtopo_attributes,261,measured,subtracted,263 km with a value
+FR,FR-MF,width,default,fr_ign_bdtopo_attributes,133,measured,subtracted,135 km with a value
+FR,FR-MF,width,mixed,fr_ign_bdtopo_attributes,72,measured,subtracted,73 km with a value
+FR,FR-NAQ,lanes,mixed,fr_ign_bdtopo_attributes,200178,measured,subtracted,"204,417 km with a value"
+FR,FR-NAQ,lanes,ramp,fr_ign_bdtopo_attributes,608,measured,subtracted,788 km with a value
+FR,FR-NAQ,surface,mixed,fr_ign_bdtopo_attributes,252812,measured,subtracted,"254,097 km with a value"
+FR,FR-NAQ,width,default,fr_ign_bdtopo_attributes,163926,measured,subtracted,"166,405 km with a value"
+FR,FR-NAQ,width,mixed,fr_ign_bdtopo_attributes,38791,measured,subtracted,"40,691 km with a value"
+FR,FR-NAQ,width,ramp,fr_ign_bdtopo_attributes,607,measured,subtracted,788 km with a value
+FR,FR-NOR,lanes,mixed,fr_ign_bdtopo_attributes,82647,measured,subtracted,"85,035 km with a value"
+FR,FR-NOR,lanes,ramp,fr_ign_bdtopo_attributes,367,measured,subtracted,456 km with a value
+FR,FR-NOR,surface,mixed,fr_ign_bdtopo_attributes,98840,measured,subtracted,"99,375 km with a value"
+FR,FR-NOR,width,default,fr_ign_bdtopo_attributes,67322,measured,subtracted,"73,147 km with a value; 67,085 if 50 m counted as beside"
+FR,FR-NOR,width,mixed,fr_ign_bdtopo_attributes,10905,measured,subtracted,"11,874 km with a value"
+FR,FR-NOR,width,ramp,fr_ign_bdtopo_attributes,367,measured,subtracted,456 km with a value
+FR,FR-OCC,lanes,mixed,fr_ign_bdtopo_attributes,161116,measured,subtracted,"165,160 km with a value"
+FR,FR-OCC,lanes,ramp,fr_ign_bdtopo_attributes,538,measured,subtracted,710 km with a value
+FR,FR-OCC,surface,mixed,fr_ign_bdtopo_attributes,210318,measured,subtracted,"211,659 km with a value"
+FR,FR-OCC,width,default,fr_ign_bdtopo_attributes,129639,measured,subtracted,"132,413 km with a value"
+FR,FR-OCC,width,mixed,fr_ign_bdtopo_attributes,31342,measured,subtracted,"32,780 km with a value"
+FR,FR-OCC,width,ramp,fr_ign_bdtopo_attributes,536,measured,subtracted,710 km with a value
+FR,FR-PAC,lanes,mixed,fr_ign_bdtopo_attributes,61263,measured,subtracted,"64,034 km with a value"
+FR,FR-PAC,lanes,ramp,fr_ign_bdtopo_attributes,325,measured,subtracted,417 km with a value
+FR,FR-PAC,surface,mixed,fr_ign_bdtopo_attributes,92473,measured,subtracted,"93,428 km with a value"
+FR,FR-PAC,width,default,fr_ign_bdtopo_attributes,46994,measured,subtracted,"48,753 km with a value"
+FR,FR-PAC,width,mixed,fr_ign_bdtopo_attributes,14132,measured,subtracted,"15,288 km with a value"
+FR,FR-PAC,width,ramp,fr_ign_bdtopo_attributes,323,measured,subtracted,417 km with a value
+FR,FR-PDL,lanes,mixed,fr_ign_bdtopo_attributes,94700,measured,subtracted,"97,792 km with a value"
+FR,FR-PDL,lanes,ramp,fr_ign_bdtopo_attributes,485,measured,subtracted,630 km with a value
+FR,FR-PDL,surface,mixed,fr_ign_bdtopo_attributes,121468,measured,subtracted,"122,314 km with a value"
+FR,FR-PDL,width,default,fr_ign_bdtopo_attributes,69748,measured,subtracted,"73,967 km with a value; 69,602 if 50 m counted as beside"
+FR,FR-PDL,width,mixed,fr_ign_bdtopo_attributes,22569,measured,subtracted,"23,840 km with a value"
+FR,FR-PDL,width,ramp,fr_ign_bdtopo_attributes,482,measured,subtracted,630 km with a value
+FR,FR-PM,lanes,default,fr_ign_bdtopo_attributes,45,measured,subtracted,45 km with a value
+FR,FR-PM,lanes,mixed,fr_ign_bdtopo_attributes,76,measured,subtracted,77 km with a value
+FR,FR-PM,surface,mixed,fr_ign_bdtopo_attributes,167,measured,subtracted,168 km with a value
+FR,FR-PM,width,default,fr_ign_bdtopo_attributes,87,measured,subtracted,88 km with a value
+FR,FR-PM,width,mixed,fr_ign_bdtopo_attributes,34,measured,subtracted,34 km with a value
+GA,GA,surface,mixed,africa_wb_aicd_road_attributes,5366,measured,none,"5,366 km with a value"
+GH,GH,surface,mixed,africa_wb_aicd_road_attributes,13660,measured,none,"13,676 km with a value"
+GH,GH,width,mixed,africa_wb_aicd_road_attributes,12431,measured,none,"12,441 km with a value"
+GM,GM,surface,default,africa_wb_aicd_road_attributes,847,measured,none,847 km with a value
+GM,GM,surface,mixed,africa_wb_aicd_road_attributes,754,measured,none,754 km with a value
+GN,GN,surface,mixed,africa_wb_aicd_road_attributes,6302,measured,none,"6,302 km with a value"
+GT,GT,surface,mixed,gt_ign_roads_surface,14408,measured,none,"14,414 km with a value"
+IE,IE,lanes,mixed,ie_tii_carriageway_type_2015,4069,measured,none,"4,069 km with a value"
+IE,IE,width,mixed,ie_westmeath_road_width,2222,measured,none,"2,225 km with a value"
+IS,IS,surface,mixed,is_natt_is50v_roads,24510,measured,subtracted,"24,830 km with a value"
+IS,IS,surface,mixed,is_vegagerdin_slitlag,31,measured,subtracted,"13,000 km with a value; 27 if 50 m counted as beside"
+IT,IT,surface,mixed,it_lodi_rete_viaria,1954,measured,subtracted,"2,253 km with a value"
+IT,IT,width,class,it_lodi_rete_viaria,1941,measured,subtracted,"2,235 km with a value"
+IT,IT-21,surface,default,it_piemonte_svr_2025,19451,measured,subtracted,"19,539 km with a value"
+IT,IT-21,surface,default,it_piemonte_svr_2024,4,measured,subtracted,"16,210 km with a value; 2 if 50 m counted as beside; from `extra` of traffic"
+IT,IT-21,surface,mixed,it_piemonte_svr_2025,56104,measured,subtracted,"56,160 km with a value"
+IT,IT-21,surface,ramp,it_piemonte_svr_2025,532,measured,subtracted,537 km with a value
+IT,IT-21,surface,ramp,it_piemonte_svr_2024,3,measured,subtracted,379 km with a value; from `extra` of traffic
+IT,IT-21,width,class,it_piemonte_svr_2024,16202,measured,subtracted,"16,210 km with a value; from `extra` of traffic"
+IT,IT-21,width,ramp,it_piemonte_svr_2024,376,measured,subtracted,379 km with a value; from `extra` of traffic
+IT,IT-32,surface,default,it_suedtirol_verkehrsnetz,2539,measured,subtracted,"2,700 km with a value"
+IT,IT-32,surface,mixed,it_suedtirol_verkehrsnetz,15268,measured,subtracted,"15,276 km with a value"
+IT,IT-32,surface,ramp,it_suedtirol_verkehrsnetz,50,measured,subtracted,69 km with a value
+IT,IT-77,surface,default,it_basilicata_dbgt_strade,165,measured,subtracted,170 km with a value
+IT,IT-77,surface,mixed,it_basilicata_dbgt_strade,29414,measured,subtracted,"29,489 km with a value"
+IT,IT-77,width,class,it_basilicata_dbgt_strade,28445,measured,subtracted,"28,469 km with a value"
+IT,IT-82,width,class,it_sicilia_ctr_arco_viario,24884,measured,subtracted,"25,417 km with a value"
+IT,IT-82,width,ramp,it_sicilia_ctr_arco_viario,100,measured,subtracted,108 km with a value
+IT,IT-88,surface,default,it_sardegna_dbgt_strade,12910,measured,subtracted,"14,044 km with a value"
+IT,IT-88,surface,mixed,it_sardegna_dbgt_strade,9996,measured,subtracted,"11,657 km with a value"
+IT,IT-88,surface,ramp,it_sardegna_dbgt_strade,4,measured,subtracted,5 km with a value
+IT,IT-88,width,class,it_sardegna_dbgt_strade,22631,measured,subtracted,"25,392 km with a value"
+IT,IT-88,width,ramp,it_sardegna_dbgt_strade,4,measured,subtracted,5 km with a value
+IT,IT-BO,width,mixed,it_bologna_citta30,916,measured,subtracted,"1,032 km with a value; from `extra` of speed_limits"
+JP,JP,width,mixed,jp_mlit_n13_roads,1939073,measured,subtracted,"1,941,522 km with a value"
+JP,JP-01,lanes,mixed,jp_mlit_road_census_2021,19519,measured,none,"19,519 km with a value; sections without a line"
+JP,JP-01,width,mixed,jp_mlit_road_census_2021,19519,measured,unknown,"19,519 km with a value; sections without a line"
+JP,JP-02,lanes,mixed,jp_mlit_road_census_2021,3975,measured,none,"3,975 km with a value; sections without a line"
+JP,JP-02,width,mixed,jp_mlit_road_census_2021,3953,measured,unknown,"3,953 km with a value; sections without a line"
+JP,JP-03,lanes,mixed,jp_mlit_road_census_2021,5187,measured,none,"5,187 km with a value; sections without a line"
+JP,JP-03,width,mixed,jp_mlit_road_census_2021,5187,measured,unknown,"5,187 km with a value; sections without a line"
+JP,JP-04,lanes,mixed,jp_mlit_road_census_2021,3811,measured,none,"3,811 km with a value; sections without a line"
+JP,JP-04,width,mixed,jp_mlit_road_census_2021,3808,measured,unknown,"3,808 km with a value; sections without a line"
+JP,JP-05,lanes,mixed,jp_mlit_road_census_2021,3943,measured,none,"3,943 km with a value; sections without a line"
+JP,JP-05,width,mixed,jp_mlit_road_census_2021,3974,measured,unknown,"3,974 km with a value; sections without a line"
+JP,JP-06,lanes,mixed,jp_mlit_road_census_2021,3883,measured,none,"3,883 km with a value; sections without a line"
+JP,JP-06,width,mixed,jp_mlit_road_census_2021,3883,measured,unknown,"3,883 km with a value; sections without a line"
+JP,JP-07,lanes,mixed,jp_mlit_road_census_2021,6538,measured,none,"6,538 km with a value; sections without a line"
+JP,JP-07,width,mixed,jp_mlit_road_census_2021,6522,measured,unknown,"6,522 km with a value; sections without a line"
+JP,JP-08,lanes,mixed,jp_mlit_road_census_2021,4739,measured,none,"4,739 km with a value; sections without a line"
+JP,JP-08,width,mixed,jp_mlit_road_census_2021,4739,measured,unknown,"4,739 km with a value; sections without a line"
+JP,JP-09,lanes,mixed,jp_mlit_road_census_2021,3934,measured,none,"3,934 km with a value; sections without a line"
+JP,JP-09,width,mixed,jp_mlit_road_census_2021,3934,measured,unknown,"3,934 km with a value; sections without a line"
+JP,JP-10,lanes,mixed,jp_mlit_road_census_2021,3640,measured,none,"3,640 km with a value; sections without a line"
+JP,JP-10,width,mixed,jp_mlit_road_census_2021,3610,measured,unknown,"3,610 km with a value; sections without a line"
+JP,JP-11,lanes,mixed,jp_mlit_road_census_2021,3566,measured,none,"3,566 km with a value; sections without a line"
+JP,JP-11,width,mixed,jp_mlit_road_census_2021,3544,measured,unknown,"3,544 km with a value; sections without a line"
+JP,JP-12,lanes,mixed,jp_mlit_road_census_2021,4098,measured,none,"4,098 km with a value; sections without a line"
+JP,JP-12,width,mixed,jp_mlit_road_census_2021,4098,measured,unknown,"4,098 km with a value; sections without a line"
+JP,JP-13,lanes,mixed,jp_mlit_road_census_2021,2813,measured,none,"2,813 km with a value; sections without a line"
+JP,JP-13,width,mixed,jp_mlit_road_census_2021,2810,measured,unknown,"2,810 km with a value; sections without a line"
+JP,JP-14,lanes,mixed,jp_mlit_road_census_2021,2578,measured,none,"2,578 km with a value; sections without a line"
+JP,JP-14,width,mixed,jp_mlit_road_census_2021,2564,measured,unknown,"2,564 km with a value; sections without a line"
+JP,JP-14,width,mixed,jp_atsugi_city_roads,154,measured,subtracted,154 km with a value
+JP,JP-15,lanes,mixed,jp_mlit_road_census_2021,7194,measured,none,"7,194 km with a value; sections without a line"
+JP,JP-15,width,mixed,jp_mlit_road_census_2021,7183,measured,unknown,"7,183 km with a value; sections without a line"
+JP,JP-16,lanes,mixed,jp_mlit_road_census_2021,2824,measured,none,"2,824 km with a value; sections without a line"
+JP,JP-16,width,mixed,jp_mlit_road_census_2021,2818,measured,unknown,"2,818 km with a value; sections without a line"
+JP,JP-17,lanes,default,jp_mlit_road_census_2021,67,measured,none,67 km with a value; sections without a line
+JP,JP-17,lanes,mixed,jp_mlit_road_census_2021,2521,measured,none,"2,521 km with a value; sections without a line"
+JP,JP-17,width,default,jp_mlit_road_census_2021,67,measured,unknown,67 km with a value; sections without a line
+JP,JP-17,width,mixed,jp_mlit_road_census_2021,2507,measured,unknown,"2,507 km with a value; sections without a line"
+JP,JP-18,lanes,mixed,jp_mlit_road_census_2021,2489,measured,none,"2,489 km with a value; sections without a line"
+JP,JP-18,width,mixed,jp_mlit_road_census_2021,2468,measured,unknown,"2,468 km with a value; sections without a line"
+JP,JP-19,lanes,mixed,jp_mlit_road_census_2021,2141,measured,none,"2,141 km with a value; sections without a line"
+JP,JP-19,width,mixed,jp_mlit_road_census_2021,2168,measured,unknown,"2,168 km with a value; sections without a line"
+JP,JP-20,lanes,mixed,jp_mlit_road_census_2021,5891,measured,none,"5,891 km with a value; sections without a line"
+JP,JP-20,width,mixed,jp_mlit_road_census_2021,5852,measured,unknown,"5,852 km with a value; sections without a line"
+JP,JP-21,lanes,mixed,jp_mlit_road_census_2021,4873,measured,none,"4,873 km with a value; sections without a line"
+JP,JP-21,width,mixed,jp_mlit_road_census_2021,4867,measured,unknown,"4,867 km with a value; sections without a line"
+JP,JP-22,lanes,mixed,jp_mlit_road_census_2021,5045,measured,none,"5,045 km with a value; sections without a line"
+JP,JP-22,width,mixed,jp_mlit_road_census_2021,5000,measured,unknown,"5,000 km with a value; sections without a line"
+JP,JP-23,lanes,mixed,jp_mlit_road_census_2021,5920,measured,none,"5,920 km with a value; sections without a line"
+JP,JP-23,width,mixed,jp_mlit_road_census_2021,5920,measured,unknown,"5,920 km with a value; sections without a line"
+JP,JP-24,lanes,mixed,jp_mlit_road_census_2021,4030,measured,none,"4,030 km with a value; sections without a line"
+JP,JP-24,width,mixed,jp_mlit_road_census_2021,4023,measured,unknown,"4,023 km with a value; sections without a line"
+JP,JP-25,lanes,mixed,jp_mlit_road_census_2021,2624,measured,none,"2,624 km with a value; sections without a line"
+JP,JP-25,width,mixed,jp_mlit_road_census_2021,2621,measured,unknown,"2,621 km with a value; sections without a line"
+JP,JP-26,lanes,mixed,jp_mlit_road_census_2021,3320,measured,none,"3,320 km with a value; sections without a line"
+JP,JP-26,width,mixed,jp_mlit_road_census_2021,3302,measured,unknown,"3,302 km with a value; sections without a line"
+JP,JP-27,lanes,mixed,jp_mlit_road_census_2021,2759,measured,none,"2,759 km with a value; sections without a line"
+JP,JP-27,width,mixed,jp_mlit_road_census_2021,2758,measured,unknown,"2,758 km with a value; sections without a line"
+JP,JP-28,lanes,mixed,jp_mlit_road_census_2021,6167,measured,none,"6,167 km with a value; sections without a line"
+JP,JP-28,width,mixed,jp_mlit_road_census_2021,6240,measured,unknown,"6,240 km with a value; sections without a line"
+JP,JP-29,lanes,mixed,jp_mlit_road_census_2021,2223,measured,none,"2,223 km with a value; sections without a line"
+JP,JP-29,width,mixed,jp_mlit_road_census_2021,2212,measured,unknown,"2,212 km with a value; sections without a line"
+JP,JP-30,lanes,mixed,jp_mlit_road_census_2021,2978,measured,none,"2,978 km with a value; sections without a line"
+JP,JP-30,width,mixed,jp_mlit_road_census_2021,2888,measured,unknown,"2,888 km with a value; sections without a line"
+JP,JP-31,lanes,default,jp_mlit_road_census_2021,52,measured,none,52 km with a value; sections without a line
+JP,JP-31,lanes,mixed,jp_mlit_road_census_2021,2249,measured,none,"2,249 km with a value; sections without a line"
+JP,JP-31,width,mixed,jp_mlit_road_census_2021,2301,measured,unknown,"2,301 km with a value; sections without a line"
+JP,JP-32,lanes,mixed,jp_mlit_road_census_2021,3574,measured,none,"3,574 km with a value; sections without a line"
+JP,JP-32,width,mixed,jp_mlit_road_census_2021,3551,measured,unknown,"3,551 km with a value; sections without a line"
+JP,JP-33,lanes,mixed,jp_mlit_road_census_2021,4920,measured,none,"4,920 km with a value; sections without a line"
+JP,JP-33,width,mixed,jp_mlit_road_census_2021,4878,measured,unknown,"4,878 km with a value; sections without a line"
+JP,JP-34,lanes,mixed,jp_mlit_road_census_2021,5585,measured,none,"5,585 km with a value; sections without a line"
+JP,JP-34,width,mixed,jp_mlit_road_census_2021,5580,measured,unknown,"5,580 km with a value; sections without a line"
+JP,JP-35,lanes,mixed,jp_mlit_road_census_2021,4174,measured,none,"4,174 km with a value; sections without a line"
+JP,JP-35,width,mixed,jp_mlit_road_census_2021,4174,measured,unknown,"4,174 km with a value; sections without a line"
+JP,JP-36,lanes,mixed,jp_mlit_road_census_2021,2586,measured,none,"2,586 km with a value; sections without a line"
+JP,JP-36,width,mixed,jp_mlit_road_census_2021,2586,measured,unknown,"2,586 km with a value; sections without a line"
+JP,JP-37,lanes,default,jp_mlit_road_census_2021,104,measured,none,104 km with a value; sections without a line
+JP,JP-37,lanes,mixed,jp_mlit_road_census_2021,1909,measured,none,"1,909 km with a value; sections without a line"
+JP,JP-37,width,default,jp_mlit_road_census_2021,104,measured,unknown,104 km with a value; sections without a line
+JP,JP-37,width,mixed,jp_mlit_road_census_2021,1906,measured,unknown,"1,906 km with a value; sections without a line"
+JP,JP-38,lanes,mixed,jp_mlit_road_census_2021,4141,measured,none,"4,141 km with a value; sections without a line"
+JP,JP-38,width,mixed,jp_mlit_road_census_2021,3989,measured,unknown,"3,989 km with a value; sections without a line"
+JP,JP-39,lanes,mixed,jp_mlit_road_census_2021,3241,measured,none,"3,241 km with a value; sections without a line"
+JP,JP-39,width,mixed,jp_mlit_road_census_2021,3241,measured,unknown,"3,241 km with a value; sections without a line"
+JP,JP-40,lanes,mixed,jp_mlit_road_census_2021,5223,measured,none,"5,223 km with a value; sections without a line"
+JP,JP-40,width,mixed,jp_mlit_road_census_2021,5199,measured,unknown,"5,199 km with a value; sections without a line"
+JP,JP-41,lanes,mixed,jp_mlit_road_census_2021,1988,measured,none,"1,988 km with a value; sections without a line"
+JP,JP-41,width,mixed,jp_mlit_road_census_2021,1986,measured,unknown,"1,986 km with a value; sections without a line"
+JP,JP-42,lanes,mixed,jp_mlit_road_census_2021,2673,measured,none,"2,673 km with a value; sections without a line"
+JP,JP-42,width,mixed,jp_mlit_road_census_2021,2673,measured,unknown,"2,673 km with a value; sections without a line"
+JP,JP-43,lanes,default,jp_mlit_road_census_2021,26,measured,none,26 km with a value; sections without a line
+JP,JP-43,lanes,mixed,jp_mlit_road_census_2021,4365,measured,none,"4,365 km with a value; sections without a line"
+JP,JP-43,width,mixed,jp_mlit_road_census_2021,4390,measured,unknown,"4,390 km with a value; sections without a line"
+JP,JP-44,lanes,mixed,jp_mlit_road_census_2021,3728,measured,none,"3,728 km with a value; sections without a line"
+JP,JP-44,width,mixed,jp_mlit_road_census_2021,3728,measured,unknown,"3,728 km with a value; sections without a line"
+JP,JP-45,lanes,mixed,jp_mlit_road_census_2021,3390,measured,none,"3,390 km with a value; sections without a line"
+JP,JP-45,width,mixed,jp_mlit_road_census_2021,3390,measured,unknown,"3,390 km with a value; sections without a line"
+JP,JP-46,lanes,mixed,jp_mlit_road_census_2021,4972,measured,none,"4,972 km with a value; sections without a line"
+JP,JP-46,width,mixed,jp_mlit_road_census_2021,4954,measured,unknown,"4,954 km with a value; sections without a line"
+JP,JP-47,lanes,default,jp_mlit_road_census_2021,57,measured,none,57 km with a value; sections without a line
+JP,JP-47,lanes,mixed,jp_mlit_road_census_2021,1596,measured,none,"1,596 km with a value; sections without a line"
+JP,JP-47,width,default,jp_mlit_road_census_2021,57,measured,unknown,57 km with a value; sections without a line
+JP,JP-47,width,mixed,jp_mlit_road_census_2021,1594,measured,unknown,"1,594 km with a value; sections without a line"
+KE,KE,surface,mixed,ke_wb_roads,50710,measured,subtracted,"51,153 km with a value"
+KE,KE,surface,mixed,africa_wb_aicd_road_attributes,5434,measured,subtracted,"5,517 km with a value; 5,404 if 50 m counted as beside"
+LR,LR,surface,mixed,africa_wb_aicd_road_attributes,2379,measured,none,"2,379 km with a value"
+LS,LS,surface,mixed,africa_wb_aicd_road_attributes,2812,measured,none,"2,812 km with a value"
+LS,LS,width,mixed,africa_wb_aicd_road_attributes,2812,measured,none,"2,812 km with a value"
+LT,LT,surface,mixed,lt_grpk_roads,85537,measured,subtracted,"88,547 km with a value"
+LT,LT,surface,mixed,lt_vialietuva_attributes,1,measured,subtracted,"21,487 km with a value"
+LT,LT,width,mixed,lt_grpk_roads,90526,measured,subtracted,"93,759 km with a value"
+LT,LT,width,mixed,lt_vialietuva_attributes,1,measured,subtracted,"21,472 km with a value"
+LU,LU,lanes,default,lu_act_geobase_roads,57,measured,none,58 km with a value
+LU,LU,lanes,mixed,lu_act_geobase_roads,8819,measured,none,"9,593 km with a value"
+LU,LU,surface,mixed,lu_act_geobase_roads,16410,measured,none,"17,209 km with a value"
+LU,LU,width,class,lu_act_geobase_roads,8773,measured,none,"9,538 km with a value"
+MG,MG,surface,mixed,africa_wb_aicd_road_attributes,22425,measured,none,"22,441 km with a value"
+MG,MG,width,mixed,africa_wb_aicd_road_attributes,7812,measured,none,"7,813 km with a value"
+ML,ML,surface,mixed,africa_wb_aicd_road_attributes,33995,measured,none,"33,995 km with a value"
+MR,MR,surface,mixed,africa_wb_aicd_road_attributes,12410,measured,none,"12,410 km with a value"
+MW,MW,surface,mixed,africa_wb_aicd_road_attributes,10110,measured,none,"10,110 km with a value"
+MX,MX,lanes,default,mx_inegi_rnc_2026,205904,measured,subtracted,"211,352 km with a value"
+MX,MX,lanes,mixed,mx_inegi_rnc_2026,308585,measured,subtracted,"340,267 km with a value"
+MX,MX,lanes,mixed,mx_sict_capacity_sections_attributes,52848,measured,unknown,"52,848 km with a value; sections without a line"
+MX,MX,lanes,ramp,mx_inegi_rnc_2026,4962,measured,subtracted,"5,906 km with a value"
+MX,MX,surface,mixed,mx_inegi_rnc_2026,713643,measured,subtracted,"729,960 km with a value"
+MX,MX-AGU,surface,mixed,mx_inegi_entorno_urbano_2020,2767,measured,subtracted,"2,935 km with a value; 2,754 if 50 m counted as beside"
+MX,MX-AGU,surface,ramp,mx_inegi_entorno_urbano_2020,3,measured,subtracted,4 km with a value
+MX,MX-BCN,surface,mixed,mx_inegi_entorno_urbano_2020,11260,measured,subtracted,"11,468 km with a value; 11,223 if 50 m counted as beside"
+MX,MX-BCN,surface,ramp,mx_inegi_entorno_urbano_2020,7,measured,subtracted,7 km with a value
+MX,MX-BCS,surface,mixed,mx_inegi_entorno_urbano_2020,3487,measured,subtracted,"3,618 km with a value; 3,471 if 50 m counted as beside"
+MX,MX-BCS,surface,ramp,mx_inegi_entorno_urbano_2020,17,measured,subtracted,18 km with a value
+MX,MX-CAM,surface,mixed,mx_inegi_entorno_urbano_2020,2394,measured,subtracted,"2,542 km with a value; 2,383 if 50 m counted as beside"
+MX,MX-CAM,surface,ramp,mx_inegi_entorno_urbano_2020,1,measured,subtracted,1 km with a value
+MX,MX-CHH,surface,mixed,mx_inegi_entorno_urbano_2020,15641,measured,subtracted,"15,915 km with a value; 15,589 if 50 m counted as beside"
+MX,MX-CHH,surface,ramp,mx_inegi_entorno_urbano_2020,9,measured,subtracted,10 km with a value
+MX,MX-CHP,surface,mixed,mx_inegi_entorno_urbano_2020,9273,measured,subtracted,"9,585 km with a value; 9,225 if 50 m counted as beside"
+MX,MX-CHP,surface,ramp,mx_inegi_entorno_urbano_2020,4,measured,subtracted,4 km with a value
+MX,MX-CMX,surface,mixed,mx_inegi_entorno_urbano_2020,11100,measured,subtracted,"11,673 km with a value; 11,078 if 50 m counted as beside"
+MX,MX-CMX,surface,ramp,mx_inegi_entorno_urbano_2020,15,measured,subtracted,17 km with a value
+MX,MX-COA,surface,mixed,mx_inegi_entorno_urbano_2020,11802,measured,subtracted,"12,053 km with a value; 11,771 if 50 m counted as beside"
+MX,MX-COL,surface,mixed,mx_inegi_entorno_urbano_2020,2333,measured,subtracted,"2,483 km with a value; 2,320 if 50 m counted as beside"
+MX,MX-DUR,surface,mixed,mx_inegi_entorno_urbano_2020,5402,measured,subtracted,"5,526 km with a value; 5,378 if 50 m counted as beside"
+MX,MX-DUR,surface,ramp,mx_inegi_entorno_urbano_2020,3,measured,subtracted,3 km with a value
+MX,MX-GRO,surface,mixed,mx_inegi_entorno_urbano_2020,7182,measured,subtracted,"7,529 km with a value; 7,121 if 50 m counted as beside"
+MX,MX-GRO,surface,ramp,mx_inegi_entorno_urbano_2020,2,measured,subtracted,3 km with a value
+MX,MX-GUA,surface,mixed,mx_inegi_entorno_urbano_2020,11954,measured,subtracted,"12,651 km with a value; 11,870 if 50 m counted as beside"
+MX,MX-GUA,surface,ramp,mx_inegi_entorno_urbano_2020,2,measured,subtracted,2 km with a value
+MX,MX-HID,surface,mixed,mx_inegi_entorno_urbano_2020,8281,measured,subtracted,"8,684 km with a value; 8,217 if 50 m counted as beside"
+MX,MX-HID,surface,ramp,mx_inegi_entorno_urbano_2020,12,measured,subtracted,13 km with a value
+MX,MX-JAL,surface,mixed,mx_inegi_entorno_urbano_2020,17954,measured,subtracted,"19,239 km with a value; 17,892 if 50 m counted as beside"
+MX,MX-JAL,surface,ramp,mx_inegi_entorno_urbano_2020,6,measured,subtracted,7 km with a value
+MX,MX-MEX,surface,mixed,mx_inegi_entorno_urbano_2020,30941,measured,subtracted,"31,934 km with a value; 30,812 if 50 m counted as beside"
+MX,MX-MEX,surface,ramp,mx_inegi_entorno_urbano_2020,25,measured,subtracted,27 km with a value
+MX,MX-MIC,surface,mixed,mx_inegi_entorno_urbano_2020,12752,measured,subtracted,"13,296 km with a value; 12,680 if 50 m counted as beside"
+MX,MX-MIC,surface,ramp,mx_inegi_entorno_urbano_2020,29,measured,subtracted,32 km with a value
+MX,MX-MOR,surface,mixed,mx_inegi_entorno_urbano_2020,5572,measured,subtracted,"5,835 km with a value; 5,528 if 50 m counted as beside"
+MX,MX-MOR,surface,ramp,mx_inegi_entorno_urbano_2020,20,measured,subtracted,21 km with a value
+MX,MX-NAY,surface,mixed,mx_inegi_entorno_urbano_2020,3115,measured,subtracted,"3,299 km with a value; 3,101 if 50 m counted as beside"
+MX,MX-NAY,surface,ramp,mx_inegi_entorno_urbano_2020,5,measured,subtracted,5 km with a value
+MX,MX-NLE,surface,mixed,mx_inegi_entorno_urbano_2020,15484,measured,subtracted,"16,055 km with a value; 15,448 if 50 m counted as beside"
+MX,MX-NLE,surface,ramp,mx_inegi_entorno_urbano_2020,9,measured,subtracted,10 km with a value
+MX,MX-OAX,surface,mixed,mx_inegi_entorno_urbano_2020,14943,measured,subtracted,"16,057 km with a value; 14,808 if 50 m counted as beside"
+MX,MX-OAX,surface,ramp,mx_inegi_entorno_urbano_2020,0,measured,subtracted,1 km with a value
+MX,MX-PUE,surface,mixed,mx_inegi_entorno_urbano_2020,17887,measured,subtracted,"18,613 km with a value; 17,742 if 50 m counted as beside"
+MX,MX-PUE,surface,ramp,mx_inegi_entorno_urbano_2020,15,measured,subtracted,16 km with a value
+MX,MX-QUE,surface,mixed,mx_inegi_entorno_urbano_2020,4757,measured,subtracted,"4,974 km with a value; 4,722 if 50 m counted as beside"
+MX,MX-QUE,surface,ramp,mx_inegi_entorno_urbano_2020,6,measured,subtracted,6 km with a value
+MX,MX-ROO,surface,mixed,mx_inegi_entorno_urbano_2020,4575,measured,subtracted,"4,707 km with a value; 4,568 if 50 m counted as beside"
+MX,MX-ROO,surface,ramp,mx_inegi_entorno_urbano_2020,15,measured,subtracted,15 km with a value
+MX,MX-SIN,surface,mixed,mx_inegi_entorno_urbano_2020,8233,measured,subtracted,"8,419 km with a value; 8,185 if 50 m counted as beside"
+MX,MX-SIN,surface,ramp,mx_inegi_entorno_urbano_2020,4,measured,subtracted,4 km with a value
+MX,MX-SLP,surface,mixed,mx_inegi_entorno_urbano_2020,6829,measured,subtracted,"7,085 km with a value; 6,787 if 50 m counted as beside"
+MX,MX-SON,surface,mixed,mx_inegi_entorno_urbano_2020,12315,measured,subtracted,"12,530 km with a value; 12,283 if 50 m counted as beside"
+MX,MX-SON,surface,ramp,mx_inegi_entorno_urbano_2020,71,measured,subtracted,86 km with a value
+MX,MX-TAB,surface,mixed,mx_inegi_entorno_urbano_2020,3344,measured,subtracted,"3,702 km with a value; 3,325 if 50 m counted as beside"
+MX,MX-TAB,surface,ramp,mx_inegi_entorno_urbano_2020,2,measured,subtracted,2 km with a value
+MX,MX-TAM,surface,mixed,mx_inegi_entorno_urbano_2020,12724,measured,subtracted,"13,103 km with a value; 12,666 if 50 m counted as beside"
+MX,MX-TAM,surface,ramp,mx_inegi_entorno_urbano_2020,3,measured,subtracted,4 km with a value
+MX,MX-TLA,surface,mixed,mx_inegi_entorno_urbano_2020,5262,measured,subtracted,"5,578 km with a value; 5,220 if 50 m counted as beside"
+MX,MX-TLA,surface,ramp,mx_inegi_entorno_urbano_2020,1,measured,subtracted,1 km with a value
+MX,MX-VER,surface,mixed,mx_inegi_entorno_urbano_2020,15891,measured,subtracted,"16,584 km with a value; 15,801 if 50 m counted as beside"
+MX,MX-VER,surface,ramp,mx_inegi_entorno_urbano_2020,24,measured,subtracted,26 km with a value
+MX,MX-YUC,surface,mixed,mx_inegi_entorno_urbano_2020,9308,measured,subtracted,"9,580 km with a value; 9,267 if 50 m counted as beside"
+MX,MX-YUC,surface,ramp,mx_inegi_entorno_urbano_2020,1,measured,subtracted,1 km with a value
+MX,MX-ZAC,surface,mixed,mx_inegi_entorno_urbano_2020,5283,measured,subtracted,"5,400 km with a value; 5,231 if 50 m counted as beside"
+MX,MX-ZAC,surface,ramp,mx_inegi_entorno_urbano_2020,3,measured,subtracted,4 km with a value
+MZ,MZ,surface,mixed,africa_wb_aicd_road_attributes,5816,measured,subtracted,"5,819 km with a value"
+MZ,MZ,surface,mixed,mz_wb_roads_traffic_1994,0,measured,subtracted,"5,712 km with a value; from `extra` of traffic"
+NA,NA,surface,mixed,africa_wb_aicd_road_attributes,15438,measured,none,"15,476 km with a value"
+NA,NA,width,mixed,africa_wb_aicd_road_attributes,10860,measured,none,"10,898 km with a value"
+NC,NC,lanes,default,nc_bdroute_attributes,25,measured,none,49 km with a value
+NC,NC,lanes,mixed,nc_bdroute_attributes,22,measured,none,24 km with a value
+NC,NC,surface,default,nc_bdroute_attributes,33,measured,none,60 km with a value
+NC,NC,surface,mixed,nc_bdroute_attributes,10546,measured,none,"10,619 km with a value"
+NC,NC,surface,ramp,nc_bdroute_attributes,21,measured,none,30 km with a value
+NE,NE,surface,mixed,africa_wb_aicd_road_attributes,13399,measured,none,"13,399 km with a value"
+NG,NG,surface,mixed,africa_wb_aicd_road_attributes,19768,measured,none,"19,769 km with a value"
+NG,NG,width,mixed,africa_wb_aicd_road_attributes,17818,measured,none,"17,819 km with a value"
+NI,NI,surface,mixed,ni_mti_road_inventory_surface,24387,measured,none,"24,401 km with a value"
+NL,NL,lanes,mixed,nl_wkd_attributes,23468,measured,subtracted,"37,927 km with a value; 23,349 if 50 m counted as beside"
+NL,NL,lanes,mixed,nl_brt_top10nl_roads,4794,measured,subtracted,"12,632 km with a value; 4,788 if 50 m counted as beside"
+NL,NL,lanes,mixed,nl_rws_weggeg_attributes,4678,measured,subtracted,"8,017 km with a value"
+NL,NL,surface,default,nl_brt_top10nl_roads,112888,measured,subtracted,"139,381 km with a value; 112,216 if 50 m counted as beside"
+NL,NL,surface,mixed,nl_brt_top10nl_roads,44169,measured,subtracted,"44,658 km with a value; 44,122 if 50 m counted as beside"
+NL,NL,surface,mixed,nl_rws_weggeg_attributes,4660,measured,subtracted,"8,198 km with a value"
+NL,NL,surface,mixed,nl_wkd_road_width,1163,measured,subtracted,"8,808 km with a value; 1,039 if 50 m counted as beside"
+NL,NL,surface,ramp,nl_brt_top10nl_roads,1320,measured,subtracted,"1,641 km with a value"
+NL,NL,width,class,nl_brt_top10nl_roads,5175,measured,subtracted,"84,505 km with a value; 4,572 if 50 m counted as beside"
+NL,NL,width,mixed,nl_wkd_road_width,140918,measured,subtracted,"141,358 km with a value"
+NL,NL,width,ramp,nl_brt_top10nl_roads,1320,measured,subtracted,"1,640 km with a value"
+NO,NO,lanes,default,no_nvdb_attributes,237944,measured,none,"238,051 km with a value"
+NO,NO,lanes,mixed,no_nvdb_attributes,10665,measured,none,"10,973 km with a value"
+NO,NO,lanes,ramp,no_nvdb_attributes,428,measured,none,613 km with a value
+NO,NO,surface,mixed,no_nvdb_attributes,60884,measured,none,"67,922 km with a value"
+NO,NO,surface,ramp,no_nvdb_attributes,299,measured,none,440 km with a value
+NO,NO,width,mixed,no_nvdb_attributes,60762,measured,none,"67,782 km with a value"
+NO,NO,width,ramp,no_nvdb_attributes,299,measured,none,440 km with a value
+NZ,NZ,surface,default,nz_rca_carriageway_attributes,2327,measured,none,"2,698 km with a value"
+NZ,NZ,surface,mixed,nz_rca_carriageway_attributes,82814,measured,none,"85,723 km with a value"
+NZ,NZ,surface,ramp,nz_rca_carriageway_attributes,199,measured,none,230 km with a value
+NZ,NZ,width,mixed,nz_rca_carriageway_attributes,82058,measured,subtracted,"84,886 km with a value"
+NZ,NZ,width,mixed,nz_auckland_carriageway_width,8000,measured,subtracted,"8,745 km with a value; 7,947 if 50 m counted as beside"
+NZ,NZ,width,ramp,nz_rca_carriageway_attributes,194,measured,subtracted,226 km with a value
+PE,PE,lanes,mixed,pe_mtc_national_road_attributes,12785,measured,none,"12,785 km with a value; sections without a line"
+PE,PE,surface,default,pe_mtc_national_road_attributes,2637,measured,none,"2,637 km with a value; sections without a line"
+PE,PE,surface,mixed,pe_mtc_national_road_attributes,25071,measured,none,"25,071 km with a value; sections without a line"
+PF,PF,surface,mixed,pf_daf_bdtopo_roads,5054,measured,none,"5,118 km with a value"
+PL,PL,surface,mixed,pl_kielce_osie_jezdni,217,measured,none,221 km with a value
+PT,PT,lanes,mixed,pt_ip_rede_rodoviaria,25116,measured,none,"25,467 km with a value"
+PT,PT,lanes,ramp,pt_ip_rede_rodoviaria,2139,measured,none,"2,196 km with a value"
+RW,RW,surface,default,africa_wb_aicd_road_attributes,1059,measured,none,"1,059 km with a value"
+SD,SD,surface,default,africa_wb_aicd_road_attributes,18289,measured,none,"18,289 km with a value"
+SD,SD,surface,mixed,africa_wb_aicd_road_attributes,5743,measured,none,"5,743 km with a value"
+SE,SE,lanes,default,se_trafikverket_korfalt,92056,measured,none,"92,067 km with a value"
+SE,SE,lanes,mixed,se_trafikverket_korfalt,13786,measured,none,"14,274 km with a value"
+SE,SE,surface,default,se_nvdb_slitlager,422031,measured,none,"422,167 km with a value"
+SE,SE,surface,mixed,se_nvdb_slitlager,226999,measured,none,"227,576 km with a value"
+SE,SE,width,mixed,se_nvdb_vagbredd,297466,measured,none,"299,366 km with a value"
+SK,SK,lanes,default,sk_ssc_road_attributes,10310,measured,none,"10,321 km with a value"
+SK,SK,lanes,mixed,sk_ssc_road_attributes,7943,measured,none,"8,903 km with a value"
+SK,SK,lanes,ramp,sk_ssc_road_attributes,315,measured,none,391 km with a value
+SK,SK,surface,default,sk_ssc_road_attributes,13866,measured,none,"13,912 km with a value"
+SK,SK,surface,mixed,sk_ssc_road_attributes,4354,measured,none,"5,275 km with a value"
+SK,SK,surface,ramp,sk_ssc_road_attributes,312,measured,none,388 km with a value
+SK,SK,width,mixed,sk_ssc_road_attributes,19221,measured,none,"38,417 km with a value"
+SK,SK,width,ramp,sk_ssc_road_attributes,387,measured,none,779 km with a value
+SL,SL,surface,default,africa_wb_aicd_road_attributes,353,measured,none,353 km with a value
+SL,SL,surface,mixed,africa_wb_aicd_road_attributes,4012,measured,none,"4,012 km with a value"
+SN,SN,surface,mixed,africa_wb_aicd_road_attributes,15672,measured,none,"15,672 km with a value"
+SS,SS,surface,default,africa_wb_aicd_road_attributes,11210,measured,none,"11,210 km with a value"
+SZ,SZ,surface,default,africa_wb_aicd_road_attributes,1186,measured,none,"1,186 km with a value"
+SZ,SZ,surface,mixed,africa_wb_aicd_road_attributes,3113,measured,none,"3,114 km with a value"
+SZ,SZ,width,mixed,africa_wb_aicd_road_attributes,2781,measured,none,"2,781 km with a value"
+TG,TG,surface,mixed,africa_wb_aicd_road_attributes,3149,measured,none,"3,149 km with a value"
+TH,TH,lanes,mixed,th_samut_prakan_highway_lanes,203,measured,none,203 km with a value; sections without a line
+TH,TH,surface,mixed,th_pattani_rural_road_surface,443,measured,unknown,443 km with a value; sections without a line
+TH,TH,surface,mixed,th_pattani_highway_surface,263,measured,unknown,263 km with a value; sections without a line
+TW,TW,lanes,mixed,tw_provincial_highway_traffic_survey,11052,measured,none,"11,052 km with a value; sections without a line"
+TW,TW,lanes,ramp,tw_provincial_highway_traffic_survey,90,measured,none,90 km with a value; sections without a line
+TW,TW,width,mixed,tw_provincial_highway_traffic_survey,11052,measured,none,"11,052 km with a value; sections without a line"
+TW,TW,width,ramp,tw_provincial_highway_traffic_survey,90,measured,none,90 km with a value; sections without a line
+TZ,TZ,surface,mixed,africa_wb_aicd_road_attributes,9870,measured,none,"9,872 km with a value"
+UG,UG,surface,default,africa_wb_aicd_road_attributes,2963,measured,none,"2,963 km with a value"
+UG,UG,width,mixed,africa_wb_aicd_road_attributes,3225,measured,none,"3,225 km with a value"
+UK,GB-ENG,lanes,mixed,uk_nh_pams_network_lanes,7195,measured,subtracted,"12,778 km with a value"
+UK,GB-ENG,lanes,mixed,uk_nh_srn_speed_limits_2017,2478,measured,subtracted,"12,648 km with a value; 1,990 if 50 m counted as beside; from `extra` of speed_limits"
+UK,GB-ENG,lanes,mixed,uk_nh_srn_speed_limits_2025,39,measured,subtracted,"13,722 km with a value; 37 if 50 m counted as beside; from `extra` of speed_limits"
+UK,GB-ENG,lanes,ramp,uk_nh_pams_network_lanes,2261,measured,subtracted,"2,841 km with a value"
+UK,GB-ENG,lanes,ramp,uk_nh_srn_speed_limits_2017,431,measured,subtracted,"2,450 km with a value; 332 if 50 m counted as beside; from `extra` of speed_limits"
+US,US-AK,lanes,default,us_fhwa_hpms_2025_attributes,2580,measured,none,"2,580 km with a value"
+US,US-AK,lanes,mixed,us_fhwa_hpms_2025_attributes,4767,measured,none,"4,771 km with a value"
+US,US-AK,lanes,ramp,us_fhwa_hpms_2025_attributes,109,measured,none,110 km with a value
+US,US-AK,surface,default,us_fhwa_hpms_2025_attributes,2,measured,subtracted,"1,738 km with a value"
+US,US-AK,surface,mixed,us_ak_akdot_road_surface,19521,measured,subtracted,"21,883 km with a value; 19,420 if 50 m counted as beside"
+US,US-AK,surface,mixed,us_fhwa_hpms_2025_attributes,2252,measured,subtracted,"2,255 km with a value"
+US,US-AK,surface,mixed,us_usfs_national_forest_roads_attributes,2149,measured,subtracted,"2,540 km with a value; 2,138 if 50 m counted as beside"
+US,US-AK,surface,mixed,us_blm_public_roads_attributes,186,measured,subtracted,258 km with a value; 183 if 50 m counted as beside
+US,US-AL,lanes,default,us_fhwa_hpms_2025_attributes,116848,measured,none,"116,879 km with a value"
+US,US-AL,lanes,mixed,us_fhwa_hpms_2025_attributes,43181,measured,none,"43,210 km with a value"
+US,US-AL,lanes,ramp,us_fhwa_hpms_2025_attributes,734,measured,none,738 km with a value
+US,US-AL,surface,default,us_fhwa_hpms_2025_attributes,273,measured,subtracted,273 km with a value
+US,US-AL,surface,mixed,us_fhwa_hpms_2025_attributes,19559,measured,subtracted,"19,560 km with a value"
+US,US-AL,surface,mixed,us_usfs_national_forest_roads_attributes,1853,measured,subtracted,"1,856 km with a value; 1,851 if 50 m counted as beside"
+US,US-AR,lanes,default,us_fhwa_hpms_2024_attributes,284,measured,subtracted,"22,927 km with a value; 262 if 50 m counted as beside"
+US,US-AR,lanes,mixed,us_fhwa_hpms_2025_attributes,36614,measured,subtracted,"36,619 km with a value"
+US,US-AR,lanes,mixed,us_fhwa_hpms_2024_attributes,63,measured,subtracted,"13,660 km with a value; 33 if 50 m counted as beside"
+US,US-AR,lanes,ramp,us_fhwa_hpms_2025_attributes,678,measured,subtracted,682 km with a value
+US,US-AR,lanes,ramp,us_fhwa_hpms_2024_attributes,1,measured,subtracted,654 km with a value
+US,US-AR,surface,mixed,us_fhwa_hpms_2024_attributes,153887,measured,subtracted,"160,001 km with a value; 153,667 if 50 m counted as beside"
+US,US-AR,surface,mixed,us_fhwa_hpms_2025_attributes,5789,measured,subtracted,"5,791 km with a value"
+US,US-AR,surface,mixed,us_usfs_national_forest_roads_attributes,3573,measured,subtracted,"7,633 km with a value; 3,429 if 50 m counted as beside"
+US,US-AR,surface,ramp,us_fhwa_hpms_2024_attributes,652,measured,subtracted,654 km with a value
+US,US-AZ,lanes,mixed,us_fhwa_hpms_2025_attributes,27444,measured,subtracted,"27,454 km with a value"
+US,US-AZ,lanes,mixed,us_fhwa_hpms_2022_attributes,4921,measured,subtracted,"32,192 km with a value; 4,882 if 50 m counted as beside"
+US,US-AZ,lanes,mixed,us_fhwa_hpms_2024_attributes,40,measured,subtracted,"27,388 km with a value; 33 if 50 m counted as beside"
+US,US-AZ,lanes,ramp,us_fhwa_hpms_2025_attributes,878,measured,subtracted,880 km with a value
+US,US-AZ,lanes,ramp,us_fhwa_hpms_2024_attributes,59,measured,subtracted,918 km with a value; 58 if 50 m counted as beside
+US,US-AZ,lanes,ramp,us_fhwa_hpms_2022_attributes,3,measured,subtracted,651 km with a value; 2 if 50 m counted as beside
+US,US-AZ,surface,mixed,us_usfs_national_forest_roads_attributes,21215,measured,subtracted,"21,348 km with a value; 21,181 if 50 m counted as beside"
+US,US-AZ,surface,mixed,us_fhwa_hpms_2024_attributes,21005,measured,subtracted,"31,705 km with a value; 20,421 if 50 m counted as beside"
+US,US-AZ,surface,mixed,us_fhwa_hpms_2025_attributes,9840,measured,subtracted,"9,847 km with a value"
+US,US-AZ,surface,mixed,us_blm_public_roads_attributes,8100,measured,subtracted,"8,342 km with a value; 8,057 if 50 m counted as beside"
+US,US-AZ,surface,mixed,us_az_navajo_county_maintained_roads,828,measured,subtracted,"1,133 km with a value; 823 if 50 m counted as beside"
+US,US-AZ,surface,mixed,us_fhwa_hpms_2022_attributes,166,measured,subtracted,"30,104 km with a value; 154 if 50 m counted as beside"
+US,US-AZ,surface,ramp,us_fhwa_hpms_2025_attributes,492,measured,subtracted,493 km with a value
+US,US-AZ,surface,ramp,us_fhwa_hpms_2022_attributes,297,measured,subtracted,608 km with a value
+US,US-AZ,surface,ramp,us_fhwa_hpms_2024_attributes,17,measured,subtracted,484 km with a value; 16 if 50 m counted as beside
+US,US-CA,lanes,default,us_fhwa_hpms_2025_attributes,194366,measured,subtracted,"196,880 km with a value; 194,323 if 50 m counted as beside"
+US,US-CA,lanes,default,us_ca_nevada_county_road_centerlines,1,measured,subtracted,162 km with a value
+US,US-CA,lanes,mixed,us_fhwa_hpms_2025_attributes,90386,measured,subtracted,"90,419 km with a value"
+US,US-CA,lanes,mixed,us_ca_nevada_county_road_centerlines,4541,measured,subtracted,"5,191 km with a value; 4,499 if 50 m counted as beside"
+US,US-CA,lanes,mixed,us_napa_county_ca_roads_attributes,1726,measured,subtracted,"2,326 km with a value; 1,698 if 50 m counted as beside"
+US,US-CA,lanes,ramp,us_fhwa_hpms_2025_attributes,4373,measured,subtracted,"4,403 km with a value"
+US,US-CA,surface,default,us_fhwa_hpms_2025_attributes,7613,measured,subtracted,"7,675 km with a value; 7,568 if 50 m counted as beside"
+US,US-CA,surface,mixed,us_usfs_national_forest_roads_attributes,57800,measured,subtracted,"57,992 km with a value; 57,771 if 50 m counted as beside"
+US,US-CA,surface,mixed,us_fhwa_hpms_2025_attributes,24079,measured,subtracted,"24,102 km with a value"
+US,US-CA,surface,mixed,us_blm_public_roads_attributes,16859,measured,subtracted,"16,941 km with a value; 16,811 if 50 m counted as beside"
+US,US-CA,surface,mixed,us_ca_nevada_county_road_centerlines,4208,measured,subtracted,"5,368 km with a value; 4,150 if 50 m counted as beside"
+US,US-CO,lanes,mixed,us_co_cdot_local_roads_attributes,108555,measured,subtracted,"108,786 km with a value; 108,107 if 50 m counted as beside"
+US,US-CO,lanes,mixed,us_fhwa_hpms_2025_attributes,28442,measured,subtracted,"28,460 km with a value"
+US,US-CO,lanes,mixed,us_co_cdot_highways_attributes,31,measured,subtracted,"12,181 km with a value; 30 if 50 m counted as beside"
+US,US-CO,lanes,ramp,us_fhwa_hpms_2025_attributes,857,measured,subtracted,862 km with a value
+US,US-CO,surface,mixed,us_co_cdot_local_roads_attributes,100776,measured,subtracted,"108,737 km with a value; 100,462 if 50 m counted as beside"
+US,US-CO,surface,mixed,us_usfs_national_forest_roads_attributes,19827,measured,subtracted,"19,874 km with a value; 19,816 if 50 m counted as beside"
+US,US-CO,surface,mixed,us_fhwa_hpms_2025_attributes,10577,measured,subtracted,"10,591 km with a value"
+US,US-CO,surface,mixed,us_blm_public_roads_attributes,8284,measured,subtracted,"8,395 km with a value; 8,277 if 50 m counted as beside"
+US,US-CO,surface,mixed,us_co_cdot_highways_attributes,4402,measured,subtracted,"12,329 km with a value; 4,324 if 50 m counted as beside"
+US,US-CO,width,mixed,us_co_cdot_local_roads_attributes,108717,measured,none,"108,736 km with a value"
+US,US-CT,lanes,default,us_fhwa_hpms_2025_attributes,1191,measured,none,"1,191 km with a value"
+US,US-CT,lanes,mixed,us_fhwa_hpms_2025_attributes,33290,measured,none,"33,303 km with a value"
+US,US-CT,lanes,ramp,us_fhwa_hpms_2025_attributes,708,measured,none,712 km with a value
+US,US-CT,surface,mixed,us_fhwa_hpms_2025_attributes,3355,measured,none,"3,361 km with a value"
+US,US-DC,lanes,mixed,us_dc_ddot_roadway_block_attributes,1835,measured,subtracted,"1,870 km with a value"
+US,US-DC,lanes,mixed,us_fhwa_hpms_2025_attributes,1,measured,subtracted,718 km with a value
+US,US-DC,lanes,ramp,us_fhwa_hpms_2025_attributes,42,measured,subtracted,42 km with a value
+US,US-DC,surface,mixed,us_fhwa_hpms_2025_attributes,728,measured,none,729 km with a value
+US,US-DC,width,mixed,us_dc_ddot_roadway_block_attributes,1835,measured,none,"1,869 km with a value"
+US,US-DE,lanes,default,us_fhwa_hpms_2025_attributes,120,measured,none,120 km with a value
+US,US-DE,lanes,mixed,us_fhwa_hpms_2025_attributes,2489,measured,none,"2,490 km with a value"
+US,US-DE,lanes,ramp,us_fhwa_hpms_2025_attributes,149,measured,none,153 km with a value
+US,US-DE,surface,mixed,us_fhwa_hpms_2025_attributes,8820,measured,none,"8,822 km with a value"
+US,US-DE,surface,ramp,us_fhwa_hpms_2025_attributes,140,measured,none,142 km with a value
+US,US-FL,lanes,mixed,us_fhwa_hpms_2025_attributes,61475,measured,none,"61,549 km with a value"
+US,US-FL,lanes,ramp,us_fhwa_hpms_2025_attributes,1868,measured,none,"1,872 km with a value"
+US,US-FL,surface,mixed,us_fhwa_hpms_2025_attributes,28033,measured,subtracted,"28,089 km with a value"
+US,US-FL,surface,mixed,us_usfs_national_forest_roads_attributes,5615,measured,subtracted,"5,619 km with a value; 5,613 if 50 m counted as beside"
+US,US-FL,surface,mixed,us_tampa_fl_pavement_type,1763,measured,subtracted,"1,984 km with a value; 1,752 if 50 m counted as beside"
+US,US-FL,width,mixed,us_tampa_fl_pavement_type,1862,measured,none,"2,009 km with a value"
+US,US-GA,lanes,default,us_fhwa_hpms_2025_attributes,150874,measured,subtracted,"151,933 km with a value; 149,961 if 50 m counted as beside"
+US,US-GA,lanes,default,us_fhwa_hpms_2016_attributes,1500,measured,subtracted,"122,238 km with a value; 1,416 if 50 m counted as beside"
+US,US-GA,lanes,default,us_sandy_springs_streets_attributes,131,measured,subtracted,136 km with a value; 109 if 50 m counted as beside
+US,US-GA,lanes,default,us_dunwoody_ga_streets_attributes,1,measured,subtracted,179 km with a value
+US,US-GA,lanes,mixed,us_fhwa_hpms_2025_attributes,51031,measured,subtracted,"51,063 km with a value"
+US,US-GA,lanes,mixed,us_sandy_springs_streets_attributes,535,measured,subtracted,698 km with a value; 524 if 50 m counted as beside
+US,US-GA,lanes,mixed,us_fhwa_hpms_2016_attributes,460,measured,subtracted,"44,116 km with a value; 417 if 50 m counted as beside"
+US,US-GA,lanes,mixed,us_dunwoody_ga_streets_attributes,4,measured,subtracted,56 km with a value
+US,US-GA,lanes,ramp,us_fhwa_hpms_2025_attributes,1494,measured,subtracted,"1,504 km with a value"
+US,US-GA,lanes,ramp,us_sandy_springs_streets_attributes,23,measured,subtracted,58 km with a value; 22 if 50 m counted as beside
+US,US-GA,surface,default,us_fhwa_hpms_2016_attributes,10858,measured,subtracted,"13,410 km with a value; 10,818 if 50 m counted as beside"
+US,US-GA,surface,default,us_fhwa_hpms_2025_attributes,109,measured,subtracted,291 km with a value; 108 if 50 m counted as beside
+US,US-GA,surface,default,us_usfs_national_forest_roads_attributes,100,measured,subtracted,106 km with a value
+US,US-GA,surface,mixed,us_fhwa_hpms_2016_attributes,20445,measured,subtracted,"30,701 km with a value; 20,374 if 50 m counted as beside"
+US,US-GA,surface,mixed,us_fhwa_hpms_2025_attributes,14371,measured,subtracted,"14,388 km with a value"
+US,US-GA,surface,mixed,us_usfs_national_forest_roads_attributes,1481,measured,subtracted,"1,482 km with a value; 1,479 if 50 m counted as beside"
+US,US-GA,surface,mixed,us_douglas_county_ga_roads_attributes,93,measured,subtracted,93 km with a value; 92 if 50 m counted as beside
+US,US-GA,width,mixed,us_johns_creek_streets_attributes,426,measured,none,435 km with a value
+US,US-HI,lanes,default,us_fhwa_hpms_2025_attributes,4766,measured,none,"4,775 km with a value"
+US,US-HI,lanes,mixed,us_fhwa_hpms_2025_attributes,2673,measured,none,"2,698 km with a value"
+US,US-HI,lanes,ramp,us_fhwa_hpms_2025_attributes,53,measured,none,75 km with a value
+US,US-HI,surface,default,us_fhwa_hpms_2025_attributes,1135,measured,none,"1,140 km with a value"
+US,US-HI,surface,mixed,us_fhwa_hpms_2025_attributes,1597,measured,none,"1,619 km with a value"
+US,US-HI,surface,ramp,us_fhwa_hpms_2025_attributes,51,measured,none,73 km with a value
+US,US-IA,lanes,default,us_fhwa_hpms_2025_attributes,166671,measured,none,"166,679 km with a value"
+US,US-IA,lanes,mixed,us_fhwa_hpms_2025_attributes,17566,measured,none,"17,573 km with a value"
+US,US-IA,lanes,ramp,us_fhwa_hpms_2025_attributes,1182,measured,none,"1,187 km with a value"
+US,US-IA,surface,mixed,us_fhwa_hpms_2025_attributes,185131,measured,none,"185,147 km with a value"
+US,US-IA,surface,ramp,us_fhwa_hpms_2025_attributes,1180,measured,none,"1,185 km with a value"
+US,US-ID,lanes,default,us_fhwa_hpms_2025_attributes,10809,measured,subtracted,"10,843 km with a value; 10,765 if 50 m counted as beside"
+US,US-ID,lanes,default,us_fhwa_hpms_2024_attributes,6103,measured,subtracted,"16,942 km with a value; 6,087 if 50 m counted as beside"
+US,US-ID,lanes,mixed,us_fhwa_hpms_2025_attributes,8051,measured,subtracted,"8,053 km with a value"
+US,US-ID,lanes,mixed,us_fhwa_hpms_2024_attributes,29,measured,subtracted,"8,019 km with a value; 27 if 50 m counted as beside"
+US,US-ID,lanes,ramp,us_fhwa_hpms_2025_attributes,351,measured,subtracted,354 km with a value
+US,US-ID,lanes,ramp,us_fhwa_hpms_2024_attributes,0,measured,subtracted,354 km with a value
+US,US-ID,surface,mixed,us_usfs_national_forest_roads_attributes,29789,measured,subtracted,"29,853 km with a value; 29,771 if 50 m counted as beside"
+US,US-ID,surface,mixed,us_blm_public_roads_attributes,11553,measured,subtracted,"11,746 km with a value; 11,531 if 50 m counted as beside"
+US,US-ID,surface,mixed,us_fhwa_hpms_2025_attributes,9448,measured,subtracted,"9,450 km with a value"
+US,US-ID,surface,mixed,us_fhwa_hpms_2024_attributes,10,measured,subtracted,"9,373 km with a value"
+US,US-ID,surface,ramp,us_fhwa_hpms_2025_attributes,11,measured,subtracted,11 km with a value
+US,US-ID,surface,ramp,us_fhwa_hpms_2024_attributes,0,measured,subtracted,11 km with a value
+US,US-IL,lanes,mixed,us_fhwa_hpms_2025_attributes,55595,measured,subtracted,"55,642 km with a value"
+US,US-IL,lanes,mixed,us_fhwa_hpms_2016_attributes,566,measured,subtracted,"55,611 km with a value; 546 if 50 m counted as beside"
+US,US-IL,lanes,ramp,us_fhwa_hpms_2025_attributes,2145,measured,subtracted,"2,173 km with a value"
+US,US-IL,lanes,ramp,us_fhwa_hpms_2016_attributes,21,measured,subtracted,"2,091 km with a value; 18 if 50 m counted as beside"
+US,US-IL,surface,mixed,us_fhwa_hpms_2016_attributes,40939,measured,subtracted,"55,611 km with a value; 40,761 if 50 m counted as beside"
+US,US-IL,surface,mixed,us_fhwa_hpms_2025_attributes,13944,measured,subtracted,"13,983 km with a value"
+US,US-IL,surface,mixed,us_mclean_county_il_streets_attributes,3137,measured,subtracted,"3,182 km with a value; 3,132 if 50 m counted as beside"
+US,US-IL,surface,mixed,us_usfs_national_forest_roads_attributes,621,measured,subtracted,622 km with a value
+US,US-IL,surface,ramp,us_fhwa_hpms_2016_attributes,2078,measured,subtracted,"2,091 km with a value"
+US,US-IN,lanes,default,us_fhwa_hpms_2025_attributes,117810,measured,subtracted,"118,058 km with a value; 117,803 if 50 m counted as beside"
+US,US-IN,lanes,mixed,us_fhwa_hpms_2025_attributes,38884,measured,subtracted,"38,894 km with a value"
+US,US-IN,lanes,mixed,us_in_bloomington_street_width,234,measured,subtracted,283 km with a value; 232 if 50 m counted as beside
+US,US-IN,lanes,ramp,us_fhwa_hpms_2025_attributes,1166,measured,subtracted,"1,173 km with a value"
+US,US-IN,surface,default,us_fhwa_hpms_2025_attributes,219,measured,subtracted,231 km with a value
+US,US-IN,surface,mixed,us_fhwa_hpms_2025_attributes,142427,measured,subtracted,"142,451 km with a value"
+US,US-IN,surface,mixed,us_usfs_national_forest_roads_attributes,69,measured,subtracted,73 km with a value; 68 if 50 m counted as beside
+US,US-IN,surface,mixed,us_in_bloomington_street_width,6,measured,subtracted,387 km with a value; 5 if 50 m counted as beside
+US,US-IN,surface,ramp,us_fhwa_hpms_2025_attributes,24,measured,subtracted,24 km with a value
+US,US-IN,width,mixed,us_in_bloomington_street_width,386,measured,none,386 km with a value
+US,US-KS,lanes,mixed,us_fhwa_hpms_2025_attributes,56078,measured,subtracted,"56,081 km with a value"
+US,US-KS,lanes,mixed,us_fhwa_hpms_2016_attributes,288,measured,subtracted,"55,744 km with a value; 204 if 50 m counted as beside"
+US,US-KS,lanes,ramp,us_fhwa_hpms_2025_attributes,933,measured,subtracted,941 km with a value
+US,US-KS,lanes,ramp,us_fhwa_hpms_2016_attributes,63,measured,subtracted,798 km with a value; 57 if 50 m counted as beside
+US,US-KS,surface,mixed,us_fhwa_hpms_2016_attributes,13718,measured,subtracted,"22,466 km with a value; 13,631 if 50 m counted as beside"
+US,US-KS,surface,mixed,us_fhwa_hpms_2025_attributes,8965,measured,subtracted,"8,966 km with a value"
+US,US-KS,surface,mixed,us_usfs_national_forest_roads_attributes,599,measured,subtracted,600 km with a value; 598 if 50 m counted as beside
+US,US-KY,lanes,default,us_ky_kytc_all_roads_attributes,22878,measured,subtracted,"34,206 km with a value; 22,790 if 50 m counted as beside"
+US,US-KY,lanes,mixed,us_ky_kytc_all_roads_attributes,12858,measured,subtracted,"12,865 km with a value"
+US,US-KY,lanes,mixed,us_fhwa_hpms_2025_attributes,11262,measured,subtracted,"23,791 km with a value; 11,218 if 50 m counted as beside"
+US,US-KY,lanes,ramp,us_fhwa_hpms_2025_attributes,763,measured,subtracted,765 km with a value
+US,US-KY,surface,default,us_ky_kytc_all_roads_attributes,27260,measured,subtracted,"32,536 km with a value; 27,164 if 50 m counted as beside"
+US,US-KY,surface,default,us_fhwa_hpms_2025_attributes,1,measured,subtracted,"25,979 km with a value"
+US,US-KY,surface,mixed,us_ky_kytc_all_roads_attributes,107187,measured,subtracted,"107,215 km with a value"
+US,US-KY,surface,mixed,us_fhwa_hpms_2025_attributes,5082,measured,subtracted,"18,882 km with a value; 4,836 if 50 m counted as beside"
+US,US-KY,surface,mixed,us_usfs_national_forest_roads_attributes,383,measured,subtracted,"1,333 km with a value; 372 if 50 m counted as beside"
+US,US-LA,lanes,default,us_fhwa_hpms_2025_attributes,83924,measured,none,"83,942 km with a value"
+US,US-LA,lanes,mixed,us_fhwa_hpms_2025_attributes,23816,measured,none,"23,831 km with a value"
+US,US-LA,lanes,ramp,us_fhwa_hpms_2025_attributes,1005,measured,none,"1,014 km with a value"
+US,US-LA,surface,mixed,us_fhwa_hpms_2025_attributes,29250,measured,subtracted,"29,253 km with a value"
+US,US-LA,surface,mixed,us_usfs_national_forest_roads_attributes,3208,measured,subtracted,"3,210 km with a value; 3,206 if 50 m counted as beside"
+US,US-LA,surface,ramp,us_fhwa_hpms_2025_attributes,9,measured,subtracted,9 km with a value
+US,US-MA,lanes,mixed,us_ma_massdot_road_inventory_2025_attributes,64017,measured,subtracted,"66,263 km with a value"
+US,US-MA,lanes,mixed,us_fhwa_hpms_2025_attributes,55,measured,subtracted,"18,270 km with a value; 44 if 50 m counted as beside"
+US,US-MA,lanes,ramp,us_fhwa_hpms_2025_attributes,1037,measured,subtracted,"1,049 km with a value"
+US,US-MA,surface,default,us_ma_massdot_road_inventory_2025_attributes,5488,measured,subtracted,"7,305 km with a value; 5,415 if 50 m counted as beside"
+US,US-MA,surface,default,us_fhwa_hpms_2025_attributes,21,measured,subtracted,"4,785 km with a value; 17 if 50 m counted as beside"
+US,US-MA,surface,mixed,us_ma_massdot_road_inventory_2025_attributes,53194,measured,subtracted,"53,564 km with a value"
+US,US-MA,surface,mixed,us_fhwa_hpms_2025_attributes,124,measured,subtracted,"13,249 km with a value; 115 if 50 m counted as beside"
+US,US-MA,surface,ramp,us_fhwa_hpms_2025_attributes,2,measured,subtracted,2 km with a value
+US,US-MA,width,mixed,us_ma_massdot_road_inventory_2025_attributes,58725,measured,none,"60,718 km with a value"
+US,US-MD,lanes,default,us_fhwa_hpms_2024_attributes,521,measured,subtracted,"3,575 km with a value; 516 if 50 m counted as beside"
+US,US-MD,lanes,mixed,us_fhwa_hpms_2024_attributes,37169,measured,subtracted,"50,706 km with a value; 36,727 if 50 m counted as beside"
+US,US-MD,lanes,mixed,us_md_aadt_attributes,16248,measured,subtracted,"16,256 km with a value"
+US,US-MD,lanes,mixed,us_fhwa_hpms_2025_attributes,70,measured,subtracted,"13,206 km with a value; 66 if 50 m counted as beside"
+US,US-MD,lanes,ramp,us_md_aadt_attributes,997,measured,subtracted,"1,008 km with a value"
+US,US-MD,lanes,ramp,us_fhwa_hpms_2025_attributes,15,measured,subtracted,965 km with a value; 14 if 50 m counted as beside
+US,US-MD,lanes,ramp,us_fhwa_hpms_2024_attributes,0,measured,subtracted,963 km with a value
+US,US-MD,surface,default,us_fhwa_hpms_2024_attributes,6,measured,subtracted,29 km with a value; 3 if 50 m counted as beside
+US,US-MD,surface,mixed,us_fhwa_hpms_2025_attributes,8120,measured,subtracted,"8,146 km with a value"
+US,US-MD,surface,mixed,us_fhwa_hpms_2024_attributes,3109,measured,subtracted,"11,257 km with a value; 3,025 if 50 m counted as beside"
+US,US-ME,lanes,default,us_fhwa_hpms_2025_attributes,6170,measured,none,"6,170 km with a value"
+US,US-ME,lanes,mixed,us_fhwa_hpms_2025_attributes,4032,measured,none,"4,033 km with a value"
+US,US-ME,lanes,ramp,us_fhwa_hpms_2025_attributes,220,measured,none,221 km with a value
+US,US-ME,surface,mixed,us_fhwa_hpms_2025_attributes,10202,measured,subtracted,"10,203 km with a value"
+US,US-ME,surface,mixed,us_usfs_national_forest_roads_attributes,38,measured,subtracted,38 km with a value
+US,US-MI,lanes,default,us_fhwa_hpms_2025_attributes,166755,measured,subtracted,"168,931 km with a value; 166,290 if 50 m counted as beside"
+US,US-MI,lanes,default,us_fhwa_hpms_2022_attributes,223,measured,subtracted,"167,528 km with a value; 183 if 50 m counted as beside"
+US,US-MI,lanes,mixed,us_fhwa_hpms_2025_attributes,26407,measured,subtracted,"26,423 km with a value"
+US,US-MI,lanes,mixed,us_ottawa_county_mi_streets,1851,measured,subtracted,"2,231 km with a value; 1,839 if 50 m counted as beside; from `extra` of speed_limits"
+US,US-MI,lanes,mixed,us_fhwa_hpms_2022_attributes,34,measured,subtracted,"26,413 km with a value; 28 if 50 m counted as beside"
+US,US-MI,lanes,ramp,us_fhwa_hpms_2025_attributes,1613,measured,subtracted,"1,618 km with a value"
+US,US-MI,lanes,ramp,us_fhwa_hpms_2022_attributes,20,measured,subtracted,"1,623 km with a value; 18 if 50 m counted as beside"
+US,US-MI,surface,mixed,us_fhwa_hpms_2022_attributes,94408,measured,subtracted,"108,833 km with a value; 94,117 if 50 m counted as beside"
+US,US-MI,surface,mixed,us_fhwa_hpms_2025_attributes,14138,measured,subtracted,"14,151 km with a value"
+US,US-MI,surface,mixed,us_usfs_national_forest_roads_attributes,8602,measured,subtracted,"8,693 km with a value; 8,579 if 50 m counted as beside"
+US,US-MI,surface,ramp,us_fhwa_hpms_2022_attributes,1560,measured,subtracted,"1,566 km with a value"
+US,US-MN,lanes,default,us_fhwa_hpms_2025_attributes,159410,measured,subtracted,"175,518 km with a value; 159,332 if 50 m counted as beside"
+US,US-MN,lanes,default,us_mn_open_centerlines_attributes,798,measured,subtracted,"2,459 km with a value; 776 if 50 m counted as beside"
+US,US-MN,lanes,default,us_mn_metro_road_centerlines_attributes,30,measured,subtracted,709 km with a value; 28 if 50 m counted as beside
+US,US-MN,lanes,default,us_clay_county_mn_roads_attributes,7,measured,subtracted,"2,277 km with a value"
+US,US-MN,lanes,mixed,us_fhwa_hpms_2025_attributes,52877,measured,subtracted,"52,959 km with a value"
+US,US-MN,lanes,mixed,us_mn_open_centerlines_attributes,16528,measured,subtracted,"21,021 km with a value; 16,487 if 50 m counted as beside"
+US,US-MN,lanes,mixed,us_mn_metro_road_centerlines_attributes,95,measured,subtracted,736 km with a value; 93 if 50 m counted as beside
+US,US-MN,lanes,mixed,us_clay_county_mn_roads_attributes,2,measured,subtracted,425 km with a value
+US,US-MN,lanes,ramp,us_fhwa_hpms_2025_attributes,1182,measured,subtracted,"1,190 km with a value"
+US,US-MN,lanes,ramp,us_mn_open_centerlines_attributes,1,measured,subtracted,8 km with a value
+US,US-MN,surface,default,us_usfs_national_forest_roads_attributes,0,measured,subtracted,202 km with a value
+US,US-MN,surface,mixed,us_mn_open_centerlines_attributes,62486,measured,subtracted,"70,321 km with a value; 62,212 if 50 m counted as beside"
+US,US-MN,surface,mixed,us_fhwa_hpms_2025_attributes,20131,measured,subtracted,"20,132 km with a value"
+US,US-MN,surface,mixed,us_mn_metro_road_centerlines_attributes,6017,measured,subtracted,"9,703 km with a value; 5,943 if 50 m counted as beside"
+US,US-MN,surface,mixed,us_usfs_national_forest_roads_attributes,2810,measured,subtracted,"4,407 km with a value; 2,791 if 50 m counted as beside"
+US,US-MN,surface,mixed,us_minneapolis_mn_street_pavement,1609,measured,subtracted,"1,727 km with a value; 1,594 if 50 m counted as beside"
+US,US-MN,surface,mixed,us_clay_county_mn_roads_attributes,24,measured,subtracted,"3,674 km with a value; 22 if 50 m counted as beside"
+US,US-MN,surface,ramp,us_mn_open_centerlines_attributes,120,measured,subtracted,127 km with a value
+US,US-MO,lanes,mixed,us_fhwa_hpms_2025_attributes,49920,measured,none,"49,930 km with a value"
+US,US-MO,lanes,ramp,us_fhwa_hpms_2025_attributes,691,measured,none,702 km with a value
+US,US-MO,surface,default,us_usfs_national_forest_roads_attributes,229,measured,subtracted,229 km with a value
+US,US-MO,surface,mixed,us_fhwa_hpms_2025_attributes,49925,measured,subtracted,"49,935 km with a value"
+US,US-MO,surface,mixed,us_usfs_national_forest_roads_attributes,2961,measured,subtracted,"2,964 km with a value; 2,956 if 50 m counted as beside"
+US,US-MS,lanes,default,us_fhwa_hpms_2025_attributes,90553,measured,none,"90,562 km with a value"
+US,US-MS,lanes,mixed,us_fhwa_hpms_2025_attributes,35701,measured,none,"35,702 km with a value"
+US,US-MS,lanes,ramp,us_fhwa_hpms_2025_attributes,895,measured,none,899 km with a value
+US,US-MS,surface,mixed,us_fhwa_hpms_2025_attributes,8102,measured,subtracted,"8,102 km with a value"
+US,US-MS,surface,mixed,us_usfs_national_forest_roads_attributes,2547,measured,subtracted,"2,551 km with a value"
+US,US-MT,lanes,default,us_fhwa_hpms_2025_attributes,11778,measured,none,"11,778 km with a value"
+US,US-MT,lanes,mixed,us_fhwa_hpms_2025_attributes,11876,measured,none,"11,876 km with a value"
+US,US-MT,lanes,ramp,us_fhwa_hpms_2025_attributes,428,measured,none,431 km with a value
+US,US-MT,surface,default,us_fhwa_hpms_2025_attributes,3975,measured,subtracted,"4,002 km with a value; 3,963 if 50 m counted as beside"
+US,US-MT,surface,default,us_blm_public_roads_attributes,2350,measured,subtracted,"2,485 km with a value; 2,344 if 50 m counted as beside"
+US,US-MT,surface,mixed,us_usfs_national_forest_roads_attributes,25644,measured,subtracted,"25,733 km with a value; 25,625 if 50 m counted as beside"
+US,US-MT,surface,mixed,us_fhwa_hpms_2025_attributes,11292,measured,subtracted,"11,293 km with a value"
+US,US-MT,surface,mixed,us_blm_public_roads_attributes,599,measured,subtracted,629 km with a value; 598 if 50 m counted as beside
+US,US-NC,lanes,default,us_fhwa_hpms_2025_attributes,93921,measured,subtracted,"93,931 km with a value"
+US,US-NC,lanes,default,us_nps_great_smoky_mountains_roads,11,measured,subtracted,40 km with a value
+US,US-NC,lanes,mixed,us_fhwa_hpms_2025_attributes,38194,measured,subtracted,"38,208 km with a value"
+US,US-NC,lanes,mixed,us_nps_great_smoky_mountains_roads,102,measured,subtracted,104 km with a value; 101 if 50 m counted as beside
+US,US-NC,lanes,ramp,us_fhwa_hpms_2025_attributes,2322,measured,subtracted,"2,339 km with a value"
+US,US-NC,surface,mixed,us_fhwa_hpms_2025_attributes,49275,measured,subtracted,"49,281 km with a value"
+US,US-NC,surface,mixed,us_usfs_national_forest_roads_attributes,1425,measured,subtracted,"1,430 km with a value; 1,421 if 50 m counted as beside"
+US,US-NC,surface,mixed,us_nps_great_smoky_mountains_roads,113,measured,subtracted,144 km with a value
+US,US-NC,width,mixed,us_asheville_nc_street_width,620,measured,none,661 km with a value
+US,US-ND,lanes,default,us_fhwa_hpms_2025_attributes,131808,measured,subtracted,"131,955 km with a value; 131,612 if 50 m counted as beside"
+US,US-ND,lanes,default,us_fhwa_hpms_2022_attributes,21,measured,subtracted,"20,217 km with a value; 17 if 50 m counted as beside"
+US,US-ND,lanes,mixed,us_fhwa_hpms_2025_attributes,10582,measured,subtracted,"10,582 km with a value"
+US,US-ND,lanes,mixed,us_fhwa_hpms_2022_attributes,65,measured,subtracted,"10,561 km with a value; 58 if 50 m counted as beside"
+US,US-ND,lanes,ramp,us_fhwa_hpms_2025_attributes,336,measured,subtracted,336 km with a value; 335 if 50 m counted as beside
+US,US-ND,lanes,ramp,us_fhwa_hpms_2022_attributes,0,measured,subtracted,330 km with a value
+US,US-ND,surface,mixed,us_fhwa_hpms_2025_attributes,8293,measured,subtracted,"8,293 km with a value"
+US,US-ND,surface,mixed,us_nd_williams_county_surface,4895,measured,subtracted,"5,213 km with a value; 4,888 if 50 m counted as beside"
+US,US-ND,surface,mixed,us_fhwa_hpms_2022_attributes,4608,measured,subtracted,"13,065 km with a value; 4,584 if 50 m counted as beside"
+US,US-ND,surface,mixed,us_usfs_national_forest_roads_attributes,2994,measured,subtracted,"2,996 km with a value; 2,993 if 50 m counted as beside"
+US,US-NE,lanes,default,us_fhwa_hpms_2025_attributes,134429,measured,subtracted,"134,638 km with a value; 134,249 if 50 m counted as beside"
+US,US-NE,lanes,default,us_fhwa_hpms_2016_attributes,1344,measured,subtracted,"133,176 km with a value; 1,196 if 50 m counted as beside"
+US,US-NE,lanes,mixed,us_fhwa_hpms_2025_attributes,14114,measured,subtracted,"14,122 km with a value"
+US,US-NE,lanes,mixed,us_fhwa_hpms_2016_attributes,108,measured,subtracted,"13,956 km with a value; 102 if 50 m counted as beside"
+US,US-NE,lanes,ramp,us_fhwa_hpms_2025_attributes,492,measured,subtracted,497 km with a value
+US,US-NE,surface,mixed,us_fhwa_hpms_2016_attributes,130015,measured,subtracted,"146,915 km with a value; 129,819 if 50 m counted as beside"
+US,US-NE,surface,mixed,us_fhwa_hpms_2025_attributes,16835,measured,subtracted,"16,836 km with a value"
+US,US-NE,surface,mixed,us_usfs_national_forest_roads_attributes,566,measured,subtracted,673 km with a value; 564 if 50 m counted as beside
+US,US-NH,lanes,default,us_fhwa_hpms_2025_attributes,2644,measured,none,"2,644 km with a value"
+US,US-NH,lanes,mixed,us_fhwa_hpms_2025_attributes,3189,measured,none,"3,190 km with a value"
+US,US-NH,lanes,ramp,us_fhwa_hpms_2025_attributes,387,measured,none,389 km with a value
+US,US-NH,surface,default,us_fhwa_hpms_2025_attributes,493,measured,subtracted,493 km with a value
+US,US-NH,surface,mixed,us_fhwa_hpms_2025_attributes,1845,measured,subtracted,"1,845 km with a value"
+US,US-NH,surface,mixed,us_usfs_national_forest_roads_attributes,203,measured,subtracted,203 km with a value; 202 if 50 m counted as beside
+US,US-NJ,lanes,mixed,us_fhwa_hpms_2025_attributes,17595,measured,none,"17,609 km with a value"
+US,US-NJ,lanes,ramp,us_fhwa_hpms_2025_attributes,1018,measured,none,"1,033 km with a value"
+US,US-NJ,surface,mixed,us_fhwa_hpms_2025_attributes,17558,measured,none,"17,571 km with a value"
+US,US-NJ,surface,ramp,us_fhwa_hpms_2025_attributes,1017,measured,none,"1,031 km with a value"
+US,US-NM,lanes,default,us_fhwa_hpms_2016_attributes,102757,measured,subtracted,"103,970 km with a value; 102,367 if 50 m counted as beside"
+US,US-NM,lanes,mixed,us_fhwa_hpms_2025_attributes,19828,measured,subtracted,"19,831 km with a value"
+US,US-NM,lanes,mixed,us_fhwa_hpms_2016_attributes,215,measured,subtracted,"19,384 km with a value; 206 if 50 m counted as beside"
+US,US-NM,lanes,ramp,us_fhwa_hpms_2025_attributes,470,measured,subtracted,476 km with a value
+US,US-NM,lanes,ramp,us_fhwa_hpms_2016_attributes,7,measured,subtracted,403 km with a value; 6 if 50 m counted as beside
+US,US-NM,surface,default,us_fhwa_hpms_2016_attributes,13145,measured,subtracted,"18,780 km with a value; 13,027 if 50 m counted as beside"
+US,US-NM,surface,default,us_fhwa_hpms_2025_attributes,1250,measured,subtracted,"1,278 km with a value; 1,234 if 50 m counted as beside"
+US,US-NM,surface,default,us_blm_public_roads_attributes,56,measured,subtracted,131 km with a value
+US,US-NM,surface,mixed,us_usfs_national_forest_roads_attributes,16337,measured,subtracted,"16,343 km with a value; 16,336 if 50 m counted as beside"
+US,US-NM,surface,mixed,us_fhwa_hpms_2025_attributes,5806,measured,subtracted,"5,808 km with a value"
+US,US-NM,surface,mixed,us_blm_public_roads_attributes,5534,measured,subtracted,"5,606 km with a value; 5,532 if 50 m counted as beside"
+US,US-NM,surface,mixed,us_fhwa_hpms_2016_attributes,59,measured,subtracted,"1,725 km with a value"
+US,US-NM,surface,ramp,us_fhwa_hpms_2016_attributes,1,measured,subtracted,1 km with a value
+US,US-NV,lanes,default,us_fhwa_hpms_2025_attributes,3655,measured,none,"3,655 km with a value"
+US,US-NV,lanes,mixed,us_fhwa_hpms_2025_attributes,12836,measured,none,"12,836 km with a value"
+US,US-NV,lanes,ramp,us_fhwa_hpms_2025_attributes,617,measured,none,624 km with a value
+US,US-NV,surface,mixed,us_usfs_national_forest_roads_attributes,7752,measured,subtracted,"7,762 km with a value; 7,747 if 50 m counted as beside"
+US,US-NV,surface,mixed,us_fhwa_hpms_2025_attributes,6049,measured,subtracted,"6,049 km with a value"
+US,US-NV,surface,mixed,us_blm_public_roads_attributes,5323,measured,subtracted,"5,571 km with a value; 5,302 if 50 m counted as beside"
+US,US-NY,lanes,default,us_fhwa_hpms_2025_attributes,15341,measured,none,"15,352 km with a value"
+US,US-NY,lanes,mixed,us_fhwa_hpms_2025_attributes,172924,measured,none,"172,978 km with a value"
+US,US-NY,lanes,ramp,us_fhwa_hpms_2025_attributes,2953,measured,none,"3,016 km with a value"
+US,US-NY,surface,default,us_fhwa_hpms_2025_attributes,18905,measured,subtracted,"18,914 km with a value"
+US,US-NY,surface,mixed,us_fhwa_hpms_2025_attributes,26490,measured,subtracted,"26,656 km with a value"
+US,US-NY,surface,mixed,us_usfs_national_forest_roads_attributes,2,measured,subtracted,2 km with a value
+US,US-NY,surface,ramp,us_fhwa_hpms_2025_attributes,1,measured,subtracted,1 km with a value
+US,US-OH,lanes,mixed,us_fhwa_hpms_2025_attributes,207514,measured,subtracted,"209,235 km with a value"
+US,US-OH,lanes,mixed,us_columbus_regional_centerlines_attributes,1117,measured,subtracted,"14,316 km with a value; 776 if 50 m counted as beside"
+US,US-OH,lanes,ramp,us_fhwa_hpms_2025_attributes,2840,measured,subtracted,"2,870 km with a value"
+US,US-OH,lanes,ramp,us_columbus_regional_centerlines_attributes,16,measured,subtracted,388 km with a value; 14 if 50 m counted as beside
+US,US-OH,surface,default,us_columbus_regional_centerlines_attributes,12662,measured,subtracted,"14,351 km with a value; 12,609 if 50 m counted as beside"
+US,US-OH,surface,mixed,us_fhwa_hpms_2025_attributes,11891,measured,subtracted,"11,897 km with a value"
+US,US-OH,surface,mixed,us_columbus_regional_centerlines_attributes,756,measured,subtracted,760 km with a value; 749 if 50 m counted as beside
+US,US-OH,surface,mixed,us_usfs_national_forest_roads_attributes,48,measured,subtracted,48 km with a value
+US,US-OH,surface,ramp,us_fhwa_hpms_2025_attributes,2766,measured,subtracted,"2,796 km with a value"
+US,US-OH,surface,ramp,us_columbus_regional_centerlines_attributes,22,measured,subtracted,410 km with a value; 20 if 50 m counted as beside
+US,US-OK,lanes,default,us_fhwa_hpms_2022_attributes,136399,measured,subtracted,"136,965 km with a value; 135,677 if 50 m counted as beside"
+US,US-OK,lanes,mixed,us_fhwa_hpms_2025_attributes,51952,measured,subtracted,"51,955 km with a value"
+US,US-OK,lanes,mixed,us_fhwa_hpms_2022_attributes,349,measured,subtracted,"52,079 km with a value; 301 if 50 m counted as beside"
+US,US-OK,lanes,ramp,us_fhwa_hpms_2025_attributes,1521,measured,subtracted,"1,537 km with a value"
+US,US-OK,lanes,ramp,us_fhwa_hpms_2022_attributes,16,measured,subtracted,"1,491 km with a value"
+US,US-OK,surface,mixed,us_fhwa_hpms_2022_attributes,177277,measured,subtracted,"185,467 km with a value; 176,886 if 50 m counted as beside"
+US,US-OK,surface,mixed,us_fhwa_hpms_2025_attributes,7975,measured,subtracted,"7,976 km with a value"
+US,US-OK,surface,mixed,us_usfs_national_forest_roads_attributes,752,measured,subtracted,974 km with a value; 744 if 50 m counted as beside
+US,US-OK,surface,ramp,us_fhwa_hpms_2022_attributes,1480,measured,subtracted,"1,499 km with a value"
+US,US-OR,lanes,default,us_fhwa_hpms_2025_attributes,30397,measured,none,"30,399 km with a value"
+US,US-OR,lanes,mixed,us_fhwa_hpms_2025_attributes,16354,measured,none,"16,357 km with a value"
+US,US-OR,lanes,ramp,us_fhwa_hpms_2025_attributes,623,measured,none,626 km with a value
+US,US-OR,surface,default,us_medford_or_roads_attributes,5430,measured,subtracted,"8,520 km with a value; 5,366 if 50 m counted as beside"
+US,US-OR,surface,mixed,us_usfs_national_forest_roads_attributes,58538,measured,subtracted,"64,411 km with a value; 58,307 if 50 m counted as beside"
+US,US-OR,surface,mixed,us_fhwa_hpms_2025_attributes,47630,measured,subtracted,"47,636 km with a value"
+US,US-OR,surface,mixed,us_medford_or_roads_attributes,1989,measured,subtracted,"2,937 km with a value; 1,958 if 50 m counted as beside"
+US,US-OR,surface,mixed,us_blm_public_roads_attributes,622,measured,subtracted,626 km with a value; 621 if 50 m counted as beside
+US,US-OR,surface,ramp,us_fhwa_hpms_2025_attributes,18,measured,subtracted,18 km with a value
+US,US-PA,lanes,default,us_fhwa_hpms_2025_attributes,148578,measured,subtracted,"149,113 km with a value"
+US,US-PA,lanes,mixed,us_fhwa_hpms_2025_attributes,46278,measured,subtracted,"46,370 km with a value"
+US,US-PA,lanes,mixed,us_pittsburgh_pa_streets,1243,measured,subtracted,"1,815 km with a value; 1,150 if 50 m counted as beside; from `extra` of speed_limits"
+US,US-PA,lanes,ramp,us_fhwa_hpms_2025_attributes,1306,measured,subtracted,"1,320 km with a value"
+US,US-PA,surface,mixed,us_fhwa_hpms_2025_attributes,13074,measured,subtracted,"13,106 km with a value"
+US,US-PA,surface,mixed,us_usfs_national_forest_roads_attributes,1056,measured,subtracted,"1,058 km with a value"
+US,US-RI,lanes,default,us_fhwa_hpms_2025_attributes,7444,measured,none,"7,455 km with a value"
+US,US-RI,lanes,mixed,us_fhwa_hpms_2025_attributes,3171,measured,none,"3,187 km with a value"
+US,US-RI,lanes,ramp,us_fhwa_hpms_2025_attributes,255,measured,none,265 km with a value
+US,US-RI,surface,default,us_fhwa_hpms_2025_attributes,8889,measured,none,"8,906 km with a value"
+US,US-RI,surface,mixed,us_fhwa_hpms_2025_attributes,1718,measured,none,"1,745 km with a value"
+US,US-RI,surface,ramp,us_fhwa_hpms_2025_attributes,256,measured,none,268 km with a value
+US,US-SC,lanes,default,us_fhwa_hpms_2025_attributes,90010,measured,none,"90,027 km with a value"
+US,US-SC,lanes,mixed,us_fhwa_hpms_2025_attributes,34150,measured,none,"34,164 km with a value"
+US,US-SC,lanes,ramp,us_fhwa_hpms_2025_attributes,883,measured,none,898 km with a value
+US,US-SC,surface,default,us_fhwa_hpms_2025_attributes,836,measured,subtracted,837 km with a value
+US,US-SC,surface,default,us_usfs_national_forest_roads_attributes,332,measured,subtracted,332 km with a value
+US,US-SC,surface,mixed,us_fhwa_hpms_2025_attributes,6446,measured,subtracted,"6,449 km with a value"
+US,US-SC,surface,mixed,us_usfs_national_forest_roads_attributes,1309,measured,subtracted,"1,309 km with a value"
+US,US-SD,lanes,default,us_sd_local_roads_attributes,19967,measured,subtracted,"25,566 km with a value; 19,944 if 50 m counted as beside"
+US,US-SD,lanes,default,us_sd_sioux_falls_streets_attributes,127,measured,subtracted,"1,288 km with a value; 118 if 50 m counted as beside"
+US,US-SD,lanes,default,us_fhwa_hpms_2025_attributes,2,measured,subtracted,"20,627 km with a value; 1 if 50 m counted as beside"
+US,US-SD,lanes,mixed,us_sd_local_roads_attributes,107861,measured,subtracted,"108,015 km with a value"
+US,US-SD,lanes,mixed,us_fhwa_hpms_2025_attributes,5154,measured,subtracted,"11,513 km with a value; 5,123 if 50 m counted as beside"
+US,US-SD,lanes,mixed,us_sd_sioux_falls_streets_attributes,18,measured,subtracted,664 km with a value; 16 if 50 m counted as beside
+US,US-SD,lanes,ramp,us_sd_local_roads_attributes,326,measured,subtracted,327 km with a value
+US,US-SD,lanes,ramp,us_sd_sioux_falls_streets_attributes,1,measured,subtracted,49 km with a value
+US,US-SD,lanes,ramp,us_fhwa_hpms_2025_attributes,0,measured,subtracted,308 km with a value
+US,US-SD,surface,mixed,us_sd_local_roads_attributes,133474,measured,subtracted,"133,633 km with a value"
+US,US-SD,surface,mixed,us_usfs_national_forest_roads_attributes,4227,measured,subtracted,"5,522 km with a value; 4,200 if 50 m counted as beside"
+US,US-SD,surface,mixed,us_sd_sioux_falls_streets_attributes,125,measured,subtracted,"1,918 km with a value; 116 if 50 m counted as beside"
+US,US-SD,surface,mixed,us_fhwa_hpms_2025_attributes,0,measured,subtracted,"8,831 km with a value"
+US,US-SD,surface,ramp,us_sd_local_roads_attributes,326,measured,subtracted,327 km with a value
+US,US-SD,surface,ramp,us_sd_sioux_falls_streets_attributes,1,measured,subtracted,49 km with a value
+US,US-SD,width,mixed,us_sd_local_roads_attributes,133474,measured,subtracted,"133,633 km with a value"
+US,US-SD,width,mixed,us_sd_sioux_falls_streets_attributes,57,measured,subtracted,"1,642 km with a value; 54 if 50 m counted as beside"
+US,US-SD,width,ramp,us_sd_local_roads_attributes,326,measured,subtracted,327 km with a value
+US,US-SD,width,ramp,us_sd_sioux_falls_streets_attributes,1,measured,subtracted,44 km with a value
+US,US-TN,lanes,default,us_shelby_county_911_roads_attributes,77,measured,subtracted,537 km with a value; 74 if 50 m counted as beside
+US,US-TN,lanes,default,us_tn_tdot_road_description,0,measured,subtracted,"8,029 km with a value"
+US,US-TN,lanes,mixed,us_tn_tdot_road_description,146124,measured,subtracted,"146,161 km with a value"
+US,US-TN,lanes,mixed,us_fhwa_hpms_2025_attributes,7962,measured,subtracted,"30,839 km with a value; 7,797 if 50 m counted as beside"
+US,US-TN,lanes,mixed,us_tn_ng911_centerlines,6935,measured,subtracted,"52,690 km with a value; 6,514 if 50 m counted as beside; from `extra` of speed_limits"
+US,US-TN,lanes,mixed,us_shelby_county_911_roads_attributes,1271,measured,subtracted,"8,343 km with a value; 1,150 if 50 m counted as beside"
+US,US-TN,lanes,mixed,us_nps_great_smoky_mountains_roads,41,measured,subtracted,269 km with a value; 40 if 50 m counted as beside
+US,US-TN,lanes,mixed,us_fhwa_hpms_2024_attributes,4,measured,subtracted,"46,472 km with a value; 2 if 50 m counted as beside"
+US,US-TN,lanes,ramp,us_fhwa_hpms_2025_attributes,1408,measured,subtracted,"1,422 km with a value"
+US,US-TN,lanes,ramp,us_fhwa_hpms_2024_attributes,4,measured,subtracted,"1,412 km with a value"
+US,US-TN,surface,default,us_fhwa_hpms_2024_attributes,169,measured,subtracted,191 km with a value
+US,US-TN,surface,mixed,us_fhwa_hpms_2025_attributes,8060,measured,subtracted,"8,063 km with a value"
+US,US-TN,surface,mixed,us_usfs_national_forest_roads_attributes,1363,measured,subtracted,"1,365 km with a value; 1,362 if 50 m counted as beside"
+US,US-TN,surface,mixed,us_fhwa_hpms_2024_attributes,278,measured,subtracted,"8,136 km with a value; 276 if 50 m counted as beside"
+US,US-TN,surface,mixed,us_nps_great_smoky_mountains_roads,252,measured,subtracted,271 km with a value; 251 if 50 m counted as beside
+US,US-TN,width,mixed,us_tn_tdot_road_description,153786,measured,none,"153,827 km with a value"
+US,US-TX,lanes,default,us_college_station_tx_streets_attributes,366,measured,subtracted,396 km with a value; 364 if 50 m counted as beside
+US,US-TX,lanes,mixed,us_fhwa_hpms_2025_attributes,145972,measured,subtracted,"146,123 km with a value"
+US,US-TX,lanes,mixed,us_odessa_tx_roads,40,measured,subtracted,40 km with a value; from `extra` of speed_limits
+US,US-TX,lanes,mixed,us_college_station_tx_streets_attributes,38,measured,subtracted,123 km with a value; 36 if 50 m counted as beside
+US,US-TX,lanes,ramp,us_fhwa_hpms_2025_attributes,2002,measured,subtracted,"2,022 km with a value"
+US,US-TX,surface,mixed,us_fhwa_hpms_2025_attributes,37528,measured,subtracted,"37,596 km with a value"
+US,US-TX,surface,mixed,us_usfs_national_forest_roads_attributes,1373,measured,subtracted,"1,373 km with a value"
+US,US-TX,surface,mixed,us_college_station_tx_streets_attributes,756,measured,subtracted,990 km with a value; 735 if 50 m counted as beside
+US,US-TX,width,mixed,us_college_station_tx_streets_attributes,599,measured,none,636 km with a value
+US,US-UT,lanes,default,us_fhwa_hpms_2025_attributes,8107,measured,subtracted,"8,123 km with a value"
+US,US-UT,lanes,default,us_draper_ut_streets_attributes,0,measured,subtracted,22 km with a value
+US,US-UT,lanes,mixed,us_fhwa_hpms_2025_attributes,14909,measured,subtracted,"14,910 km with a value"
+US,US-UT,lanes,mixed,us_ut_ugrc_roads_attributes,885,measured,subtracted,"1,239 km with a value; 870 if 50 m counted as beside"
+US,US-UT,lanes,mixed,us_draper_ut_streets_attributes,310,measured,subtracted,415 km with a value; 302 if 50 m counted as beside
+US,US-UT,lanes,ramp,us_fhwa_hpms_2025_attributes,804,measured,subtracted,818 km with a value
+US,US-UT,lanes,ramp,us_ut_ugrc_roads_attributes,2,measured,subtracted,94 km with a value
+US,US-UT,surface,default,us_fhwa_hpms_2025_attributes,958,measured,subtracted,973 km with a value; 957 if 50 m counted as beside
+US,US-UT,surface,mixed,us_ut_ugrc_roads_attributes,82860,measured,subtracted,"106,491 km with a value; 82,102 if 50 m counted as beside"
+US,US-UT,surface,mixed,us_blm_public_roads_attributes,25356,measured,subtracted,"26,090 km with a value; 25,295 if 50 m counted as beside"
+US,US-UT,surface,mixed,us_usfs_national_forest_roads_attributes,14939,measured,subtracted,"15,025 km with a value; 14,907 if 50 m counted as beside"
+US,US-UT,surface,mixed,us_fhwa_hpms_2025_attributes,14300,measured,subtracted,"14,301 km with a value"
+US,US-UT,surface,mixed,us_draper_ut_streets_attributes,340,measured,subtracted,453 km with a value; 333 if 50 m counted as beside
+US,US-UT,surface,ramp,us_ut_ugrc_roads_attributes,2,measured,subtracted,2 km with a value
+US,US-VA,lanes,default,us_fhwa_hpms_2025_attributes,76922,measured,subtracted,"76,928 km with a value"
+US,US-VA,lanes,mixed,us_fhwa_hpms_2025_attributes,43459,measured,subtracted,"43,462 km with a value"
+US,US-VA,lanes,mixed,us_newport_news_va_streets,819,measured,subtracted,"1,268 km with a value; 806 if 50 m counted as beside; from `extra` of speed_limits"
+US,US-VA,lanes,ramp,us_fhwa_hpms_2025_attributes,1512,measured,subtracted,"1,522 km with a value"
+US,US-VA,lanes,ramp,us_newport_news_va_streets,8,measured,subtracted,50 km with a value; 6 if 50 m counted as beside; from `extra` of speed_limits
+US,US-VA,surface,default,us_fhwa_hpms_2025_attributes,15999,measured,subtracted,"16,003 km with a value; 15,995 if 50 m counted as beside"
+US,US-VA,surface,mixed,us_fhwa_hpms_2025_attributes,89109,measured,subtracted,"89,116 km with a value"
+US,US-VA,surface,mixed,us_usfs_national_forest_roads_attributes,1265,measured,subtracted,"2,437 km with a value; 1,250 if 50 m counted as beside"
+US,US-VA,surface,ramp,us_fhwa_hpms_2025_attributes,52,measured,subtracted,52 km with a value
+US,US-VT,lanes,default,us_fhwa_hpms_2025_attributes,5040,measured,none,"5,040 km with a value"
+US,US-VT,lanes,mixed,us_fhwa_hpms_2025_attributes,1330,measured,none,"1,331 km with a value"
+US,US-VT,lanes,ramp,us_fhwa_hpms_2025_attributes,121,measured,none,121 km with a value
+US,US-VT,surface,default,us_fhwa_hpms_2025_attributes,1987,measured,subtracted,"1,987 km with a value"
+US,US-VT,surface,mixed,us_fhwa_hpms_2025_attributes,5734,measured,subtracted,"5,734 km with a value"
+US,US-VT,surface,mixed,us_usfs_national_forest_roads_attributes,228,measured,subtracted,229 km with a value; 227 if 50 m counted as beside
+US,US-WA,lanes,default,us_fhwa_hpms_2025_attributes,27182,measured,subtracted,"27,881 km with a value; 27,180 if 50 m counted as beside"
+US,US-WA,lanes,default,us_spokane_county_wa_roads_attributes,3303,measured,subtracted,"3,824 km with a value; 3,277 if 50 m counted as beside"
+US,US-WA,lanes,mixed,us_fhwa_hpms_2025_attributes,15252,measured,subtracted,"15,274 km with a value"
+US,US-WA,lanes,mixed,us_spokane_county_wa_roads_attributes,711,measured,subtracted,"1,012 km with a value; 708 if 50 m counted as beside"
+US,US-WA,lanes,ramp,us_fhwa_hpms_2025_attributes,1529,measured,subtracted,"1,547 km with a value"
+US,US-WA,surface,mixed,us_usfs_national_forest_roads_attributes,21743,measured,subtracted,"21,762 km with a value; 21,723 if 50 m counted as beside"
+US,US-WA,surface,mixed,us_fhwa_hpms_2025_attributes,14357,measured,subtracted,"14,377 km with a value"
+US,US-WA,surface,mixed,us_spokane_county_wa_roads_attributes,4607,measured,subtracted,"4,836 km with a value; 4,591 if 50 m counted as beside"
+US,US-WA,surface,mixed,us_seattle_streets_attributes,2450,measured,subtracted,"2,726 km with a value; 2,422 if 50 m counted as beside"
+US,US-WA,width,mixed,us_spokane_county_wa_roads_attributes,2977,measured,subtracted,"2,995 km with a value"
+US,US-WA,width,mixed,us_seattle_streets_attributes,2446,measured,subtracted,"2,453 km with a value"
+US,US-WI,lanes,mixed,us_fhwa_hpms_2025_attributes,46580,measured,none,"46,584 km with a value"
+US,US-WI,lanes,ramp,us_fhwa_hpms_2025_attributes,922,measured,none,925 km with a value
+US,US-WI,surface,default,us_columbia_county_wi_roads_attributes,625,measured,subtracted,738 km with a value; 616 if 50 m counted as beside
+US,US-WI,surface,mixed,us_fhwa_hpms_2025_attributes,10259,measured,subtracted,"10,260 km with a value"
+US,US-WI,surface,mixed,us_usfs_national_forest_roads_attributes,6154,measured,subtracted,"6,156 km with a value"
+US,US-WI,surface,mixed,us_columbia_county_wi_roads_attributes,2224,measured,subtracted,"2,286 km with a value; 2,220 if 50 m counted as beside"
+US,US-WV,lanes,default,us_fhwa_hpms_2025_attributes,49478,measured,subtracted,"49,625 km with a value; 49,215 if 50 m counted as beside"
+US,US-WV,lanes,default,us_fhwa_hpms_2024_attributes,10,measured,subtracted,"49,600 km with a value; 9 if 50 m counted as beside"
+US,US-WV,lanes,mixed,us_fhwa_hpms_2025_attributes,6632,measured,subtracted,"6,635 km with a value"
+US,US-WV,lanes,mixed,us_fhwa_hpms_2024_attributes,9,measured,subtracted,"6,638 km with a value"
+US,US-WV,lanes,ramp,us_fhwa_hpms_2025_attributes,403,measured,subtracted,405 km with a value
+US,US-WV,lanes,ramp,us_fhwa_hpms_2024_attributes,0,measured,subtracted,405 km with a value
+US,US-WV,surface,default,us_fhwa_hpms_2024_attributes,12277,measured,subtracted,"13,248 km with a value; 12,257 if 50 m counted as beside"
+US,US-WV,surface,default,us_fhwa_hpms_2025_attributes,906,measured,subtracted,916 km with a value; 888 if 50 m counted as beside
+US,US-WV,surface,mixed,us_fhwa_hpms_2024_attributes,18778,measured,subtracted,"24,058 km with a value; 18,656 if 50 m counted as beside"
+US,US-WV,surface,mixed,us_fhwa_hpms_2025_attributes,5243,measured,subtracted,"5,245 km with a value"
+US,US-WV,surface,mixed,us_usfs_national_forest_roads_attributes,1333,measured,subtracted,"1,336 km with a value; 1,329 if 50 m counted as beside"
+US,US-WY,lanes,default,us_fhwa_hpms_2025_attributes,31917,measured,none,"31,920 km with a value"
+US,US-WY,lanes,mixed,us_fhwa_hpms_2025_attributes,7451,measured,none,"7,451 km with a value"
+US,US-WY,lanes,ramp,us_fhwa_hpms_2025_attributes,448,measured,none,449 km with a value
+US,US-WY,surface,default,us_fhwa_hpms_2025_attributes,357,measured,subtracted,357 km with a value
+US,US-WY,surface,mixed,us_usfs_national_forest_roads_attributes,10983,measured,subtracted,"10,992 km with a value; 10,972 if 50 m counted as beside"
+US,US-WY,surface,mixed,us_fhwa_hpms_2025_attributes,5230,measured,subtracted,"5,230 km with a value"
+US,US-WY,surface,mixed,us_blm_public_roads_attributes,850,measured,subtracted,863 km with a value
+ZA,ZA,surface,default,africa_wb_aicd_road_attributes,18825,measured,subtracted,"21,005 km with a value; 18,804 if 50 m counted as beside"
+ZA,ZA,surface,mixed,za_wb_roads_surface,135575,measured,subtracted,"135,592 km with a value"
+ZM,ZM,surface,default,africa_wb_aicd_road_attributes,2966,measured,none,"2,970 km with a value"
+ZM,ZM,width,mixed,africa_wb_aicd_road_attributes,2966,measured,none,"2,970 km with a value"
+ZW,ZW,surface,default,africa_wb_aicd_road_attributes,5265,measured,none,"5,266 km with a value"
+ZW,ZW,surface,mixed,africa_wb_aicd_road_attributes,6748,measured,none,"6,748 km with a value"

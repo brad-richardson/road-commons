@@ -1,0 +1,67 @@
+# Streets of Draper, Utah.
+# SPEED_LIM has no definition, so the basis is unknown. On most of these streets the statewide file us_ut_ugrc_roads only has a 25 mph default.
+# ONE_WAY is 1 for a one-way street; it does not say which way along the line.
+id: us_draper_ut_streets
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services2.arcgis.com/nAPVXppTJAHM40Se/arcgis/rest/services/Centerlines_Public/FeatureServer/15
+      columns: LABEL,ACS_TYPE,ONE_WAY,SPEED_LIM,NB_LANES,SURFACE
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/6045d8af0ac94f418df1071c6e471ff1?f=json", says: ['creativecommons.org/licenses/by/4.0/']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, LABEL VARCHAR, ACS_TYPE VARCHAR, ONE_WAY VARCHAR, SPEED_LIM DOUBLE, NB_LANES VARCHAR, SURFACE VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, null::varchar as county_name, nullif(trim(ACS_TYPE), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where SPEED_LIM > 0),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, SPEED_LIM) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, SPEED_LIM) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(LABEL), '')
+  direction: "case trim(ONE_WAY) when '1' then 'one_way' when '0' then 'both' else 'unknown' end"
+  road_type: "case when trim(ONE_WAY) = '1' then 'one_way' when trim(ONE_WAY) = '0' then 'two_way' end"
+  functional_class_original: class
+  geometry: line
+
+extra:
+  lanes: nullif(trim(NB_LANES), '')
+  surface: nullif(trim(SURFACE), '')
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when SPEED_LIM = floor(SPEED_LIM) then SPEED_LIM::int::varchar else SPEED_LIM::varchar end"
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-UT: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 3047}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services2.arcgis.com/nAPVXppTJAHM40Se/arcgis/rest/services/Centerlines_Public/FeatureServer/15/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,SPEED_LIM", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.SPEED_LIM::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, SPEED_LIM DOUBLE))[]'}))

@@ -1,0 +1,64 @@
+name: Build trial
+
+# A trial of the build on GitHub's runners: two small sources from the publisher to the finished table, on both kinds of processor.
+# It answers two questions: does a publisher answer a runner, and do both processors give the same table? Nothing is uploaded to the bucket.
+on:
+  push:
+    branches: [build]
+    paths: [.github/workflows/build-trial.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-trial
+
+jobs:
+  convert:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      RST_DATA: ${{ github.workspace }}/data
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: The machine
+        run: |
+          uname -m; nproc; free -g | head -2; df -h / | tail -1
+      - name: From the publisher to the table
+        run: |
+          for source in ca_bc_abbotsford_road_centre_lines au_sa_traffic_volumes; do
+            /usr/bin/time -v uv run --frozen python -m rst all "$source" 2> "time-$source.txt" | tail -5
+            grep -E "Elapsed|Maximum resident" "time-$source.txt"
+          done
+      - name: What came out
+        run: |
+          cd data && find raw out -type f \( -name '*.parquet' -o -path 'raw/*' \) ! -name state.json | sort | xargs sha256sum | tee ../sha256-${{ matrix.runner }}.txt
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: out-${{ matrix.runner }}
+          path: |
+            data/out
+            sha256-${{ matrix.runner }}.txt
+          retention-days: 7
+
+  compare:
+    needs: convert
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          path: got
+      - name: Same bytes on both processors?
+        run: |
+          diff <(grep ' out/' got/out-ubuntu-24.04/sha256-ubuntu-24.04.txt) <(grep ' out/' got/out-ubuntu-24.04-arm/sha256-ubuntu-24.04-arm.txt) && echo "the tables are the same, byte for byte" || echo "the tables differ in their bytes"
+      - name: Same values, but for the last digits?
+        run: uv run --frozen python handback/on-linux/alike.py got/out-ubuntu-24.04/data/out got/out-ubuntu-24.04-arm/data/out

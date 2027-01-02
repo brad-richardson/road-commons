@@ -1,0 +1,49 @@
+# Oshawa, Ontario, mean daily traffic on 367 stretches of the city's own streets, with the year of the count (2019, 2020 or 2025). How a count was brought to the year is not said.
+id: ca_on_oshawa_aadt
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://map.oshawa.ca/arcgis/rest/services/Operational/OpenData/MapServer/20
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/5306a62472bc43bb9ae42f7ab203f99d?f=json", says: ['Open Data Licence Agreement']}
+  licence.pdf: {url: "https://map.oshawa.ca/OpenData/Open%20Government%20Licence%20version%202.0%20-%20Oshawa.pdf", says: ['Copy, modify, publish, translate, adapt, distribute']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where true
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'NAME'), '')
+  direction: "'unknown'"
+  year: p->>'AADT_COUNT_YEAR'
+  geometry: line
+
+tables:
+  traffic:
+    where: (p->>'AADT')::int > 0
+    unit: vehicles/day
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    value: "p->>'AADT'"
+    extra:
+      from_street: nullif(trim(p->>'FROM_'), '')
+      to_street: nullif(trim(p->>'TO_'), '')
+
+areas: {CA-ON: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  traffic: {rows: select 367}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.2
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://map.oshawa.ca/arcgis/rest/services/Operational/OpenData/MapServer/20/query", params: {objectIds: "{ids}", outFields: "OBJECTID,AADT", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (p->>'AADT')::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

@@ -1,0 +1,48 @@
+# New Brunswick, average annual daily traffic at 638 points of the provincial highways.
+id: ca_nb_traffic_counts
+
+fetch:
+  method: file
+  files:
+    data.geojson: https://gnb.socrata.com/resource/gdx2-xdus.geojson?$order=:id&$limit=100000
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://gnb.socrata.com/api/views/gdx2-xdus.json", says: ['New Brunswick Open Government Licence']}
+
+read: >-
+  select unnest(from_json(f->'properties', '{"sysid":"VARCHAR","rcs_nid":"VARCHAR","aadt":"VARCHAR","funcclass":"VARCHAR","valid_year":"VARCHAR","km":"DOUBLE"}')), ST_GeomFromGeoJSON(f->'geometry') as place
+  from (select unnest(features) as f from read_json('{dir}/data.geojson', format='unstructured', columns={features: 'JSON[]'}))
+
+columns:
+  source_record_id: sysid
+  route_id: rcs_nid                       # control section, and km from its start
+  route_from: km
+  route_to: km
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  functional_class_original: funcclass
+  year: valid_year
+  geometry: place
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: aadt::double::int::varchar
+    basis: "'unknown'"                    # counted and factored values are not told apart
+    valid_range: [1, 100000]
+
+areas: {CA-NB: }
+
+expected:                                 # the portal's count on 2026-12-22
+  traffic: {rows: select 638}
+
+sample:
+  against: the portal's CSV export
+  max_offset_m: 0.05
+  requests:
+    sites:
+      key: "'''' || source_record_id || ''''"
+      url: https://gnb.socrata.com/resource/gdx2-xdus.csv
+      params: {$select: "sysid,aadt,the_geom", $where: "sysid in ({ids})"}
+  sql: select sysid, aadt::double::int::varchar, ST_GeomFromText(the_geom) from read_csv('{sites}', all_varchar=true)

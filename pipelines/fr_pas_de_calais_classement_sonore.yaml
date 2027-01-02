@@ -1,0 +1,60 @@
+# France, Pas-de-Calais: volumes from the state's list of noisy roads (classement sonore): département roads, communal roads, and motorways and state roads, above about 4,750 vehicles a day.
+# tmja_act is the present volume, with its year in each row (mostly 2014 and 2015); tmja_2035 is a forecast and is left out, as are 166 rows without a volume. Not said of which directions a volume is, so `direction`
+# is `unknown`; they are 0.96 times the counts for both directions of 2019 in fr_tmja_rrn, half of the km between 0.95 and 0.99. The speeds in the file are those of the noise calculation, not limits.
+id: fr_pas_de_calais_classement_sonore
+
+fetch:
+  method: file
+  files:
+    departement.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=33591ca0-afda-4e16-ba95-57d06476c4ec&dataType=dataset"
+    communes.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=c7a646db-fc7b-4edd-b2e2-342a9e862f62&dataType=dataset"
+    state.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=da048149-53ed-491e-aa3d-0a47e31af16b&dataType=dataset"
+
+licence_evidence:                         # the publisher's record on the national portal, with the licence and the address of the file
+  record_departement.json: {url: "https://www.data.gouv.fr/api/1/datasets/673780181018607db6c40c6d/", says: ['"lov2"', '33591ca0-afda-4e16-ba95-57d06476c4ec']}
+  record_communes.json: {url: "https://www.data.gouv.fr/api/1/datasets/67377dc31018607db6c40ab0/", says: ['"lov2"', 'c7a646db-fc7b-4edd-b2e2-342a9e862f62']}
+  record_state.json: {url: "https://www.data.gouv.fr/api/1/datasets/67377e811018607db6c40b49/", says: ['"lov2"', 'da048149-53ed-491e-aa3d-0a47e31af16b']}
+
+read: >-
+  select 'departement-' || id_ddtm62 as id, 'departement' as network, nom, commune, source, nbvoies, tmja_annee, tmja_act, pct_pl, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/departement.zip/dataset/L_CLASSEMENT_SONORE_RD_L_062.shp')
+  union all by name select 'commune-' || id_ddtm62 as id, 'commune' as network, nom, commune, nbvoies, tmja_annee, tmja_act, pct_pl, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/communes.zip/dataset/L_CLASSEMENT_SONORE_VC_L_062.shp')
+  union all by name select 'state-' || id_ddtm62 as id, 'state' as network, nom, commune, source, nbvoies, tmja_annee, tmja_act, pct_pl, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/state.zip/dataset/L_CLASSEMENT_SONORE_ARN_L_062.shp')
+
+columns:
+  source_record_id: "id"
+  road_name: "case when nullif(regexp_replace(regexp_extract(nom, '^R?([ADMN]0*[0-9]+[A-Z]*[0-9]*)( |$)', 1), '^([ADMN])0+', '\\1'), '') is null then nom end"
+  road_ref: "nullif(regexp_replace(regexp_extract(nom, '^R?([ADMN]0*[0-9]+[A-Z]*[0-9]*)( |$)', 1), '^([ADMN])0+', '\\1'), '')"
+  direction: "'unknown'"
+  year: "tmja_annee"
+  geometry: line
+
+tables:
+  traffic:
+    where: "tmja_act > 0"
+    unit: vehicles/day
+    value: "(tmja_act)::varchar"
+    basis: "'unknown'"  # not said; the record names the département, the communes and the state data base ISIDOR as origins
+    valid_range: [1, 300000]
+    extra:
+      network: "network"
+      town: "commune"
+      origin: "source"
+      lanes_as_published: "nbvoies"     # "2x2 voies", "2V>=7", "1 voie"
+      heavy_share_pct: "nullif(round(pct_pl, 2), 0)"
+      at_threshold: "tmja_act in (4750, 5000) and network = 'commune'"
+      # at_threshold: true where a street has exactly the 4,750 or 5,000 from which roads are listed: probably no count
+
+areas: {FR-62: }
+
+expected:                                 # rows with a volume in the three tables, counted without GDAL
+  traffic: {rows: select 2609 + 565 + 388}
+
+sample:
+  against: the same layer from the publisher's map service, a second copy
+  max_offset_m: 1
+  requests:
+    departement: {url: "https://ogc.geo-ide.developpement-durable.gouv.fr/wxs", params: {map: "/opt/data/stack/mapfiles/1.4/org_38066/33591ca0-afda-4e16-ba95-57d06476c4ec.internet.map", SERVICE: WFS, VERSION: 1.0.0, REQUEST: GetFeature, TYPENAME: L_CLASSEMENT_SONORE_RD_L_062}}
+    communes: {url: "https://ogc.geo-ide.developpement-durable.gouv.fr/wxs", params: {map: "/opt/data/stack/mapfiles/1.4/org_38066/c7a646db-fc7b-4edd-b2e2-342a9e862f62.internet.map", SERVICE: WFS, VERSION: 1.0.0, REQUEST: GetFeature, TYPENAME: L_CLASSEMENT_SONORE_VC_L_062}}
+    state: {url: "https://ogc.geo-ide.developpement-durable.gouv.fr/wxs", params: {map: "/opt/data/stack/mapfiles/1.4/org_38066/da048149-53ed-491e-aa3d-0a47e31af16b.internet.map", SERVICE: WFS, VERSION: 1.0.0, REQUEST: GetFeature, TYPENAME: L_CLASSEMENT_SONORE_ARN_L_062}}
+  sql: >-
+    select 'departement-' || id_ddtm62, tmja_act::varchar, ST_Transform(geometry::geometry, 'EPSG:2154', 'EPSG:4326') from ST_Read('{departement}') union all select 'commune-' || id_ddtm62, tmja_act::varchar, ST_Transform(geometry::geometry, 'EPSG:2154', 'EPSG:4326') from ST_Read('{communes}') union all select 'state-' || id_ddtm62, tmja_act::varchar, ST_Transform(geometry::geometry, 'EPSG:2154', 'EPSG:4326') from ST_Read('{state}')

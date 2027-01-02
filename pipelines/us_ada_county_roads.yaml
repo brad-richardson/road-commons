@@ -1,0 +1,67 @@
+# Roads of Ada County, Idaho (Boise), with parts of the counties around it.
+# PostSpeed has no definition, so the basis is unknown. EmergSpeed, a speed for emergency vehicles, is not fetched.
+id: us_ada_county_roads
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    roads:
+      url: https://services2.arcgis.com/dgGjZc6xAH5m5JyP/arcgis/rest/services/Road_Centerline/FeatureServer/19
+      columns: StrtConcat,FuncClass,OneWay,PostSpeed,Private,Unplatted
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/ca3f8f4e93514b11b433ea7f8cc1a82f?f=json", says: ['CC0 (Public Domain)']}
+
+# `one_value` marks the most common limit of a county, or of a road class in a county (20 km or more), when it stands on at least 90% of
+# the km that have a limit: probably filled in, not read from signs. Rows are never dropped for it.
+read: >-
+  with pages as (select unnest(features) f from read_json('{dir}/roads.*.json.gz', maximum_object_size=60000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, StrtConcat VARCHAR, FuncClass VARCHAR, OneWay VARCHAR, PostSpeed DOUBLE, Private VARCHAR, Unplatted VARCHAR))[]'})),
+  roads as (select unnest(f.properties), case when f.geometry::varchar <> 'null' then ST_GeomFromGeoJSON(f.geometry) end as line from pages),
+  used as (select *, null::varchar as county_name, nullif(trim(FuncClass), '') as class,
+  coalesce(ST_Length_Spheroid(line), 0) as m from roads where PostSpeed > 0),
+  shares as (select *, sum(m) over (partition by county_name) as county_m, sum(m) over (partition by county_name, PostSpeed) as county_value_m,
+  sum(m) over (partition by county_name, class) as class_m, sum(m) over (partition by county_name, class, PostSpeed) as class_value_m from used)
+  select *, (county_m >= 20000 and county_value_m >= 0.9 * county_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(StrtConcat), '')
+  # OneWay has F, T and B, and the publisher does not say what they mean; the code is in `extra`.
+  direction: "'unknown'"
+  functional_class_original: class
+  geometry: line
+
+extra:
+  oneway_code: nullif(trim(OneWay), '')
+  private: nullif(trim(Private), '')
+  unplatted: nullif(trim(Unplatted), '')
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: "case when PostSpeed = floor(PostSpeed) then PostSpeed::int::varchar else PostSpeed::varchar end"
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-ID: }
+
+expected:                                 # count of the live service on 2026-12-22
+  speed_limits: {rows: select 38971}
+
+sample:
+  against: the publisher's live service
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services2.arcgis.com/dgGjZc6xAH5m5JyP/arcgis/rest/services/Road_Centerline/FeatureServer/19/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,PostSpeed", outSR: 4326, f: geojson}
+  sql: >-
+    select f.properties.OBJECTID::bigint::varchar, f.properties.PostSpeed::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) f
+    from read_json('{lines}', columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID DOUBLE, PostSpeed DOUBLE))[]'}))

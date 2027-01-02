@@ -1,0 +1,51 @@
+# Cantal, counts on the main roads of the département and the state, both directions together. The file has a value for each year from 2004 to 2015 and says for each if it was counted or estimated:
+# we take the newest year that was counted (2015 at 57 places, 2014 at 32, 2013 at 45), not the estimate of 2015.
+# Eight of the eleven places on the A75 and N122 lie on sections of fr_tmja_rrn (2019) and agree with it.
+id: fr_cantal_comptages_2015
+
+fetch:
+  method: file
+  files:
+    counts.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=a0273e08-67d8-4c01-aecc-89b278d4b905&dataType=dataset"
+
+licence_evidence:                         # the publisher's record on the national portal, with the licence and the number of the file
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/660bf6aff6c536876500c512/", says: ['"lov2"', 'a0273e08-67d8-4c01-aecc-89b278d4b905']}
+
+read: >-
+  select s.*, c.y as count_year, c.v as total, c.e as how, c.pl as heavy from (select * exclude geom, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as place, list_filter([
+  {'y': 2015, 'v': "2015_MJA"::int, 'e': "2015_ESTIM", 'pl': "2015___PL"::varchar::double}, {'y': 2014, 'v': "2014_MJA"::int, 'e': "2014_ESTIM", 'pl': "2014___PL"::varchar::double}, {'y': 2013, 'v': "2013_MJA"::int, 'e': "2013_ESTIM", 'pl': "2013___PL"::varchar::double}],
+  lambda x: x.v > 0 and x.e like 'Comptage%')[1] as c from ST_Read('/vsizip/{dir}/counts.zip/dataset/L_Comptages_Routiers_P_015.shp')) s
+
+columns:
+  source_record_id: INDEX___LI::varchar
+  road_ref: NUMERORD
+  # "Trafic moyen journalier (2 sens cumulés) annuel en véhicules/jour" (the département, from which these counts are, on its count map of 2012, page 1, https://www.cantal.fr/wp-content/uploads/2025/10/comptages-routes-2012.pdf)
+  direction: "'both'"
+  year: count_year
+  geometry: place
+
+tables:
+  traffic:
+    where: total > 0
+    unit: vehicles/day
+    value: total::varchar
+    basis: "'counted'"                    # "Comptage", "Comptage réel" or "Comptage permanent" for that year
+    valid_range: [1, 200000]
+    extra:
+      place: NOM
+      count_method: "case when how = 'Comptage permanent' then 'permanent counter' end"
+      count_words: how                    # the publisher's: "Comptage", "Comptage réel" or "Comptage permanent"
+      heavy_share_pct: nullif(heavy, 0)
+      volume_2015_estimated: "case when \"2015_ESTIM\" = 'Estimation' then nullif(\"2015_MJA\"::int, 0) end"
+
+areas: {FR-15: }
+
+expected:                                 # counted in Python in the publisher's table, without GDAL
+  traffic: {rows: select 134}
+
+sample:
+  against: the same file, read again (the map service has no column with the yearly values)
+  max_offset_m: 0.05
+  sql: >-
+    select INDEX___LI::varchar, (case when "2015_ESTIM" like 'Comptage%' and "2015_MJA"::int > 0 then "2015_MJA" when "2014_ESTIM" like 'Comptage%' and "2014_MJA"::int > 0 then "2014_MJA" else "2013_MJA" end)::int::varchar, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326')
+    from ST_Read('/vsizip/{dir}/counts.zip/dataset/L_Comptages_Routiers_P_015.shp') where INDEX___LI::varchar in ({ids})

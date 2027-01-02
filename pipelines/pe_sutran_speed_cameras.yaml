@@ -1,0 +1,73 @@
+# Peru, the limit in force at the speed cameras on the national highways. The source lists offences from 2021 to June 2026; a row here is a
+# camera position (route, km, direction) with one limit. Offences do not show how fast traffic runs, so the detected speeds are left out.
+id: pe_sutran_speed_cameras
+
+fetch:
+  method: file
+  files:
+    part1.csv: https://www.datosabiertos.gob.pe/sites/default/files/Excesos%20de%20Velocidad%20detectados%20por%20Cinemometros%20a%20Junio%202026%20-%20Parte%201_1.csv
+    part2.csv: https://www.datosabiertos.gob.pe/sites/default/files/Excesos%20de%20Velocidad%20detectados%20por%20Cinemometros%20a%20Junio%202026%20-%20Parte%202_0.csv
+    part3.csv: https://www.datosabiertos.gob.pe/sites/default/files/Excesos%20de%20Velocidad%20detectados%20por%20Cinemometros%20a%20Junio%202026%20-%20Parte%203.csv
+    part4.csv: https://www.datosabiertos.gob.pe/sites/default/files/Excesos%20de%20Velocidad%20detectados%20por%20Cinemometros%20a%20Junio%202026%20-%20Parte%204.csv
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://www.datosabiertos.gob.pe/api/3/action/package_show?id=excesos-de-velocidad-detectados-por-cinem%C3%B3metros", says: ['odc-by']}
+
+# Route, km and direction come out of a text such as "PAN NORTE, PE-1N, KM 74+000, N-S, AUCALLAMA". Rows without one of the three, or without
+# coordinates (degrees, minutes and seconds) inside Peru, are left out. The place is the commonest pair of coordinates of the position.
+read: >-
+  with t as (select strptime("Fecha de Papeleta", '%d/%m/%Y')::date as day, Region as region, upper(trim(Carretera_Referencia)) as ref, "Limite Velocidad"::int as kmh,
+  regexp_extract_all(Latitud, '[0-9.]+') as a, regexp_extract_all(Longitud, '[0-9.]+') as o from read_csv('{dir}/part*.csv', all_varchar=true)),
+  p as (select *, 'PE-' || replace(regexp_extract(ref, 'P[EI][ -]*0?([0-9]+ ?-?[A-Z]*) *[,.;]', 1), ' ', '') as route, regexp_extract(ref, 'KM[O0. ]*([0-9]+) ?\+ ?([0-9]+)', 1) as km,
+  regexp_extract(ref, 'KM[O0. ]*([0-9]+) ?\+ ?([0-9]+)', 2) as m, regexp_extract(ref, '[ ,]((N|S|E|O|NOR|NORTE|SUR|ESTE|OESTE) ?- ?(N|S|E|O|NOR|NORTE|SUR|ESTE|OESTE)) *(,|$)', 2)[1] as way
+  from t where len(a) = 3 and len(o) = 3),
+  g as (select *, km::int + m::int / 1000.0 as chainage, -(a[1]::double + a[2]::double / 60 + a[3]::double / 3600) as lat, -(o[1]::double + o[2]::double / 60 + o[3]::double / 3600) as lon
+  from p where route <> 'PE-' and km <> '' and way <> '')
+  select *, max(chainage) over (partition by code, spot) - min(chainage) over (partition by code, spot) > 2 as doubtful from (
+  select replace(route, '-', '') as code, chainage, way, kmh, count(*) as n, min(day) as first_day, max(day) as last_day, mode(ref order by ref) as text, mode(region order by region) as department, mode([lon, lat] order by [lon, lat]) as spot
+  from g where lat between -18.5 and 0 and lon between -81.5 and -68.5 group by all)
+
+columns:
+  source_record_id: concat_ws(':', code, round(chainage, 3), way, kmh)
+  road_ref: regexp_replace(code, '^PE', 'PE-')
+  road_name: text
+  route_from: chainage
+  route_to: chainage
+  direction: "'one_way'"
+  year: year(last_day)::varchar
+  geometry: ST_Point(spot[1], spot[2])
+
+extra:
+  department: department
+  travels_from: way                       # N, S, E or O (oeste, west): the side the traffic comes from
+  offences: n
+  first_offence: first_day
+  last_offence: last_day
+
+flags:
+  few_offences: n < 10                    # a typing error is possible
+  place_doubtful: doubtful                # the same place is given for positions more than 2 km apart on the route
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: kmh::varchar
+    basis: "'unknown'"                    # "velocidad permitida en ese tramo de carretera": allowed there, by a sign or by the law
+    valid_range: [20, 100]
+
+areas: {PE: }
+
+expected:                                 # counted in the files with Python, by the same rules
+  speed_limits: {rows: select 514}
+
+sample:
+  against: SUTRAN's separate file of 2019 to 2021, the nearest offence at the same limit, for positions already in use in 2021
+  max_offset_m: 250
+  where: "extra->>'first_offence' < '2021-10-01'"
+  requests:
+    old: {url: "https://www.datosabiertos.gob.pe/sites/default/files/Base%20CNM%20Datos%20Abiertos%202019-2021.csv", params: {}}
+  sql: >-
+    select m.id, arg_min(o.kmh, ST_Distance_Sphere(m.geometry, o.spot)), arg_min(o.spot, ST_Distance_Sphere(m.geometry, o.spot)) from mine m
+    join (select distinct LIMITE_VELOCIDAD as kmh, ST_Point(LONGITUD::double, LATITUD::double) as spot from read_csv('{old}', delim=';', all_varchar=true) where try_cast(LATITUD as double) < 0) o
+    on o.kmh = m.original group by m.id

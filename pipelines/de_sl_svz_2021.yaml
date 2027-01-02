@@ -1,0 +1,84 @@
+# Saarland, volumes of the national road traffic count 2021 (SVZ) on federal roads and state roads of both orders, from the state's geoportal. No motorways.
+# The layer does not name its year, so `year` is empty. It is most likely 2021: 145 of the 147 stations that are also in the federal file of that count (de_bast_svz_2021) have the same number of vehicles, and the other two have 0 here.
+# A volume holds for a count section, from kilometre StationA of one section of the road network (VonNKA to NachNKA, network nodes) to kilometre StationE of another (VonNKE to NachNKE). `read` looks for the way between the two along the
+# same road in the layer Strassennetz and cuts its lines there: 591 count sections lie on one section of the network, 151 on two to four. Left out: 14 stations with 0, which the publisher calls estimates or without data, and 15 whose
+# network section is not in the layer or that have no such way.
+# DTV_Karte is the value rounded up, for the map; at 7 stations with 0 it has an estimate, which is not used.
+id: de_sl_svz_2021
+
+fetch:
+  method: file
+  files:
+    stations.json: https://geoportal.saarland.de/spatial-objects/242/collections/Verkehr_WFS:SVZ_Zaehlstellen/items?f=json&limit=1000
+    network.json: https://geoportal.saarland.de/spatial-objects/242/collections/Verkehr_WFS:Strassennetz/items?f=json&limit=2500
+
+licence_evidence:                         # the record of this very layer
+  record.xml: {url: "https://gdk.gdi-de.org/gdi-de/srv/ger/csw?service=CSW&version=2.0.2&request=GetRecordById&elementSetName=full&outputSchema=http://www.isotc211.org/2005/gmd&id=7673af77-9151-8cd4-5ec6-6f1632941399", says: ['SVZ_Zaehlstellen', 'cc-by-4.0 - Namensnennung 4.0 International', 'Es existieren keine Beschränkungen des öffentlichen Zugangs']}
+
+read: >-
+  with recursive net as (select p->>'Anfangsnet' as a, p->>'Endnetzkno' as b, p->>'StrassenNa' as name, ST_LineMerge(ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:4326', 'EPSG:25832')) as line from
+  (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/network.json', columns={features: 'JSON[]'}, maximum_object_size=200000000))) where trim(p->>'Anfangsnet') <> '' and trim(p->>'Endnetzkno') <> ''),
+  st as (select p, p->>'TKZST' as id, p->>'VonNKA' as a1, p->>'NachNKA' as a2, p->>'VonNKE' as e1, p->>'NachNKE' as e2, 1000 * coalesce(try_cast(replace(p->>'StationA', ',', '.') as double), 0) as at0, 1000 * try_cast(replace(p->>'StationE', ',', '.') as double) as at1
+  from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/stations.json', columns={features: 'JSON[]'}, maximum_object_size=200000000)))),
+  way as (select id, net.a, net.b, name, e1, e2, [net.a || '-' || net.b] as w from st join net on net.a = a1 and net.b = a2
+  union all select id, net.a, net.b, net.name, e1, e2, list_append(w, net.a || '-' || net.b) from way join net on net.a = way.b and net.name = way.name where not (way.a = e1 and way.b = e2) and len(w) < 6 and not list_contains(w, net.a || '-' || net.b)),
+  found as (select id, w from way where a = e1 and b = e2 qualify row_number() over (partition by id order by len(w), w::varchar) = 1),
+  steps as (select id, w, unnest(w) as s, unnest(range(1, len(w) + 1)) as i from found),
+  cut as (select steps.id, i, case when i = 1 then least(at0 / ST_Length(line), 1) else 0 end as f0, case when i = len(w) then least(at1 / ST_Length(line), 1) else 1 end as f1, line from steps join net on net.a || '-' || net.b = s join st on st.id = steps.id),
+  drawn as (select id, ST_LineMerge(ST_Collect(list(ST_LineSubstring(line, f0, f1) order by i))) as line, count(*) as sections from cut where f1 > f0 and ST_GeometryType(line)::varchar = 'LINESTRING' group by id)
+  select st.*, drawn.line, sections from st join drawn using (id)
+
+columns:
+  source_record_id: id                    # TKZST, the station's number in the national count
+  road_ref: replace(p->>'Str', ' ', '')
+  route_id: "concat_ws(':', a1, e2)"
+  # Definition of the count program, the national road traffic count (SVZ): "DTV durchschnittliche tägliche Verkehrsstärke aller Tage des Jahres in beiden Fahrtrichtungen [Fz/24 h]"
+  # (BASt, Verkehrstechnik V 326, page 10 of the text, 11 of the file, https://bast.opus.hbz-nrw.de/frontdoor/deliver/index/docId/2352/file/V326.pdf); the same in V 327, page 12 of the file. The state itself does not repeat it.
+  direction: "'both'"
+  functional_class: "case p->>'Str_Art' when 'Bundesstraßen' then 'bundesstrasse' else 'landesstrasse' end"
+  functional_class_original: p->>'Str_Art'
+  year: "null::varchar"                   # not said
+  geometry: ST_Transform(line, 'EPSG:25832', 'EPSG:4326')
+
+extra:
+  from: p->>'Anfang'
+  to: p->>'Ende'
+  count_method: nullif(p->>'Zählart', '')     # as in de_bast_svz_2021: DZ all-year counter, TM some weeks, MZ by hand, FZ an older count; TM17 is a count of 2017
+  count_year: "case when regexp_matches(p->>'Zählart', '^TMt?[12][0-9]$') then 2000 + right(p->>'Zählart', 2)::int end"      # only where the method names it; the others are most likely of 2021
+  through_town: p->>'FSOD' = 'OD'
+  remark: nullif(p->>'Hinweis', '')
+  network_sections: sections              # how many sections of the network the line was put together from
+
+tables:
+  traffic:
+    where: (p->>'DTV')::int > 0
+    unit: vehicles/day
+    value: p->>'DTV'
+    # methods with a year before 2021, and FZ: an older count brought forward by the publisher, as in the federal file
+    basis: "case when regexp_matches(p->>'Zählart', '(1[0-9]|20)$') or p->>'Zählart' like 'FZ%' or p->>'Hinweis' like 'Schätzwert' then 'estimated' when nullif(p->>'Zählart', '') is null then 'unknown' else 'counted' end"
+    valid_range: [1, 500000]
+    flags:
+      year_missing: "true"
+      estimate_from_count: "regexp_matches(p->>'Zählart', '(1[0-9]|20)$') or p->>'Zählart' like 'FZ%'"
+      affected_by_construction: "p->>'Hinweis' like 'Baustelle%'"
+    extra:
+      aadt_heavy: "nullif((p->>'DTVSV')::int, 0)"
+      aadt_tuesday_to_thursday: "nullif((p->>'DTVDiMiDo')::int, 0)"
+
+areas: {DE-SL: }
+
+expected:                                 # stations with a volume, less the 15 without a way, counted in Python
+  traffic: {rows: select 743 - 15}
+
+sample:                                   # of the count sections on one section of the network. The publisher's points of the stations lie 3.5 m from the lines in the median, 99% within 31 m
+  against: the live service, stations and network asked for again, cut with a simpler query
+  where: "extra->>'network_sections' = '1'"
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://geoportal.saarland.de/spatial-objects/242/collections/Verkehr_WFS:SVZ_Zaehlstellen/items", params: {f: json, limit: 1000}}
+    net: {url: "https://geoportal.saarland.de/spatial-objects/242/collections/Verkehr_WFS:Strassennetz/items", params: {f: json, limit: 2500}}
+  sql: >-
+    select p->>'TKZST', p->>'DTV', ST_Transform(ST_LineSubstring(line, least(1000 * coalesce(try_cast(replace(p->>'StationA', ',', '.') as double), 0) / ST_Length(line), 1), least(1000 * replace(p->>'StationE', ',', '.')::double / ST_Length(line), 1)), 'EPSG:25832', 'EPSG:4326')
+    from (select f->'properties' as p from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+    join (select f->'properties'->>'Abs' as section, ST_LineMerge(ST_Transform(ST_GeomFromGeoJSON(f->'geometry'), 'EPSG:4326', 'EPSG:25832')) as line from (select unnest(features) as f from read_json('{net}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+    on section = (p->>'VonNKA') || ' ' || (p->>'NachNKA') where p->>'VonNKA' = p->>'VonNKE' and p->>'NachNKA' = p->>'NachNKE'

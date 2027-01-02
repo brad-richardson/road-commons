@@ -1,0 +1,87 @@
+# Nova Scotia, the traffic census of the provincial highways: the newest count of each section, drawn on the section's line. Two tables,
+# joined on the section number, which the lines write with a four-digit highway (0004160 for 4160).
+id: ca_ns_traffic_volumes
+
+fetch:
+  method: file
+  files:
+    counts.csv: https://data.novascotia.ca/resource/8524-ec3n.csv?$order=:id&$limit=200000
+    sections.geojson: https://data.novascotia.ca/resource/vg5n-eehf.geojson?$order=:id&$limit=200000
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  counts.json: {url: "https://data.novascotia.ca/api/views/8524-ec3n.json", says: ['Nova Scotia Open Government Licence']}
+  sections.json: {url: "https://data.novascotia.ca/api/views/vg5n-eehf.json", says: ['Nova Scotia Open Government Licence']}
+  licence.html: {url: "https://novascotia.ca/opendata/licence.asp"}
+
+# In the newest year of a section: the total of both directions if there is one, otherwise the newest count of each direction. A divided road has
+# a line per direction (dir EB, WB, NB, SB); a count of one direction goes on its line, a total on both.
+read: >-
+  with v as (select lpad(section_id, 7, '0') as id, date::date as day, aadt::double as aadt, direction as way, * exclude (section_id, date, aadt, direction)
+  from read_csv('{dir}/counts.csv', all_varchar=true) where try_cast(aadt as double) > 0),
+  y as (select * from v qualify year(day) = max(year(day)) over (partition by id)),
+  t as (select * from y qualify way is null or not bool_or(way is null) over (partition by id)),
+  c as (select * from t qualify row_number() over (partition by id, way order by day desc, type = 'VC' desc, description, aadt) = 1),
+  l as (select p->>'section_id' as id, nullif(p->>'dir', '') as dir, p->>'anum' as anum, p->>'sect_desc' as sect, (p->>'shape_leng')::double as m, line,
+  count(*) over (partition by p->>'section_id') as lines, row_number() over (partition by p->>'section_id', p->>'dir' order by (p->>'shape_leng')::double desc, ST_AsText(line)) as part
+  from (select f->'properties' as p, ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) as line
+  from (select unnest(features) as f from read_json('{dir}/sections.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=100000000)))),
+  s as (select lpad(section_id, 7, '0') as id, date::date as day, direction as way, description as site, _85pct::double as kmh from read_csv('{dir}/counts.csv', all_varchar=true) where _85pct is not null),
+  r as (select c.*, l.* exclude (id) from c join l using (id) where c.way is null or l.dir is null or left(l.dir, 1) = c.way),
+  h as (select r.id, r.way, r.dir, r.part, list({day: s.day, kmh: s.kmh, bound: s.way, site: s.site} order by s.day, s.way, s.site, s.kmh) as speeds
+  from r join s on s.id = r.id and (s.way is null or s.way = coalesce(r.way, left(r.dir, 1), s.way)) group by all)
+  select r.*, h.speeds from r left join h on h.id = r.id and h.part = r.part and h.way is not distinct from r.way and h.dir is not distinct from r.dir
+
+columns:
+  source_record_id: concat_ws(':', id, dir, part, way)
+  county: county
+  road_ref: highway
+  route_id: id
+  # "DIR - The direction vehicles are traveling (if the direction is not stated, the count is a two-way volume)" (https://novascotia.ca/Tran/publications/Primary_Roads_-_Traffic_Volume_Data.pdf, page 3)
+  direction: "if(way is null, 'both', 'one_way')"
+  length_source_m: m
+  year: year(day)::varchar
+  geometry: line
+
+extra:
+  section: sect
+  site: description
+  bound: way
+  both_carriageways: case when way is null and dir is not null then true end    # the line of one side, with the total of both
+  count_type: type
+  heavy_vehicles_pct: try_cast(ptrucks as double)
+  speed_85th_percentile: try_cast(_85pct as int)                 # km/h by its size, the unit is not stated; of the count in this row
+  # Every count of the section with a speed, since 2005: day, km/h, bound (empty: both directions) and place. A count of both directions
+  # stands on the row of each direction.
+  speeds_85th_percentile: speeds
+
+tables:
+  traffic:
+    where: line is not null
+    unit: vehicles/day
+    value: aadt::int::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    columns: {measured_date: day}
+
+areas: {CA-NS: }
+
+expected:                                 # counted from the two files with Python, outside this pipeline
+  traffic: {rows: select 1136}
+
+sample:
+  against: the portal's JSON rows of the same section and day
+  max_offset_m: 0.05
+  requests:
+    counts:
+      key: ltrim(route_id, '0')
+      url: https://data.novascotia.ca/resource/8524-ec3n.json
+      params: {$where: "section_id in ({ids})", $limit: 5000}
+    lines:
+      key: "'''' || route_id || ''''"
+      url: https://data.novascotia.ca/resource/vg5n-eehf.csv
+      params: {$where: "section_id in ({ids})", $limit: 5000}
+  sql: >-
+    select concat_ws(':', l.section_id, l.dir, l.part, c.way), c.v, ST_GeomFromText(l.the_geom)
+    from (select lpad(section_id, 7, '0') as id, direction as way, arg_max(aadt::double::int::varchar, date) as v
+    from read_json('{counts}', columns={section_id: 'VARCHAR', direction: 'VARCHAR', aadt: 'VARCHAR', date: 'VARCHAR'}) where aadt::double > 0 group by all) c
+    join (select *, row_number() over (partition by section_id, dir order by shape_leng::double desc) as part from read_csv('{lines}', all_varchar=true)) l on l.section_id = c.id

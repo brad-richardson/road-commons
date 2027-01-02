@@ -1,0 +1,78 @@
+# NOT IN THE RELEASES (the owner, 2026-12-24, DECISIONS.md): the regulator gives vehicles by month; the sum of the year divided by its days is a mean of ours. The table's own dictionary names no mean, and no other of the publisher's is known to us.
+# The config stays, so that the raw counts can be collected.
+# Peru, vehicles at the toll plazas of the roads under concession, in the last whole year of the table, 2025: 53 plazas, a point each.
+#
+# The regulator OSITRAN has a row per month, plaza, way of paying and number of axles, and CANTIDAD is "Número total de vehículos contabilizados" (its dictionary): vehicles, not axles. The value here is the sum of all rows of the plaza in 2025, with
+# the exempt (EXONERADOS) and those who did not pay (EVADIDOS), divided by the days of the months that have rows; that is all 12 but at Santa (10, extra.months). The dictionary names a column for the direction, which the file lacks.
+#
+# At 7 plazas (Bayóvar, Mórrope, Chilca, Ica, Jahuay, Ciudad de Dios, Menocucho) every number of vehicles of 2025 is even, at the other 46 about half of them are. So there the vehicles of one direction were probably counted and doubled, and the sum
+# would stand for both directions: at Camaná, El Fiscal, Montalvo and Tomasiri the numbers were even until 2019 and are not since 2021, with no jump between. The regulator says neither, so the direction is unknown, all 53 are `counted`, its own word (contabilizados), and those 7 have extra.every_number_even.
+#
+# The positions are those of the transport ministry (Provías Nacional), "Unidades de Peaje de la Red Vial Nacional 2024 – 2025", newest state; six plazas have another name there (`names`).
+id: pe_ositran_toll_traffic
+
+fetch:
+  method: file
+  files:
+    tolls.csv: https://www.datosabiertos.gob.pe/sites/default/files/202609-PDE-REP-00201.csv
+    plazas.geojson: https://www.datosabiertos.gob.pe/sites/default/files/unidades_peaje_2024-2025.geojson
+
+licence_evidence:                         # pages the licence was read on, and what each has to say: of the counts, and of the plazas' positions, whose license stands in the metadata beside them
+  dataset.html: {url: "https://www.datosabiertos.gob.pe/dataset/tr%C3%A1fico-vehicular-carreteras-organismo-supervisor-de-la-inversi%C3%B3n-en-infraestructura-de", says: ['opendefinition.org/licenses/odc-by', 'Open Data Commons Attribution License', 'OSITRAN']}
+  plazas.html: {url: "https://www.datosabiertos.gob.pe/dataset/unidades-de-peaje-de-la-red-vial-nacional-2024-%E2%80%93-2025-ministerio-de-transportes-y", says: ['Metadatos_peajes_2024-2025.pdf', 'unidades_peaje_2024-2025.geojson']}
+  plazas_metadata.pdf: {url: "https://www.datosabiertos.gob.pe/sites/default/files/Metadatos_peajes_2024-2025.pdf", sha256: e4764e9e2db21fdb6093656960f62822b2522cb3fd94ef850e5ab6fdd7830a41}
+
+read: >-
+  with rows_2025 as (select SIGLAS, CONCESION as concession, PEAJE, MES::int as month, CANTIDAD::int as n, TIPO_VEHICULO as kind, CLASE_VEHICULO as class
+    from read_csv('{dir}/tolls.csv', delim=';', header=true, all_varchar=true) where ANIO = '2025'),
+  months as (select SIGLAS, PEAJE, count(*) as months, sum(day(last_day(make_date(2025, month, 1)))) as days from (select distinct SIGLAS, PEAJE, month from rows_2025) group by all),
+  plazas as (select SIGLAS, min(concession) as concession, PEAJE, sum(n) as vehicles, sum(n) filter (kind = 'PESADO') as heavy, sum(n) filter (kind = 'LIGERO') as light, bool_and(n % 2 = 0) as doubled from rows_2025 group by all),
+  places as (select f->'properties' as p, ST_GeomFromGeoJSON(f->'geometry') as place from (select unnest(features) as f from read_json('{dir}/plazas.geojson', columns={features: 'JSON[]'}, format='unstructured'))
+    qualify row_number() over (partition by f->'properties'->>'NOMBRE' order by f->'properties'->>'FECCORTE' desc) = 1),
+  names as (from (values ('Utcubamba', 'Uctubamba'), ('Marcona', 'San Juan de Marcona'), ('KM402', '402+760 (ex Vesique)'), ('Paraíso', 'El Paraiso'), ('Serpentín', 'Serpentín de Pasamayo'), ('Variante', 'Variante de Pasamayo')) t(ours, theirs))
+  select plazas.*, months.months, months.days, p, place from plazas join months using (SIGLAS, PEAJE) left join names on ours = PEAJE
+  left join places on strip_accents(lower(trim(p->>'NOMBRE'))) = strip_accents(lower(trim(coalesce(theirs, PEAJE))))
+
+columns:
+  source_record_id: concat_ws(':', SIGLAS, PEAJE)
+  road_ref: p->>'CODRUTA'
+  route_id: p->>'CODRUTA'
+  route_from: &km "(p->>'INICIO')::double"
+  route_to: *km
+  direction: "'unknown'"
+  functional_class: "'national'"
+  county: p->>'DEPARTAMEN'
+  year: "'2025'"
+  geometry: place
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: round(vehicles / days, 1)::varchar
+    basis: "'counted'"
+    valid_range: [1, 100000]
+    extra:
+      place: PEAJE
+      concession: trim(regexp_replace(concession, '\s+', ' ', 'g'))
+      vehicles_in_the_year: vehicles::int
+      heavy_vehicles_pct: round(100 * heavy / (heavy + light), 1)         # of those with a kind; the exempt and those who did not pay have none
+      months: months::int
+      every_number_even: if(doubled, true, null)
+
+areas: {PE: }
+
+expected:                                 # counted in Python in the publisher's file
+  traffic: {rows: select 53}
+
+sample:
+  against: both files cut as text, the plaza's point by its name in the ministry's file
+  max_offset_m: 0.05
+  sql: >-
+    with l as (select string_split(replace(rtrim(l, chr(13)), '"', ''), ';') as c from read_csv('{dir}/tolls.csv', skip=1, header=false, auto_detect=false, delim='\x01', quote='', escape='', columns={'l': 'VARCHAR'})),
+    m as (select c[5] || ':' || c[6] as id, c[2]::int as month, sum(c[-1]::int) as n from l where c[1] = '2025' group by 1, 2),
+    v as (select id, round(sum(n) / sum(case when month = 2 then 28 when month in (4, 6, 9, 11) then 30 else 31 end), 1)::varchar as value from m where id in ({ids}) group by 1),
+    g as (select unnest(regexp_extract_all(content, '"NOMBRE": "[^"]*".*?"coordinates": \[ *-?[0-9.]+, *-?[0-9.]+')) as t from read_text('{dir}/plazas.geojson')),
+    p as (select strip_accents(lower(regexp_extract(t, '"NOMBRE": "([^"]*)"', 1))) as name, regexp_extract(t, 'coordinates": \[ *(-?[0-9.]+), *(-?[0-9.]+)', ['x', 'y']) as xy from g)
+    select id, value, any_value(ST_Point(xy.x::double, xy.y::double) order by xy.x) from v join p on name = strip_accents(lower(case split_part(id, ':', 2) when 'Utcubamba' then 'Uctubamba' when 'Marcona' then 'San Juan de Marcona' when 'KM402' then '402+760 (ex Vesique)'
+    when 'Paraíso' then 'El Paraiso' when 'Serpentín' then 'Serpentín de Pasamayo' when 'Variante' then 'Variante de Pasamayo' else split_part(id, ':', 2) end)) group by id, value

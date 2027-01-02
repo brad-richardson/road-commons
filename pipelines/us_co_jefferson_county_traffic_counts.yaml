@@ -1,0 +1,91 @@
+# Jefferson County, Colorado: the counts the county made on its roads, from ten yearly layers. One row per place: the newest count.
+id: us_co_jefferson_county_traffic_counts
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    y2012: {url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2012_Static/FeatureServer/31", columns: "*"}
+    y2013: {url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2013_Static/FeatureServer/30", columns: "*"}
+    y2014: {url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2014_Static/FeatureServer/29", columns: "*"}
+    y2015: {url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2015_Static/FeatureServer/28", columns: "*"}
+    y2017: {url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2017_Static/FeatureServer/27", columns: "*"}
+    y2018: {url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2018_Static/FeatureServer/26", columns: "*"}
+    y2019: {url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2019_Static/FeatureServer/39", columns: "*"}
+    y2021: {url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2021_Static/FeatureServer/40", columns: "*"}
+    y2022: {url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2022_Static/FeatureServer/57", columns: "*"}
+    y2023: {url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2023_Static/FeatureServer/58", columns: "*"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  y2012.json: {url: "https://www.arcgis.com/sharing/rest/content/items/86b7a142c9a542acaeb141552a8386ce?f=json", says: ['creativecommons.org/licenses/by/4.0', 'collected on streets within Jefferson County']}
+  y2013.json: {url: "https://www.arcgis.com/sharing/rest/content/items/5cfa592cb7a047d1b3a155c628b0581b?f=json", says: ['creativecommons.org/licenses/by/4.0', 'collected on streets within Jefferson County']}
+  y2014.json: {url: "https://www.arcgis.com/sharing/rest/content/items/822195825c4240f19167298bf01b63aa?f=json", says: ['creativecommons.org/licenses/by/4.0', 'collected on streets within Jefferson County']}
+  y2015.json: {url: "https://www.arcgis.com/sharing/rest/content/items/d97244441a114cef816e5e74e072ad3b?f=json", says: ['creativecommons.org/licenses/by/4.0', 'collected on streets within Jefferson County']}
+  y2017.json: {url: "https://www.arcgis.com/sharing/rest/content/items/6ba93d6df1e842b9a855831e92af4c01?f=json", says: ['creativecommons.org/licenses/by/4.0', 'collected on streets within Jefferson County']}
+  y2018.json: {url: "https://www.arcgis.com/sharing/rest/content/items/e3fac51f08c3484db2ac5f4821124c68?f=json", says: ['creativecommons.org/licenses/by/4.0', 'collected on streets within Jefferson County']}
+  y2019.json: {url: "https://www.arcgis.com/sharing/rest/content/items/39b65871ad064c5e974032a9d63bb827?f=json", says: ['creativecommons.org/licenses/by/4.0', 'collected on streets within Jefferson County']}
+  y2021.json: {url: "https://www.arcgis.com/sharing/rest/content/items/b32c223da2864e43a9a92b08d9ed7529?f=json", says: ['creativecommons.org/licenses/by/4.0', 'collected on streets within Jefferson County']}
+  y2022.json: {url: "https://www.arcgis.com/sharing/rest/content/items/b2cc4c8448dc4d76b41d8b7087ebf447?f=json", says: ['creativecommons.org/licenses/by/4.0', 'collected on streets within Jefferson County']}
+  y2023.json: {url: "https://www.arcgis.com/sharing/rest/content/items/60e9a0490fff4c07a83aa821ec86c73c?f=json", says: ['creativecommons.org/licenses/by/4.0', 'collected on streets within Jefferson County']}
+
+# Rows whose name, notes or type say that the number is the total of several days, a weekend, motorcycles only, a turning lane or a turning
+# movement count are left out (2021 marks these in a field of its own, tmc = YES: the total of a whole intersection): "32ND AVE_7 DAYS" has 44,169 for the week. "WB ONLY" and "approach only" are one direction.
+# A place is a pair of coordinates rounded to 4 decimals (about 10 m): the yearly layers do not put a point at exactly the same spot.
+read: >-
+  with s as (select regexp_extract(filename, 'y(20[0-9][0-9])', 1) as layer, unnest(features) as f from read_json('{dir}/y20*.json.gz', filename=true, columns={features: 'JSON[]'}, maximum_object_size=100000000)),
+  v as (select layer, f->'properties' as p, ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) as point, coalesce(f->'properties'->>'adt_tot', f->'properties'->>'count')::double::int as adt,
+  case when (f->'properties'->>'count_date')::bigint > 0 then epoch_ms((f->'properties'->>'count_date')::bigint)::date end as day,
+  (f->'properties'->>(if(layer in ('2019', '2021'), 'objectid_1', 'objectid')))::int as oid, upper(concat_ws(' ', f->'properties'->>'rd_name', f->'properties'->>'notes')) as words from s where f->>'geometry' is not null),
+  w as (select *, coalesce(year(day), layer::int) as yr, round(ST_X(point), 4) as x, round(ST_Y(point), 4) as y from v where adt > 0 and not regexp_matches(words, 'DAYS|\\bWEEK\\b|WKEND|WEEKEND|WED TO SUN|MOTORCYCLE|[NSEW]BRT|RT ONLY') and coalesce(p->>'type', '') not in ('WEEK', 'TMC') and coalesce(upper(trim(p->>'tmc')), '') <> 'YES')
+  select *, count(*) over (partition by x, y) as counts from w qualify row_number() over (partition by x, y order by yr desc, day desc nulls last, layer desc, oid desc) = 1
+
+columns:
+  source_record_id: layer || ':' || oid
+  road_name: regexp_replace(coalesce(p->>'rd_name', p->>'street_name'), '_.*$', '')
+  direction: case when contains(words, 'ONLY') then 'one_way' when greatest((p->>'eb_tot')::int, (p->>'nb_tot')::int) > 0 and greatest((p->>'wb_tot')::int, (p->>'sb_tot')::int) > 0 then 'both' else 'unknown' end
+  year: yr::varchar
+  geometry: point
+
+extra:
+  site: trim(concat_ws(' ', nullif(trim(p->>'location'), ''), coalesce(p->>'intersection', p->>'intersecti')))
+  equipment: nullif(trim(p->>'equipment'), '')
+  speed_85th_percentile_mph: nullif((p->>'speed_85th')::double, 0)
+  counts_at_this_place: counts
+
+flags:
+  short_count_not_annual_average: "true"  # a count of one or some days; no factor is mentioned
+  one_direction_counted: contains(words, 'ONLY')
+  measured_over_5_years_old: yr < 2021
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: adt::varchar
+    basis: "'counted'"                    # "as collected on streets within Jefferson County", by video, tube or radar
+    valid_range: [1, 200000]
+    columns: {measured_date: day}
+
+areas: {US-CO: }
+
+expected:                                 # counted from the service's JSON with Python, outside this pipeline
+  traffic: {rows: select 1076}
+
+sample:
+  against: the live services, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    y2012: {key: "split_part(source_record_id, ':', 2)", url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2012_Static/FeatureServer/31/query", params: {where: "objectid in ({ids})", outFields: "*", outSR: 3857, f: geojson}}
+    y2013: {key: "split_part(source_record_id, ':', 2)", url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2013_Static/FeatureServer/30/query", params: {where: "objectid in ({ids})", outFields: "*", outSR: 3857, f: geojson}}
+    y2014: {key: "split_part(source_record_id, ':', 2)", url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2014_Static/FeatureServer/29/query", params: {where: "objectid in ({ids})", outFields: "*", outSR: 3857, f: geojson}}
+    y2015: {key: "split_part(source_record_id, ':', 2)", url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2015_Static/FeatureServer/28/query", params: {where: "objectid in ({ids})", outFields: "*", outSR: 3857, f: geojson}}
+    y2017: {key: "split_part(source_record_id, ':', 2)", url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2017_Static/FeatureServer/27/query", params: {where: "objectid in ({ids})", outFields: "*", outSR: 3857, f: geojson}}
+    y2018: {key: "split_part(source_record_id, ':', 2)", url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2018_Static/FeatureServer/26/query", params: {where: "objectid in ({ids})", outFields: "*", outSR: 3857, f: geojson}}
+    y2019: {key: "split_part(source_record_id, ':', 2)", url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2019_Static/FeatureServer/39/query", params: {where: "objectid_1 in ({ids})", outFields: "*", outSR: 3857, f: geojson}}
+    y2021: {key: "split_part(source_record_id, ':', 2)", url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2021_Static/FeatureServer/40/query", params: {where: "objectid_1 in ({ids})", outFields: "*", outSR: 3857, f: geojson}}
+    y2022: {key: "split_part(source_record_id, ':', 2)", url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2022_Static/FeatureServer/57/query", params: {where: "objectid in ({ids})", outFields: "*", outSR: 3857, f: geojson}}
+    y2023: {key: "split_part(source_record_id, ':', 2)", url: "https://gisportal.jeffco.us/server/rest/services/Hosted/Traffic_Count_2023_Static/FeatureServer/58/query", params: {where: "objectid in ({ids})", outFields: "*", outSR: 3857, f: geojson}}
+  sql: >-
+    with r as (select '2012' as layer, unnest(features) as f from read_json('{y2012}', columns={features: 'JSON[]'}) union all select '2013' as layer, unnest(features) as f from read_json('{y2013}', columns={features: 'JSON[]'}) union all select '2014' as layer, unnest(features) as f from read_json('{y2014}', columns={features: 'JSON[]'}) union all select '2015' as layer, unnest(features) as f from read_json('{y2015}', columns={features: 'JSON[]'}) union all select '2017' as layer, unnest(features) as f from read_json('{y2017}', columns={features: 'JSON[]'}) union all select '2018' as layer, unnest(features) as f from read_json('{y2018}', columns={features: 'JSON[]'}) union all select '2019' as layer, unnest(features) as f from read_json('{y2019}', columns={features: 'JSON[]'}) union all select '2021' as layer, unnest(features) as f from read_json('{y2021}', columns={features: 'JSON[]'}) union all select '2022' as layer, unnest(features) as f from read_json('{y2022}', columns={features: 'JSON[]'}) union all select '2023' as layer, unnest(features) as f from read_json('{y2023}', columns={features: 'JSON[]'}))
+    select source_record_id, coalesce(f->'properties'->>'adt_tot', f->'properties'->>'count')::double::int::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from r join mine on source_record_id = layer || ':' || (f->'properties'->>(if(layer in ('2019', '2021'), 'objectid_1', 'objectid')))

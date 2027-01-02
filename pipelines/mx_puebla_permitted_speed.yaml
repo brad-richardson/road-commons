@@ -1,0 +1,50 @@
+# Puebla city, Mexico, main roads with the permitted speed. The city marks the file as historical: issued January 2021, the date of the values is
+# not given. 127 lines (289 km) have no speed and are left out.
+id: mx_puebla_permitted_speed
+
+fetch:
+  method: file
+  files:
+    limits.geojson: https://datos.pueblacapital.gob.mx/sites/default/files/legacy/2f1607ff-bf83-4ade-98d3-d0ebc2b49ce4/Velocidad_Permitida_1.geojson
+    limits.csv: https://datos.pueblacapital.gob.mx/sites/default/files/legacy/90ef9e21-aef2-4dc7-bcde-183fd91891cd/Velocidad%20Permitida.csv   # another edition, for comparison
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.json: {url: "https://datos.pueblacapital.gob.mx/api/1/legacy-page/licencias-de-datos", says: ['Explotar comercialmente el conjunto de datos']}   # the text the page /licencias-de-datos loads
+  record.json: {url: "https://datos.pueblacapital.gob.mx/api/1/metastore/schemas/dataset/items/6f8b58e3-dda8-40ed-889b-524360f1bd79", says: ['Libre Uso']}
+
+# `one_value` marks a limit that stands on at least 90% of the km of a road type of 20 km or more: probably filled in, not read from signs.
+read: >-
+  with roads as (select unnest(f.properties), ST_GeomFromGeoJSON(f.geometry) as line
+  from (select unnest(features) f from read_json('{dir}/limits.geojson', format='unstructured', maximum_object_size=100000000,
+  columns={features: 'STRUCT(geometry JSON, properties STRUCT(OBJECTID BIGINT, TIPO_VIAL VARCHAR, NOMBRE VARCHAR, VELOCIDAD VARCHAR))[]'}))),
+  used as (select *, nullif(trim(TIPO_VIAL), '') as class, ST_Length_Spheroid(line) as m from roads where VELOCIDAD is not null),
+  shares as (select *, sum(m) over (partition by class) as class_m, sum(m) over (partition by class, VELOCIDAD) as class_value_m from used)
+  select *, class_m >= 20000 and class_value_m >= 0.9 * class_m as one_value from shares
+
+columns:
+  source_record_id: OBJECTID::varchar
+  road_name: nullif(trim(NOMBRE), '')
+  functional_class_original: class
+  year: "null"                            # the publisher names none: the record was issued in January 2021; the date of the values is not given
+  geometry: line
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: VELOCIDAD
+    basis: "'unknown'"                    # "Velocidad máxima permitida", without saying whether it was read from signs
+    valid_range: [10, 110]
+
+areas: {MX-PUE: }
+
+expected:                                 # counted in the file with Python: 4,979 lines less 127 without a speed
+  speed_limits: {rows: select 4852}
+
+sample:
+  against: the publisher's file, read again as a map layer with GDAL (the CSV has no lines and other numbers)
+  max_offset_m: 0.05
+  sql: select OBJECTID::varchar, VELOCIDAD, geom from ST_Read('{dir}/limits.geojson') where VELOCIDAD is not null

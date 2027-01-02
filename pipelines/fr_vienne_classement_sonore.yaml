@@ -1,0 +1,49 @@
+# France, Vienne: volumes of 2010 from the state's list of noisy roads (classement sonore): roads above about 4,150 vehicles a day, with streets of Poitiers.
+# tmja2010 is the volume; tmja2030 is a forecast and is left out. A divided road is one row with a line for each carriageway and one volume, so the drawn km are a third longer than the roads: 884 km drawn, 653 km of road.
+# Not said of which directions a volume is (`sens` is empty on 470 of 475 rows and not explained), so `direction` is `unknown`; they are 0.92 times the counts for both directions of 2019 in fr_tmja_rrn. The speeds are those of the noise calculation, not limits.
+id: fr_vienne_classement_sonore
+
+fetch:
+  method: file
+  files:
+    roads.zip: "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=af380f57-1fc1-4cd4-9e85-92fdb33fe94a&dataType=dataset"
+
+licence_evidence:                         # the publisher's record on the national portal, with the licence and the address of the file
+  record.json: {url: "https://www.data.gouv.fr/api/1/datasets/6737843b8695f1fa14c25398/", says: ['"lov2"', 'af380f57-1fc1-4cd4-9e85-92fdb33fe94a']}
+
+read: >-
+  select *, ST_Transform(geom::geometry, 'EPSG:2154', 'EPSG:4326') as line, coalesce(numero like 'BA%', false) as slip_road from ST_Read('/vsizip/{dir}/roads.zip/dataset/N_CLASSEMENT_SONORE_ROUTE_L_086.shp')
+
+columns:
+  source_record_id: "idmap"
+  road_name: "nom_rue"
+  road_ref: "coalesce(nullif(regexp_replace(regexp_extract(numero, '^R?([ADMN]0*[0-9]+[A-Z]*[0-9]*)( |$)', 1), '^([ADMN])0+', '\\1'), ''), case when slip_road then substr(numero, 2) end)"
+  direction: "'unknown'"
+  # No road_type: that a number with BA in front (at most 14 rows) is a slip road is our reading of the letters, not the publisher's word.
+  year: "'2010'"
+  geometry: line
+
+tables:
+  traffic:
+    where: "tmja2010 > 0"
+    unit: vehicles/day
+    value: "(tmja2010)::varchar"
+    basis: "'unknown'"  # "celles fournies par les gestionnaires de voies": given by the road managers, not said how
+    valid_range: [1, 300000]
+    extra:
+      manager: "gestionnai"
+      direction_code: "sens"            # D or M on five rows
+      heavy_share_pct: "nullif(round(pourcen_pl, 2), 0)"
+
+areas: {FR-86: }
+
+expected:                                 # rows of the table, counted without GDAL
+  traffic: {rows: select 475}
+
+sample:
+  against: the same layer from the publisher's map service, a second copy
+  max_offset_m: 1
+  requests:
+    live: {url: "https://ogc.geo-ide.developpement-durable.gouv.fr/wxs", params: {map: "/opt/data/stack/mapfiles/1.4/org_38112/af380f57-1fc1-4cd4-9e85-92fdb33fe94a.internet.map", SERVICE: WFS, VERSION: 1.0.0, REQUEST: GetFeature, TYPENAME: N_CLASSEMENT_SONORE_ROUTE_L_086, PROPERTYNAME: "idmap,tmja2010,geometry"}}
+  sql: >-
+    select idmap::int::varchar, tmja2010::int::varchar, ST_Transform(geometry::geometry, 'EPSG:2154', 'EPSG:4326') from ST_Read('{live}')

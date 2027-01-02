@@ -1,0 +1,61 @@
+# Sweden, number of lanes of the state roads, as the national road database had it on 23 December 2026. Fields and rules: Trafikverket, "Dataproduktspecifikation – Antal körfält2" 7.0, 2026-06-04.
+# A person downloads the file, because Lastkajen needs an account: an own order at lastkajen.trafikverket.se/orderdata/vag, all of Sweden, homogenized network, File Geodatabase, EPSG:3006, with the three attributes
+# "Trafik/ÅDT samtliga fordon", "Trafik/Mätårsperiod" and "Antal körfält2/Körfältsantal". Lastkajen made it twice on 2026-12-23 (..._90428.zip and ..._90429.zip): the same 5,176,308 rows but one, which has no value in either; this is the first.
+# se_trafikverket_adt was read from the same file until 2026-12-24; it has an order of its own now.
+id: se_trafikverket_korfalt
+
+fetch:
+  method: file
+  by_hand: https://lastkajen.trafikverket.se/orderdata/vag
+  files:
+    lanes_and_aadt.zip: "file://$RST_DATA/raw/se_trafikverket_adt/by_hand/Sweden_lanes_and_AADT_Filegeodb_90428.zip"
+
+# In the zip itself, Licensinformation.txt: "Genom att öppna och använda datat som levereras med denna fil godkänner ni avtalet i helhet som finns på: https://creativecommons.org/publicdomain/zero/1.0/deed.sv"
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  specification.pdf: {url: "https://bransch.trafikverket.se/TrvSeFiler/Dataproduktspecifikationer/V%C3%A4gdataprodukter/DPS_A-B/1005Antal%20k%C3%B6rf%C3%A4lt2.pdf", sha256: 240566d17c33f1c7b6824673d3894ebe2792175753623776f5e825882b574bf9}     # "Användningsrestriktioner Creative commons CC0 1.0 Universiell"
+  cc0.html: {url: "https://creativecommons.org/publicdomain/zero/1.0/deed.sv", says: ['CC0 1.0']}
+
+unpack: [lanes_and_aadt.zip, ../../se_nvdb_hastighetsgrans/SE/hastighetsgrans.zip]      # 2.4 GB
+
+# The network is cut wherever one of the three values changes, so a piece has one of each. The order has no direction of travel; the speed limits of the same database do (every road open to cars has one): a piece whose limits all go one way is
+# most likely one carriageway of a divided road or a one-way road. That is our conclusion from another layer, so `direction` is `unknown` and there are no lanes by direction; it is used for the flag `lanes_suspected_default` alone.
+read: >-
+  with pieces as (select OBJECTID, ROUTE_ID, FROM_MEASURE, TO_MEASURE, SHAPE_Length, Korfa_524, Matar_121, ADT_f_117, ST_Transform((ST_Dump(ST_Force2D(SHAPE)))[1].geom, 'EPSG:3006', 'EPSG:4326') as line
+  from ST_Read('{unpacked}/Sweden_lanes_and_AADT.gdb') where Korfa_524 is not null),
+  ways as (select OBJECTID, case when bool_and(l.DIRECTION = 'Med') then 'forward' when bool_and(l.DIRECTION = 'Mot') then 'backward' else 'both' end as way
+  from pieces p join (select ELEMENT_ID, START_MEASURE, END_MEASURE, DIRECTION from ST_Read('{unpacked}/Sverige_Hastighetsgräns_65291.gpkg')) l on l.ELEMENT_ID = ROUTE_ID and (FROM_MEASURE + TO_MEASURE) / 2 between START_MEASURE and END_MEASURE group by OBJECTID)
+  select * from pieces left join ways using (OBJECTID)
+
+columns:
+  source_record_id: "concat_ws(':', ROUTE_ID, round(FROM_MEASURE, 9), round(TO_MEASURE, 9))"      # element of the reference road network, start and end on it
+  route_id: ROUTE_ID                      # the same as in se_nvdb_hastighetsgrans
+  route_from: FROM_MEASURE                # share of the element's length, 0 to 1
+  route_to: TO_MEASURE
+  direction: "'unknown'"                  # the order has none
+  length_source_m: SHAPE_Length
+  year: "null"                           # the publisher names none: the delivery note has only the time of our order, 2026-12-23
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      # "För motorväg eller annan mittseparerad väg anges antal körfält per körbana": on a divided road each carriageway has its own count, never that of both. Bus lanes count too.
+      # The counts began in 2012 as a conversion of the road's class and width ("den angivna bredden delades schablonmässigt"), and where nothing better is at hand the rule still is: a two-way road up to 4 m has 1 lane, a wider
+      # one 2. So 1 and 2 on two-way roads are taken for values made from the width; they can still be right.
+      lanes: {value: Korfa_524, valid_range: [1, 9], one_value: false, suspected_default: "way = 'both' and Korfa_524 in (1, 2)"}
+    extra:
+      RLID: ROUTE_ID                          # the publisher's own names in its other products
+      STARTAVST: FROM_MEASURE
+      SLUTAVST: TO_MEASURE
+
+areas: {SE: }
+
+expected:                                 # counted with pyogrio
+  road_attributes: {rows: select 811601, values: {lanes: select 811601}}
+
+sample:
+  against: the second export of the same order (90429)
+  max_offset_m: 0.01
+  sql: >-
+    with r as (select concat_ws(':', ROUTE_ID, round(FROM_MEASURE, 9), round(TO_MEASURE, 9)) as rid, * from ST_Read('/vsizip/{dir}/../../se_trafikverket_adt/by_hand/Sweden_lanes_and_AADT_Filegeodb_90429.zip/Sweden_lanes_and_AADT.gdb') where rid in ({ids}))
+    select rid, 'lanes=' || Korfa_524, ST_Transform((ST_Dump(ST_Force2D(SHAPE)))[1].geom, 'EPSG:3006', 'EPSG:4326') from r

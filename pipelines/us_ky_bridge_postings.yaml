@@ -1,0 +1,82 @@
+# Kentucky, "Bridge Weight Limits" of the Transportation Cabinet: the weights on the signs at bridges ("field postings"), in US short tons, one row per number, and the bridges that are closed.
+# The host of the service closes its service folder to scripts (robots.txt, read 2026-12-23). The pages here were read on 2026-12-22, before that was known, and are kept with their addresses and hashes: NOT TO BE FETCHED AGAIN.
+# Only 1,122 of 4,370 posted bridges have the number of the sign (56 more have one under another status). For the other 3,248 there is a row without a number (`value_missing`): a limit stands there, and this source does not say which.
+id: us_ky_bridge_postings
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    bridges: {url: https://maps.kytc.ky.gov/arcgis/rest/services/Apps/BridgeWeightLimits_Ext_Prd/MapServer/4}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/a2ed5efaa6984251847a1f39f008a453?f=json", says: ['Creative Commons Zero (CC0)', 'public domain', 'does not warrant the data']}
+
+# A bridge that carries several routes, or has one below it, comes once for each: the row of the road on the bridge is taken, the mainline first.
+read: >-
+  with pages as (select f->'geometry' as g, f->'properties' as p from (select unnest(features) as f from read_json('{dir}/bridges.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=30000000))),
+  b as (select ST_GeomFromGeoJSON(g) as geom, p, p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.BR_BRIDGEID' as bridge, p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.D_LOADPOSTINGSTATUS' as status,
+  p->>'KYTCVector_HIS.DBO.BRM_BRIDGE_POSTING.D_BR_KY_POSTTYPE' as posting from pages
+  qualify row_number() over (partition by bridge order by p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.LOCATION_BR' = 'C' desc, p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.RT_SECTION' = '0' desc, (p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.OBJECTID')::int) = 1),
+  n as (select b.*, w.*, p->>('KYTCVector_HIS.DBO.BRM_BRIDGE_POSTING.BRINSP_KY_FLDPST' || field) as said, p->>('KYTCVector_HIS.DBO.BRM_BRIDGE_POSTING.BR_KY_' || needed) as required
+  from b, (values ('GROSS', 'GROSS', 'gross', null), ('1', 'REQPST1', 'type1', 'Truck Type 1'), ('2', 'REQPST2', 'type2', 'Truck Type 2'), ('3', 'REQPST3', 'type3', 'Truck Type 3'), ('4', 'REQPST4', 'type4', 'Truck Type 4'),
+  ('SU5', 'REQPSTSU5', 'su5', 'SU5'), ('SU6', 'REQPSTSU6', 'su6', 'SU6'), ('SU7', 'REQPSTSU7', 'su7', 'SU7')) w(field, needed, what, trucks)),
+  k as (select *, coalesce(posting in ('Close', 'LPA Closed'), false) as closed_by_posting, coalesce(status like 'Closed%', false) as closed_by_status from b)
+  select geom, p, bridge, status, posting, what, trucks, said, required, false as odd from n where said is not null union all by name
+  select geom, p, bridge, status, posting, 'posted' as what, concat_ws(', ', 'gross ' || (p->>'KYTCVector_HIS.DBO.BRM_BRIDGE_POSTING.BR_KY_GROSS'), 'type 1 ' || (p->>'KYTCVector_HIS.DBO.BRM_BRIDGE_POSTING.BR_KY_REQPST1'), 'type 2 ' || (p->>'KYTCVector_HIS.DBO.BRM_BRIDGE_POSTING.BR_KY_REQPST2'),
+  'type 3 ' || (p->>'KYTCVector_HIS.DBO.BRM_BRIDGE_POSTING.BR_KY_REQPST3'), 'type 4 ' || (p->>'KYTCVector_HIS.DBO.BRM_BRIDGE_POSTING.BR_KY_REQPST4')) as required, false as odd
+  from k where regexp_matches(status, '^(Weight|Needs Reduction)') and not closed_by_posting and bridge not in (select bridge from n where said is not null) union all by name
+  select geom, p, bridge, status, posting, 'closed' as what, closed_by_posting <> closed_by_status as odd from k where closed_by_posting or closed_by_status
+
+columns:
+  source_record_id: bridge || ':' || what
+  county: "p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.CNTY_NAME'"
+  road_name: "p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.RT_DESCR'"
+  road_ref: "concat_ws(' ', p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.RT_PREFIX', (p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.RT_NUMBER')::double::int)"
+  route_id: "p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.RT_UNIQUE'"
+  route_from: "(p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.LEADING_MP')::double"     # miles
+  route_to: "(p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.TRAILING_MP')::double"
+  direction: "'unknown'"
+  year: "null"                            # the publisher names none
+  geometry: geom
+
+tables:
+  restrictions:
+    signs_compared: {places: 3, equal: 3, note: "All three were one single sign."}
+    where: "true"
+    columns:
+      kind: case when what = 'closed' then 'ban' else 'weight' end
+      limit_original: said
+      limit_unit: case when what <> 'closed' then 'st' end               # "Gross Wt Tons"
+      weight_meaning: case when what <> 'closed' then 'unknown' end
+      vehicles: case when what = 'closed' then 'all' when trucks is not null then 'truck' end
+      vehicles_original: trucks           # what the types are is not said in the service
+      basis: case when what = 'closed' then 'registered' else 'posted' end   # "Posted Truck Weights"
+      drawn_at: "'structure'"
+    extra:
+      crosses: "p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.BR_FEATUREINTERSECTED'"
+      posting_status: status
+      posting_type: posting
+      required_short_tons: required       # worked out by engineers; the sign counts
+      compliant: "p->>'KYTCVector_HIS.DBO.BRM_BRIDGE_POSTING.D_BR_KY_POSTCOMPLIANT'"
+      inspected: "strftime(make_timestamp_ms((p->>'KYTCVector_HIS.DBO.BRM_BBID_ON_OVERHEAD_Ext.BRINSP_DATECOMPLETED')::bigint), '%Y-%m-%d')"
+      weight_class_of_road: "p->>'KYTCVector_HIS.DBO.BRM_BRIDGE_POSTING.D_HWY_KY_HWYCLASS'"   # "36,000 lbs maximum": a limit of the road that holds on every bridge of it, posted or not
+
+flags:
+  closed: what = 'closed'
+  publisher_fields_differ: odd or (said is not null and coalesce(status, '') not like 'Weight%')    # closed by one field and not by the other, or a number at a bridge whose status is not "Weight"
+  above_required: coalesce(what not in ('posted', 'closed') and said::double > required::double, false)
+
+areas: {US-KY: }
+
+# Counted with Python in the pages: 3,342 numbers on signs, 3,248 posted bridges without a number, 105 closed bridges
+expected: {restrictions: {rows: select 6695}}
+
+sample:
+  against: the same pages, read again with other SQL (the host is closed to scripts, so there is no live record)
+  max_offset_m: 0.01
+  sql: >-
+    select bridge || ':' || case what when 'GROSS' then 'gross' else if(what like 'SU%', lower(what), 'type' || what) end, concat_ws(' ', 'weight', v, 'st'), ST_Point(x, y) from (select unnest(features).properties as m, unnest(features).geometry.coordinates[1] as x, unnest(features).geometry.coordinates[2] as y
+    from read_json('{dir}/bridges.[0-9]*.json.gz', columns={features: 'STRUCT(properties MAP(VARCHAR, VARCHAR), geometry STRUCT(coordinates DOUBLE[]))[]'}, maximum_object_size=30000000)), lateral (select m['KYTCVector_HIS.DBO.BRM_BRIDGE_POSTING.BRIDGEID'] as bridge),
+    lateral (select unnest(['GROSS', '1', '2', '3', '4', 'SU5', 'SU6', 'SU7']) as what), lateral (select m['KYTCVector_HIS.DBO.BRM_BRIDGE_POSTING.BRINSP_KY_FLDPST' || what] as v) where v is not null
+  where: limit_original is not null

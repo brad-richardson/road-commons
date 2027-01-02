@@ -1,0 +1,54 @@
+# Douglas County, Georgia: the roads that the county marks as unpaved. The files are those of us_douglas_county_ga_roads (limits), copied; source_record_id is the same there.
+# PAVSTATUS is empty on 97% of the rows. Empty does not mean paved, so those rows are left out. PRIVATE (8 rows) and ACTIVE (1) say nothing about the surface.
+id: us_douglas_county_ga_roads_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    rows:
+      url: https://services.arcgis.com/S5A11uZvQ48OH97O/arcgis/rest/services/Road_Centerlines/FeatureServer/0
+      columns: FID,CENTERLINE,FULLNAME,STROUTE,ONEWAYDIR,ROADCLASS,MAINTBY,JURISDICTI,PAVSTATUS,SPEED,SPEED1,SZSPEED,TRUCKZN,STATUS,DC_ROADCLA
+
+licence_evidence:
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/736aa94d179a47248efcae2206db1f95?f=json", says: ['https://creativecommons.org/licenses/by/4.0/', 'S5A11uZvQ48OH97O']}
+  publisher.json: {url: "https://www.arcgis.com/sharing/rest/portals/S5A11uZvQ48OH97O?f=json", says: ['Douglas County, Georgia GIS']}
+
+read: >-
+  select f->'properties' as p, case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))
+
+columns:
+  source_record_id: p->>'FID'
+  county: "'Douglas County'"
+  road_name: nullif(trim(p->>'FULLNAME'), '')
+  route_id: nullif(trim(p->>'STROUTE'), '')
+  direction: "'unknown'"
+  functional_class_original: nullif(trim(p->>'DC_ROADCLA'), '')
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: "case when trim(p->>'PAVSTATUS') in ('UNPAVED', 'PAVED') then trim(p->>'PAVSTATUS') end"
+        codes: {UNPAVED: unpaved, PAVED: paved}
+    extra:
+      jurisdiction: nullif(trim(p->>'JURISDICTI'), '')
+
+areas: {US-GA: }
+
+expected:                                 # the live service, counted by value on 2026-12-23: UNPAVED 188, PAVED 3
+  road_attributes: {rows: select 191, values: {surface: select 191}}
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://services.arcgis.com/S5A11uZvQ48OH97O/arcgis/rest/services/Road_Centerlines/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "FID,PAVSTATUS", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'FID', 'surface=' || trim(f->'properties'->>'PAVSTATUS'), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'}))

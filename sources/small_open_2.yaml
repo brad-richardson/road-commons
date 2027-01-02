@@ -1,0 +1,555 @@
+# Open finds of the matrix search (handback/matrix/round2) outside Europe and North America, converted on 2026-12-23. Hand-back: handback/small-open-2.md
+- id: pf_daf_bdtopo_roads
+  name: 'BD TOPO de la Polynésie française, Route BD TOPO Voirie (VOI Tronçon route)'
+  publisher: Direction des affaires foncières de la Polynésie française, Section Cadastre-Topographie
+  region: French Polynesia
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=dbe0c5c924e348bc8af063c98e42c7a0
+  data_url: https://services.arcgis.com/L4H4rU26VyhEF588/arcgis/rest/services/Route_BD_TOPO_Voirie/FeatureServer/8
+  format: arcgis_rest
+  license:
+    name: Licence Ouverte 2.0 (Etalab)
+    spdx: etalab-2.0
+    url: https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=dbe0c5c924e348bc8af063c98e42c7a0
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Section cadastre topographie de la Direction des affaires foncières de la Polynésie française, BD TOPO, mise à jour du 27/10/2024'
+    share_alike: 'no'
+    other_conditions: credit must include the date of last update; must not mislead others about content, source or update date
+    third_party: null
+    evidence: >-
+      License field of the publisher's item: "Licence Ouverte / Open Licence. Licence compatible avec les standards ODC-BY et CC-BY 4.0", with a link to ETALAB-Licence-Ouverte-v2.0.pdf; the item of the whole database as a geodatabase
+      (4b278e71fb25414a80e4b8d425d05b7a) says the same. The section's page, https://www.service-public.pf/daf/cadastre/cellule-topo_accueil/, names another open license for all its data: "ouvrir la totalité de ses données sous licence
+      de type Créative Commons Attribution 4.0 international", by arrêté 501 CM of 29 March 2018. Only satellite pictures are kept back there. Both allow the same; the item's own is taken.
+    read_on: '2026-12-23'
+    how: 'read twice on 2026-12-23: by the search and again before the conversion, on the item, the item of the geodatabase and the page of the section'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The section maps the roads itself, from pairs of aerial photos and satellite pictures and in part with surveys in the field; the column mode_acq says which for each line. How paved and unpaved roads were told apart is not said.
+    url: https://services.arcgis.com/L4H4rU26VyhEF588/arcgis/rest/services/Route_BD_TOPO_Voirie/FeatureServer/8
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'revetement (REVETU, NON_REVETU, INDETERMINE), classement (class), sens (direction), gestionnaire (who runs it), mode_acq and date_acq (how and when mapped), nom, longueur (m)'
+  size:
+    rows: 26084
+    rows_how: count query on the service with the same conditions, 2026-12-23; the whole layer has 29,172
+    road_km_by_attribute:
+      surface: 5093
+    road_km_how: measured on the drawn lines, each stretch once (5,118 with what is drawn twice; the same with pyproj). Unpaved 3,076, of these 1,284 of 4x4 tracks; paved 2,043
+  populated_pct: 89.1
+  updated: '2024-10-27'
+  cadence: null
+  coverage_notes: >-
+    High islands and atolls. Without the 1,301 km of 4x4 tracks it is 3,817 km of roads. Paths for walking and cycling are left out, and so are 7 sections that are abandoned or under construction. 2,411 rows more have no known
+    class and surface, 522 km.
+  quality_notes: >-
+    Nearly all was mapped between 2010 and 2017, though the file is of 2024, so roads paved since then still count as unpaved. The published length of a section is out of date on 1,377 lines (904 m for a line of 30.9 km), so lengths are
+    measured on the lines. A 4x4 track is unpaved by definition. OpenStreetMap has taken many of these lines over (24% of the tested ones lie on its roads to the centimeter); that they came from here is shown by heights that OpenStreetMap
+    lacks and by the publisher's grid of 1 mm.
+  match_notes: Own line geometry, so it needs a spatial match to Overture segments.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: first surface of roads for French Polynesia, with lines'
+- id: mz_wb_roads_traffic_1994
+  name: Mozambique Roads, column TR94 (traffic of 1994)
+  publisher: World Bank, Data Catalog
+  region: Mozambique, primary roads
+  kind:
+  - traffic_volume
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0041724/mozambique-roads
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0041724/1/DR0052139/mozambique_roads.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0041724/mozambique-roads
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'World Bank, Mozambique Roads, compiled by Sociedade de Engenharia e Desenvolvimento (SEED)'
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: Compiled for the World Bank by the Sociedade de Engenharia e Desenvolvimento (SEED) from the road register of Mozambique. No other owner is named on the page; the file's own metadata has empty fields for terms.
+    evidence: 'The page of the dataset: "This dataset is licensed under Creative Commons Attribution 4.0"; https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-24'
+    how: 'read three times: on 2026-12-23 on the page by the search and in the copy saved that day, and on the page again on 2026-12-24'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The page says "Data on road type, condition and traffic volume compiled by Sociedade de Engenharia e Desenvolvimento (SEED), 01/01/2005". The columns are those of the national road register. Which volumes were counted is not said.
+    page: >-
+      Compiled for the World Bank by SEED from Mozambique's road register. The volumes are of 1994. The publisher does not say which were counted and which were filled in between two counts.
+    url: https://datacatalog.worldbank.org/search/dataset/0041724/mozambique-roads
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'TR94 (volume, not explained), TROÇO (section code), NEWNO and ROADNO (road number), LOCAL_I and LOCAL_F (from, to), DIST1 (km of the whole section), PAVEDTYPE'
+  size:
+    rows: 312
+    rows_how: rows with TR94 above 0, of 316; counted from the bytes of the .dbf and again with pyshp
+    road_km: 5712
+    road_km_how: measured on the lines, each stretch once (5,715 with what is drawn twice; the same with pyproj). Two of the rows are ferries
+  populated_pct: 98.7
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: Primary roads only. The first volumes for Mozambique in this catalogue.
+  quality_notes: >-
+    VERY OLD: the volumes are of 1994, two years after the end of the civil war, and say nothing about the traffic of today. The page does not name the year; it is read from the name of the column, TR94. Not known to be counted: the road agency counted at some posts and filled in the sections between them, and the file does not say which section is which. A third of the sections that have a neighbour on both sides lie exactly between
+    the two. The column has no explanation; that TR94 means vehicles a day of 1994 in both directions together is our reading. 227 different values from 2 to 15,528, median 182; no value stands on more than 5 rows. Traffic has grown much
+    since: a study of about 2006 names about 25,600 a day for Jardim - Benfica near Maputo, where the file has 7,006.
+  match_notes: WGS 84 lines, coarse by modern standards. source_record_id is the same as in africa_wb_aicd_road_attributes.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: 32 years old, and not known to be counted, but nothing else is open for the country'
+- id: jp_atsugi_city_roads
+  name: '認定路線網図 (map of the recognized city roads), February 2025'
+  publisher: '厚木市 (Atsugi City), 道路総務課'
+  region: 'Japan, Kanagawa, Atsugi'
+  kind:
+  - road_attribute
+  landing_url: https://data.bodik.jp/dataset/142123_p_28113_28113
+  data_url: https://data.bodik.jp/dataset/930cdd8a-ce7e-4f87-a437-8a7a09901ece/resource/31565c5c-d17f-456b-8e1c-db12122887ff/download/2025-rosen.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://data.bodik.jp/dataset/142123_p_28113_28113
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: '厚木市「認定路線網図」（令和7年2月）、CC BY 4.0'
+    share_alike: 'no'
+    other_conditions: >-
+      Link the license and say what was changed. Article 4 of the portal's terms leaves claims that come from a user's own breach or infringement to that user; it asks for no indemnity of the city.
+    third_party: 'Article 2 of the terms: data can hold material of others, which the city does not mark. None is named for this data set.'
+    evidence: >-
+      The page of the data set and that of its file on the city's open data portal: "クリエイティブ・コモンズ 表示 4.0 国際", with a link to the license. The portal's terms, article 1, say the same of all its content; their text still has blanks where the name
+      of the city belongs. The city's own page of the data set (soshiki/dorokanrika/douro_opendata/28113.html), under オープンデータ, names no license and has "All Rights Reserved" at its foot, as all its pages.
+    read_on: '2026-12-23'
+    how: 'read twice on 2026-12-23: by the search, and before the conversion on the page of the data set, the page of the file and the terms of the portal'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The city's road administration keeps the register of its recognized roads; smallest and largest width and the length are entries of that register.
+    url: https://www.city.atsugi.kanagawa.jp/soshiki/dorokanrika/douro_opendata/28113.html
+    read_on: '2026-12-23'
+  geometry: line
+  fields: '路線番号 (route number), 路線名称 (name), 最小幅員 and 最大幅員 (smallest and largest width of the whole route, m), 総延長 and 実延長 (length with and without parts shared with other routes or not yet opened, m)'
+  size:
+    rows: 5901
+    rows_how: routes with a width that are not for walking only, counted with pyshp and csv; the map has 6,209 routes
+    road_km: 1314
+    road_km_by_attribute:
+      width_unspecified_m: 154
+    road_km_how: measured on the lines, each stretch once (1,317 as drawn; the same with pyproj). One width is known for 154 km, for the rest a smallest and a largest one
+  populated_pct: 97.4
+  updated: '2025-02'
+  cadence: yearly
+  coverage_notes: >-
+    The roads that the city itself runs, not national and prefectural ones. 192 routes for walking only (16 km) and 116 routes without a width (35 km) are left out. 171 km are nowhere wider than 3 m.
+  quality_notes: >-
+    Most likely the width of the road's land and not of the roadway: beside the survey office's map (jp_mlit_n13_roads) the one width, without the two nominal ones, is wider than the class on 69% of the km and almost never narrower;
+    6.0 m stands on roads of 3 to 5.5 m throughout. The city does not say so, hence width_unspecified_m, where both are the same; both stand in extra (width_from_m, width_to_m). Two widths for a whole route, not where which one holds: only where both are the same is it known for the whole length. 1.82 m on 728 routes and 0.91 m on 143 are nominal widths of old village ways in the traditional measure, most likely
+    from old papers and not measured. A few largest widths, up to 248 m, cannot be the width of a road. Whether sidewalks count is not said. The register of March 2025 has the same two widths on all 6,097 routes that both have.
+  match_notes: Own line geometry, from the beginning to the end of a route; a route can have pieces.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: one city, but its widths are in meters where the national file has classes'
+- id: br_bh_pavement
+  name: 'Trecho com Pavimentação (pavement by street section), November 2026'
+  publisher: Empresa de Informática e Informação do Município de Belo Horizonte (Prodabel), for the city
+  region: 'Brazil, Minas Gerais, Belo Horizonte'
+  kind:
+  - road_attribute
+  landing_url: https://ckan.pbh.gov.br/dataset/trecho-com-pavimentacao-3
+  data_url: https://ckan.pbh.gov.br/dataset/3e5114ff-194d-49f7-acfa-0c9ae4370169/resource/9b8fee5d-ab6d-414d-9af8-cfdeb709e95b/download/20261103_trecho_pavimentacao.csv
+  format: CSV with lines as text
+  license:
+    name: Creative Commons Attribution, version not stated
+    spdx: LicenseRef-CC-BY-unversioned
+    url: http://www.opendefinition.org/licenses/cc-by
+    dataset_terms_url: https://ckan.pbh.gov.br/dataset/trecho-com-pavimentacao-3
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Prefeitura de Belo Horizonte, Prodabel: Trecho com Pavimentação, novembro de 2026, Creative Commons Atribuição'
+    share_alike: 'no'
+    other_conditions: No others found on the page of the data set.
+    third_party: None is named.
+    evidence: >-
+      The page of the data set on the city's open data portal, under Licença: "Creative Commons Atribuição", with a link to www.opendefinition.org/licenses/cc-by; its CKAN record has license_id cc-by. Neither gives a version.
+    read_on: '2026-12-23'
+    how: 'read twice on 2026-12-23: by the search, and before the conversion on the page of the data set and in its CKAN record'
+    hold: the page names Creative Commons Attribution without a version; the owner has to decide whether that is enough
+  origin_of_values:
+    verdict: own
+    said: >-
+      The city's own street data: "Data em que foi apurada a pavimentacão para o trecho", the day on which the pavement of the section was established. How it was established is not said.
+    url: https://ckan.pbh.gov.br/dataset/trecho-com-pavimentacao-3
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'IND_PAV (paved: Sim, Não, blank), TP_PAV (Asfalto, Calçamento, Cimento, Bloquete, Terra, Cascalho), LADO_PAV (side of the section), DATA (day on which it was established), ID_BASE_TRECHO (section of the street network)'
+  size:
+    rows: 55627
+    rows_how: rows with a value and a line, of 57,118; counted with Python's csv
+    road_km: 4961
+    road_km_how: measured on the lines, each stretch once (4,975 as drawn; the same with pyproj)
+  populated_pct: 97.4
+  updated: '2026-11'
+  cadence: monthly
+  coverage_notes: The whole city, down to alleys. Lanes, width and use of the street are not in it.
+  quality_notes: >-
+    More than a third of the rows were last looked at in 1996. Sections in cement can be alleys or stairs; nothing marks them.
+  match_notes: Own line geometry.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: one large city, complete, with the material'
+- id: za_wb_roads_surface
+  name: Roads in South Africa, secondary and tertiary roads, paved or unpaved
+  publisher: World Bank, Data Catalog (Africa Infrastructure Country Diagnostic)
+  region: South Africa
+  kind:
+  - road_attribute
+  landing_url: https://datacatalog.worldbank.org/search/dataset/0040513/roads-in-south-africa
+  data_url: https://datacatalogfiles.worldbank.org/ddh-published/0040513/1/DR0050525/roads_0.zip
+  format: zipped shapefile
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    dataset_terms_url: https://datacatalog.worldbank.org/search/dataset/0040513/roads-in-south-africa
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: World Bank, Africa Infrastructure Country Diagnostic (AICD), Roads in South Africa
+    share_alike: 'no'
+    other_conditions: State that changes were made; World Bank terms add mediation and arbitration of disputes
+    third_party: No other owner is named on the page.
+    evidence: 'The page of the dataset: "This dataset is licensed under Creative Commons Attribution 4.0". https://datacatalog.worldbank.org/public-licenses allows copying, changes and commercial use.'
+    read_on: '2026-12-24'
+    how: 'read three times: by the search, on 2026-12-23 in the copy of the page saved on 2026-12-21, and on the page itself on 2026-12-24'
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The page says "Road file for South Africa. Data from the 2008 AICD report". That of the smaller file names data of 2006 from the national road agency SANRAL, which runs national roads; who gave the secondary and tertiary roads, their lines and their surface, is not said.
+    page: >-
+      Published by the World Bank with its report of 2008 on Africa's infrastructure. Who drew the secondary and tertiary roads and who recorded their surface is not said.
+    url: https://datacatalog.worldbank.org/search/dataset/0040513/roads-in-south-africa
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'SURFTYPE (Paved, Unpaved, Unknown), CLASS, ROADNO, REGION; WIDTH, LANES, PAVETYPE, CONDITION and AADT are empty on these rows'
+  size:
+    rows: 17751
+    rows_how: secondary and tertiary roads with a known surface, of 27,713; counted from the bytes of the file with Python
+    road_km: 135585
+    road_km_how: measured on the lines, each stretch once (135,592 as drawn; the same with pyproj)
+  populated_pct: 82.7
+  updated: null
+  cadence: one-off, never updated
+  coverage_notes: Secondary and tertiary roads. The primary roads of the same file are in africa_wb_aicd_road_attributes already.
+  quality_notes: >-
+    Old, about 2006 to 2008; since then some roads were paved. Paved or unpaved and no more. The surface is unknown on 28,369 km. It is no constant by class or province. The lines lie 35 to 85 m too far to the southwest, about as far as South Africa's old Cape datum is from WGS 84: some 30 m east and 80 m north are missing in Limpopo, 55 and 15 in the Western Cape, 30 and 20 in the Eastern Cape; in Mpumalanga they fit with no step. They are given as published.
+  match_notes: WGS 84 lines, but 35 to 85 m beside the road, so a search within 25 m finds few of them. Take the step of the datum back first.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: old, but more than 135,000 km of a country with little open surface data'
+- id: br_der_rj_road_surface
+  name: 'Situação da Rede Estadual (state of the state road network), 30 November 2024'
+  publisher: Departamento de Estradas de Rodagem do Estado do Rio de Janeiro (DER-RJ)
+  region: 'Brazil, Rio de Janeiro state, state roads'
+  kind:
+  - road_attribute
+  landing_url: https://dadosabertos.rj.gov.br/dataset/situacao-da-rede-estadual
+  data_url: https://dadosabertos.rj.gov.br/dataset/e35f554c-14fd-48fc-906c-bb461ef9355d/resource/092d6929-9b0f-4eed-b466-fefd8cf4ee23/download/situacao-da-rede-estadual.pdf
+  format: PDF with a table as text
+  license:
+    name: Open Data Commons Public Domain Dedication and License (PDDL)
+    spdx: PDDL-1.0
+    url: https://opendatacommons.org/licenses/pddl/1-0/
+    dataset_terms_url: https://dadosabertos.rj.gov.br/dataset/situacao-da-rede-estadual
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'no'
+    attribution: 'DER-RJ, Situação da Rede Estadual, 30/11/2024'
+    share_alike: 'no'
+    other_conditions: null
+    third_party: None is named.
+    evidence: 'The page of the data set on the state''s open data portal, under Licença: "Licença e Dedicação ao Domínio Público do Open Data Commons (PDDL)".'
+    read_on: '2026-12-23'
+    how: 'read twice on 2026-12-23: by the search, and before the conversion on the page of the data set'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The road department's own table of the roads it runs, headed "Sistemas Rodoviários Estadual e Municipais do Estado do Rio de Janeiro". How the kinds were recorded is not said.
+    url: https://dadosabertos.rj.gov.br/dataset/situacao-da-rede-estadual
+    read_on: '2026-12-23'
+  geometry: none
+  fields: 'Código da Rodovia, Local de Início, Local de Fim, Extensão (km): Duplicada, Pavimentada, Implantada, Leito Natural, Planejada, Total'
+  size:
+    rows: 123
+    rows_how: built roads and access roads, of 127 in the table; counted by two programs, whose sums are the six printed totals
+    road_km: 2570
+    road_km_how: 'printed km of the 77 roads that are of one kind (paved 2,518, unpaved 52); 5,428 km are built in all, 2,858 of them on mixed roads'
+  populated_pct: 47.3
+  updated: '2024-11-30'
+  cadence: not stated
+  coverage_notes: State roads only. Federal and municipal roads are not in it.
+  quality_notes: >-
+    By whole road, not by place: the 46 roads with paved and unpaved parts have no surface, only the km of each kind in extra. Paved or unpaved and no more.
+  match_notes: No lines. The road number is the key for a later join; the ends are place names.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: no lines, and a surface for less than half of the network'
+- id: ar_pergamino_streets
+  name: 'Material de calzada (streets with surface and width)'
+  publisher: Municipalidad de Pergamino
+  region: 'Argentina, Buenos Aires province, Pergamino'
+  kind:
+  - road_attribute
+  landing_url: https://geonode.pergamino.gob.ar/catalogue/uuid/080b3ea4-0837-4450-ba1d-d238c3f69f4b
+  data_url: https://geonode.pergamino.gob.ar/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=geonode:vista_callejero_1&outputFormat=application/json&srsName=EPSG:4326
+  format: WFS, GeoJSON
+  license:
+    name: Creative Commons Attribution-ShareAlike 4.0 International
+    spdx: CC-BY-SA-4.0
+    url: https://creativecommons.org/licenses/by-sa/4.0/
+    dataset_terms_url: https://geonode.pergamino.gob.ar/catalogue/csw?request=GetRecordById&service=CSW&version=2.0.2&id=080b3ea4-0837-4450-ba1d-d238c3f69f4b&outputschema=http%3A%2F%2Fwww.isotc211.org%2F2005%2Fgmd&elementsetname=full
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Municipalidad de Pergamino, Material de calzada, CC BY-SA 4.0'
+    share_alike: 'yes'
+    other_conditions: Link the license and say what was changed; pass it on only under the same license
+    third_party: None is named.
+    evidence: 'The metadata record of the layer: "Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)", with the address of the license.'
+    read_on: '2026-12-23'
+    how: 'read twice on 2026-12-23: by the search, and before the conversion in the metadata record of the layer'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The record: "Los datos son relevados por la Dirección de Infraestructura, Desarrollo Urbano", surveyed by the city's own office.
+    url: https://geonode.pergamino.gob.ar/catalogue/csw?request=GetRecordById&service=CSW&version=2.0.2&id=080b3ea4-0837-4450-ba1d-d238c3f69f4b&outputschema=http%3A%2F%2Fwww.isotc211.org%2F2005%2Fgmd&elementsetname=full
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'material_calzada (surface), ancho_calzada (roadway, m), ancho_vereda_par and _impar (sidewalks), ancho_real and ancho_nominal (whole street), clase, sentido, cordon_cuneta'
+  size: null
+  populated_pct: null
+  updated: '2026-05'
+  cadence: continual
+  coverage_notes: >-
+    The town and the villages and country roads of its district. Widths on less than half of the sections, nearly all in town.
+  quality_notes: >-
+    The surface is that of the greater part of a section. How the width was measured is not said, but roadway and sidewalks add up to the measured whole on 95% of the rows. The speed in the layer is most likely filled in by class and not used.
+  match_notes: Own line geometry.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: one district, but with measured widths'
+- id: ar_salta_provincial_roads
+  name: 'Red Vial Provincial de Salta, December 2025'
+  publisher: Dirección de Vialidad de Salta
+  region: 'Argentina, Salta province'
+  kind:
+  - road_attribute
+  landing_url: https://geoportal.salta.gob.ar/catalogue/uuid/7e8e4b27-d4ac-44a2-825b-1ecfc4ee5d33
+  data_url: https://geoportal.salta.gob.ar/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=geonode:red_vial_cc2a06125d06188e13129a57caa71dff&outputFormat=application/json&srsName=EPSG:4326
+  format: WFS, GeoJSON
+  license:
+    name: Creative Commons Attribution-ShareAlike 4.0 International
+    spdx: CC-BY-SA-4.0
+    url: https://creativecommons.org/licenses/by-sa/4.0/
+    dataset_terms_url: https://geoportal.salta.gob.ar/catalogue/csw?request=GetRecordById&service=CSW&version=2.0.2&id=7e8e4b27-d4ac-44a2-825b-1ecfc4ee5d33&outputschema=http%3A%2F%2Fwww.isotc211.org%2F2005%2Fgmd&elementsetname=full
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Dirección de Vialidad de Salta, Red Vial Provincial, diciembre 2025, CC BY-SA 4.0'
+    share_alike: 'yes'
+    other_conditions: Link the license and say what was changed; pass it on only under the same license
+    third_party: None is named.
+    evidence: 'The metadata record of the layer: "CREATIVE COMMONS BY-SA (cc-by-sa): Se permite el uso comercial de la obra", with the address of version 4.0.'
+    read_on: '2026-12-23'
+    how: 'read twice on 2026-12-23: by the search, and before the conversion in the metadata record of the layer'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The road agency's own network: "todas las rutas con jurisdicción de la DVS", with the national roads added to complete it. How the surface was recorded is not said.
+    url: https://geoportal.salta.gob.ar/catalogue/csw?request=GetRecordById&service=CSW&version=2.0.2&id=7e8e4b27-d4ac-44a2-825b-1ecfc4ee5d33&outputschema=http%3A%2F%2Fwww.isotc211.org%2F2005%2Fgmd&elementsetname=full
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'rst (surface), rtn (primary, secondary, national), typ (kind of carriageway), id (road number), sag (operator)'
+  size: null
+  populated_pct: null
+  updated: '2025-12'
+  cadence: annually
+  coverage_notes: >-
+    Primary and secondary roads of the province and the national roads in it. No tertiary roads.
+  quality_notes: >-
+    One surface for a long line; 48 roads are "Variable" and have none. RN 40, RN IV 40 and RN 86 (406 km) are called paved in one field and gravel or earth in another; we give no surface for them. The record says the map is under constant correction and meant for orientation.
+  match_notes: Own line geometry; whole roads, few and long lines.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: a whole province, newer than what we hold'
+- id: co_casanare_roads
+  name: 'Plan de Vias secundarias del Departamento de Casanare (km by surface for each road)'
+  publisher: Gobernación de Casanare
+  region: 'Colombia, Casanare'
+  kind:
+  - road_attribute
+  landing_url: https://www.datos.gov.co/d/dxa6-uijc
+  data_url: https://www.datos.gov.co/resource/dxa6-uijc.json
+  format: Socrata (JSON, CSV, GeoJSON)
+  license:
+    name: Creative Commons Attribution-ShareAlike 4.0 International
+    spdx: CC-BY-SA-4.0
+    url: https://creativecommons.org/licenses/by-sa/4.0/
+    dataset_terms_url: https://www.datos.gov.co/api/views/dxa6-uijc.json
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Gobernación de Casanare, Plan de Vias secundarias del Departamento de Casanare, CC BY-SA 4.0'
+    share_alike: 'yes'
+    other_conditions: Link the license and say what was changed; pass it on only under the same license
+    third_party: None is named.
+    evidence: >-
+      The table's own metadata record: "Creative Commons Attribution | Share Alike 4.0 International", with the address of the license text.
+    read_on: '2026-12-23'
+    how: 'read twice on 2026-12-23: by the search, and before the conversion in the metadata record of the table'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The department's own list of the roads in its and its municipalities' charge, with their state and features. How it was surveyed is not said.
+    url: https://www.datos.gov.co/api/views/dxa6-uijc.json
+    read_on: '2026-12-23'
+  geometry: none
+  fields: 'total_pavimentada_km, total_afirmado_km, total_tierra_km, total_con_mejoramiento_km (km of each kind), longitud_km, orden (second or third order), por_inicial, por_final'
+  size: null
+  populated_pct: null
+  updated: '2021-04-22'
+  cadence: 'annual, says the page, but not changed since 2021'
+  coverage_notes: >-
+    485 roads of the department and the municipalities, 6,241 km. The table's own total is 6,332 km: three numbers are missing in it. National roads are not in it.
+  quality_notes: >-
+    A surface only for roads whose km are all of one kind. The mean width is 5 m on 87% of the roads that have one and not used.
+  match_notes: No lines; road codes and the names of the two ends.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'low: no lines'
+- id: co_bogota_carriageway_width
+  name: 'Modelo de Priorización UMV (mean width of each carriageway of Bogotá)'
+  publisher: Unidad Administrativa Especial de Rehabilitación y Mantenimiento Vial (UMV), Bogotá
+  region: 'Colombia, Bogotá'
+  kind:
+  - road_attribute
+  landing_url: https://www.datos.gov.co/d/wcyh-4y2w
+  data_url: https://www.datos.gov.co/resource/wcyh-4y2w.json
+  format: Socrata (JSON, CSV, GeoJSON)
+  license:
+    name: Creative Commons Attribution-ShareAlike 4.0 International
+    spdx: CC-BY-SA-4.0
+    url: https://creativecommons.org/licenses/by-sa/4.0/
+    dataset_terms_url: https://www.datos.gov.co/api/views/wcyh-4y2w.json
+    redistribute: share_alike
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 'Unidad Administrativa Especial de Rehabilitación y Mantenimiento Vial, Bogotá D.C., Modelo de Priorización UMV, CC BY-SA 4.0'
+    share_alike: 'yes'
+    other_conditions: Link the license and say what was changed; pass it on only under the same license
+    third_party: None is named.
+    evidence: >-
+      Two pages, two licenses. This table's own record, by the unit itself: "Creative Commons Attribution | Share Alike 4.0 International". The national portal's link to the city portal's page of the model (myj2-tgz5, last change 2020-10-23) says: "License: https://creativecommons.org/licenses/by/4.0/"; that is for the unit's map service, which did not answer. The rows come from this table, so its share-alike license holds for them.
+    read_on: '2026-12-23'
+    how: 'read twice on 2026-12-23: by the search, and before the conversion in the metadata record of the table'
+  origin_of_values:
+    verdict: not stated
+    said: >-
+      The page does not say who drew the carriageways. The width is the area of the drawn carriageway divided by its length.
+    url: https://www.datos.gov.co/api/views/wcyh-4y2w.json
+    read_on: '2026-12-23'
+  geometry: point
+  fields: 'pk_id_calz (carriageway), civ (street section), anchocalza (mean width, m), areacalzad (m2), longitudho (m), tiposuperf (code without a key)'
+  size: null
+  populated_pct: null
+  updated: '2020-10-21'
+  cadence: 'every six months, says the page, but not changed since 2020'
+  coverage_notes: >-
+    93,684 carriageways of the city, 5,545 km. The state of October 2020.
+  quality_notes: >-
+    A mean over the section, so bays and junction mouths make it wider than the lanes. The areas of the outlines agree with the table's (within 1% on 95% of the rows). The surface code is not explained and not used. The table draws outlines; the rows here have a point on each.
+  match_notes: A point on the carriageway; pk_id_calz and civ are keys of the city that its other street layers have too.
+  superseded_by:
+    id: co_bogota_calzada
+    why: >-
+      The city's own map of its carriageways, of October 2026, has 80,188 of these 93,680 carriageways under the same number, 21,919 more, and lines for most. Of the others 2,879 lie on a carriageway with a new number; 10,613 (463 km) are not in the city's
+      map of today as carriageways, mostly on streets closed to vehicles.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: widths of a whole capital'
+- id: nc_bdroute_attributes
+  name: 'New Caledonia road base BDROUTE-NC: paved or not, and lanes where entered'
+  publisher: Government of New Caledonia, DITTT, Bureau de la cartographie
+  region: New Caledonia, all roads, tracks and paths
+  kind:
+  - road_attribute
+  landing_url: https://www.arcgis.com/home/item.html?id=d3915082450a4405bb30dda99e19bc61
+  data_url: https://services1.arcgis.com/TZcrgU6CIbqWt9Qv/arcgis/rest/services/Nom_ReseauRoutier/FeatureServer/6/query
+  format: ArcGIS FeatureServer; geodatabase download
+  license:
+    name: Licence Ouverte 2.0 (Etalab)
+    spdx: etalab-2.0
+    url: https://alliance.numerique.gouv.fr/licence-ouverte-open-licence/
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=d3915082450a4405bb30dda99e19bc61
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Gouvernement de la Nouvelle-Calédonie / DITTT / Bureau de la cartographie, mise à jour du 16/12/2026
+    share_alike: 'no'
+    other_conditions: Credit must include the date of last update; Must not mislead about content, source or date
+    third_party: null
+    evidence: 'data.gouv.nc lists ''Licence Ouverte v2.0''; the item links to the Etalab licence page Independent check 2026-12-21: "de la diffuser, la redistribuer [EN: to
+      disseminate it, redistribute it]". The item''s own licence field links the Licence Ouverte; data.gouv.nc says v2.0.'
+    read_on: '2026-12-23'
+    how: 'read on 2026-12-21 for nc_bdroute, and again on 2026-12-23 before this conversion: the item and the portal page'
+  origin_of_values:
+    verdict: own
+    said: >-
+      The specification: the government's cartography office draws the base from air photos, "restitution photogrammétrique de prises de vues aériennes", with surveys and data of the two provinces and of SERAIL.
+    url: https://sig-public.gouv.nc/plateforme_telechargement/Spec_contenu_BDROUTE_v2.pdf
+    read_on: '2026-12-23'
+  geometry: line
+  fields: 'seg_revetement (R, NR), seg_nb_voie (lanes), seg_type (kind of road), seg_sens_circulation (direction)'
+  size: null
+  populated_pct: 100
+  updated: '2026-12-16'
+  cadence: several times a year
+  coverage_notes: The roads for cars of the whole territory, 10,710 km, and 25 checked tracks and paths; the other tracks (30,898 km) are left out, as in nc_bdroute.
+  quality_notes: 'Paved or not is a required field, drawn from air photos and kept up by the office. The number of lanes is 1 on 99% of the rows, two-way main roads too, so only 2, 3 and 4 are taken. The width of the base is a default by kind of road ("Largeur supposée") and not converted.'
+  match_notes: Geometry included.
+  checked:
+    'on': '2026-12-23'
+    how: downloaded
+  priority: 'medium: surface of every road of a territory'

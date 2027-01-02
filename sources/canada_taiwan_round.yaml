@@ -1,0 +1,87 @@
+- id: ca_on_barrie_road_segment_aadt
+  name: Road Segment of Barrie with AADT
+  publisher: City of Barrie
+  region: Canada, Ontario, Barrie
+  kind:
+  - traffic_volume
+  landing_url: https://www.arcgis.com/home/item.html?id=1bc1a28dee2e493d9a4eb245277a128b
+  data_url: https://gispublic.barrie.ca/arcgis/rest/services/Open_Data/FacilitiesStreets/MapServer/10
+  format: ArcGIS REST
+  license:
+    name: Open Government Licence - Barrie
+    spdx: LicenseRef-OGL-Barrie
+    url: https://www.barrie.ca/Online%20Services/PublishingImages/OpenData_Images/COB_DataLicense.pdf
+    dataset_terms_url: https://www.arcgis.com/home/item.html?id=1bc1a28dee2e493d9a4eb245277a128b
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: Contains information licensed under the Open Government Licence – Barrie.
+    share_alike: 'no'
+    other_conditions: The item adds the disclaimer of the city's website, which has no condition on use of the data.
+    third_party: null
+    evidence: '"worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes"; "Copy, modify, publish, translate, adapt, distribute or otherwise use the Information in any medium, mode or format for any lawful purpose"
+      (https://www.barrie.ca/Online%20Services/PublishingImages/OpenData_Images/COB_DataLicense.pdf)'
+    read_on: '2026-12-23'
+    how: read twice at the publisher, 2026-12-23, the second time by a reader who did not know the first result
+  origin_of_values:
+    verdict: not stated
+    said: The item calls it the city's own road centreline data. How the volumes were made is not said.
+    url: https://www.arcgis.com/home/item.html?id=1bc1a28dee2e493d9a4eb245277a128b
+    read_on: '2026-12-23'
+  geometry: line
+  fields: AADT, SPEED_LIMIT, ROADCLASS, ROADFROM, ROADTO
+  size: 3634 rows, 3044 with an AADT
+  populated_pct: 83.8
+  updated: 2026
+  cadence: null
+  coverage_notes: Canada, Ontario, Barrie
+  quality_notes: No year. Most values are round, and quiet local streets have them too, so most are probably estimates; the city does not say, so the basis is unknown.
+  match_notes: Lines.
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority: medium
+- id: tw_expressway_speed_limits
+  name: Speed limits of the provincial expressways by section (快速公路通車情形與速限統計表)
+  publisher: Ministry of Transportation and Communications (交通部)
+  region: Taiwan, provincial expressways 61 to 88
+  kind:
+  - speed_limit
+  landing_url: https://data.gov.tw/dataset/26376
+  data_url: https://www.motc.gov.tw/uploaddowndoc?file=datagov/1317047923975917568.csv
+  format: csv
+  license:
+    name: 政府資料開放授權條款-第1版 (Open Government Data License, version 1.0)
+    spdx: OGDL-Taiwan-1.0
+    url: https://data.gov.tw/license
+    dataset_terms_url: https://data.gov.tw/dataset/26376
+    redistribute: 'yes'
+    commercial_use: 'yes'
+    derivatives: 'yes'
+    attribution_required: 'yes'
+    attribution: 交通部 2026 快速公路通車情形與速限統計表. The Open Data is made available to the public under the Open Government Data License, https://data.gov.tw/license
+    share_alike: 'no'
+    other_conditions: Missing credit voids the licence from the start; Say that the data is released under the Open Government Data License and give its URL
+    third_party: null
+    evidence: '"不限目的、時間及地域、非專屬、不可撤回、免授權金進行利用" [EN: use for any purpose, time and place, non-exclusive, irrevocable, royalty-free] (https://data.gov.tw/license); the dataset''s page: "政府資料開放授權條款-第1版"'
+    read_on: '2026-12-23'
+    how: read twice at the publisher, 2026-12-21 (license) and 2026-12-23 (license and this dataset)
+  origin_of_values:
+    verdict: own
+    said: The ministry's own table of its expressways and their limits.
+    url: https://data.gov.tw/dataset/26376
+    read_on: '2026-12-23'
+  geometry: linear_ref
+  fields: 公路名稱 (road), 路段 (section with kilometre posts), 速限 (limit), 備註 (remark)
+  size: '39 rows, 36 with a limit; 645.8 km between their kilometre posts'
+  populated_pct: 100
+  updated: null
+  cadence: null
+  coverage_notes: Expressways of the provincial highway network, not the freeways (tw_freeway_speed_limits) and not the ordinary provincial highways.
+  quality_notes: 'Five sections are ordinary roads between parts of the expressway, by the remark. Three are not open yet and have no limit. The publisher does not say whether a limit holds for one or both directions.'
+  match_notes: Route and kilometre posts, to be placed on a centreline that has them.
+  checked:
+    'on': '2026-12-23'
+    how: probed
+  priority: 'medium: limits of a whole class of roads, open to scripts'

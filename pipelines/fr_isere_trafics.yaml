@@ -1,0 +1,59 @@
+# Isère, mean daily traffic of the year (TMJA) from the publisher's map of 2022, the newest of twelve in the file, all vehicles, both directions together, rounded by the
+# publisher to 50 or 100. `year` is the year each figure is from (2010 to 2023). The motorways and national roads on the map are counted by their operators and are also in
+# fr_tmja_rrn: extra.network marks them.
+id: fr_isere_trafics
+
+# data.gouv.fr's own exports, linked in its record: of the publisher's csv, and of its GeoJSON as map tiles. The département's portal closes /api/ to scripts.
+fetch:
+  method: file
+  files:
+    sections.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/9d6183dc-f1e5-43af-9a8a-46023459e70c.parquet
+    second.pmtiles: https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/cb811709-b068-40d4-8e47-eb84bd5e3ef2.pmtiles
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/trafics-routiers-sur-la-voirie-departementale-de-lisere/", says: ['"license": "lov2"', '9d6183dc-f1e5-43af-9a8a-46023459e70c', 'cb811709-b068-40d4-8e47-eb84bd5e3ef2']}
+  publisher_page.html: {url: "https://opendata.isere.fr/explore/dataset/d38_reseau_routier_trafic/", says: ['ETALAB-Licence-Ouverte-v2.0.pdf', 'd38_reseau_routier_trafic']}
+
+read: >-
+  select *, regexp_replace(route, '^\\d+_', '') as road, ST_GeomFromGeoJSON("Geo Shape") as line from '{dir}/sections.parquet' where carte_trafic = 'Carte 2022'
+
+columns:                                  # the publisher's `id` is given out anew with each export
+  source_record_id: "concat_ws(':', route, cumuld::int, cumulf::int)"
+  road_ref: "regexp_replace(road, '_.*$', '')"
+  route_id: route
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  # "obtenu en calculant la moyenne sur une année du nombre de véhicule circulant sur la section observée, tous sens confondus, au cours d'une journée" (https://www.data.gouv.fr/datasets/trafics-routiers-sur-la-voirie-departementale-de-lisere)
+  direction: "'both'"
+  length_source_m: longueur
+  year: annee_ref_tv
+  geometry: line
+
+extra:
+  network: "case road[1] when 'A' then 'motorway' when 'N' then 'national road' else 'département road' end"
+  count_source: source                    # who counted: the département's stations (SRDT) and surveys (ENQUETE PONCTUELLE), Grenoble (METRO), motorway companies, the state (DIR)
+
+tables:
+  traffic:
+    where: tmja_tv > 0
+    unit: vehicles/day
+    value: tmja_tv::varchar
+    basis: "case when annee_ref_tv is not null then 'counted' else 'unknown' end"
+    valid_range: [1, 200000]
+    extra:
+      heavy_vehicles_per_day: tmj_pl
+      heavy_share_pct: pourc_pl
+      heavy_share_year: annee_ref_pl
+
+areas: {FR-38: }
+
+expected:
+  traffic: {rows: "select count(distinct (route, cumuld, cumulf)) from ST_Read('{dir}/second.pmtiles') where carte_trafic = 'Carte 2022' and tmja_tv > 0"}
+
+sample:                                   # map tiles cut the lines at their edges and round them to about 2 m
+  against: the map tiles made from the publisher's GeoJSON file
+  max_offset_m: 5
+  by_shape: true
+  sql: >-
+    select concat_ws(':', route, cumuld, cumulf) as id, any_value(tmja_tv)::varchar, ST_Transform(ST_Collect(flatten(list(list_transform(ST_Dump(geom::geometry), lambda d: d.geom)))), 'EPSG:3857', 'EPSG:4326') from ST_Read('{dir}/second.pmtiles')
+    where carte_trafic = 'Carte 2022' and concat_ws(':', route, cumuld, cumulf) in ({ids}) group by 1

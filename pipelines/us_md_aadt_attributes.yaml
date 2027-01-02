@@ -1,0 +1,88 @@
+# Maryland, the road itself: number of lanes of the sections of the traffic counts of 2019, in the state GIS (MD iMAP). The files are those of us_md_aadt (volumes), copied; source_record_id is
+# the same there. One line per road, also where it is divided: whether NUM_LANES counts both directions there is not said, hence the flag lanes_directions_not_stated. It most likely does: on interstates with volumes both ways it says 4 to 10. Ramps and sections whose whole
+# volume goes one way have 1 or 2.
+id: us_md_aadt_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 1000
+  layers:
+    sections: {url: "https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_AnnualAverageDailyTraffic/FeatureServer/1"}
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json:
+    url: https://www.arcgis.com/sharing/rest/content/items/3f4b959826c34480be3e4740e4ee025f?f=json
+    says: ['The Data can be freely distributed as long as the metadata entry is not modified or deleted', 'must acknowledge the State of Maryland in the metadata', 'This data is for the year 2019']
+  metadata.xml:                           # the state's metadata entry of the dataset, and that of the layer itself
+    url: https://www.arcgis.com/sharing/rest/content/items/3f4b959826c34480be3e4740e4ee025f/info/metadata/metadata.xml
+    says: ['Annual Average Daily Traffic (SHA Statewide AADT Lines)', 'The Data can be freely distributed as long as the metadata entry is not modified or deleted']
+    pass_on: true
+  layer_metadata.xml:
+    url: https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_AnnualAverageDailyTraffic/FeatureServer/1/metadata
+    says: ['Annual Average Daily Traffic - MDOT SHA Statewide AADT Lines']
+    pass_on: true
+
+read: >-
+  select *, AADT::bigint % 10 as age, NORTH_EAST_SPLIT in (0, 100) as one_way from (
+  select unnest(from_json(f->'properties', '{"OBJECTID":"BIGINT","LOCATION_ID":"VARCHAR","COUNTY_DESC":"VARCHAR","ROADNAME":"VARCHAR","ID_PREFIX":"VARCHAR","ID_RTE_NO":"DOUBLE","MP_SUFFIX":"VARCHAR",
+  "BEGIN_SECTION":"DOUBLE","END_SECTION":"DOUBLE","STATION_DESC":"VARCHAR","F_SYSTEM":"DOUBLE","F_SYSTEM_DESC":"VARCHAR","ROUTEID_RH":"VARCHAR","NUM_LANES":"DOUBLE","COUNTED_FACTORED":"VARCHAR",
+  "K_FACTOR":"DOUBLE","D_FACTOR":"DOUBLE","NORTH_EAST_SPLIT":"DOUBLE","AADT":"DOUBLE","AAWDT":"DOUBLE","SINGLE_UNIT_AADT":"DOUBLE","COMBINATION_UNIT_AADT":"DOUBLE","Shape_Length0":"DOUBLE"}')),
+  ST_GeomFromGeoJSON(f->'geometry') as line
+  from (select unnest(features) as f from read_json('{dir}/sections.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=50000000)))
+
+columns:
+  source_record_id: OBJECTID::varchar     # the service's row number; a station can have several sections
+  county: COUNTY_DESC
+  road_name: ROADNAME
+  road_ref: "case ID_PREFIX when 'IS' then 'I-' when 'US' then 'US-' when 'MD' then 'MD-' end || ID_RTE_NO::int || trim(MP_SUFFIX)"
+  route_id: ROUTEID_RH
+  route_from: BEGIN_SECTION               # miles
+  route_to: END_SECTION
+  direction: "case when one_way then 'one_way' when NORTH_EAST_SPLIT is not null then 'both' else 'unknown' end"   # from the published share of the volume in each direction
+  road_type: "case when ID_PREFIX = 'RP' then 'ramp' end"
+  functional_class: >-
+    case F_SYSTEM::int when 1 then 'interstate' when 2 then 'other_freeway_expressway' when 3 then 'other_principal_arterial'
+    when 4 then 'minor_arterial' when 5 then 'major_collector' when 6 then 'minor_collector' when 7 then 'local' end
+  functional_class_original: F_SYSTEM_DESC
+  length_source_m: Shape_Length0 * 0.3048
+  year: "2019"
+  geometry: line
+
+flags:
+  lanes_directions_not_stated: "coalesce(ID_PREFIX, '') <> 'RP' and coalesce(NORTH_EAST_SPLIT::double, 50) not in (0, 100) and nullif(NUM_LANES::double::int, 0) is not null"
+
+tables:
+  road_attributes:
+    attributes:
+      lanes:
+        value: "case when coalesce(ID_PREFIX, '') <> 'RP' and coalesce(NORTH_EAST_SPLIT::double, 50) not in (0, 100) then nullif(NUM_LANES::double::int::varchar, '0') end"
+        valid_range: [1, 16]
+      lanes_one_direction:
+        value: "case when ID_PREFIX = 'RP' or NORTH_EAST_SPLIT::double in (0, 100) then nullif(NUM_LANES::double::int::varchar, '0') end"
+        valid_range: [1, 12]
+    extra:
+      station_id: LOCATION_ID
+
+areas: {US-MD: }
+
+expected:                                 # counted in the publisher's pages, without `read`
+  road_attributes:
+    rows: >-
+      select count(*) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/sections.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where ((case when coalesce((p->>'ID_PREFIX'), '') <> 'RP' and coalesce((p->>'NORTH_EAST_SPLIT')::double, 50) not in (0, 100) then nullif((p->>'NUM_LANES')::double::int::varchar, '0') end) is not null or (case when (p->>'ID_PREFIX') = 'RP' or (p->>'NORTH_EAST_SPLIT')::double in (0, 100) then nullif((p->>'NUM_LANES')::double::int::varchar, '0') end) is not null)
+    values:
+      lanes: >-
+        select count(case when coalesce((p->>'ID_PREFIX'), '') <> 'RP' and coalesce((p->>'NORTH_EAST_SPLIT')::double, 50) not in (0, 100) then nullif((p->>'NUM_LANES')::double::int::varchar, '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/sections.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+      lanes_one_direction: >-
+        select count(case when (p->>'ID_PREFIX') = 'RP' or (p->>'NORTH_EAST_SPLIT')::double in (0, 100) then nullif((p->>'NUM_LANES')::double::int::varchar, '0') end) from (select f->'properties' as p from (select unnest(features) as f from read_json('{dir}/sections.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+sample:
+  against: the live service, asked for the lines in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: source_record_id
+      url: https://mdgeodata.md.gov/imap/rest/services/Transportation/MD_AnnualAverageDailyTraffic/FeatureServer/1/query
+      params: {objectIds: "{ids}", outFields: "OBJECTID,ID_PREFIX,NORTH_EAST_SPLIT,NUM_LANES", outSR: 3857, f: geojson}
+  sql: >-
+    select (p->>'OBJECTID')::double::bigint::varchar, concat_ws('; ', 'lanes=' || case when coalesce((p->>'ID_PREFIX'), '') <> 'RP' and coalesce((p->>'NORTH_EAST_SPLIT')::double, 50) not in (0, 100) then nullif((p->>'NUM_LANES')::double::int::varchar, '0') end, 'lanes_one_direction=' || case when (p->>'ID_PREFIX') = 'RP' or (p->>'NORTH_EAST_SPLIT')::double in (0, 100) then nullif((p->>'NUM_LANES')::double::int::varchar, '0') end), ST_Transform(ST_GeomFromGeoJSON(g), 'EPSG:3857', 'EPSG:4326')
+    from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{lines}', columns={features: 'JSON[]'})))

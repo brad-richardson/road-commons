@@ -1,0 +1,959 @@
+# Collection plan, Africa. primary: broadest usable source; fill: in order, sources that add roads the primary lacks.
+# status is for the primary; each fill has its own. ready = redistribution allowed, checked twice; share_alike = the same, but the license is share-alike, so the data is not republished (DECISIONS.md, 3);
+# check_licence = the terms are not clear; blocked = see blocked_by.
+- area: SD
+  name: Sudan (north)
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: sd_wb_aicd_roads
+        coverage: 24,032 of 24,032 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: NG
+  name: Nigeria
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: ng_wb_aicd_roads
+        coverage: 19,769 of 19,769 km in the file, data from 1998
+        coverage_from: measured
+      status: ready
+      skipped:
+      - id: ng_jica_traffic_count_2024
+        reason: 'the terms do not allow it: no reuse'
+    observed_speed:
+      primary: null
+      status: none
+- area: AO
+  name: Angola
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: ao_wb_aicd_roads
+        coverage: 19,262 of 19,262 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: NA
+  name: Namibia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. Roads Authority
+        layers need a token.'
+    traffic_volume:
+      primary:
+        id: na_wb_aicd_roads
+        coverage: 15,416 of 15,476 km in the file, data from 2006
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: MG
+  name: Madagascar
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: mg_wb_aicd_roads
+        coverage: 13,117 of 22,470 km in the file, data from 2006
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: ZW
+  name: Zimbabwe
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: zw_wb_aicd_roads
+        coverage: 12,014 of 12,014 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: SS
+  name: South Sudan
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. HDX road file
+        has planning speeds of 8, 20, 40 and 70, not limits.'
+    traffic_volume:
+      primary:
+        id: ss_wb_aicd_roads
+        coverage: 11,210 of 19,005 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: ML
+  name: Mali
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. HDX road file
+        (54,369 km) has a speed field that is always 0.'
+    traffic_volume:
+      primary:
+        id: ml_wb_aicd_roads
+        coverage: 10,840 of 33,995 km in the file, data from 2008
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: CM
+  name: Cameroon
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: cm_wb_aicd_roads
+        coverage: 10,042 of 23,534 km in the file, year not established
+        coverage_from: measured
+      status: ready
+      skipped:
+      - id: cm_mintp_tmja_2019
+        reason: 'the terms do not allow it: non-commercial use only'
+    observed_speed:
+      primary: null
+      status: none
+- area: MW
+  name: Malawi
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: mw_wb_aicd_roads
+        coverage: 10,081 of 10,228 km in the file, data from 2006
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: TZ
+  name: Tanzania
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: tz_wb_aicd_roads
+        coverage: 9,872 of 9,872 km in the file, data from 2004
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: NE
+  name: Niger
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: ne_wb_aicd_roads
+        coverage: 8,466 of 13,399 km in the file, data from 2006
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: SN
+  name: Senegal
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: sn_wb_aicd_roads
+        coverage: 6,598 of 15,672 km in the file, data from 2002
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: BF
+  name: Burkina Faso
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: bf_wb_aicd_roads
+        coverage: 6,384 of 6,703 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: KE
+  name: Kenya
+  themes:
+    speed_limit:
+      primary:
+        id: ke_krb_rics_western_counties
+        coverage: 23,662 km, 36,591 rows
+        coverage_from: probed 2026-12-22
+      status: check_licence
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. Kenya Roads Board
+        map viewer has condition and surface only, with no download found.'
+      skipped:
+      - id: ke_kenha_rics_trunk_roads
+        reason: terms are not settled
+      - id: ke_kura_rics_urban_roads
+        reason: terms are not settled
+    traffic_volume:
+      primary:
+        id: ke_wb_aicd_roads
+        coverage: 4,154 km without the rows the file repeats, data from 2005
+        coverage_from: measured
+      status: ready
+      fill:
+      - id: ke_wb_roads
+        adds: 21,230 km of secondary and tertiary roads, estimates of about 2005
+        why: the other roads of the same register; no road is in both
+        status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: GN
+  name: Guinea
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: gn_wb_aicd_roads
+        coverage: 5,596 of 6,302 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: GA
+  name: Gabon
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: ga_wb_aicd_roads
+        coverage: 5,254 of 12,072 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: ET
+  name: Ethiopia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. HDX road file
+        from the roads authority (124,856 km) has a SpeedLimit field that is 0 on all but one row.'
+    traffic_volume:
+      primary:
+        id: et_wb_aicd_roads
+        coverage: 5,139 of 5,139 km in the file, data from 2006
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: ER
+  name: Eritrea
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: er_wb_aicd_roads
+        coverage: 4,358 of 4,391 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: BW
+  name: Botswana
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: bw_wb_aicd_roads
+        coverage: 4,034 of 4,034 km in the file, year not established
+        coverage_from: measured
+      status: ready
+      skipped:
+      - id: bw_statsbots_average_daily_traffic
+        reason: 62 stations, 1995 to 2008
+    observed_speed:
+      primary: null
+      status: none
+- area: BJ
+  name: Benin
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: bj_wb_aicd_roads
+        coverage: 3,561 of 8,053 km in the file, data from 2006
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: UG
+  name: Uganda
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: ug_wb_aicd_roads
+        coverage: 3,225 of 3,225 km in the file, data from 2004
+        coverage_from: measured
+      status: ready
+      skipped:
+      - id: ug_jica_kampala_counts_2019
+        reason: 'the terms do not allow it: no reuse'
+    observed_speed:
+      primary: null
+      status: none
+      skipped:
+      - id: ug_jica_kampala_counts_2019
+        reason: 'the terms do not allow it: no reuse'
+- area: ZM
+  name: Zambia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: zm_wb_aicd_roads
+        coverage: 2,970 of 2,970 km in the file, data from 2006
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: SZ
+  name: Eswatini
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: sz_wb_aicd_roads
+        coverage: 2,929 of 4,301 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: SL
+  name: Sierra Leone
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: sl_wb_aicd_roads
+        coverage: 2,863 of 4,683 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: LS
+  name: Lesotho
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: ls_wb_aicd_roads
+        coverage: 2,812 of 2,812 km in the file, data from 2007
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: TG
+  name: Togo
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: tg_wb_aicd_roads
+        coverage: 2,349 of 4,626 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: LR
+  name: Liberia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: lr_wb_aicd_roads
+        coverage: 2,335 of 2,379 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: BI
+  name: Burundi
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: bi_wb_aicd_roads
+        coverage: 948 of 4,074 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: RW
+  name: Rwanda
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. RTDA layers need
+        a token.'
+    traffic_volume:
+      primary:
+        id: rw_wb_aicd_roads
+        coverage: 907 of 1,059 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: MR
+  name: Mauritania
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: mr_wb_aicd_roads
+        coverage: 861 of 12,410 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: GM
+  name: Gambia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: gm_wb_aicd_roads
+        coverage: 707 of 1,659 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: CD
+  name: DR Congo
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: cd_wb_aicd_roads
+        coverage: 323 of 33,997 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: CG
+  name: Congo
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: cg_wb_aicd_roads
+        coverage: 95 of 12,736 km in the file, year not established
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: CI
+  name: Cote d'Ivoire
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'Checked: HDX by title, ArcGIS Online by country name or region, and the World Bank road series. No limits found.'
+    traffic_volume:
+      primary:
+        id: ci_wb_aicd_roads
+        coverage: 12,481 of 25,536 km in the file, data from 2001, bands only
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: ZA
+  name: South Africa
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: Only Cape Town has limits; see ZA-CPT. Western Cape publishes FR_SPD_LIM, but that layer is HERE data, so it is
+        excluded. eThekwini roads have no speed field. No layers found for Ekurhuleni. Johannesburg lists road centrelines
+        whose fields were not read.
+    traffic_volume:
+      primary:
+        id: za_wb_aicd_roads
+        coverage: 19,352 km, 2006 data from SANRAL
+        coverage_from: measured
+      status: ready
+      note: No open SANRAL counts found by web search or by trying likely server names. SANRAL yearbooks exist but were not
+        found as data.
+      skipped:
+      - id: za_mp_freight_truck_surveys
+        reason: terms are not settled
+      - id: za_ethekwini_traffic_counts_edge
+        reason: small local set
+      - id: za_wc_rnis_station_counts
+        reason: 'the terms do not allow it: non-commercial use only'
+      fill:
+      - id: za_wc_rnis_aadt
+        adds: 16,253 km, 3,390 rows
+        why: 16,253 km of provincial roads with lines
+        status: blocked
+        blocked_by: 'the terms do not allow it: non-commercial use only'
+    observed_speed:
+      primary: null
+      status: none
+      note: Free State has average speed on 182 planning links only.
+- area: ZA-CPT
+  name: Cape Town
+  themes:
+    speed_limit:
+      primary:
+        id: za_cape_town_road_centreline
+        coverage: 11,559 km, of which 1,900 km confirmed
+        coverage_from: measured
+      status: check_licence
+    traffic_volume:
+      primary: null
+      status: none
+      note: National roads only, under ZA.
+    observed_speed:
+      primary: null
+      status: none
+- area: ZA-LP
+  name: Limpopo
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: The agency inventories have no speed field in the layers read.
+    traffic_volume:
+      primary:
+        id: za_lp_ral_traffic_counts
+        coverage: about 13,000 km, counted 2021 to 2023
+        coverage_from: measured
+      status: check_licence
+      fill:
+      - id: za_lp_ral_traffic_2016
+        adds: rest of the 19,981 km network
+        why: complete but older and probably factored
+        status: check_licence
+    observed_speed:
+      primary: null
+      status: none
+- area: RE
+  name: La Reunion
+  themes:
+    speed_limit:
+      primary:
+        id: re_rn_speed_limits
+        coverage: 484 km, all national roads, 390 km of it main road
+        coverage_from: measured
+      status: ready
+    traffic_volume:
+      primary:
+        id: re_rn_aadt
+        coverage: 317 km, 2025
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: GH
+  name: Ghana
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title and ArcGIS Online by country name: nothing with a value. World Bank files 0039327 (13,749
+        km) and 0039857 (4,544 km) have surface and condition; the metadata gives traffic as 0.0% filled. data.gov.gh returned
+        no usable search.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: MZ
+  name: Mozambique
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title and ArcGIS Online by country name: nothing with a value. World Bank file 0041724 (5,859
+        km) has no limits.'
+    traffic_volume:
+      primary:
+        id: mz_wb_roads_traffic_1994
+        coverage: 5,712 of 5,859 km in the file, data from 1994, counted and filled-in values not told apart
+        coverage_from: measured
+      status: ready
+    observed_speed:
+      primary: null
+      status: none
+- area: DJ
+  name: Djibouti
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. World Bank file 0041424 (1,286 km) has no attributes.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: TD
+  name: Chad
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. World Bank file 0040679 probably has traffic, but the download is
+        refused at the source (AuthorizationFailure).'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: CF
+  name: Central African Republic
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. World Bank file 0041704 is documented with AADT, but the download
+        is missing at the source (404).'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: EG
+  name: Egypt
+  themes:
+    speed_limit:
+      primary:
+        id: eg_article_49_speed_limits
+        coverage: 87 limits for 20 named roads and links, 23 of them for cars; no lines
+        coverage_from: five orders of the Interior Minister, read 2026-12-23
+      status: check_licence
+      note: 'No license, but a law: orders are outside copyright (Law 82/2002, Art. 141). Order 123/2023 was not found.
+        HDX searched by title and ArcGIS Online by country name: nothing with a value. Ministry of Transport layer on
+        ArcGIS Online is 53 project lines. data.gov.eg does not resolve.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+      skipped:
+      - id: eg_wb_cairo_corridor_counts_2005
+        reason: 'the terms do not allow it: non-commercial use only'
+    observed_speed:
+      primary: null
+      status: none
+- area: MA
+  name: Morocco
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title and ArcGIS Online by country name: nothing with a value. data.gov.ma searched: accident
+        statistics only.'
+    traffic_volume:
+      primary:
+        id: ma_dgr_recueil_trafic_routier
+        coverage: 29,195 km, 1,030 rows
+        coverage_from: probed 2026-12-22
+      status: check_licence
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: TN
+  name: Tunisia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title and ArcGIS Online by country name: nothing with a value. catalog.data.gov.tn searched for
+        route, trafic and circulation: municipal lists only. World Bank 0066732 has friction surfaces, not opened.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: DZ
+  name: Algeria
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title and ArcGIS Online by country name: nothing with a value. One web search in English; national
+        portal not reached.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: LY
+  name: Libya
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. No other search made, so this is lightly checked.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: SO
+  name: Somalia
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. A road file on HDX has a speed field that is always 0.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: GW
+  name: Guinea-Bissau
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. No other search made, so this is lightly checked.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: GQ
+  name: Equatorial Guinea
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. No other search made, so this is lightly checked.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: CV
+  name: Cabo Verde
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. No other search made, so this is lightly checked.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: ST
+  name: Sao Tome and Principe
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. No other search made, so this is lightly checked.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: KM
+  name: Comoros
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. No other search made, so this is lightly checked.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: MU
+  name: Mauritius
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. data.govmu.org did not answer as a CKAN portal.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none
+- area: SC
+  name: Seychelles
+  themes:
+    speed_limit:
+      primary: null
+      status: none
+      note: 'HDX searched by title: nothing with a value. No other search made, so this is lightly checked.'
+    traffic_volume:
+      primary: null
+      status: none
+      note: See the speed_limit note.
+    observed_speed:
+      primary: null
+      status: none

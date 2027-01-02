@@ -1,0 +1,60 @@
+# Winnipeg, posted limits on the city's roads by by-law 63/2019, measured along each street.
+id: ca_mb_winnipeg_speed_limits
+
+fetch:
+  method: file
+  files:
+    data.geojson: https://data.winnipeg.ca/resource/j5wn-5wz7.geojson?$select=:id,street_name,street_qualifier,begin_measure,end_measure,speed_limit,speed_limit_description,speed_limit_jurisdiction,location&$order=:id&$limit=500000
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset.json: {url: "https://data.winnipeg.ca/api/views/j5wn-5wz7.json", says: ['Open Government Licence']}
+  licence.html: {url: "https://data.winnipeg.ca/open-data-licence"}
+
+read: >-
+  select p->>':id' as row_id, p->>'street_name' as street, p->>'street_qualifier' as qualifier, (p->>'begin_measure')::double as m0, (p->>'end_measure')::double as m1,
+  try_cast(p->>'speed_limit' as int) as kmh, p->>'speed_limit_description' as what, p->>'speed_limit_jurisdiction' as owner, line
+  from (select f->'properties' as p, case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/data.geojson', format='unstructured', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+
+columns:
+  source_record_id: row_id
+  road_name: nullif(trim(street), '')
+  route_from: m0                          # metres along the street
+  route_to: m1
+  # The publisher does not say whether the limit holds for one or both directions.
+  direction: "'unknown'"
+  length_source_m: m1 - m0
+  year: "null"                            # the publisher names none
+  geometry: line
+
+extra:
+  owner: lower(owner)
+  description: what
+  summer_limit_kmh: "try_cast(regexp_extract(what, 'reduced to ([0-9]+) kph between May 1st', 1) as int)"    # from 1 May to Thanksgiving
+
+flags:
+  # "Speed Limits are less than or equal to 50 kph" is all the city says about these. Most likely the general limit, but it does not say so: basis `unknown`
+  suspected_class_default: what like 'Speed Limits are less than%'
+
+tables:
+  speed_limits:
+    where: kmh is not null                # 435 rows: "The City of Winnipeg is not the owner of this roadway."
+    unit: km/h
+    value: kmh::varchar
+    basis: "if(what like 'Posted%' or what like '%reduced to%', 'posted', 'unknown')"
+    valid_range: [20, 100]
+
+areas: {CA-MB: }
+
+expected:                                 # the portal's counts on 2026-12-22
+  speed_limits: {rows: select 7883 - 435}
+
+sample:
+  against: the portal's CSV export
+  max_offset_m: 0.05
+  requests:
+    lines:
+      key: "'''' || split_part(source_record_id, ':', 1) || ''''"
+      url: https://data.winnipeg.ca/resource/j5wn-5wz7.csv
+      params: {$select: ":id,speed_limit,location", $where: ":id in ({ids})"}
+  sql: select ":id", speed_limit, ST_GeomFromText(location) from read_csv('{lines}', all_varchar=true)

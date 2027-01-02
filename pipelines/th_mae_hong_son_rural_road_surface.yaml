@@ -1,0 +1,59 @@
+# Thailand, province of Mae Hong Son: surface of the Department of Rural Roads' roads, by whole road, 28 roads with 893 km. One row per road with the km of gravel, asphalt and concrete; where on the road each kind lies is not said. So a road has a
+# surface only if all of it is of one kind, or `paved` where it has asphalt and concrete and no gravel; the km of each kind are in `extra`. No lines: the road's code (มส.4001) and its two ends in words. Seven roads have "-" for a code.
+# The table has no year; the page says that the data were updated on 14 March 2568 (2025).
+id: th_mae_hong_son_rural_road_surface
+geometry: none
+
+fetch:
+  method: file
+  files:
+    roads.csv: https://maehongson.gdcatalog.go.th/dataset/d06556c5-6683-456b-b73a-c6a71aa46830/resource/7727b9ec-f267-4dba-9374-4cd33e8569cb/download/.csv
+
+
+licence_evidence:
+  dataset.html: {url: "https://maehongson.gdcatalog.go.th/dataset/dataset_7_02_01", says: ['Open Data Common', 'โครงข่ายสายทางกรมทางหลวงชนบท']}
+  standard_1_2566.pdf: {url: "https://standard.dga.or.th/wp-content/uploads/2023/11/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8-%E0%B8%A1%E0%B8%AA%E0%B8%9E%E0%B8%A3.-1-2566.pdf", sha256: d318234c2bdba5faa3b0c0f6369463b82ef8043fac3d0dc5693a7dbd542bf0d7}   # printed p. 25-26: what G0 Open Data Common allows
+
+read: >-
+  select *, coalesce(a::double, 0) as asphalt, coalesce(g::double, 0) as gravel, coalesce(c::double, 0) as concrete, nullif(trim(code), '-') as road_code
+  from (select *, row_number() over () as n from read_csv('{dir}/roads.csv', header=true, all_varchar=true, parallel=false, names=['code', 'name', 'subdistricts', 'district', 'province', 'km', 'g', 'a', 'c'])) where code is not null
+
+columns:
+  source_record_id: coalesce(road_code, 'row ' || n)
+  road_name: trim(name)
+  road_ref: road_code
+  route_id: road_code
+  county: province
+  direction: "'unknown'"
+  functional_class: "'rural'"
+  length_source_m: round(km::double * 1000)
+
+tables:
+  road_attributes:
+    also: [mixed]
+    attributes:
+      surface:
+        value: case when asphalt > 0 and gravel + concrete = 0 then 'ลาดยาง' when concrete > 0 and gravel + asphalt = 0 then 'คอนกรีต' when gravel > 0 and asphalt + concrete = 0 then 'ลูกรัง' when gravel = 0 then 'ลาดยาง, คอนกรีต' end
+        codes: {ลาดยาง: asphalt, คอนกรีต: concrete, ลูกรัง: gravel, "ลาดยาง, คอนกรีต": paved}    # a bituminous cover of any kind; concrete; laterite gravel; the first two together
+    extra:
+      mixed: case when gravel > 0 and asphalt + concrete > 0 then 'parts with and without gravel; their place is not said' end
+      asphalt_km: nullif(asphalt, 0)
+      gravel_km: nullif(gravel, 0)
+      concrete_km: nullif(concrete, 0)
+      districts: district
+      subdistricts: subdistricts
+
+flags:
+  geometry_missing: "true"
+
+areas: {TH: }
+
+expected:                                 # counted in the file with Python's csv
+  road_attributes: {rows: select 28, values: {surface: select 17}}
+
+sample:
+  against: the same file cut with a pattern as text (the publisher has no second format)
+  sql: >-
+    with l as (select l, row_number() over () as n from read_csv('{dir}/roads.csv', skip=1, header=false, auto_detect=false, delim='\x01', quote='', escape='', parallel=false, columns={'l': 'VARCHAR'})),
+    p as (select coalesce(nullif(split_part(l, ',', 1), '-'), 'row ' || n) as id, regexp_extract(l, ',([\d.]*),([\d.]*),([\d.]*)\s*$', ['g', 'a', 'c']) as r from l)
+    select id, coalesce('surface=' || case when r.g::double > 0 and r.a::double + r.c::double > 0 then null when r.g::double > 0 then 'ลูกรัง' when r.a::double > 0 and r.c::double > 0 then 'ลาดยาง, คอนกรีต' when r.a::double > 0 then 'ลาดยาง' else 'คอนกรีต' end, ''), null::geometry from p where id in ({ids})

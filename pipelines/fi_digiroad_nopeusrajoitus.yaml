@@ -1,0 +1,159 @@
+# Finland, Digiroad, last release of the old model: 2/2026 of 14 September 2026 (Digiroad closed on 30 September; Fintraffic
+# plans the next release in a new model for spring 2027). Fields and codes: "Tietolajien kuvaus 2/2026", 14.9.2026, from
+# https://tie.digitraffic.fi/roadnetwork/#/digiroad/2026_02/
+id: fi_digiroad_nopeusrajoitus
+
+fetch:                                    # Fintraffic's own file page; the read-me of the release names it as the place of publication
+  method: file                            # "R": a row per limit and road link, as the database keeps them; "K" cuts them at every change of anything
+  files:
+    "{code}.zip": https://tie.digitraffic.fi/roadnetwork/digiroad/2026_02/Maakuntajako_digiroad_R/{code}.zip
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  terms.html: {url: "https://www.digitraffic.fi/en/terms-of-service/", says: ['open data is licensed under the Creative Commons 4.0 By', 'even commercially, as long as you credit the source']}
+
+# One row per limit, on its stretch of a road link (alku_m to loppu_m, metres along it), and one more where a winter limit holds.
+# The register's class of each limit (fi_vayla_nopeusrajoitukset) comes by the state's road address, which both have: road, part and metres. `reg` holds the register's
+# rows cut at the road parts, `own` the metres of each limit on that address, `same` the share of a limit on which the register has the same value for the same side.
+# TIEN_KASVU says how that address runs: 1 along the link, 2 against it, 99 not known. Seen from the lines on 2026-12-24 in four regions: where one link's address goes on in the next, 1 rises to the end of the line on 42,691
+# of 42,766 links, 2 to its start on 28,163 of 28,211. Until then 3 was taken for `against`, which does not occur, and the class was missed on part of these links.
+read: >-
+  with links as (select * exclude (geom, KUNTAKOODI, MUOKKAUSPV), ST_Length(geom) as link_m from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_LINKKI.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_LINKKI.shp'')')),
+  limits as (select ID, LINK_ID as element, ALKU_M as lo, LOPPU_M as hi, VAIK_SUUNT, ARVO, KUNTAKOODI, MUOKKAUSPV, geom from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_NOPEUSRAJOITUS.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_NOPEUSRAJOITUS.shp'')')),
+  reg as (select * replace (if(part = first_part, from_m, 0) as from_m, if(part = last_part, to_m, 99999) as to_m) from (
+  select alkusijainti_tie::int as road, unnest(generate_series(alkusijainti_osa::int, loppusijainti_osa::int)) as part, alkusijainti_osa::int as first_part, loppusijainti_osa::int as last_part,
+  alkusijainti_etaisyys::int as from_m, loppusijainti_etaisyys::int as to_m, sijaintitarkenne_puoli as side, nopeusrajoitus::int as kmh, tyypin_tarkennus as class
+  from ST_Read('{dir}/../../fi_vayla_nopeusrajoitukset/FI/nopeusrajoitukset.gpkg') where nopeusrajoitus is not null and alkusijainti_tie = loppusijainti_tie
+  and coalesce(paattyen at time zone 'UTC', timestamp '9999-12-31') > timestamp '2026-12-22')),
+  own as (select ID, ARVO, TIENUMERO as road, TIEOSANRO as part, if(TIEN_KASVU = 2, LET - hi / link_m * (LET - AET), AET + lo / link_m * (LET - AET)) as a,
+  if(TIEN_KASVU = 2, LET - lo / link_m * (LET - AET), AET + hi / link_m * (LET - AET)) as b,
+  case when VAIK_SUUNT = 1 then 'both' when (VAIK_SUUNT = 2) = (TIEN_KASVU <> 2) then 'Oikea' else 'Vasen' end as way from limits join links on LINK_ID = element where HALLINN_LK = 1),
+  met as (select ID, ARVO, side, kmh, class, sum(least(b, to_m) - greatest(a, from_m) order by from_m, to_m) / the_one(greatest(b - a, 0.001)) as share from own join reg on reg.road = own.road and reg.part = own.part
+  and least(b, to_m) > greatest(a, from_m) and way in ('both', side) group by all),
+  classes as (select ID, sum(share order by share) filter (kmh = ARVO) / count(distinct side) as same, list_sort(list(distinct coalesce(class, 'none')) filter (kmh = ARVO and share > 0.05)) as classes from met group by ID)
+  select * exclude (geom, ID), ST_Transform(ST_Force2D(geom::geometry), 'EPSG:3067', 'EPSG:4326') as line, case when not winter and same >= 0.9 then classes end as reg_classes from (
+  select ID as event_id, false as winter, * from limits union all
+  select 'winter:' || ID, true, ID, LINK_ID, ALKU_M, LOPPU_M, VAIK_SUUNT, ARVO, KUNTAKOODI, MUOKKAUSPV, geom from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/{winter}.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/{winter}.shp'')') where {has_winter})
+  left join links on LINK_ID = element left join classes using (ID)
+
+converter: rst.events
+events:
+  lanes: &event
+    read: "select * exclude geom from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_KAISTOJEN_LUKUMAARA.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_KAISTOJEN_LUKUMAARA.shp'')')"
+    element: link_id
+    from: alku_m
+    to: loppu_m
+    value: "{'direction': case vaik_suunt when '1' then 'both' when '2' then 'forward' when '3' then 'backward' end, 'lanes': arvo::int}"
+    keep: all
+  width:
+    <<: *event
+    read: "select * exclude geom from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_LEVEYS.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_LEVEYS.shp'')')"
+    value: nullif(arvo::int, 0) / 100
+    keep: longest
+  paved:
+    <<: *event
+    read: "select * exclude geom from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/DR_PAALLYSTETTY_TIE.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/DR_PAALLYSTETTY_TIE.shp'')')"
+    value: case arvo when '1' then 'asphalt or similar' when '2' then 'stone' when '3' then 'unbound' when '4' then 'other' when '99' then 'paved, type not known' end
+    keep: longest
+  lit:
+    <<: *event
+    read: "select LINK_ID, ALKU_M, LOPPU_M from query('from ST_Read(''/vsizip/{dir}/{code}.zip/' || replace('{parts}', ' ', '/{lit}.shp'') union all by name from ST_Read(''/vsizip/{dir}/{code}.zip/') || '/{lit}.shp'')') where {has_lit}"
+    value: "true"
+    keep: parts
+
+columns:
+  source_record_id: event_id
+  county: kuntakoodi::varchar                      # municipality
+  road_name: coalesce(tienimi_su, tienimi_ru)
+  road_ref: tienumero::varchar                     # state roads
+  route_id: element                       # road link
+  route_from: lo                          # metres from the start of the link
+  route_to: hi
+  # Of the limit. The line is drawn in the link's own direction, which 2 follows and 3 opposes.
+  direction: "case vaik_suunt when '1' then 'both' when '2' then 'forward' when '3' then 'backward' else 'unknown' end"
+  road_type: >-
+    case when link_tila in ('1', '2') then 'unbuilt' when linkkityyp = '6' then 'ramp' when ajosuunta = '2' then 'two_way'
+    when ajosuunta in ('3', '4') then 'one_way' end
+  # Main road or regional main street (1, 2), regional road or area main street (3), connecting road or collector street (4),
+  # access street or important private road (5), other private road (6).
+  functional_class: >-
+    case toiminn_lk when '1' then 'main_1' when '2' then 'main_2' when '3' then 'regional' when '4' then 'collector' when '5' then 'access'
+    when '6' then 'other_private' when '7' then 'track' when '8' then 'walking_and_cycling' when '9' then 'service_opening' end
+  functional_class_original: toiminn_lk::varchar
+  length_source_m: hi - lo
+  year: "2026"                           # release 2/2026 of Digiroad, in the address and in the publisher's description
+  geometry: line
+
+extra:
+  register_class: array_to_string(reg_classes, ' + ')   # the register's own words, see fi_vayla_nopeusrajoitukset
+  road_authority: case hallinn_lk when '1' then 'state' when '2' then 'municipality' when '3' then 'private' end
+  link_type: >-
+    case linkkityyp when '1' then 'motorway' when '2' then 'dual carriageway' when '3' then 'single carriageway' when '4' then 'motor traffic road'
+    when '5' then 'roundabout' when '6' then 'ramp' when '7' then 'rest area' when '8' then 'cycle and foot path' when '9' then 'pedestrian area'
+    when '10' then 'service or emergency road' when '11' then 'traffic area beside a road' when '12' then 'track' when '13' then 'service opening'
+    when '14' then 'special transports, no gate' when '15' then 'special transports, gate' when '22' then 'single lane, both ways' end
+  road_section: tieosanro::varchar
+  carriageway: ajorata::varchar
+  road_name_sv: case when tienimi_su is not null then tienimi_ru end
+  bridge_or_tunnel: "case when silta_alik = '-11' then 'tunnel' when silta_alik::varchar like '-%' then 'underpass' when silta_alik <> '0' then 'bridge' end"
+  lanes_per_direction: lanes              # only where there are more than usual: over 1 each way, or over 2 on dual carriageways
+  width_m: width                          # for streets and private roads mostly derived from the class in the topographic map
+  width_parts: width_parts
+  surface: paved
+  surface_parts: paved_parts
+  lit_parts: lit                          # [from, to, true] in metres along the link
+  closed_for_now: case when link_tila = '4' then true end
+  revised: "strftime(strptime(muokkauspv, '%d.%m.%Y %H:%M:%S'), '%Y-%m-%d')"
+
+flags:
+  unbuilt: coalesce(link_tila in ('1', '2'), false)
+  restricted: coalesce(linkkityyp in ('10', '13', '14', '15'), false)
+  # Municipal roads only: on state roads basis says it, and who sets limits on private roads was not looked into.   # general limits: areas/general_limits.csv
+  differs_from_general_limit: coalesce(hallinn_lk = '2' and not winter and arvo::int not in (20, 50, 80), false)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: arvo::varchar
+    # Digiroad itself does not tell set limits from the general ones (50 in built-up areas, 80 outside). On state roads the register does, where it has the same
+    # value on at least 90% of the limit. Winter limits "perustuvat ELY-keskusten tekemiin päätöksiin" (rest on decisions). Streets and private roads stay unknown.
+    basis: >-
+      case when winter then 'posted' when reg_classes is null or list_contains(reg_classes, 'none') then 'unknown'
+      when len(list_filter(reg_classes, lambda x: starts_with(x, 'Yleisrajoitus'))) = len(reg_classes) then 'statutory_default'
+      when len(list_filter(reg_classes, lambda x: contains(x, 'Yleisrajoitus'))) = 0 then 'posted' else 'unknown' end
+    valid_range: [5, 120]
+    # "Yleissääntö on, että ne tulevat voimaan lokakuun loppuun mennessä ja poistuvat maalis-huhtikuun vaihteessa"
+    applies_when: case when winter then 'winter, from about the end of October to the end of March; dates are set every year' end
+    other_limits: true
+
+areas:                                    # regions, the larger ones in two or three parts that share no limit; Åland's file has no layer of winter limits or of lit roads, so another one is opened there and nothing read
+  FI-01: {code: AHVENANMAA, rows: 7972, parts: AHVENANMAA, winter: DR_NOPEUSRAJOITUS, has_winter: 'false', lit: DR_NOPEUSRAJOITUS, has_lit: 'false'}
+  FI-02: {code: ETELA-KARJALA, rows: 32230, parts: ETELA-KARJALA, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-03: {code: ETELA-POHJANMAA, rows: 52097, parts: ETELA-POHJANMAA_1 ETELA-POHJANMAA_2, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-04: {code: ETELA-SAVO, rows: 48082, parts: ETELA-SAVO_1 ETELA-SAVO_2, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-05: {code: KAINUU, rows: 25513, parts: KAINUU, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-06: {code: KANTA-HAME, rows: 33941, parts: KANTA-HAME, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-07: {code: KESKI-POHJANMAA, rows: 16709, parts: KESKI-POHJANMAA, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-08: {code: KESKI-SUOMI, rows: 63346, parts: KESKI-SUOMI_1 KESKI-SUOMI_2, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-09: {code: KYMENLAAKSO, rows: 37181, parts: KYMENLAAKSO, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-10: {code: LAPPI, rows: 68164, parts: LAPPI_1 LAPPI_2 LAPPI_3, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-11: {code: PIRKANMAA, rows: 88192, parts: PIRKANMAA_1 PIRKANMAA_2, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-12: {code: POHJANMAA, rows: 39164, parts: POHJANMAA, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-13: {code: POHJOIS-KARJALA, rows: 48153, parts: POHJOIS-KARJALA_1 POHJOIS-KARJALA_2, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-14: {code: POHJOIS-POHJANMAA, rows: 106859, parts: POHJOIS-POHJANMAA_1 POHJOIS-POHJANMAA_2, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-15: {code: POHJOIS-SAVO, rows: 63104, parts: POHJOIS-SAVO_1 POHJOIS-SAVO_2, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-16: {code: PAIJAT-HAME, rows: 43363, parts: PAIJAT-HAME, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-17: {code: SATAKUNTA, rows: 51059, parts: SATAKUNTA_1 SATAKUNTA_2, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-18: {code: UUSIMAA, rows: 138747, parts: ITA-UUSIMAA UUSIMAA_1 UUSIMAA_2, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+  FI-19: {code: VARSINAIS-SUOMI, rows: 87230, parts: VARSINAIS-SUOMI_1 VARSINAIS-SUOMI_2, winter: DR_TALVINOPEUSRAJOITUS, has_winter: 'true', lit: DR_VALAISTU_TIE, has_lit: 'true'}
+
+expected:
+  speed_limits:                           # `rows` above: the counts in the headers of the publisher's two tables (.dbf), ordinary and winter limits together
+    rows: select {rows}
+
+sample:                                   # no request: that service's robots.txt has answered with an error since, so scripts stay away from it
+  against: the same release as the publisher's WFS service gave it on 2026-12-21, which we still hold
+  max_offset_m: 0.05
+  sql: >-
+    select id, arvo, ST_Transform(ST_GeomFromText(geom), 'EPSG:3067', 'EPSG:4326') from read_csv('$RST_DATA/raw/fi_digiroad_nopeusrajoitus/wfs_2026-12-21/limits.*.csv.gz', header=true, all_varchar=true) where id in ({ids}) union all
+    select 'winter:' || id, arvo, ST_Transform(ST_GeomFromText(geom), 'EPSG:3067', 'EPSG:4326') from read_csv('$RST_DATA/raw/fi_digiroad_nopeusrajoitus/wfs_2026-12-21/winter.*.csv.gz', header=true, all_varchar=true) where 'winter:' || id in ({ids})

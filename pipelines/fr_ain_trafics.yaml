@@ -1,0 +1,55 @@
+# France, Ain: volumes on the département's roads. Every road is cut into sections, and each has the yearly mean of its newest count, 2013 to 2025, both directions together ("sur les deux voies").
+# The lorries of the same count stand in a layer of their own and go into extra.
+id: fr_ain_trafics
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    traffic: {url: "https://geodata.ain.fr/server/rest/services/Hosted/externe_BDR_RD_AXE/FeatureServer/11"}
+    lorries: {url: "https://geodata.ain.fr/server/rest/services/Hosted/externe_BDR_RD_AXE/FeatureServer/12"}
+
+licence_evidence:                         # the publisher's own item and its record on the national portal
+  arcgis_item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/de0be83a674f460694558b4d623d4fc0?f=json", says: ['Licence ouverte étalab version 2.0', 'Moyenne journalière annualisée sur les deux voies']}
+  record.json: {url: "https://www.data.gouv.fr/api/1/datasets/6699af09f0ce754d878e70dd/", says: ['"lov2"', 'externe_BDR_RD_AXE/FeatureServer/11', 'du comptage']}
+
+read: >-
+  with t as (select f.properties as p, f.geometry as g from (select unnest(features) as f from read_json('{dir}/traffic.*.json.gz', maximum_object_size=200000000))),
+  l as (select f.properties.section as section, f.properties.annee as lorry_year, f.properties.moyenne as lorries from (select unnest(features) as f from read_json('{dir}/lorries.*.json.gz', maximum_object_size=200000000)))
+  select p.*, ST_GeomFromGeoJSON(g) as line, case when lorry_year = p.annee and lorries > 0 then lorries::int end as lorries from t left join l on l.section = p.section
+
+columns:
+  source_record_id: identifiant
+  road_name: nom_voie
+  road_ref: nom_voie                      # D1
+  route_id: axe_cd01
+  route_from: cumuld                      # metres from the start of the road
+  route_to: cumulf
+  direction: "'both'"
+  length_source_m: cumulf - cumuld
+  year: annee::int::varchar               # year of the count
+  geometry: line
+
+tables:
+  traffic:
+    where: mja > 0
+    unit: vehicles/day
+    value: mja::int::varchar
+    basis: "'counted'"                    # "la localisation du dernier point de comptage": each section has a counting place
+    valid_range: [1, 100000]
+    extra:
+      counted_at: observations            # reference post and metres of the last count
+      section: section                    # stays the same over the years
+      aadt_lorries: lorries               # of the same year
+
+areas: {FR-01: }
+
+expected:                                 # the server's own count on 2026-12-23
+  traffic: {rows: select 1138}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://geodata.ain.fr/server/rest/services/Hosted/externe_BDR_RD_AXE/FeatureServer/11/query", params: {where: "identifiant in ({ids})", outFields: "*", outSR: 4326, f: geojson}, key: "chr(39) || id || chr(39)"}
+  sql: select f.properties.identifiant, f.properties.mja::int::varchar, ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

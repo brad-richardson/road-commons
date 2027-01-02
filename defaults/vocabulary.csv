@@ -1,0 +1,124 @@
+list,word,meaning,class
+situation,general,any road the law does not name otherwise (the fallback of that law); also the limit of a vehicle class that names no kind of road,fallback
+situation,built_up,"the main number of a built-up area: urban district, town, thickly settled district, restricted road",built_up
+situation,business_district,business district,built_up
+situation,residence_district,"residence or residential district, or a street the law calls residential",built_up
+situation,school_zone,"school zone, or passing a school",zone
+situation,playground_zone,playground zone,zone
+situation,park,"road in a public park, or what the law calls a park zone",zone
+situation,alley,alley or lane behind buildings,zone
+situation,living_street,"home zone, shared zone, Verkehrsberuhigter Bereich, zone de rencontre",zone
+situation,pedestrian_street,pedestrian street or zone that some vehicles may use,zone
+situation,zone_30,"signed speed zone: 30 km/h, 20 mph, or the number on the zone's own sign",zone
+situation,bicycle_street,bicycle street or cycle zone,zone
+situation,built_up_divided,divided or multilane road inside a built-up area,built_up
+situation,built_up_other,"other special case inside a built-up area, named in situation_law",built_up
+situation,rural,"outside built-up areas, no further distinction",rural
+situation,divided_any,"divided road (dual carriageway), inside or outside built-up areas: the law asks only for the divider",road_kind
+situation,undivided_any,"undivided or two-lane road, inside or outside built-up areas (British 'other road')",road_kind
+situation,multilane_any,"road with four or more lanes, inside or outside built-up areas",road_kind
+situation,rural_divided,"divided road outside built-up areas or outside the law's districts, not a motorway",rural
+situation,rural_multilane,"road with several lanes in a direction outside built-up areas, divided or not",rural
+situation,rural_undivided,"undivided or two-lane road outside built-up areas, where the law gives it its own number",rural
+situation,state_highway,"road of the state, numbered or on the state system",road_kind
+situation,county_road,"road of a county, township, municipality or other local authority",road_kind
+situation,unpaved,"unpaved, gravel or dirt road",road_kind
+situation,expressway,"road for motor vehicles only, super-two, or what the law calls expressway, and that is not a motorway. A road that is only divided is not one",motorway
+situation,motorway,"motorway, freeway, interstate, turnpike, limited-access or controlled-access highway; the law does not ask whether it is urban",motorway
+situation,motorway_rural,motorway outside urban areas,motorway
+situation,motorway_urban,motorway inside urban areas,motorway
+situation,motorway_undivided,two-lane or undivided motorway,motorway
+situation,work_zone,road works,zone
+situation,no_centerline,"road without a painted center line or lanes, where the law gives it its own number (Japan, North Carolina)",road_kind
+situation,toll_booth,toll booth or toll plaza,spot
+situation,bridge,bridge or other elevated structure,spot
+situation,tunnel,tunnel,spot
+situation,railway_crossing,approach to or crossing of a railway,spot
+situation,obstructed_junction,junction with an obstructed view,spot
+situation,curve_or_crest,curve or hill crest with a short view,spot
+situation,narrow_road,narrow or winding road,road_kind
+situation,beach,beach used as a road,spot
+situation,parking,"parking lot, service area",spot
+situation,beach_road,"road beside a beach, where the law gives it its own number",spot
+situation,overtaking,while passing another vehicle,act
+situation,stopped_vehicle,"passing a stopped school bus, tram, emergency, service or vending vehicle",act
+situation,other,"something else, named in situation_law",other
+vehicle,all,all motor vehicles that no other row names,
+vehicle,car,passenger car (and what the law puts with it),
+vehicle,car_trailer,car or light vehicle with a trailer or caravan,
+vehicle,motorhome,motor home or camper,
+vehicle,motorcycle,motorcycle,
+vehicle,moped,"moped, motorized bicycle, motor-driven cycle",
+vehicle,truck,goods vehicle; weight_over_t and weight_to_t say which,
+vehicle,truck_trailer,"goods vehicle with a trailer, or articulated",
+vehicle,bus,bus or coach,
+vehicle,school_bus,"school bus, or another vehicle while it carries children to school or activities",
+vehicle,bus_standing,"bus with standing passengers, or built for them, whichever the law names",
+vehicle,hazmat,vehicle with dangerous goods or explosives,
+vehicle,tractor,"farm, forestry, industrial or road tractor, or implement of husbandry",
+vehicle,solid_tires,vehicle with solid or metal tires,
+vehicle,oversize,vehicle or load that moves only by a permit for its size or weight,
+vehicle,house_trailer,"what US laws call house trailer, mobile or manufactured home, in tow",
+vehicle,bicycle,"bicycle, with pedal assistance too",
+vehicle,pedestrian,person on foot,
+vehicle,other,"something else, named in situation_law",
+conditions,any,always,
+conditions,day,by day,
+conditions,night,by night,
+conditions,rain,"rain, wet road",
+conditions,snow_ice,snow or ice,
+conditions,fog,poor visibility,
+conditions,winter,a season or dates,
+conditions,children,"children present, or school hours",
+conditions,workers,workers present,
+conditions,chains,snow chains or studded tires,
+conditions,novice,new or young driver,
+conditions,named_place,"only the roads, counties or cities named in situation_law; there it replaces the row without this condition",
+conditions,other,"something else, named in notes",
+applies,without_sign,the number holds without any sign: a true default,
+applies,needs_sign,"the law fixes the number, but it holds only where a sign or beacon stands or an authority has adopted that number for the road",
+applies,cap_for_posting,not a limit for drivers: the highest number an authority may choose,
+applies,floor_for_posting,not a limit for drivers: the lowest number an authority may choose,
+force,absolute,faster is an offense as such,
+force,prima_facie,"faster is evidence of an unreasonable speed, which the driver may rebut",
+force,recommended,advice only (German motorways),
+force,none,the law says that there is no general limit; limit is empty,
+force,not_set,the law of this place gives no number for this situation and leaves it to the authority; limit is empty. Not the same as none,
+force,unclear,the text does not say,
+built_up_test,signs,built-up starts and ends at a sign,
+built_up_test,density,built-up is defined by buildings or frontage along the road,
+built_up_test,lighting,built-up is defined by street lights,
+built_up_test,boundary,built-up is the area inside a municipal boundary,
+built_up_test,designated,an authority designates it by order or on a map,
+built_up_test,mixed,more than one of these; see built_up_note,
+built_up_test,not_defined,the law does not define it,
+status,official,read in the official text of the law,
+status,secondary,the official text could not be opened; read in the source named in url,
+confidence,high,the text is plain and current,
+confidence,medium,"some reading of the law was needed, or the date of the text is uncertain",
+confidence,low,see notes,
+compare,agrees,the second source gives the same,
+compare,differs,the second source gives something else; see notes,
+compare,partly,"the second source is less detailed, but does not contradict",
+compare,none,no second source was read,
+topic,driving_side,value: right or left,
+topic,max_height,value in m (or ft); none if the law has no limit,
+topic,max_width,value in m (or in),
+topic,max_length_single,longest single vehicle,
+topic,max_length_semitrailer,longest semitrailer (US) or articulated vehicle; situation_law says which,
+topic,max_length_combination,longest combination in normal traffic,
+topic,max_gross_weight,heaviest vehicle in normal traffic without a permit,
+topic,max_axle_single,heaviest single axle,
+topic,max_axle_tandem,heaviest tandem axle,
+topic,turn_on_red_near,"turn on red without crossing traffic (right turn where one drives on the right): allowed_after_stop, forbidden, only_with_sign, only_with_arrow",
+topic,turn_on_red_far,"left turn on red (right turn where one drives on the left): allowed_one_way_to_one_way, allowed_into_one_way, forbidden, only_with_sign",
+topic,priority_unmarked_junction,"who goes first where there is no sign: (first_to_arrive_* only where the law itself has a rule for the vehicle already in the junction; in most US states the rule for the right holds for vehicles that come at about the same time) from_right, from_left, first_to_arrive_then_right, first_to_arrive_then_left, other",
+topic,motorway_bicycles,"allowed, forbidden, forbidden_where_signed, allowed_on_shoulder, authority_decides",
+topic,motorway_mopeds,same words,
+topic,motorway_pedestrians,same words,
+topic,motorway_min_speed,"number, or impeding_rule_only (no number, but too slow is an offense), or none",
+topic,u_turn,"allowed_when_safe, forbidden_at_signals, forbidden_in_business_district, forbidden_in_built_up, forbidden, other; the main rule, exceptions in notes",
+topic,keep_right_rule,"motorway or multilane road: keep_to_slow_side_except_passing, slower_traffic_only, none (left where one drives on the left)",
+unit,mph,miles per hour,
+unit,km/h,kilometers per hour,
+unit,walking_pace,"the law says walking pace and gives no number; limit and kmh are empty (some routers use 5 to 7 km/h, which is their choice, not law)",

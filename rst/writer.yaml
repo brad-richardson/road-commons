@@ -1,0 +1,11 @@
+# Where raw/ and out/ are made at present. One place at a time, committed, so that both computers read the same. places.py holds everybody to it.
+# To move the work back: README.md, "Two computers". Change this file only when the lists of handover.py agree.
+counts:
+  computer: buildhost
+  folder: /mnt/scratch/rst-work/data
+  since: 2026-12-23
+closed:                                    # nothing is written here, nor through a link that leads here
+  - folder: /Volumes/Closed SSD
+    why: a table written there on 2026-12-23 had a foreign block in it, and the disk is not trusted
+  - folder: /mnt/share
+    why: the backup of 2026-12-23 stays as it is

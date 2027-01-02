@@ -1,0 +1,69 @@
+# Denmark, speed limits on the state's roads: the limit in force, and whether it is a local one or the general one of the law. The same layer also has the municipal roads (BESTYRER above 0), which no licence covers: they are not
+# asked for here. The name of the person who last changed a row (HAST_BRUGER) is not asked for either.
+id: dk_vd_state_road_limits
+
+fetch:
+  method: file
+  files:
+    limits.json: "https://geocloud.vd.dk/VM/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=VM:hastighedsgraenser&outputFormat=application/json&cql_filter=BESTYRER%3D0&propertyName=ADMVEJNR,ADMVEJDEL,FRAKMT,TILKMT,CPR_VEJNAVN,SIDEOFROAD,KODE_HAST_GENEREL_HAST,HAST_LOKAL_HAST,HAST_GAELDENDE_HAST,HAST_ANBEFALET_HAST,HAST_VAR_HAST_TAVLER,VEJTYPESKILTET,KODE_VEJSTIKLASSE,HAST_SENEST_RETTET,geometry"
+    hits.xml: "https://geocloud.vd.dk/VM/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=VM:hastighedsgraenser&resultType=hits&cql_filter=BESTYRER%3D0%20AND%20HAST_GAELDENDE_HAST%20IS%20NOT%20NULL"
+
+# Entry 112 of the national access point. Its page is drawn by script from a service that answers scripts with 401, so a person opened it on 2026-12-23: "Licens: CC_BY", a link to CC BY 4.0. The page offers this file of its record.
+licence_evidence:
+  record_dcat.xml:
+    by_hand: https://du-portal-ui.dataudveksler.app.vd.dk/data/112/overview
+    file: "file://$RST_DATA/raw/dk_vd_state_road_limits/by_hand/record_dcat.xml"
+    read_on: "2026-12-23"
+    says: ['http://publications.europa.eu/resource/authority/licence/CC_BY_4_0', 'Speed limits, Danish state roads']
+
+# Posts are written as km * 10000 + metres: 350801 is km 35, 801 m
+# A limit for both sides (B), or for no side, is drawn as two parallel lines 2.0 m apart, on roads of one carriageway too: 9,055 km of line on 4,533 km between the posts. The lines of a pair follow each other in the row (1 and 2, 3 and 4 ...,
+# measured on all 5,469 rows), so the first of each is kept. A limit for one side (H, V) is a row of its own with one line, and stays as it is.
+read: >-
+  select p.*, p.FRAKMT::int // 10000 * 1000 + p.FRAKMT::int % 10000 as from_m, p.TILKMT::int // 10000 * 1000 + p.TILKMT::int % 10000 as to_m, ST_Transform(case when coalesce(side, 'B') = 'B' and len(lines) > 1 then ST_LineMerge(ST_Collect([lines[i].geom for i in range(1, len(lines) + 1) if i % 2 = 1])) else shape end, 'EPSG:25832', 'EPSG:4326') as line
+  from (select *, p.SIDEOFROAD as side, ST_Dump(shape) as lines from (select f.properties as p, ST_GeomFromGeoJSON(to_json(f.geometry)) as shape from (select unnest(features) as f from read_json('{dir}/limits.json', maximum_object_size=400000000))))
+
+columns:
+  source_record_id: "concat_ws(':', ADMVEJNR::int, ADMVEJDEL, FRAKMT::int, TILKMT::int, SIDEOFROAD)"
+  road_ref: ADMVEJNR::int::varchar        # the administrative number, not the one on the signs
+  road_name: CPR_VEJNAVN
+  route_id: "concat_ws('-', ADMVEJNR::int, ADMVEJDEL)"
+  route_from: from_m                      # metres
+  route_to: to_m
+  direction: "case SIDEOFROAD when 'B' then 'both' when 'H' then 'forward' when 'V' then 'backward' else 'unknown' end"
+  length_source_m: case when SIDEOFROAD <> 'B' then to_m - from_m end   # not of a limit for both sides: they are long, and the posts jump where a road was moved (one row would have -1,462 m)
+  # The publisher's record of the data: the general limit is shown "for hver vejtype - motorvej, motortrafikvej og øvrige statsveje" (for each type of road: motorway, expressway and other state roads)
+  functional_class: case VEJTYPESKILTET when 'Motorvej' then 'motorway' when 'Motortrafikvej' then 'expressway' when 'Øvrige veje' then 'other_state_road' end
+  functional_class_original: VEJTYPESKILTET
+  year: "null"                           # the publisher names none: a live service; the rows have only the day of their last change
+  geometry: line
+
+extra:
+  general_limit: KODE_HAST_GENEREL_HAST   # what the law sets for this kind of road: 50 inside town signs, 80 outside, 130 on motorways
+  recommended_speed: HAST_ANBEFALET_HAST::int
+  signed_road_type: VEJTYPESKILTET
+  last_changed: left(HAST_SENEST_RETTET::varchar, 10)
+
+tables:
+  speed_limits:
+    where: HAST_GAELDENDE_HAST is not null   # 135 rows have none, 128 of them with variable signs
+    unit: km/h
+    value: HAST_GAELDENDE_HAST::int::varchar
+    basis: "case when HAST_LOKAL_HAST is not null then 'posted' else 'statutory_default' end"   # the publisher's own two fields; the limit in force is the local one wherever there is one
+    valid_range: [20, 130]
+    other_limits: true
+
+areas: {DK: }
+
+expected:                                 # the server's own count
+  speed_limits: {rows: "select regexp_extract(content, 'numberMatched=\"([0-9]+)\"', 1)::int from read_text('{dir}/hits.xml')"}
+
+sample:
+  against: the live service, asked in degrees
+  url: https://geocloud.vd.dk/VM/wfs
+  params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "VM:hastighedsgraenser", outputFormat: application/json, srsName: "EPSG:4326", cql_filter: "BESTYRER=0", propertyName: "ADMVEJNR,ADMVEJDEL,FRAKMT,TILKMT,SIDEOFROAD,HAST_GAELDENDE_HAST,geometry"}
+  max_offset_m: 1
+  sql: >-
+    select concat_ws(':', p.ADMVEJNR::int, p.ADMVEJDEL, p.FRAKMT::int, p.TILKMT::int, p.SIDEOFROAD) as id, p.HAST_GAELDENDE_HAST::int::varchar,
+    case when coalesce(p.SIDEOFROAD, 'B') = 'B' and len(lines) > 1 then ST_LineMerge(ST_Collect([lines[i].geom for i in range(1, len(lines) + 1) if i % 2 = 1])) else shape end
+    from (select *, ST_Dump(shape) as lines from (select f.properties as p, ST_GeomFromGeoJSON(to_json(f.geometry)) as shape from (select unnest(features) as f from read_json('{file}', maximum_object_size=400000000)))) where id in ({ids})

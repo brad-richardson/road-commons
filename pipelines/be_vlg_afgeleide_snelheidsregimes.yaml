@@ -1,0 +1,73 @@
+# Flanders, speed limits the road agency works out from the register of traffic signs (Verkeersborden.Vlaanderen) and lays on
+# the road register (Wegenregister). There is no description of the columns; what is said about them here was read from the data.
+id: be_vlg_afgeleide_snelheidsregimes
+
+fetch:
+  method: wfs
+  url: https://opendata.apps.mow.vlaanderen.be/opendata-geoserver/awv/wfs
+  page_rows: 50000                        # the server's own maximum
+  layers:
+    limits: {type: "awv:Afgeleide_snelheidsregimes", key: Wegsegment_ID, step: 10000}   # a segment has several rows
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.xml: {url: "https://metadata.vlaanderen.be/srv/api/records/53767bde-a89d-4c82-bb3b-c1d19a93690d/formatters/xml", says: ['https://data.vlaanderen.be/id/licentie/modellicentie-gratis-hergebruik/v1.0', 'Bron: MOW - AWV']}
+  # The text of the licence is on data.vlaanderen.be, whose robots.txt closes it to scripts. It was read and saved on 2026-12-22, before that rule was known:
+  # 'Elk commercieel of niet-commercieel hergebruik voor onbepaalde duur is toegelaten', 'Als enige gebruiksvoorwaarde geldt een bronvermeldingsplicht'.
+
+# A row looks like one stretch of a segment in one direction of travel, with the line drawn the way the traffic goes, coming from
+# Vorige_wegsegment_ID (seen in the data, not said by the publisher). So a two-way road has two rows on the same line, and more where the limit changes along the way.
+# One row (segment 935736, 70 km/h) is a line of no length and is left out.
+read: >-
+  select *, Bepalend_bord as sign, from_json(Zone, '["varchar"]') as zones, Wegcategorie_is_autosnelweg = 'true' as motorway,
+  ST_Transform(merged, 'EPSG:31370', 'EPSG:4326') as line
+  from (select *, ST_LineMerge(ST_GeomFromText(geometry), true) as merged from read_csv('{dir}/limits.*.csv.gz', header=true, all_varchar=true)) where not ST_IsEmpty(merged)
+
+columns:
+  source_record_id: replace(FID, 'Afgeleide_snelheidsregimes.', '')
+  route_id: Wegsegment_ID                 # segment of the road register
+  # The publisher does not say which way a row holds. What we found in the data: a two-way road has two rows on the same line, drawn in opposite ways, as if each line were drawn the way its traffic goes.
+  direction: "'unknown'"
+  functional_class: case when motorway then 'motorway' end
+  geometry: line
+
+extra:
+  deciding_sign: sign
+  zones: >-
+    nullif(list_transform(list_distinct(zones), lambda z: case z when 'BebouwdeKom' then 'built-up area' when 'SnelheidsZone' then 'speed zone'
+    when 'FietszoneBegin' then 'cycle zone' when 'Woonerf' then 'residential or shared area' when 'Autosnelweg' then 'motorway'
+    else z end), [])
+  divided_road: case when Gescheiden_rijbaan_geen_autostrade = 'true' then true end
+  road_number: Ident8                     # state roads: road and carriageway
+  previous_segment: nullif(Vorige_wegsegment_ID, Wegsegment_ID)
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    value: Snelheid
+    # No sign (always 70, or 120 on motorways): the file does not say what the limit rests on, so `unknown` with the flag `general_limit_likely`. A sign that only starts an area with a limit by law: built-up area (F1), motorway
+    # (F5), residential or pedestrian area (F12a, F103), roads for slow traffic (F99), cycle street (F111), gives statutory_default. Signs with a number
+    # (C43, F4a and their zone forms) give estimated: the publisher worked out how far each one reaches.
+    basis: "case when sign is null then 'unknown' when regexp_matches(sign, '^Z?F(1[ab]?|5|9|12a|99[abc]?|103|111)$') then 'statutory_default' else 'estimated' end"
+    valid_range: [5, 120]
+    other_limits: true
+    flags:
+      general_limit_likely: sign is null
+
+areas: {BE-VLG: }
+
+expected:
+  speed_limits:                           # the server's own count (resultType=hits) on 2026-12-21, less that one
+    rows: select 1035742 - 1
+
+sample:
+  against: the publisher's live service, which turns the coordinates into EPSG:4326 itself
+  max_offset_m: 0.5
+  requests:
+    limits:
+      key: route_id
+      url: https://opendata.apps.mow.vlaanderen.be/opendata-geoserver/awv/wfs
+      params: {service: WFS, version: 2.0.0, request: GetFeature, typeNames: "awv:Afgeleide_snelheidsregimes", srsName: "EPSG:4326", outputFormat: csv, cql_filter: "Wegsegment_ID in ({ids})"}
+  sql: >-
+    select replace(FID, 'Afgeleide_snelheidsregimes.', ''), Snelheid, ST_LineMerge(ST_GeomFromText(geometry), true)
+    from read_csv('{limits}', header=true, all_varchar=true)

@@ -1,0 +1,58 @@
+# Loire-Atlantique, mean daily traffic of the year (TMJA) at about 530 count sites on the département's roads, the newest count of each, 2013 to 2025. Most sites are counted one week in each quarter.
+id: fr_loire_atlantique_trafics
+
+# data.gouv.fr's own exports, linked in its record: of the publisher's csv, and as map tiles. The département's portal closes /api/ to scripts.
+fetch:
+  method: file
+  files:
+    counts.parquet: https://hydra.s3.rbx.io.cloud.ovh.net/parquet/9675b072-d805-4a88-a0b7-6322a9e5bddc.parquet
+    second.pmtiles: https://hydra.s3.rbx.io.cloud.ovh.net/pmtiles/046276d1-c98f-4c5c-96bd-a0412adb7f99.pmtiles
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://www.data.gouv.fr/api/1/datasets/5e6866ea9ce2e71987f4c8b2/", says: ['"license": "lov2"', '224400028_trafic-routes-departementales-de-loire-atlantique', '9675b072-d805-4a88-a0b7-6322a9e5bddc']}
+  publisher_page.html: {url: "https://data.loire-atlantique.fr/explore/dataset/224400028_trafic-routes-departementales-de-loire-atlantique/", says: ['Licence Ouverte-LO', 'ETALAB-Licence-Ouverte-v2.0.pdf']}
+
+read: >-
+  select "Identifiant unique" as station, "Année" as counted_in, "Section de route" as section, "Route Départemental" as route, "Point de repère début" as m1, "Abscisse début" as a1, "Point de repère fin" as m2, "Abscisse fin" as a2,
+  "Carrefour début" as from_road, "Carrefour fin" as to_road, "Commune" as town, "Code de la commune" as town_code, "TYPES_COMPTAGES" as method, round("TMJA_Tous véhicules")::int as aadt, round("TMJA_Poids-Lourd")::int as heavy,
+  round("TMJO_Tous véhicules")::int as working_day, ST_Point(trim(split_part("Localisation GPS", ',', 2))::double, trim(split_part("Localisation GPS", ',', 1))::double) as place
+  from '{dir}/counts.parquet' where "TMJA_Tous véhicules" > 0 and "Localisation GPS" is not null qualify row_number() over (partition by "Identifiant unique" order by "Année" desc, "TYPES_COMPTAGES" = 'PERMANENTS' desc, "Section de route", "TMJA_Tous véhicules") = 1
+
+columns:
+  source_record_id: station
+  county: town_code
+  road_ref: "'D' || regexp_replace(regexp_replace(route, '^44 D', ''), '^0+', '')"
+  route_id: route
+  direction: "'unknown'"                  # the page does not say whether both ways are together
+  year: counted_in
+  geometry: place
+
+extra:
+  municipality: town
+  section: section                        # the section the count holds for, and its ends as distance mark + metres
+  section_marks: concat(m1, '+', a1, ' to ', m2, '+', a2)
+  section_from: from_road
+  section_to: to_road
+  count_method: "case method when 'PERMANENTS' then 'permanent counter' when 'TOURNANTS' then 'temporary counter, in turn' else lower(method) end"
+
+tables:
+  traffic:
+    where: "true"
+    unit: vehicles/day
+    value: aadt::varchar
+    basis: "'counted'"
+    valid_range: [1, 200000]
+    extra:
+      heavy_vehicles_per_day: heavy
+      working_day_volume: working_day
+
+areas: {FR-44: }
+
+expected:
+  traffic: {rows: "select count(distinct id) from ST_Read('{dir}/second.pmtiles') where tmja_tv > 0 and x_p is not null"}
+
+sample:                                   # map tiles round the places, here by up to 18 m
+  against: the map tiles made from the publisher's file
+  max_offset_m: 20
+  sql: >-
+    select id, round(arg_max(tmja_tv, annee::int))::int::varchar, arg_max(ST_Transform(ST_Centroid(geom::geometry), 'EPSG:3857', 'EPSG:4326'), annee::int) from ST_Read('{dir}/second.pmtiles') where tmja_tv > 0 and id in ({ids}) group by 1

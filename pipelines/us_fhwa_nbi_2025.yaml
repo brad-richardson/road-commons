@@ -1,0 +1,109 @@
+# United States, National Bridge Inventory as of June 2025: the average daily traffic of the road ON each bridge over 20 feet long on a public road, with its year. The states and federal agencies send the values in every year; this is the copy that the
+# Bureau of Transportation Statistics gives out (www.fhwa.dot.gov answered 500 to the question for its robots.txt on 2026-12-24, so scripts stay away from it). Only the records of the roads on a bridge (item 5A = 1) are in it, none of the roads below.
+# Meanings: "Recording and Coding Guide for the Structure Inventory and Appraisal of the Nation's Bridges", FHWA-PD-96-001, read on 2026-12-24 in Iowa DOT's copy, https://iowadot.gov/siims/fhwa_coding_guide.pdf.
+# Item 29, volume: "The ADT coded should be the most recent ADT counts available", but also "even if estimates of ADT are determined to tens or hundreds of vehicles". No field says which of the two a number is, so `basis` is unknown.
+# Items 28, 29, 32 and 51 have to be for the same traffic: "parallel bridges with an open median ... the ADT must be coded for each bridge separately (not the total ADT for the route)". Not every state keeps to it, see the flag below.
+# Item 109, trucks: "If this information is not available, an estimate which represents the average percentage for the category of road carried by the bridge may be used": so it can be a value by road class, and nothing marks it.
+id: us_fhwa_nbi_2025
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    bridges:
+      url: https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0
+      where: STATE_CODE_001='{code}'
+      columns: OBJECTID,STATE_CODE_001,STRUCTURE_NUMBER_008,RECORD_TYPE_005A,ROUTE_PREFIX_005B,SERVICE_LEVEL_005C,ROUTE_NUMBER_005D,DIRECTION_005E,COUNTY_CODE_003,FEATURES_DESC_006A,FACILITY_CARRIED_007,LOCATION_009,MIN_VERT_CLR_010,KILOPOINT_011,BASE_HWY_NETWORK_012,LRS_INV_ROUTE_013A,SUBROUTE_NO_013B,LAT_016,LONG_017,TOLL_020,MAINTENANCE_021,OWNER_022,FUNCTIONAL_CLASS_026,YEAR_BUILT_027,TRAFFIC_LANES_ON_028A,TRAFFIC_LANES_UND_028B,ADT_029,YEAR_ADT_030,DESIGN_LOAD_031,APPR_WIDTH_MT_032,MEDIAN_CODE_033,OPEN_CLOSED_POSTED_041,SERVICE_ON_042A,SERVICE_UND_042B,STRUCTURE_KIND_043A,STRUCTURE_TYPE_043B,HORR_CLR_MT_047,STRUCTURE_LEN_MT_049,LEFT_CURB_MT_050A,RIGHT_CURB_MT_050B,ROADWAY_WIDTH_MT_051,DECK_WIDTH_MT_052,VERT_CLR_OVER_MT_053,VERT_CLR_UND_REF_054A,VERT_CLR_UND_054B,OPERATING_RATING_064,INVENTORY_RATING_066,POSTING_EVAL_070,DATE_OF_INSPECT_090,PARALLEL_STRUCTURE_101,TRAFFIC_DIRECTION_102,TEMP_STRUCTURE_103,HIGHWAY_SYSTEM_104,FEDERAL_LANDS_105,YEAR_RECONSTRUCTED_106,DECK_STRUCTURE_TYPE_107,SURFACE_TYPE_108A,PERCENT_ADT_TRUCK_109,NATIONAL_NETWORK_110,FUTURE_ADT_114,YEAR_OF_FUTURE_ADT_115,SUBMITTED_BY,STATUS,DATE,LATDD,LONGDD
+    counties:                               # only to see which bridges lie outside their own county or state; outlines within about 50 m
+      url: https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_Counties/FeatureServer/0
+      where: STATEFP='{code}'
+      columns: OBJECTID,GEOID
+      params: {maxAllowableOffset: 0.0005, geometryPrecision: 5}
+
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/bd1b6ee967134ea68fac351cef461b5e?f=json", says: ['is a work of the United States government as defined in 17 U.S.C.', 'are not protected by any U.S. copyrights', 'This work is available for unrestricted public use']}
+  counties.json: {url: "https://www.arcgis.com/sharing/rest/content/items/80d6b59850a44a6dae26c97225a753d6?f=json", says: ['The TIGER/Line shapefile products are not copyrighted', 'free to use in a product or publication']}   # used to test places, no part of the tables
+
+# Places: 0.6% of the points lie more than about 0.5 km outside their own county, or have no coordinates (402 with a road in use, 264 in US-MD; they are left out). Of the places the worst are Alaska's, 5%; Kentucky's are whole seconds of arc, about 30 m, on 99%. Tested against the Census Bureau's outlines of 2021.
+# Item 5D, number; the leading zeros go. A structure number stands twice in its state on 2 bridges: the second gets `:2`.
+read: >-
+  with pages as (select from_json(f->'properties', '{"OBJECTID":"BIGINT","STATE_CODE_001":"VARCHAR","STRUCTURE_NUMBER_008":"VARCHAR","ROUTE_PREFIX_005B":"VARCHAR","SERVICE_LEVEL_005C":"VARCHAR","ROUTE_NUMBER_005D":"VARCHAR","COUNTY_CODE_003":"VARCHAR",
+  "FEATURES_DESC_006A":"VARCHAR","FACILITY_CARRIED_007":"VARCHAR","LOCATION_009":"VARCHAR","MIN_VERT_CLR_010":"DOUBLE","KILOPOINT_011":"DOUBLE","LRS_INV_ROUTE_013A":"VARCHAR","OWNER_022":"VARCHAR","FUNCTIONAL_CLASS_026":"VARCHAR","YEAR_BUILT_027":"INTEGER",
+  "TRAFFIC_LANES_ON_028A":"VARCHAR","TRAFFIC_LANES_UND_028B":"VARCHAR","ADT_029":"BIGINT","YEAR_ADT_030":"INTEGER","APPR_WIDTH_MT_032":"DOUBLE","MEDIAN_CODE_033":"VARCHAR","OPEN_CLOSED_POSTED_041":"VARCHAR","SERVICE_ON_042A":"VARCHAR","SERVICE_UND_042B":"VARCHAR",
+  "STRUCTURE_LEN_MT_049":"DOUBLE","ROADWAY_WIDTH_MT_051":"DOUBLE","DECK_WIDTH_MT_052":"DOUBLE","VERT_CLR_OVER_MT_053":"DOUBLE","VERT_CLR_UND_REF_054A":"VARCHAR","VERT_CLR_UND_054B":"DOUBLE","POSTING_EVAL_070":"VARCHAR","DATE_OF_INSPECT_090":"VARCHAR","PARALLEL_STRUCTURE_101":"VARCHAR",
+  "TRAFFIC_DIRECTION_102":"VARCHAR","YEAR_RECONSTRUCTED_106":"INTEGER","SURFACE_TYPE_108A":"VARCHAR","PERCENT_ADT_TRUCK_109":"INTEGER"}') as p, (f->'geometry'->'coordinates'->>0)::double as x, (f->'geometry'->'coordinates'->>1)::double as y
+  from (select unnest(features) as f from read_json('{dir}/bridges.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  counties as (select f->'properties'->>'GEOID' as fips, ST_GeomFromGeoJSON(f->'geometry') as outline from (select unnest(features) as f from read_json('{dir}/counties.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))),
+  b as (select p.*, case when abs(x) > 1 and abs(y) > 1 then ST_Point(x, y) end as geom, row_number() over (partition by p.STRUCTURE_NUMBER_008 order by p.OBJECTID) as nth from pages),
+  near as (select OBJECTID, coalesce(bool_or(fips = STATE_CODE_001 || COUNTY_CODE_003), false) as in_own from b join counties on ST_DWithin(geom, outline, 0.005) group by 1),
+  known as (select list(fips order by fips) as all_fips from counties)
+  select b.*, nullif(ltrim(ROUTE_NUMBER_005D, '0'), '') as number, geom is not null and (in_own is null or (not in_own and list_contains(all_fips, STATE_CODE_001 || COUNTY_CODE_003))) as out_of_place
+  from b left join near using (OBJECTID), known where geom is not null and SERVICE_ON_042A not in ('2', '3') and OPEN_CLOSED_POSTED_041 <> 'G'
+
+columns:
+  source_record_id: concat_ws(':', STATE_CODE_001, trim(STRUCTURE_NUMBER_008), case when nth > 1 then nth end)
+  county: STATE_CODE_001 || COUNTY_CODE_003
+  road_name: nullif(trim(FACILITY_CARRIED_007), '')
+  road_ref: "case ROUTE_PREFIX_005B when '1' then 'I-' || number when '2' then 'US-' || number when '3' then right(area, 2) || '-' || number end"   # item 5B and 5D
+  route_id: "case when regexp_matches(LRS_INV_ROUTE_013A, '[1-9A-Za-z]') then trim(LRS_INV_ROUTE_013A) end"      # item 13, the state's route in HPMS
+  route_from: "case when regexp_matches(LRS_INV_ROUTE_013A, '[1-9A-Za-z]') and KILOPOINT_011 > 0 then KILOPOINT_011 end"   # item 11, km
+  direction: "case TRAFFIC_DIRECTION_102 when '1' then 'one_way' when '2' then 'both' when '3' then 'both' else 'unknown' end"
+  road_type: "case when SERVICE_LEVEL_005C = '7' then 'ramp' end"
+  functional_class: >-
+    case when FUNCTIONAL_CLASS_026 in ('01', '11') then 'interstate' when FUNCTIONAL_CLASS_026 = '12' then 'other_freeway_expressway' when FUNCTIONAL_CLASS_026 in ('02', '14') then 'other_principal_arterial'
+    when FUNCTIONAL_CLASS_026 in ('06', '16') then 'minor_arterial' when FUNCTIONAL_CLASS_026 = '07' then 'major_collector' when FUNCTIONAL_CLASS_026 = '08' then 'minor_collector' when FUNCTIONAL_CLASS_026 = '17' then 'collector'
+    when FUNCTIONAL_CLASS_026 in ('09', '19') then 'local' end
+  functional_class_original: FUNCTIONAL_CLASS_026     # item 26: 01 to 09 rural, 11 to 19 urban
+  year: case when YEAR_ADT_030 between 1950 and 2025 then YEAR_ADT_030::int end   # item 30, the year of the volume
+  geometry: geom
+
+flags:
+  place_doubtful: out_of_place
+  closed: OPEN_CLOSED_POSTED_041 = 'K'      # "code the actual ADT from before the closure occurred"
+
+# Compared with the nearest value that we release within 25 m on the same road, 368,434 bridges (handback/p-bridges.md): within 25% on 55%, within 2 times on 78%; on two-way bridges whose volume is of the same year or the one before, 75% and 90%.
+# Bridges with one way of traffic: in most states the volume is half of the road's total, as the guide asks. In Georgia, Maryland, Nebraska, New Mexico, Tennessee, Utah and Vermont it is the total of both directions on 54 to 86% of the pairs of bridges.
+# Local roads have many round figures that nobody counted: 100 on 51% of Montana's and 42% of Oklahoma's, 50 on 26% of Illinois', 96 on 32% of New Hampshire's.
+tables:
+  traffic:
+    where: ADT_029 > 0
+    unit: vehicles/day
+    value: ADT_029::varchar
+    basis: "'unknown'"
+    valid_range: [1, 500000]
+    extra:
+      bridge: trim(STRUCTURE_NUMBER_008)
+      crosses: nullif(trim(FEATURES_DESC_006A), '')
+      place: nullif(trim(LOCATION_009), '')
+      side_of_pair: "case PARALLEL_STRUCTURE_101 when 'R' then 'right' when 'L' then 'left' end"      # item 101: one of two bridges for the two directions; right is the direction of the inventory
+      trucks_pct_as_coded: PERCENT_ADT_TRUCK_109   # item 109. One value on 80 to 98% of the local roads of 14 states: mostly filled in, so it is no heavy_share_pct
+      inspected: "case when regexp_matches(DATE_OF_INSPECT_090, '^[0-9]{3,4}$') and DATE_OF_INSPECT_090[:-3]::int between 1 and 12 then '20' || right(DATE_OF_INSPECT_090, 2) || '-' || lpad(DATE_OF_INSPECT_090[:-3], 2, '0') end"   # item 90, month and year
+    flags:
+      year_missing: YEAR_ADT_030 is null or YEAR_ADT_030 not between 1950 and 2025
+      total_on_both_sides: TRAFFIC_DIRECTION_102 = '1' and PARALLEL_STRUCTURE_101 in ('L', 'R') and area in ('US-GA', 'US-MD', 'US-NE', 'US-NM', 'US-TN', 'US-UT', 'US-VT')
+      # One volume on at least 30 bridges and 1% of a class in a state, 5% if it is below 100 or ends in 0 or 5, as those repeat by themselves
+      repeated_value: >-
+        count(*) over (partition by FUNCTIONAL_CLASS_026, ADT_029) >= greatest(30, count(*) over (partition by FUNCTIONAL_CLASS_026) * case when ADT_029 % 5 = 0 or ADT_029 < 100 then 0.05 else 0.01 end)
+
+# Puerto Rico (2,434 bridges, code '72') is left out, as nothing of Puerto Rico goes into a release: where its volumes in HPMS come from is not known, and these are of the same office.
+areas: {US-AL: '01', US-AK: '02', US-AZ: '04', US-AR: '05', US-CA: '06', US-CO: '08', US-CT: '09', US-DE: '10', US-DC: '11', US-FL: '12', US-GA: '13', US-HI: '15', US-ID: '16', US-IL: '17', US-IN: '18', US-IA: '19', US-KS: '20', US-KY: '21', US-LA: '22', US-ME: '23', US-MD: '24', US-MA: '25', US-MI: '26', US-MN: '27', US-MS: '28', US-MO: '29', US-MT: '30', US-NE: '31', US-NV: '32', US-NH: '33', US-NJ: '34', US-NM: '35', US-NY: '36', US-NC: '37', US-ND: '38', US-OH: '39', US-OK: '40', US-OR: '41', US-PA: '42', US-RI: '44', US-SC: '45', US-SD: '46', US-TN: '47', US-TX: '48', US-UT: '49', US-VT: '50', US-VA: '51', US-WA: '53', US-WV: '54', US-WI: '55', US-WY: '56', US-VI: '78'}
+
+whole:
+  rows: select 624193                    # the service's own count without a filter, 2026-12-24
+  left_out:
+    Puerto Rico: select 2434             # its count for STATE_CODE_001 = '72'
+    bridges without coordinates: "select count(*) from (select unnest(features) as f from read_json('{dir}/*/bridges.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where coalesce(abs((f->'geometry'->'coordinates'->>0)::double) <= 1 or abs((f->'geometry'->'coordinates'->>1)::double) <= 1, true) and f->'properties'->>'OPEN_CLOSED_POSTED_041' <> 'G' and f->'properties'->>'STATE_CODE_001' <> '72'"
+    new bridges, not yet open: "select count(*) from (select unnest(features) as f from read_json('{dir}/*/bridges.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)) where f->'properties'->>'OPEN_CLOSED_POSTED_041' = 'G' and f->'properties'->>'STATE_CODE_001' <> '72'"
+
+expected:   # all states together: 619,303, counted with Python alone in the same pages, handback/p-bridges/count.py
+  traffic:
+    rows: "select count(*) from (select f->'properties' as p, f->'geometry'->'coordinates' as g from (select unnest(features) as f from read_json('{dir}/bridges.[0-9]*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000))) where abs((g->>0)::double) > 1 and abs((g->>1)::double) > 1 and p->>'OPEN_CLOSED_POSTED_041' <> 'G' and (p->>'ADT_029')::int > 0"
+
+sample:
+  against: the publisher's live service, asked again by the number of the bridge
+  max_offset_m: 0.01
+  requests:
+    live: {key: "'''' || (extra->>'bridge') || ''''", url: https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0/query, params: {f: geojson, outSR: 4326, outFields: "STATE_CODE_001,STRUCTURE_NUMBER_008,ADT_029", where: "STRUCTURE_NUMBER_008 in ({ids})"}}
+  sql: >-
+    select * from (select concat_ws(':', p->>'STATE_CODE_001', trim(p->>'STRUCTURE_NUMBER_008')) as id, p->>'ADT_029', case when abs((g->'coordinates'->>0)::double) > 1 then ST_GeomFromGeoJSON(g) end from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) f from read_json('{live}', columns={features: 'JSON[]'})))) where id in ({ids})

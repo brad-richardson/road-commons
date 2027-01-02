@@ -1,0 +1,48 @@
+# England, number of permanent lanes of every section of the motorways and trunk roads that National Highways runs, state of 1 December 2026, slip roads and roundabouts included.
+# Each carriageway of a dual road is a section of its own with its own lanes; "Two Way Single Carriageway" has the lanes of both directions together. "Nominated" only tells to which of the two carriageways a sign between them is booked. Left out: lay-bys ("Ox Bow Lay-by").
+# direc_code is the direction of the traffic by the compass (NB, SB, EB, WB; CW and AC on roundabouts and rings). Of the one-way main carriageways whose line runs within 60 degrees of that direction or of its opposite, 10,926 are drawn with it and 26 against it,
+# so `direction` is `forward` on those 10,926 rows, 9,618 km. It stays `one_way` on the 26, where the line runs across its own code, on CW and AC, and on slip roads and roundabouts, where the code can be that of the main road.
+# The limits of the same roads are in uk_nh_srn_speed_limits_2025 and _2017.
+id: uk_nh_pams_network_lanes
+
+fetch:
+  method: file
+  files:
+    network.zip: "https://s3.eu-west-2.amazonaws.com/data.nationalhighways.co.uk/HAPMS-geometry/network_20261201.zip"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://www.data.gov.uk/dataset/64df0f9e-cb98-4413-a88c-31dc55dd75f0/hapms", says: ['Open Government Licence', 'network_20261201.zip']}
+
+read: >-
+  select *, compass(line, case direc_code when 'NB' then 'north' when 'SB' then 'south' when 'EB' then 'east' when 'WB' then 'west' end) as drawn from (
+  select * exclude geom, ST_Transform(ST_Force2D(geom::geometry), 'EPSG:27700', 'EPSG:4326') as line from ST_Read('/vsizip/{dir}/network.zip/network_20261201.shp') where funct_name <> 'Ox Bow Lay-by')
+
+columns:
+  source_record_id: sect_label
+  road_ref: roa_number
+  route_id: sect_label
+  direction: "case dual_name when 'Two Way Single Carriageway' then 'both' when 'Not Specified' then 'unknown' else case when funct_name = 'Main Carriageway' and drawn = 'forward' then 'forward' else 'one_way' end end"
+  road_type: "case when funct_name = 'Slip Road' then 'ramp' when funct_name = 'Roundabout' then 'roundabout' when dual_name = 'Two Way Single Carriageway' then 'two_way' when dual_name <> 'Not Specified' then 'one_way' end"
+  functional_class_original: class_name
+  length_source_m: sec_length
+  geometry: line
+
+tables:
+  road_attributes:
+    attributes:
+      lanes: {value: "nullif(perm_lanes, 0)::int::varchar", valid_range: [1, 8]}
+    extra:
+      carriageway: dual_name
+      section: location
+      setting: envir_name
+      direction_code: direc_code          # NB, SB, EB, WB, CW, AC
+
+areas: {GB-ENG: }
+
+expected:                                 # counted in Python in the publisher's file, without `read`
+  road_attributes: {rows: select 21556, values: {lanes: select 21556}}
+
+sample:
+  against: the same file, read again (there is no second copy open to scripts)
+  max_offset_m: 0.05
+  sql: select sect_label, 'lanes=' || perm_lanes::int, ST_Transform(ST_Force2D(geom::geometry), 'EPSG:27700', 'EPSG:4326') from ST_Read('/vsizip/{dir}/network.zip/network_20261201.shp') where sect_label in ({ids})

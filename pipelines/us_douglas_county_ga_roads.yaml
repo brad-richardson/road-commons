@@ -1,0 +1,65 @@
+# Roads of Douglas County, Georgia, with a limit in mph. SPEED1 is SPEED with 192 more rows (89 km) filled in; it is the one used. The layer does not say what the two are.
+# Against the county's own ordinance (code section 14-74, list of 2018, put on TIGER lines): the same limit on 98.6% of 237 shared km, and on all 56 km that only SPEED1 has (measured 2026-12-23).
+id: us_douglas_county_ga_roads
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    rows:
+      url: https://services.arcgis.com/S5A11uZvQ48OH97O/arcgis/rest/services/Road_Centerlines/FeatureServer/0
+      columns: FID,CENTERLINE,FULLNAME,STROUTE,ONEWAYDIR,ROADCLASS,MAINTBY,JURISDICTI,PAVSTATUS,SPEED,SPEED1,SZSPEED,TRUCKZN,STATUS,DC_ROADCLA
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/736aa94d179a47248efcae2206db1f95?f=json", says: ['https://creativecommons.org/licenses/by/4.0/', 'S5A11uZvQ48OH97O']}
+  publisher.json: {url: "https://www.arcgis.com/sharing/rest/portals/S5A11uZvQ48OH97O?f=json", says: ['Douglas County, Georgia GIS']}
+
+# `one_value` marks the most common limit of the file, or of a road class in it (20 km or more), when it stands on at least 90% of the km that have a limit: probably filled in, not read from signs.
+read: >-
+  with r as (select unnest(from_json(f->'properties', '{"FID":"BIGINT", "CENTERLINE":"VARCHAR", "FULLNAME":"VARCHAR", "STROUTE":"VARCHAR", "ONEWAYDIR":"VARCHAR", "JURISDICTI":"VARCHAR", "SPEED1":"VARCHAR", "SZSPEED":"VARCHAR", "DC_ROADCLA":"VARCHAR"}')),
+  case when (f->'geometry'->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')) end as line
+  from (select unnest(features) as f from read_json('{dir}/rows.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=100000000)))
+  select *, (all_m >= 20000 and value_m >= 0.9 * all_m) or (class_m >= 20000 and class_value_m >= 0.9 * class_m) as one_value from
+  (select *, sum(m) over () as all_m, sum(m) over (partition by SPEED1) as value_m, sum(m) over (partition by DC_ROADCLA) as class_m, sum(m) over (partition by DC_ROADCLA, SPEED1) as class_value_m
+  from (select *, coalesce(ST_Length_Spheroid(line), 0) as m from r where try_cast(trim(SPEED1) as int) > 0))
+
+columns:
+  source_record_id: FID::varchar
+  county: "'Douglas County'"
+  road_name: nullif(trim(FULLNAME), '')
+  route_id: nullif(trim(STROUTE), '')
+  direction: "'unknown'"                  # ONEWAYDIR is filled on 2 of 7,468 rows
+  functional_class_original: nullif(trim(DC_ROADCLA), '')
+  geometry: line
+
+extra:
+  jurisdiction: nullif(trim(JURISDICTI), '')                      # COUNTY, CITY, STATE
+  school_limit_mph: nullif(nullif(trim(SZSPEED), ''), '0')         # the lower limit of a school zone; its hours are not given
+
+flags:
+  suspected_class_default: one_value
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: mph
+    value: trim(SPEED1)
+    basis: "'unknown'"
+    valid_range: [5, 85]
+
+areas: {US-GA: }
+
+expected:                                 # the live service, counted by value on 2026-12-23
+  speed_limits: {rows: select 1545}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  requests:
+    rows:
+      key: source_record_id
+      url: https://services.arcgis.com/S5A11uZvQ48OH97O/arcgis/rest/services/Road_Centerlines/FeatureServer/0/query
+      params: {objectIds: "{ids}", outFields: "FID,SPEED1", outSR: 3857, f: geojson}
+  sql: >-
+    select f->'properties'->>'FID', trim(f->'properties'->>'SPEED1'), ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(f->'geometry')), 'EPSG:3857', 'EPSG:4326')
+    from (select unnest(features) as f from read_json('{rows}', columns={features: 'JSON[]'}))

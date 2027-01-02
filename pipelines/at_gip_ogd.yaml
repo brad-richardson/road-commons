@@ -1,0 +1,106 @@
+# Austria, reference network GIP, open export 26.04 of 8 July 2026, layer MAX_SPEED: "die Maximalgeschwindigkeiten OHNE Mittelung
+# auf die Links ... österreichweit NICHT vollständig" (https://www.gip.gv.at/assets/downloads/2509_dokumentation_gipat_ogd.pdf, page 50). The limits in the network file (LINK.maxspeed_*)
+# are averages over a link, 53 or 96 for instance, so they are not used as limits. Its speed_* columns are travel speeds.
+id: at_gip_ogd
+
+fetch:
+  method: file
+  files:
+    reference.zip: https://open.gip.gv.at/ogd/C_gip_reference_ogd.zip      # the limits
+    lookup.zip: https://open.gip.gv.at/ogd/D_lookuptabellen.zip            # what the codes mean
+    network.zip: https://open.gip.gv.at/ogd/B_gip_network_ogd.zip          # class, name and district of each road
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_description.pdf: {url: "https://www.gip.gv.at/assets/downloads/datensatz_beschreibung2604.pdf", sha256: 4316bda1ca32ff31c7abe0a5f54d53dae1d4c17a9e508a184b5e5b97c76ea459}   # section 1: CC BY 4.0, "Datenquelle: gip.gv.at"
+  national_portal.json: {url: "https://www.data.gv.at/api/hub/search/datasets/3fefc838-791d-4dde-975b-a4131a54e7c5", says: ['creativecommons.org/licenses/by/4.0', 'GIP']}
+
+# A limit lies on a strip (carriageway, now and then a path), from one percentage of its road section to another, for one or both
+# directions and one class of vehicles. Rows that differ only in the class are put together here, and a limit for lorries alone goes to the row of the
+# car limit on the same part of the strip (`lorry_limit` in extra), if there is one. The classes: 1 motor traffic, 6 cars,
+# 9 lorries (format description). 29 is not described: a row that has it alone is flagged `vehicle_class_unclear`. The publisher's own car limit
+# equals it in 237,341 of the 246,547 cases (section and direction) where it stands alone, so it is put together with the car limits. So does 5, which only comes with 1 and the same value.
+# Several values for the whole of one strip, mostly 100 (class 6) and 50 (class 29), mean that the limit changes within the section, at the town
+# sign for instance, or by the hour; the layer does not say where or when (its field for the hours was dropped with GIP 2.0). So these rows
+# have no value; on 8,674 of them the publisher's average for the section is exactly one of the values.
+unpack: [reference.zip, network.zip]       # 8.5 GB
+read: >-
+  with limits as (select linear_use_short_id strip, edge_short_id edge, edge_percentage_from p0, edge_percentage_to p1, use_condition_direction dir,
+    speed_value::int kmh, list_sort(list(distinct default_validity::int)) classes, min(short_id) id, count(*) n, the_one(linear_use_base_type)::int strip_type,
+    the_one(shape) geom, bool_or(default_validity in (1, 5, 6, 29)) cars, bool_or(default_validity = 9) lorries
+    from st_read('{unpacked}/gip_reference_ogd.gpkg', layer='MAX_SPEED') group by all),
+  rows_of as (select strip, edge, p0, p1, dir, cars, list(kmh order by kmh desc) kmhs, list_sort(list_distinct(flatten(list(classes)))) classes, min(id) id, sum(n) n,
+    the_one(strip_type) strip_type, the_one(geom) geom, bool_or(lorries) lorries from limits group by all),
+  edges as (select short_id, functional_class::int fc, form_of_way::int form, construction_state::int state, trim(mainname_text) name, regional_code district, edge_category category
+    from st_read('{unpacked}/gip_network_ogd.gpkg', layer='EDGE')),
+  links as (select edge_short_id, count(*) links, case when min(oneway_car::int) filter (oneway_car::int >= 0) = max(oneway_car::int) then max(oneway_car::int) end oneway
+    from st_read('{unpacked}/gip_network_ogd.gpkg', layer='LINK') group by 1)
+  select r.*, e.*, lorry.kmhs lorry_kmhs, l.oneway, r.kmhs[1] v,
+    r.kmhs = [100, 50] and list_has_all(classes, [6, 29]) or len(r.kmhs) = 1 and (v = 100 and list_contains(classes, 6) or v = 50 and list_contains(classes, 29) and not list_contains(classes, 1) or v = 70 and not cars or v = 5) as like_general
+  from (from rows_of where cars or not lorries union all from rows_of anti join (from rows_of where cars) using (strip, edge, p0, p1, dir) where not cars and lorries) r
+  left join (select strip, edge, p0, p1, dir, kmhs from rows_of where not cars and lorries) lorry using (strip, edge, p0, p1, dir)
+  left join edges e on e.short_id = r.edge left join links l on l.edge_short_id = r.edge
+
+columns:
+  source_record_id: id::varchar           # the lowest of the rows put together
+  county: district                        # AT and digits: 1 Burgenland, 2 Carinthia, 3 Lower Austria, 4 Upper Austria, 5 Salzburg, 6 Styria, 7 Tyrol, 8 Vorarlberg, 9 Vienna
+  road_name: nullif(name, '')
+  road_ref: "nullif(regexp_extract(name, '^[ASBL] ?[0-9]+[a-z]?\\b'), '')"
+  route_id: edge::varchar                 # section of the reference network
+  route_from: p0::varchar                 # percent of the section
+  route_to: p1::varchar
+  direction: case dir when 0 then 'backward' when 1 then 'forward' when 2 then 'both' else 'unknown' end
+  road_type: case when state in (1, 2, 3, 4) then 'unbuilt' when form in (10, 12) then 'ramp' when oneway in (0, 1) then 'one_way' when oneway = 2 then 'two_way' end
+  functional_class: >-
+    case fc when 0 then 'transnational' when 1 then 'transregional' when 2 then 'supralocal' when 3 then 'regional' when 4 then 'between_municipalities'
+    when 5 then 'main_local' when 6 then 'collector' when 7 then 'local_access' when 8 then 'other_road' when 10 then 'cycle_or_footpath' when 11 then 'farm_track'
+    when 12 then 'other_track' when -1 then null else 'other' end
+  functional_class_original: fc::varchar
+  geometry: geom
+
+flags:
+  unbuilt: coalesce(state in (1, 2, 3, 4), false)
+  other_vehicles_only: not cars and lorries
+  vehicle_class_unclear: not cars and not lorries or list_contains(classes, 29) and not list_has_any(classes, [1, 5, 6])      # 29 is not described
+
+extra:
+  vehicles: "array_to_string(list_transform(classes, lambda c: case c when 1 then 'motor traffic' when 6 then 'cars' when 9 then 'lorries' else 'class ' || c end), ', ')"
+  lorry_limit: case when cars then array_to_string(lorry_kmhs, ' / ') end   # km/h; 70 is the rule outside built-up areas
+  strip: case strip_type when 1 then null when 2 then 'cycle path' when 4 then 'rail' when 7 then 'footpath' when 8 then 'parking' when 34 then 'bus lane' when 36 then 'path for walking and cycling' when 51 then 'bridle path' else strip_type::varchar end
+  category: category                      # A motorway, S expressway, B and L state roads, G municipal; all are in lookup.zip
+  form_of_way: form
+
+tables:
+  speed_limits:
+    # Left out: 3,701 rows, 867.9 km, in Switzerland and Liechtenstein, checked against the border in Overture's divisions of December 2026
+    # (0.04 km of them lie in Austria). They have 50 or 130 km/h throughout, and their sections are missing from the publisher's own
+    # network; the format description says nothing of roads abroad. The other rows without a section all lie in Austria, east of 12.9 degrees.
+    where: district is not null or ST_XMin(geom) > 10
+    unit: km/h
+    value: array_to_string(kmhs, ' / ')
+    value_sql: "case when len(kmhs) = 1 then v end::varchar"
+    # The network's standard (2.3.4, 4.2.2.1): limits are entered only where they are ordered by sign; the defaults need not be, but are filled
+    # in where limits are derived from the traffic orders. Road traffic act (StVO), section 20: 50 in built-up areas, 130 on motorways, 100 on other roads outside;
+    # section 76b: walking pace in residential streets, given as 5 here; 70 for lorries outside is in the motor vehicle regulation (KDV), section 58.
+    # So 100 for class 6 with 70 for class 9, and 50 for class 29, are most likely the defaults: `general_limit_likely`. The publisher marks no row as one, so the basis is `unknown`. 50, 100 and 130 for class 1, and 20 (also the rule
+    # in shared zones, section 76c), can be either.
+    basis: >-
+      case when len(kmhs) > 1 or like_general or v in (20, 50, 100, 130) or not cars and not lorries then 'unknown' else 'posted' end
+    valid_range: [5, 130]
+    usual_values: [5, 15]
+    other_limits: true
+    flags:
+      general_limit_likely: like_general
+      several_limits: len(kmhs) > 1      # where or when each holds is not given
+
+areas: {AT: }
+
+expected:                                 # counted with Python's sqlite3: 710,540 records, put together as above, less the rows abroad
+  speed_limits: {rows: select 467578 - 3701}
+
+sample:
+  against: the publisher's file read again (there is no second copy)
+  where: speed_limit_original not like '%/%'
+  max_offset_m: 0.01
+  sql: >-
+    select short_id::varchar, speed_value::int::varchar, shape from st_read('/vsizip/{dir}/reference.zip/gip_reference_ogd.gpkg', layer='MAX_SPEED')
+    where short_id::varchar in ({ids})

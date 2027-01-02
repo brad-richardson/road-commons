@@ -1,0 +1,41 @@
+area,theme,source,before,km_with_a_value,km_each_road_once,km_new_25_m,km_new_50_m,of_which_filled_in,commonest_new_values
+US-KY,limits,us_ky_kytc_all_roads,us_fhwa_hpms_2025,51287,46378,46,42,0,55 on 42%; 35 on 25%; 25 on 25%; 45 on 6%
+US-KY,limits,us_ky_911_centerlines,us_fhwa_hpms_2025 us_ky_kytc_all_roads,39253,38493,23746,23268,4275,25 on 43%; 35 on 39%; 45 on 6%; 55 on 5%
+US-KY,volumes,us_ky_aadt,us_fhwa_hpms_2025,48715,48694,24594,24400,0,
+US-MD,volumes,us_md_aadt,us_fhwa_hpms_2025 us_fhwa_hpms_2024_traffic,17276,17262,335,321,0,
+US-CO,limits,us_co_cdot_highways,us_fhwa_hpms_2025,14606,14605,6582,6559,0,65 on 49%; 55 on 13%; 50 on 9%; 45 on 9%
+US-GA,limits,us_douglas_county_ga_roads,us_fhwa_hpms_2025,536,536,402,396,0,45 on 43%; 40 on 23%; 35 on 17%; 55 on 9%
+US-ND,limits,us_nd_nddot_speed_zones,us_fhwa_hpms_2025,26546,13271,4822,4577,0,65 on 89%; 55 on 6%; 45 on 2%; 25 on 2%
+US-ND,volumes,us_nd_aadt,us_fhwa_hpms_2025,13274,13270,263,31,0,
+US-KS,limits,us_ks_kdot_speed_limits,us_fhwa_hpms_2025,17039,17037,9502,9490,0,
+US-AR,limits,us_ar_ardot_speed_zones,us_fhwa_hpms_2025 us_fhwa_hpms_2024,25589,25585,19518,19489,0,
+US-LA,limits,us_la_dotd_speed_limits,us_fhwa_hpms_2025 us_fhwa_hpms_2022,28155,28122,92,75,0,
+US-AZ,limits,us_fhwa_hpms_2022,us_fhwa_hpms_2025 us_fhwa_hpms_2024,34381,30965,20218,20092,7095,25 on 27%; 45 on 18%; 35 on 14%; 55 on 10%
+US-LA,limits,us_fhwa_hpms_2022,us_fhwa_hpms_2025,33495,29535,23144,22945,21752,55 on 90%; 65 on 5%; 45 on 2%; 35 on 1%
+US-NC,limits,us_fhwa_hpms_2022,us_fhwa_hpms_2025,129480,129422,91373,90813,74383,55 on 72%; 45 on 10%; 35 on 10%; 25 on 6%
+US-OK,limits,us_fhwa_hpms_2022,us_fhwa_hpms_2025,28429,24483,16678,16635,5348,65 on 66%; 55 on 13%; 45 on 8%; 35 on 5%
+US-WV,limits,us_fhwa_hpms_2022,us_fhwa_hpms_2025,8127,5229,1035,1020,536,55 on 44%; 45 on 19%; 40 on 14%; 35 on 11%
+CH-ZH,limits,ch_zh_strassenlaerm_emission,ch_zh_signalisierte_geschwindigkeit,1820,1809,370,362,0,50 on 60%; 30 on 26%; 80 on 8%; 60 on 5%
+NC,limits,nc_bdroute,nc_dittt_speed_limits,10735,10625,9984,9946,9711,50 on 92%; 90 on 4%; 30 on 3%; 70 on 1%
+DE,volumes,de_uba_hauptverkehrsstrassen_2022,de_uba_hauptverkehrsstrassen_2022 (federal roads) de_by_svz_2021 de_nw_verkehrswerte de_sn_svz_2021 de_bb_verkehrsstaerke de_be_dtvw_2023 de_th_svz_2015,19140,19037,12553,12386,0,
+BE-WAL,volumes,be_wal_bruitmroadso_2020,,3066,3065,3065,3065,184,
+AT,volumes,at_umgebungslaerm_strassen_2025,,6274,6272,6272,6272,0,
+MT,volumes,mt_era_major_roads_noise_2016,,294,287,287,287,0,
+FR,volumes,fr_seine_maritime_classement_sonore,fr_tmja_rrn,1483,1478,1189,1165,0,
+FR,volumes,fr_marne_classement_sonore,fr_tmja_rrn,801,799,572,572,0,
+FR,volumes,fr_tarn_classement_sonore,fr_tmja_rrn,483,483,399,397,0,
+FR,volumes,fr_indre_classement_sonore,fr_tmja_rrn,420,420,248,246,0,
+FR,volumes,fr_meuse_classement_sonore,fr_tmja_rrn,273,270,206,205,0,
+FR,volumes,fr_loiret_classement_sonore,fr_tmja_rrn fr_loiret_trafics,1529,1526,242,234,0,
+FR,limits,fr_aveyron_vitesse,fr_dialog_limitations,11935,5994,1423,1391,0,90 on 96%; 50 on 4%; 30 on 0%; 70 on 0%
+FR,volumes,fr_aix_marseille_trafic_2020,fr_tmja_rrn,2909,2360,2090,2050,0,
+FR,volumes,fr_lozere_comptages,fr_tmja_rrn,2448,2437,2331,2326,0,
+FR,volumes,fr_nievre_trafic,fr_tmja_rrn,4284,4284,4281,4278,0,
+FR,volumes,fr_pyrenees_orientales_comptages,fr_tmja_rrn,2026,2005,1835,1828,0,
+FR,volumes,fr_brest_trafics,fr_tmja_rrn,544,542,528,528,0,
+FR,volumes,fr_seine_maritime_trafics,fr_tmja_rrn,2005,1984,1980,1966,0,
+FR,volumes,fr_indre_et_loire_trafics,fr_tmja_rrn fr_indre_et_loire_classement_sonore,2113,2107,1682,1676,0,
+FR,volumes,fr_meuse_trafics,fr_tmja_rrn fr_meuse_classement_sonore,3357,3347,3232,3220,0,
+US-NC,limits,us_wake_county_nc_streets,us_fhwa_hpms_2025 us_fhwa_hpms_2022,11512,11132,6939,6828,388,25 on 84%; 35 on 15%; 45 on 1%; 30 on 0%
+US-SD,limits,us_sd_sioux_falls_streets,us_fhwa_hpms_2025 us_fhwa_hpms_2024,2029,1970,294,275,172,25 on 70%; 55 on 9%; 15 on 7%; 40 on 4%
+US-WA,limits,us_seattle_streets,us_fhwa_hpms_2025,2978,2862,2498,2460,0,20 on 80%; 25 on 19%; 30 on 1%; 60 on 0%

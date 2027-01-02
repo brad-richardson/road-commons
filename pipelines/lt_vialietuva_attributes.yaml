@@ -1,0 +1,68 @@
+# Lithuania, state roads: what the top of the carriageway is made of and how wide it is, from the register of the road agency (layer "KELIO VIRŠUTINĖ DANGA"). One row for each stretch of a carriageway.
+# The unit of the width is not named; it is metres: most values are 6 and 7, 11.5 on each side of the motorways, and seven of 600 to 10,880 cannot be metres (out of range here).
+id: lt_vialietuva_attributes
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    top:                                  # without the fields that name the person who edited a row
+      url: "https://gis.ktvis.lt/arcgis/rest/services/PUB/PUB_KELIO_PARAMETRAI/MapServer/0"
+      columns: kelionr, vaz_dal, pr_km, pab_km, plotis, dks_tipas1, dks_tipas2, dks_tipas3, dks_rusis, matavo, mat_data, duomenusaltinis, ireng_data, valdytojas, globalid, last_edited_date
+
+licence_evidence:                         # pages of the national access point: its licence, and the one that links this layer as open data
+  rights.json: {url: "https://maps.eismoinfo.lt/portal/sharing/rest/content/items/6a6df7bcd9d542a29bd81add2d06a57f/data?f=json", says: ['Creative Commons Attribution 4.0', 'AB Via Lietuva']}
+  surface.json: {url: "https://maps.eismoinfo.lt/portal/sharing/rest/content/items/f98ff4639f7b405fb71a39d06cb59921/data?f=json", says: ['PUB_KELIO_PARAMETRAI/MapServer/0', 'Atviri erdviniai duomenys']}
+
+# dks_tipas1: 1 asphalt, 2 concrete, 3 paving stones, 4 slabs, 5 gravel, 6 cobbles. vaz_dal seems to be 0 one carriageway, 1 first and 2 second carriageway of a divided road, and
+# roads with ten digits seem to be slip and connecting roads: what we found, not what the publisher says.
+# One row (road D015300340, 328 m) has no line and is left out.
+read: >-
+  select unnest(f.properties), ST_GeomFromGeoJSON(f.geometry) as line from (select unnest(features) as f from read_json('{dir}/top.*.json.gz', maximum_object_size=200000000))
+  where f.geometry is not null
+
+columns:
+  source_record_id: "trim(globalid, '{}')"
+  road_ref: "case when length(kelionr) < 10 then kelionr end"
+  route_id: kelionr
+  route_from: pr_km                       # km from the start of the road
+  route_to: pab_km
+  # The publisher does not explain vaz_dal (0, 1, 2) or the roads with ten digits, so the direction is not known; the code is in `extra`.
+  direction: "'unknown'"
+  road_type: "case when vaz_dal = 2 then 'non_inventory_direction' end"      # our reading, only so that a divided road does not count twice in km
+  functional_class: "case when kelionr like 'A%' then 'main' when length(kelionr) = 3 then 'national' when length(kelionr) = 4 then 'district' end"
+  length_source_m: (pab_km - pr_km) * 1000
+  geometry: line
+
+flags:
+  unit_unclear: "plotis is not null"   # no unit at the publisher, see the top
+
+tables:
+  road_attributes:
+    attributes:
+      surface:
+        value: dks_tipas1
+        codes: {1: asphalt, 2: concrete, 3: paving_stones, 4: paved, 5: gravel, 6: sett}
+        one_value: false                  # the main and national roads really are asphalt, all but a few km
+      # What is paved from edge to edge (11.5 m for two lanes of a motorway, so with its paved shoulder); on gravel roads the width of the gravel.
+      paved_width_m: {value: "case when dks_tipas1 <> 5 then plotis end", unit: m, valid_range: [1.5, 40]}
+      carriageway_width_m: {value: "case when dks_tipas1 = 5 then plotis end", unit: m, valid_range: [1.5, 40]}
+    extra:
+      carriageway: nullif(vaz_dal, 0)     # first or second
+      top_layer: "case dks_tipas2 when 1 then 'asphalt course' when 2 then 'asphalt course with levelling course' when 3 then 'surface dressing' when 5 then 'thin asphalt' when 6 then 'surface dressing on an unbound layer' when 9 then 'bound paving stones' when 10 then 'unbound slabs' when 12 then 'unbound layer' end"
+      found_by: "case duomenusaltinis when 1 then 'records of finished works' when 2 then 'cadastral survey' when 3 then 'investigation' when 4 then 'corrected from photos' when 5 then 'other sources' when 6 then 'inventory of Via Lietuva' end"
+      measured_in: "case when mat_data > 0 then year(make_timestamp(mat_data::bigint * 1000)) end"
+
+areas: {LT: }
+
+expected:                                 # the server's own counts on 2026-12-23, less the row without a line
+  road_attributes: {rows: select 23014 - 1, values: {surface: select 23014 - 1, paved_width_m: select 20338 - 1, carriageway_width_m: select 2644}}
+
+sample:
+  against: the same rows of the live layer
+  max_offset_m: 0.05
+  requests:
+    live: {url: "https://gis.ktvis.lt/arcgis/rest/services/PUB/PUB_KELIO_PARAMETRAI/MapServer/0/query", params: {where: "globalid in ({ids})", outFields: "globalid,dks_tipas1,plotis", outSR: 4326, f: geojson}, key: "chr(39) || '{' || id || '}' || chr(39)"}
+  sql: >-
+    select trim(f.properties.globalid, '{}'), concat_ws('; ', 'surface=' || f.properties.dks_tipas1, case when f.properties.dks_tipas1 <> 5 then 'paved_width=' || f.properties.plotis::double else 'carriageway_width=' || f.properties.plotis::double end),
+    ST_GeomFromGeoJSON(f.geometry) from (select unnest(features) as f from read_json('{live}', maximum_object_size=100000000))

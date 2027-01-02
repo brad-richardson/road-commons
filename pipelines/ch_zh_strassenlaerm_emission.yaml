@@ -1,0 +1,60 @@
+# Switzerland, Canton Zürich, noise register: speed and volume of the national, cantonal and larger municipal roads, without the city of Zürich. The speeds are
+# those the noise is calculated with. On the roads that ch_zh_signalisierte_geschwindigkeit has too, they are the signed limits on 98% of the km.
+id: ch_zh_strassenlaerm_emission
+
+fetch:
+  method: file
+  files:
+    emission.geojson: "https://maps.zh.ch/wfs/TBAStrassenlaermZHWFS?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ms:linien-emissionen-ist&OUTPUTFORMAT=application/json;%20subtype=geojson&SRSNAME=EPSG:2056"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  opendata.html: {url: "https://www.zh.ch/de/politik-staat/opendata.html", says: ['vervielfältigen, verbreiten', 'anreichern und bearbeiten', 'kommerziell nutzen']}
+  opendata_swiss.html: {url: "https://opendata.swiss/de/dataset/strassenlarm-emission-wfs-ogd", says: ['terms-of-use#terms_open', 'TBAStrassenlaermZHWFS']}
+
+# Reference years after 2026 are forecasts, left out: 1,198 rows, 393 km, most of them national roads.
+read: >-
+  select * exclude geom, ST_Transform(geom::geometry, 'EPSG:2056', 'EPSG:4326') as line from ST_Read('{dir}/emission.geojson') where referenzjahr <= 2026
+
+columns:
+  source_record_id: geodb_oid
+  road_name: nullif(strassenname, '')
+  road_ref: nullif(route, '')             # with + or - for one side of a road
+  route_id: nullif(route, '')
+  route_from: try_cast(abschnitt_von as double)      # km
+  route_to: try_cast(abschnitt_bis as double)
+  direction: "case when route like '%+' then 'forward' when route like '%-' then 'backward' else 'unknown' end"
+  functional_class_original: strassentyp  # HLS motorway, HVS main, VS connecting, SS collecting road, with speed and lanes
+  year: referenzjahr::varchar
+  geometry: line
+
+tables:
+  speed_limits:
+    where: vt > 0
+    unit: km/h
+    value: vt::varchar                    # by day; the value by night is the same everywhere
+    basis: "'unknown'"                    # not said in the file that it is the signed limit
+    valid_range: [20, 120]
+    other_limits: true
+  traffic:
+    where: dtv > 0
+    unit: vehicles/day
+    value: dtv::varchar
+    basis: "'unknown'"                    # input of the noise calculation; not said how each value was made
+    valid_range: [1, 200000]
+
+areas: {CH-ZH: }
+
+expected:                                 # the same file read as JSON, not with GDAL
+  speed_limits:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/emission.geojson')) where (p->>'vt')::int > 0 and (p->>'referenzjahr')::int <= 2026"
+  traffic:
+    rows: "select count(*) from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/emission.geojson')) where (p->>'dtv')::int > 0 and (p->>'referenzjahr')::int <= 2026"
+
+sample:
+  against: the same layer as CSV from the same map service
+  max_offset_m: 0.5
+  requests:
+    csv: {url: "https://maps.zh.ch/wfs/TBAStrassenlaermZHWFS", params: {SERVICE: WFS, VERSION: 2.0.0, REQUEST: GetFeature, TYPENAMES: "ms:linien-emissionen-ist", OUTPUTFORMAT: text/csv, SRSNAME: "EPSG:2056"}}
+  sql:
+    speed_limits: select geodb_oid, vt::int::varchar, ST_Transform(ST_GeomFromText(WKT), 'EPSG:2056', 'EPSG:4326') from read_csv('{csv}', header=true, max_line_size=20000000)
+    traffic: select geodb_oid, dtv::int::varchar, ST_Transform(ST_GeomFromText(WKT), 'EPSG:2056', 'EPSG:4326') from read_csv('{csv}', header=true, max_line_size=20000000)

@@ -1,0 +1,48 @@
+# Hobart, Tasmania, speed limits other than 50 on the city's center lines: 231 of 2,343 rows, 52 km. 50 stands on all the others, footways included, and is the general limit in towns, so it is left out as filled in.
+# Where the numbers come from is not said, and the set "is not definitive" (the layer). State of December 2020.
+id: au_tas_hobart_road_centre_lines
+
+fetch:
+  method: arcgis
+  page_rows: 2000
+  layers:
+    roads:
+      url: https://services1.arcgis.com/NHqdsnvwfSTg42I8/arcgis/rest/services/Road_Centre_Lines/FeatureServer/0
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  item.json: {url: "https://www.arcgis.com/sharing/rest/content/items/22ff6fa713bb452c975e4c78202ce1cf?f=json", says: ['Creative Commons Attribution 4.0 International License']}
+
+read: >-
+  select p, case when (g->'coordinates'->0) is not null then ST_Force2D(ST_GeomFromGeoJSON(g)) end as line from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{dir}/roads.*.json.gz', columns={features: 'JSON[]'}, maximum_object_size=200000000)))
+  where (p->>'Speed_Limit')::int <> 50 and p->>'Type_Description' <> 'roapat'
+
+columns:
+  source_record_id: p->>'OBJECTID'
+  road_name: nullif(trim(p->>'Road_Name'), '')
+  route_id: nullif(trim(p->>'Road_Number'), '')
+  direction: "'unknown'"
+  year: "'2020'"
+  functional_class_original: nullif(trim(p->>'Type_Description'), '')
+  geometry: line
+
+tables:
+  speed_limits:
+    where: "true"
+    unit: km/h
+    basis: "'unknown'"
+    valid_range: [5, 110]
+    value: "p->>'Speed_Limit'"
+
+areas: {AU-TAS: }
+
+expected:                                 # counted in Python in the publisher's pages, without `read`
+  speed_limits: {rows: select 231}
+
+sample:
+  against: the live service, asked for the features in Web Mercator instead of WGS84
+  max_offset_m: 0.05
+  by_shape: true
+  requests:
+    live: {key: source_record_id, url: "https://services1.arcgis.com/NHqdsnvwfSTg42I8/arcgis/rest/services/Road_Centre_Lines/FeatureServer/0/query", params: {objectIds: "{ids}", outFields: "OBJECTID,Speed_Limit", outSR: 3857, f: geojson}}
+  sql: >-
+    select p->>'OBJECTID', (p->>'Speed_Limit')::varchar, ST_Transform(ST_Force2D(ST_GeomFromGeoJSON(g)), 'EPSG:3857', 'EPSG:4326') from (select f->'properties' as p, f->'geometry' as g from (select unnest(features) as f from read_json('{live}', columns={features: 'JSON[]'}, maximum_object_size=200000000)))

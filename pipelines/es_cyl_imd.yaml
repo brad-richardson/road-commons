@@ -1,0 +1,61 @@
+# Spain, Castilla y León: average annual daily traffic of 2025 on every section of the region's roads. A table without lines. The file goes back to 2010.
+id: es_cyl_imd
+geometry: none
+
+fetch:
+  method: file
+  files:
+    imd.csv: "https://datosabiertos.jcyl.es/web/jcyl/risp/es/transporte/intensidad_circulacion/1284733182199.csv"
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_page.html: {url: "https://datosabiertos.jcyl.es/web/jcyl/set/es/transporte/intensidad_circulacion/1284733182199", says: ['Creative Commons Reconocimiento 4.0', 'Red Regional']}
+
+read: >-
+  with a as (select * from read_csv('{dir}/imd.csv', delim=';', header=true, all_varchar=true)), n as (select * from a where "AÑO" = '2025'),
+  h as (select n.PR, n.CTRA, n.TR, map_from_entries(list((o."AÑO", o."VELOCIDAD MEDIA"::int) order by o."AÑO")) as speeds from n join a o using (PR, CTRA, TR)
+  where o."VELOCIDAD MEDIA"::double > 0 and o."PK INICIAL"::double = n."PK INICIAL"::double and o."PK FINAL"::double = n."PK FINAL"::double group by all)
+  select n.*, h.speeds from n left join h using (PR, CTRA, TR)
+
+columns:
+  source_record_id: concat_ws(':', PR, CTRA, TR, "AÑO")
+  county: PR                              # province
+  road_ref: CTRA
+  road_name: '"DESCRIPCIÓN DEL TRAMO"'
+  route_id: CTRA
+  route_from: '"PK INICIAL"::double'      # km
+  route_to: '"PK FINAL"::double'
+  # The publisher does not say whether this is one or both directions.
+  direction: "'unknown'"
+  functional_class_original: '"TIPO RED"'                # B basic, CP complementary preferred, CL complementary local
+  length_source_m: LONG::double * 1000
+  year: '"AÑO"'
+
+extra:
+  station: '"ESTAC ASOC"'
+  station_km: '"PK ESTAC"::double'        # empty: no station of its own
+  dual_carriageway: '"DOBLE CALZADA" = ''SI'''
+  mean_speed_kmh: '"VELOCIDAD MEDIA"::double'            # observed, not a limit; how it is measured is not stated
+  mean_speed_by_year: speeds              # the same, since 2010, for the years in which the section began and ended at the same kilometres
+
+tables:
+  traffic:
+    where: '"IMD AÑO"::double > 0'
+    unit: vehicles/day
+    value: '"IMD AÑO"'
+    # 153 of the 974 sections have no station of their own and repeat the volume of the section they are associated with, which was checked for all 153
+    basis: "case when \"ESTAC AFORO\" is null then 'estimated' else 'counted' end"
+    valid_range: [1, 200000]
+    flags:
+      estimate_without_count: "\"ESTAC AFORO\" is null"  # the volume of the section it is associated with
+    extra:
+      aadt_heavy: '"IMDp AÑO"::double::int'
+      aadt_light: '"IMD-L AÑO"::double::int'
+      previous_year: '"IMD AÑO ANT"::double::int'
+
+areas: {ES-CL: }
+
+expected:                                 # lines of the file that begin with the year
+  traffic: {rows: "select count(*) from (select unnest(string_split(content, chr(10))) as l from read_text('{dir}/imd.csv')) where l like '2025;%'"}
+
+# Compared on 2026-12-22 with the region's second data portal, 30 of 30 the same. Its robots.txt closes that address to scripts, so it is not asked again;
+# another copy was not found.

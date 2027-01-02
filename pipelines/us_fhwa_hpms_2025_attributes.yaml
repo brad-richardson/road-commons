@@ -1,0 +1,200 @@
+# HPMS 2025 once more, for the road itself: lanes, surface, roughness, median, shoulders, access. A table of its own beside
+# us_fhwa_hpms_2025 (limits and volumes), whose files stay as they are; source_record_id is the same shapeid, so the two can be joined.
+id: us_fhwa_hpms_2025_attributes
+catalogue_ids: [us_fhwa_hpms_2025_attributes]
+
+fetch:
+  method: socrata
+  url: https://data.transportation.gov/resource/6uzi-vq42
+  key: shapeid              # unique and numeric over the whole file, so pages are "key > last key"
+  area_column: stateid
+  where: >-
+    through_lanes is not null or surface_type is not null or iri is not null or access_control is not null or lane_width is not null or median_type is not null or median_width is not null or shoulder_type is not null or shoulder_width_r is not null or shoulder_width_l is not null or dir_through_lanes is not null
+  page_rows: 50000
+  columns: >-
+    shapeid stateid county_id route_id begin_point end_point routename route_number route_signing route_qualifier
+    f_system facility_type is_restricted year_record sectionlength
+    through_lanes surface_type iri iri_d access_control lane_width median_type median_width shoulder_type shoulder_width_r shoulder_width_l dir_through_lanes
+    ownership urban_id nhs nn structure_type toll_id managed_lanes managed_lanes_type peak_lanes counter_peak_lanes
+    turn_lanes_l turn_lanes_r peak_parking terrain_type number_signals stop_signs
+    rutting cracking_percent faulting year_last_improvement year_last_construction sample_id line
+  # Whole-network numbers from the publisher's API, per area and functional class: the denominators, and an
+  # independent count to compare the converted table with.
+  totals:
+    class_column: f_system
+    select:
+      rows: count(*)
+      length: sum(sectionlength)
+      through_lanes_rows: count(through_lanes)
+      through_lanes_ok_rows: sum(case(through_lanes between 1 and 16, 1, true, 0))
+      through_lanes_ok_length: sum(case(through_lanes between 1 and 16, sectionlength, true, 0))
+      surface_type_rows: count(surface_type)
+      surface_type_ok_rows: sum(case(surface_type between 1 and 11, 1, true, 0))
+      surface_type_ok_length: sum(case(surface_type between 1 and 11, sectionlength, true, 0))
+      iri_rows: count(iri)
+      iri_ok_rows: sum(case(iri between 20 and 1000, 1, true, 0))
+      iri_ok_length: sum(case(iri between 20 and 1000, sectionlength, true, 0))
+      access_control_rows: count(access_control)
+      access_control_ok_rows: sum(case(access_control between 1 and 3, 1, true, 0))
+      access_control_ok_length: sum(case(access_control between 1 and 3, sectionlength, true, 0))
+      lane_width_rows: count(lane_width)
+      lane_width_ok_rows: sum(case(lane_width between 7 and 24, 1, true, 0))
+      lane_width_ok_length: sum(case(lane_width between 7 and 24, sectionlength, true, 0))
+      median_type_rows: count(median_type)
+      median_type_ok_rows: sum(case(median_type::number between 1 and 7, 1, true, 0))
+      median_type_ok_length: sum(case(median_type::number between 1 and 7, sectionlength, true, 0))
+      median_width_rows: count(median_width)
+      median_width_ok_rows: sum(case(median_width::number between 0 and 99, 1, true, 0))
+      median_width_ok_length: sum(case(median_width::number between 0 and 99, sectionlength, true, 0))
+      shoulder_type_rows: count(shoulder_type)
+      shoulder_type_ok_rows: sum(case(shoulder_type::number between 1 and 7, 1, true, 0))
+      shoulder_type_ok_length: sum(case(shoulder_type::number between 1 and 7, sectionlength, true, 0))
+      shoulder_width_r_rows: count(shoulder_width_r)
+      shoulder_width_r_ok_rows: sum(case(shoulder_width_r::number between 0 and 30, 1, true, 0))
+      shoulder_width_r_ok_length: sum(case(shoulder_width_r::number between 0 and 30, sectionlength, true, 0))
+      shoulder_width_l_rows: count(shoulder_width_l)
+      shoulder_width_l_ok_rows: sum(case(shoulder_width_l::number between 0 and 30, 1, true, 0))
+      shoulder_width_l_ok_length: sum(case(shoulder_width_l::number between 0 and 30, sectionlength, true, 0))
+      dir_through_lanes_rows: count(dir_through_lanes)
+      dir_through_lanes_ok_rows: sum(case(dir_through_lanes between 1 and 12, 1, true, 0))
+      dir_through_lanes_ok_length: sum(case(dir_through_lanes between 1 and 12, sectionlength, true, 0))
+    length_unit_m: 1609.344
+
+licence_evidence:                         # pages the licence was read on, and what each has to say
+  dataset_record.json: {url: "https://data.transportation.gov/api/views/6uzi-vq42.json", says: ['USGOV_WORKS', 'CC0 1.0']}
+  readme.md: {url: "https://raw.githubusercontent.com/FHWA/HPMS/main/HPMS_Metadata/2025/README_2025_HPMS_All.md", says: ['citation as to source is required']}
+
+# SQL expressions over the raw text columns. Anything left out becomes null.
+columns:
+  source_record_id: shapeid
+  county: "case when county_id is not null then lpad(stateid, 2, '0') || lpad(county_id, 3, '0') end"
+  # Placeholders are no names. Georgia's names of 2024 end in a semicolon.
+  road_name: >-
+    case when not regexp_matches(routename, '^[\s;]*(unknown|unk|unnamed( road)?|no ?name|none|n/?a|[?]+)?[\s;]*$', 'i') then regexp_replace(routename, '\s*;[\s;]*$', '') end
+  # route_qualifier (Field Manual, item 19) tells US-64 Alternate from US-64. Asked for since 2026-12-24; pages from before do not have it, and there the number stands alone. Only behind a real number, not behind 0 or an identifier.
+  road_ref: >-
+    case route_signing when '2' then 'I-' || route_number when '3' then 'US-' || route_number
+    when '4' then right(area, 2) || '-' || route_number else route_number end
+    || case when regexp_full_match(route_number, '0*[1-9][0-9]{0,3}') then case route_qualifier when '2' then ' Alternate' when '3' then ' Business' when '4' then ' Bypass Business'
+    when '5' then ' Spur' when '6' then ' Loop' when '7' then ' Proposed' when '8' then ' Temporary' when '9' then ' Truck' else '' end else '' end
+  route_id: route_id
+  route_from: begin_point::double
+  route_to: end_point::double
+  # From facility type: 2 = two-way roadway, 1 = one-way. Type 6 (the other side of a divided road) stays unknown: 58% of
+  # Wisconsin's repeat the two-way row's AADT and the rest differ, so what the value covers is not clear.
+  direction: "case facility_type when '2' then 'both' when '1' then 'one_way' else 'unknown' end"
+  road_type: >-
+    case facility_type when '1' then 'one_way' when '2' then 'two_way' when '4' then 'ramp' when '5' then 'non_mainline'
+    when '6' then 'non_inventory_direction' when '7' then 'unbuilt' end
+  functional_class: >-
+    case f_system when '1' then 'interstate' when '2' then 'other_freeway_expressway'
+    when '3' then 'other_principal_arterial' when '4' then 'minor_arterial' when '5' then 'major_collector'
+    when '6' then 'minor_collector' when '7' then 'local' end
+  functional_class_original: f_system
+  length_source_m: sectionlength::double * 1609.344
+  year: year_record::int
+  geometry: ST_GeomFromText(line)
+
+flags:                      # apply to both tables
+  non_inventory_direction: facility_type = '6'     # may repeat the value already on the inventory side
+  unbuilt: facility_type = '7'
+  restricted: is_restricted = '1'
+  # One side of a divided road, a one-way road or a ramp has more lanes than its own side: the number is of both sides together. Where the state gives no number for the side: lanes_doubtful.
+  lane_count_total_of_both_sides: facility_type in ('1', '4', '6') and try_cast(dir_through_lanes as double) >= 1 and try_cast(through_lanes as double) > try_cast(dir_through_lanes as double)
+  # The other side of a divided road in every state but Iowa and Indiana. Beside the nearest inventory line it repeats the total of both sides (eleven states), says 2 whatever the total is
+  # (Puerto Rico, Alabama), or too few rows can be compared. Decided by state, so that 2 and 3 are marked too: handback/opposite-lanes.md.
+  lanes_doubtful: facility_type = '6' and through_lanes is not null and area not in ('US-IA', 'US-IN')
+  # `none` beside four lanes or more on an Interstate, or on another road with full control of access, does not fit. Iowa has it on 1,168 km of principal arterials; elsewhere single pieces, on Interstates 71 km in Indiana, 54 in
+  # Michigan, 29 in North Carolina, 20 in Oregon. Not Alaska's and Puerto Rico's Interstates, which can be roads without a median, and not where access_control is not believed. Iowa's and Vermont's Interstates: the value is empty.
+  median_doubtful: >-
+    median_type = '1' and facility_type = '2' and try_cast(through_lanes as double) >= 4 and (f_system = '1' and area not in ('US-AK', 'US-PR', 'US-IA', 'US-VT') or f_system <> '1' and access_control = '1'
+    and area not in ('US-IN', 'US-PR') and not (area = 'US-TX' and regexp_matches(route_id, '^[0-9]')))
+  # Missouri has no odd number of lanes on any of 318,552 rows. On two-way roads that can be, but its ramps have 2, 4, 6 or 8 and its one-way roads too (805 km), where ramps elsewhere mostly have 1: probably one side times
+  # two. dir_through_lanes is empty, so nothing tells the true number. It stays, with the flag.
+  lanes_doubled_likely: area = 'US-MO' and facility_type in ('1', '4') and through_lanes is not null
+  shoulder_sides_exchanged_likely: area = 'US-IN' and shoulder_type in ('2', '3', '4', '5', '6') and try_cast(shoulder_width_r as double) <> try_cast(shoulder_width_l as double)     # see shoulder_width_right_m
+  # 17 to 24 ft is not one lane, but half of a street with its parking, or a whole one: a fifth to a quarter of the km of New York's and Nebraska's city streets, 1 to 4% of their state and county roads.
+  # A ramp of one lane can be that wide.
+  lane_width_doubtful: try_cast(lane_width as double) between 17 and 24 and coalesce(facility_type, '') <> '4'
+  # `unpaved` in six states where it is often a paved road: a tenth or more of their km has 5,000 vehicles a day, four lanes or a class that is nowhere unpaved (handback/hpms-surface.md).
+  surface_doubtful: surface_type = '1' and area in ('US-AK', 'US-MI', 'US-KY', 'US-NC', 'US-TX', 'US-RI')
+
+tables:
+  road_attributes:
+    # Code numbers: HPMS Field Manual of December 2016, chapter 4. The publisher's number stays in <name>_original; the finer kinds of
+    # asphalt, concrete and barrier are only there.
+    attributes:
+      # Lanes for through traffic, both directions together, on one-way sections those of the section.
+      lanes: {value: through_lanes, valid_range: [1, 16]}
+      # Only for the inventory direction of a divided road.
+      # On a two-way road one direction cannot have all the lanes there are, if there are two or more. 94 km here, most of it in New York and Alabama; Oklahoma's file of 2022 has it on nearly every road.
+      lanes_one_direction: {value: dir_through_lanes, valid_range: [1, 12], not_believed: facility_type = '2' and try_cast(through_lanes as double) >= 2 and try_cast(dir_through_lanes as double) = try_cast(through_lanes as double)}
+      surface:
+        value: surface_type
+        # Arizona's 2,263 rows of code 1 (572 km) are paved: half of their km has four lanes or 5,000 vehicles a day, and aerial pictures show a paved road at all 18 places that could be seen.
+        # Illinois's code 1 (134 km) too: paved at all 26 places that OpenStreetMap knows and at 20 of 22 in aerial pictures.
+        not_believed: surface_type = '1' and area in ('US-AZ', 'US-IL')
+        codes: {1: unpaved, 2: asphalt, 3: concrete, 4: concrete, 5: concrete, 6: asphalt, 7: asphalt, 8: asphalt, 9: concrete, 10: concrete, 11: other}
+      iri_m_per_km: {value: iri, unit: in/mi, valid_range: [20, 1000]}     # 1 in 10,000 lies outside on each side; the lowest is 0.1, the highest 4,486
+      # Full control on all Interstates and none on small roads is what the word means, so one value says nothing about how it was made: the test would mark the Interstates of 41 states and 1.1 million km of local roads.
+      access_control:
+        value: access_control
+        codes: {1: full, 2: partial, 3: none}
+        one_value: false
+        # The code, 1 for full, 2 for partial and 3 for none, was not kept in three states (2026-12-24; km of one side):
+        # Indiana has 3 on 26,939 of the 27,335 pieces of its Interstates and 1 on 101,515 km of two-way local roads: 1 and 3 have most likely changed places. We do not turn them round.
+        # South Dakota has no 1 at all: 3 on every Interstate, and 2 on 4,207 of 4,386 km of principal arterials, 4,000 km of them with two lanes.
+        # Texas has 1 or nothing on the roads off the state system, whose route_id begins with a digit, more than half of them streets of two lanes. The state's own roads use all three codes.
+        not_believed: area in ('US-IN', 'US-SD') or (area = 'US-TX' and regexp_matches(route_id, '^[0-9]'))
+        # `partial` on 4,874 of 4,876 km of Montana's principal arterials, on 789 of 798 km of its minor ones, and on 5,555 of 5,853 km of Colorado's principal ones, mostly with two lanes: given by class, not by road.
+        # The test for one value would find Montana's principal arterials only, and mark the true `full` on the Interstates of both states with them.
+        suspected_default: access_control = '2' and (area = 'US-MT' and f_system in ('3', '4') or area = 'US-CO' and f_system = '3')
+      lane_width_m: {value: lane_width, unit: ft, valid_range: [7, 24]}
+      median:
+        value: median_type
+        codes: {1: none, 2: unprotected, 3: curbed, 4: barrier, 5: barrier, 6: barrier, 7: barrier}     # 1: none, or under 4 ft
+        # No Interstate of four lanes is without a median. Iowa says so of 1,088 of 1,264 km and Vermont of all 515; the rows for the other side of the road have it too. In other states it is on 5% or less: flag median_doubtful.
+        not_believed: median_type = '1' and f_system = '1' and area in ('US-IA', 'US-VT') and (facility_type = '6' or facility_type = '2' and try_cast(through_lanes as double) >= 4)
+      median_width_m: {value: median_width, unit: ft, valid_range: [0, 99]}      # 99 stands for 100 ft or more
+      shoulder: {value: shoulder_type, codes: {1: none, 2: asphalt, 3: concrete, 4: stabilized, 5: combination, 6: earth, 7: curb}}
+      shoulder_width_right_m:
+        value: shoulder_width_r
+        unit: ft
+        valid_range: [0, 30]
+        # Indiana has the two sides the other way round. On its divided Interstates the left shoulder, which lies at the median and is the narrow one elsewhere, is wider on 1,290 km and the right one on 81 km; in 47 other
+        # states the left one is wider on 3% (the middle state), at most on 35%. On roads without a median the width stands on the left alone, with 0 on the right: 6,132 km, and under 30 km in any other state. That 0 cannot be
+        # the width of a shoulder that has a surface. We do not turn the sides round; where both have a width there is only the flag shoulder_sides_exchanged_likely.
+        not_believed: area = 'US-IN' and shoulder_type in ('2', '3', '4', '5', '6') and try_cast(shoulder_width_r as double) = 0 and try_cast(shoulder_width_l as double) > 0
+      shoulder_width_left_m: {value: shoulder_width_l, unit: ft, valid_range: [0, 30]}
+    dates: {iri_date: try_cast(iri_d as date)}
+    extra:                  # as published, code numbers included
+      ownership: ownership
+      urban_id: urban_id
+      nhs: nhs
+      nn: nn
+      structure_type: structure_type
+      toll_id: toll_id
+      managed_lanes: managed_lanes
+      managed_lanes_type: managed_lanes_type
+      peak_lanes: peak_lanes
+      counter_peak_lanes: counter_peak_lanes
+      turn_lanes_l: turn_lanes_l
+      turn_lanes_r: turn_lanes_r
+      peak_parking: peak_parking
+      terrain_type: terrain_type
+      number_signals: number_signals
+      stop_signs: stop_signs
+      rutting: rutting
+      cracking_percent: cracking_percent
+      faulting: faulting
+      year_last_improvement: year_last_improvement
+      year_last_construction: year_last_construction
+      sample_id: sample_id
+
+areas: {US-AL: 1, US-AK: 2, US-AZ: 4, US-AR: 5, US-CA: 6, US-CO: 8, US-CT: 9, US-DE: 10, US-DC: 11, US-FL: 12, US-GA: 13,
+  US-HI: 15, US-ID: 16, US-IL: 17, US-IN: 18, US-IA: 19, US-KS: 20, US-KY: 21, US-LA: 22, US-ME: 23, US-MD: 24,
+  US-MA: 25, US-MI: 26, US-MN: 27, US-MS: 28, US-MO: 29, US-MT: 30, US-NE: 31, US-NV: 32, US-NH: 33, US-NJ: 34,
+  US-NM: 35, US-NY: 36, US-NC: 37, US-ND: 38, US-OH: 39, US-OK: 40, US-OR: 41, US-PA: 42, US-RI: 44, US-SC: 45,
+  US-SD: 46, US-TN: 47, US-TX: 48, US-UT: 49, US-VT: 50, US-VA: 51, US-WA: 53, US-WV: 54, US-WI: 55, US-WY: 56,
+  US-PR: 72}
+

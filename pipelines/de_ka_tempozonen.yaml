@@ -1,0 +1,50 @@
+# Karlsruhe, Stutensee, Rheinstetten, Ettlingen, Rastatt and Baden-Baden: streets in zones of 30 and 20 km/h, and home zones. The city's main streets are in de_ka_geschwindigkeiten; only 0.2 km are in both.
+# Three streets are in the file twice with the same line (once kept), and one row (Lorbeerweg, 14 m) has a remark where the zone should be and is left out.
+id: de_ka_tempozonen
+
+fetch:
+  method: file
+  files:
+    zones.geojson: "https://mobil.trk.de/geoserver/TBA/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=TBA:tempozonen&outputFormat=application/json"
+
+licence_evidence:                         # the dataset's page, which has the licence and links the file
+  dataset.html: {url: "https://transparenz.karlsruhe.de/dataset/tempozonen", says: ['CC-BY 4.0', 'verkehrsberuhigte Bereiche der Städte Karlsruhe, Stutensee', 'TBA']}
+
+read: >-
+  select * exclude geom, ST_Transform(geom::geometry, 'EPSG:25832', 'EPSG:4326') as line from ST_Read('{dir}/zones.geojson')
+  qualify row_number() over (partition by ST_AsWKB(geom) order by id) = 1
+
+columns:
+  source_record_id: id
+  road_name: strasse
+  direction: "'unknown'"
+  year: year(stand::date)
+  geometry: line
+
+extra:
+  town: gemeinde
+  district: stadtteil
+  zone: "case when tempozone = 'verkehrsberuhigter Bereich' then 'home zone' else 'zone ' || tempozone end"
+
+tables:
+  speed_limits:
+    where: tempozone in ('20', '30', 'verkehrsberuhigter Bereich')
+    unit: km/h
+    value: tempozone
+    # A home zone ("verkehrsberuhigter Bereich") is walking pace by law; the file gives no number, so there is no value and the flag `not_a_number`
+    basis: "'posted'"                     # a zone and a home zone exist only by their signs (274.1 and 325.1)
+    valid_range: [7, 30]
+
+areas: {DE-BW: }
+
+expected:                                 # the same file read as JSON, not with GDAL; less the three lines that are there twice
+  speed_limits:
+    rows: "select count(*) - 3 from (select unnest(json_extract(content, '$.features[*].properties')) as p from read_text('{dir}/zones.geojson')) where p->>'tempozone' in ('20', '30', 'verkehrsberuhigter Bereich')"
+
+sample:
+  against: the same layer as CSV from the same map service
+  max_offset_m: 0.5
+  requests:
+    csv: {url: "https://mobil.trk.de/geoserver/TBA/ows", params: {service: WFS, version: 2.0.0, request: GetFeature, outputFormat: csv, typeNames: "TBA:tempozonen"}}
+  sql: >-
+    select id, tempozone, ST_Transform(ST_GeomFromText(geom), 'EPSG:25832', 'EPSG:4326') from read_csv('{csv}', all_varchar=true, max_line_size=20000000) where id in ({ids})

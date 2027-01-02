@@ -1,0 +1,12 @@
+; The records of the site, for "Import and Export" on the DNS Records page of Cloudflare. "The move to roadcommons.org" in website/README.md says when.
+; All of them stay "DNS only": behind Cloudflare's proxy GitHub cannot make the certificate. data.roadcommons.org is not here, the bucket makes its own record.
+$ORIGIN roadcommons.org.
+@	300	IN	A	185.199.108.153 ; cf_tags=cf-proxied:false
+@	300	IN	A	185.199.109.153 ; cf_tags=cf-proxied:false
+@	300	IN	A	185.199.110.153 ; cf_tags=cf-proxied:false
+@	300	IN	A	185.199.111.153 ; cf_tags=cf-proxied:false
+@	300	IN	AAAA	2606:50c0:8000::153 ; cf_tags=cf-proxied:false
+@	300	IN	AAAA	2606:50c0:8001::153 ; cf_tags=cf-proxied:false
+@	300	IN	AAAA	2606:50c0:8002::153 ; cf_tags=cf-proxied:false
+@	300	IN	AAAA	2606:50c0:8003::153 ; cf_tags=cf-proxied:false
+www	300	IN	CNAME	brad-richardson.github.io. ; cf_tags=cf-proxied:false
