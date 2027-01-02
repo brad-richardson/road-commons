@@ -9,7 +9,7 @@ It is due when the weekly check (checks/status.csv of the public repo) saw somet
 **Run again without harm:** what was tried in the last --recent days is left out, so a run that was cut off goes on where it stopped, and one that is started twice does nothing twice.
 **Parts** never split a host: a publisher gets one request at a time, as hosts.py wants, whatever the number of runners. Sources that read the same download (`raw_of`) go with it.
 **Storing.** With RAW_REMOTE set (an rclone remote, as handback/on-linux/raw_copy.sh sets it) a changed download becomes a new version in the private bucket; with STAGING_REMOTE its tables go to
-<STAGING_REMOTE>/out/<source>/<time>/. Without them nothing leaves the computer and the result says so. Nothing here touches an edition."""
+<STAGING_REMOTE>/out/<source>/<time>/. Without them nothing leaves the computer, the result says so, and the download does not count as our copy. Nothing here touches an edition."""
 import argparse, collections, csv, datetime as dt, json, math, os, pathlib, re, shutil, subprocess, sys, time, urllib.parse
 
 from . import fingerprints, places, provenance, source_check
@@ -170,7 +170,7 @@ def run(a):
                 note += "; " + store(source, stamp)
             except RuntimeError as e:
                 result, note = "failed", f"{note}; {e}"[:400]
-        prints += rows if result != "failed" else []
+        prints += rows if result == "same files" or (result == "new files" and os.environ.get("RAW_REMOTE")) else []  # a download that was stored nowhere is not our copy: the next run fetches it again
         log.append({"source": source, "at": stamp, "result": result, "seconds": round(time.monotonic() - began), "note": note})
         print(f"{source}: {result}, {log[-1]['seconds']} s, {note}", flush=True)
         if not any((c.get("raw_of") == owner or s == owner) and s in a.source[a.source.index(source) + 1:] for s, c in cfgs.items()):  # nobody later in this run reads the download
