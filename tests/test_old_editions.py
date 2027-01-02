@@ -126,6 +126,30 @@ def test_tiles(made):
     assert tiles("2027-05-30") == {"bb", "cc", "dd"} and tiles("2029-01-01") == {"bb", "cc", "dd"}
 
 
+def test_road_tiles_stay_as_long_as_a_list_that_stays_names_them(made):
+    """Found on 2027-01-01: the site names the list of road tiles and not its files, so the files of the site online were on their way to the list of what goes."""
+    import json
+    def a_list(name, day, *files):
+        (made.home / "lists").mkdir(exist_ok=True)
+        (made.home / f"lists/streets-{name}.json").write_text(json.dumps({"files": [{"name": f} for f in files[:-1]], "ground": {"files": [{"name": files[-1]}]}}))
+        made.there[f"map/streets-{name}.json"] = (5, day)
+        for f in files:
+            made.there.setdefault(f"map/{f}", (9, day))
+    a_list("aa", "2027-01-01", "roads-a1.pmtiles", "roads-shared.pmtiles", "ground-a.pmtiles")
+    a_list("bb", "2027-01-02", "roads-b1.pmtiles", "roads-shared.pmtiles", "ground-b.pmtiles")
+    a_list("cc", "2027-01-03", "roads-c1.pmtiles", "ground-c.pmtiles")
+    made.there["map/roads-orphan.pmtiles"] = (9, "2027-01-01")
+    made.edition("2027-01-04.0", "2027-01-04")
+    made.site("map/coverage-0000000000aa.pmtiles", "map/streets-aa.json")
+    with pytest.raises(SystemExit, match="map/streets-aa.json, map/streets-bb.json, map/streets-cc.json is in the bucket and not here"):
+        made.run("2027-06-01")
+    lists = ("--lists", str(made.home / "lists"))
+    assert made.run("2027-01-20", *lists) == {}  # all of it younger than 30 days
+    assert set(made.run("2027-06-01", *lists)) == {"map/roads-orphan.pmtiles"}  # aa is online, bb and cc are the newest two
+    a_list("dd", "2027-05-01", "roads-d1.pmtiles", "ground-d.pmtiles")
+    assert set(made.run("2027-06-01", *lists)) == {"map/roads-orphan.pmtiles", "map/streets-bb.json", "map/roads-b1.pmtiles", "map/ground-b.pmtiles"}  # the file that aa shares stays
+
+
 def test_a_withdrawn_file_goes_at_once_with_its_copies(made, capsys):
     a, b = f"2027-01-04.0/{TABLE}", f"2027-01-11.0/{TABLE}"
     made.edition("2027-01-04.0", "2027-01-04", {a: "bad"}), made.edition("2027-01-11.0", "2027-01-11", {b: "bad"}), made.edition("2027-01-18.0", "2027-01-18", withdrawn=[a])
