@@ -42,3 +42,43 @@ def test_results_replace_the_older_rows(tmp_path, monkeypatch):
     assert refresh.main(["record", str(tmp_path / "r1")]) == 0
     assert [(r["source"], r["pulled_at"]) for r in refresh.read(fingerprints.FILE)] == [("a", "2026-12-01"), ("b", "2027-01-10")]
     assert [(r["source"], r["result"]) for r in refresh.read(refresh.LOG)] == [("b", "new files"), ("c", "failed")]
+
+
+def test_a_fetch_as_young_as_what_the_check_saw_settles_it_and_the_longest_untried_comes_first():
+    """The weekly check compares with the newest edition, so it says "newer" until an edition has the fetch. With a limit, the first sources by name were taken every week and the rest never."""
+    cfgs = {s: FILE for s in ("a_settled", "b_again", "c_never", "d_long_ago", "e_changed")}
+    p = [prints("a_settled", "2027-01-01"), prints("b_again", "2026-12-20"), prints("d_long_ago", "2026-11-01"), prints("e_changed", "2027-01-02")]
+    status = [{"source": "a_settled", "data": "Newer than our copy", "newest_date_named": "2026-12-30", "since": "2026-12-28"},
+              {"source": "b_again", "data": "Newer than our copy", "newest_date_named": "2026-12-30", "since": "2026-12-14"},
+              {"source": "c_never", "data": "Newer than our copy", "newest_date_named": "", "since": "2026-12-28"},
+              {"source": "d_long_ago", "data": "Changed since our copy", "newest_date_named": "", "since": "2026-12-28"},
+              {"source": "e_changed", "data": "Changed since our copy", "newest_date_named": "", "since": "2026-12-28"}]
+    log = [{"source": "b_again", "at": "2026-12-27T000000Z"}]
+    owners, left = refresh.due(set(cfgs), cfgs, p, status, log, TODAY)
+    assert [s for s, _ in owners] == ["c_never", "d_long_ago", "b_again"]
+    assert left == {"fetched since the weekly check saw something newer": 2}
+
+
+def test_a_run_keeps_the_key_from_the_converters_and_a_reader_waits_for_its_download(tmp_path, monkeypatch):
+    cfgs = {"own": FILE, "own_reader": {"raw_of": "own"}, "bad": FILE, "bad_reader": {"raw_of": "bad"}}
+    asked, sent = [], []
+    monkeypatch.setenv("RST_DATA", str(tmp_path / "data")), monkeypatch.setenv("RAW_REMOTE", "r:raw"), monkeypatch.setenv("STAGING_REMOTE", "r:raw/staged"), monkeypatch.setenv("R2_SECRET_ACCESS_KEY", "k")
+    monkeypatch.setattr(refresh, "configs", lambda: cfgs)
+    def one(source, cfgs, old, minutes=60):
+        asked.append(source)
+        return {"own": ("new files", "1 new", [prints("own", "2027-01-10")]), "own_reader": ("converted", "reads", []), "bad": ("failed", "no answer", [])}[source]
+    monkeypatch.setattr(refresh, "one", one), monkeypatch.setattr(refresh, "stored", lambda what, *command: sent.append(command[1:4] if command[0] != "rclone" else command[:2]))
+    assert refresh.main(["run", "own", "own_reader", "bad", "bad_reader", "--results", str(tmp_path / "r")]) == 0
+    assert asked == ["own", "own_reader", "bad"]  # the reader of a failed download does not start it over
+    assert sent == [("-m", "rst.raw_versions", "copy"), ("rclone", "copy"), ("rclone", "touch"), ("rclone", "copy"), ("rclone", "touch")]  # a reader has no download of its own to store
+    assert [(r["source"], r["result"]) for r in refresh.read(tmp_path / "r/log.csv")] == [("own", "new files"), ("own_reader", "converted"), ("bad", "failed"), ("bad_reader", "failed")]
+    assert [r["source"] for r in refresh.read(tmp_path / "r/fingerprints.csv")] == ["own"]
+    assert not {"RAW_REMOTE", "STAGING_REMOTE", "R2_SECRET_ACCESS_KEY", "RCLONE_CONFIG_R_ENDPOINT"} & set(refresh.without_storage()) and "RST_DATA" in refresh.without_storage()
+
+
+def test_what_storing_says_stays_out_of_the_public_record(monkeypatch, capsys):
+    import subprocess, types
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=1, stdout="", stderr="Failed to copy: https://account-id.r2.example/bucket: no such host"))
+    try: refresh.stored("the tables", "rclone", "copy", "a", "b"); said = ""
+    except RuntimeError as e: said = str(e)
+    assert said == "the tables could not be stored; the run's log says why" and "account-id" in capsys.readouterr().err

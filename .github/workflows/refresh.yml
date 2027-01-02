@@ -20,6 +20,10 @@ permissions:
 concurrency:
   group: refresh
 
+defaults:
+  run:
+    shell: bash # with pipefail: a step that fails behind `| tee` fails the job
+
 jobs:
   plan:
     if: github.event_name != 'schedule' || vars.RAW_BUCKET != '' # by the clock only once there is a place to store what comes
@@ -29,6 +33,7 @@ jobs:
       parts: ${{ steps.plan.outputs.parts }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: main } # the newest record, also for a run that waited behind another
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - id: plan
         env:
@@ -49,21 +54,25 @@ jobs:
     runs-on: ubuntu-24.04-arm
     environment: storage # holds the storage key; only main may use it
     timeout-minutes: 350
-    env:
-      RST_DATA: ${{ github.workspace }}/data
-      SOURCES: ${{ matrix.sources }}
-      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      RAW_BUCKET: ${{ vars.RAW_BUCKET }}
-      STAGING_BUCKET: ${{ vars.STAGING_BUCKET }}
-      TRIAL: ${{ inputs.trial }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: main } # the newest record, also for a run that waited behind another
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: From the publishers to the tables
+        env: # the key is known to this step only; rst/refresh.py keeps it from the programs that read a publisher's files
+          RST_DATA: ${{ github.workspace }}/data
+          SOURCES: ${{ matrix.sources }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RAW_BUCKET: ${{ vars.RAW_BUCKET }} # a variable of the repo, not of the environment: the plan reads it too
+          STAGING_BUCKET: ${{ vars.STAGING_BUCKET }}
+          TRIAL: ${{ inputs.trial }}
         run: |
           mkdir -p "$RST_DATA"
+          if [ -n "$RAW_BUCKET" ] && [ -z "$R2_ACCESS_KEY_ID" ] && [ "$TRIAL" != "true" ]; then
+            echo "::error::A bucket is named but the storage key is missing: nothing would be stored, and the sources would still count as tried"; exit 1
+          fi
           if [ -n "$R2_ACCESS_KEY_ID" ] && [ -n "$RAW_BUCKET" ] && [ "$TRIAL" != "true" ]; then  # the storage key is there: downloads and tables are stored
             command -v rclone > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q rclone; }
             export RCLONE_CONFIG=/dev/null RCLONE_CONFIG_R_TYPE=s3 RCLONE_CONFIG_R_PROVIDER=Cloudflare RCLONE_CONFIG_R_REGION=auto RCLONE_CONFIG_R_NO_CHECK_BUCKET=true RCLONE_CONFIG_R_ACL=private
@@ -73,19 +82,22 @@ jobs:
           uv run --frozen python -m rst.refresh run $SOURCES --results "results/part-${{ matrix.part }}" --minutes 300
           df -h / | tail -1
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always() # also of a part that was stopped: what it stored has to be recorded
         with:
           name: results-${{ matrix.part }}
           path: results
           retention-days: 14
 
   record:
-    needs: fetch
+    needs: [plan, fetch]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.parts != '[]' }} # also when a part failed: the others' results count
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     permissions:
       contents: write # to save what the downloads looked like
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: main } # the newest record, also for a run that waited behind another
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
@@ -102,5 +114,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add rst/fingerprints.csv rst/refresh_log.csv
           git diff --cached --quiet || git commit -m "Sources fetched again on $(date -u +%F)"
-          git pull --rebase
-          git push
+          for try in 1 2 3; do git pull --rebase && git push && exit 0; sleep 20; done; exit 1
